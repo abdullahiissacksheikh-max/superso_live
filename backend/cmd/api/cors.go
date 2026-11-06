@@ -14,7 +14,7 @@ import (
 // reaches the server.
 func corsConfig() cors.Config {
 	return cors.Config{
-		AllowOrigins: "http://localhost:5173,http://localhost:3000, http://localhost:5175, http://localhost:5174, http://localhost:5176",
+		AllowOrigins: "https://superso.live,https://www.superso.live,http://localhost:5173,http://localhost:3000,http://localhost:5175,http://localhost:5174,http://localhost:5176",
 		AllowMethods: "GET,POST,PUT,PATCH,DELETE,OPTIONS",
 		AllowHeaders: strings.Join([]string{
 			"Origin", "Content-Type", "Accept", "Authorization", "x-api-key",
