@@ -100,10 +100,22 @@ check((await login(edited.email,developerPassword)).status===401,'Old password s
 const resetLogin=await login(edited.email,temporary);check(resetLogin.status===200&&resetLogin.data.admin.must_change_password,'Temporary login not forced change');
 check((await call('/api/v1/projects',{token:resetLogin.data.token})).status===403,'Forced password change bypassed');pass('temporary reset revokes sessions/old password and gates project APIs until password change');
 const browser=await chromium.launch({channel:'chrome',headless:true});const browserLogs=[];
+const pageErrors = [];
 try{
- const ctx=await browser.newContext({viewport:{width:1440,height:1000}});const page=await ctx.newPage();page.on('console',m=>browserLogs.push(m.text()));page.on('pageerror',e=>browserLogs.push(e.message));
+ const ctx=await browser.newContext({viewport:{width:1440,height:1000}});const page=await ctx.newPage();page.on('console',m=>browserLogs.push(m.text()));page.on('pageerror',e=>{ browserLogs.push(e.message); pageErrors.push(e.message); });
  await page.goto(ui+'/login');check(await page.getByRole('link',{name:/sign up/i}).count()===0,'Signup link remains');await page.goto(ui+'/register');await page.waitForURL('**/login');await page.goto(ui+'/admin');await page.waitForURL('**/login');pass('real Chrome Login has no signup, /register and anonymous /admin redirect to Login');
  await uiLogin(page,ownerEmail,ownerPassword);await page.waitForURL('**/admin');await page.reload();await page.getByRole('heading',{name:'Developer access',exact:true}).waitFor();
+ const adminNav = page.getByRole('navigation', { name: 'Administration' });
+ await adminNav.getByRole('link', { name: 'Developers', exact: true }).click();
+ await page.waitForURL('**/admin/developers');
+ await page.goBack();
+ await page.waitForURL('**/admin');
+ await page.goForward();
+ await page.waitForURL('**/admin/developers');
+ await page.goto(ui + '/unknown-router-regression-path');
+ await page.waitForURL('**/admin');
+ await page.getByRole('heading', { name: 'Developer access', exact: true }).waitFor();
+ pass('real Chrome nested navigation, back/forward and authenticated unknown-route redirect');
  const cookies=await ctx.cookies();check(cookies.some(c=>c.httpOnly&&c.sameSite==='Strict'),'HttpOnly Strict auth cookie missing');
  const storage=await page.evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));check(!storage.includes(owner.data.token)&&!storage.includes('superso_token'),'JWT stored in browser storage');pass('real Chrome owner login and reload authenticated via HttpOnly SameSiteStrict cookie, no stored JWT');
  const csrf=await ctx.request.post(base+'/api/v1/admin/developers',{headers:{Origin:'https://evil.example.test'},data:{...profile,username:'csrfdeveloper',email:'csrf@example.test'}});check(csrf.status()===403,'Foreign-origin cookie request accepted status '+csrf.status());check(sql("SELECT count(*) FROM admins WHERE email='csrf@example.test'")==='0','CSRF created identity');const missingOrigin=await ctx.request.post(base+'/api/v1/admin/developers',{data:{...profile,username:'csrfdeveloper',email:'csrf@example.test'}});check(missingOrigin.status()===403,'Missing-origin cookie write accepted');
@@ -195,6 +207,7 @@ try{
    const restartOwner=await login(ownerEmail,ownerPassword);
    check((await call('/api/v1/admin/developer-login',{method:'PUT',token:restartOwner.data.token,body:{enabled:false}})).status===200,'Could not prepare restart check');
  }
+ check(pageErrors.length === 0, 'Uncaught browser page errors: ' + pageErrors.length);
  await ctx.close();
 }finally{await browser.close();}
 console.log(`INDEPENDENT LIVE ACCEPTANCE: ${checks.length} groups PASS`);

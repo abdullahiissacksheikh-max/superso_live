@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import * as XLSX from 'xlsx';
 import { sdkEndpoint } from '../../../services/api';
 import { databaseService } from '../../../services/database.service';
+import { createQueryWorkbook, flattenDocumentsForExport } from './queryExport';
 import type { Document, QueryOperator, WhereClause, OrderClause, QueryExplain, SavedQuery, QueryHistoryEntry } from '../../../types/database.types';
 
 const OPERATORS: QueryOperator[] = [
@@ -146,20 +146,6 @@ function generateSdkCode(q: BuiltQuery): string {
 // columns (nested objects/arrays are JSON-stringified into the cell rather
 // than silently dropped or exploded into ambiguous sub-columns).
 
-function flattenDocumentsForExport(docs: Document[]): Record<string, unknown>[] {
-  return docs.map((d) => {
-    const row: Record<string, unknown> = {
-      doc_id: d.doc_id,
-      created_at: d.created_at,
-      updated_at: d.updated_at,
-    };
-    for (const [k, v] of Object.entries(d.data ?? {})) {
-      row[k] = v !== null && typeof v === 'object' ? JSON.stringify(v) : (v as unknown);
-    }
-    return row;
-  });
-}
-
 function toCsv(rows: Record<string, unknown>[]): string {
   if (rows.length === 0) return '';
   const headers = Array.from(
@@ -192,13 +178,6 @@ function exportJson(docs: Document[]) {
 
 function exportCsv(docs: Document[]) {
   downloadBlob(toCsv(flattenDocumentsForExport(docs)), `query-results-${Date.now()}.csv`, 'text/csv');
-}
-
-function exportXlsx(docs: Document[]) {
-  const ws = XLSX.utils.json_to_sheet(flattenDocumentsForExport(docs));
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Results');
-  XLSX.writeFile(wb, `query-results-${Date.now()}.xlsx`);
 }
 
 // ── Saved Queries ────────────────────────────────────────────────────────────
@@ -240,6 +219,22 @@ export default function DatabaseQuery() {
   const [showPreview, setShowPreview] = useState(false);
   const [previewTab, setPreviewTab] = useState<'json' | 'curl' | 'sdk'>('json');
   const [copied, setCopied] = useState(false);
+
+  const [exportingExcel, setExportingExcel] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportXlsx = async () => {
+    setExportingExcel(true);
+    setExportError(null);
+    try {
+      const filename = `query-results-${Date.now()}.xlsx`;
+      const workbook = await createQueryWorkbook(results);
+      await workbook.toFile(filename);
+    } catch {
+      setExportError('Could not export the results to Excel.');
+    } finally {
+      setExportingExcel(false);
+    }
+  };
 
   // Saved queries — admin-dashboard-only feature (backend has no SDK surface for it).
   const [savedQueries, setSavedQueries] = useState<SavedQuery[]>([]);
@@ -409,6 +404,7 @@ export default function DatabaseQuery() {
     }
     setRunning(true);
     setErr(null);
+    setExportError(null);
     setResults([]);
     setSelectedDoc(null);
     setExecMs(null);
@@ -641,6 +637,7 @@ export default function DatabaseQuery() {
           </button>
         </div>
 
+        {exportError && <p role="alert" style={{ color: 'var(--error)', fontSize: 'var(--text-sm)', margin: 0 }}>{exportError}</p>}
         {err && <p style={{ color: 'var(--error)', fontSize: 'var(--text-sm)', margin: 0 }}>{err}</p>}
       </div>
 
@@ -936,9 +933,10 @@ export default function DatabaseQuery() {
                   <button
                     title="Export this page as an Excel workbook"
                     style={{ ...btnStyle('ghost'), padding: '2px 8px', fontSize: '0.7rem' }}
-                    onClick={() => exportXlsx(results)}
+                    disabled={exportingExcel}
+                    onClick={exportXlsx}
                   >
-                    Excel
+                    {exportingExcel ? 'Exporting…' : 'Excel'}
                   </button>
                 </div>
               )}
