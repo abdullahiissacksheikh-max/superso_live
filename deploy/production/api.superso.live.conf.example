@@ -1,0 +1,81 @@
+# Proposed post-cutover site. Do not enable before certificate and API checks.
+# Load this map in Nginx's http context.
+map $http_upgrade $superso_connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log off;
+    error_log /dev/null crit;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_reject_handshake on;
+    access_log off;
+    error_log /dev/null crit;
+    return 444;
+}
+
+server {
+    listen 80;
+    server_name api.superso.live;
+    access_log off;
+    error_log /dev/null crit;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/superso-acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / { return 308 https://api.superso.live$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    server_name api.superso.live;
+    ssl_certificate /etc/letsencrypt/live/api.superso.live/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/api.superso.live/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /opt/superso/current/frontend;
+    index index.html;
+
+    # Keep the existing Fiber body limit authoritative. Validate actual uploads
+    # and range requests in staging before choosing a larger limit.
+    client_max_body_size 4m;
+
+    # Existing SDK WebSocket URLs can carry credentials in query strings.
+    access_log off;
+    error_log /dev/null crit;
+
+    location ~ ^/(health$|ready$|api/v1(?:/|$)|v1(?:/|$)) {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        # Fiber trusts this proxy and recognizes alternate forwarding headers.
+        proxy_set_header X-Forwarded-Protocol "";
+        proxy_set_header X-Forwarded-Ssl "";
+        proxy_set_header X-Url-Scheme "";
+        proxy_set_header X-Forwarded-Host "";
+        proxy_set_header Forwarded "";
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $superso_connection_upgrade;
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

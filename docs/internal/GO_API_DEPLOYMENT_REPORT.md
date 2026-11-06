@@ -1,0 +1,11 @@
+# Go API deployment
+
+**Build and staging PASS. Service activation BLOCKED.** The existing Go 1.25 entrypoint `./cmd/api` built as a static Linux amd64 ELF with `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath`. Binary SHA-256 is `7c0353e71c8003aedee0dccd8b5a0bd17230123d37be3b62170da11ae844c4eb`. `go test -count=1 -p 1 ./...` passed with 19 package results marked `ok`. `go vet ./...` exited 0. The command may skip opt-in integration tests. The separate local browser acceptance exercised the real API and an isolated PostgreSQL instance.
+
+The combined archive is staged inactive at `/home/deploy/.superso-release.ao3qpI/release-candidate.tgz`. Local and VPS SHA-256 matched `05deb7b3214b748c1b1904b964f2dc5e7b807564b0644f4d9cdb98168711cb20`. The proposed systemd unit runs the existing binary as `deploy` and loads the private environment file. Go listens on all interfaces on configured TCP 8080, so the firewall must keep 8080 private. Nginx talks to it via loopback. The unit and vhost are staged as templates in the repository and in the private VPS release directory. They were not installed, enabled or started.
+
+## Release verification on the VPS
+
+At 2026-11-04 20:42:47 UTC, `sha256sum -c` verified `/home/deploy/.superso-release.ao3qpI/release-verified.tgz` (SHA-256 `b037bff65679a0891c384dcbddaeb4e4c7f8d25ef7ced8266f709e7aafff0c81`). The original archive contained macOS AppleDouble sidecars, so the same built files were repacked with `COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata`. An archive allowlist confirmed eight file and directory entries with no hidden files, links or environment files. Use the verified archive for installation. Its binary member is `api-linux-amd64`; it was renamed to `api` in the inactive unpacked candidate at `/home/deploy/.superso-release.ao3qpI/unpacked.ETalVe`. Binary checksum matched the original, and `file` confirmed static Linux x86-64 ELF.
+
+`go version -m` identified Go 1.25.0, `superso.io/core/cmd/api`, linux/amd64, CGO disabled and `vcs.modified=true`. The working tree had no committed HEAD, so no immutable Git revision was recorded for this binary. SHA-256 verifies the staged binary against the local build. Startup, restart, reboot activation and database readiness remain **BLOCKED**.

@@ -1,0 +1,11 @@
+.run/
+.tools/
+web-participant/dist/
+flutter_participant/.dart_tool/
+flutter_participant/build/
+flutter_participant/macos/
+flutter_participant/pubspec.lock
+flutter_participant/.metadata
+flutter_participant/.flutter-plugins*
+flutter_participant/.idea/
+flutter_participant/*.iml

@@ -1,0 +1,6 @@
+# TestWebSDKInterop with conformAnswerDirections DISABLED (sanity: the interop audit detects the defect)
+    js_interop_test.go:81: FAIL every publisher answer satisfies RFC 3264 directions (accepted by current browsers) — map[checked:9 violations:[mid 2: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 4: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 4: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 4: offer recvonly, answer recvonly mid 5: offer recvonly, answer recvonly mid 2: offer recvonly, answer recvonly mid 3: offer recvonly, answer recvonly mid 4: offer recvonly, answer recvonly mid 5: offer recvonly, answer recvonly]]
+--- FAIL: TestWebSDKInterop (27.64s)
+FAIL
+FAIL	superso.io/core/internal/modules/media/tests	27.642s
+FAIL

@@ -1,0 +1,1033 @@
+// Package paymentservice implements all business logic for the Payment Gateways module.
+//
+// The service is the only layer that:
+//   - decrypts credentials (using pkg/crypto) before passing them to the WaafiPay client
+//   - encrypts credentials before persisting them via the repository
+//   - records an audit PaymentLog entry for every outbound API call
+package paymentservice
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"superso.io/core/pkg/crypto"
+
+	waaficlient "superso.io/core/internal/modules/payment/client"
+	paymentdto "superso.io/core/internal/modules/payment/dto"
+	paymenterrors "superso.io/core/internal/modules/payment/errors"
+	paymentmodel "superso.io/core/internal/modules/payment/model"
+	paymentrepo "superso.io/core/internal/modules/payment/repository"
+)
+
+// PaymentService exposes all operations for the Payment Gateways module.
+type PaymentService interface {
+	// Gateway configuration
+	SaveGateway(ctx context.Context, projectID uuid.UUID, req paymentdto.SaveGatewayRequest) (*paymentmodel.PaymentGateway, error)
+	GetGateway(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentGateway, error)
+	ListGateways(ctx context.Context, projectID uuid.UUID) ([]*paymentmodel.PaymentGateway, error)
+	UpdateGatewayStatus(ctx context.Context, projectID uuid.UUID, req paymentdto.UpdateGatewayStatusRequest) error
+	DeleteGateway(ctx context.Context, projectID uuid.UUID) error
+	CheckGatewayHealth(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentGateway, error)
+
+	// Direct API operations
+	Purchase(ctx context.Context, projectID uuid.UUID, req paymentdto.PurchaseRequest) (*paymentdto.PaymentResult, error)
+	Reversal(ctx context.Context, projectID uuid.UUID, req paymentdto.ReversalRequest) (*paymentdto.PaymentResult, error)
+	Preauthorize(ctx context.Context, projectID uuid.UUID, req paymentdto.PreauthorizeRequest) (*paymentdto.PaymentResult, error)
+	Commit(ctx context.Context, projectID uuid.UUID, req paymentdto.CommitRequest) (*paymentdto.PaymentResult, error)
+	Cancel(ctx context.Context, projectID uuid.UUID, req paymentdto.CancelRequest) (*paymentdto.PaymentResult, error)
+
+	// HPP operations
+	HPPPurchase(ctx context.Context, projectID uuid.UUID, req paymentdto.HPPPurchaseRequest) (*paymentdto.PaymentResult, error)
+	Refund(ctx context.Context, projectID uuid.UUID, req paymentdto.RefundRequest) (*paymentdto.PaymentResult, error)
+	TransactionLookup(ctx context.Context, projectID uuid.UUID, req paymentdto.TransactionLookupRequest) (*paymentdto.PaymentResult, error)
+
+	// Transactions
+	GetTransaction(ctx context.Context, projectID, id uuid.UUID) (*paymentmodel.PaymentTransaction, error)
+	ListTransactions(ctx context.Context, projectID uuid.UUID, f paymentdto.TransactionFilter) ([]*paymentmodel.PaymentTransaction, int, error)
+
+	// Logs & Analytics
+	ListLogs(ctx context.Context, projectID uuid.UUID, f paymentdto.LogFilter) ([]*paymentmodel.PaymentLog, int, error)
+	GetAnalytics(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentAnalytics, error)
+}
+
+// ── Implementation ────────────────────────────────────────────────────────────
+
+type paymentService struct {
+	repo   paymentrepo.PaymentRepository
+	client *waaficlient.Client
+	encKey []byte // AES-256 key derived from JWT secret
+}
+
+// New creates a PaymentService.
+// jwtSecret is used to derive the AES-256 encryption key for credentials at rest.
+func New(repo paymentrepo.PaymentRepository, jwtSecret string) PaymentService {
+	return &paymentService{
+		repo:   repo,
+		client: waaficlient.New(),
+		encKey: crypto.DeriveKey(jwtSecret),
+	}
+}
+
+// ── Internal helpers ──────────────────────────────────────────────────────────
+
+// loadGateway fetches and validates the gateway, then decrypts credentials.
+// If requireAPI is true, HasAPICredentials() must be satisfied.
+// If requireHPP is true, HasHPPCredentials() must be satisfied.
+func (s *paymentService) loadGateway(ctx context.Context, projectID uuid.UUID, requireAPI, requireHPP bool) (*paymentmodel.PaymentGateway, error) {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil {
+		return nil, err
+	}
+	if gw.Status != paymentmodel.GatewayStatusActive {
+		return nil, paymenterrors.ErrGatewayNotActive
+	}
+	if requireAPI && !gw.HasAPICredentials() {
+		return nil, paymenterrors.ErrCredentialsNotSet
+	}
+	if requireHPP && !gw.HasHPPCredentials() {
+		return nil, paymenterrors.ErrHPPCredentialsNotSet
+	}
+	return gw, nil
+}
+
+// decryptAPIKey decrypts api_key_encrypted and returns the plaintext key.
+func (s *paymentService) decryptAPIKey(gw *paymentmodel.PaymentGateway) (string, error) {
+	k, err := crypto.Decrypt(s.encKey, gw.APIKeyEncrypted)
+	if err != nil {
+		return "", fmt.Errorf("payment: decrypt api_key: %w", err)
+	}
+	return k, nil
+}
+
+// decryptHPPKey decrypts hpp_key_encrypted and returns the plaintext key.
+func (s *paymentService) decryptHPPKey(gw *paymentmodel.PaymentGateway) (string, error) {
+	k, err := crypto.Decrypt(s.encKey, gw.HPPKeyEncrypted)
+	if err != nil {
+		return "", fmt.Errorf("payment: decrypt hpp_key: %w", err)
+	}
+	return k, nil
+}
+
+// apiURL returns the effective WaafiPay API endpoint for the gateway.
+func apiURL(gw *paymentmodel.PaymentGateway) string {
+	if gw.APIURL != "" {
+		return gw.APIURL
+	}
+	if gw.Environment == paymentmodel.EnvProduction {
+		return "https://api.waafipay.net/asm"
+	}
+	return "https://sandbox.waafipay.com/asm"
+}
+
+// auditLog writes a sanitized PaymentLog entry (no credentials in request_data).
+func (s *paymentService) auditLog(ctx context.Context, projectID uuid.UUID, op, status string, reqData, respData map[string]interface{}, dur time.Duration, errMsg string) {
+	l := &paymentmodel.PaymentLog{
+		ProjectID:    projectID,
+		Gateway:      paymentmodel.GatewayWaafipay,
+		Operation:    op,
+		Status:       status,
+		RequestData:  reqData,
+		ResponseData: respData,
+		DurationMs:   int(dur.Milliseconds()),
+		Error:        errMsg,
+	}
+	if _, err := s.repo.CreateLog(ctx, l); err != nil {
+		slog.Error("payment: write audit log", "error", err)
+	}
+}
+
+// recordTransaction persists a PaymentTransaction to the database.
+func (s *paymentService) recordTransaction(ctx context.Context, gw *paymentmodel.PaymentGateway, op string, result *paymentdto.PaymentResult, raw map[string]interface{}) {
+	t := &paymentmodel.PaymentTransaction{
+		ProjectID:     gw.ProjectID,
+		GatewayID:     &gw.ID,
+		Gateway:       paymentmodel.GatewayWaafipay,
+		Operation:     op,
+		ReferenceID:   result.ReferenceID,
+		TransactionID: result.TransactionID,
+		OrderID:       result.OrderID,
+		Amount:        result.Amount,
+		Currency:      result.Currency,
+		Phone:         result.Phone,
+		Description:   result.Description,
+		Status:        result.Status,
+		RawResponse:   raw,
+	}
+	if _, err := s.repo.CreateTransaction(ctx, t); err != nil {
+		slog.Error("payment: persist transaction", "error", err)
+	}
+}
+
+// logGatewayRequest logs the fully-resolved gateway configuration immediately
+// before a WaafiPay API call, so the exact config used for that call is
+// always visible in logs — independent of what the merchant's dashboard
+// currently shows, and independent of whether the call ultimately succeeds,
+// is declined, or fails at the transport level. Never includes credentials
+// (api_key/hpp_key) — only identifiers and business fields.
+func logGatewayRequest(projectID uuid.UUID, gw *paymentmodel.PaymentGateway, operation, resolvedCurrency string, extra map[string]interface{}) {
+	fields := []interface{}{
+		"gateway", paymentmodel.GatewayWaafipay,
+		"operation", operation,
+		"project_id", projectID,
+		"merchant_uid", gw.MerchantUID,
+		"environment", gw.Environment,
+		"endpoint", apiURL(gw),
+		"resolved_currency", resolvedCurrency,
+	}
+	for k, v := range extra {
+		fields = append(fields, k, v)
+	}
+	slog.Info("payment: waafipay request", fields...)
+}
+
+// logGatewayResponse logs the raw WaafiPay response — HTTP status, business
+// responseCode/errorCode/responseMsg, and the full params payload — for
+// every call regardless of outcome. This is what lets an operator see the
+// *actual* reason a transaction was declined instead of only the generic
+// "transaction declined by WaafiPay" sentinel message.
+func logGatewayResponse(projectID uuid.UUID, operation string, resp *waaficlient.Response, dur time.Duration) {
+	slog.Info("payment: waafipay response",
+		"gateway", paymentmodel.GatewayWaafipay,
+		"operation", operation,
+		"project_id", projectID,
+		"http_status", resp.HTTPStatus,
+		"response_code", resp.ResponseCode,
+		"error_code", resp.ErrorCode,
+		"response_msg", resp.ResponseMsg,
+		"params", resp.Params,
+		"duration_ms", dur.Milliseconds(),
+	)
+}
+
+// waafiRespData merges WaafiPay's top-level responseCode/errorCode/responseMsg/
+// httpStatus into a copy of the response params, so the persisted PaymentLog's
+// response_data (visible in the Admin Dashboard's log viewer) carries the same
+// diagnostic detail as the structured logs, not just the params sub-object.
+func waafiRespData(resp *waaficlient.Response) map[string]interface{} {
+	data := make(map[string]interface{}, len(resp.Params)+4)
+	for k, v := range resp.Params {
+		data[k] = v
+	}
+	data["response_code"] = resp.ResponseCode
+	data["error_code"] = resp.ErrorCode
+	data["response_msg"] = resp.ResponseMsg
+	data["http_status"] = resp.HTTPStatus
+	return data
+}
+
+// declinedErr wraps the ErrWaafiDeclined sentinel with the actual provider
+// response code/error code/message, so the error text itself (surfaced to
+// SDK/API callers via mapSDKErr) shows the real decline reason rather than
+// only a generic message. errors.Is(err, paymenterrors.ErrWaafiDeclined)
+// still matches — %w preserves the wrapped chain.
+func declinedErr(resp *waaficlient.Response) error {
+	if resp.ErrorCode != "" {
+		return fmt.Errorf("%w: responseCode=%s errorCode=%s message=%q",
+			paymenterrors.ErrWaafiDeclined, resp.ResponseCode, resp.ErrorCode, resp.ResponseMsg)
+	}
+	return fmt.Errorf("%w: responseCode=%s message=%q",
+		paymenterrors.ErrWaafiDeclined, resp.ResponseCode, resp.ResponseMsg)
+}
+
+// resolveCurrency determines the effective currency for a payment operation.
+// The backend is the single source of truth for currency — external
+// applications are never required to know or send it.
+//
+// Resolution order:
+//  1. requested — the SDK-supplied currency, if present. It is validated as
+//     a 3-letter alphabetic ISO 4217 code and normalized to uppercase. SDKs
+//     that already send a currency keep working exactly as before.
+//  2. gw.Currency — the merchant's configured default currency for this
+//     gateway, if the merchant has explicitly set one.
+//  3. paymentmodel.DefaultCurrency ("USD") — the global backend default,
+//     used only when neither of the above is present.
+func resolveCurrency(requested string, gw *paymentmodel.PaymentGateway) (string, error) {
+	if requested == "" {
+		return gw.ResolveCurrency(""), nil
+	}
+	normalized := strings.ToUpper(strings.TrimSpace(requested))
+	if len(normalized) != 3 {
+		return "", paymenterrors.ErrInvalidCurrency
+	}
+	for _, c := range normalized {
+		if c < 'A' || c > 'Z' {
+			return "", paymenterrors.ErrInvalidCurrency
+		}
+	}
+	return normalized, nil
+}
+
+// waafiStatusToTxStatus converts a WaafiPay response into a canonical status string.
+func waafiStatusToTxStatus(resp *waaficlient.Response) string {
+	if resp.IsSuccess() {
+		return paymentmodel.TxApproved
+	}
+	switch resp.ResponseCode {
+	case "5007":
+		return paymentmodel.TxTimeout
+	case "5009":
+		return paymentmodel.TxDeclined
+	case "5050":
+		return paymentmodel.TxCancelled
+	}
+	return paymentmodel.TxFailed
+}
+
+// ── Gateway configuration ─────────────────────────────────────────────────────
+
+func (s *paymentService) SaveGateway(ctx context.Context, projectID uuid.UUID, req paymentdto.SaveGatewayRequest) (*paymentmodel.PaymentGateway, error) {
+	if req.Environment != paymentmodel.EnvSandbox && req.Environment != paymentmodel.EnvProduction {
+		req.Environment = paymentmodel.EnvSandbox
+	}
+
+	// Encrypt credentials before persisting.
+	var apiKeyEnc, hppKeyEnc string
+	if req.APIKey != "" {
+		enc, err := crypto.Encrypt(s.encKey, req.APIKey)
+		if err != nil {
+			return nil, fmt.Errorf("payment: encrypt api_key: %w", err)
+		}
+		apiKeyEnc = enc
+	}
+	if req.HPPKey != "" {
+		enc, err := crypto.Encrypt(s.encKey, req.HPPKey)
+		if err != nil {
+			return nil, fmt.Errorf("payment: encrypt hpp_key: %w", err)
+		}
+		hppKeyEnc = enc
+	}
+
+	// If the gateway already exists, preserve existing encrypted values when
+	// the caller did not supply a new plaintext secret (empty string = no change).
+	existing, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err == nil {
+		// Gateway exists — only overwrite encrypted fields when new value provided.
+		if apiKeyEnc == "" {
+			apiKeyEnc = existing.APIKeyEncrypted
+		}
+		if hppKeyEnc == "" {
+			hppKeyEnc = existing.HPPKeyEncrypted
+		}
+	}
+
+	// Normalize the merchant-configured currency, if supplied. An empty value
+	// is a valid, meaningful state — "the merchant has not configured one" —
+	// distinct from an invalid one, so it is not defaulted here; resolution
+	// to paymentmodel.DefaultCurrency happens at request time.
+	currency := strings.ToUpper(strings.TrimSpace(req.Currency))
+	if currency != "" && len(currency) != 3 {
+		return nil, paymenterrors.ErrInvalidCurrency
+	}
+
+	gw := &paymentmodel.PaymentGateway{
+		ProjectID:       projectID,
+		Gateway:         paymentmodel.GatewayWaafipay,
+		Status:          paymentmodel.GatewayStatusActive,
+		Environment:     req.Environment,
+		MerchantUID:     req.MerchantUID,
+		APIUserID:       req.APIUserID,
+		APIKeyEncrypted: apiKeyEnc,
+		APIURL:          req.APIURL,
+		StoreID:         req.StoreID,
+		HPPKeyEncrypted: hppKeyEnc,
+		Currency:        currency,
+		HealthStatus:    paymentmodel.HealthUnknown,
+	}
+
+	saved, err := s.repo.UpsertGateway(ctx, gw)
+	if err != nil {
+		return nil, fmt.Errorf("payment: save gateway: %w", err)
+	}
+	// Never expose encrypted keys in the response.
+	saved.APIKeyEncrypted = ""
+	saved.HPPKeyEncrypted = ""
+	return saved, nil
+}
+
+func (s *paymentService) GetGateway(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentGateway, error) {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil {
+		return nil, err
+	}
+	gw.APIKeyEncrypted = ""
+	gw.HPPKeyEncrypted = ""
+	return gw, nil
+}
+
+func (s *paymentService) ListGateways(ctx context.Context, projectID uuid.UUID) ([]*paymentmodel.PaymentGateway, error) {
+	gws, err := s.repo.ListGateways(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	for _, g := range gws {
+		g.APIKeyEncrypted = ""
+		g.HPPKeyEncrypted = ""
+	}
+	return gws, nil
+}
+
+func (s *paymentService) UpdateGatewayStatus(ctx context.Context, projectID uuid.UUID, req paymentdto.UpdateGatewayStatusRequest) error {
+	if req.Status != paymentmodel.GatewayStatusActive && req.Status != paymentmodel.GatewayStatusInactive {
+		return paymenterrors.ErrInvalidGateway
+	}
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil {
+		return err
+	}
+	return s.repo.UpdateGatewayStatus(ctx, gw.ID, projectID, req.Status)
+}
+
+func (s *paymentService) DeleteGateway(ctx context.Context, projectID uuid.UUID) error {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil {
+		return err
+	}
+	return s.repo.DeleteGateway(ctx, gw.ID, projectID)
+}
+
+// CheckGatewayHealth performs a lightweight transaction lookup to test connectivity.
+func (s *paymentService) CheckGatewayHealth(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentGateway, error) {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil {
+		return nil, err
+	}
+
+	health := paymentmodel.HealthHealthy
+	message := "Connected successfully"
+
+	if !gw.HasHPPCredentials() && !gw.HasAPICredentials() {
+		health = paymentmodel.HealthUnhealthy
+		message = "No credentials configured"
+	} else if gw.HasHPPCredentials() {
+		hppKey, decErr := s.decryptHPPKey(gw)
+		if decErr != nil {
+			health = paymentmodel.HealthUnhealthy
+			message = "HPP key decryption failed"
+		} else {
+			// Use HPP_GETTRANINFO with a dummy reference to probe connectivity.
+			resp, callErr := s.client.TransactionLookup(ctx, apiURL(gw), waaficlient.TransactionLookupParams{
+				MerchantUID: gw.MerchantUID,
+				StoreID:     gw.StoreID,
+				HPPKey:      hppKey,
+				ReferenceID: "health-check-probe",
+			})
+			if callErr != nil {
+				health = paymentmodel.HealthUnhealthy
+				message = callErr.Error()
+			} else if resp.ResponseCode != "2001" && resp.ResponseCode != "2006" {
+				// 2006 = "record not found" which is still a valid authenticated response.
+				health = paymentmodel.HealthUnhealthy
+				message = resp.ResponseMsg
+			}
+		}
+	}
+
+	if err := s.repo.UpdateGatewayHealth(ctx, gw.ID, health, message); err != nil {
+		slog.Error("payment: update gateway health", "error", err)
+	}
+
+	gw.HealthStatus = health
+	gw.HealthMessage = message
+	gw.APIKeyEncrypted = ""
+	gw.HPPKeyEncrypted = ""
+	return gw, nil
+}
+
+// ── Purchase ──────────────────────────────────────────────────────────────────
+
+func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req paymentdto.PurchaseRequest) (*paymentdto.PaymentResult, error) {
+	if req.Phone == "" {
+		return nil, paymenterrors.ErrMissingPhone
+	}
+	if req.Amount <= 0 {
+		return nil, paymenterrors.ErrInvalidAmount
+	}
+	if req.ReferenceID == "" {
+		return nil, paymenterrors.ErrMissingReference
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, true, false)
+	if err != nil {
+		return nil, err
+	}
+	currency, err := resolveCurrency(req.Currency, gw)
+	if err != nil {
+		return nil, err
+	}
+	apiKey, err := s.decryptAPIKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpPurchase, currency, map[string]interface{}{
+		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID, "invoice_id": req.InvoiceID,
+	})
+
+	start := time.Now()
+	resp, callErr := s.client.Purchase(ctx, apiURL(gw), waaficlient.PurchaseParams{
+		MerchantUID: gw.MerchantUID,
+		APIUserID:   gw.APIUserID,
+		APIKey:      apiKey,
+		Phone:       req.Phone,
+		Amount:      req.Amount,
+		Currency:    currency,
+		ReferenceID: req.ReferenceID,
+		InvoiceID:   req.InvoiceID,
+		Description: req.Description,
+	})
+	dur := time.Since(start)
+
+	// Sanitized request log — no credentials.
+	reqData := map[string]interface{}{
+		"phone": req.Phone, "amount": req.Amount, "currency": currency,
+		"reference_id": req.ReferenceID, "description": req.Description,
+	}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpPurchase, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpPurchase, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpPurchase, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:         resp.StringParam("transactionId"),
+		ReferenceID:           req.ReferenceID,
+		Amount:                &req.Amount,
+		Currency:              currency,
+		Phone:                 req.Phone,
+		Description:           resp.ResponseMsg,
+		ProviderResponseCode:  resp.ResponseCode,
+		ProviderErrorCode:     resp.ErrorCode,
+		HTTPStatus:            resp.HTTPStatus,
+		Raw:                   resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpPurchase, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpPurchase, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Reversal ──────────────────────────────────────────────────────────────────
+
+func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req paymentdto.ReversalRequest) (*paymentdto.PaymentResult, error) {
+	if req.TransactionID == "" {
+		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, true, false)
+	if err != nil {
+		return nil, err
+	}
+	apiKey, err := s.decryptAPIKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpReversal, "", map[string]interface{}{"transaction_id": req.TransactionID})
+
+	start := time.Now()
+	resp, callErr := s.client.Reversal(ctx, apiURL(gw), waaficlient.ReversalParams{
+		MerchantUID:   gw.MerchantUID,
+		APIUserID:     gw.APIUserID,
+		APIKey:        apiKey,
+		TransactionID: req.TransactionID,
+		Description:   req.Description,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{"transaction_id": req.TransactionID, "description": req.Description}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpReversal, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpReversal, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpReversal, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        req.TransactionID,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpReversal, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpReversal, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Preauthorize ──────────────────────────────────────────────────────────────
+
+func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, req paymentdto.PreauthorizeRequest) (*paymentdto.PaymentResult, error) {
+	if req.Phone == "" {
+		return nil, paymenterrors.ErrMissingPhone
+	}
+	if req.Amount <= 0 {
+		return nil, paymenterrors.ErrInvalidAmount
+	}
+	if req.ReferenceID == "" {
+		return nil, paymenterrors.ErrMissingReference
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, true, false)
+	if err != nil {
+		return nil, err
+	}
+	currency, err := resolveCurrency(req.Currency, gw)
+	if err != nil {
+		return nil, err
+	}
+	apiKey, err := s.decryptAPIKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpPreauthorize, currency, map[string]interface{}{
+		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID,
+	})
+
+	start := time.Now()
+	resp, callErr := s.client.Preauthorize(ctx, apiURL(gw), waaficlient.PreauthorizeParams{
+		MerchantUID: gw.MerchantUID,
+		APIUserID:   gw.APIUserID,
+		APIKey:      apiKey,
+		Phone:       req.Phone,
+		Amount:      req.Amount,
+		Currency:    currency,
+		ReferenceID: req.ReferenceID,
+		Description: req.Description,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{
+		"phone": req.Phone, "amount": req.Amount, "currency": currency,
+		"reference_id": req.ReferenceID,
+	}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpPreauthorize, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpPreauthorize, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpPreauthorize, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          req.ReferenceID,
+		Amount:               &req.Amount,
+		Currency:             currency,
+		Phone:                req.Phone,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpPreauthorize, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpPreauthorize, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Commit ────────────────────────────────────────────────────────────────────
+
+func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req paymentdto.CommitRequest) (*paymentdto.PaymentResult, error) {
+	if req.TransactionID == "" {
+		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, true, false)
+	if err != nil {
+		return nil, err
+	}
+	apiKey, err := s.decryptAPIKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpCommit, "", map[string]interface{}{"transaction_id": req.TransactionID})
+
+	start := time.Now()
+	resp, callErr := s.client.Commit(ctx, apiURL(gw), waaficlient.CommitParams{
+		MerchantUID:   gw.MerchantUID,
+		APIUserID:     gw.APIUserID,
+		APIKey:        apiKey,
+		TransactionID: req.TransactionID,
+		Description:   req.Description,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{"transaction_id": req.TransactionID}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpCommit, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpCommit, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpCommit, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        req.TransactionID,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpCommit, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpCommit, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Cancel ────────────────────────────────────────────────────────────────────
+
+func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req paymentdto.CancelRequest) (*paymentdto.PaymentResult, error) {
+	if req.TransactionID == "" {
+		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, true, false)
+	if err != nil {
+		return nil, err
+	}
+	apiKey, err := s.decryptAPIKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpCancel, "", map[string]interface{}{"transaction_id": req.TransactionID})
+
+	start := time.Now()
+	resp, callErr := s.client.Cancel(ctx, apiURL(gw), waaficlient.CancelParams{
+		MerchantUID:   gw.MerchantUID,
+		APIUserID:     gw.APIUserID,
+		APIKey:        apiKey,
+		TransactionID: req.TransactionID,
+		Description:   req.Description,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{"transaction_id": req.TransactionID}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpCancel, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpCancel, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpCancel, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        req.TransactionID,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpCancel, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpCancel, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── HPP Purchase ──────────────────────────────────────────────────────────────
+
+func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, req paymentdto.HPPPurchaseRequest) (*paymentdto.PaymentResult, error) {
+	if req.Amount <= 0 {
+		return nil, paymenterrors.ErrInvalidAmount
+	}
+	if req.ReferenceID == "" {
+		return nil, paymenterrors.ErrMissingReference
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, false, true)
+	if err != nil {
+		return nil, err
+	}
+	currency, err := resolveCurrency(req.Currency, gw)
+	if err != nil {
+		return nil, err
+	}
+	hppKey, err := s.decryptHPPKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpHPPPurchase, currency, map[string]interface{}{
+		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID,
+	})
+
+	start := time.Now()
+	resp, callErr := s.client.HPPPurchase(ctx, apiURL(gw), waaficlient.HPPPurchaseParams{
+		MerchantUID:        gw.MerchantUID,
+		StoreID:            gw.StoreID,
+		HPPKey:             hppKey,
+		Phone:              req.Phone,
+		Amount:             req.Amount,
+		Currency:           currency,
+		ReferenceID:        req.ReferenceID,
+		Description:        req.Description,
+		SuccessCallbackURL: req.SuccessCallbackURL,
+		FailureCallbackURL: req.FailureCallbackURL,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{
+		"phone": req.Phone, "amount": req.Amount, "currency": currency,
+		"reference_id": req.ReferenceID,
+	}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpHPPPurchase, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpHPPPurchase, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpHPPPurchase, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		ReferenceID:          req.ReferenceID,
+		OrderID:              resp.StringParam("orderId"),
+		Amount:               &req.Amount,
+		Currency:             currency,
+		Phone:                req.Phone,
+		HPPUrl:               resp.StringParam("hppUrl"),
+		DirectLink:           resp.StringParam("directPaymentLink"),
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpHPPPurchase, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpHPPPurchase, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Refund ────────────────────────────────────────────────────────────────────
+
+func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req paymentdto.RefundRequest) (*paymentdto.PaymentResult, error) {
+	if req.Amount <= 0 {
+		return nil, paymenterrors.ErrInvalidAmount
+	}
+	if req.TransactionID == "" && req.ReferenceID == "" {
+		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, false, true)
+	if err != nil {
+		return nil, err
+	}
+	hppKey, err := s.decryptHPPKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpHPPRefund, "", map[string]interface{}{
+		"transaction_id": req.TransactionID, "reference_id": req.ReferenceID, "amount": req.Amount,
+	})
+
+	start := time.Now()
+	resp, callErr := s.client.HPPRefund(ctx, apiURL(gw), waaficlient.HPPRefundParams{
+		MerchantUID:   gw.MerchantUID,
+		StoreID:       gw.StoreID,
+		HPPKey:        hppKey,
+		TransactionID: req.TransactionID,
+		ReferenceID:   req.ReferenceID,
+		Amount:        req.Amount,
+		Description:   req.Description,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{
+		"transaction_id": req.TransactionID, "reference_id": req.ReferenceID,
+		"amount": req.Amount,
+	}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpHPPRefund, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpHPPRefund, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpHPPRefund, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        req.TransactionID,
+		ReferenceID:          req.ReferenceID,
+		Amount:               &req.Amount,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	logStatus, errMsg := paymentmodel.LogSuccess, ""
+	if !resp.IsSuccess() {
+		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
+	}
+	s.auditLog(ctx, projectID, paymentmodel.OpHPPRefund, logStatus, reqData, respData, dur, errMsg)
+	s.recordTransaction(ctx, gw, paymentmodel.OpHPPRefund, result, respData)
+
+	if !resp.IsSuccess() {
+		return result, declinedErr(resp)
+	}
+	return result, nil
+}
+
+// ── Transaction Lookup ────────────────────────────────────────────────────────
+
+func (s *paymentService) TransactionLookup(ctx context.Context, projectID uuid.UUID, req paymentdto.TransactionLookupRequest) (*paymentdto.PaymentResult, error) {
+	if req.ReferenceID == "" && req.TransactionID == "" {
+		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	gw, err := s.loadGateway(ctx, projectID, false, true)
+	if err != nil {
+		return nil, err
+	}
+	hppKey, err := s.decryptHPPKey(gw)
+	if err != nil {
+		return nil, err
+	}
+
+	logGatewayRequest(projectID, gw, paymentmodel.OpTransactionLookup, "", map[string]interface{}{
+		"reference_id": req.ReferenceID, "transaction_id": req.TransactionID,
+	})
+
+	start := time.Now()
+	resp, callErr := s.client.TransactionLookup(ctx, apiURL(gw), waaficlient.TransactionLookupParams{
+		MerchantUID:   gw.MerchantUID,
+		StoreID:       gw.StoreID,
+		HPPKey:        hppKey,
+		ReferenceID:   req.ReferenceID,
+		TransactionID: req.TransactionID,
+	})
+	dur := time.Since(start)
+
+	reqData := map[string]interface{}{"reference_id": req.ReferenceID, "transaction_id": req.TransactionID}
+	if callErr != nil {
+		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpTransactionLookup, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
+		s.auditLog(ctx, projectID, paymentmodel.OpTransactionLookup, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
+		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
+	}
+	logGatewayResponse(projectID, paymentmodel.OpTransactionLookup, resp, dur)
+
+	status := waafiStatusToTxStatus(resp)
+	if !resp.IsSuccess() {
+		status = paymentmodel.TxUnknown
+	}
+	result := &paymentdto.PaymentResult{
+		Status:               status,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          req.ReferenceID,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
+	}
+
+	respData := waafiRespData(resp)
+	s.auditLog(ctx, projectID, paymentmodel.OpTransactionLookup, paymentmodel.LogSuccess, reqData, respData, dur, "")
+	return result, nil
+}
+
+// ── Transactions ──────────────────────────────────────────────────────────────
+
+func (s *paymentService) GetTransaction(ctx context.Context, projectID, id uuid.UUID) (*paymentmodel.PaymentTransaction, error) {
+	return s.repo.GetTransactionByID(ctx, id, projectID)
+}
+
+func (s *paymentService) ListTransactions(ctx context.Context, projectID uuid.UUID, f paymentdto.TransactionFilter) ([]*paymentmodel.PaymentTransaction, int, error) {
+	if f.Limit <= 0 {
+		f.Limit = 20
+	}
+	return s.repo.ListTransactions(ctx, projectID, f.Operation, f.Status, f.Limit, f.Offset)
+}
+
+// ── Logs & Analytics ──────────────────────────────────────────────────────────
+
+func (s *paymentService) ListLogs(ctx context.Context, projectID uuid.UUID, f paymentdto.LogFilter) ([]*paymentmodel.PaymentLog, int, error) {
+	if f.Limit <= 0 {
+		f.Limit = 20
+	}
+	return s.repo.ListLogs(ctx, projectID, f.Operation, f.Status, f.Limit, f.Offset)
+}
+
+func (s *paymentService) GetAnalytics(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentAnalytics, error) {
+	return s.repo.GetAnalytics(ctx, projectID)
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+

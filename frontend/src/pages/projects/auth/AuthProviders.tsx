@@ -1,0 +1,180 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
+import ProviderCard from '../../../components/auth/ProviderCard';
+import EmailProviderModal from '../../../components/auth/EmailProviderModal';
+import GoogleProviderModal from '../../../components/auth/GoogleProviderModal';
+import FacebookProviderModal from '../../../components/auth/FacebookProviderModal';
+import PhoneProviderModal from '../../../components/auth/PhoneProviderModal';
+import { authProviderService, authIntegrationService } from '../../../services/auth-module.service';
+import type {
+  AuthIntegration,
+  AuthProvider,
+  ProviderType,
+  UpsertEmailProviderPayload,
+  UpsertGoogleProviderPayload,
+  UpsertFacebookProviderPayload,
+  UpsertPhoneProviderPayload,
+} from '../../../types/auth-module.types';
+import { PROVIDER_ORDER } from '../../../types/auth-module.types';
+
+export default function AuthProviders() {
+  const { id: projectId } = useParams<{ id: string }>();
+
+  const [providers, setProviders] = useState<AuthProvider[]>([]);
+  const [integrations, setIntegrations] = useState<AuthIntegration[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeModal, setActiveModal] = useState<ProviderType | null>(null);
+
+  // Initial data load — shows a full-page skeleton while in flight.
+  const fetchAll = useCallback(() => {
+    if (!projectId) return;
+    setLoading(true);
+    Promise.all([
+      authProviderService.list(projectId),
+      authIntegrationService.list(projectId),
+    ])
+      .then(([p, i]) => { setProviders(p); setIntegrations(i); })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
+      .finally(() => setLoading(false));
+  }, [projectId]);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  // refreshAll is used after a save. It does NOT touch the loading flag so the
+  // page stays visible. Must be awaited by callers to prevent modal from closing
+  // before updated data is in state (avoids race-condition stale-data on re-open).
+  async function refreshAll(): Promise<void> {
+    if (!projectId) return;
+    const [p, i] = await Promise.all([
+      authProviderService.list(projectId!),
+      authIntegrationService.list(projectId!),
+    ]);
+    setProviders(p);
+    setIntegrations(i);
+  }
+
+  function getProvider(type: ProviderType): AuthProvider | null {
+    return providers.find((p) => p.provider === type) ?? null;
+  }
+
+  function getIntegrationsByProvider(...providers: Array<'resend' | 'africastalking' | 'hormuud' | 'google' | 'facebook'>): AuthIntegration[] {
+    const set = new Set(providers);
+    return integrations.filter((i) => set.has(i.provider));
+  }
+
+  async function handleUpsertEmail(payload: UpsertEmailProviderPayload) {
+    await authProviderService.upsertEmail(projectId!, payload);
+    await refreshAll();
+  }
+
+  async function handleUpsertGoogle(payload: UpsertGoogleProviderPayload) {
+    await authProviderService.upsertGoogle(projectId!, payload);
+    await refreshAll();
+  }
+
+  async function handleUpsertFacebook(payload: UpsertFacebookProviderPayload) {
+    await authProviderService.upsertFacebook(projectId!, payload);
+    await refreshAll();
+  }
+
+  async function handleUpsertPhone(payload: UpsertPhoneProviderPayload) {
+    await authProviderService.upsertPhone(projectId!, payload);
+    await refreshAll();
+  }
+
+  if (loading) return <PageShell><LoadingSkeleton /></PageShell>;
+  if (error) return <PageShell><ErrorMsg message={error} /></PageShell>;
+
+  return (
+    <PageShell>
+      {/* Header */}
+      <div style={{ marginBottom: 24 }}>
+        <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+          Providers
+        </h1>
+        <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
+          Configure authentication methods. Credentials are managed separately in Integrations.
+        </p>
+      </div>
+
+      {/* Provider cards */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 640 }}>
+        {PROVIDER_ORDER.map((type) => (
+          <ProviderCard
+            key={type}
+            provider={type}
+            data={getProvider(type)}
+            onManage={() => setActiveModal(type)}
+          />
+        ))}
+      </div>
+
+      {/* Modals */}
+      {activeModal === 'email' && (
+        <EmailProviderModal
+          provider={getProvider('email')}
+          integrations={getIntegrationsByProvider('resend')}
+          onClose={() => setActiveModal(null)}
+          onSave={handleUpsertEmail}
+        />
+      )}
+      {activeModal === 'google' && (
+        <GoogleProviderModal
+          provider={getProvider('google')}
+          integrations={getIntegrationsByProvider('google')}
+          onClose={() => setActiveModal(null)}
+          onSave={handleUpsertGoogle}
+        />
+      )}
+      {activeModal === 'facebook' && (
+        <FacebookProviderModal
+          provider={getProvider('facebook')}
+          integrations={getIntegrationsByProvider('facebook')}
+          onClose={() => setActiveModal(null)}
+          onSave={handleUpsertFacebook}
+        />
+      )}
+      {activeModal === 'phone' && (
+        <PhoneProviderModal
+          provider={getProvider('phone')}
+          integrations={getIntegrationsByProvider('africastalking', 'hormuud')}
+          onClose={() => setActiveModal(null)}
+          onSave={handleUpsertPhone}
+        />
+      )}
+    </PageShell>
+  );
+}
+
+function PageShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={{ padding: '28px 32px', maxWidth: 900 }}>
+      {children}
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {[1, 2, 3, 4].map((i) => (
+        <div key={i} style={{
+          height: 76, borderRadius: 'var(--radius-lg)',
+          backgroundColor: 'var(--bg-secondary)',
+          border: '1px solid var(--border-default)',
+          animation: 'pulse 1.5s ease-in-out infinite',
+        }} />
+      ))}
+      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}`}</style>
+    </div>
+  );
+}
+
+function ErrorMsg({ message }: { message: string }) {
+  return (
+    <div style={{ padding: '12px 16px', borderRadius: 'var(--radius-md)', backgroundColor: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', fontSize: 'var(--text-sm)', color: 'var(--error)' }}>
+      {message}
+    </div>
+  );
+}

@@ -1,0 +1,82 @@
+import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+
+const PAYMENT_NAV = [
+  { label: 'Overview',     path: 'overview' },
+  { label: 'Gateways',     path: 'gateways' },
+  { label: 'Transactions', path: 'transactions' },
+  { label: 'Logs',         path: 'logs' },
+  { label: 'Analytics',    path: 'analytics' },
+];
+
+export default function PaymentLayout() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = `/dashboard/projects/${id}/payment`;
+
+  return (
+    <div style={{ display: 'flex', minHeight: 'calc(100vh - 56px)' }}>
+      {/* Payment sub-sidebar */}
+      <aside style={{
+        width: 180,
+        flexShrink: 0,
+        borderRight: '1px solid var(--border-default)',
+        padding: '20px 8px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+      }}>
+        <div style={{
+          padding: '0 12px 10px',
+          fontSize: '0.65rem',
+          fontWeight: 'var(--font-semibold)',
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: 'var(--text-tertiary)',
+        }}>
+          Payment Gateways
+        </div>
+
+        {PAYMENT_NAV.map((item) => {
+          const fullPath = `${basePath}/${item.path}`;
+          const isActive =
+            location.pathname === fullPath ||
+            location.pathname.startsWith(fullPath + '/');
+
+          return (
+            <button
+              key={item.path}
+              onClick={() => navigate(fullPath)}
+              style={{
+                width: '100%',
+                textAlign: 'left',
+                padding: '7px 12px',
+                borderRadius: 'var(--radius-md)',
+                border: 'none',
+                backgroundColor: isActive ? 'var(--bg-tertiary)' : 'transparent',
+                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: isActive ? 'var(--font-medium)' : 'var(--font-regular)',
+                cursor: 'pointer',
+                transition: 'background-color var(--transition-fast), color var(--transition-fast)',
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive) e.currentTarget.style.backgroundColor = 'var(--bg-overlay)';
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </aside>
+
+      {/* Payment content */}
+      <div style={{ flex: 1, overflow: 'auto' }}>
+        <Outlet />
+      </div>
+    </div>
+  );
+}

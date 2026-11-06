@@ -1,0 +1,57 @@
+// Package routes registers the SDK-facing storage routes.
+//
+// Route table — API-key protected:
+//
+//	POST   /v1/storage/buckets                          — create bucket (write key)
+//	GET    /v1/storage/buckets                          — list active buckets (read key)
+//	GET    /v1/storage/buckets/:bucketId                — get bucket (read key)
+//	PATCH  /v1/storage/buckets/:bucketId                — update bucket (write key)
+//	DELETE /v1/storage/buckets/:bucketId                — delete bucket (delete key)
+//	GET    /v1/storage/buckets/:bucketId/files          — list files in bucket (read key)
+//	POST   /v1/storage/files/upload                     — upload file (multipart, write key)
+//	GET    /v1/storage/files/:fileId                    — get file metadata (read key)
+//	DELETE /v1/storage/files/:fileId                    — delete file (write key)
+//	POST   /v1/storage/uploads                          — initiate chunked upload (write key)
+//	GET    /v1/storage/uploads/:uploadId                — get upload session status (read key)
+package sdkstorageroutes
+
+import (
+	"github.com/gofiber/fiber/v2"
+	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
+	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
+	sdkStorageHandler "superso.io/core/internal/modules/storage/sdk/handler"
+	storageservice "superso.io/core/internal/modules/storage/service"
+)
+
+// RegisterSDKStorageRoutes mounts all SDK storage routes on the Fiber app.
+func RegisterSDKStorageRoutes(
+	app *fiber.App,
+	svcs *storageservice.StorageServices,
+	akRepo apiKeyRepo.APIKeyRepository,
+	jwtSecret string,
+) {
+	h := sdkStorageHandler.NewSDKStorageHandler(svcs)
+
+	readKey   := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
+	writeKey  := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
+	deleteKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "delete") }
+
+	s := app.Group("/v1/storage")
+
+	// Buckets — management (write/delete) + read
+	s.Post("/buckets", writeKey(), h.CreateBucket)
+	s.Get("/buckets", readKey(), h.ListBuckets)
+	s.Get("/buckets/:bucketId", readKey(), h.GetBucket)
+	s.Patch("/buckets/:bucketId", writeKey(), h.UpdateBucket)
+	s.Delete("/buckets/:bucketId", deleteKey(), h.DeleteBucket)
+	s.Get("/buckets/:bucketId/files", readKey(), h.ListFiles)
+
+	// Files — literal routes must come before :fileId param routes
+	s.Post("/files/upload", writeKey(), h.UploadFile)
+	s.Get("/files/:fileId", readKey(), h.GetFile)
+	s.Delete("/files/:fileId", writeKey(), h.DeleteFile)
+
+	// Chunked uploads
+	s.Post("/uploads", writeKey(), h.InitiateUpload)
+	s.Get("/uploads/:uploadId", readKey(), h.GetUpload)
+}

@@ -1,0 +1,226 @@
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.UI_TOOLS + '/playwright');
+
+const ui = 'http://localhost:' + (process.env.WEBSITE_TEST_UI_PORT || '5176');
+const apiOrigin = 'http://localhost:' + (process.env.WEBSITE_TEST_API_PORT || '18083');
+const api = apiOrigin + '/api/v1';
+const publicPath = '/website-settings/login';
+const settingsPath = '/admin/website-settings';
+const email = process.env.SUPERSO_TEST_OWNER_EMAIL;
+const password = process.env.SUPERSO_TEST_OWNER_PASSWORD;
+const testCloud = process.env.WEBSITE_TEST_CLOUDINARY === '1';
+
+async function call(path, { method = 'GET', token, data } = {}) {
+  const headers = token ? { Authorization: 'Bearer ' + token } : {};
+  if (data && !(data instanceof FormData)) headers['Content-Type'] = 'application/json';
+  const response = await fetch(api + path, {
+    method, headers, body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
+  });
+  return { status: response.status, data: (await response.json()).data };
+}
+
+async function main() {
+  assert.equal(process.env.WEBSITE_TEST_DISPOSABLE, '1');
+  const ready = await fetch(apiOrigin + '/ready');
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: 'ok', database: 'ok' });
+  const owner = await call('/admin/login', { method: 'POST', data: { email, password } });
+  assert.equal(owner.status, 200);
+  const token = owner.data.token;
+  assert.equal((await call(settingsPath)).status, 401);
+  const svg = new FormData();
+  svg.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'], { type: 'image/png' }), 'fake.png');
+  assert.equal((await call(settingsPath + '/assets', { method: 'POST', data: svg })).status, 401);
+  assert.equal((await call(settingsPath + '/assets', { method: 'POST', data: svg, token })).status, 422);
+  const developerEmail = 'website-developer@example.test';
+  assert.equal((await call('/admin/developers', { method: 'POST', token, data: {
+    email: developerEmail, username: 'websitedev', full_name: 'Website Developer', phone: '+254700000019',
+    password, confirm_password: password,
+  } })).status, 201);
+  const developer = await call('/admin/login', { method: 'POST', data: { email: developerEmail, password } });
+  assert.equal(developer.status, 200);
+  assert.equal((await call(settingsPath, { token: developer.data.token })).status, 403);
+  assert.equal((await call(settingsPath + '/assets', { method: 'POST', token: developer.data.token, data: svg })).status, 403);
+  for (const [method, suffix] of [['PUT', ''], ['POST', '/publish'], ['POST', '/discard'], ['POST', '/restore']]) {
+    const data = { revision: 1 };
+    assert.equal((await call(settingsPath + suffix, { method, data })).status, 401);
+    assert.equal((await call(settingsPath + suffix, { method, data, token: developer.data.token })).status, 403);
+  }
+  console.log('PASS anonymous/developer settings and asset authorization; disguised SVG rejected');
+
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const admin = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const guest = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await admin.goto(ui + '/login');
+    await admin.getByLabel('Email', { exact: true }).fill(email);
+    await admin.getByLabel('Password', { exact: true }).fill(password);
+    await admin.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await admin.waitForURL('**/admin');
+    for (const width of [390, 768, 1440]) {
+      await admin.setViewportSize({ width, height: 900 });
+      await admin.getByRole('link', { name: 'Superso Live Admin', exact: true }).waitFor();
+    }
+    const loading = admin.waitForResponse(response => response.url() === api + settingsPath &&
+      response.request().method() === 'GET' && response.status() === 200);
+    await admin.getByRole('link', { name: 'Website Settings' }).click();
+    const loaded = await loading;
+    assert.match(loaded.headers()['content-type'], /application\/json/);
+    assert.equal((await loaded.json()).data.draft.name, 'Superso Live');
+    console.log('PASS Chrome Network GET ' + loaded.url() + ' 200 JSON from Go');
+    await admin.getByRole('heading', { name: 'Website Settings', exact: true }).waitFor();
+    await admin.getByLabel('Platform display name').fill('Orbit Developer Console');
+    await admin.getByLabel('Welcome heading').fill('Build on Orbit');
+    await admin.getByLabel('Supporting description').fill('Your developer workspace.');
+    await admin.getByLabel('Owner display name', { exact: true }).fill('Platform contact');
+    await admin.getByLabel('Contact email', { exact: true }).fill('contact@example.test');
+    await admin.getByLabel('Heading font', { exact: true }).selectOption('serif');
+    await admin.getByLabel('Appearance', { exact: true }).selectOption('light');
+    await admin.getByRole('combobox', { name: 'Login layout', exact: true }).selectOption('split');
+    await admin.getByText('Build on Orbit', { exact: true }).waitFor();
+    await admin.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await admin.getByText('Draft saved', { exact: false }).waitFor();
+    await admin.reload();
+    assert.equal(await admin.getByLabel('Welcome heading').inputValue(), 'Build on Orbit');
+    console.log('PASS saved draft reload reads persisted PostgreSQL settings');
+    await guest.goto(ui + '/login');
+    await guest.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
+    assert.equal((await call(publicPath)).data.settings.heading, 'Welcome back');
+
+    if (testCloud) {
+      async function uploadLogo(label, color) {
+        const dataURL = await admin.evaluate(fill => {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 32;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = fill;
+          ctx.fillRect(0, 0, 32, 32);
+          return canvas.toDataURL('image/png');
+        }, color);
+        const uploaded = admin.waitForResponse(response =>
+          response.request().method() === 'POST' && response.url().endsWith('/website-settings/assets'));
+        await admin.getByLabel(label, { exact: true }).setInputFiles({
+          name: 'branding-test.png', mimeType: 'image/png', buffer: Buffer.from(dataURL.split(',')[1], 'base64'),
+        });
+        const response = await uploaded;
+        assert.equal(response.status(), 201);
+        return (await response.json()).data.id;
+      }
+      const original = await uploadLogo('Upload Main logo', '#7864d9');
+      await admin.getByLabel('Replace Main logo', { exact: true }).waitFor();
+      const replacement = await uploadLogo('Replace Main logo', '#252d50');
+      assert.notEqual(original, replacement);
+      await admin.getByText('Image uploaded.', { exact: false }).waitFor();
+      assert.deepEqual((await call(publicPath)).data.assets, {});
+    }
+
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await guest.reload();
+    await guest.getByRole('heading', { name: 'Build on Orbit', exact: true }).waitFor();
+    const live = (await call(publicPath)).data;
+    assert.equal(live.settings.name, 'Orbit Developer Console');
+    assert.equal(live.settings.owner_email, '');
+    assert.equal(live.settings.owner_name, '');
+    assert.equal(await guest.getByText('Platform contact', { exact: true }).count(), 0);
+    assert.equal(live.settings.layout, 'split');
+    assert.equal(live.settings.heading_font, 'serif');
+    assert.equal(live.settings.theme, 'light');
+    assert.ok(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const presentation = guest.locator('.website-login');
+    assert.equal(await presentation.getAttribute('data-theme'), 'light');
+    assert.equal(await presentation.getAttribute('data-layout'), 'split');
+    const titleFont = await guest.getByRole('heading', { name: 'Build on Orbit' }).evaluate(el => getComputedStyle(el).fontFamily);
+    assert.match(titleFont, /Georgia/);
+    const duration = await guest.locator('.website-login__frame').evaluate(el => getComputedStyle(el).animationDuration);
+    assert.ok(Number.parseFloat(duration) < .01);
+    await guest.setViewportSize({ width: 1440, height: 900 });
+    assert.ok(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await guest.setViewportSize({ width: 390, height: 844 });
+    if (testCloud) {
+      const url = live.assets[live.settings.logo];
+      assert.ok(url);
+      assert.equal((await fetch(url)).status, 200);
+      await guest.waitForFunction(asset => [...document.images].some(img => img.src === asset && img.naturalWidth > 0), url);
+      await admin.getByRole('button', { name: 'Remove Main logo' }).click();
+      console.log('PASS real Cloudinary upload and replacement, published CDN retrieval, browser rendering and editor removal');
+    }
+    console.log('PASS real browser unsaved preview, saved draft isolation, publish, mobile refresh and responsive layout');
+
+    await admin.getByLabel('Show owner information publicly', { exact: false }).check();
+    await admin.getByLabel('Owner display name', { exact: true }).fill('Platform contact');
+    await admin.getByLabel('Contact email', { exact: true }).fill('contact@example.test');
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await guest.reload();
+    await guest.getByRole('link', { name: 'contact@example.test' }).waitFor();
+    if (testCloud) assert.deepEqual((await call(publicPath)).data.assets, {});
+
+    await admin.getByRole('button', { name: 'Restore previous publication' }).click();
+    await admin.getByRole('button', { name: 'Restore publication', exact: true }).click();
+    await admin.getByText('Previous publication restored.', { exact: true }).waitFor();
+    await guest.reload();
+    await guest.getByRole('heading', { name: 'Build on Orbit', exact: true }).waitFor();
+    assert.equal(await guest.getByRole('link', { name: 'contact@example.test' }).count(), 0);
+    await admin.getByLabel('Welcome heading').fill('Discard this draft');
+    await admin.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await admin.getByText('Draft saved', { exact: false }).waitFor();
+    await admin.getByRole('button', { name: 'Discard changes', exact: true }).click();
+    await admin.getByRole('dialog').getByRole('button', { name: 'Discard changes', exact: true }).click();
+    await admin.getByText('Unpublished changes discarded.', { exact: true }).waitFor();
+    assert.equal((await call(settingsPath, { token })).data.draft.heading, 'Build on Orbit');
+    console.log('PASS Chrome restore and discard verified against persisted settings');
+    const offline = await browser.newPage();
+    await offline.route('**/website-settings/login', route => route.abort());
+    await offline.goto(ui + '/login');
+    await offline.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
+    await offline.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    await offline.close();
+    console.log('PASS fallback sign-in remains usable when presentation request fails');
+    for (const layout of ['centered', 'branded']) {
+      await admin.getByRole('combobox', { name: 'Login layout', exact: true }).selectOption(layout);
+      await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+      await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+      await guest.reload();
+      await guest.locator(`.website-login[data-layout="${layout}"]`).waitFor();
+      for (const width of [390, 768, 1440]) {
+        await guest.setViewportSize({ width, height: 900 });
+        assert.ok(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.ok(await guest.getByRole('button', { name: 'Sign in', exact: true }).isVisible());
+      }
+    }
+    console.log('PASS published centered and branded layouts on phone, tablet and desktop');
+    const workspace = (await call(settingsPath, { token })).data;
+    const retired = 'Developer access is managed by your platform administrator.';
+    const legacy = { ...workspace.published, name: 'Superso Core', supporting_text: retired,
+      footer: retired + ' Keep this footer.', description: 'Superso Core developer workspace.' };
+    assert.equal((await call(settingsPath + '/publish', { method: 'POST', token,
+      data: { revision: workspace.revision, settings: legacy } })).status, 200);
+    await guest.reload();
+    await guest.getByText('Superso Live', { exact: true }).waitFor();
+    await guest.getByText('Keep this footer.', { exact: true }).waitFor();
+    for (const width of [390, 768, 1440]) {
+      await guest.setViewportSize({ width, height: 900 });
+      const visible = await guest.locator('body').innerText();
+      assert.ok(!visible.includes(retired) && !visible.includes('Superso Core'));
+      assert.ok(await guest.getByRole('button', { name: 'Sign in', exact: true }).isVisible());
+    }
+    assert.equal(await guest.title(), 'Superso Live · Developer Login');
+    console.log('PASS Superso Live branding and retired text removal across desktop, tablet and mobile, including legacy publication');
+    await guest.getByLabel('Email', { exact: true }).fill(developerEmail);
+    await guest.getByLabel('Password', { exact: true }).fill(password);
+    await guest.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await guest.waitForURL('**/dashboard');
+    for (const width of [390, 768, 1440]) {
+      await guest.setViewportSize({ width, height: 900 });
+      await guest.locator('header').getByText('Superso Live', { exact: true }).waitFor();
+    }
+    console.log('PASS real Super Admin and Developer dashboard headers at phone, tablet and desktop widths');
+    console.log('PASS contact opt-in, restoration, hidden owner information and existing developer sign-in');
+    if (!testCloud) console.log('NOT TESTED Cloudinary delivery (set WEBSITE_TEST_CLOUDINARY=1 with approved test configuration)');
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

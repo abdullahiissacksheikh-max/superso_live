@@ -1,0 +1,92 @@
+// ── Core types ────────────────────────────────────────────────────────────────
+
+export type APIKeyStatus = 'active' | 'disabled' | 'expired';
+export type APIKeyEnvironment = 'development' | 'production';
+
+export const PERMISSIONS = [
+  'read',
+  'write',
+  'delete',
+] as const;
+
+export type Permission = typeof PERMISSIONS[number];
+
+export interface APIKey {
+  id: string;
+  project_id: string;
+  name: string;
+  description: string;
+  created_by: string;
+  created_by_name: string;
+  key_prefix: string;       // "sp_live_" | "sp_test_"
+  permissions: string[];
+  allowed_domains: string[];
+  allowed_ips: string[];
+  last_used_at: string | null;
+  expires_at: string | null;
+  is_active: boolean;
+  is_expired: boolean;
+  status: APIKeyStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+// ── Request payloads ──────────────────────────────────────────────────────────
+
+export type ExpiresInOption = 'never' | '30d' | '90d' | 'custom';
+
+export interface CreateAPIKeyPayload {
+  name: string;
+  description: string;
+  permissions: string[];
+  allowed_domains: string[];
+  allowed_ips: string[];
+  expires_in: ExpiresInOption;
+  expires_at: string | null; // ISO 8601, only when expires_in === 'custom'
+}
+
+/** 'keep' (update only) leaves the current expiry unchanged — also the
+ *  server's meaning of an omitted expires_in, so metadata edits never change
+ *  or revive a key's expiry. */
+export type UpdateExpiresInOption = ExpiresInOption | 'keep';
+
+export interface UpdateAPIKeyPayload {
+  name: string;
+  description: string;
+  permissions: string[];
+  allowed_domains: string[];
+  allowed_ips: string[];
+  expires_in: UpdateExpiresInOption;
+  expires_at: string | null;
+}
+
+// ── Response wrappers ─────────────────────────────────────────────────────────
+
+export interface CreateAPIKeyResponse {
+  api_key: APIKey;
+  plain_key: string; // initial reveal only; later copies use the explicit owner endpoint
+}
+
+export interface RotateAPIKeyResponse {
+  api_key: APIKey;
+  plain_key: string; // initial reveal only; later copies use the explicit owner endpoint
+}
+
+// ── Filter params ─────────────────────────────────────────────────────────────
+
+export interface APIKeyFilters {
+  search: string;
+  env: '' | APIKeyEnvironment;
+  status: '' | APIKeyStatus;
+  sort: 'newest' | 'oldest' | 'recently_used';
+}
+
+// ── Display helpers ───────────────────────────────────────────────────────────
+
+export function keyEnvironment(keyPrefix: string): APIKeyEnvironment {
+  return keyPrefix === 'sp_live_' ? 'production' : 'development';
+}
+
+export function maskedKey(keyPrefix: string): string {
+  return keyPrefix + '****************************';
+}

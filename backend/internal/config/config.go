@@ -1,0 +1,192 @@
+package config
+
+import (
+	"fmt"
+	"net"
+	"net/url"
+	"os"
+	"strconv"
+	"strings"
+
+	"github.com/joho/godotenv"
+)
+
+// Config holds all application configuration loaded from environment variables.
+type Config struct {
+	Port                string
+	AppEnv              string
+	AppName             string
+	DatabaseURL         string
+	JWTSecret           string
+	APIKeyEncryptionKey string
+	Media               MediaConfig
+	Proxy               ProxyConfig
+}
+
+// ProxyConfig controls which client IP the API sees (Fiber c.IP()), used by
+// API key "Allowed IPs" enforcement.
+//
+//	TRUSTED_PROXIES       comma-separated IPs/CIDRs of your reverse proxies /
+//	                      load balancers. Empty (default): the TCP peer address
+//	                      is the client IP and no forwarding header is trusted.
+//	TRUSTED_PROXY_HEADER  header those proxies set to the real client IP
+//	                      (default X-Real-IP). It is honoured ONLY for requests
+//	                      whose TCP peer is a trusted proxy, so clients cannot
+//	                      spoof their address. The proxy must overwrite it.
+type ProxyConfig struct {
+	TrustedProxies []string
+	Header         string
+}
+
+// MediaConfig is the Media Engine (SFU) transport configuration.
+//
+//	MEDIA_PUBLIC_IPS            comma-separated public IPs advertised behind 1:1 NAT
+//	MEDIA_UDP_PORT_MIN/MAX      UDP port range for ICE/media (both or neither)
+//	MEDIA_ICE_INCLUDE_LOOPBACK  "true" to gather loopback candidates (local dev only)
+type MediaConfig struct {
+	PublicIPs       []string
+	UDPPortMin      uint16
+	UDPPortMax      uint16
+	IncludeLoopback bool
+}
+
+// Load reads configuration from .env (if present) and environment variables.
+// Returns an error if any required variable is missing.
+func Load() (*Config, error) {
+	// The production service provides its own environment file. Keep dotenv
+	// loading for local development and standalone tools.
+	if os.Getenv("APP_ENV") != "production" {
+		_ = godotenv.Load()
+	}
+
+	cfg := &Config{
+		Port:                getEnv("PORT", "8080"),
+		AppEnv:              getEnv("APP_ENV", "development"),
+		AppName:             getEnv("APP_NAME", "Superso Core"),
+		DatabaseURL:         os.Getenv("DATABASE_URL"),
+		JWTSecret:           os.Getenv("JWT_SECRET"),
+		APIKeyEncryptionKey: os.Getenv("API_KEY_ENCRYPTION_KEY"),
+	}
+
+	media, err := loadMediaConfig()
+	if err != nil {
+		return nil, err
+	}
+	cfg.Media = media
+
+	proxy, err := loadProxyConfig()
+	if err != nil {
+		return nil, err
+	}
+	cfg.Proxy = proxy
+
+	if err := cfg.validate(); err != nil {
+		return nil, err
+	}
+
+	return cfg, nil
+}
+
+func loadProxyConfig() (ProxyConfig, error) {
+	pc := ProxyConfig{Header: getEnv("TRUSTED_PROXY_HEADER", "X-Real-IP")}
+	// Multi-value headers (X-Forwarded-For, Forwarded) would make the client
+	// IP a list ("a, b") — or, with IP validation, the client-controlled
+	// leftmost entry. Require a single-value header the proxy overwrites.
+	switch strings.ToLower(pc.Header) {
+	case "x-forwarded-for", "forwarded":
+		return pc, fmt.Errorf("TRUSTED_PROXY_HEADER=%s is not supported: configure your proxy to set X-Real-IP (single value) and use that", pc.Header)
+	}
+	for _, raw := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
+		v := strings.TrimSpace(raw)
+		if v == "" {
+			continue
+		}
+		if net.ParseIP(v) == nil {
+			if _, _, err := net.ParseCIDR(v); err != nil {
+				return pc, fmt.Errorf("TRUSTED_PROXIES: %q is not an IP or CIDR", v)
+			}
+		}
+		pc.TrustedProxies = append(pc.TrustedProxies, v)
+	}
+	return pc, nil
+}
+
+func (c *Config) validate() error {
+	if c.DatabaseURL == "" {
+		return fmt.Errorf("DATABASE_URL is required but not set")
+	}
+	if c.AppEnv == "production" {
+		if err := validateProductionDatabaseURL(c.DatabaseURL); err != nil {
+			return err
+		}
+	}
+	if c.JWTSecret == "" {
+		return fmt.Errorf("JWT_SECRET is required but not set")
+	}
+	if len(c.JWTSecret) < 32 {
+		return fmt.Errorf("JWT_SECRET must be at least 32 characters")
+	}
+	return nil
+}
+
+func validateProductionDatabaseURL(value string) error {
+	u, err := url.Parse(value)
+	if err != nil || (u.Scheme != "postgresql" && u.Scheme != "postgres") ||
+		u.Host != "127.0.0.1:5432" || u.Path != "/superso_production" ||
+		u.User == nil || u.User.Username() != "superso_live" || u.Fragment != "" {
+		return fmt.Errorf("production DATABASE_URL must target superso_live on the local VPS PostgreSQL database")
+	}
+	query, err := url.ParseQuery(u.RawQuery)
+	if err != nil || len(query) != 1 || len(query["sslmode"]) != 1 || query.Get("sslmode") != "disable" {
+		return fmt.Errorf("production DATABASE_URL must specify sslmode=disable as its only option")
+	}
+	password, ok := u.User.Password()
+	if !ok || strings.TrimSpace(password) == "" || password == "YOUR_PASSWORD" {
+		return fmt.Errorf("production DATABASE_URL requires the privately configured VPS database password")
+	}
+	return nil
+}
+
+func getEnv(key, fallback string) string {
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+	return fallback
+}
+
+func loadMediaConfig() (MediaConfig, error) {
+	var mc MediaConfig
+	for _, raw := range strings.Split(os.Getenv("MEDIA_PUBLIC_IPS"), ",") {
+		ip := strings.TrimSpace(raw)
+		if ip == "" {
+			continue
+		}
+		if net.ParseIP(ip) == nil {
+			return mc, fmt.Errorf("MEDIA_PUBLIC_IPS: %q is not an IP address", ip)
+		}
+		mc.PublicIPs = append(mc.PublicIPs, ip)
+	}
+	port := func(key string) (uint16, error) {
+		v := os.Getenv(key)
+		if v == "" {
+			return 0, nil
+		}
+		n, err := strconv.ParseUint(v, 10, 16)
+		if err != nil || n == 0 {
+			return 0, fmt.Errorf("%s must be a port number (1-65535)", key)
+		}
+		return uint16(n), nil
+	}
+	var err error
+	if mc.UDPPortMin, err = port("MEDIA_UDP_PORT_MIN"); err != nil {
+		return mc, err
+	}
+	if mc.UDPPortMax, err = port("MEDIA_UDP_PORT_MAX"); err != nil {
+		return mc, err
+	}
+	if (mc.UDPPortMin == 0) != (mc.UDPPortMax == 0) || mc.UDPPortMin > mc.UDPPortMax {
+		return mc, fmt.Errorf("MEDIA_UDP_PORT_MIN and MEDIA_UDP_PORT_MAX must both be set, with MIN <= MAX")
+	}
+	mc.IncludeLoopback = strings.EqualFold(os.Getenv("MEDIA_ICE_INCLUDE_LOOPBACK"), "true")
+	return mc, nil
+}

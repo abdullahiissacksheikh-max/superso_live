@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Superso Media — Acceptance Participant</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Superso Media — Acceptance Participant</h1>
+      <p class="note">
+        Test harness for the physical acceptance run (acceptance/media/README.md). It uses the real
+        <code>supersosdk</code> source from this repository and the browser's real camera, microphone and screen capture.
+        It is not a product UI.
+      </p>
+    </header>
+
+    <section id="config">
+      <h2>1 · Backend &amp; identity</h2>
+      <div class="grid">
+        <label>API base URL <input id="baseUrl" value="http://localhost:8080/v1" /></label>
+        <label>Project API key (read + write) <input id="apiKey" placeholder="sp_…" /></label>
+        <label>Email <input id="email" placeholder="host@example.test" /></label>
+        <label>Password <input id="password" type="password" placeholder="min. 8 characters" /></label>
+        <label>Name (register only) <input id="name" placeholder="Host Tester" /></label>
+      </div>
+      <div class="row">
+        <button id="btnRegister">Register</button>
+        <button id="btnLogin">Log in</button>
+        <span id="whoami" class="status">Not signed in</span>
+      </div>
+    </section>
+
+    <section id="sessionSec">
+      <h2>2 · Session</h2>
+      <div class="row">
+        <label>Title <input id="title" value="Acceptance session" /></label>
+        <label class="inline"><input id="waitingRoom" type="checkbox" /> Waiting room</label>
+        <button id="btnCreate">Create + start (host)</button>
+      </div>
+      <div class="row">
+        <label>Session id <input id="sessionId" size="40" /></label>
+        <button id="btnJoin">Join</button>
+        <button id="btnLeave">Leave</button>
+        <button id="btnEnd" class="danger">End session (host)</button>
+        <span id="sessionStatus" class="status"></span>
+      </div>
+      <div class="row">
+        <span>Share link for the other participant: </span><code id="shareLink">—</code>
+      </div>
+    </section>
+
+    <section id="mediaSec">
+      <h2>3 · My media</h2>
+      <div class="row">
+        <button id="btnPublish">Start camera + microphone</button>
+        <button id="btnMic">Mute microphone</button>
+        <button id="btnCam">Turn camera off</button>
+        <button id="btnScreen">Start screen share</button>
+        <span id="mediaStatus" class="status"></span>
+      </div>
+      <div class="tiles"><div class="tile"><video id="localVideo" autoplay playsinline muted></video><div class="label">Me (local preview)</div></div></div>
+    </section>
+
+    <section>
+      <h2>4 · Remote media (labelled from the stream id via <code>parseRemoteStreamId</code>)</h2>
+      <div id="remoteTiles" class="tiles"></div>
+    </section>
+
+    <section>
+      <h2>5 · Participants (server state, refreshed every 2 s)</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Participant id</th><th>Status</th><th>Mic</th><th>Cam</th><th>Screen</th><th>Muted</th><th>Host actions</th></tr>
+        </thead>
+        <tbody id="roster"></tbody>
+      </table>
+      <h3>Waiting room (host)</h3>
+      <ul id="waiting"></ul>
+    </section>
+
+    <section>
+      <h2>6 · Event log</h2>
+      <div class="row">
+        <button id="btnExport">Download evidence (JSON)</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

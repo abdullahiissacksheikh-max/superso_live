@@ -1,0 +1,25 @@
+name: superso_media_participant
+description: Acceptance-test Flutter participant for the Superso Media Engine (not published).
+publish_to: none
+version: 0.5.0
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The SDK under test, from this repository (exactly what will ship as 0.5.0).
+  superso_flutter_sdk:
+    path: ../../../superso_flutter_sdk
+  # The application supplies the WebRTC engine; the SDK owns signalling only.
+  flutter_webrtc: ^0.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

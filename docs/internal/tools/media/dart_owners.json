@@ -1,0 +1,317 @@
+{
+ "POST /v1/media/sessions/:sessionId/join": [
+  "MediaSessionsModule.join"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/join": [
+  "MediaVoiceRoomsModule.join"
+ ],
+ "POST /v1/media/sessions": [
+  "MediaSessionsModule.create"
+ ],
+ "GET /v1/media/sessions": [
+  "MediaSessionsModule.list"
+ ],
+ "GET /v1/media/sessions/by-join-token": [
+  "MediaSessionsModule.byJoinToken"
+ ],
+ "GET /v1/media/sessions/:sessionId": [
+  "MediaSessionsModule.get"
+ ],
+ "PATCH /v1/media/sessions/:sessionId": [
+  "MediaSessionsModule.update"
+ ],
+ "POST /v1/media/sessions/:sessionId/start": [
+  "MediaSessionsModule.start"
+ ],
+ "POST /v1/media/sessions/:sessionId/end": [
+  "MediaSessionsModule.end"
+ ],
+ "DELETE /v1/media/sessions/:sessionId": [
+  "MediaSessionsModule.cancel"
+ ],
+ "GET /v1/media/sessions/:sessionId/participants": [
+  "MediaSessionsModule.participants"
+ ],
+ "GET /v1/media/sessions/:sessionId/participants/:participantId": [
+  "MediaSessionsModule.getParticipant"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/leave": [
+  "MediaSessionsModule.leave"
+ ],
+ "PATCH /v1/media/sessions/:sessionId/participants/:participantId/media-state": [
+  "MediaSessionsModule.updateMediaState"
+ ],
+ "GET /v1/media/sessions/:sessionId/speakers": [
+  "MediaSessionsModule.speakers"
+ ],
+ "GET /v1/media/sessions/:sessionId/timeline": [
+  "MediaSessionsModule.timeline"
+ ],
+ "GET /v1/media/sessions/:sessionId/tracks": [
+  "MediaSessionsModule.tracks"
+ ],
+ "GET /v1/media/participants": [
+  "MediaParticipantsModule.list"
+ ],
+ "GET /v1/media/participants/:participantId": [
+  "MediaParticipantsModule.get"
+ ],
+ "PATCH /v1/media/participants/:participantId/telemetry": [
+  "MediaParticipantsModule.pushTelemetry"
+ ],
+ "GET /v1/media/sessions/:sessionId/permission-requests": [
+  "MediaPermissionsModule.listRequests"
+ ],
+ "GET /v1/media/sessions/:sessionId/permission-audit": [
+  "MediaPermissionsModule.audit"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/request-microphone": [
+  "MediaPermissionsModule.requestMicrophone"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/accept-stage-invite": [
+  "MediaPermissionsModule.acceptStageInvite"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/cancel-request": [
+  "MediaPermissionsModule.cancelRequest"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/request-screen": [
+  "MediaPermissionsModule.requestScreen"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/request-stage": [
+  "MediaPermissionsModule.requestStage"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/stop-screen-share": [
+  "MediaPermissionsModule.stopScreenShare"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/decline-stage-invite": [
+  "MediaPermissionsModule.declineStageInvite"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/cancel-stage-request": [
+  "MediaPermissionsModule.cancelStageRequest"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/request-camera": [
+  "MediaPermissionsModule.requestCamera"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/assign-role": [
+  "MediaModerationModule.assignRole"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/unmute": [
+  "MediaModerationModule.unmute"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/kick": [
+  "MediaModerationModule.kick"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/unpin": [
+  "MediaModerationModule.unpin"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/reject-camera": [
+  "MediaModerationModule.rejectCamera"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/pin": [
+  "MediaModerationModule.pin"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/ban": [
+  "MediaModerationModule.ban"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/approve-stage": [
+  "MediaModerationModule.approveStageRequest"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/invite-to-stage": [
+  "MediaModerationModule.inviteToStage"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/revoke-camera": [
+  "MediaModerationModule.revokeCamera"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/clear-force-mute": [
+  "MediaModerationModule.clearForceMute"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/reject-screen": [
+  "MediaModerationModule.rejectScreen"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/show-video": [
+  "MediaModerationModule.showVideo"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/approve-microphone": [
+  "MediaModerationModule.approveMicrophone"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/reject-stage": [
+  "MediaModerationModule.rejectStageRequest"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/promote": [
+  "MediaModerationModule.promote"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/reject-microphone": [
+  "MediaModerationModule.rejectMicrophone"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/remove-from-stage": [
+  "MediaModerationModule.removeFromStage"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/revoke-microphone": [
+  "MediaModerationModule.revokeMicrophone"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/revoke-screen": [
+  "MediaModerationModule.revokeScreen"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/force-mute": [
+  "MediaModerationModule.forceMute"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/unspotlight": [
+  "MediaModerationModule.unspotlight"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/approve-camera": [
+  "MediaModerationModule.approveCamera"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/demote": [
+  "MediaModerationModule.demote"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/spotlight": [
+  "MediaModerationModule.spotlight"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/hide-video": [
+  "MediaModerationModule.hideVideo"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/approve-screen": [
+  "MediaModerationModule.approveScreen"
+ ],
+ "POST /v1/media/sessions/:sessionId/participants/:participantId/mute": [
+  "MediaModerationModule.mute"
+ ],
+ "GET /v1/media/voice-rooms": [
+  "MediaVoiceRoomsModule.list"
+ ],
+ "POST /v1/media/voice-rooms": [
+  "MediaVoiceRoomsModule.create"
+ ],
+ "GET /v1/media/voice-rooms/:roomId": [
+  "MediaVoiceRoomsModule.get"
+ ],
+ "PATCH /v1/media/voice-rooms/:roomId": [
+  "MediaVoiceRoomsModule.update"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/start": [
+  "MediaVoiceRoomsModule.start"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/end": [
+  "MediaVoiceRoomsModule.end"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/transfer-host": [
+  "MediaVoiceRoomsModule.transferHost"
+ ],
+ "GET /v1/media/voice-rooms/:roomId/participants": [
+  "MediaVoiceRoomsModule.participants"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/lower-hand": [
+  "MediaVoiceRoomsModule.lowerHand"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/raise-hand": [
+  "MediaVoiceRoomsModule.raiseHand"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/unmute": [
+  "MediaVoiceRoomsModule.unmute"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/add-moderator": [
+  "MediaVoiceRoomsModule.addModerator"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/mute": [
+  "MediaVoiceRoomsModule.mute"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/remove-moderator": [
+  "MediaVoiceRoomsModule.removeModerator"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/accept-hand": [
+  "MediaVoiceRoomsModule.acceptHand"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/promote": [
+  "MediaVoiceRoomsModule.promote"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/reject-hand": [
+  "MediaVoiceRoomsModule.rejectHand"
+ ],
+ "POST /v1/media/voice-rooms/:roomId/participants/:participantId/demote": [
+  "MediaVoiceRoomsModule.demote"
+ ],
+ "GET /v1/media/sessions/:sessionId/breakout-rooms": [
+  "MediaBreakoutRoomsModule.list"
+ ],
+ "GET /v1/media/sessions/:sessionId/breakout-rooms/:roomId": [
+  "MediaBreakoutRoomsModule.get"
+ ],
+ "POST /v1/media/sessions/:sessionId/breakout-rooms": [
+  "MediaBreakoutRoomsModule.create"
+ ],
+ "PATCH /v1/media/sessions/:sessionId/breakout-rooms/:roomId": [
+  "MediaBreakoutRoomsModule.update"
+ ],
+ "POST /v1/media/sessions/:sessionId/breakout-rooms/:roomId/close": [
+  "MediaBreakoutRoomsModule.close"
+ ],
+ "POST /v1/media/sessions/:sessionId/breakout-rooms/close-all": [
+  "MediaBreakoutRoomsModule.closeAll"
+ ],
+ "DELETE /v1/media/sessions/:sessionId/breakout-rooms/:roomId": [
+  "MediaBreakoutRoomsModule.delete"
+ ],
+ "POST /v1/media/sessions/:sessionId/breakout-rooms/:roomId/participants/:participantId/move": [
+  "MediaBreakoutRoomsModule.move"
+ ],
+ "POST /v1/media/sessions/:sessionId/breakout-rooms/participants/:participantId/return": [
+  "MediaBreakoutRoomsModule.returnToMain"
+ ],
+ "GET /v1/media/sessions/:sessionId/waiting-room/queue": [
+  "MediaWaitingRoomModule.queue"
+ ],
+ "GET /v1/media/sessions/:sessionId/waiting-room/:entryId": [
+  "MediaWaitingRoomModule.status"
+ ],
+ "POST /v1/media/sessions/:sessionId/waiting-room/admit-all": [
+  "MediaWaitingRoomModule.admitAll"
+ ],
+ "POST /v1/media/sessions/:sessionId/waiting-room/:entryId/reject": [
+  "MediaWaitingRoomModule.reject"
+ ],
+ "POST /v1/media/sessions/:sessionId/waiting-room/:entryId/admit": [
+  "MediaWaitingRoomModule.admit"
+ ],
+ "POST /v1/media/sessions/:sessionId/waiting-room/:entryId/ban": [
+  "MediaWaitingRoomModule.ban"
+ ],
+ "GET /v1/media/sessions/:sessionId/speaker-queue": [
+  "MediaSpeakerQueueModule.list"
+ ],
+ "POST /v1/media/sessions/:sessionId/speaker-queue": [
+  "MediaSpeakerQueueModule.join"
+ ],
+ "DELETE /v1/media/sessions/:sessionId/speaker-queue/:participantId": [
+  "MediaSpeakerQueueModule.leave"
+ ],
+ "POST /v1/media/sessions/:sessionId/speaker-queue/promote": [
+  "MediaSpeakerQueueModule.promote"
+ ],
+ "POST /v1/media/sessions/:sessionId/speaker-queue/entries/:entryId/end": [
+  "MediaSpeakerQueueModule.endTurn"
+ ],
+ "DELETE /v1/media/sessions/:sessionId/speaker-queue/entries/:entryId": [
+  "MediaSpeakerQueueModule.remove"
+ ],
+ "PATCH /v1/media/sessions/:sessionId/speaker-queue/entries/:entryId/priority": [
+  "MediaSpeakerQueueModule.setPriority"
+ ],
+ "GET /v1/media/sessions/:sessionId/attendance": [
+  "MediaAttendanceModule.summary"
+ ],
+ "GET /v1/media/sessions/:sessionId/attendance/events": [
+  "MediaAttendanceModule.events"
+ ],
+ "GET /v1/media/overview": [
+  "MediaModule.overview"
+ ],
+ "GET /v1/media/usage": [
+  "MediaModule.usage"
+ ],
+ "GET /v1/media/settings": [
+  "MediaModule.getSettings"
+ ],
+ "PUT /v1/media/settings": [
+  "MediaModule.updateSettings"
+ ]
+}

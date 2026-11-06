@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "rootDir": "../..",
+    "outDir": "../../node_modules/.tmp/analytics-tests"
+  },
+  "include": ["analyticsModel.test.ts", "navigation.test.ts", "../../src/pages/projects/analytics/analyticsModel.ts"]
+}

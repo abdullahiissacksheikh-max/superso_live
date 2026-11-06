@@ -1,0 +1,9 @@
+# Deployment and rollback plan
+
+1. Verify DNS, strict SSH and VPS security. Run the operator ingress procedure in [Domain and HTTPS](DOMAIN_HTTPS_REPORT.md). Confirm a valid certificate, renewal dry run and HTTPS maintenance response from outside the VPS.
+2. Rotate the exposed Neon credential. Provision source access privately, verify PostgreSQL 18 tools and source/target identities, and approve the backup destination. Obtain approval for the Neon-to-VPS migration. Rehearse the approved dump in an isolated PostgreSQL 18 database and validate it. Establish the final write freeze and restore the final consistent dump after explicit approval.
+3. Verify target schema, grants, extensions, critical row counts, sequences, migration history and recoverability. Operator privately fills the server environment. Keep the former source intact. Obtain separate approval for cutover.
+4. Verify release checksum and install it in a root-owned versioned directory. Activate its symlink and service while ingress serves maintenance. Check startup, database identity and authenticated readiness. Validate Nginx syntax with `nginx -t` before switching the vhost. Confirm firewall boundaries and approve any additional Media UDP changes separately.
+5. Run [independent acceptance](INDEPENDENT_PRODUCTION_ACCEPTANCE_REPORT.md). Keep rollback assets and the encrypted backup. Publish each SDK manually after acceptance using its release report.
+
+On ingress or application failure, return public ingress to maintenance and stop writers. Restore the prior approved release and configuration only if compatible with the current schema. Before reverting the database connection, check for writes on the VPS since cutover and reconcile them under explicit approval. Switching to Neon without reconciliation can lose post-cutover writes. Preserve both data copies and backup evidence. DNS changes and destructive or credential-rotation actions retain their individual approval gates.

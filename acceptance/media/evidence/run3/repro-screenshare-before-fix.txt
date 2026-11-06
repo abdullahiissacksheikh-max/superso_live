@@ -1,0 +1,7 @@
+# TestWebRTCScreenShareStopStartCycles against the UNFIXED SFU (2026-10-12T17:29:47Z), disposable embedded Postgres
+=== RUN   TestWebRTCScreenShareStopStartCycles
+    webrtc_e2e_test.go:52: publisher answer rejected (browser rule): mid 2: offer recvonly, answer recvonly — the answer expects the offerer to send, but the offer does not send
+--- FAIL: TestWebRTCScreenShareStopStartCycles (0.56s)
+FAIL
+FAIL	superso.io/core/internal/modules/media/tests	0.572s
+FAIL

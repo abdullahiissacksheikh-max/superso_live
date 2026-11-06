@@ -1,0 +1,11 @@
+# Frontend production URL migration
+
+**Build PASS. Live dashboard BLOCKED.** The existing Vite React dashboard includes the developer and Super Admin screens. `frontend/.env.production` selects `https://api.superso.live/api/v1` for production. Development keeps its existing API setting. TypeScript and `npm run build -- --outDir <private-release-directory>/frontend` passed. The build contained the HTTPS API URL and no `http://localhost:8080/api/v1` fallback. Vite emitted bundle-size and external output directory warnings.
+
+The planned Nginx vhost serves the React fallback and proxies the API on the same origin. The archive is on the VPS, inactive. Production dashboard navigation, session cookie handling, logo upload, SSE and authenticated routes remain to be verified after approved cutover. See [URL audit](PRODUCTION_URL_AUDIT.md) and [Go API deployment](GO_API_DEPLOYMENT_REPORT.md).
+
+At 2026-11-04 20:42:47 UTC, a temporary Python HTTP server bound to an ephemeral VPS loopback port returned HTTP 200 for the staged index, referenced JavaScript and CSS. The downloaded JavaScript contained the production origin and no localhost API fallback. The smoke server shut down after the test. Public TLS, browser auth and cross-origin SDK acceptance remain blocked. The backend's current CORS allowlist is localhost-only, so separate browser consumer origins require an explicitly approved configuration before their hosted tests.
+
+## 5 November 2026 integration examples
+
+**PASS, production build and local browser fixture.** `cd frontend && npm run build` passed. Chrome loaded the compiled dashboard on loopback with intercepted fixture API responses. The browser requested the configured API origin and showed the expected AI Gateway endpoint. The actual clipboard contained `https://api.superso.live/v1/ai/chat` after Copy. The Database Query cURL preview copied the configured `/v1/database/query` endpoint, and Realtime Connections displayed the configured `wss://api.superso.live/v1/realtime?api_key=<key>` example. Independent QA also verified localhost with its port and a custom HTTPS prefix with a trailing slash. Hosted authentication and network acceptance remain blocked by ingress and data cutover.

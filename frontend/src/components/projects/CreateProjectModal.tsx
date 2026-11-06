@@ -1,0 +1,390 @@
+import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
+import type { CreateProjectPayload, ProjectColor, ProjectEnvironment, ProjectRegion } from '../../types/project.types';
+import { COLOR_MAP, COMMON_TIMEZONES } from '../../types/project.types';
+import { uploadToCloudinary } from '../../utils/cloudinary';
+
+interface CreateProjectModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onCreate: (payload: CreateProjectPayload) => Promise<void>;
+}
+
+const DEFAULT_COLOR: ProjectColor = 'blue';
+
+export default function CreateProjectModal({ isOpen, onClose, onCreate }: CreateProjectModalProps) {
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [environment, setEnvironment] = useState<ProjectEnvironment>('development');
+  const [region, setRegion] = useState<ProjectRegion>('us');
+  const [timezone, setTimezone] = useState('UTC');
+  const [color, setColor] = useState<ProjectColor>(DEFAULT_COLOR);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleClose = () => {
+    if (saving || logoUploading) return;
+    // Reset all state.
+    setName(''); setDescription(''); setEnvironment('development');
+    setRegion('us'); setTimezone('UTC'); setColor(DEFAULT_COLOR);
+    setLogoUrl(null); setError(null);
+    onClose();
+  };
+
+  const handleLogoChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    if (!file.type.startsWith('image/')) { setError('Please select an image file.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setError('Logo must be smaller than 5 MB.'); return; }
+    setError(null);
+    setLogoUploading(true);
+    try {
+      const url = await uploadToCloudinary(file);
+      setLogoUrl(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setLogoUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!name.trim()) { setError('Project name is required.'); return; }
+    setSaving(true);
+    try {
+      await onCreate({ name: name.trim(), description: description.trim(), environment, region, timezone, color, logo_url: logoUrl });
+      handleClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create project');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-project-title"
+      style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}
+    >
+      {/* Backdrop */}
+      <div
+        onClick={handleClose}
+        style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+      />
+
+      {/* Panel */}
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: 560,
+          maxHeight: 'calc(100vh - 48px)',
+          overflowY: 'auto',
+          backgroundColor: 'var(--bg-primary)',
+          border: '1px solid var(--border-default)',
+          borderRadius: 'var(--radius-xl)',
+          boxShadow: 'var(--shadow-lg)',
+          padding: '24px',
+        }}
+      >
+        {/* Header */}
+        <div style={{ marginBottom: 24 }}>
+          <h2 id="create-project-title" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
+            New Project
+          </h2>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4 }}>
+            Fill in the details below. A slug is generated automatically from the name.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
+            {/* Name */}
+            <FormField label="Project Name" required>
+              <TextInput value={name} onChange={setName} placeholder="My Awesome Project" autoFocus />
+            </FormField>
+
+            {/* Description */}
+            <FormField label="Description">
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="What does this project do?"
+                rows={3}
+                style={{
+                  width: '100%', padding: '9px 12px',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-default)',
+                  backgroundColor: 'var(--bg-primary)',
+                  color: 'var(--text-primary)',
+                  fontSize: 'var(--text-sm)',
+                  resize: 'vertical', outline: 'none',
+                  fontFamily: 'var(--font-sans)',
+                  transition: 'border-color var(--transition-fast)',
+                }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+              />
+            </FormField>
+
+            {/* Environment + Region */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <FormField label="Environment" required>
+                <SelectInput
+                  value={environment}
+                  onChange={(v) => setEnvironment(v as ProjectEnvironment)}
+                  options={[
+                    { value: 'development', label: 'Development' },
+                    { value: 'production', label: 'Production' },
+                  ]}
+                />
+              </FormField>
+              <FormField label="Region" required>
+                <SelectInput
+                  value={region}
+                  onChange={(v) => setRegion(v as ProjectRegion)}
+                  options={[
+                    { value: 'us', label: 'United States' },
+                    { value: 'europe', label: 'Europe' },
+                    { value: 'asia', label: 'Asia' },
+                    { value: 'africa', label: 'Africa' },
+                  ]}
+                />
+              </FormField>
+            </div>
+
+            {/* Timezone */}
+            <FormField label="Timezone" required>
+              <SelectInput
+                value={timezone}
+                onChange={setTimezone}
+                options={COMMON_TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
+              />
+            </FormField>
+
+            {/* Color */}
+            <FormField label="Project Color" required>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(Object.entries(COLOR_MAP) as [ProjectColor, { hex: string; label: string }][]).map(([key, { hex, label }]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    title={label}
+                    onClick={() => setColor(key)}
+                    style={{
+                      width: 28, height: 28,
+                      borderRadius: 'var(--radius-full)',
+                      backgroundColor: hex,
+                      border: color === key ? `3px solid var(--text-primary)` : '3px solid transparent',
+                      cursor: 'pointer',
+                      transition: 'border-color var(--transition-fast), transform var(--transition-fast)',
+                      transform: color === key ? 'scale(1.15)' : 'scale(1)',
+                      outline: 'none',
+                    }}
+                  />
+                ))}
+              </div>
+            </FormField>
+
+            {/* Logo upload */}
+            <FormField label="Project Logo (optional)">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                {/* Preview */}
+                <div style={{
+                  width: 48, height: 48,
+                  borderRadius: 'var(--radius-md)',
+                  overflow: 'hidden',
+                  border: '1px solid var(--border-default)',
+                  backgroundColor: COLOR_MAP[color].hex,
+                  flexShrink: 0,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  {logoUploading ? (
+                    <SpinnerIcon size={16} color="#fff" />
+                  ) : logoUrl ? (
+                    <img src={logoUrl} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    <span style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-bold)', color: '#fff', userSelect: 'none' }}>
+                      {name.trim()[0]?.toUpperCase() ?? '?'}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={logoUploading}
+                  onClick={() => fileRef.current?.click()}
+                  style={{
+                    height: 32, padding: '0 12px',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border-default)',
+                    backgroundColor: 'var(--bg-secondary)',
+                    color: 'var(--text-secondary)',
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 'var(--font-medium)',
+                    cursor: logoUploading ? 'not-allowed' : 'pointer',
+                    opacity: logoUploading ? 0.5 : 1,
+                  }}
+                >
+                  {logoUploading ? 'Uploading…' : logoUrl ? 'Change' : 'Upload'}
+                </button>
+                {logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setLogoUrl(null)}
+                    style={{
+                      height: 32, padding: '0 10px',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid var(--border-default)',
+                      backgroundColor: 'transparent',
+                      color: 'var(--text-tertiary)',
+                      fontSize: 'var(--text-xs)',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
+                <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
+              </div>
+            </FormField>
+          </div>
+
+          {/* Error */}
+          {error && (
+            <div role="alert" style={{
+              padding: '10px 14px', borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--error-bg)', border: '1px solid var(--error)',
+              color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16,
+            }}>
+              {error}
+            </div>
+          )}
+
+          {/* Actions */}
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={saving}
+              style={{
+                height: 38, padding: '0 16px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-default)',
+                backgroundColor: 'transparent',
+                color: 'var(--text-secondary)',
+                fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+                cursor: 'pointer',
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving || logoUploading}
+              style={{
+                height: 38, padding: '0 20px',
+                borderRadius: 'var(--radius-md)',
+                border: 'none',
+                backgroundColor: 'var(--accent)',
+                color: 'var(--text-inverse)',
+                fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+                cursor: saving || logoUploading ? 'not-allowed' : 'pointer',
+                opacity: saving ? 0.7 : 1,
+                display: 'flex', alignItems: 'center', gap: 8,
+              }}
+            >
+              {saving && <SpinnerIcon size={14} color="currentColor" />}
+              {saving ? 'Creating…' : 'Create Project'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ── Shared sub-components ─────────────────────────────────────────────────────
+
+function FormField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)', letterSpacing: '0.01em', textTransform: 'uppercase' }}>
+        {label}{required && <span style={{ color: 'var(--error)', marginLeft: 2 }}>*</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function TextInput({ value, onChange, placeholder, autoFocus }: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean }) {
+  return (
+    <input
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      autoFocus={autoFocus}
+      style={{
+        height: 38, width: '100%', padding: '0 12px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--bg-primary)',
+        color: 'var(--text-primary)',
+        fontSize: 'var(--text-sm)', outline: 'none',
+        transition: 'border-color var(--transition-fast)',
+      }}
+      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
+      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+    />
+  );
+}
+
+function SelectInput({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      style={{
+        height: 38, width: '100%', padding: '0 12px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--border-default)',
+        backgroundColor: 'var(--bg-primary)',
+        color: 'var(--text-primary)',
+        fontSize: 'var(--text-sm)', outline: 'none',
+        cursor: 'pointer',
+        appearance: 'none',
+        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'right 10px center',
+        paddingRight: 30,
+        transition: 'border-color var(--transition-fast)',
+      }}
+      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
+      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+    >
+      {options.map((opt) => (
+        <option key={opt.value} value={opt.value}>{opt.label}</option>
+      ))}
+    </select>
+  );
+}
+
+function SpinnerIcon({ size = 16, color = 'currentColor' }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"
+      style={{ animation: 'spin 0.7s linear infinite', flexShrink: 0 }}>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+    </svg>
+  );
+}

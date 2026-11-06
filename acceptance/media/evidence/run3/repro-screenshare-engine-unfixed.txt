@@ -1,0 +1,4 @@
+# engine unit test with conformAnswerDirections DISABLED (sanity: the regression test detects the defect)
+--- FAIL: TestPublisherAnswerDirectionsAcrossScreenShareCycles (0.01s)
+    sdpdir_test.go:63: cycle 1 stop: answer rejected by browser rule: mid 2: offer recvonly, answer recvonly
+FAIL
