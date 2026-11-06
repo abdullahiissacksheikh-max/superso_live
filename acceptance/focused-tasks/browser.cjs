@@ -113,11 +113,57 @@ async function main() {
     check(await page.getByRole('button', { name: /Save Changes/i }).isDisabled(), 'Negative duration can be saved');
     console.log('PASS browser all three zero duration save/reload and negative input rejection');
 
+    const overviewPage = `${ui}/dashboard/projects/${pid}/database/overview`;
+    const overviewPath = `${projectBase}/database/overview`;
+    const overviewRoute = `**${overviewPath}`;
+    const empty = await call(overviewPath, { token });
+    check(empty.status === 200 && empty.data.collection_count === 0, 'New project overview is not empty');
+    for (const list of [empty.data.top_collections, empty.data.daily_trend]) {
+      check(Array.isArray(list) && list.length === 0, 'Empty overview lists must be JSON arrays');
+    }
+    check((await call(overviewPath)).status === 401, 'Anonymous overview request did not return 401');
+    await page.goto(overviewPage);
+    await page.getByText('No collections yet.', { exact: true }).waitFor();
+    await page.reload();
+    await page.getByText('No collections yet.', { exact: true }).waitFor();
+
+    // Exercise older and malformed API responses without modifying the backend fixtures.
+    let finishOverview;
+    const delayedOverview = new Promise(resolve => { finishOverview = resolve; });
+    await page.route(overviewRoute, async route => {
+      await delayedOverview;
+      await route.fulfill({ json: { success: true, data: { ...empty.data, top_collections: null, daily_trend: null } } });
+    });
+    await page.reload();
+    try {
+      await page.getByRole('status', { name: 'Loading database overview' }).waitFor();
+    } finally {
+      finishOverview();
+    }
+    await page.getByText('No collections yet.', { exact: true }).waitFor();
+    await page.unroute(overviewRoute);
+    for (const [status, json, message] of [
+      [200, { success: true, data: { ...empty.data, daily_trend: [null] } }, 'The database overview returned invalid data.'],
+      [500, { success: false, error: { message: 'failed to load overview' } }, 'failed to load overview'],
+    ]) {
+      await page.route(overviewRoute, route => route.fulfill({ status, json }));
+      await page.reload();
+      await page.getByRole('alert').filter({ hasText: message }).waitFor();
+      await page.unroute(overviewRoute);
+    }
+    console.log('PASS real new-project overview and refresh, 401 protection, mocked loading, legacy null, malformed and failed responses');
+
     // Insert only disposable project rows, in the isolated database. Includes
     // >500 documents, nested/soft-deleted data, history and an untouched sibling.
     const coll = `disposable_${suffix}`;
     sql(`INSERT INTO db_collections(project_id,path,name) VALUES ('${pid}','${coll}','${coll}'),('${pid}','${coll}_sibling','${coll}_sibling'); INSERT INTO db_collections(project_id,path,name,parent_path) VALUES ('${pid}','${coll}/d1/children','children','${coll}'); INSERT INTO db_documents(project_id,collection,doc_id,path,data) SELECT '${pid}','${coll}','d'||g,'${coll}/d'||g,'{}'::jsonb FROM generate_series(1,601) g; INSERT INTO db_documents(project_id,collection,doc_id,path,data,is_deleted) VALUES ('${pid}','${coll}/d1/children','nested','${coll}/d1/children/nested','{}',true); UPDATE db_collections SET document_count=601 WHERE project_id='${pid}' AND path='${coll}';`);
     sql(`INSERT INTO db_document_history(project_id,document_id,document_path,version,operation,data) SELECT project_id,id,path,1,'create','{}' FROM db_documents WHERE project_id='${pid}' AND collection='${coll}';`);
+    sql(`INSERT INTO db_usage_daily(project_id,date,reads) VALUES ('${pid}', (NOW() AT TIME ZONE 'UTC')::date, 2);`);
+    await page.reload();
+    await page.getByRole('heading', { name: 'Top Collections' }).waitFor();
+    await page.getByRole('cell', { name: coll, exact: true }).waitFor();
+    await page.getByRole('heading', { name: '30-Day Trend' }).waitFor();
+    console.log('PASS populated Database Overview renders collections and usage trend');
     await page.goto(`${ui}/dashboard/projects/${pid}/database/data`);
     await page.getByRole('button').filter({ has: page.getByText(coll, { exact: true }) }).click();
     await page.getByText('d1', { exact: true }).first().click();

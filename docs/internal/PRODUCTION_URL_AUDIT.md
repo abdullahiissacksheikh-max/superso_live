@@ -3,13 +3,44 @@
 | Surface | Production address or derivation | Retained address classes |
 |---|---|---|
 | Dashboard and Super Admin | `https://api.superso.live`, dashboard REST at `/api/v1` | `frontend/src/services/api.ts` localhost fallback is for development. Project and API-key form strings are validation/examples. |
-| SDK REST | `https://api.superso.live/v1`, passed by the consumer | Local/custom endpoint examples and mocks remain supported. The SDKs continue to require caller configuration. |
+| SDK REST | Canonical endpoints at `https://api.superso.live/v1`. The compatibility template also accepts a domain-only SDK base once deployed. | Versioned consumers, local/custom endpoints, and mocks remain supported. |
 | Realtime | `wss://api.superso.live/v1/realtime` | Existing HTTP-to-WS conversion supports local HTTP and custom deployments. |
 | Media | `wss://api.superso.live/v1/media/signal`, dashboard Media SSE under `/api/v1` | Loopback ICE and WebRTC harness values are local/test. Public UDP follows server configuration. |
 | Go and PostgreSQL | Nginx proxies privately to 8080, database uses loopback 5432 | Local CORS entries, private bind and policy CIDRs, and local configuration remain intact. |
 | Third-party providers | Existing provider URLs and configured callbacks | Cloudinary upload, AI provider URLs including Ollama's local example, and payment/notification URLs remain provider-specific. Validate real callback and integration settings after migration. |
 
 The index below lists matches by file and line. It omits URL values to avoid copying credentials from source or fixtures into reports. The production configuration, SDK examples and documentation were the only product endpoint edits. Existing dev, test and custom endpoints retain their behavior.
+
+## Hosted SDK base URL compatibility
+
+After the compatibility configuration is deployed on the API host, use this application configuration.
+
+```env
+SUPERSO_BASE_URL=https://api.superso.live
+SUPERSO_API_KEY=<project-api-key>
+```
+
+Pass these values to the SDK as `baseUrl` and `apiKey`. Nginx internally maps the allowlisted SDK path families to the existing Go `/v1` routes. Canonical `/v1` and dashboard `/api/v1` requests remain available. The aliases are pinned to v1. Direct Go and self-hosted deployments need an equivalent proxy to use the domain-only base.
+
+JavaScript `supersosdk@0.5.1` includes `/v1` in its payment and Stripe request paths. Those paths already reach the canonical endpoints when the SDK is configured with the root domain. A `/v1` base still produces duplicate prefixes for those JavaScript methods. Flutter `superso_flutter_sdk@0.5.1` uses unversioned paths for payments and Stripe, so it reaches those endpoints through the same alias layer as its other modules. Existing working versioned workflows remain valid. See the [route compatibility inventory](SDK_ROUTE_COMPATIBILITY.md) for the per-method contract and known differences.
+
+### Isolated verification
+
+Run from the repository root with a TLS-capable Nginx binary. The first command uses a mock upstream and the verified JavaScript distribution in `supersosdk/dist`. It requires Python 3, OpenSSL and Node.js 22 or later. The second builds the existing Go API and creates a disposable database on the local PostgreSQL socket at `/tmp`, port 5432. It uses the cached published Flutter 0.5.1 package in a temporary fixture. The Flutter native WebSocket checks use a test-only plaintext loopback listener to avoid installing a local certificate in platform trust. The same Go WebSocket routes are tested over TLS by the Go proxy fixture. Omit `--flutter` to run only the Go and PostgreSQL checks.
+
+```sh
+python3 -B acceptance/api-base-url/proxy_test.py --nginx /path/to/nginx
+python3 -B acceptance/api-base-url/go_security_test.py --nginx /path/to/nginx --flutter /path/to/flutter
+```
+
+### Approved rollout and rollback
+
+1. Identify the active HTTPS site for `api.superso.live` and its `http` includes with `sudo nginx -T` in a private operator session. Save timestamped copies of the site and any include files to be edited, preserving their ownership and permissions. Record the current `nginx -t` result.
+2. Apply the alias map and proxy changes to a staging copy of the active configuration. Run the isolated compatibility suite and verify staging with both SDKs using root and versioned bases. Exercise authorization, CORS, uploads, OAuth callbacks, Realtime and Media handshakes, and payment paths with sandbox credentials.
+3. Apply the reviewed delta to the active configuration. Place the map in the `http` context and the internal rewrite in the API host’s HTTPS server. Retain the active site’s TLS, logging, security headers, rate limits, request-size settings, and timeouts. Preserve existing proxy redirect mappings and account for the explicit mapping in the template when the active site previously used the default mapping.
+4. Run `sudo nginx -t`. After it passes, gracefully apply the configuration with `sudo systemctl reload nginx`. This change requires no Go restart, frontend rebuild, database migration, or SDK release.
+5. Smoke-test `/health`, canonical and aliased read-only SDK endpoints, unauthenticated dashboard identity, allowed and denied preflights, both WebSocket routes, and a non-aliased path. Compare canonical and aliased results with the same approved test key. Use the root base for the JavaScript payment gateway lookup and the existing versioned base for legacy Flutter clients.
+6. If smoke tests fail, restore the backed-up site and includes, run `sudo nginx -t`, and gracefully reload Nginx. Verify `/health`, `/v1`, and `/api/v1` again. Apps that switched to the root base should restore their previous working configuration while the aliases are unavailable.
 
 ## Backend URLs, runtime configuration and validation
 

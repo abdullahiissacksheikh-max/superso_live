@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { databaseService } from '../../../services/database.service';
 import type { OverviewStats } from '../../../types/database.types';
@@ -97,7 +97,7 @@ function LoadingSkeleton() {
     }} />
   );
   return (
-    <>
+    <div role="status" aria-label="Loading database overview">
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 24 }}>
         {[...Array(8)].map((_, i) => (
           <div key={i} style={{ padding: 16, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-secondary)' }}>
@@ -106,7 +106,7 @@ function LoadingSkeleton() {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -115,9 +115,7 @@ function LoadingSkeleton() {
 function TrendChart({ data }: { data: OverviewStats['daily_trend'] }) {
   if (!data.length) return null;
 
-  const maxReads = Math.max(...data.map((d) => d.reads), 1);
-  const maxWrites = Math.max(...data.map((d) => d.writes), 1);
-  const maxVal = Math.max(maxReads, maxWrites, 1);
+  const maxVal = data.reduce((max, point) => Math.max(max, point.reads, point.writes), 1);
   const BAR_H = 80;
 
   return (
@@ -170,29 +168,34 @@ function LegendDot({ color, label }: { color: string; label: string }) {
 
 export default function DatabaseOverview() {
   const { id: projectId } = useParams<{ id: string }>();
+  return projectId ? <ProjectDatabaseOverview key={projectId} projectId={projectId} /> : null;
+}
 
-  const [stats, setStats] = useState<OverviewStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+function ProjectDatabaseOverview({ projectId }: { projectId: string }) {
+  const [result, setResult] = useState<{ stats: OverviewStats } | { error: string } | null>(null);
 
-  const fetchStats = useCallback(() => {
-    if (!projectId) return;
-    setLoading(true);
-    databaseService.getOverview(projectId)
-      .then(setStats)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load overview'))
-      .finally(() => setLoading(false));
+  useEffect(() => {
+    const controller = new AbortController();
+    databaseService.getOverview(projectId, controller.signal)
+      .then(stats => {
+        if (!controller.signal.aborted) setResult({ stats });
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted) {
+          const error = cause instanceof Error ? cause.message : 'Failed to load overview';
+          setResult({ error });
+        }
+      });
+    return () => controller.abort();
   }, [projectId]);
 
-  useEffect(() => { fetchStats(); }, [fetchStats]);
-
-  if (loading) return <PageShell><LoadingSkeleton /></PageShell>;
-  if (error) return (
+  if (!result) return <PageShell><LoadingSkeleton /></PageShell>;
+  if ('error' in result) return (
     <PageShell>
-      <p style={{ color: 'var(--error)' }}>{error}</p>
+      <p role="alert" style={{ color: 'var(--error)' }}>{result.error}</p>
     </PageShell>
   );
-  if (!stats) return null;
+  const { stats } = result;
 
   return (
     <PageShell>
@@ -225,6 +228,9 @@ export default function DatabaseOverview() {
         <StatCard label="Indexes" value={`${stats.active_index_count} / ${stats.index_count}`} />
         <StatCard label="Storage" value={fmtBytes(stats.storage_bytes)} />
       </div>
+      {stats.collection_count === 0 && (
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>No collections yet.</p>
+      )}
 
       {/* Top Collections */}
       {stats.top_collections.length > 0 && (

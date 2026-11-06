@@ -5,7 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -21,8 +24,15 @@ import (
 	"superso.io/core/internal/migrations"
 	adminMigrations "superso.io/core/internal/modules/admin/migrations"
 	"superso.io/core/internal/modules/admin/websettings"
+	"superso.io/core/internal/modules/storage/provider/cloudinary"
 	"superso.io/core/pkg/auth"
 )
+
+type websiteCloudinaryTransport func(*http.Request) (*http.Response, error)
+
+func (fn websiteCloudinaryTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	return fn(req)
+}
 
 func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	dsn := os.Getenv("WEBSITE_SETTINGS_TEST_DATABASE_URL")
@@ -61,6 +71,35 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	}
 	app := fiber.New()
 	RegisterWebsiteSettingsRoutes(app.Group("/api/v1"), db, secret)
+	RegisterWebsiteAssetRoutes(app.Group("/api/v1"), db, secret, "test-cloud", cloudinary.New(cloudinary.Config{
+		CloudName: "test-cloud", UploadPreset: "test-unsigned",
+	}))
+	// Exercise the real provider and multipart upload without writing to Cloudinary.
+	transport := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = transport })
+	http.DefaultTransport = websiteCloudinaryTransport(func(req *http.Request) (*http.Response, error) {
+		if req.Method != http.MethodPost || req.URL.String() != "https://api.cloudinary.com/v1_1/test-cloud/image/upload" {
+			return nil, fmt.Errorf("unexpected Cloudinary request")
+		}
+		if err := req.ParseMultipartForm(2 << 20); err != nil {
+			return nil, err
+		}
+		defer req.MultipartForm.RemoveAll()
+		if req.FormValue("upload_preset") != "test-unsigned" || req.FormValue("api_key") != "" || req.FormValue("signature") != "" {
+			return nil, fmt.Errorf("invalid unsigned Cloudinary parameters")
+		}
+		file, _, err := req.FormFile("file")
+		if err != nil {
+			return nil, err
+		}
+		defer file.Close()
+		if _, err = png.Decode(file); err != nil {
+			return nil, err
+		}
+		id := uuid.NewString()
+		body := fmt.Sprintf(`{"public_id":%q,"secure_url":%q}`, id, "https://res.cloudinary.com/test-cloud/image/upload/"+id+".png")
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
 	request := func(method, path, token string, body any) (int, []byte, error) {
 		raw, err := json.Marshal(body)
 		if err != nil {
@@ -116,13 +155,36 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	s.OwnerEmail = "private@example.test"
 	s.OwnerIntro = "private intro"
 	s.ContactLink = "https://example.test/private"
-	avatar := uuid.New()
-	logo := uuid.New()
-	if _, e = db.Exec(`INSERT INTO website_login_assets(id,url) VALUES ($1,$2),($3,$4)`, avatar, "https://example.test/avatar.png", logo, "https://example.test/logo.png"); e != nil {
-		t.Fatal(e)
+	for _, id := range []*string{&s.Logo, &s.AlternateLogo, &s.Icon, &s.BackgroundImage, &s.OwnerAvatar} {
+		var body bytes.Buffer
+		form := multipart.NewWriter(&body)
+		file, err := form.CreateFormFile("file", "branding.png")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = png.Encode(file, image.NewRGBA(image.Rect(0, 0, 16, 16))); err != nil {
+			t.Fatal(err)
+		}
+		if err = form.Close(); err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodPost, api+"/assets", &body)
+		req.Header.Set("Content-Type", form.FormDataContentType())
+		req.Header.Set("Authorization", "Bearer "+ownerJWT)
+		res, err := app.Test(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var uploaded struct {
+			Data struct{ ID, URL string }
+		}
+		err = json.NewDecoder(res.Body).Decode(&uploaded)
+		res.Body.Close()
+		if res.StatusCode != 201 || err != nil || uploaded.Data.ID == "" || !websiteCDNURL(uploaded.Data.URL, "test-cloud") {
+			t.Fatalf("upload returned %d, want 201 with asset, %v", res.StatusCode, err)
+		}
+		*id = uploaded.Data.ID
 	}
-	s.OwnerAvatar = avatar.String()
-	s.Logo = logo.String()
 	payload := func() any { return map[string]any{"settings": s, "revision": w.Revision} }
 	bad := s
 	bad.ContactLink = "javascript:alert(1)"
@@ -131,20 +193,21 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	bad.Logo = uuid.NewString()
 	check("PUT", api, ownerJWT, map[string]any{"settings": bad, "revision": w.Revision}, 422, nil)
 	check("PUT", api, ownerJWT, payload(), 200, &w)
+	check("GET", api, ownerJWT, nil, 200, &w)
 	check("GET", public, "", nil, 200, &live)
-	if live.Settings.Name != "Superso Live" || len(live.Assets) != 0 || len(w.Assets) != 2 {
+	if live.Settings.Name != "Superso Live" || len(live.Assets) != 0 || w.Draft != s || len(w.Assets) != 5 {
 		t.Fatal("draft leaked or missing references")
 	}
 	check("POST", api+"/publish", ownerJWT, payload(), 200, &w)
 	check("GET", public, "", nil, 200, &live)
-	if live.Settings.Name != s.Name || len(live.Assets) != 1 || live.Assets[logo.String()] == "" || live.Settings.OwnerName != "" || live.Settings.OwnerEmail != "" || live.Settings.OwnerIntro != "" || live.Settings.OwnerAvatar != "" || live.Settings.ContactLink != "" {
+	if live.Settings.Name != s.Name || len(live.Assets) != 4 || live.Assets[s.Logo] == "" || live.Settings.OwnerName != "" || live.Settings.OwnerEmail != "" || live.Settings.OwnerIntro != "" || live.Settings.OwnerAvatar != "" || live.Settings.ContactLink != "" {
 		t.Fatal("public projection exposed private data or omitted live content")
 	}
 	s.Name = "Published Studio"
 	s.OwnerPublic = true
 	check("POST", api+"/publish", ownerJWT, payload(), 200, &w)
 	check("GET", public, "", nil, 200, &live)
-	if live.Settings.OwnerEmail != s.OwnerEmail || len(live.Assets) != 2 {
+	if live.Settings != s || len(live.Assets) != 5 || live.Assets[s.OwnerAvatar] == "" {
 		t.Fatal("explicit contact or image not public")
 	}
 	s.Name = "Discard this"

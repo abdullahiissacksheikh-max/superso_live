@@ -36,33 +36,48 @@ func NewOverviewService(
 }
 
 func (s *overviewService) Get(ctx context.Context, projectID uuid.UUID) (*model.OverviewStats, error) {
-	stats := &model.OverviewStats{}
+	stats := &model.OverviewStats{
+		TopCollections: []model.CollectionStat{},
+		DailyTrend:     []model.DailyPoint{},
+	}
 
 	// Collection count
 	collCount, err := s.collRepo.CountAll(ctx, projectID)
-	if err == nil {
-		stats.CollectionCount = collCount
+	if err != nil {
+		return nil, err
 	}
+	stats.CollectionCount = collCount
 
 	// Document count + storage
 	docCount, err := s.docRepo.CountAll(ctx, projectID)
-	if err == nil {
-		stats.DocumentCount = docCount
+	if err != nil {
+		return nil, err
 	}
+	stats.DocumentCount = docCount
 	sizeBytes, err := s.docRepo.SumSizeBytes(ctx, projectID)
-	if err == nil {
-		stats.StorageBytes = sizeBytes
+	if err != nil {
+		return nil, err
 	}
+	stats.StorageBytes = sizeBytes
 
 	// Index counts
-	idxTotal, _ := s.indexRepo.CountAll(ctx, projectID)
-	idxActive, _ := s.indexRepo.CountActive(ctx, projectID)
+	idxTotal, err := s.indexRepo.CountAll(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	idxActive, err := s.indexRepo.CountActive(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
 	stats.IndexCount = idxTotal
 	stats.ActiveIndexCount = idxActive
 
 	// Today's usage
 	today, err := s.usageRepo.GetToday(ctx, projectID)
-	if err == nil && today != nil {
+	if err != nil {
+		return nil, err
+	}
+	if today != nil {
 		stats.ReadsToday = today.Reads
 		stats.WritesToday = today.Writes
 		stats.DeletesToday = today.Deletes
@@ -76,34 +91,36 @@ func (s *overviewService) Get(ctx context.Context, projectID uuid.UUID) (*model.
 
 	// Top collections (by document count)
 	cols, err := s.collRepo.List(ctx, projectID, nil)
-	if err == nil {
-		for i, c := range cols {
-			if i >= 10 {
-				break
-			}
-			stats.TopCollections = append(stats.TopCollections, model.CollectionStat{
-				Path:          c.Path,
-				Name:          c.Name,
-				DocumentCount: c.DocumentCount,
-				SizeBytes:     c.SizeBytes,
-			})
+	if err != nil {
+		return nil, err
+	}
+	for i, c := range cols {
+		if i >= 10 {
+			break
 		}
+		stats.TopCollections = append(stats.TopCollections, model.CollectionStat{
+			Path:          c.Path,
+			Name:          c.Name,
+			DocumentCount: c.DocumentCount,
+			SizeBytes:     c.SizeBytes,
+		})
 	}
 
 	// 30-day trend
 	from := time.Now().UTC().AddDate(0, 0, -29).Truncate(24 * time.Hour)
 	to := time.Now().UTC()
 	rows, err := s.usageRepo.GetRange(ctx, projectID, from, to)
-	if err == nil {
-		for _, r := range rows {
-			stats.DailyTrend = append(stats.DailyTrend, model.DailyPoint{
-				Date:    r.Date.Format("2006-01-02"),
-				Reads:   r.Reads,
-				Writes:  r.Writes,
-				Deletes: r.Deletes,
-				Errors:  r.Errors,
-			})
-		}
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		stats.DailyTrend = append(stats.DailyTrend, model.DailyPoint{
+			Date:    r.Date.Format("2006-01-02"),
+			Reads:   r.Reads,
+			Writes:  r.Writes,
+			Deletes: r.Deletes,
+			Errors:  r.Errors,
+		})
 	}
 
 	return stats, nil

@@ -32,11 +32,20 @@ coverage/
 *.backup
 
 # Separate SDK repositories
-/superso_flutter_sdk/
-/supersosdk/
 
 # Generated Vite cache
 **/.vite/
 
 # Local test runtime artifacts
 **/.run/
+
+# SDK generated artifacts
+**/.test-build/
+**/.verify_logs/
+**/.dart_tool/
+**/node_modules/
+**/build/
+**/dist/
+**/.pub-cache/
+**/*.tgz
+**/pubspec.lock

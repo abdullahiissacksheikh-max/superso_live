@@ -87,31 +87,37 @@ async function main() {
     await guest.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
     assert.equal((await call(publicPath)).data.settings.heading, 'Welcome back');
 
+    async function uploadImage(label, color) {
+      const dataURL = await admin.evaluate(fill => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 32;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, 32, 32);
+        return canvas.toDataURL('image/png');
+      }, color);
+      const uploaded = admin.waitForResponse(response =>
+        response.request().method() === 'POST' && response.url().endsWith('/website-settings/assets'));
+      await admin.getByLabel(label, { exact: true }).setInputFiles({
+        name: 'branding-test.png', mimeType: 'image/png', buffer: Buffer.from(dataURL.split(',')[1], 'base64'),
+      });
+      return uploaded;
+    }
     if (testCloud) {
-      async function uploadLogo(label, color) {
-        const dataURL = await admin.evaluate(fill => {
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = 32;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = fill;
-          ctx.fillRect(0, 0, 32, 32);
-          return canvas.toDataURL('image/png');
-        }, color);
-        const uploaded = admin.waitForResponse(response =>
-          response.request().method() === 'POST' && response.url().endsWith('/website-settings/assets'));
-        await admin.getByLabel(label, { exact: true }).setInputFiles({
-          name: 'branding-test.png', mimeType: 'image/png', buffer: Buffer.from(dataURL.split(',')[1], 'base64'),
-        });
-        const response = await uploaded;
-        assert.equal(response.status(), 201);
-        return (await response.json()).data.id;
-      }
-      const original = await uploadLogo('Upload Main logo', '#7864d9');
+      const original = await uploadImage('Upload Main logo', '#7864d9');
+      assert.equal(original.status(), 201);
       await admin.getByLabel('Replace Main logo', { exact: true }).waitFor();
-      const replacement = await uploadLogo('Replace Main logo', '#252d50');
-      assert.notEqual(original, replacement);
+      const replacement = await uploadImage('Replace Main logo', '#252d50');
+      assert.equal(replacement.status(), 201);
+      assert.notEqual((await original.json()).data.id, (await replacement.json()).data.id);
       await admin.getByText('Image uploaded.', { exact: false }).waitFor();
       assert.deepEqual((await call(publicPath)).data.assets, {});
+    } else {
+      const missing = await uploadImage('Upload Main logo', '#7864d9');
+      assert.equal(missing.status(), 503);
+      assert.equal(missing.headers()['access-control-allow-origin'], ui);
+      await admin.getByText('Website image storage is not configured.', { exact: true }).waitFor();
+      console.log('PASS Chrome valid PNG receives readable 503 when the Cloudinary provider is unconfigured');
     }
 
     await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();

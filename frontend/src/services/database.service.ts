@@ -31,12 +31,35 @@ const base = (projectId: string) => `/projects/${projectId}/database`;
 export const databaseService = {
   // ── Overview ────────────────────────────────────────────────────────────────
 
-  async getOverview(projectId: string): Promise<OverviewStats> {
-    const { data } = await api.get<ApiResponse<OverviewStats>>(
-      `${base(projectId)}/overview`
+  async getOverview(projectId: string, signal?: AbortSignal): Promise<OverviewStats> {
+    type OverviewResponse = Omit<OverviewStats, 'top_collections' | 'daily_trend'> & {
+      top_collections: OverviewStats['top_collections'] | null;
+      daily_trend: OverviewStats['daily_trend'] | null;
+    };
+    const { data } = await api.get<ApiResponse<OverviewResponse>>(
+      `${base(projectId)}/overview`, { signal },
     );
-    if (!data.success || !data.data) throw new Error(data.error?.message ??'Failed to load overview');
-    return data.data;
+    if (!data?.success || !data.data) throw new Error(data?.error?.message ?? 'Failed to load overview');
+
+    const stats = data.data;
+    // Older API versions encoded empty Go slices as null.
+    const topCollections = stats.top_collections === null ? [] : stats.top_collections;
+    const dailyTrend = stats.daily_trend === null ? [] : stats.daily_trend;
+    const totals = [
+      stats.collection_count, stats.document_count, stats.index_count, stats.active_index_count,
+      stats.storage_bytes, stats.reads_today, stats.writes_today, stats.deletes_today,
+      stats.requests_today, stats.bandwidth_today, stats.errors_today, stats.avg_query_ms,
+    ];
+    if (!totals.every(Number.isFinite) ||
+        !Array.isArray(topCollections) || !topCollections.every(collection =>
+          typeof collection?.path === 'string' && typeof collection.name === 'string' &&
+          [collection.document_count, collection.size_bytes].every(Number.isFinite)) ||
+        !Array.isArray(dailyTrend) || !dailyTrend.every(point =>
+          typeof point?.date === 'string' &&
+          [point.reads, point.writes, point.deletes, point.errors].every(Number.isFinite))) {
+      throw new Error('The database overview returned invalid data.');
+    }
+    return { ...stats, top_collections: topCollections, daily_trend: dailyTrend };
   },
 
   // ── Collections ─────────────────────────────────────────────────────────────

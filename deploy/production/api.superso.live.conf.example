@@ -5,6 +5,27 @@ map $http_upgrade $superso_connection_upgrade {
     '' close;
 }
 
+# Match the same allowlisted family in the raw and normalized paths. Build the
+# upstream target from the raw URI to preserve encoded segments and query bytes.
+map "$request_uri $uri" $superso_sdk_alias_uri {
+    volatile;
+    default "";
+    "~^/(auth|users|database|realtime|media|storage|notifications|payment|stripe|ai)(?:[/?][^ ]*)? /\1(?:/|$)" /v1$request_uri;
+}
+
+# Keep in sync with backend/cmd/api/cors.go. Used only for Nginx-generated
+# errors, since API responses already carry the upstream CORS policy.
+map $http_origin $superso_edge_cors_origin {
+    default "";
+    ~^https://(www\.)?superso\.live$ $http_origin;
+    ~^http://localhost:(3000|517[3-6])$ $http_origin;
+}
+
+map $superso_edge_cors_origin $superso_edge_cors_credentials {
+    default true;
+    "" "";
+}
+
 server {
     listen 80 default_server;
     server_name _;
@@ -48,16 +69,27 @@ server {
     root /opt/superso/current/frontend;
     index index.html;
 
-    # Keep the existing Fiber body limit authoritative. Validate actual uploads
-    # and range requests in staging before choosing a larger limit.
+    # Allow a 2 MiB Website Settings image plus multipart overhead. Keep this
+    # aligned with Fiber's 4 MiB request body limit.
     client_max_body_size 4m;
 
     # Existing SDK WebSocket URLs can carry credentials in query strings.
     access_log off;
     error_log /dev/null crit;
 
+    # Save the upstream target before selecting the /v1 location. Reevaluate
+    # on internal redirects so edge error pages do not replay the SDK request.
+    set $superso_sdk_upstream_uri $superso_sdk_alias_uri;
+    if ($superso_sdk_upstream_uri) {
+        rewrite ^ /v1$uri last;
+    }
+
     location ~ ^/(health$|ready$|api/v1(?:/|$)|v1(?:/|$)) {
-        proxy_pass http://127.0.0.1:8080;
+        proxy_intercept_errors off;
+        error_page 413 500 502 503 504 /__superso_edge_error;
+        proxy_pass http://127.0.0.1:8080$superso_sdk_upstream_uri;
+        # Preserve the implicit redirect mapping of the original static proxy_pass.
+        proxy_redirect http://127.0.0.1:8080/ /;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -73,6 +105,16 @@ server {
         proxy_set_header Connection $superso_connection_upgrade;
         proxy_buffering off;
         proxy_read_timeout 3600s;
+    }
+
+    location = /__superso_edge_error {
+        internal;
+        add_header Access-Control-Allow-Origin $superso_edge_cors_origin always;
+        add_header Access-Control-Allow-Credentials $superso_edge_cors_credentials always;
+        add_header Vary Origin always;
+        add_header Cache-Control "no-store" always;
+        default_type application/json;
+        return 200 '{"success":false,"error":{"message":"The API gateway could not process the request."}}';
     }
 
     location / {
