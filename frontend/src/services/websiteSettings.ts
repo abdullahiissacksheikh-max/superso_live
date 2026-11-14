@@ -1,4 +1,24 @@
-import api, { BASE_URL } from './api';
+import { isAxiosError } from 'axios';
+import api, { ApiError, BASE_URL } from './api';
+
+export const websiteImageLimit = 2 * 1024 * 1024;
+const websiteImageTypes = ['image/png', 'image/jpeg', 'image/webp'];
+const unsupportedImage = 'Choose a valid PNG, JPEG or WebP image. SVG is not accepted.';
+const imageTooLarge = 'Choose an image up to 2 MiB.';
+
+async function validateWebsiteImage(file: File) {
+  if (file.size === 0) throw new Error('Choose a non-empty PNG, JPEG or WebP image.');
+  if (file.size > websiteImageLimit) throw new Error(imageTooLarge);
+  // Some operating systems supply a blank or generic MIME type. Inspect the
+  // signature and let Go perform full raster validation.
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const startsWith = (signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
+  if (startsWith([137, 80, 78, 71, 13, 10, 26, 10]) || startsWith([255, 216]) ||
+      (startsWith([82, 73, 70, 70]) && String.fromCharCode(...bytes.slice(8)) === 'WEBP')) return;
+  throw new Error(unsupportedImage);
+}
+
+export const websiteImageAccept = [...websiteImageTypes, '.png', '.jpg', '.jpeg', '.webp'].join(',');
 
 type Font = 'sans' | 'serif' | 'mono';
 type Weight = 400 | 500 | 600 | 700;
@@ -89,9 +109,34 @@ export const websiteSettingsService = {
     return (await api.post(adminPath + '/restore', { revision })).data.data;
   },
   async upload(file: File): Promise<{ id: string; url: string }> {
+    await validateWebsiteImage(file);
     const form = new FormData();
     form.append('file', file);
-    return (await api.post(adminPath + '/assets', form, { headers: { 'Content-Type': undefined } })).data.data;
+    try {
+      const { data } = await api.post(adminPath + '/assets', form, {
+        headers: { 'Content-Type': undefined },
+        timeout: 45_000,
+      });
+      if (!data?.success || typeof data.data?.id !== 'string' || !data.data.id ||
+          typeof data.data?.url !== 'string' || !data.data.url.startsWith('https://res.cloudinary.com/')) {
+        throw new Error('The server returned an invalid image reference. Try again.');
+      }
+      return data.data;
+    } catch (cause) {
+      const axiosError = isAxiosError(cause) ? cause : undefined;
+      const status = cause instanceof ApiError ? cause.status : axiosError?.response?.status;
+      if (status === 413) throw new Error(imageTooLarge);
+      if (status === 401) throw new Error('Your session expired. Sign in again to upload images.');
+      if (status === 403) throw new Error('Image uploads require an authorized Super Admin session.');
+      if (status === 504 || axiosError?.code === 'ECONNABORTED' || axiosError?.code === 'ETIMEDOUT') {
+        throw new Error('The image upload timed out. Try again.');
+      }
+      if (axiosError && !axiosError.response) {
+        throw new Error('The upload server could not be reached. Check your connection and try again. If the problem persists, contact the platform operator.');
+      }
+      if (axiosError) throw new Error('The upload server could not process the image. Try again.');
+      throw cause;
+    }
   },
   async publicConfig(signal?: AbortSignal): Promise<PublishedWebsite> {
     const response = await fetch(BASE_URL.replace(/\/$/, '') + '/website-settings/login', {

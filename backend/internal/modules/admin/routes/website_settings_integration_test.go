@@ -75,6 +75,7 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		CloudName: "test-cloud", UploadPreset: "test-unsigned",
 	}))
 	// Exercise the real provider and multipart upload without writing to Cloudinary.
+	providerStatus := http.StatusOK
 	transport := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = transport })
 	http.DefaultTransport = websiteCloudinaryTransport(func(req *http.Request) (*http.Response, error) {
@@ -95,6 +96,10 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		defer file.Close()
 		if _, err = png.Decode(file); err != nil {
 			return nil, err
+		}
+		if providerStatus != http.StatusOK {
+			body := `{"error":{"message":"fixture upload rejection"}}`
+			return &http.Response{StatusCode: providerStatus, Body: io.NopCloser(strings.NewReader(body))}, nil
 		}
 		id := uuid.NewString()
 		body := fmt.Sprintf(`{"public_id":%q,"secure_url":%q}`, id, "https://res.cloudinary.com/test-cloud/image/upload/"+id+".png")
@@ -155,14 +160,19 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	s.OwnerEmail = "private@example.test"
 	s.OwnerIntro = "private intro"
 	s.ContactLink = "https://example.test/private"
-	for _, id := range []*string{&s.Logo, &s.AlternateLogo, &s.Icon, &s.BackgroundImage, &s.OwnerAvatar} {
+	var imageData bytes.Buffer
+	if err := png.Encode(&imageData, image.NewRGBA(image.Rect(0, 0, 16, 16))); err != nil {
+		t.Fatal(err)
+	}
+	upload := func(contents []byte, want int) (id string) {
+		t.Helper()
 		var body bytes.Buffer
 		form := multipart.NewWriter(&body)
 		file, err := form.CreateFormFile("file", "branding.png")
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err = png.Encode(file, image.NewRGBA(image.Rect(0, 0, 16, 16))); err != nil {
+		if _, err = file.Write(contents); err != nil {
 			t.Fatal(err)
 		}
 		if err = form.Close(); err != nil {
@@ -175,16 +185,28 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		defer res.Body.Close()
+		if res.StatusCode != want {
+			t.Fatalf("upload returned %d, want %d", res.StatusCode, want)
+		}
+		if want != http.StatusCreated {
+			return ""
+		}
 		var uploaded struct {
 			Data struct{ ID, URL string }
 		}
 		err = json.NewDecoder(res.Body).Decode(&uploaded)
-		res.Body.Close()
-		if res.StatusCode != 201 || err != nil || uploaded.Data.ID == "" || !websiteCDNURL(uploaded.Data.URL, "test-cloud") {
+		if err != nil || uploaded.Data.ID == "" || !websiteCDNURL(uploaded.Data.URL, "test-cloud") {
 			t.Fatalf("upload returned %d, want 201 with asset, %v", res.StatusCode, err)
 		}
-		*id = uploaded.Data.ID
+		return uploaded.Data.ID
 	}
+	for _, id := range []*string{&s.Logo, &s.AlternateLogo, &s.Icon, &s.BackgroundImage, &s.OwnerAvatar} {
+		*id = upload(imageData.Bytes(), http.StatusCreated)
+	}
+	boundaryImage := make([]byte, websiteImageLimit)
+	copy(boundaryImage, imageData.Bytes())
+	s.BackgroundImage = upload(boundaryImage, http.StatusCreated)
 	payload := func() any { return map[string]any{"settings": s, "revision": w.Revision} }
 	bad := s
 	bad.ContactLink = "javascript:alert(1)"
@@ -210,6 +232,29 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if live.Settings != s || len(live.Assets) != 5 || live.Assets[s.OwnerAvatar] == "" {
 		t.Fatal("explicit contact or image not public")
 	}
+	upload(make([]byte, websiteImageLimit+1), http.StatusRequestEntityTooLarge)
+	providerStatus = http.StatusBadRequest
+	upload(imageData.Bytes(), http.StatusBadGateway)
+	providerStatus = http.StatusOK
+	check("GET", api, ownerJWT, nil, 200, &w)
+	check("GET", public, "", nil, 200, &live)
+	if w.Draft != s || live.Settings != s || len(live.Assets) != 5 {
+		t.Fatal("failed upload changed draft or published images")
+	}
+	previousMain := s.Logo
+	s.Logo = upload(imageData.Bytes(), http.StatusCreated)
+	s.AlternateLogo = ""
+	check("PUT", api, ownerJWT, payload(), 200, &w)
+	check("GET", public, "", nil, 200, &live)
+	if w.Draft != s || live.Settings.Logo != previousMain || live.Settings.AlternateLogo == "" {
+		t.Fatal("saving a replacement and removal changed public branding")
+	}
+	check("POST", api+"/publish", ownerJWT, payload(), 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings != s || live.Assets[s.Logo] == "" || live.Assets[previousMain] != "" {
+		t.Fatal("publication did not apply image replacement and removal")
+	}
 	s.Name = "Discard this"
 	check("PUT", api, ownerJWT, payload(), 200, &w)
 	check("POST", api+"/discard", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
@@ -218,7 +263,7 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	}
 	check("POST", api+"/restore", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
 	check("GET", public, "", nil, 200, &live)
-	if live.Settings.Name != "Draft Studio" || live.Settings.OwnerPublic {
+	if live.Settings.Name != "Published Studio" || live.Settings.Logo != previousMain || live.Settings.AlternateLogo == "" {
 		t.Fatal("restore did not swap public snapshot")
 	}
 	// Two editors cannot silently overwrite one another.

@@ -61,6 +61,7 @@ HTTP_ROUTES = {
     ("GET", "/health"),
     ("GET", "/ready"),
     ("GET", "/api/v1/admin/me"),
+    ("POST", "/api/v1/admin/website-settings/assets"),
     ("GET", "/v1/auth/me"),
     ("GET", "/v1/auth/google/callback"),
     ("POST", "/v1/auth/email/login"),
@@ -195,6 +196,20 @@ def check_proxy(port, context, upstream):
         assert header_values(headers, "vary") == ["Origin"]
 
     auth = {"Authorization": FIXTURE_TOKEN, "X-API-Key": FIXTURE_KEY}
+    asset_path = "/api/v1/admin/website-settings/assets"
+    asset_headers = {**auth, "Origin": HOST, "Content-Type": "multipart/form-data; boundary=fixture"}
+    asset_body = (b'--fixture\r\nContent-Disposition: form-data; name="file"; filename="image.png"\r\n\r\n'
+                  + b'x' * (2 * 1024 * 1024) + b'\r\n--fixture--\r\n')
+    assert request(asset_path, method="POST", body=asset_body, headers=asset_headers)[0] == 200
+    wire_method, wire_path, wire_headers, wire_body = upstream.records[-1]
+    assert (wire_method, wire_path, wire_body) == ("POST", asset_path, asset_body)
+    assert wire_headers["Authorization"] == FIXTURE_TOKEN
+    for origin, expected in ((HOST, [HOST]), ("https://unapproved.invalid", [])):
+        status, headers, _ = request(asset_path, method="POST", body=b'x' * (4 * 1024 * 1024 + 1),
+                                     headers={**asset_headers, "Origin": origin})
+        assert status == 413
+        assert_cors(headers, expected)
+
     json_body = b'{"message":"forward body exactly"}'
     multipart = b"--fixture\r\nContent-Disposition: form-data; name=\"file\"; filename=\"probe.txt\"\r\n\r\nfile bytes\r\n--fixture--\r\n"
     cases = [

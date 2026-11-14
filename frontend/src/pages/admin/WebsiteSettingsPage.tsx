@@ -3,7 +3,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import { LoginPreview } from '../../components/website/LoginPresentation';
-import { defaultWebsiteSettings, websiteSettingsService, type WebsiteSettings, type WebsiteWorkspace } from '../../services/websiteSettings';
+import { defaultWebsiteSettings, websiteImageAccept, websiteSettingsService, type WebsiteSettings, type WebsiteWorkspace } from '../../services/websiteSettings';
 import './website-settings.css';
 
 const fonts = [['sans', 'Sans serif'], ['serif', 'Serif'], ['mono', 'Monospace']] as const;
@@ -85,7 +85,7 @@ function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove }: {
     <div className="website-asset-actions">
       <label className="website-upload-button">
         {id ? 'Replace' : 'Upload'}
-        <input type="file" aria-label={id ? `Replace ${label}` : `Upload ${label}`} accept="image/png,image/jpeg,image/webp" disabled={disabled}
+        <input type="file" aria-label={id ? `Replace ${label}` : `Upload ${label}`} accept={websiteImageAccept} disabled={disabled}
           onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
@@ -135,14 +135,6 @@ export default function WebsiteSettingsPage() {
 
   async function upload(field: ImageField, file: File) {
     if (active.current) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-      setError('Choose a PNG, JPEG or WebP image. SVG is not accepted.');
-      return;
-    }
-    if (file.size === 0 || file.size > 2 * 1024 * 1024) {
-      setError('Choose a non-empty image up to 2 MiB.');
-      return;
-    }
     active.current = true;
     setPending(field); setError(''); setNotice('');
     try {
@@ -212,7 +204,7 @@ export default function WebsiteSettingsPage() {
               <TextArea label="Brand description" value={editor.description} onChange={value => update('description', value)} maxLength={240} />
             </div>
             <div className="website-assets">{asset('logo', 'Main logo')}{asset('alternate_logo', 'Alternate logo')}{asset('icon', 'Brand mark')}{asset('background_image', 'Background image')}</div>
-            <p className="website-settings-hint">Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB each. These assets are for public branding; do not upload private images.</p>
+            <p className="website-settings-hint">Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB and 4 megapixels each. These assets are for public branding. Only upload images intended for public use.</p>
             <div className="website-fields website-fields-pair">
               <Range label="Logo size" value={editor.logo_size} min={24} max={96} unit=" px" onChange={value => update('logo_size', value)} />
               <SelectField label="Logo placement" value={editor.logo_placement} options={ [['start', 'Start'], ['center', 'Center']] } onChange={value => update('logo_placement', value)} />

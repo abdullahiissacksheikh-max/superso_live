@@ -2,9 +2,12 @@ package routes
 
 import (
 	"bytes"
+	"encoding/base64"
 	"image"
+	"image/jpeg"
 	"image/png"
 	"io"
+	"math/rand"
 	"testing"
 )
 
@@ -14,8 +17,8 @@ func TestNormalizeWebsiteImage(t *testing.T) {
 		t.Fatal(err)
 	}
 	original := append(raster.Bytes(), []byte("<script>trailing content</script>")...)
-	request, ok := normalizeWebsiteImage(original)
-	if !ok || request.MimeType != "image/png" {
+	request, err := normalizeWebsiteImage(original)
+	if err != nil || request.MimeType != "image/png" {
 		t.Fatal("valid PNG rejected")
 	}
 	content, err := io.ReadAll(request.Body)
@@ -28,9 +31,52 @@ func TestNormalizeWebsiteImage(t *testing.T) {
 		[]byte("\x89PNG\r\n\x1a\n"),
 		[]byte("RIFF\x00\x00\x00\x00WEBP"),
 	} {
-		if _, ok := normalizeWebsiteImage(unsafe); ok {
+		if _, err := normalizeWebsiteImage(unsafe); err != errWebsiteImageFormat {
 			t.Fatal("unsafe or corrupt input accepted")
 		}
+	}
+}
+
+func TestNormalizeWebsiteImageFormatsAndLimits(t *testing.T) {
+	webpFixture, err := base64.StdEncoding.DecodeString("UklGRiYAAABXRUJQVlA4IBoAAAAwAQCdASoCAAIAAgA0JaQAA3AA/uloPPCAAA==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var jpg bytes.Buffer
+	if err := jpeg.Encode(&jpg, image.NewRGBA(image.Rect(0, 0, 16, 16)), nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, fixture := range []struct {
+		data []byte
+		mime string
+	}{{jpg.Bytes(), "image/jpeg"}, {webpFixture, "image/png"}} {
+		got, err := normalizeWebsiteImage(fixture.data)
+		if err != nil || got.MimeType != fixture.mime {
+			t.Fatalf("expected %s, got %s (%v)", fixture.mime, got.MimeType, err)
+		}
+	}
+
+	jpg.Reset()
+	if err := jpeg.Encode(&jpg, image.NewRGBA(image.Rect(0, 0, 2001, 2000)), nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := normalizeWebsiteImage(jpg.Bytes()); err != errWebsiteImageDimensions {
+		t.Fatalf("expected dimension error, got %v", err)
+	}
+
+	// A valid compressed photo can grow past 2 MiB during sanitization.
+	photo := image.NewRGBA(image.Rect(0, 0, 2000, 2000))
+	rand.New(rand.NewSource(1)).Read(photo.Pix)
+	for i := 3; i < len(photo.Pix); i += 4 {
+		photo.Pix[i] = 255
+	}
+	jpg.Reset()
+	if err := jpeg.Encode(&jpg, photo, &jpeg.Options{Quality: 60}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := normalizeWebsiteImage(jpg.Bytes())
+	if jpg.Len() > websiteImageLimit || err != nil || got.Size <= websiteImageLimit {
+		t.Fatalf("fixture should grow beyond input limit during normalization: %d -> %d (%v)", jpg.Len(), got.Size, err)
 	}
 }
 

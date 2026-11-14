@@ -2,12 +2,15 @@ package routes
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"image"
 	"image/jpeg"
 	"image/png"
 	"io"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"golang.org/x/image/webp"
@@ -19,10 +22,17 @@ import (
 
 const websiteImageLimit = 2 << 20
 const websitePixelLimit = 4_000_000
+const websiteNormalizedImageLimit = 8 << 20
+
+var (
+	errWebsiteImageFormat     = errors.New("Choose a valid PNG, JPEG or WebP image. SVG is not accepted.")
+	errWebsiteImageDimensions = errors.New("Choose an image up to 4096 pixels on each side and 4 megapixels total.")
+	errWebsiteImageOutput     = errors.New("This image is too large after processing. Export a smaller copy and try again.")
+)
 
 // normalizeWebsiteImage accepts raster pixels only. Re-encoding strips
 // metadata and trailing or embedded non-image content before provider upload.
-func normalizeWebsiteImage(data []byte) (storage.UploadRequest, bool) {
+func normalizeWebsiteImage(data []byte) (storage.UploadRequest, error) {
 	var decode func(io.Reader) (image.Image, error)
 	var config func(io.Reader) (image.Config, error)
 	switch {
@@ -33,16 +43,18 @@ func normalizeWebsiteImage(data []byte) (storage.UploadRequest, bool) {
 	case len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP":
 		decode, config = webp.Decode, webp.DecodeConfig
 	default:
-		return storage.UploadRequest{}, false
+		return storage.UploadRequest{}, errWebsiteImageFormat
 	}
 	size, err := config(bytes.NewReader(data))
-	if err != nil || size.Width <= 0 || size.Height <= 0 || size.Width > 4096 || size.Height > 4096 ||
-		size.Width*size.Height > websitePixelLimit {
-		return storage.UploadRequest{}, false
+	if err != nil || size.Width <= 0 || size.Height <= 0 {
+		return storage.UploadRequest{}, errWebsiteImageFormat
+	}
+	if size.Width > 4096 || size.Height > 4096 || size.Width*size.Height > websitePixelLimit {
+		return storage.UploadRequest{}, errWebsiteImageDimensions
 	}
 	img, err := decode(bytes.NewReader(data))
 	if err != nil {
-		return storage.UploadRequest{}, false
+		return storage.UploadRequest{}, errWebsiteImageFormat
 	}
 	var clean bytes.Buffer
 	name, mime := "website.png", "image/png"
@@ -52,13 +64,15 @@ func normalizeWebsiteImage(data []byte) (storage.UploadRequest, bool) {
 	} else {
 		err = png.Encode(&clean, img)
 	}
-	if err != nil || clean.Len() > websiteImageLimit {
-		return storage.UploadRequest{}, false
+	// WebP is encoded as PNG to preserve transparency and strip metadata.
+	// Bound the generated payload separately from the original file limit.
+	if err != nil || clean.Len() > websiteNormalizedImageLimit {
+		return storage.UploadRequest{}, errWebsiteImageOutput
 	}
 	return storage.UploadRequest{
 		FileName: name, MimeType: mime, Size: int64(clean.Len()), Body: &clean,
 		Folder: "superso-website-branding", IsPublic: true,
-	}, true
+	}, nil
 }
 
 func websiteCDNURL(value, cloudName string) bool {
@@ -76,7 +90,7 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 			return response.Error(c, fiber.StatusBadRequest, "Choose a PNG, JPEG or WebP image.")
 		}
 		if file.Size > websiteImageLimit {
-			return response.Error(c, fiber.StatusRequestEntityTooLarge, "Images must be 2 MB or smaller.")
+			return response.Error(c, fiber.StatusRequestEntityTooLarge, "Images must be 2 MiB or smaller.")
 		}
 		body, err := file.Open()
 		if err != nil {
@@ -87,16 +101,21 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 		if err != nil || len(data) > websiteImageLimit {
 			return response.Error(c, fiber.StatusBadRequest, "Could not read the image.")
 		}
-		request, ok := normalizeWebsiteImage(data)
-		if !ok {
-			return response.Error(c, fiber.StatusUnprocessableEntity, "Use a valid PNG, JPEG or WebP image within the size limits. SVG is not accepted.")
+		request, err := normalizeWebsiteImage(data)
+		if err != nil {
+			return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 		}
 		if !provider.IsConfigured() {
 			return response.Error(c, fiber.StatusServiceUnavailable, "Website image storage is not configured.")
 		}
-		result, err := provider.Upload(c.UserContext(), request)
+		uploadContext, cancel := context.WithTimeout(c.UserContext(), 30*time.Second)
+		defer cancel()
+		result, err := provider.Upload(uploadContext, request)
+		if errors.Is(uploadContext.Err(), context.DeadlineExceeded) {
+			return response.Error(c, fiber.StatusGatewayTimeout, "Image storage took too long to respond. Try again.")
+		}
 		if err != nil || result == nil || !websiteCDNURL(result.CDNURL, cloudName) {
-			return response.Error(c, fiber.StatusBadGateway, "Website image upload failed.")
+			return response.Error(c, fiber.StatusBadGateway, "Image storage could not accept the upload. Try again, or contact the platform operator if it persists.")
 		}
 		var id string
 		err = db.QueryRowContext(c.UserContext(),

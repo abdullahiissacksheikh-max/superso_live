@@ -87,20 +87,22 @@ async function main() {
     await guest.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
     assert.equal((await call(publicPath)).data.settings.heading, 'Welcome back');
 
-    async function uploadImage(label, color) {
+    async function imageFile(color, format = 'png', mimeType = 'image/' + format) {
       const dataURL = await admin.evaluate(fill => {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 32;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = fill;
+        ctx.fillStyle = fill.color;
         ctx.fillRect(0, 0, 32, 32);
-        return canvas.toDataURL('image/png');
-      }, color);
+        return canvas.toDataURL('image/' + fill.format);
+      }, { color, format });
+      return { name: 'branding-test.' + format, mimeType, buffer: Buffer.from(dataURL.split(',')[1], 'base64') };
+    }
+    async function uploadImage(label, color) {
+      const file = await imageFile(color);
       const uploaded = admin.waitForResponse(response =>
         response.request().method() === 'POST' && response.url().endsWith('/website-settings/assets'));
-      await admin.getByLabel(label, { exact: true }).setInputFiles({
-        name: 'branding-test.png', mimeType: 'image/png', buffer: Buffer.from(dataURL.split(',')[1], 'base64'),
-      });
+      await admin.getByLabel(label, { exact: true }).setInputFiles(file);
       return uploaded;
     }
     if (testCloud) {
@@ -118,6 +120,71 @@ async function main() {
       assert.equal(missing.headers()['access-control-allow-origin'], ui);
       await admin.getByText('Website image storage is not configured.', { exact: true }).waitFor();
       console.log('PASS Chrome valid PNG receives readable 503 when the Cloudinary provider is unconfigured');
+
+      const assetRoute = '**/admin/website-settings/assets';
+      const fields = [
+        ['Main logo', 'png', 'application/octet-stream'],
+        ['Alternate logo', 'jpeg', 'image/jpeg'],
+        ['Brand mark', 'webp', 'image/webp'],
+        ['Background image', 'jpeg', 'application/octet-stream'],
+      ];
+      const fixture = await imageFile('#7864d9');
+      let requests = 0;
+      let failure;
+      await admin.route(assetRoute, async route => {
+        if (route.request().method() !== 'POST') return route.continue();
+        requests++;
+        if (failure === 'network') return route.abort('connectionreset');
+        if (failure) return route.fulfill(failure);
+        assert.match(route.request().headers()['content-type'], /^multipart\/form-data;.*boundary=/i);
+        assert.ok(route.request().postDataBuffer()?.includes(Buffer.from('name="file"')));
+        return route.fulfill({
+          status: 201,
+          json: { success: true, data: {
+            id: 'mock-image-' + requests,
+            url: 'https://res.cloudinary.com/website-test/image/upload/' + requests + '.png',
+          } },
+        });
+      });
+      await admin.route('https://res.cloudinary.com/website-test/**', route =>
+        route.fulfill({ contentType: 'image/png', body: fixture.buffer }));
+      for (const [label, format, mime] of fields) {
+        await admin.getByLabel('Upload ' + label, { exact: true }).setInputFiles(await imageFile('#7864d9', format, mime));
+        await admin.getByLabel('Replace ' + label, { exact: true }).waitFor();
+        const row = admin.locator('.website-asset').filter({ has: admin.getByText(label, { exact: true }) });
+        await row.locator('img').waitFor();
+        assert.ok(await row.locator('img').evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
+      }
+      assert.equal(requests, 4);
+      const main = admin.getByLabel('Replace Main logo', { exact: true });
+      await main.setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('<svg/>') });
+      await admin.getByRole('alert').filter({ hasText: 'Choose a valid PNG, JPEG or WebP' }).waitFor();
+      await main.setInputFiles({ ...fixture, buffer: Buffer.alloc(2 * 1024 * 1024 + 1) });
+      await admin.getByRole('alert').filter({ hasText: 'Choose an image up to 2 MiB.' }).waitFor();
+      assert.equal(requests, 4);
+      for (const [result, message] of [
+        [{ status: 413, contentType: 'text/html', body: 'Too large' }, 'Choose an image up to 2 MiB.'],
+        [{ status: 403, json: { error: { message: 'Denied' } } }, 'authorized Super Admin session'],
+        [{ status: 502, json: { error: { message: 'Image storage could not accept the upload.' } } }, 'Image storage could not accept'],
+        [{ status: 504, body: 'Timeout' }, 'The image upload timed out.'],
+        ['network', 'The upload server could not be reached.'],
+      ]) {
+        failure = result;
+        await main.setInputFiles(fixture);
+        await admin.getByRole('alert').filter({ hasText: message }).waitFor();
+        const row = admin.locator('.website-asset').filter({ has: admin.getByText('Main logo', { exact: true }) });
+        assert.match(await row.locator('img').getAttribute('src'), /\/1\.png$/);
+      }
+      failure = undefined;
+      await main.setInputFiles(fixture);
+      await admin.getByText('Image uploaded.', { exact: false }).waitFor();
+      await admin.getByRole('button', { name: 'Remove Main logo' }).click();
+      await admin.getByLabel('Upload Main logo', { exact: true }).waitFor();
+      assert.deepEqual((await call(publicPath)).data.assets, {});
+      // Mock IDs have no corresponding database rows. Reload the real draft.
+      await admin.reload();
+      await admin.getByRole('heading', { name: 'Website Settings', exact: true }).waitFor();
+      console.log('PASS Chrome mocked role uploads, JPEG/PNG/WebP, client validation, error messages, replacement, and removal');
     }
 
     await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
