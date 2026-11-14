@@ -175,7 +175,7 @@ export default function NotificationSend() {
     <div style={{ display: 'flex', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
 
       {/* ── Left: Form ─────────────────────────────────────────────────────── */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '28px 32px', minWidth: 0 }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', minWidth: 0 }}>
 
         {/* Header */}
         <div style={{ marginBottom: 24 }}>
@@ -442,7 +442,7 @@ export default function NotificationSend() {
           disabled={sending || !canSend}
           style={{
             padding: '10px 28px', borderRadius: 'var(--radius-md)',
-            border: 'none', background: 'var(--accent)', color: '#fff',
+            border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)',
             fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)',
             cursor: sending || !canSend ? 'not-allowed' : 'pointer',
             opacity: sending || !canSend ? 0.6 : 1,
@@ -530,7 +530,7 @@ function SmsPreview({ body }: { body: string }) {
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <div style={{
           maxWidth: '85%', padding: '10px 14px',
-          background: 'var(--accent)', color: '#fff',
+          background: 'var(--accent)', color: 'var(--text-on-accent)',
           borderRadius: '16px 16px 4px 16px',
           fontSize: '0.8rem', lineHeight: 1.5, whiteSpace: 'pre-wrap',
         }}>

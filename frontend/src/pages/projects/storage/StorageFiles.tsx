@@ -110,7 +110,7 @@ export default function StorageFiles() {
           </select>
           <label style={{
             padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none',
-            background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+            background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
             fontWeight: 'var(--font-medium)', cursor: 'pointer', whiteSpace: 'nowrap',
             opacity: uploading ? 0.6 : 1,
           }}>

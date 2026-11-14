@@ -99,7 +99,7 @@ export default function MediaSessionDetailPage() {
   if (loading) return <Loader />;
   if (error || !session || !id || !sessionId) {
     return (
-      <div style={{ padding: 32 }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 32px)' }}>
         <button onClick={() => navigate(`/dashboard/projects/${id}/media/sessions`)} style={ghostBtn}>← Back to Sessions</button>
         <div style={{ marginTop: 16 }}><ErrBanner msg={error ?? 'Session not found'} /></div>
       </div>
@@ -111,7 +111,7 @@ export default function MediaSessionDetailPage() {
   const tabProps: TabProps = { projectId: id, session, refreshKey, names };
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <button onClick={() => navigate(`${base}/sessions`)} style={ghostBtn}>← Back to Sessions</button>
 
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginTop: 16, marginBottom: 16 }}>
@@ -345,7 +345,7 @@ function ParticipantsTab({ projectId, session, refreshKey }: TabProps) {
 
   return (
     <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <div style={{ flex: 1, minWidth: 320 }}>
+      <div style={{ flex: 1, minWidth: 'min(100%, 320px)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, gap: 8, flexWrap: 'wrap' }}>
           <select value={status} onChange={(e) => { setStatus(e.target.value as ParticipantStatus | ''); setOffset(0); }} style={{ ...inputStyle, width: 160 }}>
             <option value="">All statuses</option>
@@ -470,7 +470,7 @@ function SpeakerQueueTab({ projectId, session, refreshKey, names }: TabProps) {
           onClick={() => run('next', 'Promote next', () => mediaService.promoteSpeaker(projectId, session.id))}>{action.label('next', 'Promote next')}</button>
         <button style={ghostBtn} onClick={load}>Refresh</button>
         <span style={{ flex: 1 }} />
-        <select value={addPid} onChange={(e) => setAddPid(e.target.value)} style={{ ...inputStyle, minWidth: 200 }}>
+        <select value={addPid} onChange={(e) => setAddPid(e.target.value)} style={{ ...inputStyle, minWidth: 'min(100%, 200px)' }}>
           <option value="">Add participant to queue…</option>
           {candidates.map((p) => <option key={p.id} value={p.id}>{participantName(p)}</option>)}
         </select>

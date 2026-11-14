@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Outlet, useNavigate, useLocation, useOutletContext, useParams } from 'react-router-dom';
 
 const navItems = [
   { label: 'Overview',   path: 'overview'   },
@@ -15,51 +15,54 @@ export default function AILayout() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const context = useOutletContext();
   const base = `/dashboard/projects/${id}/ai`;
 
   return (
-    <div style={{ display: 'flex', minHeight: 'calc(100vh - 56px)' }}>
-      {/* Sub-sidebar */}
-      <aside style={{
-        width: 200, flexShrink: 0,
-        borderRight: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-primary)',
-        padding: '20px 8px',
-        display: 'flex', flexDirection: 'column', gap: 2,
-      }}>
-        <p style={{
-          fontSize: '0.65rem', fontWeight: 'var(--font-semibold)', letterSpacing: '0.06em',
-          textTransform: 'uppercase', color: 'var(--text-tertiary)',
-          padding: '0 12px', marginBottom: 8,
-        }}>AI Gateway</p>
-        {navItems.map((item) => {
-          const isActive = location.pathname === `${base}/${item.path}`;
-          return (
-            <button
-              key={item.path}
-              onClick={() => navigate(`${base}/${item.path}`)}
-              style={{
-                width: '100%', textAlign: 'left', padding: '7px 12px',
-                borderRadius: 'var(--radius-md)', border: 'none',
-                backgroundColor: isActive ? 'var(--bg-tertiary)' : 'transparent',
-                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: isActive ? 'var(--font-medium)' : 'var(--font-regular)',
-                cursor: 'pointer',
-                transition: 'background-color var(--transition-fast), color var(--transition-fast)',
-              }}
-              onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'var(--bg-overlay)'; }}
-              onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </aside>
+    <div className="ss-module-shell">
+      <div className="ss-module-header">
+        <div className="ss-module-header__top">
+          <div className="ss-module-header__title-group">
+            <span className="ss-module-header__badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+            </span>
+            <div>
+              <div className="ss-module-header__title">AI Gateway</div>
+              <div className="ss-module-header__desc">Model routing, upstream providers, token budgets, rate limits, and invocation logs</div>
+            </div>
+          </div>
+        </div>
 
-      {/* Content */}
-      <main style={{ flex: 1, overflowY: 'auto' }}>
-        <Outlet />
+        <nav className="ss-module-tabs-scroll" aria-label="AI Gateway sections">
+          <div className="ss-module-tabs">
+            {navItems.map((item) => {
+              const fullPath = `${base}/${item.path}`;
+              const isActive =
+                location.pathname === fullPath ||
+                location.pathname.startsWith(fullPath + '/');
+
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(fullPath)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`ss-module-tab${isActive ? ' is-active' : ''}`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+
+      <main style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
+        <Outlet context={context} />
       </main>
     </div>
   );

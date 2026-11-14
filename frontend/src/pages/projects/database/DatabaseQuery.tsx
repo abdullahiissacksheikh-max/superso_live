@@ -33,7 +33,7 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'danger' = 'ghost'): React.CSSP
   borderRadius: 'var(--radius-md)',
   border: variant === 'primary' ? 'none' : '1px solid var(--border-default)',
   backgroundColor: variant === 'primary' ? 'var(--accent-primary)' : 'transparent',
-  color: variant === 'primary' ? '#fff' : variant === 'danger' ? 'var(--error)' : 'var(--text-secondary)',
+  color: variant === 'primary' ? 'var(--text-on-accent)' : variant === 'danger' ? 'var(--error)' : 'var(--text-secondary)',
   fontSize: 'var(--text-sm)',
   fontWeight: 'var(--font-medium)',
   cursor: 'pointer',
@@ -481,9 +481,9 @@ export default function DatabaseQuery() {
   };
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 1100 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1180 }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+        <h1 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
           Query Engine
         </h1>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
@@ -505,7 +505,7 @@ export default function DatabaseQuery() {
             Collection
           </label>
           <input
-            style={{ ...inputStyle, width: 280 }}
+            style={{ ...inputStyle, width: '100%', maxWidth: 280 }}
             placeholder="e.g. users"
             value={collection}
             onChange={(e) => setCollection(e.target.value)}
@@ -894,10 +894,11 @@ export default function DatabaseQuery() {
 
       {/* Results */}
       {(results.length > 0 || total !== null) && (
-        <div style={{ display: 'flex', gap: 20 }}>
+        <div className="ss-db-query-split" style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
           {/* Result list */}
           <div style={{
             width: 300,
+            maxWidth: '100%',
             flexShrink: 0,
             border: '1px solid var(--border-default)',
             borderRadius: 'var(--radius-lg)',

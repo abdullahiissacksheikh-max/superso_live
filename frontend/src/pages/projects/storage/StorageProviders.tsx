@@ -77,7 +77,7 @@ const s = {
   actions: { display: 'flex', gap: 10, marginTop: 4 } as React.CSSProperties,
   btnPrimary: (disabled: boolean): React.CSSProperties => ({
     padding: '9px 22px', borderRadius: 'var(--radius-md)', border: 'none',
-    background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+    background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
     fontWeight: 500, cursor: disabled ? 'not-allowed' : 'pointer',
     opacity: disabled ? 0.55 : 1, transition: 'opacity 0.15s',
   }),

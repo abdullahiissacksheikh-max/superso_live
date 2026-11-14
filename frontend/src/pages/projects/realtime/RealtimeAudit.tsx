@@ -47,22 +47,22 @@ export default function RealtimeAuditPage() {
   const currentPage = Math.floor(offset / PAGE_SIZE) + 1;
 
   return (
-    <div style={{ padding: 32 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
+          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             Audit Logs
           </h2>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4 }}>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0 }}>
             {total.toLocaleString()} realtime event{total !== 1 ? 's' : ''} recorded.
           </p>
         </div>
-        <button onClick={() => load(offset)} disabled={loading} style={refreshBtnStyle}>
+        <button type="button" onClick={() => load(offset)} disabled={loading} style={refreshBtnStyle}>
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
       </div>
 
-      {error && <p style={{ color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>{error}</p>}
+      {error && <p style={{ color: 'var(--status-danger-fg)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>{error}</p>}
 
       {loading && entries.length === 0 ? (
         <Skeleton />
@@ -70,12 +70,12 @@ export default function RealtimeAuditPage() {
         <EmptyState />
       ) : (
         <>
-          <div style={{ borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-default)', overflow: 'hidden', marginBottom: 16 }}>
+          <div style={{ borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)', overflowX: 'auto', marginBottom: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-secondary)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-subtle)' }}>
                   {['Event', 'Actor', 'Channel', 'Result', 'Time'].map((h) => (
-                    <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: 'var(--text-xs)', fontWeight: 'var(--font-semibold)', color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
+                    <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: '0.72rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
                       {h}
                     </th>
                   ))}

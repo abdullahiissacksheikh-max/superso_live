@@ -74,7 +74,7 @@ export default function MediaDevicesPage() {
   }, [items]);
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Devices" subtitle="Client environments reported by participants (from GET /participants).">
         <select value={status} onChange={(e) => setStatus(e.target.value as ParticipantStatus | '')} style={{ ...inputStyle, width: 150 }}>
           <option value="">All participants</option>
@@ -94,7 +94,7 @@ export default function MediaDevicesPage() {
           {items.length < total && (
             <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: -12 }}>Breakdown covers the {items.length} most recent participants.</p>
           )}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 16 }}>
             {[...DIMS.map((d) => ({ label: d.label, rows: groups[d.key] })), { label: 'Network quality', rows: quality }].map((g) => (
               <div key={g.label} style={card}>
                 <div style={cardLabel}>{g.label}</div>

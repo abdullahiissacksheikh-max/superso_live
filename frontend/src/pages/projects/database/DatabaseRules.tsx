@@ -29,7 +29,7 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'success' | 'danger' = 'ghost')
     variant === 'success' ? '#22c55e' :
     'transparent',
   color:
-    variant === 'primary' ? '#fff' :
+    variant === 'primary' ? 'var(--text-on-accent)' :
     variant === 'success' ? '#fff' :
     variant === 'danger' ? 'var(--error)' : 'var(--text-secondary)',
   fontSize: 'var(--text-sm)',
@@ -843,7 +843,7 @@ export default function DatabaseRules() {
   };
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 1000 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1000 }}>
       {/* Page header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>

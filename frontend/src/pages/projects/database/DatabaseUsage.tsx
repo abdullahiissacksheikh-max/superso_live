@@ -76,7 +76,7 @@ export default function DatabaseUsage() {
   };
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 1000 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1000 }}>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
           Usage
@@ -92,7 +92,7 @@ export default function DatabaseUsage() {
         <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>to</span>
         <input type="date" style={inputStyle} value={toDate} onChange={(e) => setToDate(e.target.value)} />
         <button
-          style={{ padding: '7px 16px', borderRadius: 'var(--radius-md)', border: 'none', backgroundColor: 'var(--accent-primary)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer' }}
+          style={{ padding: '7px 16px', borderRadius: 'var(--radius-md)', border: 'none', backgroundColor: 'var(--accent-primary)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer' }}
           onClick={fetchUsage}
         >
           Apply

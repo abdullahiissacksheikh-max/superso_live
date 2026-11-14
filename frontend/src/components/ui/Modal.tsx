@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
+import { useDialogAccessibility } from './useDialogAccessibility';
 
 interface ModalProps {
   isOpen: boolean;
@@ -27,45 +28,37 @@ export default function Modal({
   confirmDisabled = false,
   children,
 }: ModalProps) {
-  // Lock body scroll while open.
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
-  }, [isOpen]);
-
-  // Close on Escape.
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isLoading) onClose();
-    };
-    if (isOpen) window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [isOpen, isLoading, onClose]);
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useDialogAccessibility<HTMLDivElement>({
+    isOpen,
+    onClose,
+    isDismissDisabled: isLoading,
+  });
 
   if (!isOpen) return null;
 
-  const confirmBg =
-    variant === 'danger' ? 'var(--error)' : 'var(--accent)';
-  const confirmColor =
-    variant === 'danger' ? '#ffffff' : 'var(--text-inverse)';
+  const isDanger = variant === 'danger';
+  const confirmBg = isDanger ? '#C81E3A' : 'var(--accent-primary)';
+  const confirmColor = isDanger ? '#FFFFFF' : 'var(--text-on-accent)';
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
+      aria-describedby={message ? descriptionId : undefined}
+      tabIndex={-1}
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 200,
+        zIndex: 'var(--z-modal)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px 16px',
+        padding: '20px 14px',
+        outline: 'none',
       }}
     >
       {/* Backdrop */}
@@ -74,7 +67,7 @@ export default function Modal({
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          backgroundColor: 'var(--bg-backdrop)',
           backdropFilter: 'blur(4px)',
         }}
       />
@@ -84,25 +77,28 @@ export default function Modal({
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: 400,
-          backgroundColor: 'var(--bg-primary)',
-          border: '1px solid var(--border-default)',
+          maxWidth: 440,
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg)',
+          boxShadow: 'var(--shadow-xl)',
           padding: '24px',
           display: 'flex',
           flexDirection: 'column',
           gap: 16,
+          maxHeight: 'calc(100vh - 40px)',
+          overflowY: 'auto',
         }}
       >
         {/* Title */}
         <h2
-          id="modal-title"
+          id={titleId}
           style={{
             fontSize: 'var(--text-base)',
             fontWeight: 'var(--font-semibold)',
             color: 'var(--text-primary)',
             letterSpacing: '-0.02em',
+            lineHeight: 1.35,
           }}
         >
           {title}
@@ -111,6 +107,7 @@ export default function Modal({
         {/* Message */}
         {message && (
           <p
+            id={descriptionId}
             style={{
               fontSize: 'var(--text-sm)',
               color: 'var(--text-secondary)',
@@ -125,16 +122,25 @@ export default function Modal({
         {children}
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 4 }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 8,
+            justifyContent: 'flex-end',
+            flexWrap: 'wrap',
+            marginTop: 4,
+          }}
+        >
           <button
+            type="button"
             onClick={onClose}
             disabled={isLoading}
             style={{
               height: 36,
               padding: '0 16px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-default)',
-              backgroundColor: 'transparent',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
               color: 'var(--text-secondary)',
               fontSize: 'var(--text-sm)',
               fontWeight: 'var(--font-medium)',
@@ -147,22 +153,24 @@ export default function Modal({
           </button>
 
           <button
+            type="button"
             onClick={onConfirm}
             disabled={isLoading || confirmDisabled}
             style={{
               height: 36,
               padding: '0 16px',
               borderRadius: 'var(--radius-md)',
-              border: 'none',
-              backgroundColor: confirmDisabled ? 'var(--text-tertiary)' : confirmBg,
-              color: confirmColor,
+              border: '1px solid transparent',
+              backgroundColor: confirmDisabled ? 'var(--bg-raised)' : confirmBg,
+              color: confirmDisabled ? 'var(--text-muted)' : confirmColor,
               fontSize: 'var(--text-sm)',
               fontWeight: 'var(--font-medium)',
               cursor: isLoading || confirmDisabled ? 'not-allowed' : 'pointer',
-              opacity: isLoading ? 0.7 : 1,
+              opacity: isLoading ? 0.75 : 1,
               transition: 'all var(--transition-fast)',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: 6,
             }}
           >
@@ -186,10 +194,9 @@ function SpinnerIcon() {
       strokeWidth="2"
       strokeLinecap="round"
       style={{
-        animation: 'spin 0.7s linear infinite',
+        animation: 'ss-spin 0.7s linear infinite',
       }}
     >
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
     </svg>
   );

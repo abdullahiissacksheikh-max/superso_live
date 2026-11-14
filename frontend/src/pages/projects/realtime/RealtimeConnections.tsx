@@ -69,51 +69,52 @@ export default function RealtimeConnectionsPage() {
   };
 
   return (
-    <div style={{ padding: 32 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24, gap: 16 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', marginBottom: 24, gap: 16 }}>
         <div>
-          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
+          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             Connections
           </h2>
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0 }}>
             {total} active WebSocket connection{total !== 1 ? 's' : ''}
             {lastUpdated && (
-              <span style={{ marginLeft: 8, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+              <span style={{ marginLeft: 8, color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                 — updated {fmtRelative(lastUpdated.toISOString())}
               </span>
             )}
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
           {/* Live toggle */}
           <button
+            type="button"
             onClick={() => setLiveActive((v) => !v)}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               height: 32, padding: '0 12px',
               borderRadius: 'var(--radius-md)',
-              border: `1px solid ${liveActive ? 'var(--success)' : 'var(--border-default)'}`,
-              background: liveActive ? 'rgba(16,185,129,0.08)' : 'transparent',
-              color: liveActive ? 'var(--success)' : 'var(--text-secondary)',
+              border: `1px solid ${liveActive ? 'var(--status-success-border)' : 'var(--border-subtle)'}`,
+              background: liveActive ? 'var(--status-success-bg)' : 'var(--bg-surface)',
+              color: liveActive ? 'var(--status-success-fg)' : 'var(--text-secondary)',
               fontSize: 'var(--text-xs)', cursor: 'pointer', fontWeight: 'var(--font-medium)',
             }}
           >
             <span style={{
               width: 6, height: 6, borderRadius: '50%',
-              background: liveActive ? 'var(--success)' : 'var(--text-tertiary)',
+              background: liveActive ? 'var(--status-success-fg)' : 'var(--text-muted)',
               animation: liveActive ? 'live-pulse 1.5s ease-in-out infinite' : 'none',
             }} />
             {liveActive ? 'Live' : 'Paused'}
           </button>
 
-          <button onClick={() => load()} disabled={loading} style={refreshBtnStyle}>
+          <button type="button" onClick={() => load()} disabled={loading} style={refreshBtnStyle}>
             {loading ? 'Refreshing…' : 'Refresh'}
           </button>
         </div>
       </div>
 
-      {error && <p style={{ color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>{error}</p>}
+      {error && <p style={{ color: 'var(--status-danger-fg)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>{error}</p>}
 
       {loading && connections.length === 0 ? (
         <LoadingRows />
@@ -150,9 +151,9 @@ function ConnectionCard({ conn, kicking, onKick }: {
     <div style={{
       padding: '16px 20px',
       borderRadius: 'var(--radius-lg)',
-      border: '1px solid var(--border-default)',
-      backgroundColor: 'var(--bg-secondary)',
-      display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16,
+      border: '1px solid var(--border-subtle)',
+      backgroundColor: 'var(--bg-surface)',
+      display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16,
     }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>

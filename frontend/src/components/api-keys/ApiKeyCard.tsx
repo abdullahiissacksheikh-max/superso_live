@@ -33,45 +33,72 @@ export default function ApiKeyCard({ apiKey, onEdit, onRotate, onSetStatus, onDe
   const env = keyEnvironment(apiKey.key_prefix);
   const masked = maskedKey(apiKey.key_prefix);
 
-  const statusColors: Record<string, { color: string; bg: string }> = {
-    active:   { color: '#16a34a', bg: 'rgba(22,163,74,0.1)' },
-    disabled: { color: 'var(--text-tertiary)', bg: 'var(--bg-tertiary)' },
-    expired:  { color: '#dc2626', bg: 'rgba(220,38,38,0.1)' },
+  const statusColors: Record<string, { color: string; bg: string; border: string }> = {
+    active: {
+      color: 'var(--status-success-fg)',
+      bg: 'var(--status-success-bg)',
+      border: 'var(--status-success-border)',
+    },
+    disabled: {
+      color: 'var(--text-secondary)',
+      bg: 'var(--bg-raised)',
+      border: 'var(--border-subtle)',
+    },
+    expired: {
+      color: 'var(--status-danger-fg)',
+      bg: 'var(--status-danger-bg)',
+      border: 'var(--status-danger-border)',
+    },
   };
   const statusStyle = statusColors[apiKey.status] ?? statusColors.disabled;
 
-  const envColors: Record<string, { color: string; bg: string }> = {
-    production:  { color: '#7c3aed', bg: 'rgba(124,58,237,0.1)' },
-    development: { color: 'var(--text-tertiary)', bg: 'var(--bg-tertiary)' },
+  const envColors: Record<string, { color: string; bg: string; border: string }> = {
+    production: {
+      color: 'var(--status-info-fg)',
+      bg: 'var(--status-info-bg)',
+      border: 'var(--status-info-border)',
+    },
+    development: {
+      color: 'var(--text-secondary)',
+      bg: 'var(--bg-raised)',
+      border: 'var(--border-subtle)',
+    },
   };
   const envStyle = envColors[env] ?? envColors.development;
 
   return (
-    <div style={{
-      backgroundColor: 'var(--bg-primary)',
-      border: '1px solid var(--border-default)',
-      borderRadius: 'var(--radius-lg)',
-      overflow: 'hidden',
-      transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
-    }}
-      onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; e.currentTarget.style.boxShadow = 'var(--shadow-md)'; }}
-      onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; e.currentTarget.style.boxShadow = 'none'; }}
+    <div
+      className="ss-card ss-card--interactive"
+      style={{
+        overflow: 'hidden',
+      }}
     >
       {/* Status bar */}
       <div style={{ height: 3, backgroundColor: statusStyle.color }} />
 
-      <div style={{ padding: '16px 16px 14px' }}>
+      <div style={{ padding: '18px 18px 16px' }}>
         {/* Row 1: Name + badges + menu */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginBottom: 6 }}>
+            <p
+              style={{
+                fontSize: '0.9375rem',
+                fontWeight: 'var(--font-semibold)',
+                color: 'var(--text-primary)',
+                letterSpacing: '-0.02em',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                marginBottom: 8,
+              }}
+            >
               {apiKey.name}
             </p>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <Badge color={envStyle.color} bg={envStyle.bg}>
+              <Badge color={envStyle.color} bg={envStyle.bg} border={envStyle.border}>
                 {env === 'production' ? 'Production' : 'Development'}
               </Badge>
-              <Badge color={statusStyle.color} bg={statusStyle.bg}>
+              <Badge color={statusStyle.color} bg={statusStyle.bg} border={statusStyle.border}>
                 {apiKey.status.charAt(0).toUpperCase() + apiKey.status.slice(1)}
               </Badge>
             </div>
@@ -80,30 +107,42 @@ export default function ApiKeyCard({ apiKey, onEdit, onRotate, onSetStatus, onDe
         </div>
 
         {/* Row 2: Masked key */}
-        <div style={{
-          fontFamily: 'var(--font-mono)', fontSize: '0.72rem',
-          color: 'var(--text-tertiary)',
-          backgroundColor: 'var(--bg-secondary)',
-          padding: '5px 10px',
-          borderRadius: 'var(--radius-sm)',
-          border: '1px solid var(--border-default)',
-          marginBottom: 12,
-          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-        }}>
+        <div
+          className="ss-mono"
+          style={{
+            fontSize: '0.75rem',
+            color: 'var(--text-secondary)',
+            backgroundColor: 'var(--bg-subtle)',
+            padding: '6px 10px',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-subtle)',
+            marginBottom: 12,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
           {masked}
         </div>
 
         {/* Row 3: Permissions */}
         {apiKey.permissions.length > 0 && (
-          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', marginBottom: 14 }}>
             {apiKey.permissions.map((p) => (
-              <span key={p} style={{
-                fontSize: '0.6rem', fontWeight: 'var(--font-semibold)',
-                letterSpacing: '0.04em', textTransform: 'uppercase',
-                color: 'var(--text-tertiary)', backgroundColor: 'var(--bg-tertiary)',
-                padding: '1px 6px', borderRadius: 'var(--radius-full)',
-                border: '1px solid var(--border-default)',
-              }}>
+              <span
+                key={p}
+                style={{
+                  fontSize: '0.6875rem',
+                  fontWeight: 'var(--font-semibold)',
+                  letterSpacing: '0.03em',
+                  textTransform: 'uppercase',
+                  color: 'var(--accent-primary)',
+                  backgroundColor: 'var(--accent-surface)',
+                  padding: '2px 8px',
+                  borderRadius: 'var(--radius-full)',
+                  border: '1px solid var(--accent-border)',
+                }}
+              >
                 {p}
               </span>
             ))}
@@ -111,7 +150,15 @@ export default function ApiKeyCard({ apiKey, onEdit, onRotate, onSetStatus, onDe
         )}
 
         {/* Row 4: Meta */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            paddingTop: 12,
+            borderTop: '1px solid var(--border-subtle)',
+          }}
+        >
           <MetaRow label="Created by" value={apiKey.created_by_name || 'Unknown'} />
           <MetaRow label="Created" value={formatDate(apiKey.created_at)} />
           <MetaRow label="Last used" value={formatRelative(apiKey.last_used_at)} />
@@ -142,7 +189,9 @@ function CardMenu({ apiKey, onEdit, onRotate, onSetStatus, onDelete }: CardMenuP
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -162,8 +211,6 @@ function CardMenu({ apiKey, onEdit, onRotate, onSetStatus, onDelete }: CardMenuP
 
   const close = () => setOpen(false);
 
-  // Retrieve only on a deliberate click. The secret stays in this operation's
-  // local variable, never React state, metadata, logs or browser storage.
   const handleCopyApiKey = async () => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -178,11 +225,23 @@ function CardMenu({ apiKey, onEdit, onRotate, onSetStatus, onDelete }: CardMenuP
         throw new Error('The API key could not be retrieved for copying.');
       }
       const result = await copyToClipboard(secret);
-      if (mounted.current) setCopyToast(result.ok
-        ? { ok: true, message: 'API key copied to the clipboard.' }
-        : { ok: false, message: 'Copying was blocked by your browser. Try Copy API Key again or check clipboard permissions.' });
+      if (mounted.current) {
+        setCopyToast(
+          result.ok
+            ? { ok: true, message: 'API key copied to the clipboard.' }
+            : {
+                ok: false,
+                message: 'Copying was blocked by your browser. Try Copy API Key again or check clipboard permissions.',
+              },
+        );
+      }
     } catch (error) {
-      if (mounted.current) setCopyToast({ ok: false, message: error instanceof Error ? error.message : 'The API key could not be retrieved for copying.' });
+      if (mounted.current) {
+        setCopyToast({
+          ok: false,
+          message: error instanceof Error ? error.message : 'The API key could not be retrieved for copying.',
+        });
+      }
     } finally {
       secret = '';
       inFlight.current = false;
@@ -193,88 +252,197 @@ function CardMenu({ apiKey, onEdit, onRotate, onSetStatus, onDelete }: CardMenuP
   return (
     <div ref={ref} style={{ position: 'relative', flexShrink: 0 }}>
       <button
-        onClick={(e) => { e.stopPropagation(); setOpen((p) => !p); }}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((p) => !p);
+        }}
         aria-label="API key options"
         style={{
-          width: 28, height: 28, borderRadius: 'var(--radius-md)',
-          border: 'none', backgroundColor: open ? 'var(--bg-tertiary)' : 'transparent',
-          color: 'var(--text-tertiary)', cursor: 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          width: 30,
+          height: 30,
+          borderRadius: 'var(--radius-md)',
+          border: 'none',
+          backgroundColor: open ? 'var(--bg-raised)' : 'transparent',
+          color: 'var(--text-secondary)',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           transition: 'background-color var(--transition-fast)',
         }}
-        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-tertiary)'; }}
-        onMouseLeave={(e) => { if (!open) e.currentTarget.style.backgroundColor = 'transparent'; }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = 'var(--bg-raised)';
+        }}
+        onMouseLeave={(e) => {
+          if (!open) e.currentTarget.style.backgroundColor = 'transparent';
+        }}
       >
         <DotsIcon />
       </button>
 
       {open && (
-        <div style={{
-          position: 'absolute', top: 'calc(100% + 4px)', right: 0,
-          minWidth: 168, backgroundColor: 'var(--bg-primary)',
-          border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)',
-          boxShadow: 'var(--shadow-lg)', padding: '4px', zIndex: 50,
-        }}>
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 4px)',
+            right: 0,
+            minWidth: 180,
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-lg)',
+            padding: '4px',
+            zIndex: 'var(--z-dropdown)',
+          }}
+        >
           <DropItem label={`Prefix: ${apiKey.key_prefix}…`} onClick={() => close()} mono />
           <DropItem
             label={copying ? 'Copying API Key…' : 'Copy API Key'}
             onClick={handleCopyApiKey}
             disabled={copying}
           />
-          <div style={{ height: 1, backgroundColor: 'var(--border-default)', margin: '4px 0' }} />
-          <DropItem label="Edit" onClick={() => { close(); onEdit(apiKey); }} />
-          <DropItem label="Rotate Key" onClick={() => { close(); onRotate(apiKey); }} />
-          {apiKey.is_expired
-            // An expired key keeps failing authentication even when enabled
-            // (and rotating keeps its expiry); set a new expiry in Edit.
-            ? <DropItem label="Expired — set a new expiry" onClick={() => { close(); onEdit(apiKey); }} />
-            : apiKey.is_active
-              ? <DropItem label="Disable" onClick={() => { close(); onSetStatus(apiKey, false); }} />
-              : <DropItem label="Enable" onClick={() => { close(); onSetStatus(apiKey, true); }} />
-          }
-          <div style={{ height: 1, backgroundColor: 'var(--border-default)', margin: '4px 0' }} />
-          <DropItem label="Delete" onClick={() => { close(); onDelete(apiKey); }} danger />
+          <div style={{ height: 1, backgroundColor: 'var(--border-subtle)', margin: '4px 0' }} />
+          <DropItem
+            label="Edit"
+            onClick={() => {
+              close();
+              onEdit(apiKey);
+            }}
+          />
+          <DropItem
+            label="Rotate Key"
+            onClick={() => {
+              close();
+              onRotate(apiKey);
+            }}
+          />
+          {apiKey.is_expired ? (
+            <DropItem
+              label="Expired — set a new expiry"
+              onClick={() => {
+                close();
+                onEdit(apiKey);
+              }}
+            />
+          ) : apiKey.is_active ? (
+            <DropItem
+              label="Disable"
+              onClick={() => {
+                close();
+                onSetStatus(apiKey, false);
+              }}
+            />
+          ) : (
+            <DropItem
+              label="Enable"
+              onClick={() => {
+                close();
+                onSetStatus(apiKey, true);
+              }}
+            />
+          )}
+          <div style={{ height: 1, backgroundColor: 'var(--border-subtle)', margin: '4px 0' }} />
+          <DropItem
+            label="Delete"
+            onClick={() => {
+              close();
+              onDelete(apiKey);
+            }}
+            danger
+          />
         </div>
       )}
       {copyToast && (
-        <div role={copyToast.ok ? 'status' : 'alert'} style={{
-          position: 'fixed', right: 24, bottom: 24, zIndex: 1000,
-          maxWidth: 420, padding: '14px 16px', borderRadius: 'var(--radius-md)',
-          backgroundColor: 'var(--bg-primary)', border: `1px solid ${copyToast.ok ? 'var(--success, #16a34a)' : 'var(--error)'}`,
-          boxShadow: 'var(--shadow-lg)', color: 'var(--text-primary)',
-          fontSize: 'var(--text-sm)', lineHeight: 1.5,
-        }}>
+        <div
+          role={copyToast.ok ? 'status' : 'alert'}
+          style={{
+            position: 'fixed',
+            right: 24,
+            bottom: 24,
+            zIndex: 'var(--z-toast)',
+            maxWidth: 420,
+            padding: '14px 16px',
+            borderRadius: 'var(--radius-lg)',
+            backgroundColor: 'var(--bg-surface)',
+            border: `1px solid ${copyToast.ok ? 'var(--status-success-border)' : 'var(--status-danger-border)'}`,
+            boxShadow: 'var(--shadow-lg)',
+            color: 'var(--text-primary)',
+            fontSize: 'var(--text-sm)',
+            lineHeight: 1.5,
+          }}
+        >
           {copyToast.message}
-          <button type="button" onClick={() => setCopyToast(null)} style={{
-            display: 'block', marginTop: 8, border: 'none', background: 'transparent',
-            color: 'var(--text-secondary)', cursor: 'pointer', padding: 0,
-          }}>Dismiss</button>
+          <button
+            type="button"
+            onClick={() => setCopyToast(null)}
+            style={{
+              display: 'block',
+              marginTop: 8,
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--text-secondary)',
+              cursor: 'pointer',
+              padding: 0,
+              fontSize: 'var(--text-xs)',
+              fontWeight: 'var(--font-medium)',
+            }}
+          >
+            Dismiss
+          </button>
         </div>
       )}
     </div>
   );
 }
 
-function DropItem({ label, onClick, danger, mono, disabled }: { label: string; onClick: () => void; danger?: boolean; mono?: boolean; disabled?: boolean }) {
+function DropItem({
+  label,
+  onClick,
+  danger,
+  mono,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  danger?: boolean;
+  mono?: boolean;
+  disabled?: boolean;
+}) {
   const [hovered, setHovered] = useState(false);
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        display: 'block', width: '100%', textAlign: 'left',
-        padding: '6px 10px', borderRadius: 'var(--radius-sm)',
+        display: 'block',
+        width: '100%',
+        textAlign: 'left',
+        padding: '7px 10px',
+        borderRadius: 'var(--radius-sm)',
         border: 'none',
-        backgroundColor: hovered ? (danger ? 'var(--error-bg)' : 'var(--bg-overlay)') : 'transparent',
-        color: danger ? 'var(--error)' : hovered ? 'var(--text-primary)' : 'var(--text-secondary)',
+        backgroundColor: hovered
+          ? danger
+            ? 'var(--status-danger-bg)'
+            : 'var(--bg-raised)'
+          : 'transparent',
+        color: danger
+          ? 'var(--status-danger-fg)'
+          : hovered
+          ? 'var(--text-primary)'
+          : 'var(--text-secondary)',
         fontSize: 'var(--text-xs)',
         fontFamily: mono ? 'var(--font-mono)' : 'var(--font-sans)',
+        fontWeight: mono ? 'var(--font-regular)' : 'var(--font-medium)',
         cursor: 'pointer',
         transition: 'background-color var(--transition-fast), color var(--transition-fast)',
-        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-        maxWidth: 200,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        maxWidth: 210,
       }}
     >
       {label}
@@ -282,17 +450,31 @@ function DropItem({ label, onClick, danger, mono, disabled }: { label: string; o
   );
 }
 
-// ── Sub-components ─────────────────────────────────────────────────────────────
-
-function Badge({ color, bg, children }: { color: string; bg: string; children: React.ReactNode }) {
+function Badge({
+  color,
+  bg,
+  border,
+  children,
+}: {
+  color: string;
+  bg: string;
+  border: string;
+  children: React.ReactNode;
+}) {
   return (
-    <span style={{
-      display: 'inline-flex', alignItems: 'center',
-      padding: '2px 8px', borderRadius: 'var(--radius-full)',
-      fontSize: '0.62rem', fontWeight: 'var(--font-semibold)',
-      letterSpacing: '0.03em', textTransform: 'uppercase',
-      color, backgroundColor: bg,
-    }}>
+    <span
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        padding: '2px 8px',
+        borderRadius: 'var(--radius-full)',
+        fontSize: '0.6875rem',
+        fontWeight: 'var(--font-medium)',
+        color,
+        backgroundColor: bg,
+        border: `1px solid ${border}`,
+      }}
+    >
       {children}
     </span>
   );
@@ -300,14 +482,19 @@ function Badge({ color, bg, children }: { color: string; bg: string; children: R
 
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ display: 'flex', gap: 6, alignItems: 'baseline' }}>
-      <span style={{ fontSize: '0.67rem', color: 'var(--text-tertiary)', minWidth: 64, flexShrink: 0 }}>{label}</span>
-      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>{value}</span>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'baseline', justifyContent: 'space-between' }}>
+      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', textAlign: 'right' }}>{value}</span>
     </div>
   );
 }
 
-// ── Icons ─────────────────────────────────────────────────────────────────────
 function DotsIcon() {
-  return <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" /></svg>;
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      <circle cx="12" cy="5" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="19" r="1.5" />
+    </svg>
+  );
 }

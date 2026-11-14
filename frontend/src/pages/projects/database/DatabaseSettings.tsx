@@ -173,7 +173,7 @@ export default function DatabaseSettings() {
   const isDirty = JSON.stringify(draft) !== JSON.stringify(settings);
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 800 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 800 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
@@ -191,7 +191,7 @@ export default function DatabaseSettings() {
             borderRadius: 'var(--radius-md)',
             border: 'none',
             backgroundColor: isDirty ? 'var(--accent-primary)' : 'var(--bg-overlay)',
-            color: isDirty ? '#fff' : 'var(--text-tertiary)',
+            color: isDirty ? 'var(--text-on-accent)' : 'var(--text-tertiary)',
             fontSize: 'var(--text-sm)',
             fontWeight: 'var(--font-medium)',
             cursor: isDirty ? 'pointer' : 'default',

@@ -119,7 +119,7 @@ export default function RealtimeSettingsPage() {
       <div style={{ marginTop: 24, display: 'flex', gap: 10 }}>
         <button onClick={handleSave} disabled={saving} style={{
           height: 36, padding: '0 20px', borderRadius: 'var(--radius-md)',
-          border: 'none', backgroundColor: 'var(--accent)', color: '#fff',
+          border: 'none', backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)',
           fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: saving ? 'default' : 'pointer',
           opacity: saving ? 0.7 : 1,
         }}>

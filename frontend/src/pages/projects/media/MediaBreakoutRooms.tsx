@@ -86,7 +86,7 @@ export default function MediaBreakoutRoomsPage() {
   const pid = id ?? '';
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Breakout Rooms" subtitle="Split a live session's participants into smaller rooms.">
         {sessionId && <LiveFeedBadge feed={feed} />}
         {sessionId && <button style={ghostBtn} onClick={() => navigate(`/dashboard/projects/${id}/media/sessions/${sessionId}`)}>Session detail →</button>}
@@ -100,7 +100,7 @@ export default function MediaBreakoutRoomsPage() {
           <NoticeBar notice={action.notice} onDismiss={() => action.setNotice(null)} />
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 20 }}>
-            <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="New room title" style={{ ...inputStyle, width: 240 }}
+            <input value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="New room title" style={{ ...inputStyle, width: 240, maxWidth: '100%' }}
               onKeyDown={(e) => { if (e.key === 'Enter' && newTitle.trim()) void run('create', 'Create room', async () => { await mediaService.createBreakoutRoom(pid, sid, newTitle.trim()); setNewTitle(''); }); }} />
             <button style={primaryBtn} disabled={busy !== null || !newTitle.trim()}
               onClick={() => run('create', 'Create room', async () => { await mediaService.createBreakoutRoom(pid, sid, newTitle.trim()); setNewTitle(''); })}>{action.label('create', 'Create room')}</button>
@@ -114,7 +114,7 @@ export default function MediaBreakoutRoomsPage() {
           </div>
 
           {loading && rooms.length === 0 ? <Loader /> : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 16 }}>
               <div style={card}>
                 <div style={cardLabel}>Main session ({mainSession.length})</div>
                 {mainSession.length === 0 ? <p style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>No joined participants outside breakout rooms.</p> : (

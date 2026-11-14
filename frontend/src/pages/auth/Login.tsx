@@ -84,8 +84,9 @@ export default function Login() {
           backgroundColor: 'var(--error-bg)',
           border: '1px solid var(--error)',
           marginBottom: 20,
+          boxShadow: 'var(--shadow-xs)',
         }}>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--error)', letterSpacing: '-0.01em' }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--error)', letterSpacing: '-0.01em' }}>
             {serverError}
           </p>
         </div>

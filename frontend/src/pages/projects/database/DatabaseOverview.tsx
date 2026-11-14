@@ -22,7 +22,7 @@ function fmtNum(n: number): string {
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 1100 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1180 }}>
       {children}
     </div>
   );
@@ -98,7 +98,7 @@ function LoadingSkeleton() {
   );
   return (
     <div role="status" aria-label="Loading database overview">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[...Array(8)].map((_, i) => (
           <div key={i} style={{ padding: 16, border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-secondary)' }}>
             {bar('60%', 10)}

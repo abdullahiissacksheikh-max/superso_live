@@ -250,7 +250,7 @@ export default function NotificationSettings() {
           {/* Channel status summary */}
           <section>
             <h3 style={sectionHeadStyle}>Channel Status</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
               {CHANNELS.map((ch) => {
                 const enabled = settings[`${ch}_enabled` as keyof NotificationSettings] as boolean;
                 return (
@@ -267,7 +267,7 @@ export default function NotificationSettings() {
           </section>
 
           <div>
-            <button onClick={handleSaveGeneral} disabled={saving} style={{ padding: '10px 28px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
+            <button onClick={handleSaveGeneral} disabled={saving} style={{ padding: '10px 28px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
               {saving ? 'Saving…' : 'Save Settings'}
             </button>
           </div>
@@ -379,7 +379,7 @@ export default function NotificationSettings() {
           </section>
 
           <div>
-            <button onClick={handleSaveEmail} disabled={saving} style={{ padding: '10px 28px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
+            <button onClick={handleSaveEmail} disabled={saving} style={{ padding: '10px 28px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', cursor: 'pointer', opacity: saving ? 0.6 : 1 }}>
               {saving ? 'Saving…' : 'Save Email Settings'}
             </button>
           </div>

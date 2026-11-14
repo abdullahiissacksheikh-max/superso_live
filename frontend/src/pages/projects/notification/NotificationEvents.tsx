@@ -987,7 +987,7 @@ export default function NotificationEvents() {
   const activeCount = events.filter(e => e.is_active).length;
 
   return (
-    <div style={{ padding: '28px 32px' }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
 
       {/* ── Page header ── */}
       <div style={{

@@ -396,7 +396,7 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 }
 
 function PageShell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '28px 32px', maxWidth: 900 }}>{children}</div>;
+  return <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>{children}</div>;
 }
 
 function LoadingSkeleton() {
@@ -439,6 +439,6 @@ const cancelBtn: React.CSSProperties = {
 
 const saveBtn: React.CSSProperties = {
   height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: 'none',
-  backgroundColor: 'var(--accent)', color: '#fff',
+  backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)',
   fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer',
 };

@@ -71,9 +71,9 @@ export default function AuthSettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>('general');
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 900 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 940 }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+        <h1 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
           Settings
         </h1>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
@@ -84,7 +84,7 @@ export default function AuthSettingsPage() {
       {/* Tab bar */}
       <div style={{
         display: 'flex', gap: 2, flexWrap: 'wrap' as const,
-        marginBottom: 28, borderBottom: '1px solid var(--border-default)',
+        marginBottom: 28, borderBottom: '1px solid var(--border-subtle)',
         paddingBottom: 0,
       }}>
         {TABS.map((t) => (
@@ -94,7 +94,7 @@ export default function AuthSettingsPage() {
             style={{
               padding: '8px 14px',
               fontSize: 'var(--text-xs)',
-              fontWeight: activeTab === t.id ? 'var(--font-semibold)' : 'var(--font-normal)',
+              fontWeight: activeTab === t.id ? 600 : 500,
               color: activeTab === t.id ? 'var(--accent)' : 'var(--text-secondary)',
               background: 'none', border: 'none', cursor: 'pointer',
               borderBottom: activeTab === t.id ? '2px solid var(--accent)' : '2px solid transparent',
@@ -221,7 +221,7 @@ function GeneralTab({ projectId }: { projectId: string }) {
       {success && <SuccessBanner message="Settings saved." />}
 
       <Section title="JWT Configuration">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
           <FormField label="Access Token Expiry">
             <select
               aria-label="Access token expiry mode"
@@ -268,7 +268,7 @@ function GeneralTab({ projectId }: { projectId: string }) {
       </Section>
 
       <Section title="Password Policy">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
           <FormField label="Minimum Password Length">
             <NumberInput value={minPasswordLength} min={6} max={128} onChange={setMinPasswordLength} />
           </FormField>
@@ -681,7 +681,7 @@ function ToggleRow({ label, description, checked, onChange }: { label: string; d
       }}>
         <div style={{
           width: 16, height: 16, borderRadius: '50%',
-          backgroundColor: checked ? '#fff' : 'var(--text-tertiary)',
+          backgroundColor: checked ? 'var(--text-on-accent)' : 'var(--text-tertiary)',
           transform: checked ? 'translateX(18px)' : 'translateX(0)',
           transition: 'transform var(--transition-fast)',
         }} />
@@ -696,7 +696,7 @@ function SaveRow({ saving, onSave, disabled = false }: { saving: boolean; onSave
     <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
       <button onClick={onSave} disabled={inactive} aria-busy={saving} style={{
         height: 38, padding: '0 20px', borderRadius: 'var(--radius-md)', border: 'none',
-        backgroundColor: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+        backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
         fontWeight: 'var(--font-medium)', cursor: inactive ? 'default' : 'pointer', opacity: inactive ? 0.7 : 1,
       }}>
         {saving ? 'Saving…' : 'Save Changes'}
@@ -1154,7 +1154,7 @@ const modalStyle: React.CSSProperties = {
 };
 
 const primaryBtn: React.CSSProperties = {
-  padding: '9px 18px', background: 'var(--accent)', color: '#fff',
+  padding: '9px 18px', background: 'var(--accent)', color: 'var(--text-on-accent)',
   border: 'none', borderRadius: 6, cursor: 'pointer',
   fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
 };

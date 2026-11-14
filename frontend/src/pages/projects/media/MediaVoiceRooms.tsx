@@ -482,7 +482,7 @@ function formatDuration(sec: number): string {
 
 // ── Styles ────────────────────────────────────────────────────────────────────
 
-const primaryBtnStyle: React.CSSProperties = { height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: 'none', backgroundColor: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer' };
+const primaryBtnStyle: React.CSSProperties = { height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: 'none', backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer' };
 const cancelBtnStyle: React.CSSProperties = { height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'transparent', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', cursor: 'pointer' };
 const inputStyle: React.CSSProperties = { width: '100%', height: 36, padding: '0 10px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', fontSize: 'var(--text-sm)', boxSizing: 'border-box' };
 const labelStyle: React.CSSProperties = { display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)', marginBottom: 6, textTransform: 'uppercase' as const, letterSpacing: '0.04em' };

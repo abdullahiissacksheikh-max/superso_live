@@ -2,6 +2,7 @@ import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import type { CreateProjectPayload, ProjectColor, ProjectEnvironment, ProjectRegion } from '../../types/project.types';
 import { COLOR_MAP, COMMON_TIMEZONES } from '../../types/project.types';
 import { uploadToCloudinary } from '../../utils/cloudinary';
+import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -27,10 +28,14 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
 
   const handleClose = () => {
     if (saving || logoUploading) return;
-    // Reset all state.
-    setName(''); setDescription(''); setEnvironment('development');
-    setRegion('us'); setTimezone('UTC'); setColor(DEFAULT_COLOR);
-    setLogoUrl(null); setError(null);
+    setName('');
+    setDescription('');
+    setEnvironment('development');
+    setRegion('us');
+    setTimezone('UTC');
+    setColor(DEFAULT_COLOR);
+    setLogoUrl(null);
+    setError(null);
     onClose();
   };
 
@@ -38,8 +43,14 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    if (!file.type.startsWith('image/')) { setError('Please select an image file.'); return; }
-    if (file.size > 5 * 1024 * 1024) { setError('Logo must be smaller than 5 MB.'); return; }
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Logo must be smaller than 5 MB.');
+      return;
+    }
     setError(null);
     setLogoUploading(true);
     try {
@@ -55,10 +66,21 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!name.trim()) { setError('Project name is required.'); return; }
+    if (!name.trim()) {
+      setError('Project name is required.');
+      return;
+    }
     setSaving(true);
     try {
-      await onCreate({ name: name.trim(), description: description.trim(), environment, region, timezone, color, logo_url: logoUrl });
+      await onCreate({
+        name: name.trim(),
+        description: description.trim(),
+        environment,
+        region,
+        timezone,
+        color,
+        logo_url: logoUrl,
+      });
       handleClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create project');
@@ -67,19 +89,41 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
     }
   };
 
+  const dialogRef = useDialogAccessibility<HTMLDivElement>({
+    isOpen,
+    onClose: handleClose,
+    isDismissDisabled: saving || logoUploading,
+  });
+
   if (!isOpen) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="create-project-title"
-      style={{ position: 'fixed', inset: 0, zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}
+      tabIndex={-1}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 'var(--z-modal)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px 14px',
+        outline: 'none',
+      }}
     >
       {/* Backdrop */}
       <div
         onClick={handleClose}
-        style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundColor: 'var(--bg-backdrop)',
+          backdropFilter: 'blur(4px)',
+        }}
       />
 
       {/* Panel */}
@@ -88,18 +132,26 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
           position: 'relative',
           width: '100%',
           maxWidth: 560,
-          maxHeight: 'calc(100vh - 48px)',
+          maxHeight: 'calc(100vh - 40px)',
           overflowY: 'auto',
-          backgroundColor: 'var(--bg-primary)',
-          border: '1px solid var(--border-default)',
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
           borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-lg)',
+          boxShadow: 'var(--shadow-xl)',
           padding: '24px',
         }}
       >
         {/* Header */}
-        <div style={{ marginBottom: 24 }}>
-          <h2 id="create-project-title" style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
+        <div style={{ marginBottom: 20 }}>
+          <h2
+            id="create-project-title"
+            style={{
+              fontSize: 'var(--text-lg)',
+              fontWeight: 'var(--font-semibold)',
+              color: 'var(--text-primary)',
+              letterSpacing: '-0.025em',
+            }}
+          >
             New Project
           </h2>
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -122,23 +174,31 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
                 placeholder="What does this project do?"
                 rows={3}
                 style={{
-                  width: '100%', padding: '9px 12px',
+                  width: '100%',
+                  padding: '9px 12px',
                   borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--border-default)',
-                  backgroundColor: 'var(--bg-primary)',
+                  border: '1px solid var(--border-control)',
+                  backgroundColor: 'var(--bg-input)',
                   color: 'var(--text-primary)',
                   fontSize: 'var(--text-sm)',
-                  resize: 'vertical', outline: 'none',
+                  resize: 'vertical',
+                  outline: 'none',
                   fontFamily: 'var(--font-sans)',
-                  transition: 'border-color var(--transition-fast)',
+                  transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
                 }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-focus)';
+                  e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-subtle)';
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = 'var(--border-control)';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
               />
             </FormField>
 
             {/* Environment + Region */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
               <FormField label="Environment" required>
                 <SelectInput
                   value={environment}
@@ -175,40 +235,48 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
             {/* Color */}
             <FormField label="Project Color" required>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {(Object.entries(COLOR_MAP) as [ProjectColor, { hex: string; label: string }][]).map(([key, { hex, label }]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    title={label}
-                    onClick={() => setColor(key)}
-                    style={{
-                      width: 28, height: 28,
-                      borderRadius: 'var(--radius-full)',
-                      backgroundColor: hex,
-                      border: color === key ? `3px solid var(--text-primary)` : '3px solid transparent',
-                      cursor: 'pointer',
-                      transition: 'border-color var(--transition-fast), transform var(--transition-fast)',
-                      transform: color === key ? 'scale(1.15)' : 'scale(1)',
-                      outline: 'none',
-                    }}
-                  />
-                ))}
+                {(Object.entries(COLOR_MAP) as [ProjectColor, { hex: string; label: string }][]).map(
+                  ([key, { hex, label }]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      title={label}
+                      aria-label={label}
+                      onClick={() => setColor(key)}
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 'var(--radius-full)',
+                        backgroundColor: hex,
+                        border: color === key ? '3px solid var(--text-primary)' : '3px solid transparent',
+                        cursor: 'pointer',
+                        transition: 'border-color var(--transition-fast), transform var(--transition-fast)',
+                        transform: color === key ? 'scale(1.12)' : 'scale(1)',
+                        outline: 'none',
+                      }}
+                    />
+                  ),
+                )}
               </div>
             </FormField>
 
             {/* Logo upload */}
             <FormField label="Project Logo (optional)">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                {/* Preview */}
-                <div style={{
-                  width: 48, height: 48,
-                  borderRadius: 'var(--radius-md)',
-                  overflow: 'hidden',
-                  border: '1px solid var(--border-default)',
-                  backgroundColor: COLOR_MAP[color].hex,
-                  flexShrink: 0,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 'var(--radius-md)',
+                    overflow: 'hidden',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: COLOR_MAP[color].hex,
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
                   {logoUploading ? (
                     <SpinnerIcon size={16} color="#fff" />
                   ) : logoUrl ? (
@@ -224,11 +292,12 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
                   disabled={logoUploading}
                   onClick={() => fileRef.current?.click()}
                   style={{
-                    height: 32, padding: '0 12px',
+                    height: 34,
+                    padding: '0 12px',
                     borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-default)',
-                    backgroundColor: 'var(--bg-secondary)',
-                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-raised)',
+                    color: 'var(--text-primary)',
                     fontSize: 'var(--text-xs)',
                     fontWeight: 'var(--font-medium)',
                     cursor: logoUploading ? 'not-allowed' : 'pointer',
@@ -242,11 +311,12 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
                     type="button"
                     onClick={() => setLogoUrl(null)}
                     style={{
-                      height: 32, padding: '0 10px',
+                      height: 34,
+                      padding: '0 10px',
                       borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-default)',
+                      border: '1px solid var(--border-subtle)',
                       backgroundColor: 'transparent',
-                      color: 'var(--text-tertiary)',
+                      color: 'var(--text-secondary)',
                       fontSize: 'var(--text-xs)',
                       cursor: 'pointer',
                     }}
@@ -261,28 +331,37 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
 
           {/* Error */}
           {error && (
-            <div role="alert" style={{
-              padding: '10px 14px', borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--error-bg)', border: '1px solid var(--error)',
-              color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16,
-            }}>
+            <div
+              role="alert"
+              style={{
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--status-danger-bg)',
+                border: '1px solid var(--status-danger-border)',
+                color: 'var(--status-danger-fg)',
+                fontSize: 'var(--text-sm)',
+                marginBottom: 16,
+              }}
+            >
               {error}
             </div>
           )}
 
           {/* Actions */}
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
             <button
               type="button"
               onClick={handleClose}
               disabled={saving}
               style={{
-                height: 38, padding: '0 16px',
+                height: 38,
+                padding: '0 16px',
                 borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-default)',
-                backgroundColor: 'transparent',
+                border: '1px solid var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
                 color: 'var(--text-secondary)',
-                fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 'var(--font-medium)',
                 cursor: 'pointer',
               }}
             >
@@ -292,15 +371,19 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
               type="submit"
               disabled={saving || logoUploading}
               style={{
-                height: 38, padding: '0 20px',
+                height: 38,
+                padding: '0 20px',
                 borderRadius: 'var(--radius-md)',
                 border: 'none',
-                backgroundColor: 'var(--accent)',
-                color: 'var(--text-inverse)',
-                fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+                backgroundColor: 'var(--accent-primary)',
+                color: 'var(--text-on-accent)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 'var(--font-medium)',
                 cursor: saving || logoUploading ? 'not-allowed' : 'pointer',
                 opacity: saving ? 0.7 : 1,
-                display: 'flex', alignItems: 'center', gap: 8,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
               }}
             >
               {saving && <SpinnerIcon size={14} color="currentColor" />}
@@ -313,13 +396,12 @@ export default function CreateProjectModal({ isOpen, onClose, onCreate }: Create
   );
 }
 
-// ── Shared sub-components ─────────────────────────────────────────────────────
-
 function FormField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)', letterSpacing: '0.01em', textTransform: 'uppercase' }}>
-        {label}{required && <span style={{ color: 'var(--error)', marginLeft: 2 }}>*</span>}
+      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)', letterSpacing: '0.01em' }}>
+        {label}
+        {required && <span style={{ color: 'var(--status-danger-fg)', marginLeft: 3 }}>*</span>}
       </span>
       {children}
     </label>
@@ -335,16 +417,25 @@ function TextInput({ value, onChange, placeholder, autoFocus }: { value: string;
       placeholder={placeholder}
       autoFocus={autoFocus}
       style={{
-        height: 38, width: '100%', padding: '0 12px',
+        height: 38,
+        width: '100%',
+        padding: '0 12px',
         borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-primary)',
+        border: '1px solid var(--border-control)',
+        backgroundColor: 'var(--bg-input)',
         color: 'var(--text-primary)',
-        fontSize: 'var(--text-sm)', outline: 'none',
-        transition: 'border-color var(--transition-fast)',
+        fontSize: 'var(--text-sm)',
+        outline: 'none',
+        transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
       }}
-      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
-      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+      onFocus={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-focus)';
+        e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-subtle)';
+      }}
+      onBlur={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-control)';
+        e.currentTarget.style.boxShadow = 'none';
+      }}
     />
   );
 }
@@ -355,25 +446,36 @@ function SelectInput({ value, onChange, options }: { value: string; onChange: (v
       value={value}
       onChange={(e) => onChange(e.target.value)}
       style={{
-        height: 38, width: '100%', padding: '0 12px',
+        height: 38,
+        width: '100%',
+        padding: '0 12px',
         borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--border-default)',
-        backgroundColor: 'var(--bg-primary)',
+        border: '1px solid var(--border-control)',
+        backgroundColor: 'var(--bg-input)',
         color: 'var(--text-primary)',
-        fontSize: 'var(--text-sm)', outline: 'none',
+        fontSize: 'var(--text-sm)',
+        outline: 'none',
         cursor: 'pointer',
         appearance: 'none',
         backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
         backgroundRepeat: 'no-repeat',
         backgroundPosition: 'right 10px center',
         paddingRight: 30,
-        transition: 'border-color var(--transition-fast)',
+        transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
       }}
-      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
-      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
+      onFocus={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-focus)';
+        e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-subtle)';
+      }}
+      onBlur={(e) => {
+        e.currentTarget.style.borderColor = 'var(--border-control)';
+        e.currentTarget.style.boxShadow = 'none';
+      }}
     >
       {options.map((opt) => (
-        <option key={opt.value} value={opt.value}>{opt.label}</option>
+        <option key={opt.value} value={opt.value}>
+          {opt.label}
+        </option>
       ))}
     </select>
   );
@@ -381,9 +483,16 @@ function SelectInput({ value, onChange, options }: { value: string; onChange: (v
 
 function SpinnerIcon({ size = 16, color = 'currentColor' }: { size?: number; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round"
-      style={{ animation: 'spin 0.7s linear infinite', flexShrink: 0 }}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      style={{ animation: 'ss-spin 0.7s linear infinite', flexShrink: 0 }}
+    >
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
     </svg>
   );

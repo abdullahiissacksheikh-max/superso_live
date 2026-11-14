@@ -149,7 +149,7 @@ export default function AuthProviders() {
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 900 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>
       {children}
     </div>
   );

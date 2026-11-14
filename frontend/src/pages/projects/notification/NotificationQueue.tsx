@@ -175,13 +175,14 @@ function StatCard({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       style={{
         flex: '1 1 110px',
         padding: '16px 18px',
         borderRadius: 'var(--radius-lg)',
-        border: `1px solid ${active ? color : 'var(--border-default)'}`,
-        background: active ? `${color}1a` : 'var(--bg-secondary)',
+        border: `1px solid ${active ? color : 'var(--border-subtle)'}`,
+        background: active ? 'var(--bg-raised)' : 'var(--bg-surface)',
         cursor: 'pointer',
         textAlign: 'left',
         transition: 'border-color 0.15s, background 0.15s',
@@ -190,7 +191,7 @@ function StatCard({
       <div style={{ fontSize: '1.55rem', fontWeight: 'var(--font-bold)', color, lineHeight: 1 }}>
         {value.toLocaleString()}
       </div>
-      <div style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 6, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 'var(--font-semibold)' }}>
         {label}
       </div>
     </button>
@@ -198,13 +199,13 @@ function StatCard({
 }
 
 function ProviderBadge({ provider }: { provider: string }) {
-  const color = PROVIDER_COLORS[provider] ?? 'var(--text-tertiary)';
+  const color = PROVIDER_COLORS[provider] ?? 'var(--text-secondary)';
   return (
     <span style={{
       fontSize: '0.68rem', fontWeight: 'var(--font-semibold)',
       padding: '2px 7px', borderRadius: 'var(--radius-full)',
-      background: `${color}1a`, color,
-      border: `1px solid ${color}30`,
+      background: 'var(--bg-raised)', color,
+      border: '1px solid var(--border-subtle)',
       whiteSpace: 'nowrap',
     }}>
       {PROVIDER_LABELS[provider] ?? provider}
@@ -259,12 +260,12 @@ function WorkerBadge({ worker }: { worker: WorkerStatus | null }) {
     </div>
   );
   const isRunning = worker.running;
-  const statusColor = isRunning ? 'var(--success)' : 'var(--error)';
+  const statusColor = isRunning ? 'var(--status-success-fg)' : 'var(--status-danger-fg)';
   return (
     <div style={{
       padding: '8px 14px', borderRadius: 'var(--radius-lg)',
-      border: `1px solid ${statusColor}30`,
-      background: isRunning ? 'rgba(34,197,94,0.06)' : 'rgba(239,68,68,0.06)',
+      border: `1px solid ${isRunning ? 'var(--status-success-border)' : 'var(--status-danger-border)'}`,
+      background: isRunning ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
       display: 'flex', flexDirection: 'column', gap: 3,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -382,12 +383,12 @@ function QueueDrawer({
       />
       <div style={{
         position: 'fixed', top: 0, right: 0, bottom: 0,
-        width: '42%', minWidth: 420, maxWidth: 700,
-        background: 'var(--bg-primary)',
-        borderLeft: '1px solid var(--border-default)',
+        width: 'min(560px, 100vw)',
+        background: 'var(--bg-surface)',
+        borderLeft: '1px solid var(--border-subtle)',
         zIndex: 101, overflow: 'auto',
-        padding: '24px 28px 40px',
-        boxShadow: '-6px 0 32px rgba(0,0,0,0.18)',
+        padding: '24px clamp(16px, 3vw, 28px) 40px',
+        boxShadow: 'var(--shadow-xl)',
         animation: 'qSlideIn 0.2s ease',
       }}>
         {/* Header */}
@@ -728,7 +729,7 @@ export default function NotificationQueue() {
 
   // ── render
   return (
-    <div style={{ padding: 32, paddingBottom: 64 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', paddingBottom: 64, maxWidth: 1360 }}>
 
       {/* keyframes */}
       <style>{`
@@ -866,7 +867,7 @@ export default function NotificationQueue() {
       </div>
 
       {/* Channel pills */}
-      <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {(['', 'push', 'email', 'sms', 'inapp'] as const).map(ch => (
           <button
             key={ch}

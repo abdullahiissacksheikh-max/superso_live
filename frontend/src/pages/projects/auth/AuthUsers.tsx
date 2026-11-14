@@ -82,7 +82,7 @@ export default function AuthUsers() {
   const totalPages = result?.total_pages ?? 1;
 
   return (
-    <div style={{ padding: '28px 32px' }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
@@ -97,7 +97,7 @@ export default function AuthUsers() {
           onClick={() => setShowAddModal(true)}
           style={{
             height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: 'none',
-            backgroundColor: 'var(--accent)', color: '#fff',
+            backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)',
             fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer',
           }}
         >

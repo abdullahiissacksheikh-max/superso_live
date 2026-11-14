@@ -27,7 +27,7 @@ export default function AIAnalytics() {
   }, [projectId, period]);
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 1100 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1100 }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
         <div>
@@ -44,7 +44,7 @@ export default function AIAnalytics() {
       ) : (
         <>
           {/* Summary row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14, marginBottom: 28 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14, marginBottom: 28 }}>
             <StatCard label="Total Requests"   value={fmt(analytics.total_requests)} />
             <StatCard label="Success"          value={fmt(analytics.success_requests)} color="#16a34a" />
             <StatCard label="Failed"           value={fmt(analytics.failed_requests)}  color={analytics.failed_requests > 0 ? '#dc2626' : 'var(--text-primary)'} />
@@ -196,7 +196,7 @@ function Td({ children }: { children: React.ReactNode }) {
 function LoadingSkeleton() {
   return (
     <div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 14, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 14, marginBottom: 28 }}>
         {[1,2,3,4,5].map(i => <div key={i} style={{ height: 80, backgroundColor: 'var(--bg-tertiary)', borderRadius: 'var(--radius-lg)' }} />)}
       </div>
       <div style={{ height: 200, backgroundColor: 'var(--bg-tertiary)', borderRadius: 'var(--radius-lg)' }} />

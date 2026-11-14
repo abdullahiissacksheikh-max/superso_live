@@ -285,7 +285,7 @@ function ScheduleFormModal({ templates, projectId, onClose, onSaved }: ModalProp
           <button
             onClick={handleSave}
             disabled={saving}
-            style={{ padding: '5px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: '0.78rem', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1 }}
+            style={{ padding: '5px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: '0.78rem', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1 }}
           >{saving ? 'Creating…' : 'Create Schedule'}</button>
         </div>
 
@@ -610,7 +610,7 @@ export default function NotificationSchedules() {
           </div>
           <button
             onClick={() => setShowModal(true)}
-            style={{ padding: '9px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 700, cursor: 'pointer' }}
+            style={{ padding: '9px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 700, cursor: 'pointer' }}
           >
             + New Schedule
           </button>
@@ -639,7 +639,7 @@ export default function NotificationSchedules() {
             </p>
             <button
               onClick={() => setShowModal(true)}
-              style={{ padding: '8px 22px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
+              style={{ padding: '8px 22px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
             >+ New Schedule</button>
           </div>
         ) : (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { adminService } from '../../services/admin.service';
 import { useAuth } from '../../store/authStore';
 import AppLayout from '../../layouts/AppLayout';
@@ -46,134 +46,107 @@ export default function DeleteAccount() {
 
   return (
     <AppLayout>
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          padding: '40px 24px 80px',
-        }}
-      >
-        <div style={{ width: '100%', maxWidth: 560 }}>
-          {/* Heading */}
-          <h1
-            style={{
-              fontSize: 'var(--text-xl)',
-              fontWeight: 'var(--font-semibold)',
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.03em',
-              marginBottom: 8,
-            }}
-          >
-            Delete Account
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--text-sm)',
-              color: 'var(--text-secondary)',
-              marginBottom: 32,
-            }}
-          >
-            Permanently remove your account and all associated data.
-          </p>
+      <div className="ss-page" style={{ maxWidth: 760 }}>
+        {/* Account Navigation Tabs */}
+        <AccountTabs active="delete" />
 
-          {/* Danger zone card */}
+        {/* Heading */}
+        <div style={{ marginBottom: 24 }}>
+          <h1 className="ss-page-title">Delete Account</h1>
+          <p className="ss-page-subtitle">
+            Permanently remove your developer account and all associated profile data.
+          </p>
+        </div>
+
+        {/* Danger zone card */}
+        <div
+          className="ss-card"
+          style={{
+            border: '1px solid var(--status-danger-border)',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Card header */}
           <div
             style={{
-              border: '1px solid var(--error)',
-              borderRadius: 'var(--radius-lg)',
-              overflow: 'hidden',
+              padding: '14px 20px',
+              backgroundColor: 'var(--status-danger-bg)',
+              borderBottom: '1px solid var(--status-danger-border)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
             }}
           >
-            {/* Card header */}
-            <div
+            <WarningIcon />
+            <span
               style={{
-                padding: '14px 20px',
-                backgroundColor: 'var(--error-bg)',
-                borderBottom: '1px solid var(--error)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
+                fontSize: 'var(--text-sm)',
+                fontWeight: 'var(--font-semibold)',
+                color: 'var(--status-danger-fg)',
+                letterSpacing: '-0.01em',
               }}
             >
-              <WarningIcon />
-              <span
-                style={{
-                  fontSize: 'var(--text-sm)',
-                  fontWeight: 'var(--font-semibold)',
-                  color: 'var(--error)',
-                  letterSpacing: '-0.01em',
-                }}
-              >
-                Danger Zone
-              </span>
-            </div>
-
-            {/* Card body */}
-            <div style={{ padding: '20px' }}>
-              <p
-                style={{
-                  fontSize: 'var(--text-sm)',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.7,
-                  marginBottom: 20,
-                }}
-              >
-                Deleting your account is <strong style={{ color: 'var(--text-primary)' }}>permanent and irreversible</strong>.
-                Your profile, settings, and all data associated with this account will be
-                removed immediately. This action cannot be undone.
-              </p>
-
-              <button
-                type="button"
-                onClick={handleOpenModal}
-                style={{
-                  height: 38,
-                  padding: '0 16px',
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--error)',
-                  backgroundColor: 'transparent',
-                  color: 'var(--error)',
-                  fontSize: 'var(--text-sm)',
-                  fontWeight: 'var(--font-medium)',
-                  cursor: 'pointer',
-                  transition: 'all var(--transition-fast)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'var(--error-bg)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }}
-              >
-                <TrashIcon />
-                Delete my account
-              </button>
-            </div>
+              Danger Zone
+            </span>
           </div>
 
-          {/* Top-level error (after modal closes with error) */}
-          {error && !modalOpen && (
-            <div
-              role="alert"
+          {/* Card body */}
+          <div style={{ padding: '24px' }}>
+            <p
               style={{
-                marginTop: 16,
-                padding: '10px 14px',
-                borderRadius: 'var(--radius-md)',
-                backgroundColor: 'var(--error-bg)',
-                border: '1px solid var(--error)',
-                color: 'var(--error)',
                 fontSize: 'var(--text-sm)',
+                color: 'var(--text-secondary)',
+                lineHeight: 1.65,
+                marginBottom: 20,
               }}
             >
-              {error}
-            </div>
-          )}
+              Deleting your account is <strong style={{ color: 'var(--text-primary)' }}>permanent and irreversible</strong>.
+              Your profile, settings, and all data associated with this account will be
+              removed immediately. This action cannot be undone.
+            </p>
+
+            <button
+              type="button"
+              onClick={handleOpenModal}
+              style={{
+                height: 38,
+                padding: '0 16px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--status-danger-border)',
+                backgroundColor: 'var(--status-danger-bg)',
+                color: 'var(--status-danger-fg)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 'var(--font-medium)',
+                cursor: 'pointer',
+                transition: 'all var(--transition-fast)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <TrashIcon />
+              Delete my account
+            </button>
+          </div>
         </div>
+
+        {/* Top-level error */}
+        {error && !modalOpen && (
+          <div
+            role="alert"
+            style={{
+              marginTop: 16,
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--status-danger-bg)',
+              border: '1px solid var(--status-danger-border)',
+              color: 'var(--status-danger-fg)',
+              fontSize: 'var(--text-sm)',
+            }}
+          >
+            {error}
+          </div>
+        )}
       </div>
 
       {/* Confirmation modal */}
@@ -196,7 +169,7 @@ export default function DeleteAccount() {
           }}
         >
           This action is <strong style={{ color: 'var(--text-primary)' }}>permanent</strong>.
-          To confirm, type <strong style={{ color: 'var(--error)', fontFamily: 'var(--font-mono)' }}>{CONFIRMATION_WORD}</strong> in the field below.
+          To confirm, type <strong style={{ color: 'var(--status-danger-fg)', fontFamily: 'var(--font-mono)' }}>{CONFIRMATION_WORD}</strong> in the field below.
         </p>
 
         <input
@@ -211,8 +184,8 @@ export default function DeleteAccount() {
             width: '100%',
             padding: '0 12px',
             borderRadius: 'var(--radius-md)',
-            border: `1px solid ${confirmInput === CONFIRMATION_WORD ? 'var(--error)' : 'var(--border-default)'}`,
-            backgroundColor: 'var(--bg-primary)',
+            border: `1px solid ${confirmInput === CONFIRMATION_WORD ? 'var(--status-danger-fg)' : 'var(--border-control)'}`,
+            backgroundColor: 'var(--bg-input)',
             color: 'var(--text-primary)',
             fontSize: 'var(--text-sm)',
             fontFamily: 'var(--font-mono)',
@@ -223,17 +196,43 @@ export default function DeleteAccount() {
         />
 
         {error && (
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--error)' }}>{error}</p>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--status-danger-fg)' }}>{error}</p>
         )}
       </Modal>
     </AppLayout>
   );
 }
 
-// ── Icons ──────────────────────────────────────────────────────
+function AccountTabs({ active }: { active: 'profile' | 'password' | 'delete' }) {
+  const tabs = [
+    { id: 'profile', label: 'My Profile', to: '/dashboard/profile' },
+    { id: 'password', label: 'Change Password', to: '/dashboard/change-password' },
+    { id: 'delete', label: 'Delete Account', to: '/dashboard/delete-account' },
+  ] as const;
+
+  return (
+    <nav aria-label="Account settings" style={{ marginBottom: 24, borderBottom: '1px solid var(--border-subtle)' }}>
+      <div className="ss-module-tabs-scroll">
+        <div className="ss-module-tabs">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.id}
+              to={tab.to}
+              aria-current={active === tab.id ? 'page' : undefined}
+              className={`ss-module-tab${active === tab.id ? ' is-active' : ''}`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
 function WarningIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--error)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--status-danger-fg)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       <line x1="12" y1="9" x2="12" y2="13" />
       <line x1="12" y1="17" x2="12.01" y2="17" />

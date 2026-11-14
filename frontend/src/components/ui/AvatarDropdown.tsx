@@ -19,7 +19,6 @@ export default function AvatarDropdown() {
   const [loggingOut, setLoggingOut] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Close on outside click.
   useEffect(() => {
     if (!open) return;
     const handler = (e: MouseEvent) => {
@@ -31,7 +30,6 @@ export default function AvatarDropdown() {
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
-  // Close on Escape.
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -56,32 +54,41 @@ export default function AvatarDropdown() {
       navigate('/login', { replace: true });
     } catch (error) {
       setLogoutError(error instanceof Error ? error.message : 'Sign out failed. Please try again.');
-    } finally { setLoggingOut(false); }
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const hasAvatar = Boolean(admin?.avatar_url);
   const displayName = admin?.full_name ?? 'Admin';
   const initials = getInitials(displayName);
+  const roleLabel = admin?.role === 'super_admin' ? 'Platform Owner' : 'Developer';
 
   return (
     <div ref={containerRef} style={{ position: 'relative' }}>
-      {logoutError && <p role="alert" style={{ color: 'var(--error)', maxWidth: 260 }}>{logoutError}</p>}
+      {logoutError && (
+        <p role="alert" style={{ color: 'var(--status-danger-fg)', maxWidth: 260, fontSize: 'var(--text-xs)' }}>
+          {logoutError}
+        </p>
+      )}
       {/* Avatar trigger */}
       <button
+        type="button"
         onClick={() => setOpen((p) => !p)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
         style={{
-          width: 32,
-          height: 32,
+          width: 34,
+          height: 34,
           borderRadius: 'var(--radius-full)',
-          border: open ? '2px solid var(--accent)' : '2px solid transparent',
+          border: open ? '2px solid var(--accent-primary)' : '1px solid var(--border-subtle)',
           padding: 0,
           overflow: 'hidden',
           cursor: 'pointer',
           flexShrink: 0,
-          transition: 'border-color var(--transition-fast)',
+          transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
+          boxShadow: open ? '0 0 0 3px var(--accent-subtle)' : 'none',
         }}
       >
         {hasAvatar ? (
@@ -95,8 +102,8 @@ export default function AvatarDropdown() {
             style={{
               width: '100%',
               height: '100%',
-              backgroundColor: 'var(--accent)',
-              color: 'var(--text-inverse)',
+              backgroundColor: 'var(--accent-primary)',
+              color: 'var(--text-on-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -120,13 +127,13 @@ export default function AvatarDropdown() {
             position: 'absolute',
             top: 'calc(100% + 8px)',
             right: 0,
-            minWidth: 200,
-            backgroundColor: 'var(--bg-primary)',
-            border: '1px solid var(--border-default)',
-            borderRadius: 'var(--radius-lg)',
+            minWidth: 228,
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: 'var(--radius-xl)',
             boxShadow: 'var(--shadow-lg)',
-            padding: '4px',
-            zIndex: 100,
+            padding: '6px',
+            zIndex: 'var(--z-dropdown)',
             display: 'flex',
             flexDirection: 'column',
           }}
@@ -134,37 +141,50 @@ export default function AvatarDropdown() {
           {/* User info header */}
           <div
             style={{
-              padding: '10px 12px 8px',
-              borderBottom: '1px solid var(--border-default)',
+              padding: '10px 12px',
+              borderBottom: '1px solid var(--border-subtle)',
               marginBottom: 4,
             }}
           >
-            <p
-              style={{
-                fontSize: 'var(--text-sm)',
-                fontWeight: 'var(--font-semibold)',
-                color: 'var(--text-primary)',
-                letterSpacing: '-0.01em',
-              }}
-            >
-              {displayName}
-            </p>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <p
+                style={{
+                  fontSize: 'var(--text-sm)',
+                  fontWeight: 'var(--font-semibold)',
+                  color: 'var(--text-primary)',
+                  letterSpacing: '-0.01em',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {displayName}
+              </p>
+              <span className="ss-badge ss-badge--accent" style={{ fontSize: '0.6875rem', padding: '1px 6px' }}>
+                {roleLabel}
+              </span>
+            </div>
             <p
               style={{
                 fontSize: 'var(--text-xs)',
-                color: 'var(--text-tertiary)',
-                marginTop: 2,
+                color: 'var(--text-muted)',
+                marginTop: 3,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
               {admin?.email ?? ''}
             </p>
           </div>
 
-          {admin?.role === 'super_admin' && !admin.must_change_password && <MenuItem
-            label="Admin dashboard"
-            icon={<ProfileIcon />}
-            onClick={() => go('/admin')}
-          />}
+          {admin?.role === 'super_admin' && !admin.must_change_password && (
+            <MenuItem
+              label="Admin dashboard"
+              icon={<ShieldIcon />}
+              onClick={() => go('/admin')}
+            />
+          )}
           <MenuItem
             label="My Profile"
             icon={<ProfileIcon />}
@@ -199,14 +219,12 @@ export default function AvatarDropdown() {
   );
 }
 
-// ── Internal components ────────────────────────────────────────
-
 function Divider() {
   return (
     <div
       style={{
         height: 1,
-        backgroundColor: 'var(--border-default)',
+        backgroundColor: 'var(--border-subtle)',
         margin: '4px 0',
       }}
     />
@@ -227,6 +245,7 @@ function MenuItem({ label, icon, onClick, disabled = false, variant = 'default' 
 
   return (
     <button
+      type="button"
       role="menuitem"
       disabled={disabled}
       onClick={onClick}
@@ -237,21 +256,21 @@ function MenuItem({ label, icon, onClick, disabled = false, variant = 'default' 
         alignItems: 'center',
         gap: 10,
         width: '100%',
-        padding: '7px 12px',
+        padding: '8px 10px',
         borderRadius: 'var(--radius-md)',
         border: 'none',
         backgroundColor: hovered
           ? isDanger
-            ? 'var(--error-bg)'
-            : 'var(--bg-overlay)'
+            ? 'var(--status-danger-bg)'
+            : 'var(--bg-raised)'
           : 'transparent',
         color: isDanger
-          ? 'var(--error)'
+          ? 'var(--status-danger-fg)'
           : hovered
           ? 'var(--text-primary)'
           : 'var(--text-secondary)',
         fontSize: 'var(--text-sm)',
-        fontWeight: 'var(--font-regular)',
+        fontWeight: 'var(--font-medium)',
         letterSpacing: '-0.01em',
         cursor: 'pointer',
         textAlign: 'left',
@@ -266,7 +285,7 @@ function MenuItem({ label, icon, onClick, disabled = false, variant = 'default' 
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          opacity: 0.7,
+          opacity: 0.82,
         }}
       >
         {icon}
@@ -276,7 +295,14 @@ function MenuItem({ label, icon, onClick, disabled = false, variant = 'default' 
   );
 }
 
-// ── Icons ──────────────────────────────────────────────────────
+function ShieldIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  );
+}
+
 function ProfileIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

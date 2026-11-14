@@ -43,11 +43,11 @@ export default function MediaAuditPage() {
   };
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Audit Logs" subtitle={`Immutable record of Media Engine actions · ${total} entries`} />
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-        <input value={draft.eventType} onChange={(e) => setDraft({ ...draft, eventType: e.target.value })} placeholder="event_type (e.g. participant.kick)" style={{ ...inputStyle, width: 240 }} onKeyDown={(e) => e.key === 'Enter' && apply()} />
-        <input value={draft.sessionId} onChange={(e) => setDraft({ ...draft, sessionId: e.target.value })} placeholder="session_id (UUID)" style={{ ...inputStyle, width: 300, fontFamily: 'monospace' }} onKeyDown={(e) => e.key === 'Enter' && apply()} />
+        <input value={draft.eventType} onChange={(e) => setDraft({ ...draft, eventType: e.target.value })} placeholder="event_type (e.g. participant.kick)" style={{ ...inputStyle, width: 240, maxWidth: '100%' }} onKeyDown={(e) => e.key === 'Enter' && apply()} />
+        <input value={draft.sessionId} onChange={(e) => setDraft({ ...draft, sessionId: e.target.value })} placeholder="session_id (UUID)" style={{ ...inputStyle, width: 300, maxWidth: '100%', fontFamily: 'monospace' }} onKeyDown={(e) => e.key === 'Enter' && apply()} />
         <button style={ghostBtn} onClick={apply}>Apply</button>
         {(eventType || sessionId) && <button style={ghostBtn} onClick={() => { setDraft({ eventType: '', sessionId: '' }); setOffset(0); setParams(new URLSearchParams(), { replace: true }); }}>Clear</button>}
       </div>

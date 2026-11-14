@@ -26,8 +26,8 @@ export default function NotificationOverview() {
       .finally(() => setLoading(false));
   }, [projectId]);
 
-  if (loading) return <div style={{ padding: 32, color: 'var(--text-secondary)' }}>Loading…</div>;
-  if (error) return <div style={{ padding: 32, color: 'var(--error)' }}>{error}</div>;
+  if (loading) return <div style={{ padding: 'clamp(16px, 3vw, 32px)', color: 'var(--text-secondary)' }}>Loading…</div>;
+  if (error) return <div style={{ padding: 'clamp(16px, 3vw, 32px)', color: 'var(--status-danger-fg)' }}>{error}</div>;
   if (!overview) return null;
 
   const stats = [
@@ -41,9 +41,9 @@ export default function NotificationOverview() {
   ];
 
   return (
-    <div style={{ padding: 32 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
       <div style={{ marginBottom: 28 }}>
-        <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+        <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
           Notification Engine
         </h2>
         <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
@@ -52,35 +52,35 @@ export default function NotificationOverview() {
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 16, marginBottom: 32 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 14, marginBottom: 32 }}>
         {stats.map((s) => (
-          <div key={s.label} style={{
-            padding: '20px 24px',
+          <div key={s.label} className="ss-card" style={{
+            padding: '18px 20px',
             borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--border-default)',
-            background: 'var(--bg-secondary)',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-surface)',
           }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)' }}>{s.value}</div>
-            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4 }}>{s.label}</div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', marginTop: 2 }}>{s.sub}</div>
+            <div style={{ fontSize: '0.72rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6 }}>{s.label}</div>
+            <div style={{ fontSize: '1.5rem', fontWeight: 'var(--font-bold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>{s.value}</div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 4 }}>{s.sub}</div>
           </div>
         ))}
       </div>
 
       {/* Channel breakdown */}
       <div style={{ marginBottom: 32 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+        <h3 style={{ margin: '0 0 14px', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
           Channel Breakdown
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
           {CHANNELS.map((ch) => {
             const stats = overview.channel_breakdown?.[ch];
             return (
-              <div key={ch} style={{
+              <div key={ch} className="ss-card" style={{
                 padding: '18px 20px',
                 borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border-default)',
-                background: 'var(--bg-secondary)',
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
               }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <span style={{ fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
@@ -125,13 +125,14 @@ export default function NotificationOverview() {
       {/* Recent logs */}
       {overview.recent_logs && overview.recent_logs.length > 0 && (
         <div>
-          <h3 style={{ margin: '0 0 16px', fontSize: '0.95rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+          <h3 style={{ margin: '0 0 14px', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
             Recent Deliveries
           </h3>
           <div style={{
-            border: '1px solid var(--border-default)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: 'var(--radius-lg)',
-            overflow: 'hidden',
+            background: 'var(--bg-surface)',
+            overflowX: 'auto',
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>

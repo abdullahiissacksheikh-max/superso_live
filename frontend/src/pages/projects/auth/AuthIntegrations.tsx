@@ -271,7 +271,7 @@ function IntegrationCard({ label, description, integration, icon, onConfigure }:
             height: 32, padding: '0 14px', borderRadius: 'var(--radius-md)',
             border: isConfigured ? '1px solid var(--border-default)' : 'none',
             backgroundColor: isConfigured ? 'transparent' : 'var(--accent)',
-            color: isConfigured ? 'var(--text-secondary)' : '#fff',
+            color: isConfigured ? 'var(--text-secondary)' : 'var(--text-on-accent)',
             fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)', cursor: 'pointer',
           }}
         >
@@ -323,7 +323,7 @@ function FacebookIcon() {
 // ── Utilities ─────────────────────────────────────────────────────────────────
 
 function PageShell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '28px 32px', maxWidth: 900 }}>{children}</div>;
+  return <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>{children}</div>;
 }
 
 function LoadingSkeleton() {

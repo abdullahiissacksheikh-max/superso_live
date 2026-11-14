@@ -149,9 +149,9 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle?: string })
 
 function Card({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
   return (
-    <div style={{
-      background: 'var(--bg-secondary)',
-      border: '1px solid var(--border-default)',
+    <div className="ss-card" style={{
+      background: 'var(--bg-surface)',
+      border: '1px solid var(--border-subtle)',
       borderRadius: 'var(--radius-lg)',
       padding: '18px 20px',
       ...style,
@@ -298,12 +298,12 @@ export default function NotificationAnalytics() {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ padding: 32, paddingBottom: 80 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', paddingBottom: 80, maxWidth: 1360 }}>
 
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24, flexWrap: 'wrap', gap: 14 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+          <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
             Notification Analytics
           </h2>
           <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
@@ -313,22 +313,24 @@ export default function NotificationAnalytics() {
 
         {/* Export */}
         {summary && (
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
+              type="button"
               onClick={() => exportCSV(summary, days, channel)}
               style={{
                 padding: '6px 14px', borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-default)', background: 'transparent',
+                border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)',
                 color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer',
               }}
             >
               ↓ CSV
             </button>
             <button
+              type="button"
               onClick={() => window.print()}
               style={{
                 padding: '6px 14px', borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-default)', background: 'transparent',
+                border: '1px solid var(--border-subtle)', background: 'var(--bg-surface)',
                 color: 'var(--text-secondary)', fontSize: '0.75rem', cursor: 'pointer',
               }}
             >
@@ -341,17 +343,18 @@ export default function NotificationAnalytics() {
       {/* Filters */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 28, flexWrap: 'wrap', alignItems: 'center' }}>
         {/* Days */}
-        <div style={{ display: 'flex', gap: 4 }}>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {DAYS_OPTIONS.map(opt => (
             <button
               key={opt.value}
+              type="button"
               onClick={() => setDays(opt.value)}
               style={{
                 padding: '5px 12px', borderRadius: 'var(--radius-full)',
-                border: `1px solid ${days === opt.value ? 'var(--accent-primary)' : 'var(--border-default)'}`,
-                background: days === opt.value ? 'rgba(79,70,229,0.08)' : 'transparent',
+                border: `1px solid ${days === opt.value ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+                background: days === opt.value ? 'var(--accent-surface)' : 'var(--bg-surface)',
                 color: days === opt.value ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                fontSize: '0.75rem', fontWeight: days === opt.value ? 'var(--font-medium)' : 'normal',
+                fontSize: '0.75rem', fontWeight: days === opt.value ? 'var(--font-semibold)' : 'var(--font-medium)',
                 cursor: 'pointer',
               }}
             >
@@ -361,12 +364,13 @@ export default function NotificationAnalytics() {
         </div>
         {/* Channel */}
         <select
+          aria-label="Filter notification analytics by channel"
           value={channel}
           onChange={e => setChannel(e.target.value)}
           style={{
-            padding: '5px 10px', borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-default)',
-            background: 'var(--bg-secondary)', color: 'var(--text-primary)',
+            height: 32, padding: '0 10px', borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-control)',
+            background: 'var(--bg-input)', color: 'var(--text-primary)',
             fontSize: '0.75rem', cursor: 'pointer',
           }}
         >
@@ -530,7 +534,7 @@ export default function NotificationAnalytics() {
           {summary.top_templates?.length ? (
             <div style={{ marginBottom: 32 }}>
               <SectionTitle title="Top Templates" />
-              <Card style={{ padding: 0 }}>
+              <Card style={{ padding: 0, overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-default)' }}>
@@ -571,7 +575,7 @@ export default function NotificationAnalytics() {
           {summary.top_events?.length ? (
             <div style={{ marginBottom: 32 }}>
               <SectionTitle title="Top Events" />
-              <Card style={{ padding: 0 }}>
+              <Card style={{ padding: 0, overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-default)' }}>
@@ -603,7 +607,7 @@ export default function NotificationAnalytics() {
           {summary.by_category && Object.keys(summary.by_category).length > 0 && (
             <div style={{ marginBottom: 32 }}>
               <SectionTitle title="Categories" />
-              <Card style={{ padding: 0 }}>
+              <Card style={{ padding: 0, overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: 'var(--bg-tertiary)', borderBottom: '1px solid var(--border-default)' }}>

@@ -53,7 +53,7 @@ export default function RealtimeUsagePage() {
                 height: 30, padding: '0 12px', borderRadius: 'var(--radius-md)',
                 border: `1px solid ${days === d ? 'var(--accent)' : 'var(--border-default)'}`,
                 backgroundColor: days === d ? 'var(--accent)' : 'transparent',
-                color: days === d ? '#fff' : 'var(--text-secondary)',
+                color: days === d ? 'var(--text-on-accent)' : 'var(--text-secondary)',
                 fontSize: 'var(--text-xs)', cursor: 'pointer',
                 fontWeight: days === d ? 'var(--font-semibold)' : 'var(--font-regular)',
               }}
@@ -67,7 +67,7 @@ export default function RealtimeUsagePage() {
       {error && <p style={{ color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>{error}</p>}
 
       {/* Summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14, marginBottom: 28 }}>
         <SummaryCard label="Total Connections" value={fmt(totals.connections)} />
         <SummaryCard label="Peak Connections" value={String(peakConns)} />
         <SummaryCard label="Total Messages" value={fmt(totals.messages)} />

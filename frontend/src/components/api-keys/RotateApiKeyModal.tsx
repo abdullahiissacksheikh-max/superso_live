@@ -1,22 +1,33 @@
 import { useState } from 'react';
 import type { APIKey } from '../../types/api-key.types';
 import ApiKeyRevealModal from './ApiKeyRevealModal';
+import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
 interface RotateApiKeyModalProps {
   apiKey: APIKey | null;
   isOpen: boolean;
   isSubmitting: boolean;
   onClose: () => void;
-  onRotate: (keyId: string) => Promise<string>; // returns the plain key
+  onRotate: (keyId: string) => Promise<string>;
 }
 
 export default function RotateApiKeyModal({ apiKey, isOpen, isSubmitting, onClose, onRotate }: RotateApiKeyModalProps) {
   const [plainKey, setPlainKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // The reveal branch is checked BEFORE the isOpen/apiKey guard: once a new
-  // secret exists it is shown until the user dismisses it, so a parent that
-  // clears its rotate target can never unmount an uncopied secret.
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setError(null);
+    onClose();
+  };
+
+  const dialogRef = useDialogAccessibility<HTMLDivElement>({
+    isOpen: Boolean(isOpen && apiKey && !plainKey),
+    onClose: handleClose,
+    isDismissDisabled: isSubmitting,
+    preferCancelFocus: true,
+  });
+
   if (plainKey) {
     return (
       <ApiKeyRevealModal
@@ -46,33 +57,67 @@ export default function RotateApiKeyModal({ apiKey, isOpen, isSubmitting, onClos
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rotate-api-key-title"
+      tabIndex={-1}
       style={{
-        position: 'fixed', inset: 0, zIndex: 100,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 'var(--z-modal)',
+        backgroundColor: 'var(--bg-backdrop)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         padding: '16px',
+        outline: 'none',
       }}
-      onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) { setError(null); onClose(); } }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) {
+          handleClose();
+        }
+      }}
     >
-      <div style={{
-        width: '100%', maxWidth: 460,
-        backgroundColor: 'var(--bg-primary)',
-        border: '1px solid var(--border-default)',
-        borderRadius: 'var(--radius-xl)',
-        boxShadow: 'var(--shadow-xl)',
-        padding: '28px 32px',
-      }}>
-        {/* Icon */}
-        <div style={{
-          width: 40, height: 40, borderRadius: 'var(--radius-md)',
-          backgroundColor: 'rgba(217,119,6,0.1)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 0 16px',
-        }}>
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 460,
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 'var(--radius-xl)',
+          boxShadow: 'var(--shadow-xl)',
+          padding: '28px',
+        }}
+      >
+        <div
+          style={{
+            width: 40,
+            height: 40,
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: 'var(--status-warning-bg)',
+            border: '1px solid var(--status-warning-border)',
+            color: 'var(--status-warning-fg)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            margin: '0 0 16px',
+          }}
+        >
           <RotateIcon />
         </div>
 
-        <h2 style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em', marginBottom: 8 }}>
+        <h2
+          id="rotate-api-key-title"
+          style={{
+            fontSize: 'var(--text-base)',
+            fontWeight: 'var(--font-semibold)',
+            color: 'var(--text-primary)',
+            letterSpacing: '-0.02em',
+            marginBottom: 8,
+          }}
+        >
           Rotate API Key
         </h2>
         <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 8 }}>
@@ -83,23 +128,59 @@ export default function RotateApiKeyModal({ apiKey, isOpen, isSubmitting, onClos
         </p>
 
         {error && (
-          <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--error-bg)', border: '1px solid var(--error)', color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16 }}>
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-md)',
+              backgroundColor: 'var(--status-danger-bg)',
+              border: '1px solid var(--status-danger-border)',
+              color: 'var(--status-danger-fg)',
+              fontSize: 'var(--text-sm)',
+              marginBottom: 16,
+            }}
+          >
             {error}
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <button
-            onClick={() => { setError(null); onClose(); }}
+            type="button"
+            onClick={() => {
+              setError(null);
+              onClose();
+            }}
             disabled={isSubmitting}
-            style={{ height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'transparent', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
+            style={{
+              height: 36,
+              padding: '0 16px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-secondary)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 'var(--font-medium)',
+              cursor: 'pointer',
+            }}
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleRotate}
             disabled={isSubmitting}
-            style={{ height: 36, padding: '0 20px', borderRadius: 'var(--radius-md)', border: 'none', backgroundColor: '#d97706', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', cursor: 'pointer', opacity: isSubmitting ? 0.6 : 1 }}
+            style={{
+              height: 36,
+              padding: '0 20px',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--status-warning-border)',
+              backgroundColor: 'var(--status-warning-bg)',
+              color: 'var(--status-warning-fg)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 'var(--font-semibold)',
+              cursor: 'pointer',
+              opacity: isSubmitting ? 0.6 : 1,
+            }}
           >
             {isSubmitting ? 'Rotating…' : 'Rotate Key'}
           </button>
@@ -111,7 +192,7 @@ export default function RotateApiKeyModal({ apiKey, isOpen, isSubmitting, onClos
 
 function RotateIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="23 4 23 10 17 10" />
       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
     </svg>

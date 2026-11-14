@@ -80,7 +80,7 @@ export default function ParticipantDirectory({
   const rows = q ? items.filter((p) => [p.display_name, p.username, p.email, p.id, p.user_id, p.ip_address].some((v) => v?.toLowerCase().includes(q))) : items;
 
   return (
-    <div style={{ padding: 32, maxWidth: 1400 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1400 }}>
       <PageHeader title={title} subtitle={`${subtitle} · ${total} total`}>
         <LiveFeedBadge feed={feed} />
         <button style={ghostBtn} onClick={load}>Refresh</button>
@@ -102,13 +102,13 @@ export default function ParticipantDirectory({
             <option value="false">Subscribers only</option>
           </select>
         )}
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter this page (name, email, id, IP)" style={{ ...inputStyle, width: 260 }} />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Filter this page (name, email, id, IP)" style={{ ...inputStyle, width: 260, maxWidth: '100%' }} />
       </div>
 
       {error && <ErrBanner msg={error} />}
 
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: 360 }}>
+        <div style={{ flex: 1, minWidth: 'min(100%, 340px)' }}>
           <div style={tableWrap}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead><tr style={{ backgroundColor: 'var(--bg-tertiary)' }}>

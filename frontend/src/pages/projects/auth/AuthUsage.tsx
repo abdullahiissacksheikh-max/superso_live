@@ -153,12 +153,12 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 }
 
 function PageShell({ children }: { children: React.ReactNode }) {
-  return <div style={{ padding: '28px 32px', maxWidth: 900 }}>{children}</div>;
+  return <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>{children}</div>;
 }
 
 function LoadingSkeleton() {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
       {[1, 2, 3, 4, 5, 6].map((i) => (
         <div key={i} style={{ height: 80, borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)', animation: 'pulse 1.5s ease-in-out infinite' }} />
       ))}

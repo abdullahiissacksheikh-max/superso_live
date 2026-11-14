@@ -47,7 +47,7 @@ export default function DeveloperLoginControl() {
         aria-checked={policy.enabled} disabled={busy} onClick={() => void toggle()}>
         Developer Login Access: {policy.enabled ? 'ON' : 'OFF'}
       </Button>
-      <p>{policy.updated_at ? 'Last updated: ' + new Date(policy.updated_at).toLocaleString() : 'Last updated: Default setting'}</p>
+      <p className="admin-muted">{policy.updated_at ? 'Last updated: ' + new Date(policy.updated_at).toLocaleString() : 'Last updated: Default setting'}</p>
     </>}
     {!policy && !error && <p role="status">Loading Developer Login Access…</p>}
     {error && <p role="alert">{error}</p>}

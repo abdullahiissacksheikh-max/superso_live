@@ -43,7 +43,7 @@ export default function AIModels() {
 
   if (loading) {
     return (
-      <div style={{ padding: '32px 40px' }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
         {[1,2,3].map(i => <div key={i} style={{ height: 100, backgroundColor: 'var(--bg-tertiary)', borderRadius: 'var(--radius-lg)', marginBottom: 16 }} />)}
       </div>
     );
@@ -51,14 +51,14 @@ export default function AIModels() {
 
   if (providers.length === 0) {
     return (
-      <div style={{ padding: '32px 40px' }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
         <EmptyState message="No providers configured. Add a provider first to see its available models." />
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 900 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>Models</h1>
         <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', margin: '4px 0 0' }}>Available models per configured provider.</p>

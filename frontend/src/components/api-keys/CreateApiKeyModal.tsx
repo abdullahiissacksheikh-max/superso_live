@@ -2,6 +2,7 @@ import { DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, local
 import { useState } from 'react';
 import { PERMISSIONS, type ExpiresInOption } from '../../types/api-key.types';
 import type { CreateAPIKeyPayload } from '../../types/api-key.types';
+import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
 interface CreateApiKeyModalProps {
   isOpen: boolean;
@@ -38,6 +39,19 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setForm(INITIAL_FORM);
+    setErrors({});
+    onClose();
+  };
+
+  const dialogRef = useDialogAccessibility<HTMLDivElement>({
+    isOpen,
+    onClose: handleClose,
+    isDismissDisabled: isSubmitting,
+  });
+
   if (!isOpen) return null;
 
   const set = (field: keyof FormState, value: FormState[keyof FormState]) =>
@@ -55,9 +69,19 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
   const addDomain = () => {
     if (!form.domainInput.trim()) return;
     const r = normalizeDomain(form.domainInput);
-    if ('error' in r) { setErrors((p) => ({ ...p, domain: r.error })); return; }
-    setErrors((p) => { const n = { ...p }; delete n.domain; return n; });
-    if (form.allowedDomains.includes(r.value)) { set('domainInput', ''); return; }
+    if ('error' in r) {
+      setErrors((p) => ({ ...p, domain: r.error }));
+      return;
+    }
+    setErrors((p) => {
+      const n = { ...p };
+      delete n.domain;
+      return n;
+    });
+    if (form.allowedDomains.includes(r.value)) {
+      set('domainInput', '');
+      return;
+    }
     setForm((p) => ({ ...p, allowedDomains: [...p.allowedDomains, r.value], domainInput: '' }));
   };
 
@@ -67,9 +91,19 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
   const addIP = () => {
     if (!form.ipInput.trim()) return;
     const r = normalizeIp(form.ipInput);
-    if ('error' in r) { setErrors((p) => ({ ...p, ip: r.error })); return; }
-    setErrors((p) => { const n = { ...p }; delete n.ip; return n; });
-    if (form.allowedIPs.includes(r.value)) { set('ipInput', ''); return; }
+    if ('error' in r) {
+      setErrors((p) => ({ ...p, ip: r.error }));
+      return;
+    }
+    setErrors((p) => {
+      const n = { ...p };
+      delete n.ip;
+      return n;
+    });
+    if (form.allowedIPs.includes(r.value)) {
+      set('ipInput', '');
+      return;
+    }
     setForm((p) => ({ ...p, allowedIPs: [...p.allowedIPs, r.value], ipInput: '' }));
   };
 
@@ -114,42 +148,53 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
     setErrors({});
   };
 
-  const handleClose = () => {
-    if (isSubmitting) return;
-    setForm(INITIAL_FORM);
-    setErrors({});
-    onClose();
-  };
-
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-api-key-title"
+      tabIndex={-1}
       style={{
-        position: 'fixed', inset: 0, zIndex: 100,
-        backgroundColor: 'rgba(0,0,0,0.5)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: '16px', overflowY: 'auto',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 'var(--z-modal)',
+        backgroundColor: 'var(--bg-backdrop)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '16px',
+        overflowY: 'auto',
+        outline: 'none',
       }}
-      onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
     >
-      <div style={{
-        width: '100%', maxWidth: 560,
-        backgroundColor: 'var(--bg-primary)',
-        border: '1px solid var(--border-default)',
-        borderRadius: 'var(--radius-xl)',
-        boxShadow: 'var(--shadow-xl)',
-        padding: '28px 32px',
-        margin: 'auto',
-      }}>
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 560,
+          backgroundColor: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 'var(--radius-xl)',
+          boxShadow: 'var(--shadow-xl)',
+          padding: '24px 28px',
+          margin: 'auto',
+        }}
+      >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-          <h2 style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <h2 id="create-api-key-title" style={{ fontSize: 'var(--text-base)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
             Create API Key
           </h2>
-          <button onClick={handleClose} disabled={isSubmitting} style={closeBtn}>✕</button>
+          <button type="button" aria-label="Close dialog" onClick={handleClose} disabled={isSubmitting} style={closeBtn}>
+            ✕
+          </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Name */}
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <FieldGroup label="Key Name *" error={errors.name}>
             <input
               type="text"
@@ -160,7 +205,6 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
             />
           </FieldGroup>
 
-          {/* Description */}
           <FieldGroup label="Description">
             <textarea
               value={form.description}
@@ -171,7 +215,6 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
             />
           </FieldGroup>
 
-          {/* Permissions */}
           <FieldGroup label="Permissions *" hint={PERMISSION_HINT} error={errors.permissions}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
               {PERMISSIONS.map((perm) => {
@@ -184,10 +227,11 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
                     style={{
                       padding: '4px 12px',
                       borderRadius: 'var(--radius-full)',
-                      border: `1px solid ${selected ? 'var(--accent)' : 'var(--border-default)'}`,
-                      backgroundColor: selected ? 'rgba(99,102,241,0.1)' : 'var(--bg-secondary)',
-                      color: selected ? 'var(--accent)' : 'var(--text-secondary)',
-                      fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)',
+                      border: `1px solid ${selected ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+                      backgroundColor: selected ? 'var(--accent-surface)' : 'var(--bg-raised)',
+                      color: selected ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      fontSize: 'var(--text-xs)',
+                      fontWeight: 'var(--font-medium)',
                       cursor: 'pointer',
                       textTransform: 'capitalize',
                       transition: 'all var(--transition-fast)',
@@ -200,39 +244,50 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
             </div>
           </FieldGroup>
 
-          {/* Allowed Domains */}
           <FieldGroup label="Allowed Domains" hint={DOMAIN_HINT} error={errors.domain}>
             <div style={{ display: 'flex', gap: 8, marginBottom: form.allowedDomains.length > 0 ? 8 : 0 }}>
               <input
                 type="text"
                 value={form.domainInput}
                 onChange={(e) => set('domainInput', e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDomain(); } }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addDomain();
+                  }
+                }}
                 placeholder="example.com"
                 style={{ ...inputStyle(false), flex: 1 }}
               />
-              <button type="button" onClick={addDomain} style={addBtnStyle}>Add</button>
+              <button type="button" onClick={addDomain} style={addBtnStyle}>
+                Add
+              </button>
             </div>
             <TagList items={form.allowedDomains} onRemove={removeDomain} />
           </FieldGroup>
 
-          {/* Allowed IPs */}
           <FieldGroup label="Allowed IPs" hint={IP_HINT} error={errors.ip}>
             <div style={{ display: 'flex', gap: 8, marginBottom: form.allowedIPs.length > 0 ? 8 : 0 }}>
               <input
                 type="text"
                 value={form.ipInput}
                 onChange={(e) => set('ipInput', e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addIP(); } }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addIP();
+                  }
+                }}
                 placeholder="192.168.1.0/24"
                 style={{ ...inputStyle(false), flex: 1 }}
               />
-              <button type="button" onClick={addIP} style={addBtnStyle}>Add</button>
+              <button type="button" onClick={addIP} style={addBtnStyle}>
+                Add
+              </button>
             </div>
             <TagList items={form.allowedIPs} onRemove={removeIP} />
           </FieldGroup>
 
-          {/* Expiration */}
           <FieldGroup label="Expiration" error={errors.expiresAt}>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
               {(['never', '30d', '90d', 'custom'] as ExpiresInOption[]).map((opt) => {
@@ -246,10 +301,11 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
                     style={{
                       padding: '5px 14px',
                       borderRadius: 'var(--radius-md)',
-                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border-default)'}`,
-                      backgroundColor: active ? 'rgba(99,102,241,0.1)' : 'var(--bg-secondary)',
-                      color: active ? 'var(--accent)' : 'var(--text-secondary)',
+                      border: `1px solid ${active ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+                      backgroundColor: active ? 'var(--accent-surface)' : 'var(--bg-raised)',
+                      color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
                       fontSize: 'var(--text-sm)',
+                      fontWeight: active ? 'var(--font-semibold)' : 'var(--font-medium)',
                       cursor: 'pointer',
                       transition: 'all var(--transition-fast)',
                     }}
@@ -270,14 +326,23 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
             )}
           </FieldGroup>
 
-          {/* Footer */}
           {errors.form && (
-            <div role="alert" style={{ padding: '10px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--error)', backgroundColor: 'var(--error-bg)', color: 'var(--error)', fontSize: 'var(--text-sm)' }}>
+            <div
+              role="alert"
+              style={{
+                padding: '10px 12px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--status-danger-border)',
+                backgroundColor: 'var(--status-danger-bg)',
+                color: 'var(--status-danger-fg)',
+                fontSize: 'var(--text-sm)',
+              }}
+            >
               {errors.form}
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4 }}>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 4, flexWrap: 'wrap' }}>
             <button type="button" onClick={handleClose} disabled={isSubmitting} style={secondaryBtn}>
               Cancel
             </button>
@@ -291,19 +356,25 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
   );
 }
 
-// ── Sub-components ─────────────────────────────────────────────────────────────
-
-function FieldGroup({ label, error, hint, children }: {
-  label: string; error?: string; hint?: string; children: React.ReactNode;
+function FieldGroup({
+  label,
+  error,
+  hint,
+  children,
+}: {
+  label: string;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <label style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-primary)' }}>
         {label}
       </label>
-      {hint && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: -2, marginBottom: 2 }}>{hint}</p>}
+      {hint && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: -2, marginBottom: 2 }}>{hint}</p>}
       {children}
-      {error && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--error)', marginTop: 2 }}>{error}</p>}
+      {error && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)', marginTop: 2 }}>{error}</p>}
     </div>
   );
 }
@@ -313,34 +384,42 @@ function TagList({ items, onRemove }: { items: string[]; onRemove: (v: string) =
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {items.map((item) => (
-        <span key={item} style={{
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-          padding: '3px 10px', borderRadius: 'var(--radius-full)',
-          backgroundColor: 'var(--bg-tertiary)',
-          border: '1px solid var(--border-default)',
-          fontSize: 'var(--text-xs)', color: 'var(--text-secondary)',
-          fontFamily: 'var(--font-mono)',
-        }}>
+        <span
+          key={item}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '3px 10px',
+            borderRadius: 'var(--radius-full)',
+            backgroundColor: 'var(--bg-raised)',
+            border: '1px solid var(--border-subtle)',
+            fontSize: 'var(--text-xs)',
+            color: 'var(--text-secondary)',
+            fontFamily: 'var(--font-mono)',
+          }}
+        >
           {item}
           <button
             type="button"
             onClick={() => onRemove(item)}
-            style={{ background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', padding: 0, lineHeight: 1, fontSize: 12 }}
-          >✕</button>
+            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 0, lineHeight: 1, fontSize: 12 }}
+          >
+            ✕
+          </button>
         </span>
       ))}
     </div>
   );
 }
 
-// ── Shared styles ─────────────────────────────────────────────────────────────
 const inputStyle = (hasError: boolean): React.CSSProperties => ({
   width: '100%',
   height: 36,
   padding: '0 12px',
   borderRadius: 'var(--radius-md)',
-  border: `1px solid ${hasError ? 'var(--error)' : 'var(--border-default)'}`,
-  backgroundColor: 'var(--bg-secondary)',
+  border: `1px solid ${hasError ? 'var(--status-danger-fg)' : 'var(--border-control)'}`,
+  backgroundColor: 'var(--bg-input)',
   color: 'var(--text-primary)',
   fontSize: 'var(--text-sm)',
   outline: 'none',
@@ -348,38 +427,52 @@ const inputStyle = (hasError: boolean): React.CSSProperties => ({
 });
 
 const closeBtn: React.CSSProperties = {
-  width: 28, height: 28, borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--border-default)', backgroundColor: 'transparent',
-  color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: 14, display: 'flex',
-  alignItems: 'center', justifyContent: 'center',
+  width: 28,
+  height: 28,
+  borderRadius: 'var(--radius-md)',
+  border: '1px solid var(--border-subtle)',
+  backgroundColor: 'transparent',
+  color: 'var(--text-secondary)',
+  cursor: 'pointer',
+  fontSize: 14,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 };
 
 const addBtnStyle: React.CSSProperties = {
-  height: 36, padding: '0 14px',
+  height: 36,
+  padding: '0 14px',
   borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--border-default)',
-  backgroundColor: 'var(--bg-secondary)',
-  color: 'var(--text-secondary)',
-  fontSize: 'var(--text-sm)', cursor: 'pointer',
+  border: '1px solid var(--border-subtle)',
+  backgroundColor: 'var(--bg-raised)',
+  color: 'var(--text-primary)',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 'var(--font-medium)',
+  cursor: 'pointer',
   flexShrink: 0,
 };
 
 const secondaryBtn: React.CSSProperties = {
-  height: 36, padding: '0 16px',
+  height: 36,
+  padding: '0 16px',
   borderRadius: 'var(--radius-md)',
-  border: '1px solid var(--border-default)',
-  backgroundColor: 'transparent',
+  border: '1px solid var(--border-subtle)',
+  backgroundColor: 'var(--bg-surface)',
   color: 'var(--text-secondary)',
-  fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 'var(--font-medium)',
   cursor: 'pointer',
 };
 
 const primaryBtn: React.CSSProperties = {
-  height: 36, padding: '0 20px',
+  height: 36,
+  padding: '0 20px',
   borderRadius: 'var(--radius-md)',
   border: 'none',
-  backgroundColor: 'var(--accent)',
-  color: 'var(--text-inverse)',
-  fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+  backgroundColor: 'var(--accent-primary)',
+  color: 'var(--text-on-accent)',
+  fontSize: 'var(--text-sm)',
+  fontWeight: 'var(--font-medium)',
   cursor: 'pointer',
 };

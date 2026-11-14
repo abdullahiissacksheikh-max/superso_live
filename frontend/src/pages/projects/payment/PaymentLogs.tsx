@@ -34,19 +34,20 @@ export default function PaymentLogs() {
   useEffect(() => { load(); }, [load]);
 
   const selectStyle: React.CSSProperties = {
-    padding: '6px 10px',
+    height: 36,
+    padding: '0 12px',
     borderRadius: 'var(--radius-md)',
-    border: '1px solid var(--border-default)',
+    border: '1px solid var(--border-control)',
     background: 'var(--bg-input)',
     color: 'var(--text-primary)',
     fontSize: 'var(--text-sm)',
   };
 
   return (
-    <div style={{ padding: 32 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
       <div style={{ marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
+          <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             Audit Logs
           </h1>
           <p style={{ color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0, fontSize: 'var(--text-sm)' }}>
@@ -54,7 +55,7 @@ export default function PaymentLogs() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <select style={selectStyle} value={opFilter} onChange={e => { setOpFilter(e.target.value); setPage(0); }}>
+          <select aria-label="Filter payment logs by operation" style={selectStyle} value={opFilter} onChange={e => { setOpFilter(e.target.value); setPage(0); }}>
             <option value="">All Operations</option>
             <option value="purchase">Purchase</option>
             <option value="reversal">Reversal</option>
@@ -66,27 +67,27 @@ export default function PaymentLogs() {
             <option value="hpp_refund">HPP Refund</option>
             <option value="transaction_lookup">Lookup</option>
           </select>
-          <select style={selectStyle} value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(0); }}>
+          <select aria-label="Filter payment logs by status" style={selectStyle} value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(0); }}>
             <option value="">All Statuses</option>
             <option value="success">Success</option>
             <option value="error">Error</option>
           </select>
-          <button onClick={load} style={{ ...selectStyle, cursor: 'pointer' }}>Refresh</button>
+          <button type="button" onClick={load} style={{ ...selectStyle, background: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', cursor: 'pointer' }}>Refresh</button>
         </div>
       </div>
 
       {error && (
-        <div style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', background: 'var(--error-bg)', color: 'var(--error)', marginBottom: 16, fontSize: 'var(--text-sm)' }}>
+        <div style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', background: 'var(--status-danger-bg)', color: 'var(--status-danger-fg)', marginBottom: 16, fontSize: 'var(--text-sm)' }}>
           {error}
         </div>
       )}
 
-      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+      <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-surface)', overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--text-sm)' }}>
           <thead>
-            <tr style={{ background: 'var(--bg-tertiary)' }}>
+            <tr style={{ background: 'var(--bg-subtle)' }}>
               {['Operation', 'Status', 'Duration', 'Error', 'Time'].map(h => (
-                <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)', fontSize: 'var(--text-xs)', borderBottom: '1px solid var(--border-default)' }}>
+                <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontWeight: 'var(--font-semibold)', color: 'var(--text-muted)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--border-subtle)', whiteSpace: 'nowrap' }}>
                   {h}
                 </th>
               ))}

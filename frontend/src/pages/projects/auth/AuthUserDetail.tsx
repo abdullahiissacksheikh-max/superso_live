@@ -715,7 +715,7 @@ function BackBtn({ onClick }: { onClick: () => void }) {
 }
 
 function Shell({ children }: { children: ReactNode }) {
-  return <div style={{ padding: '28px 32px', maxWidth: 900 }}>{children}</div>;
+  return <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 900 }}>{children}</div>;
 }
 
 function LoadingSkeleton() {
@@ -929,7 +929,7 @@ function SecurityTab({ projectId, userId }: { projectId: string; userId: string 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={handleSave} disabled={saving} style={{
             height: 38, padding: '0 20px', borderRadius: 'var(--radius-md)', border: 'none',
-            backgroundColor: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+            backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
             fontWeight: 'var(--font-medium)', cursor: saving ? 'default' : 'pointer', opacity: saving ? 0.7 : 1,
           }}>
             {saving ? 'Saving…' : override ? 'Update Override' : 'Apply Override'}

@@ -71,8 +71,9 @@ export const SESSION_STATUS_COLOR: Record<SessionStatus, string> = {
 // ── Styles ───────────────────────────────────────────────────────────────────
 
 export const card: React.CSSProperties = {
-  padding: 16, borderRadius: 'var(--radius-md)',
+  padding: 16, borderRadius: 'var(--radius-lg)',
   border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-secondary)',
+  boxShadow: 'var(--shadow-xs)',
 };
 
 export const cardLabel: React.CSSProperties = {
@@ -103,7 +104,7 @@ export const inputStyle: React.CSSProperties = {
 
 export const primaryBtn: React.CSSProperties = {
   height: 32, padding: '0 14px', borderRadius: 'var(--radius-md)', border: 'none',
-  backgroundColor: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+  backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
   fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
 };
 
@@ -135,7 +136,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
       <div style={{ minWidth: 0 }}>
-        <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>{title}</h2>
+        <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0, letterSpacing: 'var(--tracking-tight)' }}>{title}</h2>
         {subtitle && <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4 }}>{subtitle}</div>}
       </div>
       {children && <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{children}</div>}
@@ -198,7 +199,7 @@ export function StatCard({ label, value }: { label: string; value: React.ReactNo
   return (
     <div style={card}>
       <div style={cardLabel}>{label}</div>
-      <div style={{ fontSize: 'var(--text-2xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', marginTop: 4 }}>{value}</div>
+      <div style={{ fontSize: 'var(--text-2xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{value}</div>
     </div>
   );
 }

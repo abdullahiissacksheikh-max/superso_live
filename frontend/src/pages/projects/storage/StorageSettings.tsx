@@ -153,7 +153,7 @@ export default function StorageSettings() {
               <button
                 onClick={handleCreate}
                 disabled={saving || !form.url || !form.name}
-                style={{ padding: '7px 14px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', cursor: 'pointer', opacity: (saving || !form.url || !form.name) ? 0.6 : 1 }}
+                style={{ padding: '7px 14px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', cursor: 'pointer', opacity: (saving || !form.url || !form.name) ? 0.6 : 1 }}
               >{saving ? 'Saving…' : 'Create Webhook'}</button>
             </div>
           </div>

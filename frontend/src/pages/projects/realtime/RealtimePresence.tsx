@@ -64,7 +64,7 @@ export default function RealtimePresencePage() {
           onClick={() => { if (inputChannel.trim()) setChannel(inputChannel.trim()); }}
           style={{
             height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)',
-            border: 'none', backgroundColor: 'var(--accent)', color: '#fff',
+            border: 'none', backgroundColor: 'var(--accent)', color: 'var(--text-on-accent)',
             fontSize: 'var(--text-sm)', cursor: 'pointer', fontWeight: 'var(--font-medium)',
           }}
         >

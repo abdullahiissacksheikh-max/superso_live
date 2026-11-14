@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/auth.service';
 import { adminService } from '../../services/admin.service';
 import { useAuth } from '../../store/authStore';
@@ -51,12 +51,13 @@ export default function ChangePassword() {
         confirm_password: confirmPassword,
       });
 
-      // Store the fresh JWT returned by the server.
       updateToken(res.token);
 
       const profile = await authService.me();
       updateAdmin(profile);
-      if (admin?.must_change_password) navigate(profile.role === 'super_admin' ? '/admin' : '/dashboard', { replace: true });
+      if (admin?.must_change_password) {
+        navigate(profile.role === 'super_admin' ? '/admin' : '/dashboard', { replace: true });
+      }
       setSuccess(true);
       setCurrentPassword('');
       setNewPassword('');
@@ -70,134 +71,144 @@ export default function ChangePassword() {
 
   return (
     <AppLayout>
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          padding: '40px 24px 80px',
-        }}
-      >
-        <div style={{ width: '100%', maxWidth: 440 }}>
-          {/* Heading */}
-          <h1
-            style={{
-              fontSize: 'var(--text-xl)',
-              fontWeight: 'var(--font-semibold)',
-              color: 'var(--text-primary)',
-              letterSpacing: '-0.03em',
-              marginBottom: 8,
-            }}
-          >
-            Change Password
-          </h1>
-          <p
-            style={{
-              fontSize: 'var(--text-sm)',
-              color: 'var(--text-secondary)',
-              marginBottom: 32,
-            }}
-          >
-            Choose a strong password you haven't used before. A fresh session
-            token will be issued on success.
+      <div className="ss-page" style={{ maxWidth: 760 }}>
+        {/* Account Navigation Tabs */}
+        <AccountTabs active="password" />
+
+        {/* Heading */}
+        <div style={{ marginBottom: 24 }}>
+          <h1 className="ss-page-title">Change Password</h1>
+          <p className="ss-page-subtitle">
+            Choose a strong password you haven't used before. A fresh session token will be issued on success.
           </p>
+        </div>
 
-          <form onSubmit={handleSubmit} noValidate>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 24 }}>
-              <PasswordField
-                label="Current Password"
-                value={currentPassword}
-                onChange={setCurrentPassword}
-                show={showCurrent}
-                onToggle={() => setShowCurrent((p) => !p)}
-                autoComplete="current-password"
-              />
-              <PasswordField
-                label="New Password"
-                value={newPassword}
-                onChange={setNewPassword}
-                show={showNew}
-                onToggle={() => setShowNew((p) => !p)}
-                autoComplete="new-password"
-                hint="Minimum 8 characters."
-              />
-              <PasswordField
-                label="Confirm New Password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                show={showConfirm}
-                onToggle={() => setShowConfirm((p) => !p)}
-                autoComplete="new-password"
-              />
-            </div>
+        <form onSubmit={handleSubmit} noValidate style={{ maxWidth: 520 }}>
+          <div
+            className="ss-card"
+            style={{
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 18,
+              marginBottom: 20,
+            }}
+          >
+            <PasswordField
+              label="Current Password"
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              show={showCurrent}
+              onToggle={() => setShowCurrent((p) => !p)}
+              autoComplete="current-password"
+            />
+            <PasswordField
+              label="New Password"
+              value={newPassword}
+              onChange={setNewPassword}
+              show={showNew}
+              onToggle={() => setShowNew((p) => !p)}
+              autoComplete="new-password"
+              hint="Minimum 8 characters."
+            />
+            <PasswordField
+              label="Confirm New Password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              show={showConfirm}
+              onToggle={() => setShowConfirm((p) => !p)}
+              autoComplete="new-password"
+            />
+          </div>
 
-            {/* Status */}
-            {error && (
-              <div
-                role="alert"
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--error-bg)',
-                  border: '1px solid var(--error)',
-                  color: 'var(--error)',
-                  fontSize: 'var(--text-sm)',
-                  marginBottom: 16,
-                }}
-              >
-                {error}
-              </div>
-            )}
-            {success && (
-              <div
-                role="status"
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: 'var(--radius-md)',
-                  backgroundColor: 'var(--success-bg)',
-                  border: '1px solid var(--success)',
-                  color: 'var(--success)',
-                  fontSize: 'var(--text-sm)',
-                  marginBottom: 16,
-                }}
-              >
-                Password changed successfully. Your session has been refreshed.
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
+          {error && (
+            <div
+              role="alert"
               style={{
-                height: 40,
-                padding: '0 20px',
+                padding: '10px 14px',
                 borderRadius: 'var(--radius-md)',
-                border: 'none',
-                backgroundColor: 'var(--accent)',
-                color: 'var(--text-inverse)',
+                backgroundColor: 'var(--status-danger-bg)',
+                border: '1px solid var(--status-danger-border)',
+                color: 'var(--status-danger-fg)',
                 fontSize: 'var(--text-sm)',
-                fontWeight: 'var(--font-medium)',
-                letterSpacing: '-0.01em',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                opacity: loading ? 0.7 : 1,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                transition: 'opacity var(--transition-fast)',
+                marginBottom: 16,
               }}
             >
-              {loading && <SpinnerIcon />}
-              {loading ? 'Updating…' : 'Update Password'}
-            </button>
-          </form>
-        </div>
+              {error}
+            </div>
+          )}
+          {success && (
+            <div
+              role="status"
+              style={{
+                padding: '10px 14px',
+                borderRadius: 'var(--radius-md)',
+                backgroundColor: 'var(--status-success-bg)',
+                border: '1px solid var(--status-success-border)',
+                color: 'var(--status-success-fg)',
+                fontSize: 'var(--text-sm)',
+                marginBottom: 16,
+              }}
+            >
+              Password changed successfully. Your session has been refreshed.
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              height: 40,
+              padding: '0 20px',
+              borderRadius: 'var(--radius-md)',
+              border: 'none',
+              backgroundColor: 'var(--accent-primary)',
+              color: 'var(--text-on-accent)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 'var(--font-medium)',
+              letterSpacing: '-0.01em',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.7 : 1,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            {loading && <SpinnerIcon />}
+            {loading ? 'Updating…' : 'Update Password'}
+          </button>
+        </form>
       </div>
     </AppLayout>
   );
 }
 
-// ── Sub-components ─────────────────────────────────────────────
+function AccountTabs({ active }: { active: 'profile' | 'password' | 'delete' }) {
+  const tabs = [
+    { id: 'profile', label: 'My Profile', to: '/dashboard/profile' },
+    { id: 'password', label: 'Change Password', to: '/dashboard/change-password' },
+    { id: 'delete', label: 'Delete Account', to: '/dashboard/delete-account' },
+  ] as const;
+
+  return (
+    <nav aria-label="Account settings" style={{ marginBottom: 24, borderBottom: '1px solid var(--border-subtle)' }}>
+      <div className="ss-module-tabs-scroll">
+        <div className="ss-module-tabs">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.id}
+              to={tab.to}
+              aria-current={active === tab.id ? 'page' : undefined}
+              className={`ss-module-tab${active === tab.id ? ' is-active' : ''}`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </nav>
+  );
+}
 
 interface PasswordFieldProps {
   label: string;
@@ -226,7 +237,6 @@ function PasswordField({
           fontWeight: 'var(--font-medium)',
           color: 'var(--text-secondary)',
           letterSpacing: '0.01em',
-          textTransform: 'uppercase',
         }}
       >
         {label}
@@ -243,18 +253,20 @@ function PasswordField({
             paddingLeft: 12,
             paddingRight: 40,
             borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-default)',
-            backgroundColor: 'var(--bg-primary)',
+            border: '1px solid var(--border-control)',
+            backgroundColor: 'var(--bg-input)',
             color: 'var(--text-primary)',
             fontSize: 'var(--text-sm)',
             outline: 'none',
-            transition: 'border-color var(--transition-fast)',
+            transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
           }}
           onFocus={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-strong)';
+            e.currentTarget.style.borderColor = 'var(--border-focus)';
+            e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-subtle)';
           }}
           onBlur={(e) => {
-            e.currentTarget.style.borderColor = 'var(--border-default)';
+            e.currentTarget.style.borderColor = 'var(--border-control)';
+            e.currentTarget.style.boxShadow = 'none';
           }}
         />
         <button
@@ -267,14 +279,14 @@ function PasswordField({
             right: 10,
             top: '50%',
             transform: 'translateY(-50%)',
-            width: 20,
-            height: 20,
+            width: 24,
+            height: 24,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: 'transparent',
             border: 'none',
-            color: 'var(--text-tertiary)',
+            color: 'var(--text-muted)',
             cursor: 'pointer',
             padding: 0,
           }}
@@ -282,11 +294,7 @@ function PasswordField({
           {show ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       </div>
-      {hint && (
-        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-          {hint}
-        </span>
-      )}
+      {hint && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>{hint}</span>}
     </label>
   );
 }
@@ -301,9 +309,8 @@ function SpinnerIcon() {
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
-      style={{ animation: 'spin 0.7s linear infinite', flexShrink: 0 }}
+      style={{ animation: 'ss-spin 0.7s linear infinite', flexShrink: 0 }}
     >
-      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
     </svg>
   );

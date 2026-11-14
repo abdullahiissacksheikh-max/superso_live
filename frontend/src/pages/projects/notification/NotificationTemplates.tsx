@@ -288,7 +288,7 @@ function SmsPreview({ body }: { body: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5 }}>
       <div style={{
-        background: 'var(--accent)', color: '#fff',
+        background: 'var(--accent)', color: 'var(--text-on-accent)',
         padding: '9px 13px', borderRadius: '16px 16px 4px 16px',
         fontSize: '0.8rem', lineHeight: 1.5, maxWidth: '88%', wordBreak: 'break-word',
       }}>
@@ -644,7 +644,7 @@ function TemplateBuilder({ projectId, editTemplate, onClose, onSaved }: BuilderP
           <button
             onClick={handleSave}
             disabled={saving}
-            style={{ padding: '5px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: '0.78rem', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, flexShrink: 0 }}
+            style={{ padding: '5px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: '0.78rem', fontWeight: 700, cursor: saving ? 'wait' : 'pointer', opacity: saving ? 0.7 : 1, flexShrink: 0 }}
           >
             {saving ? 'Saving…' : isEdit ? 'Update Template' : 'Create Template'}
           </button>
@@ -1114,7 +1114,7 @@ export default function NotificationTemplates() {
           </div>
           <button
             onClick={openCreate}
-            style={{ padding: '9px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', fontWeight: 700, cursor: 'pointer' }}
+            style={{ padding: '9px 20px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', fontWeight: 700, cursor: 'pointer' }}
           >
             + New Template
           </button>
@@ -1162,7 +1162,7 @@ export default function NotificationTemplates() {
             </p>
             <button
               onClick={openCreate}
-              style={{ padding: '8px 22px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
+              style={{ padding: '8px 22px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', cursor: 'pointer' }}
             >
               + New Template
             </button>

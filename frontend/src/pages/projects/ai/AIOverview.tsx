@@ -32,7 +32,7 @@ export default function AIOverview() {
   const base = `/dashboard/projects/${projectId}/ai`;
 
   return (
-    <div style={{ padding: '32px 40px', maxWidth: 1100 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1100 }}>
       {/* Header */}
       <div style={{ marginBottom: 32 }}>
         <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
@@ -61,7 +61,7 @@ export default function AIOverview() {
       )}
 
       {/* Stats row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 16, marginBottom: 28 }}>
         <StatCard label="Active Providers" value={String(enabledProviders.length)} sub={`of ${providers.length} configured`} color="#6366f1" />
         <StatCard label="Requests Today"   value={fmt(summary?.daily.requests ?? 0)}   sub={limitSub(summary?.daily.requests ?? 0, summary?.daily.request_limit ?? 0)} />
         <StatCard label="Tokens This Month" value={fmtTokens(summary?.monthly.tokens ?? 0)} sub={limitSub(summary?.monthly.tokens ?? 0, summary?.monthly.token_limit ?? 0)} />
@@ -84,7 +84,7 @@ export default function AIOverview() {
       {analytics && analytics.total_requests > 0 && (
         <>
           <SectionHeader title="Usage — Last 30 Days" action={{ label: 'Full Analytics', onClick: () => navigate(`${base}/analytics`) }} />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 28 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 28 }}>
             <MetricCard label="Total Requests" value={fmt(analytics.total_requests)} />
             <MetricCard label="Total Tokens"   value={fmtTokens(analytics.total_tokens)} />
             <MetricCard label="Avg Latency"    value={`${analytics.avg_latency_ms.toFixed(0)}ms`} />
@@ -213,7 +213,7 @@ function SectionHeader({ title, action }: { title: string; action?: { label: str
 
 function LoadingState() {
   return (
-    <div style={{ padding: '32px 40px' }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
       {[200, 140, 300].map((w, i) => (
         <div key={i} style={{ height: 16, width: w, borderRadius: 4, backgroundColor: 'var(--bg-tertiary)', marginBottom: 12 }} />
       ))}

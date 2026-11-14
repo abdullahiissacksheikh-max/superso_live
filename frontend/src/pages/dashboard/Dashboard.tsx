@@ -30,7 +30,6 @@ export default function Dashboard() {
   const [archiveTarget, setArchiveTarget] = useState<Project | null>(null);
   const [filter, setFilter] = useState<ProjectFilter>('active');
 
-  // Archive asks for confirmation; restore is immediate (nothing is lost).
   const handleArchive = async (project: Project) => {
     setArchiveError(null);
     if (!project.is_archived) {
@@ -48,7 +47,6 @@ export default function Dashboard() {
     try {
       await remove(id, opts);
     } catch (err) {
-      // The server archives a project whose deletion failed; refresh the list.
       void refetch();
       throw err;
     }
@@ -57,7 +55,7 @@ export default function Dashboard() {
 
   const visibleProjects = filterProjects(projects, filter);
   const archivedCount = projects.filter((p) => p.is_archived).length;
-
+  const activeCount = projects.length - archivedCount;
   const hasProjects = projects.length > 0;
 
   return (
@@ -65,25 +63,28 @@ export default function Dashboard() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 56px)' }}>
         {/* ── Loading skeleton ─────────────────────────────────────────── */}
         {isLoading && (
-          <div style={{ padding: '32px 32px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-              <Skeleton width={140} height={22} />
-              <Skeleton width={110} height={36} borderRadius="var(--radius-md)" />
+          <div className="ss-page">
+            <div className="ss-page-header">
+              <div>
+                <Skeleton width={160} height={26} />
+                <Skeleton width={280} height={14} style={{ marginTop: 8 }} />
+              </div>
+              <Skeleton width={128} height={38} borderRadius="var(--radius-md)" />
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+            <div className="ss-project-grid">
               {[1, 2, 3].map((i) => (
-                <div key={i} style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
-                  <div style={{ height: 3, backgroundColor: 'var(--bg-tertiary)' }} />
-                  <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div style={{ display: 'flex', gap: 10 }}>
-                      <Skeleton width={40} height={40} borderRadius="var(--radius-md)" />
+                <div key={i} className="ss-card" style={{ overflow: 'hidden' }}>
+                  <div style={{ height: 3, backgroundColor: 'var(--bg-raised)' }} />
+                  <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <div style={{ display: 'flex', gap: 12 }}>
+                      <Skeleton width={42} height={42} borderRadius="var(--radius-md)" />
                       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        <Skeleton width="70%" height={14} />
-                        <Skeleton width="50%" height={11} />
+                        <Skeleton width="68%" height={15} />
+                        <Skeleton width="46%" height={12} />
                       </div>
                     </div>
-                    <Skeleton width="90%" height={11} />
-                    <Skeleton width="60%" height={11} />
+                    <Skeleton width="92%" height={12} />
+                    <Skeleton width="64%" height={12} />
                   </div>
                 </div>
               ))}
@@ -93,98 +94,226 @@ export default function Dashboard() {
 
         {/* ── Error ───────────────────────────────────────────────────── */}
         {!isLoading && error && (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--error)', marginBottom: 12 }}>{error}</p>
-              <button onClick={() => window.location.reload()} style={{
-                height: 34, padding: '0 16px', borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border-default)', backgroundColor: 'transparent',
-                color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', cursor: 'pointer',
-              }}>Retry</button>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+            <div className="ss-card" style={{ textAlign: 'center', padding: 32, maxWidth: 420 }}>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--status-danger-fg)', marginBottom: 16 }}>{error}</p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                style={{
+                  height: 36,
+                  padding: '0 16px',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: 'var(--text-sm)',
+                  fontWeight: 'var(--font-medium)',
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
             </div>
           </div>
         )}
 
         {/* ── Populated state ──────────────────────────────────────────── */}
         {!isLoading && !error && hasProjects && (
-          <div style={{ padding: '32px 32px' }}>
-            {/* Header row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-              <h1 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
-                My Projects
-              </h1>
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                {/* Search */}
-                <div style={{ position: 'relative' }}>
-                  <SearchIcon style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search projects…"
+          <div className="ss-page">
+            {/* Page Header */}
+            <div className="ss-page-header">
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h1 className="ss-page-title">My Projects</h1>
+                  <span className="ss-badge ss-badge--neutral ss-tabular">
+                    {activeCount} active{archivedCount > 0 ? ` · ${archivedCount} archived` : ''}
+                  </span>
+                </div>
+                <p className="ss-page-subtitle">
+                  Manage your backend environments, infrastructure services, API keys, and realtime telemetry.
+                </p>
+              </div>
+              <NewProjectButton onClick={() => setCreateOpen(true)} />
+            </div>
+
+            {/* Filter & Search Toolbar */}
+            <div className="ss-toolbar">
+              {/* Search box */}
+              <div className="ss-search-box">
+                <SearchIcon
+                  style={{
+                    position: 'absolute',
+                    left: 11,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--text-muted)',
+                    pointerEvents: 'none',
+                  }}
+                />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search projects…"
+                  aria-label="Search projects"
+                  style={{
+                    height: 36,
+                    width: '100%',
+                    paddingLeft: 34,
+                    paddingRight: search ? 32 : 12,
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border-control)',
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    fontSize: 'var(--text-sm)',
+                    outline: 'none',
+                    transition: 'border-color var(--transition-fast), box-shadow var(--transition-fast)',
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-focus)';
+                    e.currentTarget.style.boxShadow = '0 0 0 3px var(--accent-subtle)';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-control)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearch('')}
                     style={{
-                      height: 34, paddingLeft: 32, paddingRight: 12,
-                      borderRadius: 'var(--radius-md)',
-                      border: '1px solid var(--border-default)',
-                      backgroundColor: 'var(--bg-secondary)',
-                      color: 'var(--text-primary)',
-                      fontSize: 'var(--text-sm)', outline: 'none',
-                      width: 220,
-                      transition: 'border-color var(--transition-fast)',
+                      position: 'absolute',
+                      right: 8,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: 20,
+                      height: 20,
+                      borderRadius: 'var(--radius-full)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: 'var(--text-muted)',
+                      fontSize: 'var(--text-xs)',
                     }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--border-strong)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--border-default)'; }}
-                  />
-                </div>
-                {/* Active / Archived / All */}
-                <div role="group" aria-label="Project status" style={{ display: 'flex', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', padding: 3, gap: 2 }}>
-                  {(['active', 'archived', 'all'] as ProjectFilter[]).map((f) => (
-                    <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} style={{
-                      height: 28, padding: '0 10px', borderRadius: 'calc(var(--radius-md) - 2px)', fontSize: 'var(--text-xs)', cursor: 'pointer',
-                      border: filter === f ? '1px solid var(--border-default)' : '1px solid transparent',
-                      background: filter === f ? 'var(--bg-primary)' : 'transparent',
-                      color: filter === f ? 'var(--text-primary)' : 'var(--text-secondary)',
-                    }}>
-                      {f === 'active' ? 'Active' : f === 'archived' ? `Archived${archivedCount ? ` (${archivedCount})` : ''}` : 'All'}
-                    </button>
-                  ))}
-                </div>
-                {/* New project */}
-                <NewProjectButton onClick={() => setCreateOpen(true)} />
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Active / Archived / All Segmented Filter */}
+              <div role="group" aria-label="Project status" className="ss-segmented">
+                {(['active', 'archived', 'all'] as ProjectFilter[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
+                    className={`ss-segmented__btn${filter === f ? ' is-active' : ''}`}
+                  >
+                    {f === 'active'
+                      ? 'Active'
+                      : f === 'archived'
+                      ? `Archived${archivedCount ? ` (${archivedCount})` : ''}`
+                      : 'All'}
+                  </button>
+                ))}
               </div>
             </div>
 
             {/* Archive error banner */}
             {archiveError && (
-              <div role="alert" style={{
-                padding: '10px 14px', borderRadius: 'var(--radius-md)',
-                backgroundColor: 'var(--error-bg)', border: '1px solid var(--error)',
-                color: 'var(--error)', fontSize: 'var(--text-sm)', marginBottom: 16,
-              }}>
-                {archiveError}
-                <button onClick={() => setArchiveError(null)} style={{ marginLeft: 12, background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', fontSize: 'inherit', textDecoration: 'underline' }}>Dismiss</button>
+              <div
+                role="alert"
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  backgroundColor: 'var(--status-danger-bg)',
+                  border: '1px solid var(--status-danger-border)',
+                  color: 'var(--status-danger-fg)',
+                  fontSize: 'var(--text-sm)',
+                  marginBottom: 16,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                }}
+              >
+                <span>{archiveError}</span>
+                <button
+                  type="button"
+                  onClick={() => setArchiveError(null)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 'var(--font-semibold)',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Dismiss
+                </button>
               </div>
             )}
 
-            {/* Search: no results */}
+            {/* Empty filter or search state vs Project Grid */}
             {!search && projects.length > 0 && visibleProjects.length === 0 ? (
-              <div style={{ textAlign: 'center', paddingTop: 60 }}>
-                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>
-                  {filter === 'archived' ? 'No archived projects.' : 'No active projects. Archived projects are under the Archived filter.'}
+              <div
+                className="ss-card"
+                style={{
+                  textAlign: 'center',
+                  padding: '48px 24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <p style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)' }}>
+                  {filter === 'archived'
+                    ? 'No archived projects.'
+                    : 'No active projects. Archived projects are under the Archived filter.'}
                 </p>
               </div>
             ) : search && visibleProjects.length === 0 ? (
-              <div style={{ textAlign: 'center', paddingTop: 60 }}>
-                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>
-                  No projects match <strong style={{ color: 'var(--text-secondary)' }}>"{search}"</strong>
+              <div
+                className="ss-card"
+                style={{
+                  textAlign: 'center',
+                  padding: '48px 24px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
+                  No projects match <strong style={{ color: 'var(--text-primary)' }}>"{search}"</strong>
                 </p>
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  style={{
+                    height: 32,
+                    padding: '0 12px',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-raised)',
+                    color: 'var(--text-primary)',
+                    fontSize: 'var(--text-xs)',
+                    fontWeight: 'var(--font-medium)',
+                  }}
+                >
+                  Clear search
+                </button>
               </div>
             ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: 16,
-              }}>
+              <div className="ss-project-grid">
                 {visibleProjects.map((project) => (
                   <ProjectCard
                     key={project.id}
@@ -199,7 +328,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ── Empty state ──────────────────────────────────────────────── */}
+        {/* ── First-project empty state ────────────────────────────────── */}
         {!isLoading && !error && !hasProjects && (
           <EmptyState onCreateClick={() => setCreateOpen(true)} />
         )}
@@ -221,7 +350,9 @@ export default function Dashboard() {
         project={archiveTarget}
         isOpen={archiveTarget !== null}
         onClose={() => setArchiveTarget(null)}
-        onArchive={async (p) => { await archive(p.id, true); }}
+        onArchive={async (p) => {
+          await archive(p.id, true);
+        }}
       />
       <DeleteProjectModal
         project={deleteTarget}
@@ -236,47 +367,66 @@ export default function Dashboard() {
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
 function EmptyState({ onCreateClick }: { onCreateClick: () => void }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isPressed, setIsPressed] = useState(false);
-
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 56px)' }}>
-      <button
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => { setIsHovered(false); setIsPressed(false); }}
-        onMouseDown={() => setIsPressed(true)}
-        onMouseUp={() => setIsPressed(false)}
-        onClick={onCreateClick}
-        aria-label="Create Project"
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '32px 16px',
+        minHeight: 'calc(100vh - 56px)',
+      }}
+    >
+      <div
+        className="ss-card"
         style={{
-          width: 80, height: 80,
-          borderRadius: 'var(--radius-full)',
-          backgroundColor: isPressed ? 'var(--bg-tertiary)' : isHovered ? 'var(--bg-secondary)' : 'var(--bg-primary)',
-          border: `1.5px solid ${isHovered ? 'var(--border-strong)' : 'var(--border-default)'}`,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer',
-          transition: 'all 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-          transform: isPressed ? 'scale(0.95)' : isHovered ? 'scale(1.04)' : 'scale(1)',
-          boxShadow: isHovered ? 'var(--shadow-lg)' : 'var(--shadow-sm)',
+          maxWidth: 460,
+          width: '100%',
+          padding: '36px 28px',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 16,
         }}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
-          stroke={isHovered ? 'var(--text-primary)' : 'var(--text-tertiary)'}
-          strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
-          style={{ transition: 'stroke var(--transition-base)' }}>
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-      <p style={{
-        marginTop: 16,
-        fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
-        color: isHovered ? 'var(--text-primary)' : 'var(--text-tertiary)',
-        letterSpacing: '-0.01em',
-        transition: 'color var(--transition-base)',
-        userSelect: 'none',
-      }}>
-        Create Project
-      </p>
+        <button
+          type="button"
+          onClick={onCreateClick}
+          aria-label="Create Project"
+          style={{
+            width: 64,
+            height: 64,
+            borderRadius: 'var(--radius-xl)',
+            backgroundColor: 'var(--accent-surface)',
+            border: '1px solid var(--accent-border)',
+            color: 'var(--accent-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'transform var(--transition-fast), box-shadow var(--transition-fast)',
+            boxShadow: 'var(--shadow-sm)',
+          }}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <div>
+          <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+            Create your first project
+          </h2>
+          <p style={{ marginTop: 6, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            Provision an isolated workspace with Authentication, Database, Realtime, Media, Storage, Notifications, Payments, and AI Gateway.
+          </p>
+        </div>
+
+        <NewProjectButton onClick={onCreateClick} />
+      </div>
     </div>
   );
 }
@@ -284,23 +434,34 @@ function EmptyState({ onCreateClick }: { onCreateClick: () => void }) {
 function NewProjectButton({ onClick }: { onClick: () => void }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       style={{
-        height: 34, padding: '0 14px',
+        height: 38,
+        padding: '0 16px',
         borderRadius: 'var(--radius-md)',
-        border: 'none',
-        backgroundColor: 'var(--accent)',
-        color: 'var(--text-inverse)',
-        fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+        border: '1px solid transparent',
+        backgroundColor: 'var(--accent-primary)',
+        color: 'var(--text-on-accent)',
+        fontSize: 'var(--text-sm)',
+        fontWeight: 'var(--font-medium)',
         cursor: 'pointer',
-        display: 'flex', alignItems: 'center', gap: 6,
-        transition: 'opacity var(--transition-fast)',
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        transition: 'background-color var(--transition-fast), box-shadow var(--transition-fast)',
         letterSpacing: '-0.01em',
+        boxShadow: 'var(--shadow-xs)',
+        flexShrink: 0,
       }}
-      onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
-      onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = 'var(--accent-primary-hover)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = 'var(--accent-primary)';
+      }}
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
         <path d="M12 5v14M5 12h14" />
       </svg>
       New Project
@@ -311,7 +472,8 @@ function NewProjectButton({ onClick }: { onClick: () => void }) {
 function SearchIcon({ style }: { style?: React.CSSProperties }) {
   return (
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
-      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.35-4.35" />
     </svg>
   );
 }

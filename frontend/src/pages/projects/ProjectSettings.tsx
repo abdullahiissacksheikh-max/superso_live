@@ -19,7 +19,6 @@ export default function ProjectSettings() {
   const { project, setProject } = useOutletContext<OutletContext>();
   const navigate = useNavigate();
 
-  // ── Edit form state ──────────────────────────────────────────────────────
   const [name, setName] = useState(project.name);
   const [description, setDescription] = useState(project.description);
   const [environment, setEnvironment] = useState<ProjectEnvironment>(project.environment);
@@ -32,16 +31,11 @@ export default function ProjectSettings() {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // ── Archive state ────────────────────────────────────────────────────────
   const [archiveLoading, setArchiveLoading] = useState(false);
   const [archiveError, setArchiveError] = useState<string | null>(null);
-
   const [archiveOpen, setArchiveOpen] = useState(false);
-
-  // ── Delete state ─────────────────────────────────────────────────────────
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // ── Save handler ─────────────────────────────────────────────────────────
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
@@ -75,8 +69,6 @@ export default function ProjectSettings() {
     }
   };
 
-  // ── Archive / restore handlers ───────────────────────────────────────────
-  // Archive is confirmed in ArchiveProjectModal; restore is immediate.
   const handleArchiveConfirmed = async () => {
     const updated = await projectService.archive(project.id);
     setProject(updated);
@@ -99,29 +91,34 @@ export default function ProjectSettings() {
     }
   };
 
-  // ── Delete handler (confirmation + cleanup reporting in DeleteProjectModal)
   const handleDelete = async (id: string, opts?: { forceExternal?: boolean }) => {
     try {
       await projectService.delete(id, opts);
     } catch (err) {
-      // A failed deletion leaves the project archived on the server; reload it
-      // so this page (and a later Save) never sends the stale active status.
-      try { setProject(await projectService.getById(id)); } catch { /* keep error */ }
+      try {
+        setProject(await projectService.getById(id));
+      } catch {
+        /* keep error */
+      }
       throw err;
     }
     navigate('/dashboard');
   };
 
   return (
-    <div style={{ padding: '32px 32px 80px', maxWidth: 600 }}>
-      <h1 style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.03em', marginBottom: 28 }}>
-        Project Settings
-      </h1>
+    <div className="ss-page" style={{ maxWidth: 820 }}>
+      <div className="ss-page-header">
+        <div>
+          <h1 className="ss-page-title">Project Settings</h1>
+          <p className="ss-page-subtitle">
+            Configure identity, deployment environment, regional residency, and project lifecycle state.
+          </p>
+        </div>
+      </div>
 
       {/* ── General settings form ─────────────────────────────────────── */}
-      <Section title="General">
+      <Section title="General Configuration">
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Name */}
           <FieldGroup label="Project Name *" error={errors.name}>
             <input
               type="text"
@@ -131,18 +128,16 @@ export default function ProjectSettings() {
             />
           </FieldGroup>
 
-          {/* Description */}
           <FieldGroup label="Description">
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
               placeholder="Describe what this project does…"
-              style={{ ...inputStyle(false), resize: 'vertical', minHeight: 72, paddingTop: 8, paddingBottom: 8 }}
+              style={{ ...inputStyle(false), resize: 'vertical', minHeight: 76, paddingTop: 9, paddingBottom: 9 }}
             />
           </FieldGroup>
 
-          {/* Logo URL */}
           <FieldGroup label="Logo URL" hint="Paste the URL of an image hosted online (e.g. Cloudinary)">
             <input
               type="url"
@@ -153,7 +148,6 @@ export default function ProjectSettings() {
             />
           </FieldGroup>
 
-          {/* Color */}
           <FieldGroup label="Project Color">
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
               {COLORS.map((c) => {
@@ -166,11 +160,14 @@ export default function ProjectSettings() {
                     onClick={() => setColor(c)}
                     title={COLOR_MAP[c].label}
                     style={{
-                      width: 28, height: 28, borderRadius: 'var(--radius-full)',
+                      width: 28,
+                      height: 28,
+                      borderRadius: 'var(--radius-full)',
                       backgroundColor: hex,
-                      border: selected ? `3px solid var(--bg-primary)` : '3px solid transparent',
+                      border: selected ? '3px solid var(--bg-surface)' : '3px solid transparent',
                       boxShadow: selected ? `0 0 0 2px ${hex}` : 'none',
-                      cursor: 'pointer', transition: 'all var(--transition-fast)',
+                      cursor: 'pointer',
+                      transition: 'all var(--transition-fast)',
                     }}
                   />
                 );
@@ -178,9 +175,8 @@ export default function ProjectSettings() {
             </div>
           </FieldGroup>
 
-          {/* Environment */}
           <FieldGroup label="Environment">
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {ENVIRONMENTS.map((env) => {
                 const active = environment === env;
                 return (
@@ -189,11 +185,14 @@ export default function ProjectSettings() {
                     type="button"
                     onClick={() => setEnvironment(env)}
                     style={{
-                      padding: '6px 16px', borderRadius: 'var(--radius-md)',
-                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border-default)'}`,
-                      backgroundColor: active ? 'rgba(99,102,241,0.1)' : 'var(--bg-secondary)',
-                      color: active ? 'var(--accent)' : 'var(--text-secondary)',
-                      fontSize: 'var(--text-sm)', cursor: 'pointer',
+                      padding: '6px 16px',
+                      borderRadius: 'var(--radius-md)',
+                      border: `1px solid ${active ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+                      backgroundColor: active ? 'var(--accent-surface)' : 'var(--bg-raised)',
+                      color: active ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                      fontSize: 'var(--text-sm)',
+                      fontWeight: active ? 'var(--font-semibold)' : 'var(--font-medium)',
+                      cursor: 'pointer',
                       transition: 'all var(--transition-fast)',
                     }}
                   >
@@ -204,37 +203,45 @@ export default function ProjectSettings() {
             </div>
           </FieldGroup>
 
-          {/* Region */}
-          <FieldGroup label="Region">
-            <select
-              value={region}
-              onChange={(e) => setRegion(e.target.value as ProjectRegion)}
-              style={{ ...inputStyle(false), cursor: 'pointer' }}
-            >
-              {REGIONS.map((r) => (
-                <option key={r} value={r}>{REGION_LABEL[r]}</option>
-              ))}
-            </select>
-          </FieldGroup>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
+            <FieldGroup label="Region">
+              <select
+                value={region}
+                onChange={(e) => setRegion(e.target.value as ProjectRegion)}
+                style={{ ...inputStyle(false), cursor: 'pointer' }}
+              >
+                {REGIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {REGION_LABEL[r]}
+                  </option>
+                ))}
+              </select>
+            </FieldGroup>
 
-          {/* Timezone */}
-          <FieldGroup label="Timezone">
-            <select
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              style={{ ...inputStyle(false), cursor: 'pointer' }}
-            >
-              {COMMON_TIMEZONES.map((tz) => (
-                <option key={tz} value={tz}>{tz}</option>
-              ))}
-            </select>
-          </FieldGroup>
+            <FieldGroup label="Timezone">
+              <select
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                style={{ ...inputStyle(false), cursor: 'pointer' }}
+              >
+                {COMMON_TIMEZONES.map((tz) => (
+                  <option key={tz} value={tz}>
+                    {tz}
+                  </option>
+                ))}
+              </select>
+            </FieldGroup>
+          </div>
 
           {saveError && (
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--error)' }}>{saveError}</p>
+            <p role="alert" style={{ fontSize: 'var(--text-sm)', color: 'var(--status-danger-fg)' }}>
+              {saveError}
+            </p>
           )}
           {saveSuccess && (
-            <p style={{ fontSize: 'var(--text-sm)', color: '#16a34a' }}>Settings saved successfully.</p>
+            <p role="status" style={{ fontSize: 'var(--text-sm)', color: 'var(--status-success-fg)' }}>
+              Settings saved successfully.
+            </p>
           )}
 
           <div>
@@ -242,10 +249,14 @@ export default function ProjectSettings() {
               type="submit"
               disabled={saveLoading}
               style={{
-                height: 36, padding: '0 20px',
-                borderRadius: 'var(--radius-md)', border: 'none',
-                backgroundColor: 'var(--accent)', color: 'var(--text-inverse)',
-                fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+                height: 38,
+                padding: '0 20px',
+                borderRadius: 'var(--radius-md)',
+                border: 'none',
+                backgroundColor: 'var(--accent-primary)',
+                color: 'var(--text-on-accent)',
+                fontSize: 'var(--text-sm)',
+                fontWeight: 'var(--font-medium)',
                 cursor: saveLoading ? 'not-allowed' : 'pointer',
                 opacity: saveLoading ? 0.6 : 1,
                 transition: 'opacity var(--transition-fast)',
@@ -259,7 +270,6 @@ export default function ProjectSettings() {
 
       {/* ── Danger Zone ──────────────────────────────────────────────────── */}
       <Section title="Danger Zone" danger>
-        {/* Archive */}
         <DangerRow
           title={project.is_archived ? 'Restore Project' : 'Archive Project'}
           description={
@@ -269,44 +279,53 @@ export default function ProjectSettings() {
           }
         >
           {archiveError && (
-            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--error)', marginBottom: 8 }}>{archiveError}</p>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)', marginBottom: 8 }}>{archiveError}</p>
           )}
           <button
+            type="button"
             onClick={handleArchiveClick}
             disabled={archiveLoading}
             style={{
-              height: 34, padding: '0 16px',
+              height: 36,
+              padding: '0 16px',
               borderRadius: 'var(--radius-md)',
-              border: `1px solid ${project.is_archived ? '#16a34a' : '#d97706'}`,
-              backgroundColor: 'transparent',
-              color: project.is_archived ? '#16a34a' : '#d97706',
-              fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+              border: `1px solid ${project.is_archived ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
+              backgroundColor: project.is_archived ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+              color: project.is_archived ? 'var(--status-success-fg)' : 'var(--status-warning-fg)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 'var(--font-medium)',
               cursor: archiveLoading ? 'not-allowed' : 'pointer',
               opacity: archiveLoading ? 0.6 : 1,
             }}
           >
             {archiveLoading
-              ? (project.is_archived ? 'Restoring…' : 'Archiving…')
-              : (project.is_archived ? 'Restore Project' : 'Archive Project')}
+              ? project.is_archived
+                ? 'Restoring…'
+                : 'Archiving…'
+              : project.is_archived
+              ? 'Restore Project'
+              : 'Archive Project'}
           </button>
         </DangerRow>
 
-        <div style={{ height: 1, backgroundColor: 'rgba(220,38,38,0.15)', margin: '20px 0' }} />
+        <div style={{ height: 1, backgroundColor: 'var(--status-danger-border)', margin: '20px 0' }} />
 
-        {/* Delete */}
         <DangerRow
           title="Delete Project"
           description="Permanently delete this project and all its data including API keys. This cannot be undone."
         >
           <button
+            type="button"
             onClick={() => setDeleteOpen(true)}
             style={{
-              height: 34, padding: '0 16px',
+              height: 36,
+              padding: '0 16px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--error)',
-              backgroundColor: 'transparent',
-              color: 'var(--error)',
-              fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)',
+              border: '1px solid var(--status-danger-border)',
+              backgroundColor: 'var(--status-danger-bg)',
+              color: 'var(--status-danger-fg)',
+              fontSize: 'var(--text-sm)',
+              fontWeight: 'var(--font-medium)',
               cursor: 'pointer',
             }}
           >
@@ -331,22 +350,25 @@ export default function ProjectSettings() {
   );
 }
 
-// ── Sub-components ─────────────────────────────────────────────────────────────
-
 function Section({ title, danger, children }: { title: string; danger?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{
-      marginBottom: 32,
-      padding: '24px',
-      border: `1px solid ${danger ? 'rgba(220,38,38,0.3)' : 'var(--border-default)'}`,
-      borderRadius: 'var(--radius-lg)',
-      backgroundColor: 'var(--bg-primary)',
-    }}>
-      <h2 style={{
-        fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)',
-        color: danger ? 'var(--error)' : 'var(--text-primary)',
-        letterSpacing: '-0.01em', marginBottom: 20,
-      }}>
+    <div
+      className="ss-card"
+      style={{
+        marginBottom: 28,
+        padding: '24px',
+        border: `1px solid ${danger ? 'var(--status-danger-border)' : 'var(--border-subtle)'}`,
+      }}
+    >
+      <h2
+        style={{
+          fontSize: 'var(--text-base)',
+          fontWeight: 'var(--font-semibold)',
+          color: danger ? 'var(--status-danger-fg)' : 'var(--text-primary)',
+          letterSpacing: '-0.015em',
+          marginBottom: 20,
+        }}
+      >
         {title}
       </h2>
       {children}
@@ -354,15 +376,25 @@ function Section({ title, danger, children }: { title: string; danger?: boolean;
   );
 }
 
-function FieldGroup({ label, error, hint, children }: {
-  label: string; error?: string; hint?: string; children: React.ReactNode;
+function FieldGroup({
+  label,
+  error,
+  hint,
+  children,
+}: {
+  label: string;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <label style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-primary)' }}>{label}</label>
-      {hint && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', marginTop: -2 }}>{hint}</p>}
+      <label style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-primary)' }}>
+        {label}
+      </label>
+      {hint && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: -2 }}>{hint}</p>}
       {children}
-      {error && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--error)' }}>{error}</p>}
+      {error && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)' }}>{error}</p>}
     </div>
   );
 }
@@ -370,17 +402,26 @@ function FieldGroup({ label, error, hint, children }: {
 function DangerRow({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <div>
-      <p style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-primary)', marginBottom: 4 }}>{title}</p>
-      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>{description}</p>
+      <p style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', marginBottom: 4 }}>
+        {title}
+      </p>
+      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>
+        {description}
+      </p>
       {children}
     </div>
   );
 }
 
 const inputStyle = (hasError: boolean): React.CSSProperties => ({
-  width: '100%', height: 36, padding: '0 12px',
+  width: '100%',
+  height: 38,
+  padding: '0 12px',
   borderRadius: 'var(--radius-md)',
-  border: `1px solid ${hasError ? 'var(--error)' : 'var(--border-default)'}`,
-  backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)',
-  fontSize: 'var(--text-sm)', outline: 'none', boxSizing: 'border-box',
+  border: `1px solid ${hasError ? 'var(--status-danger-fg)' : 'var(--border-control)'}`,
+  backgroundColor: 'var(--bg-input)',
+  color: 'var(--text-primary)',
+  fontSize: 'var(--text-sm)',
+  outline: 'none',
+  boxSizing: 'border-box',
 });

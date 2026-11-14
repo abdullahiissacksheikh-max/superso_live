@@ -27,13 +27,13 @@ export default function StorageUploads() {
       .finally(() => setLoading(false));
   }, [projectId, statusFilter]);
 
-  if (loading) return <div style={{ padding: 32, color: 'var(--text-secondary)' }}>Loading…</div>;
+  if (loading) return <div style={{ padding: 'clamp(16px, 3vw, 32px)', color: 'var(--text-secondary)' }}>Loading…</div>;
 
   return (
-    <div style={{ padding: 32 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+          <h2 style={{ margin: 0, fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
             Upload Sessions
           </h2>
           <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
@@ -41,11 +41,12 @@ export default function StorageUploads() {
           </p>
         </div>
         <select
+          aria-label="Filter upload sessions by status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           style={{
-            padding: '7px 12px', borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-default)', background: 'var(--bg-secondary)',
+            height: 36, padding: '0 12px', borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--border-control)', background: 'var(--bg-input)',
             color: 'var(--text-primary)', fontSize: 'var(--text-sm)',
           }}
         >
@@ -56,17 +57,19 @@ export default function StorageUploads() {
         </select>
       </div>
 
-      {error && <div style={{ marginBottom: 16, color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{error}</div>}
+      {error && <div style={{ marginBottom: 16, color: 'var(--status-danger-fg)', fontSize: 'var(--text-sm)' }}>{error}</div>}
 
       {uploads.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-secondary)' }}>No upload sessions found.</div>
+        <div style={{ textAlign: 'center', padding: '56px 24px', color: 'var(--text-secondary)', border: '1px dashed var(--border-default)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-surface)' }}>
+          No upload sessions found.
+        </div>
       ) : (
-        <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+        <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)', background: 'var(--bg-surface)', overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-default)', background: 'var(--bg-secondary)' }}>
+              <tr style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-subtle)' }}>
                 {['File', 'Type', 'Progress', 'Status', 'Expires', 'Created'].map((h) => (
-                  <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--text-secondary)' }}>{h}</th>
+                  <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '0.72rem', fontWeight: 'var(--font-semibold)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{h}</th>
                 ))}
               </tr>
             </thead>

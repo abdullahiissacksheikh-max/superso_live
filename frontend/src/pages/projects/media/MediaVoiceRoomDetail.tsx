@@ -70,7 +70,7 @@ export default function MediaVoiceRoomDetail() {
   if (loading) return <Loader />;
   if (error || !room || !id || !roomId) {
     return (
-      <div style={{ padding: 32 }}>
+      <div style={{ padding: 'clamp(16px, 3vw, 32px)' }}>
         <button onClick={() => navigate(`${base}/voice-rooms`)} style={ghostBtn}>← Back to Voice Rooms</button>
         <div style={{ marginTop: 16 }}><ErrBanner msg={error ?? 'Voice room not found'} /></div>
       </div>
@@ -81,7 +81,7 @@ export default function MediaVoiceRoomDetail() {
   const props: TabProps = { projectId: id, room, refreshKey };
 
   return (
-    <div style={{ padding: 32, maxWidth: 1300 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1300 }}>
       <button onClick={() => navigate(`${base}/voice-rooms`)} style={ghostBtn}>← Back to Voice Rooms</button>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', margin: '16px 0' }}>
         <div>
@@ -174,7 +174,7 @@ function OverviewTab({ projectId, room, onSaved }: TabProps & { onSaved: (r: Voi
   );
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 20 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
           <StatCard label="Total participants" value={room.total_participants} />
@@ -281,7 +281,7 @@ function ParticipantsTab({ projectId, room, refreshKey, onHostChanged }: TabProp
 
   return (
     <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <div style={{ flex: 1, minWidth: 360 }}>
+      <div style={{ flex: 1, minWidth: 'min(100%, 340px)' }}>
         <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
           <select value={status} onChange={(e) => { setStatus(e.target.value as ParticipantStatus | ''); setOffset(0); }} style={{ ...inputStyle, width: 150 }}>
             <option value="">All statuses</option>
@@ -478,8 +478,8 @@ function AuditTab({ projectId, room, refreshKey }: TabProps) {
   }, [projectId, room.id, applied, offset, refreshKey]);
   return (
     <div>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-        <input value={eventType} onChange={(e) => setEventType(e.target.value)} placeholder="event_type (e.g. voice.promote)" style={{ ...inputStyle, width: 260 }}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+        <input value={eventType} onChange={(e) => setEventType(e.target.value)} placeholder="event_type (e.g. voice.promote)" style={{ ...inputStyle, width: 260, maxWidth: '100%' }}
           onKeyDown={(e) => { if (e.key === 'Enter') { setOffset(0); setApplied(eventType.trim()); } }} />
         <button style={ghostBtn} onClick={() => { setOffset(0); setApplied(eventType.trim()); }}>Filter</button>
       </div>

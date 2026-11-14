@@ -253,7 +253,7 @@ export default function PaymentGateways() {
     borderRadius: 'var(--radius-md)',
     border: active ? '1px solid var(--accent)' : '1px solid var(--border-default)',
     background: active ? 'var(--accent)' : 'transparent',
-    color: active ? '#fff' : 'var(--text-secondary)',
+    color: active ? 'var(--text-on-accent)' : 'var(--text-secondary)',
     fontSize: 'var(--text-sm)',
     fontWeight: 'var(--font-medium)',
     cursor: 'pointer',
@@ -407,8 +407,7 @@ export default function PaymentGateways() {
               style={{
                 padding: '9px 24px',
                 borderRadius: 'var(--radius-md)',
-                background: 'var(--accent)',
-                color: '#fff',
+                background: 'var(--accent)', color: 'var(--text-on-accent)',
                 border: 'none',
                 fontSize: 'var(--text-sm)',
                 fontWeight: 'var(--font-medium)',
@@ -565,8 +564,7 @@ export default function PaymentGateways() {
               style={{
                 padding: '9px 24px',
                 borderRadius: 'var(--radius-md)',
-                background: 'var(--accent)',
-                color: '#fff',
+                background: 'var(--accent)', color: 'var(--text-on-accent)',
                 border: 'none',
                 fontSize: 'var(--text-sm)',
                 fontWeight: 'var(--font-medium)',

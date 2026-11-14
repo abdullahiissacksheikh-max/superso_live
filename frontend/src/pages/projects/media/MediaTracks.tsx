@@ -50,7 +50,7 @@ export default function MediaTracksPage() {
   });
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Tracks" subtitle="Media tracks published to the SFU for a session.">
         {sessionId && <LiveFeedBadge feed={feed} />}
         {sessionId && <button style={ghostBtn} onClick={load}>Refresh</button>}

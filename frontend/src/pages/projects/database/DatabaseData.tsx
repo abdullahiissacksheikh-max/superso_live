@@ -935,7 +935,7 @@ function DocIdSection({ value, onChange }: { value: string; onChange: (v: string
         )}
         <button
           onClick={() => generate()}
-          style={{ ...smBtn, backgroundColor: 'var(--accent-primary)', color: '#fff', border: 'none', gap: 5, padding: '0 14px' }}
+          style={{ ...smBtn, backgroundColor: 'var(--accent-primary)', color: 'var(--text-on-accent)', border: 'none', gap: 5, padding: '0 14px' }}
           onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
           onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
         >
@@ -1153,7 +1153,7 @@ function VisualDocumentBuilder({
               style={{
                 padding: '6px 16px', border: 'none',
                 backgroundColor: mode === m ? 'var(--accent-primary)' : 'transparent',
-                color: mode === m ? '#fff' : 'var(--text-secondary)',
+                color: mode === m ? 'var(--text-on-accent)' : 'var(--text-secondary)',
                 fontSize: '0.75rem',
                 fontWeight: mode === m ? 700 : 400,
                 cursor: 'pointer', transition: 'all 0.15s',
@@ -2414,7 +2414,7 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'danger' = 'ghost'): React.CSSP
     variant === 'primary' ? 'var(--accent-primary)' :
     variant === 'danger'  ? '#ef44440d' : 'transparent',
   color:
-    variant === 'primary' ? '#fff' :
+    variant === 'primary' ? 'var(--text-on-accent)' :
     variant === 'danger'  ? 'var(--error)' : 'var(--text-secondary)',
   fontSize: 'var(--text-sm)',
   fontWeight: 500,
@@ -2548,7 +2548,7 @@ export default function DatabaseData() {
   const totalPages = Math.ceil(docsTotal / PAGE_SIZE);
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 56px)', overflow: 'hidden' }}>
+    <div className="ss-db-data-split" style={{ display: 'flex', minHeight: 'calc(100vh - 110px)', overflow: 'hidden' }}>
       <style>{`
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -2560,7 +2560,7 @@ export default function DatabaseData() {
       `}</style>
 
       {/* ── Collections panel ─────────────────────────────────────────── */}
-      <div style={{
+      <div className="ss-db-data-pane" style={{
         width: 220, flexShrink: 0,
         borderRight: '1px solid var(--border-default)',
         display: 'flex', flexDirection: 'column', overflow: 'hidden',
@@ -2637,7 +2637,7 @@ export default function DatabaseData() {
       </div>
 
       {/* ── Documents panel — Task 10: rich doc cards ─────────────────── */}
-      <div style={{
+      <div className="ss-db-data-pane" style={{
         width: 310, flexShrink: 0,
         borderRight: '1px solid var(--border-default)',
         display: 'flex', flexDirection: 'column', overflow: 'hidden',

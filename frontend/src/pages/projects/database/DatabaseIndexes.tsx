@@ -26,7 +26,7 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'danger' = 'ghost'): React.CSSP
   borderRadius: 'var(--radius-md)',
   border: variant === 'primary' ? 'none' : '1px solid var(--border-default)',
   backgroundColor: variant === 'primary' ? 'var(--accent-primary)' : 'transparent',
-  color: variant === 'primary' ? '#fff' : variant === 'danger' ? 'var(--error)' : 'var(--text-secondary)',
+  color: variant === 'primary' ? 'var(--text-on-accent)' : variant === 'danger' ? 'var(--error)' : 'var(--text-secondary)',
   fontSize: 'var(--text-sm)',
   fontWeight: 'var(--font-medium)',
   cursor: 'pointer',
@@ -262,7 +262,7 @@ export default function DatabaseIndexes() {
   };
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 1000 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1000 }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>

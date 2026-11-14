@@ -52,7 +52,7 @@ export default function MediaAnalyticsPage() {
       </div>
 
       {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 28 }}>
         <KPICard label="Total Sessions"     value={String(totalSessions)}     sub="This period"               color="#6366f1" />
         <KPICard label="Total Participants" value={String(totalParticipants)} sub="Daily joins, summed"                color="#0ea5e9" />
         <KPICard label="Peak Concurrent"    value={String(peakParticipants)}  sub="Max participants at once"   color="#10b981" />

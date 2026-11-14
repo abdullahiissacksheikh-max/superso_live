@@ -238,7 +238,7 @@ export default function NotificationInbox() {
             Inbox
             {unreadCount > 0 && (
               <span style={{
-                background: 'var(--accent)', color: '#fff',
+                background: 'var(--accent)', color: 'var(--text-on-accent)',
                 borderRadius: 'var(--radius-full)', fontSize: '0.65rem',
                 padding: '2px 7px', fontWeight: 600,
               }}>
@@ -272,7 +272,7 @@ export default function NotificationInbox() {
             onClick={applyUserFilter}
             style={{
               padding: '7px 14px', borderRadius: 'var(--radius-md)',
-              border: 'none', background: 'var(--accent)', color: '#fff',
+              border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)',
               fontSize: '0.82rem', cursor: 'pointer', fontWeight: 500,
             }}
           >

@@ -124,7 +124,7 @@ export default function StorageBuckets() {
           onClick={() => setShowCreate(true)}
           style={{
             padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none',
-            background: 'var(--accent)', color: '#fff', fontSize: 'var(--text-sm)',
+            background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
             fontWeight: 'var(--font-medium)', cursor: 'pointer',
           }}
         >
@@ -242,7 +242,7 @@ export default function StorageBuckets() {
               <button
                 onClick={handleCreate}
                 disabled={saving || !form.name}
-                style={{ padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: '#fff', cursor: 'pointer', fontSize: 'var(--text-sm)', opacity: saving || !form.name ? 0.6 : 1 }}
+                style={{ padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', cursor: 'pointer', fontSize: 'var(--text-sm)', opacity: saving || !form.name ? 0.6 : 1 }}
               >{saving ? 'Creating…' : 'Create'}</button>
             </div>
           </div>

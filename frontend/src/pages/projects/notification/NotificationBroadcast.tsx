@@ -133,7 +133,7 @@ export default function NotificationBroadcast() {
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 680 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 680 }}>
 
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
@@ -305,7 +305,7 @@ export default function NotificationBroadcast() {
         style={{
           display: 'block', width: '100%',
           padding: '12px', borderRadius: 'var(--radius-md)',
-          border: 'none', background: 'var(--accent)', color: '#fff',
+          border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)',
           fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)',
           letterSpacing: '0.04em',
           cursor: sending || !canBroadcast ? 'not-allowed' : 'pointer',

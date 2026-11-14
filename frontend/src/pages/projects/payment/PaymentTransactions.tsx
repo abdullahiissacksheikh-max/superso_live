@@ -103,7 +103,7 @@ export default function PaymentTransactions() {
     borderRadius: 'var(--radius-md)',
     border: active ? '1px solid var(--accent)' : '1px solid var(--border-default)',
     background: active ? 'var(--accent)' : 'transparent',
-    color: active ? '#fff' : 'var(--text-secondary)',
+    color: active ? 'var(--text-on-accent)' : 'var(--text-secondary)',
     fontSize: 'var(--text-sm)',
     fontWeight: active ? 'var(--font-medium)' : undefined,
     cursor: 'pointer',

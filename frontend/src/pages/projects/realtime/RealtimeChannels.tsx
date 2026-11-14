@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { realtimeService, type RealtimeChannel, type CreateChannelRequest } from '../../../services/realtime.service';
+import { useDialogAccessibility } from '../../../components/ui/useDialogAccessibility';
 
 // Local extension — 'offline' means the channel was seen in this session
 // but is no longer returned by the backend (ephemeral channel whose clients
@@ -143,11 +144,11 @@ export default function RealtimeChannelsPage() {
   );
 
   return (
-    <div style={{ padding: 32 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1360 }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24, gap: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', marginBottom: 24, gap: 16 }}>
         <div>
-          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
+          <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
             Channels
           </h2>
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 4, marginBottom: 0 }}>
@@ -162,43 +163,45 @@ export default function RealtimeChannelsPage() {
               return parts.length ? parts.join(' · ') : `${apiTotal} channel${apiTotal !== 1 ? 's' : ''}`;
             })()}
             {lastUpdated && (
-              <span style={{ marginLeft: 8, color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+              <span style={{ marginLeft: 8, color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                 — updated {fmtRelative(lastUpdated.toISOString())}
               </span>
             )}
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
           {/* Live toggle */}
           <button
+            type="button"
             onClick={() => setLiveActive((v) => !v)}
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
               height: 32, padding: '0 12px',
               borderRadius: 'var(--radius-md)',
-              border: `1px solid ${liveActive ? 'var(--success)' : 'var(--border-default)'}`,
-              background: liveActive ? 'rgba(16,185,129,0.08)' : 'transparent',
-              color: liveActive ? 'var(--success)' : 'var(--text-secondary)',
+              border: `1px solid ${liveActive ? 'var(--status-success-border)' : 'var(--border-subtle)'}`,
+              background: liveActive ? 'var(--status-success-bg)' : 'var(--bg-surface)',
+              color: liveActive ? 'var(--status-success-fg)' : 'var(--text-secondary)',
               fontSize: 'var(--text-xs)', cursor: 'pointer', fontWeight: 'var(--font-medium)',
             }}
           >
             <span style={{
               width: 6, height: 6, borderRadius: '50%',
-              background: liveActive ? 'var(--success)' : 'var(--text-tertiary)',
+              background: liveActive ? 'var(--status-success-fg)' : 'var(--text-muted)',
               animation: liveActive ? 'live-pulse 1.5s ease-in-out infinite' : 'none',
             }} />
             {liveActive ? 'Live' : 'Paused'}
           </button>
 
           <button
+            type="button"
             onClick={() => load()}
             disabled={loading}
             style={{
               height: 32, padding: '0 14px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-default)',
-              background: 'transparent',
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-surface)',
               color: 'var(--text-secondary)',
               fontSize: 'var(--text-xs)', cursor: 'pointer',
               opacity: loading ? 0.6 : 1,
@@ -208,13 +211,14 @@ export default function RealtimeChannelsPage() {
           </button>
 
           <button
+            type="button"
             onClick={() => setShowCreate(true)}
             style={{
               height: 32, padding: '0 14px',
               borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--primary)',
-              background: 'var(--primary)',
-              color: '#fff',
+              border: '1px solid var(--accent-primary)',
+              background: 'var(--accent-primary)',
+              color: 'var(--text-on-accent)',
               fontSize: 'var(--text-xs)', cursor: 'pointer', fontWeight: 'var(--font-medium)',
             }}
           >
@@ -225,13 +229,14 @@ export default function RealtimeChannelsPage() {
 
       {/* Filter */}
       <input
+        aria-label="Filter channels"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
         placeholder="Filter channels…"
         style={{
           width: '100%', height: 36, padding: '0 12px', marginBottom: 20,
-          borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)',
-          backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)',
+          borderRadius: 'var(--radius-md)', border: '1px solid var(--border-control)',
+          backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)',
           fontSize: 'var(--text-sm)', outline: 'none', boxSizing: 'border-box',
         }}
       />
@@ -446,6 +451,12 @@ function CreateChannelModal({ projectId, onClose, onCreated }: CreateChannelModa
     }
   };
 
+  const dialogRef = useDialogAccessibility<HTMLDivElement>({
+    isOpen: true,
+    onClose,
+    isDismissDisabled: saving,
+  });
+
   const LABEL: React.CSSProperties = {
     display: 'block', fontSize: 'var(--text-xs)', fontWeight: 'var(--font-semibold)',
     color: 'var(--text-secondary)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.04em',
@@ -453,51 +464,61 @@ function CreateChannelModal({ projectId, onClose, onCreated }: CreateChannelModa
 
   const INPUT: React.CSSProperties = {
     width: '100%', height: 36, padding: '0 12px', boxSizing: 'border-box',
-    borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)',
-    backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)',
+    borderRadius: 'var(--radius-md)', border: '1px solid var(--border-control)',
+    backgroundColor: 'var(--bg-input)', color: 'var(--text-primary)',
     fontSize: 'var(--text-sm)', outline: 'none',
   };
 
   const SEG_BTN = (active: boolean): React.CSSProperties => ({
-    flex: 1, height: 32, border: '1px solid var(--border-default)',
+    flex: 1, height: 32, border: `1px solid ${active ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
     borderRadius: 'var(--radius-md)', cursor: 'pointer',
     fontSize: 'var(--text-xs)', fontWeight: 'var(--font-medium)',
-    background: active ? 'var(--primary)' : 'transparent',
-    color: active ? '#fff' : 'var(--text-secondary)',
+    background: active ? 'var(--accent-primary)' : 'var(--bg-raised)',
+    color: active ? 'var(--text-on-accent)' : 'var(--text-secondary)',
     transition: 'background 0.15s, color 0.15s',
   });
 
   return (
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-channel-title"
+      tabIndex={-1}
       onClick={onClose}
       style={{
-        position: 'fixed', inset: 0, zIndex: 1000,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        position: 'fixed', inset: 0, zIndex: 'var(--z-modal)',
+        backgroundColor: 'var(--bg-backdrop)',
+        backdropFilter: 'blur(4px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 16,
+        outline: 'none',
       }}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 480, maxWidth: '90vw',
-          backgroundColor: 'var(--bg-primary)',
+          width: 480, maxWidth: '100%',
+          backgroundColor: 'var(--bg-surface)',
           borderRadius: 'var(--radius-xl)',
-          border: '1px solid var(--border-default)',
-          boxShadow: '0 20px 60px rgba(0,0,0,0.4)',
+          border: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--shadow-xl)',
           padding: 28,
         }}
       >
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-          <h3 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
+          <h3 id="create-channel-title" style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
             Create Channel
           </h3>
           <button
+            type="button"
+            aria-label="Close dialog"
             onClick={onClose}
             style={{
               width: 28, height: 28, borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-default)', background: 'transparent',
-              color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: 16, lineHeight: 1,
+              border: '1px solid var(--border-subtle)', background: 'transparent',
+              color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 16, lineHeight: 1,
             }}
           >
             ×
@@ -581,8 +602,8 @@ function CreateChannelModal({ projectId, onClose, onCreated }: CreateChannelModa
               disabled={saving}
               style={{
                 height: 36, padding: '0 20px', borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--primary)', background: 'var(--primary)',
-                color: '#fff', fontSize: 'var(--text-sm)', cursor: 'pointer',
+                border: '1px solid var(--accent-primary)', background: 'var(--accent-primary)',
+                color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)', cursor: 'pointer',
                 fontWeight: 'var(--font-medium)', opacity: saving ? 0.7 : 1,
               }}
             >

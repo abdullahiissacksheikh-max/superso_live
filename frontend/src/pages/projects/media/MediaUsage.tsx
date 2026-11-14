@@ -56,7 +56,7 @@ export default function MediaUsagePage() {
       </div>
 
       {/* Summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 28 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 28 }}>
         <SummaryCard label="Sessions"     value={totals.total_sessions}                    color="#6366f1" />
         <SummaryCard label="Publishers"   value={totals.total_publishers}                  color="#ec4899" />
         <SummaryCard label="Duration"     value={formatDuration(totals.total_duration_sec)} color="#10b981" />

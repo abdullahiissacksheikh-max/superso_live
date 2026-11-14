@@ -718,7 +718,7 @@ function EventRow({
 
           {/* Metadata fields */}
           <div style={{
-            display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)',
+            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 10, marginBottom: 14,
           }}>
             <FieldBox label="Event Type"  value={entry.event_type} />

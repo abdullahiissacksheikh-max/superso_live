@@ -55,20 +55,59 @@ export default function OwnerSetup() {
   }
 
   return (
-    <div style={{ width: '100%', maxWidth: 420 }}>
-      <h1>Set up Super Admin</h1>
-      {error && <p role="alert">{error}</p>}
-      {available === null && !error && <p role="status">Checking setup availability…</p>}
-      {available === false && <p>{reason === 'complete' ? 'Setup is already complete. Sign in with your existing account.' : reason === 'not_configured' ? 'Setup is unavailable. The platform operator must configure the owner setup proof before first use.' : 'Setup is unavailable. Sign in with an existing account.'}</p>}
+    <div className="ss-card" style={{ width: '100%', maxWidth: 460, padding: 'clamp(22px, 4vw, 32px)' }}>
+      <h1 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', letterSpacing: '-0.025em', color: 'var(--text-primary)', margin: '0 0 8px' }}>
+        Set up Super Admin
+      </h1>
+      {error && (
+        <p role="alert" style={{
+          padding: '10px 14px',
+          borderRadius: 'var(--radius-md)',
+          backgroundColor: 'var(--status-danger-bg)',
+          border: '1px solid var(--status-danger-border)',
+          color: 'var(--status-danger-fg)',
+          fontSize: 'var(--text-sm)',
+          margin: '12px 0',
+        }}>
+          {error}
+        </p>
+      )}
+      {available === null && !error && (
+        <p role="status" style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', margin: '12px 0 18px' }}>
+          Checking setup availability…
+        </p>
+      )}
+      {available === false && (
+        <p style={{
+          fontSize: 'var(--text-sm)',
+          color: 'var(--text-secondary)',
+          lineHeight: 1.6,
+          padding: '12px 14px',
+          borderRadius: 'var(--radius-md)',
+          backgroundColor: 'var(--bg-subtle)',
+          border: '1px solid var(--border-subtle)',
+          margin: '12px 0 18px',
+        }}>
+          {reason === 'complete'
+            ? 'Setup is already complete. Sign in with your existing account.'
+            : reason === 'not_configured'
+              ? 'Setup is unavailable. The platform operator must configure the owner setup proof before first use.'
+              : 'Setup is unavailable. Sign in with an existing account.'}
+        </p>
+      )}
       {available && (
-        <form onSubmit={submit} method="post" style={{ display: 'grid', gap: 16, marginBlock: 20 }}>
+        <form onSubmit={submit} method="post" style={{ display: 'grid', gap: 14, marginBlock: 18 }}>
           {fields.map(([name, label, type, autoComplete]) =>
             <Input key={name} name={name} label={label} type={type} autoComplete={autoComplete} required disabled={busy} />
           )}
-          <Button type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create Super Admin'}</Button>
+          <Button type="submit" disabled={busy} fullWidth>{busy ? 'Creating…' : 'Create Super Admin'}</Button>
         </form>
       )}
-      <Link to="/login">Back to sign in</Link>
+      <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+        <Link to="/login" style={{ fontSize: 'var(--text-sm)', fontWeight: 'var(--font-medium)', color: 'var(--accent-primary)' }}>
+          Back to sign in
+        </Link>
+      </div>
     </div>
   );
 }

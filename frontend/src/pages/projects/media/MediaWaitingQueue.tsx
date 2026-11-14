@@ -85,7 +85,7 @@ export default function MediaWaitingQueuePage() {
   const waiting = entries.filter((e) => e.status === 'waiting').length;
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Waiting Queue" subtitle="Admit, reject or ban participants waiting to enter a session.">
         {sessionId && <LiveFeedBadge feed={feed} />}
         {sessionId && <button style={ghostBtn} onClick={() => navigate(`/dashboard/projects/${id}/media/sessions/${sessionId}`)}>Session detail →</button>}
@@ -100,7 +100,7 @@ export default function MediaWaitingQueuePage() {
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
             <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>{waiting} waiting · {total} total</span>
             <span style={{ flex: 1 }} />
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional, sent with decision)" style={{ ...inputStyle, width: 260 }} />
+            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (optional, sent with decision)" style={{ ...inputStyle, width: 260, maxWidth: '100%' }} />
             <button style={ghostBtn} onClick={load}>Refresh</button>
             <button style={primaryBtn} disabled={busy !== null || waiting === 0} onClick={admitAll}>{action.label('all', `Admit all (${waiting})`)}</button>
           </div>

@@ -115,7 +115,7 @@ export default function ProviderCard({ provider, data, onManage }: Props) {
           borderRadius: 'var(--radius-md)',
           border: isConfigured ? '1px solid var(--border-default)' : 'none',
           backgroundColor: isConfigured ? 'transparent' : 'var(--accent)',
-          color: isConfigured ? 'var(--text-secondary)' : '#fff',
+          color: isConfigured ? 'var(--text-secondary)' : 'var(--text-on-accent)',
           fontSize: 'var(--text-xs)',
           fontWeight: 'var(--font-medium)',
           cursor: 'pointer',

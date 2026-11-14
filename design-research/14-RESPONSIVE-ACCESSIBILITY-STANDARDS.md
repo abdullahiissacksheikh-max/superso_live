@@ -1,0 +1,7 @@
+# Responsive and accessibility standards
+
+Test 320, 390, 768, 1024 and 1440 CSS pixels and 200% zoom. At desktop use persistent primary navigation if 224px and useful content width fit. Collapse to a menu when the content area falls below roughly 720px. Keep labels, error text and modal actions visible and permit document scrolling below a fixed toolbar. Scroll wide tables and code locally. Ensure focused elements are not obscured by sticky bars.
+
+Target WCAG 2.2 AA. Normal text requires 4.5:1, large text 3:1, and meaningful component boundaries and states 3:1 where the criterion applies. Provide visible focus, labelled controls, sensible reading order, and text alongside status colors. Prefer 44px interaction targets on touch. Check WCAG 24px minimum or its permitted spacing/other exceptions when controls must be compact. Use labels and descriptions for fields and localized alert/status announcements. Preserve keyboard and pointer access to all existing actions. [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/)
+
+For modal and mobile drawer patterns verify labelled dialog, initial focus, focus containment where modal, return to trigger, and Escape semantics compatible with pending state. Test keyboard navigation and one screen reader on both shells and the critical forms. Apply accessible name and state consistency before decorative polish. [ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)

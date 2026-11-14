@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 
 const STORAGE_NAV = [
   { label: 'Overview',    path: 'overview' },
@@ -17,70 +17,52 @@ export default function StorageLayout() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const context = useOutletContext();
   const basePath = `/dashboard/projects/${id}/storage`;
 
   return (
-    <div style={{ display: 'flex', minHeight: 'calc(100vh - 56px)' }}>
-      {/* Storage sub-sidebar */}
-      <aside style={{
-        width: 180,
-        flexShrink: 0,
-        borderRight: '1px solid var(--border-default)',
-        padding: '20px 8px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-      }}>
-        <div style={{
-          padding: '0 12px 10px',
-          fontSize: '0.65rem',
-          fontWeight: 'var(--font-semibold)',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-          color: 'var(--text-tertiary)',
-        }}>
-          Storage Engine
+    <div className="ss-module-shell">
+      <div className="ss-module-header">
+        <div className="ss-module-header__top">
+          <div className="ss-module-header__title-group">
+            <span className="ss-module-header__badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+              </svg>
+            </span>
+            <div>
+              <div className="ss-module-header__title">Storage Engine</div>
+              <div className="ss-module-header__desc">Object buckets, file browser, upload sessions, providers, and storage quotas</div>
+            </div>
+          </div>
         </div>
 
-        {STORAGE_NAV.map((item) => {
-          const fullPath = `${basePath}/${item.path}`;
-          const isActive =
-            location.pathname === fullPath ||
-            location.pathname.startsWith(fullPath + '/');
+        <nav className="ss-module-tabs-scroll" aria-label="Storage Engine sections">
+          <div className="ss-module-tabs">
+            {STORAGE_NAV.map((item) => {
+              const fullPath = `${basePath}/${item.path}`;
+              const isActive =
+                location.pathname === fullPath ||
+                location.pathname.startsWith(fullPath + '/');
 
-          return (
-            <button
-              key={item.path}
-              onClick={() => navigate(fullPath)}
-              style={{
-                width: '100%',
-                textAlign: 'left',
-                padding: '7px 12px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                backgroundColor: isActive ? 'var(--bg-tertiary)' : 'transparent',
-                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-                fontSize: 'var(--text-sm)',
-                fontWeight: isActive ? 'var(--font-medium)' : 'var(--font-regular)',
-                cursor: 'pointer',
-                transition: 'background-color var(--transition-fast), color var(--transition-fast)',
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) e.currentTarget.style.backgroundColor = 'var(--bg-overlay)';
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </aside>
+              return (
+                <button
+                  key={item.path}
+                  type="button"
+                  onClick={() => navigate(fullPath)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`ss-module-tab${isActive ? ' is-active' : ''}`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
-      {/* Storage content */}
-      <div style={{ flex: 1, overflow: 'auto' }}>
-        <Outlet />
+      <div style={{ flex: 1, minWidth: 0, overflowX: 'auto' }}>
+        <Outlet context={context} />
       </div>
     </div>
   );

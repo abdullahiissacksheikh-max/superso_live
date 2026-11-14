@@ -39,7 +39,7 @@ export default function MediaOverviewPage() {
 
   if (loading) return <Loader label="Loading overview…" />;
   if (!overview) return (
-    <div style={{ padding: 32 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)' }}>
       <ErrBanner msg={error ?? 'No data'} />
       <button onClick={load} style={{ height: 32, padding: '0 14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-secondary)', color: 'var(--text-primary)', cursor: 'pointer', fontSize: 'var(--text-sm)' }}>Retry</button>
     </div>
@@ -49,7 +49,7 @@ export default function MediaOverviewPage() {
   const base = `/dashboard/projects/${id}/media`;
 
   return (
-    <div style={{ padding: 32, maxWidth: 1200 }}>
+    <div style={{ padding: 'clamp(16px, 3vw, 32px)', maxWidth: 1200 }}>
       <PageHeader title="Media Overview" subtitle="Live SFU activity and today's totals.">
         <LiveFeedBadge feed={feed} />
         <Pill label={overview.media_enabled ? 'media enabled' : 'media disabled'} color={overview.media_enabled ? '#16a34a' : 'var(--text-tertiary)'} />
@@ -86,7 +86,7 @@ export default function MediaOverviewPage() {
         </div>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 16 }}>
         <div>
           <div style={{ ...cardLabel, marginBottom: 8 }}>Live sessions</div>
           <div style={tableWrap}>

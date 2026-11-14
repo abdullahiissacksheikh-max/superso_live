@@ -1,0 +1,21 @@
+# External design research
+
+Public first-party documentation accessed November 14, 2026. Findings concern documented interaction and information architecture. Authenticated screens, exact visual treatments, and comparative usability were outside the research sample.
+
+| Reference | Documented pattern and reason | Superso adaptation and boundary |
+|---|---|---|
+| Linear | Keyboard shortcuts offer efficient repeated navigation and actions | Preserve rapid native keyboard traversal and document existing actions. Global shortcuts or a command palette need separate scope. [Keyboard shortcuts](https://linear.app/docs/keyboard-shortcuts) |
+| Vercel | Projects provide the context for application settings and operations | Place project identity above related service navigation. Avoid deployment timelines and environment concepts beyond Superso fields. [Projects](https://vercel.com/docs/projects) |
+| Stripe | Dashboard areas organize operational workflows including payments and investigation | Give transaction identifiers, status and filters a stable hierarchy. Keep existing amounts, currency, permissions and transaction actions. [Dashboard basics](https://docs.stripe.com/dashboard/basics) |
+| Raycast | Search-led action discovery and concise action presentation support frequent use | Make existing search immediately recognizable in My Projects. Avoid adding universal search, extensions or shortcut collisions. [Raycast manual](https://manual.raycast.com/) |
+| Supabase | Table tooling exposes structured data in context | Keep the collection list and document area spatially distinct. Avoid adding a SQL editor or claiming relational schema features. [Tables guide](https://supabase.com/docs/guides/database/tables) |
+| Clerk | Auth dashboard groups users, configuration and application settings | Separate user investigation from provider configuration while keeping current tabs and links. Avoid a new organization surface. [Dashboard overview](https://clerk.com/docs/guides/dashboard/overview) |
+| Railway | Project, service and environment concepts clarify deployment scope | Put environment alongside project name. Keep navigation suited to existing service pages and omit a speculative topology canvas. [Platform basics](https://docs.railway.com/platform/the-basics) |
+| PlanetScale | Production and development branch distinctions make risk explicit | Emphasize existing environment context before sensitive actions. Branching and deploy review are outside Superso's evidenced workflow. [Branching](https://planetscale.com/docs/vitess/schema-changes/branching) |
+| Resend | Email inspection centers the message and its delivery context | Prioritize attempt status and log details using existing Notification records. Preserve raw error semantics and omit synthetic delivery steps. [Email dashboard](https://resend.com/docs/dashboard/emails/introduction) |
+| Neon | Project hierarchy organizes related database resources and controls | Keep project scope visually stable across service tabs. Avoid adding branch controls or implying database identity from region. [Manage projects](https://neon.com/docs/manage/projects) |
+| Convex | Dashboard groups data, functions, and operational views | Separate data browsing, query work and audit in Database. Preserve existing capacity and avoid invented function tooling. [Dashboard overview](https://docs.convex.dev/dashboard/overview) |
+| PostHog | Dashboards group analytics insights and support context through filters | Keep global date filters above real charts and label their scope. Keep unsupported editorial reordering and custom insights out of this project. [Dashboards](https://posthog.com/docs/product-analytics/dashboards) |
+| Cloudflare | Membership workflows describe explicit permission boundaries | Make role and status visible in Admin developer management. Preserve existing eligibility gates and role vocabulary. [Manage members](https://developers.cloudflare.com/fundamentals/manage-members/) |
+
+Measured color and keyboard requirements derive from the standards in [14](14-RESPONSIVE-ACCESSIBILITY-STANDARDS.md). Documented patterns inform scope, hierarchy, and interaction. Colors, layouts, illustrations, brand elements, and marketing copy remain original to Superso.
