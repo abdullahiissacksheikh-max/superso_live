@@ -205,9 +205,10 @@ def check_proxy(port, context, upstream):
     assert (wire_method, wire_path, wire_body) == ("POST", asset_path, asset_body)
     assert wire_headers["Authorization"] == FIXTURE_TOKEN
     for origin, expected in ((HOST, [HOST]), ("https://unapproved.invalid", [])):
-        status, headers, _ = request(asset_path, method="POST", body=b'x' * (4 * 1024 * 1024 + 1),
+        status, headers, body = request(asset_path, method="POST", body=b'x' * (4 * 1024 * 1024 + 1),
                                      headers={**asset_headers, "Origin": origin})
         assert status == 413
+        assert json.loads(body)["error"]["code"] == "REQUEST_BODY_TOO_LARGE"
         assert_cors(headers, expected)
 
     json_body = b'{"message":"forward body exactly"}'

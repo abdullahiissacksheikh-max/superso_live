@@ -164,7 +164,7 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if err := png.Encode(&imageData, image.NewRGBA(image.Rect(0, 0, 16, 16))); err != nil {
 		t.Fatal(err)
 	}
-	upload := func(contents []byte, want int) (id string) {
+	upload := func(contents []byte, want int, code string) (id string) {
 		t.Helper()
 		var body bytes.Buffer
 		form := multipart.NewWriter(&body)
@@ -190,6 +190,12 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 			t.Fatalf("upload returned %d, want %d", res.StatusCode, want)
 		}
 		if want != http.StatusCreated {
+			var failure struct {
+				Error struct{ Code string }
+			}
+			if err := json.NewDecoder(res.Body).Decode(&failure); err != nil || failure.Error.Code != code {
+				t.Fatalf("upload error code %q, want %q (%v)", failure.Error.Code, code, err)
+			}
 			return ""
 		}
 		var uploaded struct {
@@ -202,11 +208,11 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		return uploaded.Data.ID
 	}
 	for _, id := range []*string{&s.Logo, &s.AlternateLogo, &s.Icon, &s.BackgroundImage, &s.OwnerAvatar} {
-		*id = upload(imageData.Bytes(), http.StatusCreated)
+		*id = upload(imageData.Bytes(), http.StatusCreated, "")
 	}
 	boundaryImage := make([]byte, websiteImageLimit)
 	copy(boundaryImage, imageData.Bytes())
-	s.BackgroundImage = upload(boundaryImage, http.StatusCreated)
+	s.BackgroundImage = upload(boundaryImage, http.StatusCreated, "")
 	payload := func() any { return map[string]any{"settings": s, "revision": w.Revision} }
 	bad := s
 	bad.ContactLink = "javascript:alert(1)"
@@ -232,9 +238,9 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if live.Settings != s || len(live.Assets) != 5 || live.Assets[s.OwnerAvatar] == "" {
 		t.Fatal("explicit contact or image not public")
 	}
-	upload(make([]byte, websiteImageLimit+1), http.StatusRequestEntityTooLarge)
+	upload(make([]byte, websiteImageLimit+1), http.StatusRequestEntityTooLarge, "WEBSITE_IMAGE_TOO_LARGE")
 	providerStatus = http.StatusBadRequest
-	upload(imageData.Bytes(), http.StatusBadGateway)
+	upload(imageData.Bytes(), http.StatusBadGateway, "WEBSITE_IMAGE_STORAGE_FAILED")
 	providerStatus = http.StatusOK
 	check("GET", api, ownerJWT, nil, 200, &w)
 	check("GET", public, "", nil, 200, &live)
@@ -242,7 +248,7 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		t.Fatal("failed upload changed draft or published images")
 	}
 	previousMain := s.Logo
-	s.Logo = upload(imageData.Bytes(), http.StatusCreated)
+	s.Logo = upload(imageData.Bytes(), http.StatusCreated, "")
 	s.AlternateLogo = ""
 	check("PUT", api, ownerJWT, payload(), 200, &w)
 	check("GET", public, "", nil, 200, &live)
