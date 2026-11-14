@@ -125,14 +125,17 @@ export const websiteSettingsService = {
     } catch (cause) {
       const axiosError = isAxiosError(cause) ? cause : undefined;
       const status = cause instanceof ApiError ? cause.status : axiosError?.response?.status;
-      if (status === 413) throw new Error(imageTooLarge);
+      if (status === 413) {
+        if (cause instanceof ApiError && cause.code === 'WEBSITE_IMAGE_TOO_LARGE') throw new Error(imageTooLarge);
+        throw new Error('The server rejected the upload size. Try a smaller image or contact the platform operator to check the upload limit.');
+      }
       if (status === 401) throw new Error('Your session expired. Sign in again to upload images.');
       if (status === 403) throw new Error('Image uploads require an authorized Super Admin session.');
       if (status === 504 || axiosError?.code === 'ECONNABORTED' || axiosError?.code === 'ETIMEDOUT') {
         throw new Error('The image upload timed out. Try again.');
       }
       if (axiosError && !axiosError.response) {
-        throw new Error('The upload server could not be reached. Check your connection and try again. If the problem persists, contact the platform operator.');
+        throw new Error('The browser did not receive a readable upload response. Check your connection. If smaller images work, ask the platform operator to check the proxy upload limit and CORS.');
       }
       if (axiosError) throw new Error('The upload server could not process the image. Try again.');
       throw cause;

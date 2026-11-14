@@ -86,7 +86,8 @@ server {
 
     location ~ ^/(health$|ready$|api/v1(?:/|$)|v1(?:/|$)) {
         proxy_intercept_errors off;
-        error_page 413 500 502 503 504 /__superso_edge_error;
+        error_page 413 /__superso_body_limit;
+        error_page 500 502 503 504 /__superso_edge_error;
         proxy_pass http://127.0.0.1:8080$superso_sdk_upstream_uri;
         # Preserve the implicit redirect mapping of the original static proxy_pass.
         proxy_redirect http://127.0.0.1:8080/ /;
@@ -105,6 +106,16 @@ server {
         proxy_set_header Connection $superso_connection_upgrade;
         proxy_buffering off;
         proxy_read_timeout 3600s;
+    }
+
+    location = /__superso_body_limit {
+        internal;
+        add_header Access-Control-Allow-Origin $superso_edge_cors_origin always;
+        add_header Access-Control-Allow-Credentials $superso_edge_cors_credentials always;
+        add_header Vary Origin always;
+        add_header Cache-Control "no-store" always;
+        default_type application/json;
+        return 200 '{"success":false,"error":{"code":"REQUEST_BODY_TOO_LARGE","message":"The request exceeds the API gateway upload limit."}}';
     }
 
     location = /__superso_edge_error {

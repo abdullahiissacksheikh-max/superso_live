@@ -131,9 +131,11 @@ async function main() {
       const fixture = await imageFile('#7864d9');
       let requests = 0;
       let failure;
+      let pendingUpload;
       await admin.route(assetRoute, async route => {
         if (route.request().method() !== 'POST') return route.continue();
         requests++;
+        await pendingUpload;
         if (failure === 'network') return route.abort('connectionreset');
         if (failure) return route.fulfill(failure);
         assert.match(route.request().headers()['content-type'], /^multipart\/form-data;.*boundary=/i);
@@ -163,11 +165,11 @@ async function main() {
       await admin.getByRole('alert').filter({ hasText: 'Choose an image up to 2 MiB.' }).waitFor();
       assert.equal(requests, 4);
       for (const [result, message] of [
-        [{ status: 413, contentType: 'text/html', body: 'Too large' }, 'Choose an image up to 2 MiB.'],
+        [{ status: 413, contentType: 'text/html', body: 'Too large' }, 'The server rejected the upload size.'],
         [{ status: 403, json: { error: { message: 'Denied' } } }, 'authorized Super Admin session'],
         [{ status: 502, json: { error: { message: 'Image storage could not accept the upload.' } } }, 'Image storage could not accept'],
         [{ status: 504, body: 'Timeout' }, 'The image upload timed out.'],
-        ['network', 'The upload server could not be reached.'],
+        ['network', 'The browser did not receive a readable upload response.'],
       ]) {
         failure = result;
         await main.setInputFiles(fixture);
@@ -176,7 +178,20 @@ async function main() {
         assert.match(await row.locator('img').getAttribute('src'), /\/1\.png$/);
       }
       failure = undefined;
-      await main.setInputFiles(fixture);
+      let releaseUpload;
+      pendingUpload = new Promise(resolve => { releaseUpload = resolve; });
+      const replacement = admin.waitForRequest(request =>
+        request.method() === 'POST' && request.url().endsWith('/website-settings/assets'));
+      try {
+        await main.setInputFiles(fixture);
+        await replacement;
+        for (const [label] of fields) {
+          assert.equal(await admin.getByLabel('Replace ' + label, { exact: true }).isDisabled(), true);
+        }
+        assert.equal(await admin.getByRole('button', { name: 'Publish changes', exact: true }).isDisabled(), true);
+      } finally {
+        releaseUpload();
+      }
       await admin.getByText('Image uploaded.', { exact: false }).waitFor();
       await admin.getByRole('button', { name: 'Remove Main logo' }).click();
       await admin.getByLabel('Upload Main logo', { exact: true }).waitFor();

@@ -87,42 +87,42 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 		c.Set(fiber.HeaderCacheControl, "no-store")
 		file, err := c.FormFile("file")
 		if err != nil || file.Size <= 0 {
-			return response.Error(c, fiber.StatusBadRequest, "Choose a PNG, JPEG or WebP image.")
+			return response.CodedError(c, fiber.StatusBadRequest, "WEBSITE_IMAGE_INVALID_MULTIPART", "Choose a PNG, JPEG or WebP image.")
 		}
 		if file.Size > websiteImageLimit {
-			return response.Error(c, fiber.StatusRequestEntityTooLarge, "Images must be 2 MiB or smaller.")
+			return response.CodedError(c, fiber.StatusRequestEntityTooLarge, "WEBSITE_IMAGE_TOO_LARGE", "Images must be 2 MiB or smaller.")
 		}
 		body, err := file.Open()
 		if err != nil {
-			return response.Error(c, fiber.StatusBadRequest, "Could not read the image.")
+			return response.CodedError(c, fiber.StatusBadRequest, "WEBSITE_IMAGE_READ_FAILED", "Could not read the image.")
 		}
 		defer body.Close()
 		data, err := io.ReadAll(io.LimitReader(body, websiteImageLimit+1))
 		if err != nil || len(data) > websiteImageLimit {
-			return response.Error(c, fiber.StatusBadRequest, "Could not read the image.")
+			return response.CodedError(c, fiber.StatusBadRequest, "WEBSITE_IMAGE_READ_FAILED", "Could not read the image.")
 		}
 		request, err := normalizeWebsiteImage(data)
 		if err != nil {
-			return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
+			return response.CodedError(c, fiber.StatusUnprocessableEntity, "WEBSITE_IMAGE_INVALID", err.Error())
 		}
 		if !provider.IsConfigured() {
-			return response.Error(c, fiber.StatusServiceUnavailable, "Website image storage is not configured.")
+			return response.CodedError(c, fiber.StatusServiceUnavailable, "WEBSITE_IMAGE_STORAGE_UNCONFIGURED", "Website image storage is not configured.")
 		}
 		uploadContext, cancel := context.WithTimeout(c.UserContext(), 30*time.Second)
 		defer cancel()
 		result, err := provider.Upload(uploadContext, request)
 		if errors.Is(uploadContext.Err(), context.DeadlineExceeded) {
-			return response.Error(c, fiber.StatusGatewayTimeout, "Image storage took too long to respond. Try again.")
+			return response.CodedError(c, fiber.StatusGatewayTimeout, "WEBSITE_IMAGE_STORAGE_TIMEOUT", "Image storage took too long to respond. Try again.")
 		}
 		if err != nil || result == nil || !websiteCDNURL(result.CDNURL, cloudName) {
-			return response.Error(c, fiber.StatusBadGateway, "Image storage could not accept the upload. Try again, or contact the platform operator if it persists.")
+			return response.CodedError(c, fiber.StatusBadGateway, "WEBSITE_IMAGE_STORAGE_FAILED", "Image storage could not accept the upload. Try again, or contact the platform operator if it persists.")
 		}
 		var id string
 		err = db.QueryRowContext(c.UserContext(),
 			"INSERT INTO website_login_assets (url) VALUES ($1) RETURNING id", result.CDNURL,
 		).Scan(&id)
 		if err != nil {
-			return response.Error(c, fiber.StatusInternalServerError, "Could not save the image reference.")
+			return response.CodedError(c, fiber.StatusInternalServerError, "WEBSITE_IMAGE_SAVE_FAILED", "Could not save the image reference.")
 		}
 		return response.Success(c, fiber.StatusCreated, "Image uploaded", fiber.Map{"id": id, "url": result.CDNURL})
 	})
