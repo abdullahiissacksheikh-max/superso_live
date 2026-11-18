@@ -375,7 +375,7 @@ export default function PresentationEditor({ value, onChange, image }: {
         </div>
         <Links label="Navigation link" values={p.header.navigation} max={6} navigation change={v => header('navigation', v)} />
         <p className="website-settings-hint">
-          Sign In is always visible. This toggle hides only optional identity and navigation. Logo and platform name use Branding above.
+          Navigation adapts automatically on compact screens. Collapse mobile navigation switches to the menu slightly earlier. Sign In is always visible. This toggle hides only optional identity and navigation. Logo and platform name use Branding above.
         </p>
       </Disclosure>
     </div>

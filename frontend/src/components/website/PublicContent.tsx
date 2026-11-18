@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, useRef, useEffect, useId, type ReactNode } from 'react';
+import BrandIdentity from './BrandIdentity';
 import { orderedVisible, publicHref, type PublicPresentation, type PublicLink, type ContentItem } from '../../services/websitePresentation';
 
 type Props = { presentation: PublicPresentation; preview: boolean; asset: (id: string) => string | undefined };
@@ -76,8 +77,8 @@ export function LinkIcon({ kind = '' }: { kind?: string }) {
   }
 }
 
-function PublicAnchor({ url, children, preview = false, email = false, navigation = false, className }: {
-  url: string; children: ReactNode; preview?: boolean; email?: boolean; navigation?: boolean; className?: string;
+function PublicAnchor({ url, children, preview = false, email = false, navigation = false, className, onNavigate }: {
+  url: string; children: ReactNode; preview?: boolean; email?: boolean; navigation?: boolean; className?: string; onNavigate?: () => void;
 }) {
   const href = publicHref(url, email, navigation);
   if (!href) return null;
@@ -89,7 +90,16 @@ function PublicAnchor({ url, children, preview = false, email = false, navigatio
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       referrerPolicy="no-referrer"
-      onClick={preview ? e => e.preventDefault() : undefined}
+      onClick={event => {
+        if (preview) { event.preventDefault(); return; }
+        onNavigate?.();
+        if (href.startsWith('#')) {
+          // Native fragment navigation owns scrolling/history. Focus now,
+          // without scrolling or a delayed callback that could steal later focus.
+          const target = document.getElementById(href.slice(1));
+          if (target) { if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); }
+        }
+      }}
     >
       {children}
       {external && <span className="website-sr-only"> (opens in a new tab)</span>}
@@ -97,8 +107,13 @@ function PublicAnchor({ url, children, preview = false, email = false, navigatio
   );
 }
 
-function Links({ values, preview, navigation = false }: { values: PublicLink[]; preview: boolean; navigation?: boolean }) {
-  const links = orderedVisible(values).filter(v => v.label.trim() && publicHref(v.url, v.kind === 'email', navigation));
+function Links({ values, preview, navigation = false, onNavigate }: { values: PublicLink[]; preview: boolean; navigation?: boolean; onNavigate?: () => void }) {
+  const seen = new Set<string>();
+  const links = orderedVisible(values).filter(v => {
+    const href = publicHref(v.url, v.kind === 'email', navigation);
+    if (!v.label.trim() || !href || (navigation && seen.has(href))) return false;
+    seen.add(href); return true;
+  });
   if (!links.length) return null;
   return (
     <ul className={navigation ? 'website-public-links website-public-links--nav' : 'website-public-links website-public-links--cards'}>
@@ -109,6 +124,7 @@ function Links({ values, preview, navigation = false }: { values: PublicLink[]; 
             email={v.kind === 'email'}
             preview={preview}
             navigation={navigation}
+            onNavigate={onNavigate}
             className={navigation ? 'website-public-nav-link' : 'website-public-link-pill'}
           >
             {!navigation && <span className="website-public-link-icon"><LinkIcon kind={v.kind} /></span>}
@@ -135,14 +151,12 @@ export function SignInLink({ preview, label }: { preview: boolean; label: string
         event.preventDefault();
         if (!preview) {
           const form = document.getElementById('developer-login');
-          const rect = form?.getBoundingClientRect();
+          const email = form?.querySelector<HTMLInputElement>('input[type="email"]');
+          const rect = email?.getBoundingClientRect();
           if (rect && (rect.top < 0 || rect.bottom > window.innerHeight)) {
-            form?.scrollIntoView({ block: 'center' });
-          } else {
-            window.scrollTo({ top: 0 });
-            document.body.scrollTop = 0;
+            email?.scrollIntoView({ block: 'center' });
           }
-          form?.querySelector<HTMLInputElement>('input[type="email"]')?.focus({ preventScroll: true });
+          email?.focus({ preventScroll: true });
         }
       }}
     >
@@ -152,43 +166,49 @@ export function SignInLink({ preview, label }: { preview: boolean; label: string
 }
 
 export function PublicHeader({ presentation: p, preview, name, logo }: Props & { name: string; logo?: string }) {
-  const hasNavigation = p.header.navigation.some(v => v.visible && v.label.trim() && publicHref(v.url, v.kind === 'email', true));
-  const navigation = <Links values={p.header.navigation} preview={preview} navigation />;
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const menuID = useId();
+  const visible = orderedVisible(p.header.navigation).filter(v => v.label.trim() && publicHref(v.url, v.kind === 'email', true));
+  const hasContactLink = visible.some(v => {
+    if (v.url === '#contact') return true;
+    try { const u = new URL(v.url, window.location.href); return u.origin === window.location.origin && u.pathname === window.location.pathname && u.hash === '#contact'; } catch { return false; }
+  });
+  const contactCTA = p.header.contact_visible && hasContact(p) && !hasContactLink;
+  const hasMenu = visible.length > 0 || contactCTA;
+  const close = (restoreFocus = false) => { setOpen(false); if (restoreFocus) trigger.current?.focus(); };
+  useEffect(() => {
+    if (!open) return;
+    panel.current?.querySelector<HTMLAnchorElement>('a')?.focus();
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); close(true); } };
+    const resized = () => { if (trigger.current && window.getComputedStyle(trigger.current).display === 'none') close(); };
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) close(); };
+    document.addEventListener('keydown', escape);
+    document.addEventListener('pointerdown', outside);
+    window.addEventListener('resize', resized);
+    return () => { document.removeEventListener('keydown', escape); document.removeEventListener('pointerdown', outside); window.removeEventListener('resize', resized); };
+  }, [open]);
   return (
-    <header className={p.header.visible ? 'website-public-header' : 'website-public-header website-public-header--minimal'}>
-      {p.header.visible && (
-        <div className="website-public-identity">
-          {logo ? (
-            <img src={logo} width="32" height="32" alt="" decoding="async" />
-          ) : (
-            <span className="website-public-identity__dot" aria-hidden="true" />
-          )}
-          <span>{name}</span>
-        </div>
-      )}
-      {p.header.visible && (
-        <>
-          {hasNavigation && (
-            p.header.mobile_menu ? (
-              <>
-                <nav className="website-public-desktop-nav" aria-label="Public navigation">{navigation}</nav>
-                <details className="website-public-navigation">
-                  <summary>Navigation</summary>
-                  <nav aria-label="Mobile public navigation">{navigation}</nav>
-                </details>
-              </>
-            ) : (
-              <nav className="website-public-inline-nav" aria-label="Public navigation">{navigation}</nav>
-            )
-          )}
-          {p.header.contact_visible && hasContact(p) && (
-            <PublicAnchor url="#contact" preview={preview} navigation className="website-public-nav-link website-public-nav-link--contact">
-              Contact
-            </PublicAnchor>
-          )}
-        </>
-      )}
+    <header ref={root} data-menu-early={p.header.mobile_menu} className={p.header.visible ? 'website-public-header' : 'website-public-header website-public-header--minimal'}
+      onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) close(); }}>
+      {p.header.visible && <div className="website-public-identity">
+        <BrandIdentity name={name} sources={logo ? [logo] : []} imageClass="website-public-logo" />
+      </div>}
+      {p.header.visible && <>
+        {!!visible.length && <nav className="website-public-desktop-nav" aria-label="Public navigation"><Links values={visible} preview={preview} navigation /></nav>}
+        {contactCTA && <div className="website-public-desktop-contact"><PublicAnchor url="#contact" preview={preview} navigation className="website-public-nav-link website-public-nav-link--contact">Contact</PublicAnchor></div>}
+        {hasMenu && <button ref={trigger} type="button" className="website-public-menu-trigger" aria-controls={menuID} aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(value => !value)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={open ? 'm5 5 14 14M19 5 5 19' : 'M4 6h16M4 12h16M4 18h16'} /></svg><span>Menu</span>
+        </button>}
+      </>}
       <SignInLink preview={preview} label={p.header.sign_in_label} />
+      {p.header.visible && hasMenu && <div ref={panel} id={menuID} className="website-public-menu" data-open={open} inert={!open} aria-hidden={!open}>
+        <div><nav aria-label="Mobile public navigation"><Links values={visible} preview={preview} navigation onNavigate={() => close()} />
+          {contactCTA && <PublicAnchor url="#contact" preview={preview} navigation onNavigate={() => close()} className="website-public-nav-link">Contact</PublicAnchor>}
+        </nav></div>
+      </div>}
     </header>
   );
 }

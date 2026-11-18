@@ -19,12 +19,16 @@ async function validateWebsiteImage(file: File) {
   throw new Error(unsupportedImage);
 }
 
+export const websiteFaviconAccept = 'image/png,image/webp,.png,.webp';
 export const websiteImageAccept = [...websiteImageTypes, '.png', '.jpg', '.jpeg', '.webp'].join(',');
 
 type Font = 'sans' | 'serif' | 'mono';
 type Weight = 400 | 500 | 600 | 700;
 
 export interface WebsiteSettings {
+  logo_dimensions?: { header_width: number; header_height: number; login_width: number; login_height: number };
+
+  favicon?: string;
   presentation?: PublicPresentation;
   name: string;
   description: string;
@@ -110,12 +114,12 @@ export const websiteSettingsService = {
   async restore(revision: number): Promise<WebsiteWorkspace> {
     return (await api.post(adminPath + '/restore', { revision })).data.data;
   },
-  async upload(file: File): Promise<{ id: string; url: string }> {
+  async upload(file: File, purpose?: 'favicon'): Promise<{ id: string; url: string }> {
     await validateWebsiteImage(file);
     const form = new FormData();
     form.append('file', file);
     try {
-      const { data } = await api.post(adminPath + '/assets', form, {
+      const { data } = await api.post(adminPath + '/assets' + (purpose ? '?purpose=favicon' : ''), form, {
         headers: { 'Content-Type': undefined },
         timeout: 45_000,
       });

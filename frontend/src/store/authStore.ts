@@ -4,6 +4,7 @@ import {
   useReducer,
   useEffect,
   useCallback,
+  useRef,
   type ReactNode,
 } from 'react';
 import { createElement } from 'react';
@@ -72,24 +73,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
   });
 
-  // On mount, restore the session via the server HttpOnly cookie and /admin/me.
+  const restore = useRef<Promise<Admin | null> | null>(null);
+  const generation = useRef(0);
+  // The HttpOnly cookie cannot be detected in JavaScript. Discover it through
+  // a nullable, anonymous-safe endpoint rather than issuing a protected probe.
   useEffect(() => {
+    let alive = true;
+    const started = generation.current;
     const storedToken = tokenStore.get();
-
-    authService
-      .me()
-      .then((admin) => {
-        dispatch({ type: 'AUTH_SUCCESS', payload: { admin, token: storedToken } });
-      })
-      .catch(() => {
-        tokenStore.clear();
-        dispatch({ type: 'AUTH_FAILURE' });
-      });
+    restore.current ??= authService.session();
+    restore.current.then(admin => {
+      if (!alive || generation.current !== started) return;
+      if (admin) dispatch({ type: 'AUTH_SUCCESS', payload: { admin, token: storedToken } });
+      else { tokenStore.clear(); dispatch({ type: 'AUTH_FAILURE' }); }
+    }).catch(() => {
+      if (!alive || generation.current !== started) return;
+      // Never log request/error objects: they may contain credentials/headers.
+      console.error('Session restoration failed. Check session endpoint availability and connectivity.');
+      tokenStore.clear(); dispatch({ type: 'AUTH_FAILURE' });
+    });
+    return () => { alive = false; };
   }, []);
 
   // Session expiry/revocation is broadcast by the shared API client.
   useEffect(() => {
     const handleAuthExpired = () => {
+      generation.current++;
       tokenStore.clear();
       dispatch({ type: 'LOGOUT' });
     };
@@ -105,12 +114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback((token: string, admin: Admin) => {
+    generation.current++;
     tokenStore.set(token);
     dispatch({ type: 'AUTH_SUCCESS', payload: { admin, token } });
   }, []);
 
   const logout = useCallback(async () => {
     await authService.logout();
+    generation.current++;
     tokenStore.clear();
     dispatch({ type: 'LOGOUT' });
   }, []);

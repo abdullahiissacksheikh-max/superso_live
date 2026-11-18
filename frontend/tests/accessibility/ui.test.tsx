@@ -99,9 +99,9 @@ function pressKey(target: EventTarget, key: string, shiftKey = false) {
 test('Mobile ProjectLayout (<= 900px): closed drawer prevents keyboard focus, aria-expanded tracks state, Escape dismisses & restores focus', async () => {
   setViewportWidth(390);
   const origGetById = projectService.getById;
-  const origMe = authService.me;
+  const origMe = authService.session;
   projectService.getById = async () => mockProject;
-  authService.me = async () => ({
+  authService.session = async () => ({
     id: 'admin-1',
     full_name: 'Owner',
     username: 'owner',
@@ -193,16 +193,16 @@ test('Mobile ProjectLayout (<= 900px): closed drawer prevents keyboard focus, ar
     await unmount();
   } finally {
     projectService.getById = origGetById;
-    authService.me = origMe;
+    authService.session = origMe;
   }
 });
 
 test('Desktop ProjectLayout (> 900px): sidebar remains accessible and focusable', async () => {
   setViewportWidth(1440);
   const origGetById = projectService.getById;
-  const origMe = authService.me;
+  const origMe = authService.session;
   projectService.getById = async () => mockProject;
-  authService.me = async () => ({
+  authService.session = async () => ({
     id: 'admin-1',
     full_name: 'Owner',
     username: 'owner',
@@ -241,7 +241,7 @@ test('Desktop ProjectLayout (> 900px): sidebar remains accessible and focusable'
     await unmount();
   } finally {
     projectService.getById = origGetById;
-    authService.me = origMe;
+    authService.session = origMe;
   }
 });
 

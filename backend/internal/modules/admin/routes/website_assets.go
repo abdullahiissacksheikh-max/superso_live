@@ -13,9 +13,11 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"golang.org/x/image/draw"
 	"golang.org/x/image/webp"
 	"superso.io/core/internal/database"
 	"superso.io/core/internal/middleware"
+	"superso.io/core/internal/modules/admin/websettings"
 	storage "superso.io/core/internal/modules/storage/provider"
 	"superso.io/core/pkg/response"
 )
@@ -101,6 +103,17 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 		if err != nil || len(data) > websiteImageLimit {
 			return response.CodedError(c, fiber.StatusBadRequest, "WEBSITE_IMAGE_READ_FAILED", "Could not read the image.")
 		}
+		purpose := c.Query("purpose")
+		if purpose != "" && purpose != "favicon" {
+			return response.Error(c, 422, "invalid image purpose")
+		}
+		if purpose == "favicon" {
+			var e error
+			data, e = normalizeFavicon(data)
+			if e != nil {
+				return response.CodedError(c, 422, "WEBSITE_FAVICON_INVALID", e.Error())
+			}
+		}
 		request, err := normalizeWebsiteImage(data)
 		if err != nil {
 			return response.CodedError(c, fiber.StatusUnprocessableEntity, "WEBSITE_IMAGE_INVALID", err.Error())
@@ -117,6 +130,9 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 		if err != nil || result == nil || !websiteCDNURL(result.CDNURL, cloudName) {
 			return response.CodedError(c, fiber.StatusBadGateway, "WEBSITE_IMAGE_STORAGE_FAILED", "Image storage could not accept the upload. Try again, or contact the platform operator if it persists.")
 		}
+		if purpose == "favicon" {
+			result.CDNURL = strings.Replace(result.CDNURL, "/image/upload/", "/image/upload/"+websettings.FaviconTransform, 1)
+		}
 		var id string
 		err = db.QueryRowContext(c.UserContext(),
 			"INSERT INTO website_login_assets (url) VALUES ($1) RETURNING id", result.CDNURL,
@@ -126,4 +142,32 @@ func RegisterWebsiteAssetRoutes(router fiber.Router, db *database.DB, secret, cl
 		}
 		return response.Success(c, fiber.StatusCreated, "Image uploaded", fiber.Map{"id": id, "url": result.CDNURL})
 	})
+}
+
+// A dedicated purpose on the existing authorized raster pipeline. Normalize
+// before provider upload so small browser-compatible PNGs are always available.
+func normalizeFavicon(data []byte) ([]byte, error) {
+	if len(data) > websiteImageLimit {
+		return nil, errors.New("favicon must be 2 MiB or smaller")
+	}
+	pngFile := bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n"))
+	webpFile := len(data) >= 12 && string(data[:4]) == "RIFF" && string(data[8:12]) == "WEBP"
+	if !pngFile && !webpFile {
+		return nil, errors.New("choose a square PNG or WebP favicon; ICO and SVG are not supported")
+	}
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width != cfg.Height || cfg.Width < 16 || cfg.Width > 1024 {
+		return nil, errors.New("favicon must be square, from 16 to 1024 pixels per side")
+	}
+	img, _, err := image.Decode(bytes.NewReader(data))
+	if err != nil {
+		return nil, errors.New("could not decode favicon")
+	}
+	out := image.NewNRGBA(image.Rect(0, 0, 64, 64))
+	draw.CatmullRom.Scale(out, out.Bounds(), img, img.Bounds(), draw.Src, nil)
+	var b bytes.Buffer
+	if err = png.Encode(&b, out); err != nil {
+		return nil, errors.New("could not prepare favicon")
+	}
+	return b.Bytes(), nil
 }

@@ -80,3 +80,31 @@ func TestLegacyWebsiteSnapshots(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLogoOnlyBrandingAndDimensions(t *testing.T) {
+	s := Defaults()
+	s.Name = ""
+	if s.Validate() == nil {
+		t.Fatal("blank name without main logo accepted")
+	}
+	s.Icon = uuid.NewString()
+	if s.Validate() == nil {
+		t.Fatal("brand mark cannot replace a main logo for validation")
+	}
+	s.Logo = "not-an-asset"
+	if s.Validate() == nil {
+		t.Fatal("invalid main asset accepted")
+	}
+	s.Logo = uuid.NewString()
+	if err := s.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	s.LogoDimensions = &LogoDimensions{HeaderWidth: 240, HeaderHeight: 64, LoginWidth: 360, LoginHeight: 96}
+	if err := s.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	s.LogoDimensions.HeaderWidth = 401
+	if s.Validate() == nil {
+		t.Fatal("unbounded header logo accepted")
+	}
+}

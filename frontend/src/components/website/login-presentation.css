@@ -1266,3 +1266,55 @@ body:has(.website-login) {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Branding controls preserve the source aspect ratio, including wordmarks. */
+.website-public-identity { min-width: 0; max-width: 40%; }
+.website-public-identity > span { overflow-wrap: anywhere; }
+.website-public-identity img { width: auto; height: auto; max-height: var(--header-logo-height, 30px); max-width: min(100%, var(--header-logo-width, 30px)); object-fit: contain; border-radius: 0; }
+.website-login__logo { width: auto; height: auto; max-height: var(--presentation-logo-height, var(--login-logo-size)); max-width: min(100%, var(--presentation-logo-width, var(--login-logo-size))); object-fit: contain; flex-shrink: 1; }
+.website-public-header { column-gap: clamp(8px, 1.2vw, 18px); }
+.website-public-desktop-nav { min-width: 0; margin-inline-start: auto; }
+.website-public-header > .website-public-signin { margin-inline-start: 0; flex-shrink: 0; padding-inline: 16px; }
+.website-public-header--minimal > .website-public-signin { margin-inline-start: auto; }
+.website-public-menu-trigger { display: none; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--login-border); background: var(--login-card); color: var(--login-ink); border-radius: calc(var(--login-radius) * .6); padding: 8px 12px; cursor: pointer; }
+.website-public-menu-trigger:focus-visible { outline: 3px solid var(--login-focus); outline-offset: 3px; }
+.website-public-menu { display: none; width: 100%; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows 180ms ease, opacity 180ms ease, visibility 180ms; }
+.website-public-menu > div { min-height: 0; overflow: hidden; }
+.website-public-menu[data-open='true'] { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+.website-public-menu .website-public-links { display: grid; gap: 4px; }
+.website-public-menu nav { padding: 8px 0; border-top: 1px solid var(--login-border); }
+.website-public-menu a { width: 100%; }
+.website-login__password { display: grid; grid-template-columns: minmax(0, 1fr) 46px; grid-template-rows: auto 46px; gap: 6px 0; }
+.website-login__password > div { display: contents !important; }
+.website-login__password label { grid-column: 1 / -1; grid-row: 1; }
+.website-login__password input { grid-column: 1 / -1; grid-row: 2; }
+.website-login__password [role='alert'] { grid-column: 1 / -1; grid-row: 3; }
+.website-login__password input { padding-inline-end: 48px !important; }
+.website-login__password-toggle { grid-column: 2; grid-row: 2; z-index: 1; width: 44px; height: 46px; padding: 0; display: grid; place-items: center; color: var(--login-muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.website-login__password-toggle:focus-visible { outline: 2px solid var(--login-focus); outline-offset: -2px; }
+html:has(.website-login:not(.website-login--preview)) { scroll-behavior: smooth; scroll-padding-top: 24px; }
+.website-login [id] { scroll-margin-top: 24px; }
+@container (max-width: 62rem) {
+  .website-public-desktop-nav, .website-public-desktop-contact { display: none; }
+  .website-public-menu-trigger { display: inline-flex; margin-inline-start: auto; }
+  .website-public-menu { display: grid; }
+  .website-public-identity { max-width: 55%; }
+}
+@container (max-width: 30rem) {
+  .website-public-identity { width: 100%; max-width: 100%; }
+  .website-public-menu-trigger { margin-inline-start: 0; }
+  .website-public-header > .website-public-signin { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.website-login:not(.website-login--preview)) { scroll-behavior: auto; }
+  .website-public-menu { transition: none; }
+}
+@container (max-width: 66rem) {
+  .website-public-header[data-menu-early='true'] .website-public-desktop-nav,
+  .website-public-header[data-menu-early='true'] .website-public-desktop-contact { display: none; }
+  .website-public-header[data-menu-early='true'] .website-public-menu-trigger { display: inline-flex; margin-inline-start: auto; }
+  .website-public-header[data-menu-early='true'] .website-public-menu { display: grid; }
+}
+@container (max-width: 30rem) {
+  .website-public-header[data-menu-early='true'] .website-public-menu-trigger { margin-inline-start: 0; }
+}

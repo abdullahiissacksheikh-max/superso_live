@@ -7,6 +7,11 @@ import type {
 } from '../types/admin.types';
 
 export const authService = {
+  async session(): Promise<Admin | null> {
+    const { data } = await api.get<ApiResponse<Admin>>('/session');
+    if (!data.success) throw new Error('Session restoration failed');
+    return data.data ?? null;
+  },
   async login(payload: LoginPayload): Promise<LoginResponse> {
     const { data } = await api.post<ApiResponse<LoginResponse>>('/admin/login', payload);
     if (!data.success || !data.data) throw new Error(data.error?.message ?? 'Login failed');

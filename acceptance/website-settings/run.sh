@@ -47,5 +47,5 @@ for attempt in {1..120}; do
   sleep .25
 done
 provision_acceptance_owner "http://localhost:$WEBSITE_TEST_API_PORT"
-export WEBSITE_TEST_DISPOSABLE=1
+export WEBSITE_TEST_DISPOSABLE=1 WEBSITE_TEST_DB="$db"
 node "$repo/acceptance/website-settings/browser.cjs"

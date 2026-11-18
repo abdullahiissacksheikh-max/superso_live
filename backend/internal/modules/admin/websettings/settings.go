@@ -13,7 +13,17 @@ import (
 	"github.com/google/uuid"
 )
 
+type LogoDimensions struct {
+	HeaderWidth  int `json:"header_width"`
+	HeaderHeight int `json:"header_height"`
+	LoginWidth   int `json:"login_width"`
+	LoginHeight  int `json:"login_height"`
+}
+
 type Settings struct {
+	LogoDimensions *LogoDimensions `json:"logo_dimensions,omitempty"`
+
+	Favicon             *string       `json:"favicon,omitempty"` // nil preserves this setting for legacy clients; empty removes it.
 	Presentation        *Presentation `json:"presentation,omitempty"`
 	Name                string        `json:"name"`
 	Description         string        `json:"description"`
@@ -79,7 +89,7 @@ func (s Settings) Public() Settings {
 // AssetIDs returns only the asset IDs present in this snapshot. Call Public first when serving anonymously.
 func (s Settings) AssetIDs() []string {
 	ids := make([]string, 0, 5)
-	for _, id := range []string{s.Logo, s.AlternateLogo, s.Icon, s.BackgroundImage, s.OwnerAvatar} {
+	for _, id := range []string{s.Logo, s.AlternateLogo, s.Icon, s.BackgroundImage, s.OwnerAvatar, s.FaviconID()} {
 		if id != "" {
 			ids = append(ids, id)
 		}
@@ -100,6 +110,12 @@ func (s Settings) AssetIDs() []string {
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 func (s Settings) Validate() error {
+	if d := s.LogoDimensions; d != nil {
+		if d.HeaderWidth < 24 || d.HeaderWidth > 400 || d.HeaderHeight < 24 || d.HeaderHeight > 120 || d.LoginWidth < 24 || d.LoginWidth > 600 || d.LoginHeight < 24 || d.LoginHeight > 200 {
+			return fmt.Errorf("logo dimensions exceed supported bounds")
+		}
+	}
+
 	if s.Presentation != nil {
 		if err := s.Presentation.Validate(); err != nil {
 			return err
@@ -110,7 +126,7 @@ func (s Settings) Validate() error {
 		max      int
 		required bool
 	}{
-		{"name", s.Name, 80, true}, {"description", s.Description, 240, false}, {"heading", s.Heading, 120, true},
+		{"name", s.Name, 80, s.Logo == ""}, {"description", s.Description, 240, false}, {"heading", s.Heading, 120, true},
 		{"supporting_text", s.SupportingText, 320, false}, {"secondary_text", s.SecondaryText, 320, false}, {"announcement", s.Announcement, 160, false},
 		{"footer", s.Footer, 240, false}, {"owner_name", s.OwnerName, 80, false}, {"owner_email", s.OwnerEmail, 254, false},
 		{"owner_intro", s.OwnerIntro, 320, false}, {"contact_link", s.ContactLink, 512, false},
@@ -179,4 +195,19 @@ func (s Settings) Validate() error {
 		}
 	}
 	return nil
+}
+
+// FaviconID leaves older snapshots unchanged and makes removal explicit.
+func (s Settings) FaviconID() string {
+	if s.Favicon == nil {
+		return ""
+	}
+	return *s.Favicon
+}
+
+const FaviconTransform = "f_png,c_fit,w_64,h_64/"
+
+func IsFaviconAsset(location string) bool {
+	u, e := url.Parse(location)
+	return e == nil && u.Scheme == "https" && u.Host == "res.cloudinary.com" && strings.Contains(u.Path, "/image/upload/"+FaviconTransform)
 }

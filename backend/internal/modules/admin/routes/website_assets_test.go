@@ -96,3 +96,45 @@ func TestWebsiteCDNURL(t *testing.T) {
 		}
 	}
 }
+
+func TestFaviconNormalization(t *testing.T) {
+	webpData, err := base64.StdEncoding.DecodeString("UklGRh4AAABXRUJQVlA4TBEAAAAvH8AHAAfQqFY1uf+BiOh/AAA=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	normalized, err := normalizeFavicon(webpData)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg, err := png.DecodeConfig(bytes.NewReader(normalized)); err != nil || cfg.Width != 64 || cfg.Height != 64 {
+		t.Fatal("WebP favicon was not converted to 64px PNG")
+	}
+
+	for _, size := range []int{16, 32, 48, 64, 180, 512, 1024} {
+		img := image.NewNRGBA(image.Rect(0, 0, size, size))
+		var b bytes.Buffer
+		if err := png.Encode(&b, img); err != nil {
+			t.Fatal(err)
+		}
+		out, err := normalizeFavicon(b.Bytes())
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := png.DecodeConfig(bytes.NewReader(out))
+		if err != nil || cfg.Width != 64 || cfg.Height != 64 {
+			t.Fatal("favicon not normalized to 64px PNG")
+		}
+	}
+	for _, bounds := range []image.Rectangle{image.Rect(0, 0, 32, 48), image.Rect(0, 0, 8, 8), image.Rect(0, 0, 1025, 1025)} {
+		var b bytes.Buffer
+		png.Encode(&b, image.NewNRGBA(bounds))
+		if _, err := normalizeFavicon(b.Bytes()); err == nil {
+			t.Fatal("invalid favicon dimensions accepted")
+		}
+	}
+	for _, data := range [][]byte{[]byte("<svg/>"), {0, 0, 1, 0}, []byte("bad"), make([]byte, websiteImageLimit+1)} {
+		if _, err := normalizeFavicon(data); err == nil {
+			t.Fatal("unsupported favicon accepted")
+		}
+	}
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "file": "logos/superso-main-logo.png",
+    "width": 1200,
+    "height": 320,
+    "format": "PNG",
+    "bytes": 9556,
+    "transparent": true,
+    "sha256": "eece6bd528532d3744ce2560dae521c6491b64c99222f516211f3188a94b8d76"
+  },
+  {
+    "file": "logos/superso-main-logo.svg",
+    "width": 1200,
+    "height": 320,
+    "format": "SVG",
+    "bytes": 5262,
+    "transparent": true,
+    "sha256": "820e643e1c264485591fbfe2eb1710aeea937e553a7ca8c1b38cf7c1dec7974f"
+  },
+  {
+    "file": "logos/superso-alternate-logo.png",
+    "width": 1200,
+    "height": 320,
+    "format": "PNG",
+    "bytes": 9307,
+    "transparent": true,
+    "sha256": "4b98e2c831c9f953d26a00995e1a17a8a33fb8bbac737417b96628ea0358ee16"
+  },
+  {
+    "file": "logos/superso-alternate-logo.svg",
+    "width": 1200,
+    "height": 320,
+    "format": "SVG",
+    "bytes": 5262,
+    "transparent": true,
+    "sha256": "1eea32fead6b4d7df68228532b0c469bfb9e0ffe4d9660e9d16fbe8d360651a3"
+  },
+  {
+    "file": "logos/superso-brand-mark.png",
+    "width": 512,
+    "height": 512,
+    "format": "PNG",
+    "bytes": 3870,
+    "transparent": true,
+    "sha256": "cba72a68a2b3cb0e9765b1f49638fa95c06e5a043fa0be966f8d294214168eef"
+  },
+  {
+    "file": "logos/superso-brand-mark.svg",
+    "width": 512,
+    "height": 512,
+    "format": "SVG",
+    "bytes": 348,
+    "transparent": true,
+    "sha256": "d764b5879f2bfb856620fad6232c449042d181e94ed629fb6988133341c45869"
+  },
+  {
+    "file": "logos/superso-symbol-light.png",
+    "width": 512,
+    "height": 512,
+    "format": "PNG",
+    "bytes": 3885,
+    "transparent": true,
+    "sha256": "e35d096dd975723c238ed2b6a09108f9a5510f2a650710bd984e99a55cf92329"
+  },
+  {
+    "file": "logos/superso-symbol-light.svg",
+    "width": 512,
+    "height": 512,
+    "format": "SVG",
+    "bytes": 348,
+    "transparent": true,
+    "sha256": "549bc3a3502463734985717d8d4a1616c5c1bbb1a9566a0420c1be952e15184e"
+  },
+  {
+    "file": "logos/superso-symbol-monochrome.png",
+    "width": 512,
+    "height": 512,
+    "format": "PNG",
+    "bytes": 3863,
+    "transparent": true,
+    "sha256": "d9361bd2c31edb9dcfe43a23565d9a89ad127da5ada10317a459f80a1951e19d"
+  },
+  {
+    "file": "logos/superso-symbol-monochrome.svg",
+    "width": 512,
+    "height": 512,
+    "format": "SVG",
+    "bytes": 348,
+    "transparent": true,
+    "sha256": "7cdb99e82fa7a1bf1c9280b3a95f7bccc5abedc617ff0895fdf55f2175038569"
+  },
+  {
+    "file": "backgrounds/superso-premium-background.webp",
+    "width": 1600,
+    "height": 900,
+    "format": "WEBP",
+    "bytes": 23602,
+    "transparent": false,
+    "sha256": "fe06a2b0e9bc496dbfb7e67ef9da675d9acc4137a4d482b03776b34338863509"
+  },
+  {
+    "file": "founder/founder-profile-photo.webp",
+    "width": 1024,
+    "height": 1024,
+    "format": "WEBP",
+    "bytes": 131786,
+    "transparent": false,
+    "sha256": "ab957d0223e883d9f926793cf0cee38bcb84515fd1fa8d1bb3fc077d16eceaa0"
+  },
+  {
+    "file": "founder/owner-avatar.webp",
+    "width": 512,
+    "height": 512,
+    "format": "WEBP",
+    "bytes": 40234,
+    "transparent": false,
+    "sha256": "a6f883011aee3d8d3a340a276662c169469f5cc7ecad796f38d3677e24da16c8"
+  },
+  {
+    "file": "founder/founder-source-photo-option.webp",
+    "width": 800,
+    "height": 800,
+    "format": "WEBP",
+    "bytes": 47882,
+    "transparent": false,
+    "sha256": "e505a37474866719d7c84073d0cafc075814524f6145588c0e58622576cbf930"
+  },
+  {
+    "file": "founder/owner-source-avatar-option.webp",
+    "width": 512,
+    "height": 512,
+    "format": "WEBP",
+    "bytes": 26434,
+    "transparent": false,
+    "sha256": "cfc9fcd4b0e42dc6f623a90ab194fade49853064354b0c7a0dcb6ba983685088"
+  },
+  {
+    "file": "product-features/authentication.webp",
+    "width": 1280,
+    "height": 720,
+    "format": "WEBP",
+    "bytes": 34450,
+    "transparent": false,
+    "sha256": "f64518a98d5d070478a64d524fa2af707e2ef9c8e2bd816b9654a18f93f7f3f9"
+  },
+  {
+    "file": "product-features/database.webp",
+    "width": 1280,
+    "height": 720,
+    "format": "WEBP",
+    "bytes": 44844,
+    "transparent": false,
+    "sha256": "24f427c94de3d9f8fe4101c7f4003d2794a34bd63c99916dc9e169364787bf61"
+  },
+  {
+    "file": "product-features/notifications.webp",
+    "width": 1280,
+    "height": 720,
+    "format": "WEBP",
+    "bytes": 37356,
+    "transparent": false,
+    "sha256": "ffa25e784187c46df38b29b3ca703d63170fbb292533e5794d79c44050095637"
+  },
+  {
+    "file": "product-features/realtime.webp",
+    "width": 1280,
+    "height": 720,
+    "format": "WEBP",
+    "bytes": 50768,
+    "transparent": false,
+    "sha256": "00ebfa9bfba26d8bc0c3156cf7ebec5bfdeeb10a87714e80f59707161874a7b2"
+  },
+  {
+    "file": "previews/brand-overview.png",
+    "width": 1600,
+    "height": 1100,
+    "format": "PNG",
+    "bytes": 213856,
+    "transparent": false,
+    "sha256": "d0d1eac12a7c0b15e6dba51018c162de06c9826f0a157f18ce96882001fd7421"
+  },
+  {
+    "file": "previews/product-gallery.png",
+    "width": 1600,
+    "height": 1250,
+    "format": "PNG",
+    "bytes": 652693,
+    "transparent": false,
+    "sha256": "3931822c794546d55de6f3c83573331cc205b73ee4597d16e8d6217931276f7c"
+  },
+  {
+    "file": "previews/founder-preview.png",
+    "width": 1600,
+    "height": 1100,
+    "format": "PNG",
+    "bytes": 577643,
+    "transparent": false,
+    "sha256": "c2d52d5323ee7c570f4bac0ec896fcc97fdfe71edb8d0c058db510765e299bc3"
+  },
+  {
+    "file": "previews/placement-desktop.png",
+    "width": 1280,
+    "height": 1390,
+    "format": "PNG",
+    "bytes": 539363,
+    "transparent": false,
+    "sha256": "88054aea25d204e1d9ac023d652ed60f698f0403f4cdb2952b433bad23fd497e"
+  },
+  {
+    "file": "previews/placement-mobile.png",
+    "width": 390,
+    "height": 1639,
+    "format": "PNG",
+    "bytes": 286389,
+    "transparent": false,
+    "sha256": "40270f017c08707cfad1826aa3f311101aab728ae88e3cd970831047a1264218"
+  }
+]

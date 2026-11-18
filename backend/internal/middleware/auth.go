@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"strings"
@@ -33,12 +35,28 @@ func ConfigureAccountLookup(lookup AccountLookup) {
 	accountState.Unlock()
 }
 
-func JWTProtected(secret string) fiber.Handler {
+func JWTProtected(secret string) fiber.Handler { return dashboardIdentity(secret, false) }
+
+// OptionalDashboardSession is only for the anonymous-safe session discovery
+// endpoint. Protected endpoints continue to return authentication failures.
+func OptionalDashboardSession(secret string) fiber.Handler { return dashboardIdentity(secret, true) }
+
+func dashboardIdentity(secret string, optional bool) fiber.Handler {
 	return func(c *fiber.Ctx) error {
+		anonymous := func() error {
+			ClearDashboardSession(c)
+			return c.JSON(fiber.Map{"success": true, "data": nil})
+		}
 		token := c.Cookies(DashboardSessionCookie)
+		if optional && token == "" && c.Get("Authorization") == "" {
+			return c.JSON(fiber.Map{"success": true, "data": nil})
+		}
 		if header := c.Get("Authorization"); header != "" {
 			parts := strings.SplitN(header, " ", 2)
 			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
+				if optional {
+					return anonymous()
+				}
 				return response.Error(c, 401, "missing or invalid authorization header")
 			}
 			token = parts[1]
@@ -49,6 +67,9 @@ func JWTProtected(secret string) fiber.Handler {
 		}
 		claims, err := pkgauth.ValidateToken(token, secret)
 		if err != nil || claims.AdminID == uuid.Nil {
+			if optional {
+				return anonymous()
+			}
 			return response.Error(c, 401, "invalid or expired token")
 		}
 		accountState.RLock()
@@ -59,22 +80,40 @@ func JWTProtected(secret string) fiber.Handler {
 		}
 		state, err := lookup(c.Context(), claims.AdminID)
 		if err != nil {
+			if optional {
+				if errors.Is(err, sql.ErrNoRows) {
+					return anonymous()
+				}
+				return response.Error(c, 503, "account verification unavailable")
+			}
 			return response.Error(c, 401, "account unavailable; sign in again")
 		}
 		if state.DeveloperLoginBlocked && state.Role != "super_admin" {
+			if optional {
+				return anonymous()
+			}
 			return response.CodedError(c, 403, "DEVELOPER_LOGIN_DISABLED", "Developer access is temporarily disabled by the platform administrator.")
 		}
 		if state.Status != "active" || state.Deactivated {
+			if optional {
+				return anonymous()
+			}
 			return response.CodedError(c, 403, "ACCOUNT_DISABLED", "account disabled; contact the platform owner")
 		}
 		if state.SessionVersion != claims.SessionVersion {
+			if optional {
+				return anonymous()
+			}
 			return response.Error(c, 401, "session revoked; sign in again")
 		}
 		if state.Role != "admin" && state.Role != "developer" && state.Role != "super_admin" {
+			if optional {
+				return anonymous()
+			}
 			return response.Error(c, 403, "account access denied")
 		}
 		path := strings.TrimRight(c.Path(), "/")
-		if state.MustChangePassword && path != "/api/v1/admin/me" && path != "/api/v1/admin/password" {
+		if !optional && state.MustChangePassword && path != "/api/v1/admin/me" && path != "/api/v1/admin/password" {
 			return response.CodedError(c, 403, "PASSWORD_CHANGE_REQUIRED", "password change required")
 		}
 		c.Locals("admin_id", claims.AdminID)

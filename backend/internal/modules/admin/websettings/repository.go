@@ -183,6 +183,12 @@ func (r Repository) Update(ctx context.Context, operation Operation, revision in
 		}
 		// Older clients omit the extension; preserve the draft extension rather
 		// than erasing it on a legacy branding edit. Send {} to explicitly clear it.
+		if settings.LogoDimensions == nil {
+			settings.LogoDimensions = w.Draft.LogoDimensions
+		}
+		if settings.Favicon == nil {
+			settings.Favicon = w.Draft.Favicon
+		}
 		if settings.Presentation == nil {
 			settings.Presentation = w.Draft.Presentation
 		}
@@ -194,6 +200,9 @@ func (r Repository) Update(ctx context.Context, operation Operation, revision in
 			if assets[id] == "" {
 				return Workspace{}, ErrUnknownAsset
 			}
+		}
+		if id := settings.FaviconID(); id != "" && !IsFaviconAsset(assets[id]) {
+			return Workspace{}, fmt.Errorf("%w: choose an image uploaded as a favicon", ErrUnknownAsset)
 		}
 		w.Draft = *settings
 		if operation == Publish {

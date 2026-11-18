@@ -164,7 +164,7 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if err := png.Encode(&imageData, image.NewRGBA(image.Rect(0, 0, 16, 16))); err != nil {
 		t.Fatal(err)
 	}
-	upload := func(contents []byte, want int, code string) (id string) {
+	upload := func(contents []byte, want int, code string, purpose ...string) (id string) {
 		t.Helper()
 		var body bytes.Buffer
 		form := multipart.NewWriter(&body)
@@ -178,7 +178,11 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		if err = form.Close(); err != nil {
 			t.Fatal(err)
 		}
-		req := httptest.NewRequest(http.MethodPost, api+"/assets", &body)
+		uploadPath := api + "/assets"
+		if len(purpose) > 0 {
+			uploadPath += "?purpose=" + purpose[0]
+		}
+		req := httptest.NewRequest(http.MethodPost, uploadPath, &body)
 		req.Header.Set("Content-Type", form.FormDataContentType())
 		req.Header.Set("Authorization", "Bearer "+ownerJWT)
 		res, err := app.Test(req)
@@ -360,6 +364,95 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	check("GET", public, "", nil, 200, &live)
 	if live.Settings.Presentation.Founder.Name != "" || live.Assets[founderImage] != "" {
 		t.Fatal("restoring hidden founder publication leaked private content")
+	}
+
+	// Independent favicon lifecycle, using the same authenticated upload and snapshots.
+	check("GET", api, ownerJWT, nil, 200, &w)
+	badFav := w.Draft
+	normalImage := s.Logo
+	badFav.Favicon = &normalImage
+	check("PUT", api, ownerJWT, map[string]any{"settings": badFav, "revision": w.Revision}, 422, nil)
+	var square bytes.Buffer
+	png.Encode(&square, image.NewNRGBA(image.Rect(0, 0, 180, 180)))
+	favicon := upload(square.Bytes(), 201, "", "favicon")
+	upload([]byte{0, 0, 1, 0}, 422, "WEBSITE_FAVICON_INVALID", "favicon")
+	var rectangle bytes.Buffer
+	png.Encode(&rectangle, image.NewNRGBA(image.Rect(0, 0, 32, 48)))
+	upload(rectangle.Bytes(), 422, "WEBSITE_FAVICON_INVALID", "favicon")
+	custom := w.Draft
+	custom.Favicon = &favicon
+	check("PUT", api, ownerJWT, map[string]any{"settings": custom, "revision": w.Revision}, 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.FaviconID() != "" || live.Assets[favicon] != "" {
+		t.Fatal("draft favicon leaked")
+	}
+	check("POST", api+"/publish", ownerJWT, map[string]any{"settings": custom, "revision": w.Revision}, 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.FaviconID() != favicon || !websettings.IsFaviconAsset(live.Assets[favicon]) {
+		t.Fatal("favicon not published")
+	}
+	legacy = w.Draft
+	legacy.Favicon = nil
+	check("PUT", api, ownerJWT, map[string]any{"settings": legacy, "revision": w.Revision}, 200, &w)
+	if w.Draft.FaviconID() != favicon {
+		t.Fatal("legacy save erased favicon")
+	}
+	removed := w.Draft
+	empty := ""
+	removed.Favicon = &empty
+	check("PUT", api, ownerJWT, map[string]any{"settings": removed, "revision": w.Revision}, 200, &w)
+	check("POST", api+"/discard", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
+	if w.Draft.FaviconID() != favicon {
+		t.Fatal("discard did not restore favicon")
+	}
+	check("POST", api+"/publish", ownerJWT, map[string]any{"settings": removed, "revision": w.Revision}, 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.FaviconID() != "" || live.Assets[favicon] != "" {
+		t.Fatal("favicon removal not public")
+	}
+	check("POST", api+"/restore", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
+	if w.Published.FaviconID() != favicon {
+		t.Fatal("restore lost favicon")
+	}
+
+	// Logo-only display and independent dimensions share the existing lifecycle.
+	check("GET", api, ownerJWT, nil, 200, &w)
+	logoOnly := w.Draft
+	logoOnly.Name = ""
+	logoOnly.Logo = s.Logo
+	logoOnly.LogoDimensions = &websettings.LogoDimensions{HeaderWidth: 240, HeaderHeight: 64, LoginWidth: 360, LoginHeight: 96}
+	check("PUT", api, ownerJWT, map[string]any{"settings": logoOnly, "revision": w.Revision}, 200, &w)
+	if w.Draft.Name != "" || w.Draft.LogoDimensions.HeaderWidth != 240 {
+		t.Fatal("logo controls not saved")
+	}
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.Name == "" {
+		t.Fatal("unpublished logo-only draft leaked")
+	}
+	check("POST", api+"/publish", ownerJWT, map[string]any{"settings": logoOnly, "revision": w.Revision}, 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.Name != "" || live.Assets[logoOnly.Logo] == "" || live.Settings.LogoDimensions.LoginWidth != 360 {
+		t.Fatal("logo-only publication lost data")
+	}
+	invalidLogo := logoOnly
+	invalidLogo.Logo = ""
+	check("PUT", api, ownerJWT, map[string]any{"settings": invalidLogo, "revision": w.Revision}, 422, nil)
+	invalidLogo.Logo = uuid.NewString()
+	check("PUT", api, ownerJWT, map[string]any{"settings": invalidLogo, "revision": w.Revision}, 422, nil)
+	legacyLogo := logoOnly
+	legacyLogo.LogoDimensions = nil
+	check("PUT", api, ownerJWT, map[string]any{"settings": legacyLogo, "revision": w.Revision}, 200, &w)
+	if w.Draft.LogoDimensions == nil || w.Draft.LogoDimensions.LoginWidth != 360 {
+		t.Fatal("legacy save erased dimensions")
+	}
+	check("POST", api+"/restore", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
+	if w.Published.Name == "" {
+		t.Fatal("restore did not preserve prior identity")
 	}
 
 }

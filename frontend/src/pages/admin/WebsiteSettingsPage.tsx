@@ -3,7 +3,7 @@ import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import { LoginPreview } from '../../components/website/LoginPresentation';
-import { defaultWebsiteSettings, websiteImageAccept, websiteSettingsService, type WebsiteSettings, type WebsiteWorkspace } from '../../services/websiteSettings';
+import { defaultWebsiteSettings, websiteImageAccept, websiteFaviconAccept, websiteSettingsService, type WebsiteSettings, type WebsiteWorkspace } from '../../services/websiteSettings';
 import PresentationEditor from '../../components/website/PresentationEditor';
 import './website-settings.css';
 
@@ -11,7 +11,7 @@ const fonts = [['sans', 'Sans serif'], ['serif', 'Serif'], ['mono', 'Monospace']
 const weights = [[400, 'Regular · 400'], [500, 'Medium · 500'], [600, 'Semibold · 600'], [700, 'Bold · 700']] as const;
 
 type Action = 'save' | 'publish' | 'discard' | 'restore';
-type ImageField = 'logo' | 'alternate_logo' | 'icon' | 'background_image' | 'owner_avatar';
+type ImageField = 'logo' | 'alternate_logo' | 'icon' | 'background_image' | 'owner_avatar' | 'favicon';
 
 const success: Record<Action, string> = {
   save: 'Draft saved. The public sign-in page is unchanged.',
@@ -70,8 +70,8 @@ function Range({ label, value, min, max, unit, onChange }: {
   </label>;
 }
 
-function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove }: {
-  label: string; id: string; url?: string; disabled: boolean; pending: boolean;
+function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove, accept = websiteImageAccept }: {
+  label: string; id: string; url?: string; accept?: string; disabled: boolean; pending: boolean;
   onUpload: (file: File) => void; onRemove: () => void;
 }) {
   const [brokenURL, setBrokenURL] = useState('');
@@ -86,7 +86,7 @@ function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove }: {
     <div className="website-asset-actions">
       <label className="website-upload-button">
         {id ? 'Replace' : 'Upload'}
-        <input type="file" aria-label={id ? `Replace ${label}` : `Upload ${label}`} accept={websiteImageAccept} disabled={disabled}
+        <input type="file" aria-label={id ? `Replace ${label}` : `Upload ${label}`} accept={accept} disabled={disabled}
           onChange={event => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
@@ -139,7 +139,7 @@ export default function WebsiteSettingsPage() {
     active.current = true;
     setPending(field); setError(''); setNotice('');
     try {
-      const asset = await websiteSettingsService.upload(file);
+      const asset = await websiteSettingsService.upload(file, field === 'favicon' ? 'favicon' : undefined);
       setWorkspace(current => current && { ...current, assets: { ...current.assets, [asset.id]: asset.url } });
       if (onSelected) onSelected(asset.id); else update(field as ImageField, asset.id);
       setNotice('Image uploaded. Save a draft or publish to keep this selection.');
@@ -160,6 +160,7 @@ export default function WebsiteSettingsPage() {
         : action === 'discard' ? await websiteSettingsService.discard(revision)
         : await websiteSettingsService.restore(revision);
       apply(result);
+      if (action === 'publish' || action === 'restore') window.dispatchEvent(new Event('superso:website-published'));
       setConfirm(null);
       setNotice(success[action]);
     } catch (cause) {
@@ -179,12 +180,14 @@ export default function WebsiteSettingsPage() {
       : <p role="status">Loading website settings…</p>}
   </div>;
 
+  const dimensions = editor.logo_dimensions ?? { header_width: 30, header_height: 30, login_width: editor.logo_size, login_height: editor.logo_size };
+  const resizeLogo = (key: keyof typeof dimensions, value: number) => update('logo_dimensions', { ...dimensions, [key]: value });
   const unsaved = !sameSettings(editor, workspace.draft);
   const unpublished = !sameSettings(editor, workspace.published);
   const hasDraft = !sameSettings(workspace.draft, workspace.published ?? defaultWebsiteSettings);
   const canDiscard = unsaved || hasDraft;
   const status = unsaved ? 'Unsaved edits' : hasDraft ? 'Saved draft' : workspace.published ? 'Published' : 'Not published yet';
-  const asset = (field: ImageField, label: string) => <ImageAsset label={label} id={editor[field]} url={workspace.assets[editor[field]]}
+  const asset = (field: ImageField, label: string) => <ImageAsset label={label} id={editor[field] ?? ''} url={workspace.assets[editor[field] ?? '']} accept={field === 'favicon' ? websiteFaviconAccept : websiteImageAccept}
     pending={pending === field} disabled={pending !== null} onUpload={file => void upload(field, file)} onRemove={() => update(field, '')} />;
   return <div className="website-settings">
     <header className="website-settings-heading">
@@ -216,15 +219,20 @@ export default function WebsiteSettingsPage() {
         <fieldset disabled={pending !== null} className="website-settings-fieldset">
           <Section id="website-branding" index="01" title="Login branding" description="Give your sign-in page a recognizable identity.">
             <div className="website-fields">
-              <Input label="Platform display name" value={editor.name} onChange={event => update('name', event.target.value)} required maxLength={80} />
+              <Input label="Platform display name" value={editor.name} onChange={event => update('name', event.target.value)} required={!editor.logo || !workspace.assets[editor.logo]} maxLength={80} />
               <TextArea label="Brand description" value={editor.description} onChange={value => update('description', value)} maxLength={240} />
             </div>
-            <div className="website-assets">{asset('logo', 'Main logo')}{asset('alternate_logo', 'Alternate logo')}{asset('icon', 'Brand mark')}{asset('background_image', 'Background image')}</div>
-            <p className="website-settings-hint">Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB and 4 megapixels each. These assets are for public branding. Only upload images intended for public use.</p>
+            <p className="website-settings-hint">Leave the display name empty for logo-only branding when a Main logo is selected. Accessible and failed-image fallbacks remain Superso Live.</p>
+            <div className="website-assets">{asset('logo', 'Main logo')}{asset('alternate_logo', 'Alternate logo')}{asset('icon', 'Brand mark')}{asset('background_image', 'Background image')}{asset('favicon', 'Website favicon')}</div>
+            <p className="website-settings-hint">Favicon: square PNG or WebP, 16–1024 px per side, up to 2 MiB; prepared as a 64 px PNG. ICO/SVG are not accepted. Removing and publishing restores the default browser icon. Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB and 4 megapixels each. These assets are for public branding. Only upload images intended for public use.</p>
             <div className="website-fields website-fields-pair">
-              <Range label="Logo size" value={editor.logo_size} min={24} max={96} unit=" px" onChange={value => update('logo_size', value)} />
+              <Range label="Header logo width" value={dimensions.header_width} min={24} max={400} unit=" px" onChange={v => resizeLogo('header_width', v)} />
+              <Range label="Header logo maximum height" value={dimensions.header_height} min={24} max={120} unit=" px" onChange={v => resizeLogo('header_height', v)} />
+              <Range label="Login logo width" value={dimensions.login_width} min={24} max={600} unit=" px" onChange={v => resizeLogo('login_width', v)} />
+              <Range label="Login logo maximum height" value={dimensions.login_height} min={24} max={200} unit=" px" onChange={v => resizeLogo('login_height', v)} />
               <SelectField label="Logo placement" value={editor.logo_placement} options={ [['start', 'Start'], ['center', 'Center']] } onChange={value => update('logo_placement', value)} />
             </div>
+            <p className="website-settings-hint">For a horizontal wordmark, increase width and maximum height together. Dimensions include transparent padding in the source file; a tightly exported logo uses the available space best. Logos are never cropped or stretched. The brand mark and favicon keep their own sizes.</p>
           </Section>
           <Section id="website-content" index="02" title="Welcome content" description="Introduce the platform and give developers useful context before sign-in.">
             <div className="website-fields">

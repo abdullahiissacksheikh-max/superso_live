@@ -52,9 +52,54 @@ async function main() {
   try {
     const admin = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     const guest = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const identityRequests = [];
+    const guestErrors = [];
+    guest.on('request', request => { if (request.url().endsWith('/admin/me')) identityRequests.push(request.url()); });
+    guest.on('console', message => { if (message.type() === 'error') guestErrors.push(message.text()); });
+    await guest.goto(ui + '/login');
+    await guest.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    await guest.reload();
+    await guest.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    assert.equal(identityRequests.length, 0);
+    assert.equal(guestErrors.length, 0, 'fresh/refresh guest login has no console errors');
+    const privateContext = await browser.newContext();
+    const privatePage = await privateContext.newPage();
+    let privateProbes = 0;
+    privatePage.on('request', request => { if (request.url().endsWith('/admin/me')) privateProbes++; });
+    await privatePage.goto(ui + '/login');
+    await privatePage.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    assert.equal(privateProbes, 0);
+    const { createHmac } = require('node:crypto');
+    const now = Math.floor(Date.now()/1000);
+    const expiredHead = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+    const expiredBody = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(token.split('.')[1], 'base64url')), exp: now - 60, nbf: now - 3600, iat: now - 3600 })).toString('base64url');
+    const expiredSignature = createHmac('sha256', process.env.JWT_SECRET).update(expiredHead + '.' + expiredBody).digest('base64url');
+    const expiredCookie = expiredHead + '.' + expiredBody + '.' + expiredSignature;
+    await privateContext.addCookies([{ name: 'superso_session', value: expiredCookie, domain: 'localhost', path: '/api/v1', httpOnly: true, sameSite: 'Strict' }]);
+    const stale = privatePage.waitForResponse(r => r.url() === api + '/session');
+    await privatePage.reload();
+    assert.equal((await stale).status(), 200);
+    await privatePage.getByRole('button', { name: 'Sign in', exact: true }).waitFor();
+    assert.equal(privateProbes, 0);
+    assert.ok(!(await privateContext.cookies()).some(c => c.name === 'superso_session'));
+    await privatePage.getByLabel('Email', { exact: true }).fill('invalid@example.test');
+    await privatePage.getByLabel('Password', { exact: true }).fill('Invalid-fixture-password');
+    await privatePage.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await privatePage.getByRole('alert').waitFor();
+    await privateContext.close();
+    assert.equal((await call('/admin/me')).status, 401);
+    assert.equal((await call('/session')).status, 200);
+    assert.equal((await call('/session')).data, null);
+    console.log('PASS fresh/refresh/private/stale-cookie login without protected identity requests; invalid credentials and protected endpoint denial');
     await admin.goto(ui + '/login');
     await admin.getByLabel('Email', { exact: true }).fill(email);
     await admin.getByLabel('Password', { exact: true }).fill(password);
+    const loginPassword=admin.getByLabel('Password',{exact:true});
+    assert.equal(await loginPassword.getAttribute('type'),'password');
+    await admin.getByRole('button',{name:'Show password',exact:true}).focus();await admin.keyboard.press('Enter');
+    assert.equal(await loginPassword.getAttribute('type'),'text');assert.ok(await loginPassword.inputValue()===password);
+    await admin.getByRole('button',{name:'Hide password',exact:true}).click();
+    assert.equal(await loginPassword.getAttribute('type'),'password');assert.ok(await loginPassword.inputValue()===password);
     await admin.getByRole('button', { name: 'Sign in', exact: true }).click();
     await admin.waitForURL('**/admin');
     for (const width of [390, 768, 1440]) {
@@ -390,7 +435,7 @@ async function main() {
     const publicLinkColor = await publicVisitor.getByRole('link', { name: /Example professional profile/ }).evaluate(el => getComputedStyle(el).color);
     assert.equal(previewLinkColor, publicLinkColor, 'public link colors match the shared preview theme');
     await publicVisitor.setViewportSize({ width: 390, height: 844 });
-    await publicVisitor.locator('.website-public-navigation summary').click();
+    await publicVisitor.getByRole('button', { name: 'Open navigation', exact: true }).click();
     assert.ok(await publicVisitor.getByRole('navigation', { name: 'Mobile public navigation' }).getByRole('link', { name: 'Founder', exact: true }).isVisible());
     // Hiding optional identity/navigation still leaves Sign In accessible.
     await admin.locator('summary').filter({ hasText: /^Header and navigation$/ }).click();
@@ -402,6 +447,167 @@ async function main() {
     assert.equal(await publicVisitor.getByRole('heading', { name: 'Example founder fixture', exact: true }).count(), 0);
     assert.ok(await publicVisitor.getByRole('link', { name: 'Sign In', exact: true }).isVisible());
 
+
+    // Upload success is mocked; asset registration and snapshot mutations use the
+    // real disposable database/API. No Cloudinary writes occur in this fixture.
+    const { execFileSync } = require('node:child_process');
+    const { randomUUID } = require('node:crypto');
+    const dbName = process.env.WEBSITE_TEST_DB;
+    assert.match(dbName, /^superso_website_test_[0-9_]+$/);
+    const faviconID = randomUUID();
+    const faviconURL = 'https://res.cloudinary.com/website-favicon-test/image/upload/f_png,c_fit,w_64,h_64/fixture.png';
+    execFileSync('psql', ['-h', '/tmp', '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-c',
+      `INSERT INTO website_login_assets(id,url) VALUES ('${faviconID}','${faviconURL}')`], { stdio: 'ignore' });
+    const faviconFile = await imageFile('#7864d9');
+    for (const page of [admin, guest, publicVisitor]) await page.route('https://res.cloudinary.com/website-favicon-test/**', route => route.fulfill({ contentType: 'image/png', body: faviconFile.buffer }));
+    await admin.route('**/admin/website-settings/assets?purpose=favicon', route => route.fulfill({ status: 201, json: { success: true, data: { id: faviconID, url: faviconURL } } }));
+    const defaultIcon = '/favicon.svg';
+    assert.ok((await publicVisitor.locator('link[rel="icon"]').getAttribute('href')).endsWith(defaultIcon));
+    await admin.getByLabel('Upload Website favicon', { exact: true }).setInputFiles(faviconFile);
+    await admin.getByLabel('Replace Website favicon', { exact: true }).waitFor();
+    await admin.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await admin.getByText('Draft saved', { exact: false }).waitFor();
+    assert.ok(!(await call(publicPath)).data.settings.favicon);
+    await admin.reload();
+    await admin.getByLabel('Replace Website favicon', { exact: true }).waitFor();
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await admin.waitForFunction(id => document.querySelector('link[rel="icon"]')?.href.includes('v=' + id), faviconID);
+    await publicVisitor.reload();
+    await publicVisitor.waitForFunction(id => document.querySelector('link[rel="icon"]')?.href.includes('v=' + id), faviconID);
+    await guest.reload();
+    await guest.waitForURL('**/dashboard');
+    await guest.waitForFunction(id => document.querySelector('link[rel="icon"]')?.href.includes('v=' + id), faviconID);
+    await guest.getByRole('button', { name: 'Account menu', exact: true }).click();
+    await guest.getByRole('menuitem', { name: 'My Profile', exact: true }).click();
+    await guest.waitForURL('**/dashboard/profile');
+    assert.ok((await guest.locator('link[rel="icon"]').getAttribute('href')).includes(faviconID));
+    await admin.getByRole('button', { name: 'Remove Website favicon', exact: true }).click();
+    await admin.getByRole('button', { name: 'Discard changes', exact: true }).click();
+    await admin.getByRole('dialog').getByRole('button', { name: 'Discard changes', exact: true }).click();
+    await admin.getByText('Unpublished changes discarded.', { exact: true }).waitFor();
+    await admin.getByLabel('Replace Website favicon', { exact: true }).waitFor();
+    await admin.getByRole('button', { name: 'Remove Website favicon', exact: true }).click();
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await admin.waitForFunction(() => document.querySelector('link[rel="icon"]')?.getAttribute('href') === '/favicon.svg');
+    await publicVisitor.reload();
+    await publicVisitor.waitForFunction(() => document.querySelector('link[rel="icon"]')?.getAttribute('href') === '/favicon.svg');
+    await admin.getByRole('button', { name: 'Restore previous publication', exact: true }).click();
+    await admin.getByRole('button', { name: 'Restore publication', exact: true }).click();
+    await admin.getByText('Previous publication restored.', { exact: true }).waitFor();
+    await admin.waitForFunction(id => document.querySelector('link[rel="icon"]')?.href.includes('v=' + id), faviconID);
+    console.log('PASS favicon upload preview, draft isolation, save/reload/publish, public/admin/developer route icon, client navigation, removal/default and restore (mock CDN/upload; real database)');
+
+    // Branding-quality regression: real editor + snapshots, local wordmark fixture.
+    let brandWorkspace = (await call(settingsPath, { token })).data;
+    const brandSettings = brandWorkspace.draft;
+    brandSettings.presentation.header.visible = true;
+    brandSettings.presentation.header.contact_visible = true;
+    brandSettings.presentation.header.navigation = [
+      ['Platform','#platform'],['Capabilities','#capabilities'],['About','#founder'],['Projects','#projects'],['Contact','#contact'],['Contact','#contact'],
+    ].map(([label,url],order) => ({kind:'website',label,url,order,visible:true}));
+    brandSettings.presentation.founder.visible = true;
+    assert.equal((await call(settingsPath + '/publish', {method:'POST',token,data:{settings:brandSettings,revision:brandWorkspace.revision}})).status,200);
+    await admin.reload();
+    await admin.getByLabel('Platform display name', {exact:true}).waitFor();
+    const wordmarkID=randomUUID();
+    const wordmarkURL='https://res.cloudinary.com/website-wordmark-test/image/upload/wordmark.png';
+    execFileSync('psql',['-h','/tmp','-d',dbName,'-v','ON_ERROR_STOP=1','-c',`INSERT INTO website_login_assets(id,url) VALUES ('${wordmarkID}','${wordmarkURL}')`],{stdio:'ignore'});
+    const wordmarkBytes=Buffer.from(await admin.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=1200;c.height=320;const ctx=c.getContext('2d');ctx.fillStyle='#8582ef';ctx.font='bold 150px Arial';ctx.fillText('Superso Live',70,215);return c.toDataURL('image/png').split(',')[1];
+    }),'base64');
+    for(const page of [admin,guest,publicVisitor]) await page.route('https://res.cloudinary.com/website-wordmark-test/**',route=>route.fulfill({contentType:'image/png',body:wordmarkBytes}));
+    await admin.route('**/admin/website-settings/assets',route=>route.fulfill({status:201,json:{success:true,data:{id:wordmarkID,url:wordmarkURL}}}));
+    await admin.getByLabel('Upload Main logo',{exact:true}).setInputFiles({name:'wordmark.png',mimeType:'image/png',buffer:wordmarkBytes});
+    await admin.getByLabel('Replace Main logo',{exact:true}).waitFor();
+    await admin.getByLabel('Platform display name',{exact:true}).fill('');
+    assert.equal(await admin.getByLabel('Platform display name',{exact:true}).evaluate(el=>el.required),false);
+    for(const [label,value] of [['Header logo width',240],['Header logo maximum height',64],['Login logo width',360],['Login logo maximum height',96]]){
+      await admin.getByLabel(label,{exact:true}).evaluate((el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,String(v));el.dispatchEvent(new Event('input',{bubbles:true}));},value);
+    }
+    await admin.getByRole('button',{name:'Save draft',exact:true}).click();await admin.getByText('Draft saved',{exact:false}).waitFor();
+    await admin.reload();assert.equal(await admin.getByLabel('Platform display name',{exact:true}).inputValue(),'');
+    assert.equal(await admin.getByLabel('Header logo width',{exact:true}).inputValue(),'240');
+    await admin.getByRole('button',{name:'Publish changes',exact:true}).click();await admin.getByText('Published. The sign-in page',{exact:false}).waitFor();
+    await publicVisitor.reload();await publicVisitor.locator('.website-public-identity img').waitFor();
+    assert.equal(await publicVisitor.locator('.website-public-identity > span').count(),0);
+    assert.equal(await publicVisitor.locator('.website-login__identity > span').count(),0);
+    assert.equal(await publicVisitor.locator('.website-public-identity img').getAttribute('alt'),'Superso Live');
+    for(const brandingTheme of ['dark','light']) {
+      await admin.getByLabel('Appearance',{exact:true}).selectOption(brandingTheme);
+      await admin.getByRole('button',{name:'Publish changes',exact:true}).click();await admin.getByText('Published. The sign-in page',{exact:false}).waitFor();
+      await publicVisitor.reload();await publicVisitor.locator(`.website-login[data-theme="${brandingTheme}"]`).waitFor();
+    for(const width of [320,375,390,768,1024,1280,1440]){
+      await publicVisitor.setViewportSize({width,height:1000});
+      assert.ok(await publicVisitor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no overflow at '+width);
+      const compact=width<=1024;
+      const menu=publicVisitor.getByRole('button',{name:'Open navigation',exact:true});
+      assert.equal(await menu.isVisible(),compact,'menu mode at '+width);
+      if(compact){
+        await menu.focus();await publicVisitor.keyboard.press('Enter');
+        const first=publicVisitor.getByRole('navigation',{name:'Mobile public navigation'}).getByRole('link',{name:'Platform',exact:true});
+        await first.waitFor();assert.ok(await first.evaluate(el=>el===document.activeElement));
+        await publicVisitor.keyboard.press('Escape');assert.ok(await menu.evaluate(el=>el===document.activeElement));
+        await menu.click();await publicVisitor.getByLabel('Email',{exact:true}).click();assert.equal(await menu.getAttribute('aria-expanded'),'false');
+        await menu.click();await publicVisitor.getByRole('navigation',{name:'Mobile public navigation'}).getByRole('link',{name:'Contact',exact:true}).click();
+        assert.equal(new URL(publicVisitor.url()).hash,'#contact');assert.equal(await menu.getAttribute('aria-expanded'),'false');
+      }else{
+        assert.equal(await publicVisitor.getByRole('navigation',{name:'Public navigation'}).getByRole('link',{name:'Contact',exact:true}).count(),1);
+        assert.equal(await publicVisitor.locator('.website-public-desktop-contact').count(),0);
+      }
+      const logo=publicVisitor.locator('.website-public-identity img');
+      const aspect=await logo.evaluate(el=>{const r=el.getBoundingClientRect();return {display:r.width/r.height,natural:el.naturalWidth/el.naturalHeight,fit:getComputedStyle(el).objectFit};});
+      assert.ok(Math.abs(aspect.display-aspect.natural)<0.02);assert.equal(aspect.fit,'contain');
+      await publicVisitor.getByRole('link',{name:'Sign In',exact:true}).focus();await publicVisitor.keyboard.press('Enter');
+      assert.ok(await publicVisitor.getByLabel('Email',{exact:true}).evaluate(el=>el===document.activeElement));
+      await publicVisitor.screenshot({path:`/tmp/superso-branding-${brandingTheme}-${width}.png`,fullPage:true});
+    }
+    }
+    await publicVisitor.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await publicVisitor.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior),'smooth');
+    await publicVisitor.getByRole('navigation',{name:'Public navigation'}).getByRole('link',{name:'Platform',exact:true}).click();
+    await publicVisitor.getByRole('navigation',{name:'Public navigation'}).getByRole('link',{name:'Projects',exact:true}).click();
+    await publicVisitor.goBack();assert.equal(new URL(publicVisitor.url()).hash,'#platform');
+    await publicVisitor.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await publicVisitor.locator('html').evaluate(el=>getComputedStyle(el).scrollBehavior),'auto');
+    await publicVisitor.goto(ui+'/login#contact');await publicVisitor.locator('#contact').waitFor();
+    await publicVisitor.waitForFunction(()=>{const r=document.getElementById('contact').getBoundingClientRect();return r.top>=0 && r.top<innerHeight && r.bottom<=innerHeight+10;});
+    assert.equal(new URL(publicVisitor.url()).hash,'#contact');
+    // True Chrome default zoom in a disposable persistent browser profile.
+    const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+    const zoomDir = fs.mkdtempSync(path.join(os.tmpdir(),'superso-branding-zoom-'));
+    let zoomContext;
+    try {
+      zoomContext = await chromium.launchPersistentContext(zoomDir,{channel:'chrome',headless:true,viewport:{width:1440,height:1000}});
+      await zoomContext.route('https://res.cloudinary.com/website-wordmark-test/**',route=>route.fulfill({contentType:'image/png',body:wordmarkBytes}));
+      await zoomContext.route('https://res.cloudinary.com/website-favicon-test/**',route=>route.fulfill({contentType:'image/png',body:faviconFile.buffer}));
+      const zoomSettings=await zoomContext.newPage();await zoomSettings.goto('chrome://settings/appearance');
+      await zoomSettings.evaluate(()=>chrome.settingsPrivate.setDefaultZoom(2));
+      assert.equal(await zoomSettings.evaluate(()=>new Promise(resolve=>chrome.settingsPrivate.getDefaultZoom(resolve))),2);
+      await zoomSettings.goto(ui+'/login');await zoomSettings.getByRole('button',{name:'Sign in',exact:true}).waitFor();
+      assert.equal(await zoomSettings.evaluate(()=>innerWidth),720);
+      assert.ok(await zoomSettings.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      assert.ok(await zoomSettings.getByRole('button',{name:'Open navigation',exact:true}).isVisible());
+      await zoomSettings.getByRole('link',{name:'Sign In',exact:true}).click();
+      assert.ok(await zoomSettings.getByLabel('Email',{exact:true}).evaluate(el=>el===document.activeElement));
+      await zoomSettings.evaluate(()=>window.scrollTo(0,0));
+      // Chromium's full-page clip coordinates differ at native zoom. Capture
+      // the un-clipped browser surface rather than a CSS-sized full-page clip.
+      const zoomCDP=await zoomContext.newCDPSession(zoomSettings);
+      const zoomShot=await zoomCDP.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false,fromSurface:true});
+      fs.writeFileSync('/tmp/superso-branding-200-percent.png',Buffer.from(zoomShot.data,'base64'));await zoomCDP.detach();
+    } finally { await zoomContext?.close();fs.rmSync(zoomDir,{recursive:true,force:true}); }
+    // A failed wordmark must restore visible accessible branding.
+    await publicVisitor.route('https://res.cloudinary.com/website-wordmark-test/**',route=>route.abort());
+    await publicVisitor.reload();await publicVisitor.locator('.website-public-identity').getByText('Superso Live',{exact:true}).waitFor();
+    await publicVisitor.unroute('https://res.cloudinary.com/website-wordmark-test/**');
+    // Empty name without a main logo is rejected before save.
+    await admin.getByRole('button',{name:'Remove Main logo',exact:true}).click();
+    assert.equal(await admin.getByLabel('Platform display name',{exact:true}).evaluate(el=>el.checkValidity()),false);
+    await admin.getByLabel('Platform display name',{exact:true}).fill('Superso Live');
+    await admin.getByRole('button',{name:'Discard changes',exact:true}).click();await admin.getByRole('dialog').getByRole('button',{name:'Discard changes',exact:true}).click();await admin.getByText('Unpublished changes discarded.',{exact:true}).waitFor();
+    console.log('PASS logo-only validation, fallback, rectangular controls, persistence, Contact deduplication, seven widths, menu focus/Escape/outside/hash closing, direct hashes, reduced motion, real Chrome 200% zoom and Sign In focus');
     for (const theme of ['dark', 'light']) {
       if (await admin.locator('html').getAttribute('data-theme') !== theme) await admin.getByRole('button', { name: /^Switch to .* mode$/ }).click();
       for (const width of [390, 768, 1440]) {

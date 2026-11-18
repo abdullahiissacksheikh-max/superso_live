@@ -1,5 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import Button from '../ui/Button';
+import BrandIdentity from './BrandIdentity';
+import { useEffect, useRef } from 'react';
 import Input from '../ui/Input';
 import { defaultWebsiteSettings, type WebsiteSettings } from '../../services/websiteSettings';
 import { presentationDefaults } from '../../services/websitePresentation';
@@ -86,6 +88,10 @@ export default function LoginPresentation({
     '--login-accent-ink': accentText(accent),
     '--login-radius': `${config.radius}px`,
     '--login-logo-size': `${config.logo_size}px`,
+    '--header-logo-width': `${config.logo_dimensions?.header_width ?? 30}px`,
+    '--header-logo-height': `${config.logo_dimensions?.header_height ?? 30}px`,
+    '--presentation-logo-width': `${config.logo_dimensions?.login_width ?? config.logo_size}px`,
+    '--presentation-logo-height': `${config.logo_dimensions?.login_height ?? config.logo_size}px`,
     '--login-heading-font': fonts[config.heading_font] ?? fonts.sans,
     '--login-body-font': fonts[config.body_font] ?? fonts.sans,
     '--login-form-font': fonts[config.form_font] ?? fonts.sans,
@@ -111,6 +117,14 @@ export default function LoginPresentation({
   const email = config.owner_public && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.owner_email) ? config.owner_email : '';
   const contact = config.owner_public ? safeUrl(config.contact_link) : undefined;
   const showOwner = config.owner_public && (config.owner_name || config.owner_intro || ownerImage || email || contact);
+  const initialHashHandled = useRef(false);
+  useEffect(() => {
+    if (preview || initialHashHandled.current || !window.location.hash) return;
+    let id: string;
+    try { id = decodeURIComponent(window.location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (target) { initialHashHandled.current = true; target.scrollIntoView({ block: 'start' }); }
+  }, [preview, settings]);
   const hasSecondaryHeroCta = Boolean(hero.secondary_cta && hasContact(presentation));
   const hasHeroCopy = Boolean(
     hero.headline || hero.eyebrow || hero.description || hero.value_proposition ||
@@ -145,8 +159,7 @@ export default function LoginPresentation({
           </svg>
           <div className="website-login__identity-bar">
             <div className="website-login__identity">
-              <LoginImage key={brandImages.join('|')} className="website-login__logo" sources={brandImages} fallback={<BrandMark />} />
-              <span>{config.name || defaultWebsiteSettings.name}</span>
+              <BrandIdentity name={config.name} sources={brandImages} imageClass="website-login__logo" fallback={<BrandMark />} />
             </div>
             {config.announcement && <p className="website-login__announcement">{config.announcement}</p>}
           </div>

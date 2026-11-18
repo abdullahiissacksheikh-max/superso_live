@@ -8,6 +8,9 @@ import (
 
 // RegisterAdminRoutes mounts all admin endpoints onto the provided router.
 func RegisterAdminRoutes(router fiber.Router, h *handler.AdminHandler, jwtSecret string) {
+	// Cookie restoration is safe for guests; identity is returned only after
+	// the same JWT, account, role and session-version checks used by /admin/me.
+	router.Get("/session", func(c *fiber.Ctx) error { c.Set(fiber.HeaderCacheControl, "no-store"); return c.Next() }, middleware.OptionalDashboardSession(jwtSecret), h.Me)
 	admin := router.Group("/admin")
 	admin.Use(func(c *fiber.Ctx) error { c.Set(fiber.HeaderCacheControl, "no-store"); return c.Next() })
 
