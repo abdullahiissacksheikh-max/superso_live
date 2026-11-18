@@ -4,6 +4,7 @@ import Input from '../../components/ui/Input';
 import Modal from '../../components/ui/Modal';
 import { LoginPreview } from '../../components/website/LoginPresentation';
 import { defaultWebsiteSettings, websiteImageAccept, websiteSettingsService, type WebsiteSettings, type WebsiteWorkspace } from '../../services/websiteSettings';
+import PresentationEditor from '../../components/website/PresentationEditor';
 import './website-settings.css';
 
 const fonts = [['sans', 'Sans serif'], ['serif', 'Serif'], ['mono', 'Monospace']] as const;
@@ -98,14 +99,14 @@ function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove }: {
 }
 
 function sameSettings(a: WebsiteSettings, b: WebsiteSettings | null) {
-  return Boolean(b && (Object.keys(a) as (keyof WebsiteSettings)[]).every(key => a[key] === b[key]));
+  return Boolean(b && JSON.stringify(a) === JSON.stringify(b));
 }
 
 export default function WebsiteSettingsPage() {
   const [workspace, setWorkspace] = useState<WebsiteWorkspace | null>(null);
   const [editor, setEditor] = useState<WebsiteSettings | null>(null);
   const [loadKey, retry] = useState(0);
-  const [pending, setPending] = useState<Action | ImageField | null>(null);
+  const [pending, setPending] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<'discard' | 'restore' | null>(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -133,14 +134,14 @@ export default function WebsiteSettingsPage() {
     setError('');
   }
 
-  async function upload(field: ImageField, file: File) {
+  async function upload(field: string, file: File, onSelected?: (id: string) => void) {
     if (active.current) return;
     active.current = true;
     setPending(field); setError(''); setNotice('');
     try {
       const asset = await websiteSettingsService.upload(file);
       setWorkspace(current => current && { ...current, assets: { ...current.assets, [asset.id]: asset.url } });
-      update(field, asset.id);
+      if (onSelected) onSelected(asset.id); else update(field as ImageField, asset.id);
       setNotice('Image uploaded. Save a draft or publish to keep this selection.');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Image upload failed.');
@@ -166,6 +167,12 @@ export default function WebsiteSettingsPage() {
     } finally { active.current = false; setPending(null); }
   }
 
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => { if (workspace && editor && !sameSettings(editor, workspace.draft)) { event.preventDefault(); event.returnValue = ''; } };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [workspace, editor]);
+
   if (!workspace || !editor) return <div className="website-settings">
     <header className="website-settings-heading"><p>PLATFORM PRESENTATION</p><h1>Website Settings</h1></header>
     {error ? <><p className="website-settings-feedback is-error" role="alert">{error}</p><Button onClick={() => { setError(''); retry(key => key + 1); }}>Retry</Button></>
@@ -185,7 +192,7 @@ export default function WebsiteSettingsPage() {
       <div>Make the Developer Login your own. Preview your changes here before they go live.</div>
     </header>
     <div className="website-settings-toolbar" id="website-edit-controls">
-      <div className="website-publication-state"><span className="website-state-dot" data-live={!unpublished} /><strong>{status}</strong><span>Developer Login</span></div>
+      <div className="website-publication-state"><span className="website-state-dot" data-live={!unpublished} /><strong>{status}</strong><span>Developer Login · Rev {workspace.revision}</span></div>
       <div className="website-toolbar-actions">
         <Button type="button" variant="ghost" disabled={!canDiscard || pending !== null} onClick={() => setConfirm('discard')}>Discard changes</Button>
         <Button type="button" variant="ghost" aria-label="Save draft" isLoading={pending === 'save'} disabled={!unsaved || pending !== null} onClick={() => void run('save')}>Save draft</Button>
@@ -193,6 +200,15 @@ export default function WebsiteSettingsPage() {
       </div>
       <a className="website-preview-jump" href="#website-preview-title">Jump to live preview ↓</a>
     </div>
+    <nav className="website-settings-subnav" aria-label="Website settings sections">
+      <a href="#website-branding">01 Branding</a>
+      <a href="#website-content">02 Welcome</a>
+      <a href="#website-contact">03 Owner card</a>
+      <a href="#website-public-experience">04 Public sections</a>
+      <a href="#website-typography">05 Typography</a>
+      <a href="#website-appearance">06 Appearance</a>
+      <a href="#website-layout">07 Layout</a>
+    </nav>
     {notice && <p className="website-settings-feedback" role="status">{notice}</p>}
     {error && !confirm && <p className="website-settings-feedback is-error" role="alert">{error}</p>}
     <div className="website-settings-columns">
@@ -232,6 +248,9 @@ export default function WebsiteSettingsPage() {
             <p className="website-settings-hint">Uploaded images have public CDN URLs even before publication. Use only an avatar intended for public display.</p>
             <div className="website-assets">{asset('owner_avatar', 'Owner avatar')}</div>
           </Section>
+          <PresentationEditor value={editor.presentation} onChange={value => update('presentation', value)}
+            image={(label, id, onChange) => <ImageAsset label={label} id={id} url={workspace.assets[id]} pending={pending === `presentation:${label}`} disabled={pending !== null}
+              onUpload={file => void upload(`presentation:${label}`, file, onChange)} onRemove={() => onChange('')} />} />
           <Section id="website-typography" index="04" title="Typography" description="Choose a font and weight for each part of the page. The preview updates as you edit.">
             <div className="website-fields website-fields-pair">
               <SelectField label="Heading font" value={editor.heading_font} options={fonts} onChange={value => update('heading_font', value)} />

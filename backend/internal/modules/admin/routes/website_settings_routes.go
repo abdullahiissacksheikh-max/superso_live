@@ -41,7 +41,7 @@ func RegisterWebsiteSettingsRoutes(router fiber.Router, db *database.DB, secret 
 func websiteSettingsMutation(repo websettings.Repository, operation websettings.Operation) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		c.Set(fiber.HeaderCacheControl, "no-store")
-		if len(c.Body()) > 16*1024 {
+		if len(c.Body()) > 128*1024 {
 			return response.Error(c, 413, "settings request exceeds the size limit")
 		}
 		var req struct {

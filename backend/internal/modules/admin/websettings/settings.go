@@ -14,45 +14,46 @@ import (
 )
 
 type Settings struct {
-	Name                string `json:"name"`
-	Description         string `json:"description"`
-	Logo                string `json:"logo"`
-	AlternateLogo       string `json:"alternate_logo"`
-	Icon                string `json:"icon"`
-	BackgroundImage     string `json:"background_image"`
-	Accent              string `json:"accent"`
-	Theme               string `json:"theme"`
-	Background          string `json:"background"`
-	Surface             string `json:"surface"`
-	InputStyle          string `json:"input_style"`
-	BorderStyle         string `json:"border_style"`
-	Radius              int    `json:"radius"`
-	LogoSize            int    `json:"logo_size"`
-	LogoPlacement       string `json:"logo_placement"`
-	Heading             string `json:"heading"`
-	SupportingText      string `json:"supporting_text"`
-	SecondaryText       string `json:"secondary_text"`
-	Announcement        string `json:"announcement"`
-	Footer              string `json:"footer"`
-	OwnerPublic         bool   `json:"owner_public"`
-	OwnerName           string `json:"owner_name"`
-	OwnerEmail          string `json:"owner_email"`
-	OwnerIntro          string `json:"owner_intro"`
-	OwnerAvatar         string `json:"owner_avatar"`
-	ContactLink         string `json:"contact_link"`
-	HeadingFont         string `json:"heading_font"`
-	BodyFont            string `json:"body_font"`
-	FormFont            string `json:"form_font"`
-	HeadingWeight       int    `json:"heading_weight"`
-	BodyWeight          int    `json:"body_weight"`
-	FormWeight          int    `json:"form_weight"`
-	HeadingSize         int    `json:"heading_size"`
-	TextSize            int    `json:"text_size"`
-	LetterSpacing       int    `json:"letter_spacing"`
-	Layout              string `json:"layout"`
-	Animation           string `json:"animation"`
-	LogoAnimation       bool   `json:"logo_animation"`
-	DecorativeAnimation bool   `json:"decorative_animation"`
+	Presentation        *Presentation `json:"presentation,omitempty"`
+	Name                string        `json:"name"`
+	Description         string        `json:"description"`
+	Logo                string        `json:"logo"`
+	AlternateLogo       string        `json:"alternate_logo"`
+	Icon                string        `json:"icon"`
+	BackgroundImage     string        `json:"background_image"`
+	Accent              string        `json:"accent"`
+	Theme               string        `json:"theme"`
+	Background          string        `json:"background"`
+	Surface             string        `json:"surface"`
+	InputStyle          string        `json:"input_style"`
+	BorderStyle         string        `json:"border_style"`
+	Radius              int           `json:"radius"`
+	LogoSize            int           `json:"logo_size"`
+	LogoPlacement       string        `json:"logo_placement"`
+	Heading             string        `json:"heading"`
+	SupportingText      string        `json:"supporting_text"`
+	SecondaryText       string        `json:"secondary_text"`
+	Announcement        string        `json:"announcement"`
+	Footer              string        `json:"footer"`
+	OwnerPublic         bool          `json:"owner_public"`
+	OwnerName           string        `json:"owner_name"`
+	OwnerEmail          string        `json:"owner_email"`
+	OwnerIntro          string        `json:"owner_intro"`
+	OwnerAvatar         string        `json:"owner_avatar"`
+	ContactLink         string        `json:"contact_link"`
+	HeadingFont         string        `json:"heading_font"`
+	BodyFont            string        `json:"body_font"`
+	FormFont            string        `json:"form_font"`
+	HeadingWeight       int           `json:"heading_weight"`
+	BodyWeight          int           `json:"body_weight"`
+	FormWeight          int           `json:"form_weight"`
+	HeadingSize         int           `json:"heading_size"`
+	TextSize            int           `json:"text_size"`
+	LetterSpacing       int           `json:"letter_spacing"`
+	Layout              string        `json:"layout"`
+	Animation           string        `json:"animation"`
+	LogoAnimation       bool          `json:"logo_animation"`
+	DecorativeAnimation bool          `json:"decorative_animation"`
 }
 
 func Defaults() Settings {
@@ -66,6 +67,9 @@ func Defaults() Settings {
 
 // Public returns a copy that contains no private contact values.
 func (s Settings) Public() Settings {
+	if s.Presentation != nil {
+		s.Presentation = s.Presentation.Public()
+	}
 	if !s.OwnerPublic {
 		s.OwnerName, s.OwnerEmail, s.OwnerIntro, s.OwnerAvatar, s.ContactLink = "", "", "", "", ""
 	}
@@ -80,12 +84,27 @@ func (s Settings) AssetIDs() []string {
 			ids = append(ids, id)
 		}
 	}
+	if s.Presentation != nil {
+		if s.Presentation.Founder.Image != "" {
+			ids = append(ids, s.Presentation.Founder.Image)
+		}
+		for _, project := range s.Presentation.Projects {
+			if project.Image != "" {
+				ids = append(ids, project.Image)
+			}
+		}
+	}
 	return ids
 }
 
 var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 func (s Settings) Validate() error {
+	if s.Presentation != nil {
+		if err := s.Presentation.Validate(); err != nil {
+			return err
+		}
+	}
 	for _, t := range []struct {
 		key, val string
 		max      int

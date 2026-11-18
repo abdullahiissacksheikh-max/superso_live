@@ -47,6 +47,14 @@ func defaultTemplateBody(t model.TemplateType) string {
 		return "Hi {{name}},\n\nYour one-time password is: {{otp}}\n\nThis code expires in {{expiry}}. Do not share it with anyone.\n\nThanks,\nThe Team"
 	case model.TemplateOTPSMS:
 		return "Your verification code is {{otp}}. Expires in {{expiry}}. Do not share."
+	case model.TemplateForgotPasswordSMS:
+		return "Superso: Use code {{otp}} to reset your password. This code expires in {{expiry}}. Do not share it."
+	case model.TemplatePhoneChangeSMS:
+		return "Superso: Use code {{otp}} to confirm your phone number change. Expires in {{expiry}}. If you did not request this, secure your account."
+	case model.TemplateWelcomeSMS:
+		return "Welcome to Superso, {{name}}! Your account is ready. We're glad to have you with us."
+	case model.TemplateLoginAlertSMS:
+		return "Superso security alert: A new sign-in was detected on your account. If this wasn't you, secure your account immediately."
 	default:
 		return ""
 	}

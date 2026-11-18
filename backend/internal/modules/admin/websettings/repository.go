@@ -181,6 +181,11 @@ func (r Repository) Update(ctx context.Context, operation Operation, revision in
 		if settings == nil {
 			return Workspace{}, fmt.Errorf("missing settings")
 		}
+		// Older clients omit the extension; preserve the draft extension rather
+		// than erasing it on a legacy branding edit. Send {} to explicitly clear it.
+		if settings.Presentation == nil {
+			settings.Presentation = w.Draft.Presentation
+		}
 		assets, e := resolveAssets(ctx, tx, *settings)
 		if e != nil {
 			return Workspace{}, e
@@ -210,7 +215,7 @@ func (r Repository) Update(ctx context.Context, operation Operation, revision in
 	default:
 		return Workspace{}, fmt.Errorf("invalid settings operation")
 	}
-	// The struct contains only primitives, so marshaling cannot fail.
+	// These typed values contain only JSON-compatible fields.
 	d, _ := json.Marshal(w.Draft)
 	p, _ := json.Marshal(w.Published)
 	prev, _ := json.Marshal(w.Previous)

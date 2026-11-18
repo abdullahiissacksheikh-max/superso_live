@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import ApiKeyRevealModal from '../../../src/components/api-keys/ApiKeyRevealModal';
 import ApiKeyCard from '../../../src/components/api-keys/ApiKeyCard';
 import RotateApiKeyModal from '../../../src/components/api-keys/RotateApiKeyModal';
+import { maskedKey, keyEnvironment } from '../../../src/types/api-key.types';
 import type { APIKey } from '../../../src/types/api-key.types';
 
 const FAKE_SECRET = 'sp_test_FAKE-not-a-real-key-0000000000000000';
@@ -330,4 +331,31 @@ test('new secret reveal resets prior clipboard success and failure', async () =>
   await render(true, FAKE_SECRET);
   assert.ok(!text(el).includes('blocked by your browser'));
   await act(() => root.unmount());
+});
+
+for (const [prefix, environment, label] of [
+  ['sp_test_', 'development', 'Development'],
+  ['sp_live_', 'production', 'Production'],
+] as const) {
+  test(`masked card preserves ${environment} prefix and metadata without fetching a secret`, async () => {
+    const original = apiKeyService.copySecret;
+    let requests = 0;
+    apiKeyService.copySecret = async () => { requests++; throw new Error('unexpected secret request'); };
+    try {
+      assert.equal(keyEnvironment(prefix), environment);
+      assert.equal(maskedKey(prefix), prefix + '•'.repeat(12));
+      const { el, unmount } = await mount(<ApiKeyCard apiKey={{ ...apiKey, key_prefix: prefix }} onEdit={() => {}} onRotate={() => {}} onSetStatus={() => {}} onDelete={() => {}} />);
+      assert.equal(el.querySelector('.ss-mono')?.textContent, prefix + '•'.repeat(12));
+      for (const expected of [label, 'Active', 'mob_app', 'read', 'Created by', 'Last used', 'Expires']) {
+        assert.ok(text(el).includes(expected));
+      }
+      assert.equal(requests, 0);
+      await unmount();
+    } finally { apiKeyService.copySecret = original; }
+  });
+}
+test('mask helper never echoes unexpected credential input', () => {
+  for (const input of ['', 'unknown', 'sp_test_FAKE_NEVER_A_CREDENTIAL', 'sp_live_FAKE_NEVER_A_CREDENTIAL']) {
+    assert.equal(maskedKey(input), '•'.repeat(12));
+  }
 });

@@ -71,7 +71,7 @@ async function main() {
     await admin.getByRole('heading', { name: 'Website Settings', exact: true }).waitFor();
     await admin.getByLabel('Platform display name').fill('Orbit Developer Console');
     await admin.getByLabel('Welcome heading').fill('Build on Orbit');
-    await admin.getByLabel('Supporting description').fill('Your developer workspace.');
+    await admin.getByLabel('Supporting description', { exact: true }).fill('Your developer workspace.');
     await admin.getByLabel('Owner display name', { exact: true }).fill('Platform contact');
     await admin.getByLabel('Contact email', { exact: true }).fill('contact@example.test');
     await admin.getByLabel('Heading font', { exact: true }).selectOption('serif');
@@ -305,6 +305,122 @@ async function main() {
     }
     console.log('PASS real Super Admin and Developer dashboard headers at phone, tablet and desktop widths');
     console.log('PASS contact opt-in, restoration, hidden owner information and existing developer sign-in');
+
+    // Expanded content is managed through the real editor and existing API.
+    const publicVisitor = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await publicVisitor.goto(ui + '/');
+    await publicVisitor.waitForURL('**/login');
+    await publicVisitor.getByRole('link', { name: 'Sign In', exact: true }).click();
+    assert.ok(await publicVisitor.getByLabel('Email', { exact: true }).evaluate(el => el === document.activeElement));
+    await admin.reload();
+    const openSection = async title => { await admin.locator('summary').filter({ hasText: new RegExp('^' + title + '$') }).click(); };
+    await openSection('Platform presentation');
+    await admin.getByLabel('Primary headline', { exact: true }).fill('Build with a unified backend');
+    await admin.getByLabel('Hero eyebrow', { exact: true }).fill('Developer infrastructure');
+    await openSection('Founder profile');
+    await admin.getByLabel('Founder display name', { exact: true }).fill('Example founder fixture');
+    await admin.getByLabel('Professional title', { exact: true }).fill('Platform creator');
+    await admin.getByLabel('Short professional biography', { exact: true }).fill('Fictional browser test profile, not a published credential claim.');
+    await admin.getByLabel('Show founder profile', { exact: true }).check();
+    await openSection('Expertise');
+    await admin.getByRole('button', { name: 'Add Expertise', exact: true }).click();
+    await admin.getByLabel('Expertise 1 title', { exact: true }).fill('Example expertise fixture');
+    await admin.getByLabel('Show Expertise 1', { exact: true }).check();
+    await openSection('Featured projects');
+    await admin.getByRole('button', { name: 'Add Project', exact: true }).click();
+    await admin.getByLabel('Project 1 name', { exact: true }).fill('Example public project fixture');
+    await admin.getByLabel('Project 1 public URL', { exact: true }).fill('https://example.test/project');
+    await admin.getByLabel('Show Project 1', { exact: true }).check();
+    await openSection('Social links');
+    await admin.getByRole('button', { name: 'Add Social link', exact: true }).click();
+    await admin.getByLabel('Social link 1 label', { exact: true }).fill('Example professional profile');
+    await admin.getByLabel('Social link 1 URL', { exact: true }).fill('https://example.test/profile');
+    await admin.getByLabel('Show Social link 1', { exact: true }).check();
+    await openSection('Platform capabilities');
+    await admin.getByRole('button', { name: 'Add Capability', exact: true }).click();
+    await admin.getByLabel('Capability 1 title', { exact: true }).fill('Database');
+    await admin.getByLabel('Capability 1 description', { exact: true }).fill('Example configured capability description.');
+    await admin.getByLabel('Show Capability 1', { exact: true }).check();
+    await openSection('Contact and trust');
+    await admin.getByLabel('Public contact email', { exact: true }).fill('public@example.test');
+    await admin.getByLabel('Show public contact', { exact: true }).check();
+    await admin.getByLabel('Credibility statement', { exact: true }).fill('Owner-supplied evidence belongs here.');
+    await admin.getByLabel('Show trust content', { exact: true }).check();
+    await openSection('Header and navigation');
+    await admin.getByLabel('Show public header identity and navigation', { exact: true }).check();
+    await admin.getByLabel('Collapse mobile navigation', { exact: true }).check();
+    await admin.getByRole('button', { name: 'Add Navigation link', exact: true }).click();
+    await admin.getByLabel('Navigation link 1 label', { exact: true }).fill('Founder');
+    await admin.getByLabel('Navigation link 1 URL', { exact: true }).fill('#founder');
+    await admin.getByLabel('Show Navigation link 1', { exact: true }).check();
+    const preview = admin.locator('.website-login--preview');
+    await preview.getByRole('heading', { name: 'Example founder fixture', exact: true }).waitFor();
+    await preview.getByRole('heading', { name: 'Example public project fixture', exact: true }).waitFor();
+    await admin.getByRole('button', { name: 'Save draft', exact: true }).click();
+    await admin.getByText('Draft saved', { exact: false }).waitFor();
+    assert.ok(!(await call(publicPath)).data.settings.presentation, 'draft-only extension is private');
+    await admin.reload();
+    await admin.locator('summary').filter({ hasText: /^Founder profile$/ }).click();
+    assert.equal(await admin.getByLabel('Founder display name', { exact: true }).inputValue(), 'Example founder fixture');
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await publicVisitor.reload();
+    await publicVisitor.getByRole('heading', { name: 'Example founder fixture', exact: true }).waitFor();
+    await publicVisitor.getByRole('heading', { name: 'Example public project fixture', exact: true }).waitFor();
+    const social = publicVisitor.getByRole('link', { name: /Example professional profile/ });
+    assert.equal(await social.getAttribute('target'), '_blank');
+    assert.equal(await social.getAttribute('rel'), 'noopener noreferrer');
+    for (const theme of ['dark', 'light']) {
+      await admin.getByLabel('Appearance', { exact: true }).selectOption(theme);
+      await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+      await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+      await publicVisitor.reload();
+      await publicVisitor.locator(`.website-login[data-theme="${theme}"]`).waitFor();
+      for (const width of [390, 768, 1440]) {
+        await publicVisitor.setViewportSize({ width, height: 900 });
+        assert.ok(await publicVisitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const signin = publicVisitor.getByRole('link', { name: 'Sign In', exact: true });
+        assert.ok(await signin.isVisible());
+        await signin.focus(); await publicVisitor.keyboard.press('Enter');
+        assert.ok(await publicVisitor.getByLabel('Email', { exact: true }).evaluate(el => el === document.activeElement));
+        await publicVisitor.screenshot({ path: `/tmp/superso-public-${theme}-${width}.png`, fullPage: true });
+      }
+    }
+    const previewLinkColor = await admin.locator('.website-login--preview').getByRole('link', { name: /Example professional profile/ }).evaluate(el => getComputedStyle(el).color);
+    const publicLinkColor = await publicVisitor.getByRole('link', { name: /Example professional profile/ }).evaluate(el => getComputedStyle(el).color);
+    assert.equal(previewLinkColor, publicLinkColor, 'public link colors match the shared preview theme');
+    await publicVisitor.setViewportSize({ width: 390, height: 844 });
+    await publicVisitor.locator('.website-public-navigation summary').click();
+    assert.ok(await publicVisitor.getByRole('navigation', { name: 'Mobile public navigation' }).getByRole('link', { name: 'Founder', exact: true }).isVisible());
+    // Hiding optional identity/navigation still leaves Sign In accessible.
+    await admin.locator('summary').filter({ hasText: /^Header and navigation$/ }).click();
+    await admin.getByLabel('Show public header identity and navigation', { exact: true }).uncheck();
+    await admin.getByLabel('Show founder profile', { exact: true }).uncheck();
+    await admin.getByRole('button', { name: 'Publish changes', exact: true }).click();
+    await admin.getByText('Published. The sign-in page', { exact: false }).waitFor();
+    await publicVisitor.reload();
+    assert.equal(await publicVisitor.getByRole('heading', { name: 'Example founder fixture', exact: true }).count(), 0);
+    assert.ok(await publicVisitor.getByRole('link', { name: 'Sign In', exact: true }).isVisible());
+
+    for (const theme of ['dark', 'light']) {
+      if (await admin.locator('html').getAttribute('data-theme') !== theme) await admin.getByRole('button', { name: /^Switch to .* mode$/ }).click();
+      for (const width of [390, 768, 1440]) {
+        await admin.setViewportSize({ width, height: 900 });
+        assert.ok(await admin.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await admin.screenshot({ path: `/tmp/superso-editor-${theme}-${width}.png`, fullPage: true });
+      }
+    }
+    await guest.goto(ui + '/'); await guest.waitForURL('**/dashboard');
+    await guest.goto(ui + '/login'); await guest.waitForURL('**/dashboard');
+    await guest.getByRole('button', { name: 'Account menu', exact: true }).click();
+    await guest.getByRole('menuitem', { name: 'Sign Out', exact: true }).click();
+    await guest.waitForURL('**/login');
+    await guest.reload(); await guest.waitForURL('**/login');
+    await admin.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await admin.waitForURL('**/login');
+    console.log('PASS expanded admin screenshots in both themes at three widths; authenticated root/login redirects and real developer/admin logout');
+    console.log('PASS expanded editor, live preview, draft isolation, persistence, publication, safe links, founder visibility, header Sign In keyboard focus, mobile navigation, six responsive/theme screenshots');
+    await publicVisitor.close();
     if (!testCloud) console.log('NOT TESTED Cloudinary delivery (set WEBSITE_TEST_CLOUDINARY=1 with approved test configuration)');
   } finally {
     await browser.close();

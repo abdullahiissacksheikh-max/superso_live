@@ -296,4 +296,70 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if counts[200] != 1 || counts[409] != 1 {
 		t.Fatal(fmt.Sprintf("concurrent results %v, want one save and one conflict", counts))
 	}
+	// The extension shares the existing snapshot, revision and asset infrastructure.
+	check("GET", api, ownerJWT, nil, 200, &w)
+	founderImage := upload(imageData.Bytes(), http.StatusCreated, "")
+	projectImage := upload(imageData.Bytes(), http.StatusCreated, "")
+	rich := w.Draft
+	rich.OwnerPublic = false
+	rich.Presentation = &websettings.Presentation{
+		Hero:        websettings.Hero{Headline: "Build with a unified backend"},
+		Founder:     websettings.Founder{Name: "Unpublished founder", Image: founderImage},
+		Projects:    []websettings.FeaturedProject{{Name: "Unpublished project", Image: projectImage}, {Name: "Public example project", Visible: true}},
+		SocialLinks: []websettings.PublicLink{{Label: "Hidden profile", URL: "https://example.test/hidden"}, {Label: "Public website", URL: "https://example.test", Visible: true}},
+		Contact:     websettings.Contact{Email: "unpublished@example.test"},
+	}
+	richPayload := func() any { return map[string]any{"settings": rich, "revision": w.Revision} }
+	check("PUT", api, ownerJWT, richPayload(), 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.Presentation != nil {
+		t.Fatal("draft presentation leaked")
+	}
+	check("GET", api, ownerJWT, nil, 200, &w)
+	if w.Draft.Presentation.Founder.Name != "Unpublished founder" || w.Draft.Logo != rich.Logo {
+		t.Fatal("draft extension or branding not persisted")
+	}
+	check("POST", api+"/publish", ownerJWT, richPayload(), 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	raw, _ := json.Marshal(live)
+	for _, private := range []string{"Unpublished", "unpublished@example.test", "Hidden profile", founderImage, projectImage} {
+		if bytes.Contains(raw, []byte(private)) {
+			t.Fatal("hidden presentation data or assets leaked")
+		}
+	}
+	if len(live.Settings.Presentation.Projects) != 1 || live.Settings.Presentation.Hero.Headline != rich.Presentation.Hero.Headline {
+		t.Fatal("published public content missing")
+	}
+	// An older branding editor must not erase an extension it does not understand.
+	legacy := rich
+	legacy.Presentation = nil
+	legacy.Description = "Legacy branding edit"
+	check("PUT", api, ownerJWT, map[string]any{"settings": legacy, "revision": w.Revision}, 200, &w)
+	if w.Draft.Presentation == nil || w.Draft.Presentation.Founder.Name != "Unpublished founder" {
+		t.Fatal("legacy save erased extension")
+	}
+	rich = w.Draft
+	rich.Presentation.Founder.Visible = true
+	rich.Presentation.Contact.Visible = true
+	check("POST", api+"/publish", ownerJWT, richPayload(), 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.Presentation.Founder.Name != "Unpublished founder" || live.Assets[founderImage] == "" || live.Settings.Presentation.Contact.Email != "unpublished@example.test" {
+		t.Fatal("explicitly published content or image missing")
+	}
+	rich.Presentation.Hero.Headline = "Discard this new presentation"
+	check("PUT", api, ownerJWT, richPayload(), 200, &w)
+	check("POST", api+"/discard", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
+	if w.Draft.Presentation.Hero.Headline != "Build with a unified backend" {
+		t.Fatal("discard failed for nested content")
+	}
+	check("POST", api+"/restore", ownerJWT, map[string]any{"revision": w.Revision}, 200, &w)
+	live = websettings.PublicConfiguration{}
+	check("GET", public, "", nil, 200, &live)
+	if live.Settings.Presentation.Founder.Name != "" || live.Assets[founderImage] != "" {
+		t.Fatal("restoring hidden founder publication leaked private content")
+	}
+
 }

@@ -1,3 +1,4 @@
+import type { PublicPresentation } from './websitePresentation';
 import { isAxiosError } from 'axios';
 import api, { ApiError, BASE_URL } from './api';
 
@@ -24,6 +25,7 @@ type Font = 'sans' | 'serif' | 'mono';
 type Weight = 400 | 500 | 600 | 700;
 
 export interface WebsiteSettings {
+  presentation?: PublicPresentation;
   name: string;
   description: string;
   logo: string;

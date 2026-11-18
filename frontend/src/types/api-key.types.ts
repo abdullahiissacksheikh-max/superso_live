@@ -88,5 +88,8 @@ export function keyEnvironment(keyPrefix: string): APIKeyEnvironment {
 }
 
 export function maskedKey(keyPrefix: string): string {
-  return keyPrefix + '****************************';
+  // Only known public prefixes belong in the display; never echo a credential
+  // if a caller accidentally passes one instead of its prefix.
+  const prefix = keyPrefix === 'sp_test_' || keyPrefix === 'sp_live_' ? keyPrefix : '';
+  return prefix + '••••••••••••';
 }

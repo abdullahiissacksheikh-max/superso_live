@@ -2,6 +2,8 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
 import { defaultWebsiteSettings, type WebsiteSettings } from '../../services/websiteSettings';
+import { presentationDefaults } from '../../services/websitePresentation';
+import { PublicHeader, PublicSections, SignInLink, hasContact } from './PublicContent';
 import './login-presentation.css';
 
 type Assets = Record<string, string>;
@@ -101,12 +103,20 @@ export default function LoginPresentation({
     asset(config.alternate_logo),
     asset(config.icon),
   ].filter((url): url is string => !!url);
+  const presentation = presentationDefaults(config.presentation);
+  const hero = presentation.hero;
   const icon = asset(config.icon);
   const background = asset(config.background_image);
   const ownerImage = config.owner_public ? asset(config.owner_avatar) : undefined;
   const email = config.owner_public && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.owner_email) ? config.owner_email : '';
   const contact = config.owner_public ? safeUrl(config.contact_link) : undefined;
   const showOwner = config.owner_public && (config.owner_name || config.owner_intro || ownerImage || email || contact);
+  const hasSecondaryHeroCta = Boolean(hero.secondary_cta && hasContact(presentation));
+  const hasHeroCopy = Boolean(
+    hero.headline || hero.eyebrow || hero.description || hero.value_proposition ||
+    hero.highlights?.length || hero.trust_statement || hero.primary_cta ||
+    hasSecondaryHeroCta || config.announcement || config.description,
+  );
 
   return (
     <Surface
@@ -127,44 +137,68 @@ export default function LoginPresentation({
           <LoginImage key={background} sources={[background]} className="website-login__background-image" />
         </div>
       )}
+      <PublicHeader presentation={presentation} preview={preview} asset={asset} name={config.name} logo={brandImages[0]} />
       <div className="website-login__frame">
-        <div className="website-login__branding" data-placement={config.logo_placement}>
+        <div id={preview ? 'website-preview-platform' : 'platform'} className="website-login__branding" data-placement={config.logo_placement}>
           <svg className="website-login__monogram" viewBox="0 0 200 180" fill="none" aria-hidden="true">
-            <path d="M12 94 94 12l58 58-82 82zm66 28 82-82 28 28-82 82zm7 40 68-68 35 35-48 48" stroke="currentColor" strokeWidth="6" />
+            <path d="M12 94 94 12l58 58-82 82zm66 28 82-82 28 28-82 82zm7 40 68-68 35 35-48 48" stroke="currentColor" strokeWidth="5" />
           </svg>
-          <div className="website-login__identity">
-            <LoginImage key={brandImages.join('|')} className="website-login__logo" sources={brandImages} fallback={<BrandMark />} />
-            <span>{config.name || defaultWebsiteSettings.name}</span>
+          <div className="website-login__identity-bar">
+            <div className="website-login__identity">
+              <LoginImage key={brandImages.join('|')} className="website-login__logo" sources={brandImages} fallback={<BrandMark />} />
+              <span>{config.name || defaultWebsiteSettings.name}</span>
+            </div>
+            {config.announcement && <p className="website-login__announcement">{config.announcement}</p>}
           </div>
-          {(config.announcement || config.description) && (
+          {hasHeroCopy && (
             <div className="website-login__brand-copy">
-              {config.announcement && <p className="website-login__announcement">{config.announcement}</p>}
+              {hero.eyebrow && <p className="website-login__eyebrow">{hero.eyebrow}</p>}
+              {hero.headline && <h2 className="website-login__hero-headline">{hero.headline}</h2>}
+              {hero.description && <p className="website-login__hero-description">{hero.description}</p>}
+              {hero.value_proposition && <p className="website-login__value-prop">{hero.value_proposition}</p>}
+              {!!hero.highlights?.length && (
+                <ul className="website-login__highlights">
+                  {hero.highlights.map((v, i) => <li key={i}>{v}</li>)}
+                </ul>
+              )}
+              {hero.trust_statement && <p className="website-login__trust-note">{hero.trust_statement}</p>}
+              {(hero.primary_cta || hasSecondaryHeroCta) && (
+                <div className="website-login__hero-actions">
+                  {hero.primary_cta && <SignInLink preview={preview} label={hero.primary_cta} />}
+                  {hasSecondaryHeroCta && (
+                    <a className="website-login__secondary-cta" href={preview ? '#website-preview-contact' : '#contact'}>{hero.secondary_cta}</a>
+                  )}
+                </div>
+              )}
               {config.description && <p className="website-login__tagline">{config.description}</p>}
             </div>
           )}
         </div>
-        <div className="website-login__content">
+        <div id={preview ? 'website-preview-login' : 'developer-login'} className="website-login__content" tabIndex={-1}>
           <div className="website-login__header">
             {icon && <LoginImage key={icon} sources={[icon]} className="website-login__form-icon" />}
             <Heading className="website-login__heading">{config.heading || defaultWebsiteSettings.heading}</Heading>
             {config.supporting_text && <p className="website-login__support">{config.supporting_text}</p>}
-            {config.secondary_text && <p className="website-login__support">{config.secondary_text}</p>}
+            {config.secondary_text && <p className="website-login__support website-login__support--secondary">{config.secondary_text}</p>}
           </div>
           {children}
           {showOwner && (
             <div className="website-login__owner">
               {ownerImage && <LoginImage key={ownerImage} className="website-login__owner-image" sources={[ownerImage]} />}
-              <div>
+              <div className="website-login__owner-body">
                 {config.owner_name && <p><strong>{config.owner_name}</strong></p>}
                 {config.owner_intro && <p>{config.owner_intro}</p>}
-                {email && (preview ? <span>{email}</span> : <a href={`mailto:${encodeURIComponent(email).replace('%40', '@')}`}>{email}</a>)}
-                {contact && (preview ? <span>Contact</span> : <a href={contact}>Contact</a>)}
+                <div className="website-login__owner-links">
+                  {email && (preview ? <span>{email}</span> : <a href={`mailto:${encodeURIComponent(email).replace('%40', '@')}`}>{email}</a>)}
+                  {contact && (preview ? <span>Contact</span> : <a href={contact}>Contact</a>)}
+                </div>
               </div>
             </div>
           )}
           {config.footer && <p className="website-login__footer">{config.footer}</p>}
         </div>
       </div>
+      <PublicSections presentation={presentation} preview={preview} asset={asset} />
     </Surface>
   );
 }
