@@ -41,8 +41,7 @@ import type {
   UpdateSmsCreditAccountPayload,
   CreateSmsCreditPackagePayload,
   SmsCreditTariff,
-  CreateSmsCreditReconciliationPayload,
-} from '../types/auth-module.types';
+  CreateSmsCreditReconciliationPayload, UpdateUserProfilePayload } from '../types/auth-module.types';
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 
@@ -143,6 +142,11 @@ export const authUserService = {
 
   setRole(projectId: string, userId: string, role: string): Promise<AuthUser> {
     return api.patch(`${base(projectId)}/users/${userId}/role`, { role }).then((r) => r.data.data);
+  },
+
+  /** Owner profile edit: only changed fields are sent; "" clears an optional field. */
+  updateProfile(projectId: string, userId: string, payload: UpdateUserProfilePayload): Promise<AuthUser> {
+    return api.patch(`${base(projectId)}/users/${userId}/profile`, payload).then((r) => r.data.data);
   },
 
   updateMetadata(projectId: string, userId: string, metadata: Record<string, string | number | boolean>): Promise<AuthUser> {

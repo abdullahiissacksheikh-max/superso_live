@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, type CSSProperties, type ReactNode } from 'react';
+import EditUserModal from '../../../components/auth/EditUserModal';
+import { accountStatus } from '../../../components/auth/accountStatus';
 import { useParams, useNavigate } from 'react-router-dom';
 import { authUserService, authUserSecurityService } from '../../../services/auth-module.service';
 import UserMetadataPanel from '../../../components/auth/UserMetadataPanel';
@@ -14,6 +16,8 @@ export default function AuthUserDetail() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [savedNotice, setSavedNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
@@ -88,9 +92,7 @@ export default function AuthUserDetail() {
   const initials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   function userStatus() {
-    if (user!.disabled) return { label: 'Disabled', color: '#6b7280' };
-    if (!user!.verified) return { label: 'Unverified', color: '#d97706' };
-    return { label: 'Active', color: '#16a34a' };
+    return accountStatus(user!);
   }
 
   const status = userStatus();
@@ -159,6 +161,17 @@ export default function AuthUserDetail() {
         {/* Actions */}
         <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
           <button
+            type="button"
+            onClick={() => { setSavedNotice(''); setEditing(true); }}
+            style={{
+              height: 34, padding: '0 14px', borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--border-default)', backgroundColor: 'transparent',
+              color: 'var(--text-primary)', fontSize: 'var(--text-sm)', cursor: 'pointer',
+            }}
+          >
+            Edit User
+          </button>
+          <button
             onClick={handleToggleDisable}
             disabled={actionLoading}
             style={{
@@ -192,6 +205,11 @@ export default function AuthUserDetail() {
         </div>
       </div>
 
+      {savedNotice && <p role="status" style={{ margin: '0 0 12px', fontSize: 'var(--text-sm)', color: '#16a34a' }}>{savedNotice}</p>}
+      {editing && projectId && (
+        <EditUserModal projectId={projectId} user={user} onClose={() => setEditing(false)}
+          onSaved={(updated) => { setUser(updated); setEditing(false); setSavedNotice('Profile saved.'); }} />
+      )}
       {projectId && <UserMetadataPanel projectId={projectId} user={user} onSaved={setUser} />}
 
       {/* Tabs */}

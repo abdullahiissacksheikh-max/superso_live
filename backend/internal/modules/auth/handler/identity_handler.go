@@ -1,11 +1,14 @@
 package handler
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"superso.io/core/internal/modules/auth/dto"
 	"superso.io/core/internal/modules/auth/model"
 	"superso.io/core/internal/modules/auth/service"
 	"superso.io/core/pkg/response"
@@ -114,4 +117,33 @@ func (h *UserHandler) UpdateMetadata(c *fiber.Ctx) error {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "metadata updated", u)
+}
+
+// UpdateProfile handles PATCH /api/v1/projects/:projectId/auth/users/:userId/profile.
+// The body is decoded strictly: unknown fields (ids, verification flags,
+// provider data, timestamps) are rejected rather than ignored.
+func (h *UserHandler) UpdateProfile(c *fiber.Ctx) error {
+	developerID := mustDeveloperID(c)
+	if developerID == uuid.Nil {
+		return response.Error(c, fiber.StatusUnauthorized, "unauthorized")
+	}
+	projectID, err := uuid.Parse(c.Params("projectId"))
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
+	}
+	userID, err := uuid.Parse(c.Params("userId"))
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
+	}
+	var body dto.UpdateUserProfileRequest
+	d := json.NewDecoder(bytes.NewReader(c.Body()))
+	d.DisallowUnknownFields()
+	if err := d.Decode(&body); err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid request body: only full_name, username, email, phone, country and timezone can be edited")
+	}
+	u, err := h.svc.UpdateProfile(c.Context(), projectID, developerID, userID, &body)
+	if err != nil {
+		return mapAuthError(c, err)
+	}
+	return response.Success(c, fiber.StatusOK, "profile updated", u)
 }

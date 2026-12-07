@@ -48,7 +48,11 @@ export function providerReadiness(
   const ok = '#16a34a';
   const warn = '#d97706';
   if (!provider || provider.id === NIL_UUID) {
-    return { label: 'Not configured', detail: 'No provider policy has been saved.', color: 'var(--text-tertiary)' };
+    // Mirrors the server: with no saved policy, email and phone keep the
+    // pre-control default (allowed); Google and Facebook are refused.
+    return type === 'email' || type === 'phone'
+      ? { label: 'Not configured', detail: 'No policy saved yet, so apps can still use this method (default for existing projects). Save it here to control it.', color: 'var(--text-tertiary)' }
+      : { label: 'Not configured', detail: 'Sign-in is off until this provider is enabled and configured.', color: 'var(--text-tertiary)' };
   }
   if (!provider.is_enabled) {
     return { label: 'Disabled', detail: 'New sign-ins through this method are disabled.', color: warn };

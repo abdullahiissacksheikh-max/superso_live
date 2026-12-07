@@ -41,6 +41,9 @@ const (
 
 	// ── Account lifecycle events ──────────────────────────────────────────────
 	EventAccountDisabled EventType = "account_disabled"
+	// EventProfileUpdatedByOwner records an owner edit; metadata lists the
+	// changed field names and the acting admin, never the values.
+	EventProfileUpdatedByOwner EventType = "profile_updated_by_owner"
 	EventAccountEnabled  EventType = "account_enabled"
 
 	// ── Session events ────────────────────────────────────────────────────────

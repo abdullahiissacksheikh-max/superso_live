@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { accountStatus } from '../../../components/auth/accountStatus';
+import EditUserModal from '../../../components/auth/EditUserModal';
 import { useParams, useNavigate } from 'react-router-dom';
 import { authUserService } from '../../../services/auth-module.service';
 import type { AuthUser, AuthUserFilters, AuthUserListResponse, CreateUserPayload, IdentityField } from '../../../types/auth-module.types';
@@ -18,6 +20,8 @@ export default function AuthUsers() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [identityFields, setIdentityFields] = useState<IdentityField[]>([]);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<AuthUser | null>(null);
+  const [savedNotice, setSavedNotice] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
 
@@ -230,6 +234,7 @@ export default function AuthUsers() {
                       setMenuOpenId(menuOpenId === user.id ? null : user.id);
                     }}
                     onViewDetail={() => navigate(`/dashboard/projects/${projectId}/auth/users/${user.id}`)}
+                    onEdit={() => { setMenuOpenId(null); setEditing(user); }}
                     onDisable={() => handleDisable(user)}
                     onEnable={() => handleEnable(user.id)}
                     onDelete={() => handleDelete(user.id)}
@@ -261,18 +266,36 @@ export default function AuthUsers() {
           onSave={handleCreateUser}
         />
       )}
+      {editing && projectId && (
+        <EditUserModal
+          projectId={projectId}
+          user={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            setEditing(null);
+            setSavedNotice(`Saved ${updated.full_name || updated.email || updated.phone || 'user'}.`);
+            fetchUsers(filters);
+          }}
+        />
+      )}
+      {savedNotice && (
+        <p role="status" style={{ position: 'fixed', bottom: 20, right: 20, margin: 0, padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-default)', boxShadow: 'var(--shadow-md)', fontSize: 'var(--text-sm)', color: '#16a34a' }}>
+          {savedNotice}
+        </p>
+      )}
     </div>
   );
 }
 
 // ── UserRow ───────────────────────────────────────────────────────────────────
 
-function UserRow({ user, busy, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnable, onDelete }: {
+function UserRow({ user, busy, menuOpen, onMenuToggle, onViewDetail, onEdit, onDisable, onEnable, onDelete }: {
   user: AuthUser;
   busy: boolean;
   menuOpen: boolean;
   onMenuToggle: (e: React.MouseEvent) => void;
   onViewDetail: () => void;
+  onEdit: () => void;
   onDisable: () => void;
   onEnable: () => void;
   onDelete: () => void;
@@ -281,9 +304,7 @@ function UserRow({ user, busy, menuOpen, onMenuToggle, onViewDetail, onDisable, 
   const initials = displayName.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
   function userStatus() {
-    if (user.disabled) return { label: 'Disabled', color: '#6b7280' };
-    if (!user.verified) return { label: 'Unverified', color: '#d97706' };
-    return { label: 'Active', color: '#16a34a' };
+    return accountStatus(user);
   }
 
   const status = userStatus();
@@ -411,6 +432,7 @@ function UserRow({ user, busy, menuOpen, onMenuToggle, onViewDetail, onDisable, 
               minWidth: 140, overflow: 'hidden',
             }}>
               <MenuItem onClick={onViewDetail}>View Details</MenuItem>
+              <MenuItem onClick={onEdit}>Edit User</MenuItem>
               <div style={{ height: 1, backgroundColor: 'var(--border-default)' }} />
               {user.disabled
                 ? <MenuItem onClick={onEnable}>Enable</MenuItem>

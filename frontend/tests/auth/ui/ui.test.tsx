@@ -668,3 +668,114 @@ test('Hormuud credit: a ready ledger shows a clean status and no blocking warnin
     assert.doesNotMatch(text, /blocked|unverified/i);
   } finally { await act(async () => { root.unmount(); }); el.remove(); Object.assign(authSmsService, originals); }
 });
+
+// ── PLAT-03 ──────────────────────────────────────────────────────────────────
+
+test('account status follows the sign-in identity (phone accounts by phone)', async () => {
+  const { accountStatus } = await import('../../../src/components/auth/accountStatus');
+  const base = { id: 'u', provider: 'phone', verified: false, phone_verified: true, disabled: false } as unknown as AuthUser;
+  assert.equal(accountStatus(base).label, 'Active', 'phone verified, no email: active (fallback without server field)');
+  assert.equal(accountStatus({ ...base, account_status: 'active' }).label, 'Active');
+  assert.equal(accountStatus({ ...base, phone_verified: false }).label, 'Unverified');
+  assert.equal(accountStatus({ ...base, provider: 'email', verified: false, phone_verified: true }).label, 'Unverified');
+  assert.equal(accountStatus({ ...base, disabled: true }).label, 'Disabled');
+  assert.equal(accountStatus({ ...base, account_status: 'disabled' }).label, 'Disabled');
+});
+
+test('Edit User: validates, sends only changed fields, protects the sign-in identity', async () => {
+  const { default: EditUserModal, profileChanges } = await import('../../../src/components/auth/EditUserModal');
+  const user = { id: 'u1', provider: 'phone', phone: '+252612345678', full_name: '', username: null, email: null, country: null, timezone: null,
+    verified: false, phone_verified: true, disabled: false } as unknown as AuthUser;
+  assert.deepEqual(profileChanges(user, { full_name: 'Amina', username: '', email: '', phone: '+252612345678', country: '', timezone: '' }), { full_name: 'Amina' });
+  const original = authUserService.updateProfile;
+  const sent: unknown[] = [];
+  let saved: AuthUser | null = null;
+  authUserService.updateProfile = async (_p, _id, payload) => { sent.push(payload); return { ...user, ...payload } as AuthUser; };
+  const el = document.createElement('div'); document.body.append(el);
+  const root = createRoot(el);
+  const setInput = async (id: string, value: string) => {
+    const input = document.getElementById(id) as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+  };
+  const save = async () => {
+    const btn = [...document.querySelectorAll('button')].find(b => b.textContent === 'Save changes')!;
+    await act(async () => { btn.click(); });
+  };
+  try {
+    await act(async () => { root.render(<EditUserModal projectId="p1" user={user} onClose={() => {}} onSaved={(u) => { saved = u; }} />); });
+    assert.match(document.body.textContent ?? '', /Phone number \(sign-in identity\)/);
+    await setInput('edit-phone', '');
+    await setInput('edit-timezone', 'not a zone');
+    await save();
+    assert.equal(sent.length, 0, 'invalid form is not sent');
+    assert.match(document.body.textContent ?? '', /signs in with its phone number; it cannot be removed/);
+    assert.match(document.body.textContent ?? '', /IANA name/);
+    await setInput('edit-phone', '+252612345678');
+    await setInput('edit-timezone', 'Africa/Mogadishu');
+    await setInput('edit-full_name', 'Amina Test');
+    await setInput('edit-email', 'amina@example.test');
+    await save();
+    assert.deepEqual(sent, [{ full_name: 'Amina Test', email: 'amina@example.test', timezone: 'Africa/Mogadishu' }]);
+    assert.ok(saved, 'onSaved called with the server response');
+    assert.match(document.body.textContent ?? '', /A new email is saved as unverified/);
+    // A stored legacy (national-format) phone never blocks editing other fields.
+    await act(async () => { root.unmount(); });
+    const legacy = { ...user, phone: '0612345678' } as AuthUser;
+    const root2 = createRoot(el);
+    sent.length = 0;
+    await act(async () => { root2.render(<EditUserModal projectId="p1" user={legacy} onClose={() => {}} onSaved={() => {}} />); });
+    await setInput('edit-full_name', 'Legacy Name');
+    await save();
+    assert.deepEqual(sent, [{ full_name: 'Legacy Name' }]);
+    await act(async () => { root2.unmount(); });
+  } finally {
+    try { await act(async () => { root.unmount(); }); } catch { /* already unmounted */ }
+    el.remove();
+    authUserService.updateProfile = original;
+  }
+});
+
+test('Integrations: SMS limits and Hormuud credit live in Settings dialogs, not on the page', async () => {
+  const { default: AuthIntegrations } = await import('../../../src/pages/projects/auth/AuthIntegrations');
+  const { authSmsService } = await import('../../../src/services/auth-module.service');
+  const originals = { list: authIntegrationService.list, sms: { ...authSmsService } };
+  const hormuud = { id: 'h1', project_id: 'p1', type: 'sms', provider: 'hormuud', config: {}, enabled: true, status: 'active', created_at: '', updated_at: '' } as AuthIntegration;
+  const at = { ...hormuud, id: 'a1', provider: 'africastalking' } as AuthIntegration;
+  authIntegrationService.list = async () => [hormuud, at];
+  authSmsService.getLimits = async () => ({ configured: true, hour_cap: 20, day_cap: 100, month_cap: 1000, hard_stop: false,
+    allowed_prefixes: ['+252'], used_hour: 0, used_day: 13, used_month: 13, updated_at: '2026-12-07T13:59:01Z' });
+  authSmsService.listCreditAccounts = async () => ({ accounts: [], send_ready: false, blocked_reason: 'no_credit_account' });
+  const el = document.createElement('div'); document.body.append(el);
+  const root = createRoot(el);
+  const flush = async () => { await act(async () => { await new Promise(r => setTimeout(r, 0)); }); };
+  try {
+    await act(async () => { root.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthIntegrations />} /></Routes></MemoryRouter>); });
+    await flush();
+    assert.doesNotMatch(el.textContent ?? '', /SMS sending limits|Hormuud prepaid credit/, 'no standalone limits/credit on the page');
+    const gear = (label: string) => document.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    assert.ok(gear('Hormuud SMS settings') && gear("Africa's Talking SMS settings"));
+    await act(async () => { gear('Hormuud SMS settings').click(); });
+    await flush();
+    let text = document.body.textContent ?? '';
+    assert.match(text, /Hormuud SMS settings/);
+    assert.match(text, /SMS sending limits are project-wide: they count every SMS this project sends through any provider/);
+    assert.match(text, /SMS sending limits/);
+    assert.match(text, /Hormuud prepaid credit/);
+    assert.equal((document.querySelector('input[aria-label], input') as HTMLInputElement | null) !== null, true);
+    const close = [...document.querySelectorAll('button')].find(b => /close/i.test(b.getAttribute('aria-label') ?? ''))!;
+    await act(async () => { close.click(); });
+    await act(async () => { gear("Africa's Talking SMS settings").click(); });
+    await flush();
+    text = document.body.textContent ?? '';
+    assert.match(text, /Africa's Talking SMS settings/);
+    assert.match(text, /SMS sending limits/);
+    assert.doesNotMatch(text, /Hormuud prepaid credit/, 'credit ledger is Hormuud-only');
+  } finally {
+    await act(async () => { root.unmount(); }); el.remove();
+    authIntegrationService.list = originals.list;
+    Object.assign(authSmsService, originals.sms);
+  }
+});

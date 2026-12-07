@@ -49,3 +49,49 @@ func GeneratePublicID() string {
 	}
 	return "usr_" + hex.EncodeToString(b)
 }
+
+// IdentityVerified reports whether the identity the account signs in with is
+// verified: the phone for phone accounts, the provider identity for Google and
+// Facebook accounts, the email for email/password accounts (which follow the
+// email verification policy). Verified holds email verification only,
+// so a phone-only account must not be judged by it.
+func (u *AuthUser) IdentityVerified() bool {
+	switch u.Provider {
+	case "phone":
+		return u.PhoneVerified
+	case "google", "facebook":
+		// The account was created by a completed provider sign-in, which
+		// authenticates the provider identity even when no verified email was
+		// shared (common on Facebook).
+		return u.Verified || (u.ProviderUID != nil && *u.ProviderUID != "")
+	}
+	return u.Verified
+}
+
+// AccountStatus is the owner-facing lifecycle status: disabled always wins,
+// otherwise active once the sign-in identity is verified.
+func (u *AuthUser) AccountStatus() string {
+	switch {
+	case u.Disabled:
+		return "disabled"
+	case u.IdentityVerified():
+		return "active"
+	default:
+		return "unverified"
+	}
+}
+
+// IdentityVerifiedSQL is the SQL form of IdentityVerified for auth_users rows.
+const IdentityVerifiedSQL = "(CASE WHEN provider = 'phone' THEN phone_verified WHEN provider IN ('google','facebook') THEN (verified OR COALESCE(provider_uid,'') <> '') ELSE verified END)"
+
+// ProfileEdit is an owner edit of profile fields. A nil field is unchanged;
+// an empty string clears an optional field. Identifiers, provider subjects,
+// verification flags, security data and timestamps are not editable.
+type ProfileEdit struct {
+	FullName *string
+	Username *string
+	Email    *string
+	Phone    *string
+	Country  *string
+	Timezone *string
+}

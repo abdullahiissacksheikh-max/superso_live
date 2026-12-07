@@ -129,6 +129,10 @@ export interface AuthUser {
   metadata?: Record<string, string | number | boolean>;
   verified: boolean;
   phone_verified: boolean;
+  /** Owner API: the sign-in identity is verified (phone for phone accounts, email otherwise). */
+  identity_verified?: boolean;
+  /** Owner API lifecycle status; older servers omit it. */
+  account_status?: 'active' | 'unverified' | 'disabled';
   disabled: boolean;
   last_login_at: string | null;
   last_ip: string | null;
@@ -795,3 +799,13 @@ export interface CreateSmsCreditPackagePayload {
 }
 
 export type CreateSmsCreditReconciliationPayload = SmsCreditReconciliation;
+
+/** Owner profile edit (PATCH …/auth/users/:id/profile). Omitted = unchanged; "" clears. */
+export interface UpdateUserProfilePayload {
+  full_name?: string;
+  username?: string;
+  email?: string;
+  phone?: string;
+  country?: string;
+  timezone?: string;
+}

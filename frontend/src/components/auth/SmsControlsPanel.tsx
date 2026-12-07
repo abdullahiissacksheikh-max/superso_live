@@ -12,11 +12,20 @@ import {
 const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 /** Project-level SMS dispatch limits plus the owner-managed Hormuud prepaid ledger. */
-export default function SmsControlsPanel({ projectId }: { projectId: string }) {
+/**
+ * SMS operational settings, opened from an SMS integration's Settings action.
+ * The sending limits are project-wide (every SMS provider shares them); the
+ * prepaid credit ledger is Hormuud-only and shown when showCredit is set.
+ */
+export default function SmsControlsPanel({ projectId, showCredit = true }: { projectId: string; showCredit?: boolean }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <p role="note" style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        SMS sending limits are project-wide: they count every SMS this project sends through any provider (Hormuud SMS and Africa's Talking).
+        {showCredit ? ' Prepaid credit applies to Hormuud SMS only.' : ''}
+      </p>
       <SmsLimitsCard projectId={projectId} />
-      <HormuudCreditCard projectId={projectId} />
+      {showCredit && <HormuudCreditCard projectId={projectId} />}
     </div>
   );
 }

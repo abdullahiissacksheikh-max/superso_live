@@ -29,6 +29,18 @@ type CreateUserRequest struct {
 	Metadata map[string]interface{} `json:"metadata,omitempty"`
 }
 
+// UpdateUserProfileRequest is the owner's profile edit. Omitted fields are
+// unchanged; "" clears an optional field. Unknown fields are rejected, so
+// identifiers, verification flags, provider data and timestamps cannot be set.
+type UpdateUserProfileRequest struct {
+	FullName *string `json:"full_name,omitempty"`
+	Username *string `json:"username,omitempty"`
+	Email    *string `json:"email,omitempty"`
+	Phone    *string `json:"phone,omitempty"`
+	Country  *string `json:"country,omitempty"`
+	Timezone *string `json:"timezone,omitempty"`
+}
+
 // ResetPasswordRequest allows an admin to set a new password for a user.
 type ResetPasswordRequest struct {
 	NewPassword string `json:"new_password"`
@@ -53,10 +65,14 @@ type AuthUserResponse struct {
 	AvatarURL          *string `json:"avatar_url"`
 	Country            *string `json:"country"`
 	Timezone           *string `json:"timezone"`
-	Verified           bool    `json:"verified"`
+	Verified           bool    `json:"verified"` // email verified
 	PhoneVerified      bool    `json:"phone_verified"`
-	Disabled           bool    `json:"disabled"`
-	LastLoginAt        *string `json:"last_login_at"`
+	// IdentityVerified: the account's sign-in identity is verified (phone for
+	// phone accounts, email otherwise). AccountStatus: active|unverified|disabled.
+	IdentityVerified bool    `json:"identity_verified"`
+	AccountStatus    string  `json:"account_status"`
+	Disabled         bool    `json:"disabled"`
+	LastLoginAt      *string `json:"last_login_at"`
 	LastIP             *string `json:"last_ip"`
 	VerificationSentAt *string `json:"verification_sent_at"`
 	DeletedAt          *string `json:"deleted_at"`
@@ -83,6 +99,8 @@ func ToAuthUserResponse(u *model.AuthUser) AuthUserResponse {
 		Timezone:      u.Timezone,
 		Verified:      u.Verified,
 		PhoneVerified: u.PhoneVerified,
+		IdentityVerified: u.IdentityVerified(),
+		AccountStatus: u.AccountStatus(),
 		Disabled:      u.Disabled,
 		LastIP:        u.LastIP,
 		CreatedAt:     u.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),

@@ -19,6 +19,8 @@ var (
 	ErrUserNotFound        = errors.New("user not found")
 	ErrUserAlreadyExists   = errors.New("user with this email or phone already exists")
 	ErrInvalidPhoneFormat  = errors.New("new phone numbers must use international E.164 format")
+	ErrSignInIdentityRequired = errors.New("the account's sign-in identity cannot be removed (email for email accounts, phone for phone accounts)")
+	ErrInvalidProfileEdit     = errors.New("invalid profile edit")
 	ErrUserDisabled        = errors.New("user account is disabled")
 	ErrUserAlreadyDisabled = errors.New("user is already disabled")
 	ErrUserAlreadyEnabled  = errors.New("user is already enabled")

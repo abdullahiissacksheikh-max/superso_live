@@ -3,7 +3,11 @@ package service
 import (
 	"context"
 	"fmt"
+	"net/mail"
+	"regexp"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -24,6 +28,7 @@ type UserService interface {
 	DeleteUser(ctx context.Context, projectID, developerID, userID uuid.UUID) error
 	SetRole(ctx context.Context, projectID, developerID, userID uuid.UUID, role string) (*dto.AuthUserResponse, error)
 	UpdateMetadata(ctx context.Context, projectID, developerID, userID uuid.UUID, metadata map[string]interface{}) (*dto.AuthUserResponse, error)
+	UpdateProfile(ctx context.Context, projectID, developerID, userID uuid.UUID, req *dto.UpdateUserProfileRequest) (*dto.AuthUserResponse, error)
 }
 
 type userService struct {
@@ -65,6 +70,11 @@ func (s *userService) CreateUser(ctx context.Context, projectID, developerID uui
 		Provider:  provider,
 		Verified:  req.Verified,
 		Disabled:  !req.Active,
+	}
+	if provider == "phone" {
+		// For a phone account the owner's "verified" applies to the phone,
+		// its sign-in identity (PLAT-03); the email flag stays unset.
+		u.Verified, u.PhoneVerified = false, req.Verified
 	}
 	metadata, err := s.identity.ValidateCreate(ctx, projectID, req.Metadata, true)
 	if err != nil {
@@ -250,4 +260,93 @@ func (s *userService) DeleteUser(ctx context.Context, projectID, developerID, us
 		return err
 	}
 	return s.repo.Delete(ctx, userID, projectID)
+}
+
+var (
+	profileUsernamePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
+	profileCountryPattern  = regexp.MustCompile(`^\p{L}[\p{L} .'’-]{0,63}$`)
+)
+
+// UpdateProfile is the owner's edit of a user's profile (dashboard). Only the
+// listed profile fields can change; contact changes are never verified by an
+// edit. Project ownership is checked first and every query is project-scoped.
+func (s *userService) UpdateProfile(ctx context.Context, projectID, developerID, userID uuid.UUID, req *dto.UpdateUserProfileRequest) (*dto.AuthUserResponse, error) {
+	if err := s.projectRepo.assertOwnership(ctx, projectID, developerID); err != nil {
+		return nil, err
+	}
+	edit, err := validateProfileEdit(req)
+	if err != nil {
+		return nil, err
+	}
+	u, _, err := s.repo.AdminUpdateProfile(ctx, userID, projectID, developerID, edit)
+	if err != nil {
+		return nil, err
+	}
+	resp := dto.ToAuthUserResponse(u)
+	return &resp, nil
+}
+
+func invalidProfile(msg string) error {
+	return fmt.Errorf("%w: %s", authErrors.ErrInvalidProfileEdit, msg)
+}
+
+// validateProfileEdit trims and checks each supplied field. Empty optional
+// values clear the field; full name may be empty.
+func validateProfileEdit(req *dto.UpdateUserProfileRequest) (model.ProfileEdit, error) {
+	var e model.ProfileEdit
+	trim := func(p *string) *string {
+		if p == nil {
+			return nil
+		}
+		v := strings.TrimSpace(*p)
+		return &v
+	}
+	if v := trim(req.FullName); v != nil {
+		if utf8.RuneCountInString(*v) > 200 || strings.ContainsAny(*v, "\r\n\t") {
+			return e, invalidProfile("full_name must be at most 200 characters on one line")
+		}
+		e.FullName = v
+	}
+	if v := trim(req.Username); v != nil {
+		if *v != "" && !profileUsernamePattern.MatchString(*v) {
+			return e, invalidProfile("username must be 1-64 letters, digits, dot, dash or underscore, starting with a letter or digit")
+		}
+		e.Username = v
+	}
+	if v := trim(req.Email); v != nil {
+		if *v != "" {
+			addr, err := mail.ParseAddress(*v)
+			if err != nil || addr.Address != *v || len(*v) > 254 {
+				return e, invalidProfile("email must be a plain email address")
+			}
+			lower := strings.ToLower(*v)
+			v = &lower
+		}
+		e.Email = v
+	}
+	if v := trim(req.Phone); v != nil {
+		if *v != "" {
+			canonical, ok := model.CanonicalPhone(*v)
+			if !ok {
+				return e, authErrors.ErrInvalidPhoneFormat
+			}
+			v = &canonical
+		}
+		e.Phone = v
+	}
+	if v := trim(req.Country); v != nil {
+		if *v != "" && !profileCountryPattern.MatchString(*v) {
+			return e, invalidProfile("country must be a country name or code")
+		}
+		e.Country = v
+	}
+	if v := trim(req.Timezone); v != nil {
+		if *v != "" {
+			if _, err := time.LoadLocation(*v); err != nil || *v == "Local" || len(*v) > 64 {
+				return e, invalidProfile("timezone must be an IANA name such as Africa/Mogadishu")
+			}
+		}
+		e.Timezone = v
+	}
+	return e, nil
 }

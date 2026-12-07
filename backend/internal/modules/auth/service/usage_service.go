@@ -9,6 +9,7 @@ import (
 	"superso.io/core/internal/database"
 	"superso.io/core/internal/modules/auth/credit"
 	"superso.io/core/internal/modules/auth/dto"
+	"superso.io/core/internal/modules/auth/model"
 )
 
 // UsageService provides authentication usage metrics for a project.
@@ -57,7 +58,7 @@ func (s *usageService) GetUsage(ctx context.Context, projectID, developerID uuid
 
 	// Verified users
 	if err := s.db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM auth_users WHERE project_id = $1 AND deleted_at IS NULL AND verified = TRUE`,
+		`SELECT COUNT(*) FROM auth_users WHERE project_id = $1 AND deleted_at IS NULL AND `+model.IdentityVerifiedSQL,
 		projectID,
 	).Scan(&resp.VerifiedUsers); err != nil {
 		return nil, fmt.Errorf("usageService.GetUsage verified: %w", err)

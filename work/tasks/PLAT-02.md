@@ -142,3 +142,28 @@ Whether 209 meant the mobile format. If the owner's next send fails again, the m
 - Independent review (separate AI reviewer): approve with fixes — stale refid comments fixed, test lookup ordering made deterministic, the now-ineffective dashboard "default validity" setting documented (UI change deferred; low impact). Open item M1 (not a code defect): the owner's configured non-empty sender ID has not been probed directly; if Production still returns 209, the remaining difference is the sender ID (owner can clear it in the dashboard; no code change) or the OTP text.
 - Staging (restarted, no migration): routing to the selected Hormuud integration unchanged; ledger refusal before any provider call (`SMS_TARIFF_UNAPPROVED`). Real Hormuud contract proven only by the owner's direct probe; mocks are not delivery proof.
 - SDK impact: none (supersosdk 0.5.2 and superso_flutter_sdk 0.5.2 unchanged; request/response contract of `/v1/auth/phone/send-otp` unchanged). Migration: none.
+
+### e0b8677 deployment (owner ran the sudo script, 2026-12-07 15:44 UTC)
+Gates passed (running binary was the 0e171af build); backup `/home/deploy/backups/superso-pre-e0b8677-20261207T154402Z` (dump 94M, restore test 103/103 tables, 0 differing); backend PID 544893, sha `2a5957d55f37fc5f` (matches the VPS build of e0b8677, vcs.revision verified); health/ready/site 200; rollback asset `/opt/superso/current/api.prev-0e171af`. No dashboard, Nginx or migration change.
+
+### External application test after e0b8677 (fresh app `~/Desktop/superso-phone-auth-test`, React + TypeScript + Vite, published supersosdk 0.5.2 from npm, only `VITE_SUPERSO_API_KEY` / `VITE_SUPERSO_BASE_URL`)
+- Phone OTP send (owner-authorized number, one SMS), 2026-12-07 15:47:47 UTC: SDK initialised against `https://api.superso.live/v1`, key loaded; `POST /v1/auth/phone/send-otp` → **HTTP 200, success true, 2,111 ms**; the app reached the code screen. First accepted Hormuud send through Superso in this incident (previous attempts: 502 / ResponseCode 209).
+- **Not yet confirmed:** SMS receipt on the phone, OTP verification (`auth.phone.login`), session establishment, session restoration, sign-out, and the Production message log / credit ledger settlement for this send. The browser tab was closed before the outcome was observed.
+
+### OAuth initiation milestone (owner report, 2026-12-07)
+- The same external app was extended with Google and Facebook sign-in using only the SDK's documented API: `createPkcePair()` → `auth.{google,facebook}.start({ redirect_uri, code_challenge })` → redirect to `authorization_url` → return to `http://127.0.0.1:5180/auth/callback` (`?code=…&provider=…` or `?error=…`) → `auth.{provider}.complete({ code, code_verifier })`. No custom HTTP, no provider secrets in the app; type check and production build pass. The deprecated `signIn()` is not used.
+- **Owner confirmed:** both Google and Facebook started through Superso Live Production and redirected to the providers' official sign-in pages (start endpoint, provider configuration and allowed return URL accepted).
+- **Not yet confirmed:** provider callback to Superso, return to the app, `complete`, session creation, completed sign-in, restoration and sign-out, for each provider independently.
+- No code change or deployment was made for this milestone (owner instruction: no further changes or deployments for now).
+
+### Open acceptance items (PLAT-02 not done)
+1. Phone OTP: SMS receipt, verification, session, restoration, sign-out; ledger shows the send confirmed (1 credit) and message log `sent`.
+2. Six earlier `uncertain` Hormuud reservations (209 refusals): compare the Hormuud portal balance and record it with the existing reconciliation.
+3. Google and Facebook: full callback → complete → session for each.
+4. PLAT-01 Production dashboard checks (still open in work/tasks/PLAT-01.md).
+5. Follow-ups: dashboard "default validity" setting is now ineffective for Hormuud (UI note or removal); the owner's configured non-empty sender ID was used in the successful 15:47 send only if configured at that time — confirm from the message log when convenient.
+
+### Phone OTP sign-in evidence (owner Production dashboard screenshots, 2026-12-07)
+- Note_project user `+252771210602` (public id `usr_45c368f7dbff5f6e`), provider PHONE, created and last login 2026-12-07 19:10:48 (owner local time), last IP recorded, **Phone verified: Yes**: a real OTP was delivered through Hormuud, verified and a sign-in session was created through Production. SMS usage today: 13 (dashboard).
+- The same user is shown as Account status UNVERIFIED: account-status derivation defect, handled in PLAT-03 (status uses the email flag only).
+- Still open for PLAT-02: session restoration and sign-out evidence from the external app, ledger settlement for the accepted sends, reconciliation of the six uncertain reservations.

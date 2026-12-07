@@ -17,9 +17,10 @@ import HormuudIntegrationModal from '../../../components/auth/HormuudIntegration
 import GoogleIntegrationModal from '../../../components/auth/GoogleIntegrationModal';
 import FacebookIntegrationModal from '../../../components/auth/FacebookIntegrationModal';
 import SmsControlsPanel from '../../../components/auth/SmsControlsPanel';
+import AuthPanel from '../../../components/auth/AuthPanel';
 import { integrationStatus, NIL_UUID, type IntegrationStatusTone } from '../../../components/auth/integrationStatus';
 
-type ActiveModal = IntegrationProvider | null;
+type ActiveModal = IntegrationProvider | null | 'smsSettings:africastalking' | 'smsSettings:hormuud';
 
 export default function AuthIntegrations() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -133,6 +134,8 @@ export default function AuthIntegrations() {
           integration={getIntegration('africastalking')}
           icon={<SmsIcon />}
           onConfigure={() => setActiveModal('africastalking')}
+          onSettings={() => setActiveModal('smsSettings:africastalking')}
+          settingsLabel="Africa's Talking SMS settings"
         />
         <IntegrationCard
           provider="hormuud"
@@ -141,8 +144,9 @@ export default function AuthIntegrations() {
           integration={getIntegration('hormuud')}
           icon={<SmsIcon />}
           onConfigure={() => setActiveModal('hormuud')}
+          onSettings={() => setActiveModal('smsSettings:hormuud')}
+          settingsLabel="Hormuud SMS settings"
         />
-        {projectId && <SmsControlsPanel projectId={projectId} />}
       </Section>
 
       {/* OAuth Providers */}
@@ -188,6 +192,15 @@ export default function AuthIntegrations() {
           onVerify={handleVerifyHormuud}
         />
       )}
+      {projectId && (activeModal === 'smsSettings:hormuud' || activeModal === 'smsSettings:africastalking') && (
+        <AuthPanel
+          title={activeModal === 'smsSettings:hormuud' ? 'Hormuud SMS settings' : "Africa's Talking SMS settings"}
+          onClose={() => setActiveModal(null)}
+          maxWidth={880}
+        >
+          <SmsControlsPanel projectId={projectId} showCredit={activeModal === 'smsSettings:hormuud'} />
+        </AuthPanel>
+      )}
       {activeModal === 'google' && (
         <GoogleIntegrationModal
           integration={getIntegration('google')}
@@ -232,13 +245,16 @@ const STATUS_COLORS: Record<IntegrationStatusTone, string> = {
   danger: 'var(--status-danger-fg)',
 };
 
-function IntegrationCard({ provider, label, description, integration, icon, onConfigure }: {
+function IntegrationCard({ provider, label, description, integration, icon, onConfigure, onSettings, settingsLabel }: {
   provider: IntegrationProvider;
   label: string;
   description: string;
   integration: AuthIntegration | null;
   icon: React.ReactNode;
   onConfigure: () => void;
+  /** Opens operational settings (limits, credit) — separate from credentials. */
+  onSettings?: () => void;
+  settingsLabel?: string;
 }) {
   const isConfigured = integration !== null && integration.id !== NIL_UUID;
   const computed = integrationStatus(provider, integration);
@@ -288,6 +304,21 @@ function IntegrationCard({ provider, label, description, integration, icon, onCo
 
       {/* Right: actions */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        {onSettings && (
+          <button
+            type="button"
+            onClick={onSettings}
+            aria-label={settingsLabel ?? `${label} settings`}
+            title="Settings"
+            style={{
+              width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)',
+              backgroundColor: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer',
+            }}
+          >
+            <GearIcon />
+          </button>
+        )}
         <button
           onClick={onConfigure}
           style={{
@@ -306,6 +337,15 @@ function IntegrationCard({ provider, label, description, integration, icon, onCo
 }
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
+
+function GearIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  );
+}
 
 function ResendIcon() {
   return (

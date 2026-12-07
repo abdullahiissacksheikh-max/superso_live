@@ -57,6 +57,7 @@ func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecr
 	users.Get("/:userId", userH.GetUser)
 	users.Patch("/:userId/role", userH.SetRole)
 	users.Patch("/:userId/metadata", userH.UpdateMetadata)
+	users.Patch("/:userId/profile", userH.UpdateProfile)
 	users.Post("/:userId/disable", userH.DisableUser)
 	users.Post("/:userId/enable", userH.EnableUser)
 	users.Post("/:userId/reset-password", userH.ResetPassword)

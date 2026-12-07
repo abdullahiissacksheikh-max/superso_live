@@ -64,6 +64,8 @@ export default function AuthPanel({ title, onClose, children, maxWidth = 520 }: 
             {title}
           </h2>
           <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
             style={{
               width: 28, height: 28, borderRadius: 'var(--radius-md)',

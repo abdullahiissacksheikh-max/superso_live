@@ -60,6 +60,9 @@ type UserRepository interface {
 	UpdatePhone(ctx context.Context, id, projectID uuid.UUID, phone string) error
 	SetRole(ctx context.Context, id, projectID, actorAdminID uuid.UUID, role string) (*model.AuthUser, error)
 	MergeMetadata(ctx context.Context, id, projectID uuid.UUID, patch map[string]interface{}) (*model.AuthUser, error)
+	// AdminUpdateProfile applies an owner edit atomically and audits the
+	// changed field names. It returns the changed field names.
+	AdminUpdateProfile(ctx context.Context, id, projectID, actorAdminID uuid.UUID, edit model.ProfileEdit) (*model.AuthUser, []string, error)
 }
 
 type userRepository struct {
@@ -222,11 +225,11 @@ func (r *userRepository) FindAllByProject(ctx context.Context, projectID uuid.UU
 	// Status filter
 	switch params.Status {
 	case "active":
-		conditions = append(conditions, "disabled = FALSE AND verified = TRUE")
+		conditions = append(conditions, "disabled = FALSE AND "+model.IdentityVerifiedSQL)
 	case "disabled":
 		conditions = append(conditions, "disabled = TRUE")
 	case "unverified":
-		conditions = append(conditions, "verified = FALSE AND disabled = FALSE")
+		conditions = append(conditions, "disabled = FALSE AND NOT "+model.IdentityVerifiedSQL)
 	}
 
 	// Search: email, phone, full_name, username
@@ -632,4 +635,105 @@ func (r *userRepository) MergeMetadata(ctx context.Context, id, projectID uuid.U
 		return nil, fmt.Errorf("repository.MergeMetadata: %w", err)
 	}
 	return u, nil
+}
+
+// AdminUpdateProfile applies an owner profile edit in one transaction:
+//   - a changed email clears email verification; a changed phone clears phone
+//     verification (a new contact is never verified by an edit);
+//   - the account's own sign-in identity (email for email accounts, phone for
+//     phone accounts) cannot be removed;
+//   - uniqueness is enforced by the existing per-project indexes
+//     (ErrUserAlreadyExists on conflict);
+//   - an audit row records the actor and the changed field names, never values.
+func (r *userRepository) AdminUpdateProfile(ctx context.Context, id, projectID, actorAdminID uuid.UUID, edit model.ProfileEdit) (*model.AuthUser, []string, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	cur, err := scanUser(tx.QueryRowContext(ctx, `SELECT `+userColumns+` FROM auth_users WHERE id=$1 AND project_id=$2 AND deleted_at IS NULL FOR UPDATE`, id, projectID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil, authErrors.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, nil, fmt.Errorf("repository.AdminUpdateProfile: %w", err)
+	}
+	str := func(p *string) string {
+		if p == nil {
+			return ""
+		}
+		return *p
+	}
+	opt := func(v string) *string {
+		if v == "" {
+			return nil
+		}
+		return &v
+	}
+	next := *cur
+	var changed []string
+	set := func(field string, edited *string, current *string, apply func(*string)) {
+		if edited == nil || *edited == str(current) {
+			return
+		}
+		apply(opt(*edited))
+		changed = append(changed, field)
+	}
+	if edit.FullName != nil && *edit.FullName != cur.FullName {
+		next.FullName = *edit.FullName
+		changed = append(changed, "full_name")
+	}
+	set("username", edit.Username, cur.Username, func(v *string) { next.Username = v })
+	set("country", edit.Country, cur.Country, func(v *string) { next.Country = v })
+	set("timezone", edit.Timezone, cur.Timezone, func(v *string) { next.Timezone = v })
+	if edit.Email != nil && !strings.EqualFold(*edit.Email, str(cur.Email)) {
+		next.Email, next.Verified = opt(*edit.Email), false
+		changed = append(changed, "email")
+	}
+	// Compare phones in canonical form, so re-entering the stored number with
+	// different formatting is not a change (and keeps its verification).
+	if edit.Phone != nil {
+		stored := str(cur.Phone)
+		if canonical, ok := model.CanonicalPhone(stored); ok {
+			stored = canonical
+		}
+		if *edit.Phone != stored {
+			next.Phone, next.PhoneVerified = opt(*edit.Phone), false
+			changed = append(changed, "phone")
+		}
+	}
+	// Only an edit that removes the account's existing sign-in identity is refused.
+	if (cur.Provider == "email" && cur.Email != nil && next.Email == nil) || (cur.Provider == "phone" && cur.Phone != nil && next.Phone == nil) {
+		return nil, nil, authErrors.ErrSignInIdentityRequired
+	}
+	if len(changed) == 0 {
+		return cur, nil, tx.Commit()
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE auth_users SET full_name=$1, username=$2, country=$3, timezone=$4,
+		email=$5, verified=$6, verification_token=CASE WHEN $6 THEN verification_token ELSE NULL END,
+		phone=$7, phone_verified=$8, updated_at=NOW()
+		WHERE id=$9 AND project_id=$10 AND deleted_at IS NULL`,
+		next.FullName, next.Username, next.Country, next.Timezone, next.Email, next.Verified, next.Phone, next.PhoneVerified, id, projectID)
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return nil, nil, authErrors.ErrUserAlreadyExists
+	}
+	if err != nil {
+		return nil, nil, fmt.Errorf("repository.AdminUpdateProfile: %w", err)
+	}
+	detail, _ := json.Marshal(map[string]any{"actor_admin_id": actorAdminID, "fields": changed, "source": "dashboard"})
+	// ip_address/user_agent are written as '' (not NULL): the activity reader
+	// scans them into strings.
+	if _, err = tx.ExecContext(ctx, `INSERT INTO auth_activity (user_id, project_id, event_type, ip_address, user_agent, metadata) VALUES ($1,$2,$3,'','',$4)`,
+		id, projectID, string(model.EventProfileUpdatedByOwner), string(detail)); err != nil {
+		return nil, nil, fmt.Errorf("repository.AdminUpdateProfile audit: %w", err)
+	}
+	u, err := scanUser(tx.QueryRowContext(ctx, `SELECT `+userColumns+` FROM auth_users WHERE id=$1 AND project_id=$2`, id, projectID))
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, nil, err
+	}
+	return u, changed, nil
 }
