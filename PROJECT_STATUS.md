@@ -2,13 +2,20 @@
 
 Owner: project owner. Evidence: current repository static reading at `c167bce` plus uncommitted work. ENG-GOV-NEXT documentation mission executed no application tests. The later OPS mission executed authorized disposable local fixtures and SDK mocks only; no shared-stage or provider/production request.
 
+## Release 34d0d57 — 7 December 2026 (current; supersedes the rows below where they differ)
+- **Production:** 34d0d57 deployed 08:24 UTC (previous c167bce); migrations auth_015-023 applied; health and readiness 200; backup `/home/deploy/backups/superso-pre-34d0d57-20261207T082406Z`; [manifest and rollback](releases/reports/AUTHVNEXT-candidate-7.md).
+- **ENG-013:** Production isolation verified (distinct secrets, local VPS database).
+- **SDKs:** Flutter 0.5.2 published on pub.dev; JavaScript 0.5.2 pending owner npm sign-in.
+- **Unverified:** real SMS, email and Google/Facebook sign-in; authenticated Production checks.
+- **Breaking for API consumers:** `/v1/users/*` needs a key with the `users:admin` scope.
+
 | Area | Current record | Evidence boundary |
 |---|---|---|
 | Operational readiness | [OPS status](work/initiatives/OPS-READINESS/STATUS.md), [evidence](work/initiatives/OPS-READINESS/verification.md) | local qualification actual; external identities/stage/live gates remain approval |
 | Engineering operating system | [ENG-GOV-NEXT](work/initiatives/ENG-GOV-NEXT/STATUS.md) | documentation reconciliation and independent review |
-| AUTH VNEXT | [canonical status](AUTH_VNEXT_STATUS.md), [task](work/tasks/TASK-AUTH-001.md) | implementation incomplete; later 6 December entries supersede earlier tables |
+| AUTH VNEXT | [canonical status](AUTH_VNEXT_STATUS.md), [task](work/tasks/TASK-AUTH-001.md) | released in 34d0d57; live provider delivery unverified |
 | Environments | [matrix](docs/environments/environments.md) | separate Neon Development/Staging and local auth checks recorded historically; not rechecked now |
-| Release | [registry](releases/RELEASE_REGISTRY.md) | candidate4 is a historical validation artifact, not proof of current deployed tree; no release authorized |
+| Release | [registry](releases/RELEASE_REGISTRY.md) | 34d0d57 deployed to Production 2026-12-07 under owner authorization |
 | Tool integrations | [toolkit](docs/engineering/tools/README.md) | discovery/version evidence separated from functional and permission checks |
 
 Historical results: local authentication30/30 and later dashboard116/116, JS180, Flutter230, Go288/0/1 were reported on 4 December. The AUTH6 December continuation reports disposable Go gate and later targeted reset checks/vet passing, JS187, Flutter237, auth UI11 and frontend build passing. These are linked historical records, not tests performed by ENG-GOV-NEXT.

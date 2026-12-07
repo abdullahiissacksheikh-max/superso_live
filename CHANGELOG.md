@@ -12,3 +12,10 @@ Platform-level notes from 2026-12-04 onward. Earlier history is in Git; no relea
 ## 2026-12-06 — engineering governance documentation (unreleased)
 
 ENG-GOV-NEXT reconciles the knowledge index, tool inventory, Infisical and MailSlurp runbooks, stage/release gates, continuity and change-impact rules. Documentation-only verification and independent review are recorded in the initiative; no application release or tool integration is implied.
+
+## 34d0d57 — 2026-12-07 (Production)
+- AUTH VNEXT: provider policy, OTP admission, login throttling, session-bound reauthentication, enumeration protection.
+- Hormuud SMS gateway with credential verification and prepaid credit dispatch; central SMS gate with default caps.
+- Google/Facebook OAuth handoff (ADR-0003).
+- API keys: `superso_dev_` / `superso_live_` prefixes; earlier keys valid.
+- Breaking: `/v1/users/*` requires `users:admin`.

@@ -21,3 +21,8 @@ Owner: Codex lead; checkpoint: 7 December 2026. Git root: `/Users/abdullahi/Desk
 - Hormuud implemented from the official PDF; every send reserves prepaid credits first and is never resent. No real provider has been contacted.
 - Owner checkpoint: [AUTH_VNEXT_RELEASE_HANDOVER.md](../AUTH_VNEXT_RELEASE_HANDOVER.md) (re-enter Hormuud credentials; credit account, package, tariffs; OAuth return URLs; approve any live send).
 - Verify: `.run/gate.sh -v`, `node local/smoke-auth.mjs <stage>`, `python3 -I local/verify-auth.py`.
+
+## Release checkpoint (Claude, 2026-12-07)
+- GitHub superso_live main includes release 34d0d57; superso_sdk d2ef19d; superso_flutter_sdk a903523.
+- Production runs 34d0d57; rollback steps in the [manifest](../releases/reports/AUTHVNEXT-candidate-7.md).
+- Next: owner npm sign-in to publish supersosdk 0.5.2 (ENG-042); owner live-provider tests; issue a `users:admin` key to any server that calls `/v1/users/*`.
