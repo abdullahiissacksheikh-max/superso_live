@@ -15,7 +15,7 @@ Status: partly performed (database items, 2026-12-04; evidence in [environments]
 - [x] Replacement of the Development `JWT_SECRET` declined; current value kept (owner, 2026-12-04).
 - [ ] Production isolation: pending owner verification. Any future rotation requires separate approval, impact analysis and restore plan; preserve the accepted Development JWT decision.
 - [ ] Set `VITE_API_URL` for the staging build; confirm assets contain no production API host in use.
-- [ ] Decide staging URL and CORS needs (a code change if a new origin).
+- [ ] Decide staging URL and CORS needs: a new **dashboard** origin is a code change (`dashboardOrigins`); SDK routes `/v1` accept any origin and rely on per-key Allowed Domains.
 - [ ] Load synthetic fixtures only; no real users copied.
 - [ ] Configure capture/sandbox providers; confirm no live SMS, email, payment or AI keys.
 - [ ] Confirm runtime parity (Go, Node, PostgreSQL major versions) and record differences, including runtime mode.

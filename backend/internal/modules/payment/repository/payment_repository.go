@@ -99,6 +99,10 @@ func (r *postgresPaymentRepository) UpsertGateway(ctx context.Context, g *paymen
 			store_id            = EXCLUDED.store_id,
 			hpp_key_encrypted   = EXCLUDED.hpp_key_encrypted,
 			currency            = EXCLUDED.currency,
+			-- New configuration: the previous health result no longer applies.
+			health_status       = 'unknown',
+			health_message      = '',
+			last_health_check   = NULL,
 			updated_at          = NOW()
 		RETURNING id, project_id, gateway, status, environment,
 		          merchant_uid, api_user_id, api_key_encrypted, api_url,

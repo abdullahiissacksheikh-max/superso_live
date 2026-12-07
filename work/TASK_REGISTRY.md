@@ -89,3 +89,4 @@ Canonical evidence/status: [OPS-READINESS](initiatives/OPS-READINESS/STATUS.md).
 | OPS-10 | [record](tasks/OPS-10.md) | done |
 | OPS-11 | [record](tasks/OPS-11.md) | done |
 | OPS-12 | [record](tasks/OPS-12.md) | done |
+| PLAT-01 | WaafiPay Direct-API form, API key permission options, SDK-route CORS, WaafiPay health, Nginx error CORS | passed | [record](tasks/PLAT-01.md) |

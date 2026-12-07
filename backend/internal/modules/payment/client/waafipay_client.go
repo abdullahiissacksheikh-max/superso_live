@@ -18,10 +18,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -32,11 +35,63 @@ type Client struct {
 	http *http.Client
 }
 
-// New creates a Client with a 30-second timeout.
+// New creates a Client with a 30-second timeout. Redirects are never
+// followed: a WaafiPay endpoint does not redirect, and following one could
+// send a request to a host that was not validated (SSRF).
 func New() *Client {
 	return &Client{
-		http: &http.Client{Timeout: 30 * time.Second},
+		http: &http.Client{
+			Timeout:       30 * time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+		},
 	}
+}
+
+// allowedHosts are WaafiPay's documented API hosts (production and sandbox,
+// docs.waafipay.com/api-introduction). A configured API URL must be https on
+// one of them, so a project setting can never point the server, or the
+// merchant credentials it sends, at another host.
+var allowedHosts = map[string]bool{"api.waafipay.net": true, "sandbox.waafipay.com": true}
+
+// ErrInvalidAPIURL is returned for an API URL that is not an https WaafiPay URL.
+var ErrInvalidAPIURL = errors.New("API URL must be https://api.waafipay.net/... or https://sandbox.waafipay.com/...")
+
+// ValidateAPIURL checks a configured WaafiPay API URL. Empty means "use the
+// environment default" and is valid.
+func ValidateAPIURL(raw string) error {
+	if strings.TrimSpace(raw) == "" {
+		return nil
+	}
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Scheme != "https" || u.User != nil || u.Opaque != "" || u.RawQuery != "" || u.Fragment != "" {
+		return ErrInvalidAPIURL
+	}
+	if p := u.Port(); p != "" && p != "443" {
+		return ErrInvalidAPIURL
+	}
+	if allowedHosts[strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")] {
+		return nil
+	}
+	return ErrInvalidAPIURL
+}
+
+// Probe checks that apiURL answers over HTTPS. It sends a plain GET with no
+// credentials and no payment payload; any HTTP status proves DNS, TLS and
+// reachability. It does not verify credentials.
+func (c *Client) Probe(ctx context.Context, apiURL string) (int, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL, nil)
+	if err != nil {
+		return 0, fmt.Errorf("waafipay: build probe: %w", err)
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+	return resp.StatusCode, nil
 }
 
 // ── Wire format ───────────────────────────────────────────────────────────────

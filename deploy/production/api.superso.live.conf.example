@@ -13,8 +13,10 @@ map "$request_uri $uri" $superso_sdk_alias_uri {
     "~^/(auth|users|database|realtime|media|storage|notifications|payment|stripe|ai)(?:[/?][^ ]*)? /\1(?:/|$)" /v1$request_uri;
 }
 
-# Keep in sync with backend/cmd/api/cors.go. Used only for Nginx-generated
-# errors, since API responses already carry the upstream CORS policy.
+# Dashboard origins only (proposed template, never enabled). The live
+# Production site file, including SDK-route (/v1) error CORS for any origin,
+# is deploy/production/nginx/superso-api (PLAT-01). Used only for
+# Nginx-generated errors, since API responses carry the upstream CORS policy.
 map $http_origin $superso_edge_cors_origin {
     default "";
     ~^https://(www\.)?superso\.live$ $http_origin;

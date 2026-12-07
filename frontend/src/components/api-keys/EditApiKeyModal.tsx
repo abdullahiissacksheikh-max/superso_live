@@ -1,7 +1,7 @@
 import { toDatetimeLocal } from './apiKeyForm';
 import { DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, localToIso, normalizeDomain, normalizeIp } from './apiKeyForm';
 import { useState, useEffect } from 'react';
-import { PERMISSIONS, type UpdateExpiresInOption } from '../../types/api-key.types';
+import { PERMISSIONS, PRIVILEGED_USER_PERMISSION, type UpdateExpiresInOption } from '../../types/api-key.types';
 import type { APIKey, UpdateAPIKeyPayload } from '../../types/api-key.types';
 import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
@@ -133,10 +133,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
     const errs: Record<string, string> = {};
     if (!form.name.trim()) errs.name = 'Name is required';
     else if (form.name.length > 100) errs.name = 'Max 100 characters';
-    if (form.permissions.length === 0) errs.permissions = 'Select at least one permission';
-    else if (form.permissions.includes('users:admin') && !form.permissions.some(p => p === 'read' || p === 'write' || p === 'delete')) {
-      errs.permissions = 'Users:admin also needs read, write, or delete permission';
-    }
+    if (!form.permissions.some(p => p === 'read' || p === 'write' || p === 'delete')) errs.permissions = 'Select Read, Write or Delete';
     if (form.expiresIn === 'custom') {
       const iso = localToIso(form.expiresAt);
       if (!iso) errs.expiresAt = 'Date is required';
@@ -151,7 +148,6 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    if (form.permissions.includes('users:admin') && !apiKey.permissions.includes('users:admin') && !window.confirm('This change grants privileged user administration. Keep the key only on a trusted server. Continue?')) return;
     const payload: UpdateAPIKeyPayload = {
       name: form.name.trim(),
       description: form.description.trim(),
@@ -255,14 +251,14 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
                       transition: 'all var(--transition-fast)',
                     }}
                   >
-                    {perm === 'users:admin' ? 'Users:admin (server only)' : perm}
+                    {perm}
                   </button>
                 );
               })}
             </div>
-            {form.permissions.includes('users:admin') && (
-              <p role="note" style={{ margin: '8px 0 0', color: 'var(--status-danger-fg)', fontSize: 'var(--text-xs)' }}>
-                Privileged user administration. Keep this key on your server; it can disable, change, and delete project users when paired with action permissions.
+            {form.permissions.includes(PRIVILEGED_USER_PERMISSION) && (
+              <p role="note" style={{ margin: '8px 0 0', color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                This key also has server-only user administration access. It is kept unchanged.
               </p>
             )}
           </FieldGroup>

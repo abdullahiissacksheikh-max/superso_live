@@ -14,6 +14,7 @@ import ApiKeyRevealModal from '../../../src/components/api-keys/ApiKeyRevealModa
 import ApiKeyCard from '../../../src/components/api-keys/ApiKeyCard';
 import RotateApiKeyModal from '../../../src/components/api-keys/RotateApiKeyModal';
 import CreateApiKeyModal from '../../../src/components/api-keys/CreateApiKeyModal';
+import EditApiKeyModal from '../../../src/components/api-keys/EditApiKeyModal';
 import { maskedKey, keyEnvironment } from '../../../src/types/api-key.types';
 import type { APIKey } from '../../../src/types/api-key.types';
 
@@ -115,30 +116,45 @@ function removeClipboard() {
   Object.defineProperty(globalThis.navigator, 'clipboard', { configurable: true, value: undefined });
 }
 
-test('privileged user scope requires explicit confirmation and remains separate from action permission', async () => {
+test('create offers only Read, Write and Delete; no server-only admin option', async () => {
   const requests: string[][] = [];
-  const originalConfirm = window.confirm;
-  let confirmed = false;
-  window.confirm = () => confirmed;
-  try {
-    const { el, unmount } = await mount(
-      <CreateApiKeyModal isOpen isSubmitting={false} onClose={() => {}} onCreate={async payload => { requests.push(payload.permissions); }} />,
-    );
-    const name = el.querySelector('input[placeholder="e.g. Mobile App Key"]') as HTMLInputElement;
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(name, 'Server admin key');
-      name.dispatchEvent(new window.Event('input', { bubbles: true }));
-      button(el, /Users:admin \(server only\)/).click();
-    });
-    assert.match(text(el), /Keep this key on your server/);
-    const submit = async () => { await act(async () => { el.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); }); await flush(); };
-    await submit();
-    assert.equal(requests.length, 0, 'declining privileged confirmation prevents issuance');
-    confirmed = true;
-    await submit();
-    assert.deepEqual(requests, [['read', 'users:admin']], 'privileged scope and action are explicit');
-    await unmount();
-  } finally { window.confirm = originalConfirm; }
+  const { el, unmount } = await mount(
+    <CreateApiKeyModal isOpen isSubmitting={false} onClose={() => {}} onCreate={async payload => { requests.push(payload.permissions); }} />,
+  );
+  const labels = [...el.querySelectorAll('button')].map(b => (b.textContent ?? '').trim().toLowerCase());
+  for (const p of ['read', 'write', 'delete']) assert.ok(labels.includes(p), `${p} offered`);
+  assert.ok(!/users:admin/i.test(text(el)), 'users:admin is not offered or described');
+  const name = el.querySelector('input[placeholder="e.g. Mobile App Key"]') as HTMLInputElement;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(name, 'Web key');
+    name.dispatchEvent(new window.Event('input', { bubbles: true }));
+    button(el, /^delete$/i).click();
+  });
+  await act(async () => { el.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
+  await flush();
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].includes('delete') && !requests[0].includes('users:admin'));
+  await unmount();
+});
+
+test('edit offers only Read, Write and Delete and keeps an existing users:admin grant', async () => {
+  const sent: string[][] = [];
+  const privileged: APIKey = { ...apiKey, permissions: ['delete', 'users:admin'] };
+  const { el, unmount } = await mount(
+    <EditApiKeyModal apiKey={privileged} isOpen isSubmitting={false} onClose={() => {}} onUpdate={async (_id, payload) => { sent.push(payload.permissions ?? []); }} />,
+  );
+  assert.ok(![...el.querySelectorAll('button')].some(b => /users:admin/i.test(b.textContent ?? '')), 'no users:admin toggle');
+  assert.match(text(el), /server-only user administration access\. It is kept unchanged/);
+  await act(async () => { el.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
+  await flush();
+  assert.deepEqual(sent, [['delete', 'users:admin']], 'privileged grant is not silently revoked');
+  await unmount();
+
+  const plain = await mount(
+    <EditApiKeyModal apiKey={apiKey} isOpen isSubmitting={false} onClose={() => {}} onUpdate={async () => {}} />,
+  );
+  assert.ok(!/users:admin|server-only user administration/i.test(text(plain.el)), 'ordinary key shows no admin text');
+  await plain.unmount();
 });
 
 test('create: the full secret is shown once and Copy API Key writes exactly it', async () => {

@@ -40,6 +40,8 @@ export interface SaveGatewayRequest {
   api_user_id: string;
   api_key: string;        // plaintext — encrypted server-side
   api_url?: string;       // optional override; defaults to sandbox/production URL
+  // Optional Hosted Payment Page credentials. The dashboard no longer sends
+  // them (Direct API only); omitted values keep what the server has stored.
   store_id?: string;
   hpp_key?: string;       // plaintext — encrypted server-side
   environment: GatewayEnvironment;

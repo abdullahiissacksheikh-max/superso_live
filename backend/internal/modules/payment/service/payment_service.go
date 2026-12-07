@@ -8,8 +8,10 @@ package paymentservice
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"strings"
 	"time"
 
@@ -60,6 +62,9 @@ type paymentService struct {
 	repo   paymentrepo.PaymentRepository
 	client *waaficlient.Client
 	encKey []byte // AES-256 key derived from JWT secret
+	// validateURL guards every configured API URL (SSRF / credential
+	// leakage). Tests replace it to reach a local test server.
+	validateURL func(string) error
 }
 
 // New creates a PaymentService.
@@ -69,6 +74,8 @@ func New(repo paymentrepo.PaymentRepository, jwtSecret string) PaymentService {
 		repo:   repo,
 		client: waaficlient.New(),
 		encKey: crypto.DeriveKey(jwtSecret),
+
+		validateURL: waaficlient.ValidateAPIURL,
 	}
 }
 
@@ -90,6 +97,11 @@ func (s *paymentService) loadGateway(ctx context.Context, projectID uuid.UUID, r
 	}
 	if requireHPP && !gw.HasHPPCredentials() {
 		return nil, paymenterrors.ErrHPPCredentialsNotSet
+	}
+	// A stored URL that is not a WaafiPay https URL (for example saved before
+	// validation existed) is never called: credentials would leave for it.
+	if s.validateURL(gw.APIURL) != nil {
+		return nil, paymenterrors.ErrInvalidAPIURL
 	}
 	return gw, nil
 }
@@ -114,8 +126,8 @@ func (s *paymentService) decryptHPPKey(gw *paymentmodel.PaymentGateway) (string,
 
 // apiURL returns the effective WaafiPay API endpoint for the gateway.
 func apiURL(gw *paymentmodel.PaymentGateway) string {
-	if gw.APIURL != "" {
-		return gw.APIURL
+	if u := strings.TrimSpace(gw.APIURL); u != "" {
+		return u
 	}
 	if gw.Environment == paymentmodel.EnvProduction {
 		return "https://api.waafipay.net/asm"
@@ -303,8 +315,15 @@ func (s *paymentService) SaveGateway(ctx context.Context, projectID uuid.UUID, r
 
 	// If the gateway already exists, preserve existing encrypted values when
 	// the caller did not supply a new plaintext secret (empty string = no change).
+	var storeID string
+	if req.StoreID != nil {
+		storeID = strings.TrimSpace(*req.StoreID)
+	}
 	existing, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
 	if err == nil {
+		if storeID == "" {
+			storeID = existing.StoreID
+		}
 		// Gateway exists — only overwrite encrypted fields when new value provided.
 		if apiKeyEnc == "" {
 			apiKeyEnc = existing.APIKeyEncrypted
@@ -318,6 +337,11 @@ func (s *paymentService) SaveGateway(ctx context.Context, projectID uuid.UUID, r
 	// is a valid, meaningful state — "the merchant has not configured one" —
 	// distinct from an invalid one, so it is not defaulted here; resolution
 	// to paymentmodel.DefaultCurrency happens at request time.
+	req.APIURL = strings.TrimSpace(req.APIURL)
+	if s.validateURL(req.APIURL) != nil {
+		return nil, paymenterrors.ErrInvalidAPIURL
+	}
+
 	currency := strings.ToUpper(strings.TrimSpace(req.Currency))
 	if currency != "" && len(currency) != 3 {
 		return nil, paymenterrors.ErrInvalidCurrency
@@ -332,7 +356,7 @@ func (s *paymentService) SaveGateway(ctx context.Context, projectID uuid.UUID, r
 		APIUserID:       req.APIUserID,
 		APIKeyEncrypted: apiKeyEnc,
 		APIURL:          req.APIURL,
-		StoreID:         req.StoreID,
+		StoreID:         storeID,
 		HPPKeyEncrypted: hppKeyEnc,
 		Currency:        currency,
 		HealthStatus:    paymentmodel.HealthUnknown,
@@ -396,35 +420,7 @@ func (s *paymentService) CheckGatewayHealth(ctx context.Context, projectID uuid.
 		return nil, err
 	}
 
-	health := paymentmodel.HealthHealthy
-	message := "Connected successfully"
-
-	if !gw.HasHPPCredentials() && !gw.HasAPICredentials() {
-		health = paymentmodel.HealthUnhealthy
-		message = "No credentials configured"
-	} else if gw.HasHPPCredentials() {
-		hppKey, decErr := s.decryptHPPKey(gw)
-		if decErr != nil {
-			health = paymentmodel.HealthUnhealthy
-			message = "HPP key decryption failed"
-		} else {
-			// Use HPP_GETTRANINFO with a dummy reference to probe connectivity.
-			resp, callErr := s.client.TransactionLookup(ctx, apiURL(gw), waaficlient.TransactionLookupParams{
-				MerchantUID: gw.MerchantUID,
-				StoreID:     gw.StoreID,
-				HPPKey:      hppKey,
-				ReferenceID: "health-check-probe",
-			})
-			if callErr != nil {
-				health = paymentmodel.HealthUnhealthy
-				message = callErr.Error()
-			} else if resp.ResponseCode != "2001" && resp.ResponseCode != "2006" {
-				// 2006 = "record not found" which is still a valid authenticated response.
-				health = paymentmodel.HealthUnhealthy
-				message = resp.ResponseMsg
-			}
-		}
-	}
+	health, message := s.gatewayHealth(ctx, gw)
 
 	if err := s.repo.UpdateGatewayHealth(ctx, gw.ID, health, message); err != nil {
 		slog.Error("payment: update gateway health", "error", err)
@@ -435,6 +431,99 @@ func (s *paymentService) CheckGatewayHealth(ctx context.Context, projectID uuid.
 	gw.APIKeyEncrypted = ""
 	gw.HPPKeyEncrypted = ""
 	return gw, nil
+}
+
+// Health messages. "healthy" is reported only when WaafiPay itself accepted
+// the credentials; WaafiPay documents no non-financial Direct API call, so
+// Direct-API-only gateways can be checked for configuration and
+// reachability but not for credential validity ("unknown").
+const (
+	healthMsgNoCredentials   = "Not configured: Merchant UID, API User ID and API Key are required."
+	healthMsgInvalidURL      = "Invalid API URL: use https://api.waafipay.net/asm or https://sandbox.waafipay.com/asm (or leave it empty for the environment default)."
+	healthMsgDecryptFailed   = "Stored credentials could not be decrypted. Re-enter the API key and save."
+	healthMsgUnverified      = "WaafiPay is reachable, but the credentials are not verified: WaafiPay has no test call for the Direct API without a transaction. They are checked on the first payment."
+	healthMsgVerified        = "Credentials verified with WaafiPay."
+	healthMsgHPPOnlyVerified = "HPP credentials verified with WaafiPay. The Direct API key is not verified: WaafiPay has no test call for it without a transaction."
+	healthMsgRejected        = "WaafiPay rejected the credentials (invalid API or HPP key)."
+	healthMsgUnreachablePref = "WaafiPay is unreachable: "
+)
+
+// gatewayHealth classifies a gateway as configuration-invalid, unreachable,
+// reachable-but-unverified or verified. It never sends a financial request.
+func (s *paymentService) gatewayHealth(ctx context.Context, gw *paymentmodel.PaymentGateway) (string, string) {
+	if !gw.HasAPICredentials() && !gw.HasHPPCredentials() {
+		return paymentmodel.HealthUnhealthy, healthMsgNoCredentials
+	}
+	if s.validateURL(gw.APIURL) != nil {
+		return paymentmodel.HealthUnhealthy, healthMsgInvalidURL
+	}
+	endpoint := apiURL(gw)
+
+	if gw.HasHPPCredentials() {
+		hppKey, decErr := s.decryptHPPKey(gw)
+		if decErr != nil {
+			return paymentmodel.HealthUnhealthy, healthMsgDecryptFailed
+		}
+		// HPP_GETTRANINFO is a read-only lookup: an unknown reference proves
+		// the credentials without touching money.
+		resp, callErr := s.client.TransactionLookup(ctx, endpoint, waaficlient.TransactionLookupParams{
+			MerchantUID: gw.MerchantUID,
+			StoreID:     gw.StoreID,
+			HPPKey:      hppKey,
+			ReferenceID: "health-check-probe",
+		})
+		switch {
+		case callErr != nil:
+			return paymentmodel.HealthUnhealthy, healthMsgUnreachablePref + transportReason(callErr)
+		case resp.ResponseCode == "2001" || resp.ResponseCode == "2006":
+			// The lookup proves the HPP key only. If Direct API credentials
+			// are configured too, they remain unverified.
+			if gw.APIKeyEncrypted != "" || gw.APIUserID != "" {
+				return paymentmodel.HealthUnknown, healthMsgHPPOnlyVerified
+			}
+			return paymentmodel.HealthHealthy, healthMsgVerified
+		case resp.ResponseCode == "5301":
+			return paymentmodel.HealthUnhealthy, healthMsgRejected
+		default:
+			msg := strings.TrimSpace(resp.ResponseMsg)
+			if msg == "" {
+				msg = fmt.Sprintf("HTTP %d", resp.HTTPStatus)
+			}
+			return paymentmodel.HealthUnhealthy, "WaafiPay returned an error: " + truncate(msg, 160)
+		}
+	}
+
+	if _, err := s.decryptAPIKey(gw); err != nil {
+		return paymentmodel.HealthUnhealthy, healthMsgDecryptFailed
+	}
+	if _, err := s.client.Probe(ctx, endpoint); err != nil {
+		return paymentmodel.HealthUnhealthy, healthMsgUnreachablePref + transportReason(err)
+	}
+	return paymentmodel.HealthUnknown, healthMsgUnverified
+}
+
+// transportReason is a short, credential-free description of a transport error.
+func transportReason(err error) string {
+	var nerr net.Error
+	switch {
+	case errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &nerr) && nerr.Timeout()):
+		return "the request timed out."
+	case strings.Contains(err.Error(), "no such host"):
+		return "the API URL host does not resolve."
+	case strings.Contains(strings.ToLower(err.Error()), "certificate") || strings.Contains(err.Error(), "tls"):
+		return "the TLS connection failed."
+	case strings.Contains(err.Error(), "connection refused"):
+		return "the connection was refused."
+	default:
+		return "the connection failed."
+	}
+}
+
+func truncate(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	return s[:n] + "…"
 }
 
 // ── Purchase ──────────────────────────────────────────────────────────────────

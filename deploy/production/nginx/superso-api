@@ -1,0 +1,120 @@
+# /etc/nginx/sites-available/superso-api — Production api.superso.live.
+# Source of truth for the live site file (PLAT-01, 2026-12-07). The server
+# blocks are the live file as of release 34d0d57 (Certbot-managed lines kept
+# verbatim); PLAT-01 adds only the CORS maps and the Nginx-generated error
+# handling below. Validate with `nginx -t` before reload; see
+# docs/operations/SUPERSO_PRODUCTION_INFRASTRUCTURE_MASTER_RUNBOOK.md.
+#
+# CORS for errors that Nginx generates itself (413 body too large, 502/503/504
+# upstream unavailable). Responses produced by the Go API keep the API's own
+# CORS headers: error_page applies only to Nginx-generated statuses because
+# proxy_intercept_errors is off, so headers are never duplicated.
+# Mirrors backend/cmd/api/cors.go:
+#   - SDK routes /v1, /v1/...: any well-formed http(s) origin, no credentials.
+#     Allowed Domains per API key are enforced by the API, not here.
+#   - Other routes (dashboard /api/v1): fixed dashboard origins, credentialed.
+# Allow-Methods / Allow-Headers mirror cors.go (allowMethods, allowHeaders()).
+map $request_uri $superso_api_sdk_route {
+    default 0;
+    "~^/v1(?:[/?]|$)" 1;
+}
+
+map "$superso_api_sdk_route|$http_origin" $superso_api_error_origin {
+    default "";
+    "~*^1\|(?<sdk_origin>https?://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]{1,5})?)$" $sdk_origin;
+    "~*^0\|(?<dash_origin>https://(www\.)?superso\.live)$" $dash_origin;
+    "~*^0\|(?<local_origin>http://localhost:(3000|517[3-6]))$" $local_origin;
+}
+
+map "$superso_api_sdk_route|$superso_api_error_origin" $superso_api_error_credentials {
+    default "";
+    "~^0\|.+" "true";
+}
+
+server {
+    server_name api.superso.live;
+    client_max_body_size 4m;
+
+    error_page 413 = @superso_api_413;
+    error_page 502 = @superso_api_502;
+    error_page 503 = @superso_api_503;
+    error_page 504 = @superso_api_504;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+
+    location @superso_api_413 {
+        default_type application/json;
+        add_header Access-Control-Allow-Origin $superso_api_error_origin always;
+        add_header Access-Control-Allow-Credentials $superso_api_error_credentials always;
+        add_header Vary Origin always;
+        return 413 '{"success":false,"error":{"code":"PAYLOAD_TOO_LARGE","message":"Request body exceeds the 4 MB limit."}}';
+    }
+    location @superso_api_502 {
+        default_type application/json;
+        add_header Access-Control-Allow-Origin $superso_api_error_origin always;
+        add_header Access-Control-Allow-Credentials $superso_api_error_credentials always;
+        add_header Vary Origin always;
+        add_header Retry-After 5 always;
+        add_header Access-Control-Allow-Methods "GET,POST,PUT,PATCH,DELETE,OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Origin,Content-Type,Accept,Authorization,x-api-key,X-App-Version,X-SDK-Version,X-Device-Model,X-Platform,X-Media-Participant-Token" always;
+        # While the API is down a CORS preflight is answered here, so the
+        # browser sends the actual request and receives the readable JSON
+        # error below instead of an opaque CORS failure. Nothing is executed.
+        if ($request_method = OPTIONS) { return 204; }
+        return 502 '{"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"The API is temporarily unavailable. Retry shortly."}}';
+    }
+    location @superso_api_503 {
+        default_type application/json;
+        add_header Access-Control-Allow-Origin $superso_api_error_origin always;
+        add_header Access-Control-Allow-Credentials $superso_api_error_credentials always;
+        add_header Vary Origin always;
+        add_header Retry-After 5 always;
+        add_header Access-Control-Allow-Methods "GET,POST,PUT,PATCH,DELETE,OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Origin,Content-Type,Accept,Authorization,x-api-key,X-App-Version,X-SDK-Version,X-Device-Model,X-Platform,X-Media-Participant-Token" always;
+        # While the API is down a CORS preflight is answered here, so the
+        # browser sends the actual request and receives the readable JSON
+        # error below instead of an opaque CORS failure. Nothing is executed.
+        if ($request_method = OPTIONS) { return 204; }
+        return 503 '{"success":false,"error":{"code":"SERVICE_UNAVAILABLE","message":"The API is temporarily unavailable. Retry shortly."}}';
+    }
+    location @superso_api_504 {
+        default_type application/json;
+        add_header Access-Control-Allow-Origin $superso_api_error_origin always;
+        add_header Access-Control-Allow-Credentials $superso_api_error_credentials always;
+        add_header Vary Origin always;
+        add_header Access-Control-Allow-Methods "GET,POST,PUT,PATCH,DELETE,OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Origin,Content-Type,Accept,Authorization,x-api-key,X-App-Version,X-SDK-Version,X-Device-Model,X-Platform,X-Media-Participant-Token" always;
+        # While the API is down a CORS preflight is answered here, so the
+        # browser sends the actual request and receives the readable JSON
+        # error below instead of an opaque CORS failure. Nothing is executed.
+        if ($request_method = OPTIONS) { return 204; }
+        return 504 '{"success":false,"error":{"code":"GATEWAY_TIMEOUT","message":"The API did not respond in time."}}';
+    }
+
+    listen [::]:443 ssl ipv6only=on; # managed by Certbot
+    listen 443 ssl; # managed by Certbot
+    ssl_certificate /etc/letsencrypt/live/api.superso.live/fullchain.pem; # managed by Certbot
+    ssl_certificate_key /etc/letsencrypt/live/api.superso.live/privkey.pem; # managed by Certbot
+    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
+}
+server {
+    if ($host = api.superso.live) {
+        return 301 https://$host$request_uri;
+    } # managed by Certbot
+    listen 80;
+    listen [::]:80;
+    server_name api.superso.live;
+    return 404; # managed by Certbot
+}

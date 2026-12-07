@@ -3,12 +3,18 @@
 export type APIKeyStatus = 'active' | 'disabled' | 'expired';
 export type APIKeyEnvironment = 'development' | 'production';
 
+/** Permissions offered in the dashboard Create/Edit API Key forms. */
 export const PERMISSIONS = [
   'read',
   'write',
   'delete',
-  'users:admin',
 ] as const;
+
+/**
+ * Server-only user administration scope (guards /v1/users/*). No longer
+ * offered in the dashboard; an existing key that holds it keeps it on edit.
+ */
+export const PRIVILEGED_USER_PERMISSION = 'users:admin';
 
 export type Permission = typeof PERMISSIONS[number];
 

@@ -11,6 +11,7 @@ var (
 	ErrHPPCredentialsNotSet = errors.New("gateway HPP credentials are not configured (store_id / hpp_key)")
 	ErrInvalidEnvironment   = errors.New("environment must be 'sandbox' or 'production'")
 	ErrInvalidGateway       = errors.New("unsupported gateway type")
+	ErrInvalidAPIURL        = errors.New("api_url must be https://api.waafipay.net/... or https://sandbox.waafipay.com/... (leave empty for the environment default)")
 
 	// Request validation errors
 	ErrMissingPhone       = errors.New("phone number is required")

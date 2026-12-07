@@ -25,8 +25,12 @@ type SaveGatewayRequest struct {
 	APIUserID   string `json:"api_user_id"`
 	APIKey      string `json:"api_key"`   // plaintext — encrypted before DB write
 	APIURL      string `json:"api_url"`
-	StoreID     string `json:"store_id"`
-	HPPKey      string `json:"hpp_key"`   // plaintext — encrypted before DB write
+	// StoreID and HPPKey are optional Hosted Payment Page credentials. The
+	// Direct API needs neither. Omitted, null or blank keeps the stored value
+	// (like the secret keys), so a dashboard form without HPP fields never
+	// erases existing HPP data.
+	StoreID     *string `json:"store_id,omitempty"`
+	HPPKey      string  `json:"hpp_key"` // plaintext — encrypted before DB write
 	Environment string `json:"environment"` // sandbox | production
 	// Currency is the merchant's default currency for this gateway (ISO 4217,
 	// e.g. "SOS", "USD"). Optional — when omitted, the service layer falls

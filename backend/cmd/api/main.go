@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/cors"
 	fiberrecover "github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/google/uuid"
 	"superso.io/core/internal/config"
@@ -170,8 +169,10 @@ func main() {
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
 
-	middleware.ConfigureBrowserOrigins(corsConfig().AllowOrigins)
-	app.Use(cors.New(corsConfig()))
+	middleware.ConfigureBrowserOrigins(dashboardOrigins)
+	// Dashboard routes: credentialed, fixed origins. SDK routes (/v1): any
+	// well-formed origin, no credentials; per-key Allowed Domains decide.
+	app.Use(corsMiddleware())
 
 	// ── Health Check ─────────────────────────────────────────────────────────
 	app.Get("/health", func(c *fiber.Ctx) error {

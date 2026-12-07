@@ -53,7 +53,8 @@ func mapErr(c *fiber.Ctx, err error) error {
 		errors.Is(err, paymenterrors.ErrMissingTransaction),
 		errors.Is(err, paymenterrors.ErrInvalidEnvironment),
 		errors.Is(err, paymenterrors.ErrInvalidGateway),
-		errors.Is(err, paymenterrors.ErrInvalidCurrency):
+		errors.Is(err, paymenterrors.ErrInvalidCurrency),
+		errors.Is(err, paymenterrors.ErrInvalidAPIURL):
 		return response.Error(c, fiber.StatusBadRequest, err.Error())
 	case errors.Is(err, paymenterrors.ErrWaafiDeclined),
 		errors.Is(err, paymenterrors.ErrWaafiTimeout),

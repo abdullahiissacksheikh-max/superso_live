@@ -450,7 +450,8 @@ func mapSDKErr(c *fiber.Ctx, err error, result interface{}) error {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, paymenterrors.ErrGatewayNotActive),
 		errors.Is(err, paymenterrors.ErrCredentialsNotSet),
-		errors.Is(err, paymenterrors.ErrHPPCredentialsNotSet):
+		errors.Is(err, paymenterrors.ErrHPPCredentialsNotSet),
+		errors.Is(err, paymenterrors.ErrInvalidAPIURL):
 		return response.Error(c, fiber.StatusServiceUnavailable, err.Error())
 	case errors.Is(err, paymenterrors.ErrMissingPhone),
 		errors.Is(err, paymenterrors.ErrMissingAmount),

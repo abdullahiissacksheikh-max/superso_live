@@ -157,7 +157,7 @@ Extracted from `CREATE TABLE` statements; later `ALTER TABLE` changes are not re
 | `auth_otps` | yes | auth_users, projects |
 
 ## Security
-Project API key identifies the project; end-user JWT identifies the user. Working-tree candidate adds exact `users:admin` scope on `/v1/users/*` (valid client keys previously had excess authority; requests were already authenticated). Details: [security audit](../../AUTH_VNEXT_SECURITY_AUDIT.md), [provider matrix](../../AUTH_PROVIDER_POLICY_MATRIX.md).
+Project API key identifies the project; end-user JWT identifies the user. Working-tree candidate adds exact `users:admin` scope on `/v1/users/*` (valid client keys previously had excess authority; requests were already authenticated). Since PLAT-01 the dashboard no longer offers `users:admin`; enforcement and existing grants are unchanged ([platform](platform.md#dashboard-permission-options)). Details: [security audit](../../AUTH_VNEXT_SECURITY_AUDIT.md), [provider matrix](../../AUTH_PROVIDER_POLICY_MATRIX.md).
 
 ## SDK integration
 JS: [supersosdk/src/auth](../../supersosdk/src/auth). Flutter: [superso_flutter_sdk/lib/src/auth](../../superso_flutter_sdk/lib/src/auth). Existing reference: [AUTH_SDK_COMPATIBILITY.md](../../AUTH_SDK_COMPATIBILITY.md). Wire parity (0.5.1 inventory): [docs/internal/SDK_ROUTE_COMPATIBILITY.md](../../docs/internal/SDK_ROUTE_COMPATIBILITY.md).

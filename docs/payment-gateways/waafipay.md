@@ -48,7 +48,9 @@ Override the API URL per-gateway via the `api_url` field (leave blank to use the
 | `store_id` | HPP store ID (e.g. `5002`) |
 | `hpp_key` | HPP secret key — encrypted at rest, never returned |
 
-When updating credentials, send an empty string for `api_key` / `hpp_key` to preserve the existing encrypted value.
+When updating credentials, send an empty string for `api_key` / `hpp_key` to preserve the existing encrypted value. An omitted, `null` or blank `store_id` also keeps the stored value.
+
+**Dashboard (PLAT-01, 2026-12-07):** the Payment Gateways page configures the Direct API only: Merchant UID, API User ID, API Key, API URL and Environment. HPP fields are no longer shown. The Direct API does not need HPP credentials. HPP credentials, the `/v1/payment/hpp/purchase` and `/v1/payment/refund` routes and the SDK `payment.hpp.*` methods are unchanged; existing stored HPP values are preserved, and HPP can still be configured through this Admin API.
 
 ---
 
@@ -364,7 +366,19 @@ Response (declined — HTTP 402):
 
 `GET /api/v1/projects/:projectId/payment/gateway/health`
 
-Calls WaafiPay `HPP_GETTRANINFO` with a dummy reference. Response code `2001` (found) or `2006` (not found) both indicate a live, authenticated connection. Any other code is treated as unhealthy.
+Never sends a financial request. Since PLAT-01 the result distinguishes configuration, reachability and verified authentication:
+
+| Situation | `health_status` | Meaning |
+|---|---|---|
+| Merchant UID / API User ID / API Key missing | `unhealthy` | Not configured |
+| `api_url` not `https://api.waafipay.net/...` or `https://sandbox.waafipay.com/...` | `unhealthy` | Invalid API URL (never contacted) |
+| HPP credentials stored, no Direct API credentials | `healthy` if `HPP_GETTRANINFO` for a dummy reference returns `2001`/`2006`; `unhealthy` on `5301` (credentials rejected), other codes, timeouts or connection failures | Credentials verified by WaafiPay |
+| HPP and Direct API credentials stored | as above, but a successful lookup gives `unknown`: "HPP credentials verified… Direct API key is not verified" | The lookup proves the HPP key only |
+| Direct API credentials only | `unknown` if an HTTPS GET (no credentials, no payload) reaches the endpoint; `unhealthy` if it times out, does not resolve or fails TLS/connection | Reachable, credentials **not verified**: WaafiPay documents no non-financial Direct API call ([API reference](https://docs.waafipay.com/api-introduction)); credentials are checked on the first payment |
+
+Saving a configuration resets the stored health result to `unknown` (the previous result no longer applies). Results written by the pre-PLAT-01 check ("Connected successfully", which never contacted WaafiPay) are shown by the dashboard as "Not checked".
+
+**SSRF and credential protection:** `api_url` is accepted only as `https` on the documented hosts `api.waafipay.net` or `sandbox.waafipay.com`, port 443, without user info, query or fragment (`400` otherwise; empty = environment default). Every payment operation re-checks the stored URL and refuses (`ErrInvalidAPIURL`, SDK `503`) a non-conforming legacy value instead of sending credentials to it. The client never follows redirects.
 
 Result is persisted to `health_status` / `health_message` / `health_checked_at` on the gateway row.
 

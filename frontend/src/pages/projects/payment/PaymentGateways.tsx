@@ -16,8 +16,6 @@ const EMPTY_WAAFI: SaveGatewayRequest = {
   api_user_id: '',
   api_key: '',
   api_url: '',
-  store_id: '',
-  hpp_key: '',
   environment: 'sandbox',
 };
 
@@ -45,6 +43,7 @@ export default function PaymentGateways() {
   const [waafiSaving, setWaafiSaving] = useState(false);
   const [waafiCheckingHealth, setWaafiCheckingHealth] = useState(false);
   const [waafiSuccess, setWaafiSuccess] = useState('');
+  const [waafiNotice, setWaafiNotice] = useState('');
   const [waafiError, setWaafiError] = useState('');
 
   // ── Stripe state ───────────────────────────────────────────────────────────
@@ -70,7 +69,6 @@ export default function PaymentGateways() {
             merchant_uid: gw.merchant_uid,
             api_user_id: gw.api_user_id,
             api_url: gw.api_url,
-            store_id: gw.store_id,
             environment: gw.environment,
           }));
         }
@@ -114,11 +112,12 @@ export default function PaymentGateways() {
     setWaafiSaving(true);
     setWaafiError('');
     setWaafiSuccess('');
+    setWaafiNotice('');
     try {
       const res = await paymentSvc.saveGateway(projectId, waafiForm);
       setWaafiGw(res.data.data!);
-      setWaafiSuccess('Connected successfully. WaafiPay gateway is now active.');
-      setWaafiForm(f => ({ ...f, api_key: '', hpp_key: '' }));
+      setWaafiSuccess('Configuration saved. WaafiPay gateway is active. Use Check Health to test the connection.');
+      setWaafiForm(f => ({ ...f, api_key: '' }));
     } catch (e: any) {
       setWaafiError(e?.response?.data?.error?.message || e?.response?.data?.message || 'Failed to save gateway');
     } finally {
@@ -137,18 +136,29 @@ export default function PaymentGateways() {
     }
   };
 
+  // "Connected successfully" was written by the old check, which never
+  // contacted WaafiPay: such a stored result counts as not checked.
+  const waafiHealth: 'verified' | 'unverified' | 'failed' | 'not-checked' =
+    !waafiGw || (waafiGw.health_status === 'healthy' && waafiGw.health_message === 'Connected successfully') ? 'not-checked'
+      : waafiGw.health_status === 'healthy' ? 'verified'
+      : waafiGw.health_status === 'unhealthy' ? 'failed'
+      : waafiGw.health_message ? 'unverified' : 'not-checked';
+
   const handleWaafiHealthCheck = async () => {
     if (!projectId) return;
     setWaafiCheckingHealth(true);
     setWaafiError('');
     setWaafiSuccess('');
+    setWaafiNotice('');
     try {
       const res = await paymentSvc.checkGatewayHealth(projectId);
       const gw = res.data.data!;
       setWaafiGw(gw);
-      setWaafiSuccess(gw.health_status === 'healthy'
-        ? 'Connection verified — gateway is healthy.'
-        : `Health check failed: ${gw.health_message}`);
+      // healthy = WaafiPay accepted the credentials; unknown = reachable but
+      // not verifiable without a transaction; unhealthy = check failed.
+      if (gw.health_status === 'healthy') setWaafiSuccess(gw.health_message || 'Credentials verified with WaafiPay.');
+      else if (gw.health_status === 'unknown') setWaafiNotice(gw.health_message);
+      else setWaafiError(`Health check failed: ${gw.health_message}`);
     } catch (e: any) {
       setWaafiError(e?.response?.data?.error?.message || e?.response?.data?.message || 'Health check failed');
     } finally {
@@ -313,8 +323,12 @@ export default function PaymentGateways() {
                 <span style={{ color: 'var(--text-tertiary)' }}>·</span>
                 <span style={{ color: 'var(--text-secondary)', textTransform: 'capitalize' }}>{waafiGw.environment}</span>
                 <span style={{ color: 'var(--text-tertiary)' }}>·</span>
-                <span style={{ color: waafiGw.health_status === 'healthy' ? 'var(--success)' : 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
-                  {waafiGw.health_status === 'healthy' ? '✓ Connected' : waafiGw.health_message || waafiGw.health_status}
+                <span
+                  title={waafiHealth === 'not-checked' ? undefined : waafiGw.health_message || undefined}
+                  style={{ color: waafiHealth === 'verified' ? 'var(--success)' : waafiHealth === 'failed' ? 'var(--error)' : 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
+                  {waafiHealth === 'verified' ? '✓ Credentials verified'
+                    : waafiHealth === 'failed' ? 'Check failed'
+                    : waafiHealth === 'unverified' ? 'Reachable · credentials not verified' : 'Not checked'}
                 </span>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -336,6 +350,11 @@ export default function PaymentGateways() {
             </div>
           )}
 
+          {waafiNotice && (
+            <div role="status" style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', background: 'var(--status-warning-bg)', color: 'var(--status-warning-fg)', border: '1px solid var(--status-warning-border)', marginBottom: 20, fontSize: 'var(--text-sm)' }}>
+              {waafiNotice}
+            </div>
+          )}
           {waafiSuccess && (
             <div style={{ padding: '10px 16px', borderRadius: 'var(--radius-md)', background: 'var(--success-bg)', color: 'var(--success)', marginBottom: 20, fontSize: 'var(--text-sm)' }}>
               {waafiSuccess}
@@ -375,24 +394,6 @@ export default function PaymentGateways() {
               <input style={inputStyle} placeholder="https://sandbox.waafipay.com/asm" {...waafiField('api_url')} />
             </div>
 
-            <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: 20, marginBottom: 20, fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
-              HPP Credentials (Hosted Payment Page)
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-              <div>
-                <label style={labelStyle}>Store ID</label>
-                <input style={inputStyle} placeholder="e.g. 5002" {...waafiField('store_id')} />
-              </div>
-              <div>
-                <label style={labelStyle}>HPP Key {waafiGw ? '(leave blank to keep existing)' : ''}</label>
-                <input
-                  style={inputStyle}
-                  type="password"
-                  placeholder={waafiGw ? '•••••••• (unchanged)' : 'Enter HPP Key'}
-                  {...waafiField('hpp_key')}
-                />
-              </div>
-            </div>
             <div style={{ marginBottom: 24 }}>
               <label style={labelStyle}>Environment</label>
               <select style={inputStyle} {...waafiField('environment')}>
