@@ -1,7 +1,8 @@
 package credit
 
-// Hormuud prepaid dispatch: reserve credits, send once with the reservation's
-// request id as refid, then settle, release or hold as uncertain.
+// Hormuud prepaid dispatch: reserve credits under Superso's own request id
+// (duplicate protection is Superso-side; the id is not sent to Hormuud), send
+// once, then settle, release or hold as uncertain.
 
 import (
 	"context"

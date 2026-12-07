@@ -61,7 +61,8 @@ func TestHormuudSendSuccessAndTokenReuse(t *testing.T) {
 	if *tokens != 1 || *sends != 2 {
 		t.Fatalf("tokens %d sends %d", *tokens, *sends)
 	}
-	if (*last)["mobile"] != "615000001" || (*last)["senderid"] != "SUPERSO" || (*last)["refid"] != "r1" {
+	// PLAT-02: the body matches the request verified in Production.
+	if len(*last) != 3 || (*last)["mobile"] != "615000001" || (*last)["senderid"] != "SUPERSO" || (*last)["message"] != "code 123456" {
 		t.Fatalf("payload %v", *last)
 	}
 }
@@ -162,5 +163,19 @@ func TestHormuudEchoedCodeIsRedacted(t *testing.T) {
 	}
 	if redactBodyTokens("Invalid sender", "Your code is QX7PZK") != "Invalid sender" {
 		t.Fatal("unrelated text changed")
+	}
+}
+
+// PLAT-02: without a configured sender ID the body is exactly the documented
+// minimal request {mobile, message}, verified to deliver (probe step A).
+func TestHormuudPayloadWithoutSenderIsDocumentedMinimal(t *testing.T) {
+	srv, _, _, last := fakeHormuud(t, "200")
+	a := NewHormuudAdapter("user-"+srv.URL, "right", "", 3600, HormuudAuthBearer)
+	a.BaseURL, a.Client = srv.URL, srv.Client()
+	if _, err := a.Send(context.Background(), SMSMessage{To: "+252615000001", Body: "hi", LogMeta: map[string]string{"refid": "r1"}}); err != nil {
+		t.Fatal(err)
+	}
+	if len(*last) != 2 || (*last)["mobile"] != "615000001" || (*last)["message"] != "hi" {
+		t.Fatalf("payload %v", *last)
 	}
 }

@@ -124,8 +124,9 @@ func (s *messageLogService) SendSMS(
 	var sendErr error
 	var outcome, reason string
 	if integ.Provider == model.IntegrationProviderHormuud {
-		// Prepaid: reserve before sending; the request id is Hormuud's refid,
-		// so a repeated id never sends twice.
+		// Prepaid: reserve before sending under a Superso request id (kept in
+		// LogMeta for compatibility; not sent to Hormuud), so a repeated id
+		// never sends twice.
 		requestID := msg.LogMeta["refid"]
 		if requestID == "" {
 			requestID = "ml-" + saved.ID.String()

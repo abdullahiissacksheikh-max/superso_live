@@ -26,6 +26,7 @@ type fakeHormuud struct {
 	mu    sync.Mutex
 	refs  []string
 	held  []string // reservation state observed at request time
+	extra bool     // a request carried refid or validity
 }
 
 func (f *fakeHormuud) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -34,12 +35,17 @@ func (f *fakeHormuud) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f.calls.Add(1)
-	var body struct{ Refid string }
+	var body map[string]any
 	_ = json.NewDecoder(r.Body).Decode(&body)
-	var state string
-	_ = f.db.QueryRow(`SELECT state FROM auth_sms_credit_reservations WHERE request_id=$1`, body.Refid).Scan(&state)
+	// The adapter sends no provider reference: identify the request by the
+	// newest reservation, which the ledger created just before this call.
+	// Valid for the sequential assertions only (concurrent sends may pick
+	// another row; nothing asserts on those).
+	var ref, state string
+	_ = f.db.QueryRow(`SELECT request_id,state FROM auth_sms_credit_reservations ORDER BY created_at DESC, id DESC LIMIT 1`).Scan(&ref, &state)
 	f.mu.Lock()
-	f.refs, f.held = append(f.refs, body.Refid), append(f.held, state)
+	f.refs, f.held = append(f.refs, ref), append(f.held, state)
+	f.extra = f.extra || body["refid"] != nil || body["validity"] != nil
 	f.mu.Unlock()
 	switch f.mode.Load().(string) {
 	case "205":
@@ -47,7 +53,7 @@ func (f *fakeHormuud) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "slow":
 		time.Sleep(400 * time.Millisecond)
 	default:
-		_ = json.NewEncoder(w).Encode(map[string]any{"ResponseCode": "200", "Data": map[string]any{"MessageID": "m-" + body.Refid, "Details": map[string]any{"TotalSMS": f.parts.Load()}}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"ResponseCode": "200", "Data": map[string]any{"MessageID": "m-" + ref, "Details": map[string]any{"TotalSMS": f.parts.Load()}}})
 	}
 }
 
@@ -111,7 +117,10 @@ func TestHormuudPrepaidDispatchPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	if fake.refs[0] != "settle-part-01" || fake.held[0] != "reserved" {
-		t.Fatalf("refid/reservation at send: %v %v", fake.refs, fake.held)
+		t.Fatalf("reservation at send: %v %v", fake.refs, fake.held)
+	}
+	if fake.extra {
+		t.Fatal("request carried refid or validity")
 	}
 	if s, c := reservation("settle-part-01"); s != "confirmed" || c != 2 {
 		t.Fatalf("settlement %s %d", s, c)

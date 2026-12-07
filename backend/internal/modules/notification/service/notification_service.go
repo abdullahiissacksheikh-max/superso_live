@@ -4917,7 +4917,7 @@ func (s *NotificationServices) processQueueItem(ctx context.Context, item *notif
 	var result notificationprovider.Result
 	var sendErr error
 	if hp, ok := provider.(*smsprovider.HormuudProvider); ok && item.Channel == notificationmodel.ChannelSMS {
-		// Prepaid: reserve, send once with the queue id as refid, settle.
+		// Prepaid: reserve under the queue id (Superso-side only; not sent to Hormuud), send once, settle.
 		var res credit.DeliveryResult
 		res, sendErr = s.smsLedger.DispatchHormuud(ctx, item.ProjectID, "nq-"+item.ID.String(), msg.RecipientRef, msg.Body, credit.HormuudSender{Provider: hp.Sender()})
 		result = notificationprovider.Result{ProviderID: res.ProviderRef, Status: "sent"}

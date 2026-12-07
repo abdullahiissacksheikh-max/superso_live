@@ -3,7 +3,7 @@ package messaging
 // Hormuud SMS gateway, implemented from the official SMS API documentation
 // (business.hormuud.com/Documentation.pdf, read 2026-12-07):
 //   POST /token            form: grant_type=password, username, password -> access_token
-//   POST /api/SendSMS      Bearer, JSON {refid, mobile, message, senderid, validity}
+//   POST /api/SendSMS      Bearer, JSON {mobile, message[, senderid]}
 //   POST /api/sms/Send     Basic auth, same body
 // Response: {ResponseCode, ResponseMessage, Data{MessageID, Details{TotalSMS}}}.
 // Documented codes: 200 success, 201 authentication failed, 203 invalid sender
@@ -85,8 +85,10 @@ var hormuudTokens sync.Map
 
 type HormuudAdapter struct {
 	username, password, senderID string
-	validity                     int
-	authType                     HormuudAuthType
+	// validity is kept for configuration compatibility but is no longer sent
+	// (PLAT-02): the dashboard "default validity" setting has no effect.
+	validity int
+	authType HormuudAuthType
 	// BaseURL and Client may be replaced in tests.
 	BaseURL string
 	Client  *http.Client
@@ -232,8 +234,14 @@ func (r hormuudResponse) code() string {
 	return strings.TrimSpace(s)
 }
 
-// Send performs exactly one gateway request. LogMeta["refid"], when present, is
-// passed as the documented reference id.
+// Send performs exactly one gateway request. The body is the request verified
+// to deliver in Production (PLAT-02 direct probe, 2026-12-07): mobile in the
+// national form, message, and senderid only when one is configured. The
+// documented optional fields refid (delivery-report reference; Superso does not
+// consume Hormuud delivery reports) and validity (Superso enforces OTP expiry
+// itself) are not sent: requests that carried them were refused with code 209.
+// Duplicate-send protection uses Superso's own request id (credit ledger),
+// never a provider field.
 func (h *HormuudAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSendResult, error) {
 	fail := func(err error) (SMSSendResult, error) {
 		return SMSSendResult{Status: "failed", Error: err.Error()}, err
@@ -249,10 +257,11 @@ func (h *HormuudAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSendResul
 	if msg.From != "" {
 		sender = msg.From
 	}
-	payload, _ := json.Marshal(map[string]any{
-		"refid": msg.LogMeta["refid"], "mobile": mobile, "message": msg.Body,
-		"senderid": sender, "validity": h.validity,
-	})
+	body := map[string]any{"mobile": mobile, "message": msg.Body}
+	if sender != "" {
+		body["senderid"] = sender
+	}
+	payload, _ := json.Marshal(body)
 	endpoint := "/api/SendSMS"
 	var auth string
 	if h.authType == HormuudAuthBasic {
