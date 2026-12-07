@@ -1,0 +1,18 @@
+# Project status — 7 December 2026
+
+Owner: project owner. Evidence: current repository static reading at `c167bce` plus uncommitted work. ENG-GOV-NEXT documentation mission executed no application tests. The later OPS mission executed authorized disposable local fixtures and SDK mocks only; no shared-stage or provider/production request.
+
+| Area | Current record | Evidence boundary |
+|---|---|---|
+| Operational readiness | [OPS status](work/initiatives/OPS-READINESS/STATUS.md), [evidence](work/initiatives/OPS-READINESS/verification.md) | local qualification actual; external identities/stage/live gates remain approval |
+| Engineering operating system | [ENG-GOV-NEXT](work/initiatives/ENG-GOV-NEXT/STATUS.md) | documentation reconciliation and independent review |
+| AUTH VNEXT | [canonical status](AUTH_VNEXT_STATUS.md), [task](work/tasks/TASK-AUTH-001.md) | implementation incomplete; later 6 December entries supersede earlier tables |
+| Environments | [matrix](docs/environments/environments.md) | separate Neon Development/Staging and local auth checks recorded historically; not rechecked now |
+| Release | [registry](releases/RELEASE_REGISTRY.md) | candidate4 is a historical validation artifact, not proof of current deployed tree; no release authorized |
+| Tool integrations | [toolkit](docs/engineering/tools/README.md) | discovery/version evidence separated from functional and permission checks |
+
+Historical results: local authentication30/30 and later dashboard116/116, JS180, Flutter230, Go288/0/1 were reported on 4 December. The AUTH6 December continuation reports disposable Go gate and later targeted reset checks/vet passing, JS187, Flutter237, auth UI11 and frontend build passing. These are linked historical records, not tests performed by ENG-GOV-NEXT.
+
+The accepted Development JWT risk remains unchanged. Production isolation, backups, live provider billing/delivery, CI/branch protection and release readiness remain separate owner/implementation gates. Neither tool installation nor completed governance documents passes these gates. Superso remains its own BaaS with official JS/Flutter SDKs; Functions documentation is not an implemented service.
+
+OPS7December:114backend test/subtest passes over7packages, JS187, Flutter237; synthetic testmail5cases and clipboard5policy groups; disposable Beads/jj and RTK output/error tests passed. These qualify synthetic/local scopes only. Development → Staging → Owner Release Approval → Production is mandatory, with implementation/verification/deployment separately tracked.

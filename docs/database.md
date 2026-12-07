@@ -393,7 +393,7 @@ Everything else — ID generation, rule evaluation, index validation, audit logg
 ```
 External Application
         │
-        │  x-api-key: sp_test_xxxx
+        │  x-api-key: superso_dev_xxxx
         │  Authorization: Bearer <user_jwt>  (optional)
         ▼
 ┌──────────────────┐
@@ -509,12 +509,12 @@ Every request to SuperDatabase must carry a valid API Key. The key identifies th
 ### Key Format
 
 ```
-sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 └─ prefix ─┘└──────────── 32 hex characters ──────────────┘
 ```
 
-- `sp_test_` → development key
-- `sp_live_` → production key
+- `superso_dev_` → development key
+- `superso_live_` → production key
 
 ### Creating API Keys
 
@@ -532,7 +532,7 @@ API Keys are created in the Superso dashboard under **Project → API Keys**.
 
 ```http
 GET /v1/database/collections
-x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 ```
 
 ### Authenticated Requests (User-scoped)
@@ -541,7 +541,7 @@ When a user is logged in through SuperAuth, pass their access token alongside th
 
 ```http
 POST /v1/database/collections/posts/documents
-x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
 ```
@@ -881,7 +881,7 @@ The batch endpoint executes multiple write operations in a single HTTP request, 
 ```bash
 curl -X POST https://api.superso.live/v1/database/batch \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "operations": [
       { "operation": "create", "collection": "users", "data": { "name": "Alice" } },
@@ -1119,7 +1119,7 @@ Response:
 ```bash
 curl -X POST https://api.superso.live/v1/database/query \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "collection": "users",
     "where": [
@@ -1663,7 +1663,7 @@ Returns all top-level collections for the project.
 
 ```bash
 curl -X GET https://api.superso.live/v1/database/collections \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1725,7 +1725,7 @@ Creates a new collection explicitly. Collections are also created automatically 
 ```bash
 curl -X POST https://api.superso.live/v1/database/collections \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{ "path": "posts", "name": "posts" }'
 ```
 
@@ -1776,7 +1776,7 @@ Returns metadata for a single collection.
 
 ```bash
 curl -X GET https://api.superso.live/v1/database/collections/users \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1855,7 +1855,7 @@ Deletes a collection and all of its documents.
 
 ```bash
 curl -X DELETE https://api.superso.live/v1/database/collections/old-data \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1914,7 +1914,7 @@ Returns a paginated list of documents in a collection.
 
 ```bash
 curl -X GET "https://api.superso.live/v1/database/collections/users/documents?limit=20&offset=0" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -2000,7 +2000,7 @@ Creates a new document in a collection. If no `doc_id` is provided, the backend 
 ```bash
 curl -X POST https://api.superso.live/v1/database/collections/users/documents \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "data": {
       "name": "Alice Johnson",
@@ -2019,7 +2019,7 @@ Same endpoint as above — include `doc_id` in the body.
 ```bash
 curl -X POST https://api.superso.live/v1/database/collections/users/documents \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "doc_id": "alice-johnson",
     "data": {
@@ -2084,7 +2084,7 @@ Returns a single document by its `doc_id`.
 
 ```bash
 curl -X GET https://api.superso.live/v1/database/collections/users/documents/alice-johnson \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -2137,7 +2137,7 @@ Replaces the entire `data` field of a document. All existing fields not present 
 ```bash
 curl -X PUT https://api.superso.live/v1/database/collections/users/documents/alice-johnson \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{ "data": { "name": "Alice M. Johnson", "email": "alice@example.com", "age": 30 } }'
 ```
 
@@ -2185,7 +2185,7 @@ Only the fields listed in `data` are modified. Other fields in the existing docu
 ```bash
 curl -X PATCH https://api.superso.live/v1/database/collections/users/documents/alice-johnson \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{ "data": { "verified": true, "login_count": { "__increment__": 1 } } }'
 ```
 
@@ -2223,7 +2223,7 @@ Soft-deletes a document. The document is excluded from all list, get, and query 
 
 ```bash
 curl -X DELETE https://api.superso.live/v1/database/collections/users/documents/alice-johnson \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -2247,7 +2247,7 @@ See [Section 11: Query System](#11-query-system) for the full request body and o
 ```bash
 curl -X POST https://api.superso.live/v1/database/query \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "collection": "users",
     "where": [{ "field": "verified", "op": "==", "value": true }],
@@ -3265,7 +3265,7 @@ let result = try await DatabaseClient.query(body: [
 ```bash
 # ── Set environment ───────────────────────────────────────────────────────────
 export API_URL="https://api.superso.live/v1"
-export API_KEY="sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+export API_KEY="superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 
 # ── Collections ───────────────────────────────────────────────────────────────
 
@@ -3351,7 +3351,7 @@ User logs in via SuperAuth → receives { access_token, refresh_token }
                                                 │
                                                 ▼
 User makes a database request:
-    x-api-key: sp_test_...
+    x-api-key: superso_dev_...
     Authorization: Bearer <access_token>
                                                 │
                                                 ▼
@@ -3501,7 +3501,7 @@ Returns immediately with the count. No documents are fetched or transferred.
 - **Never commit API keys to version control.** Add `.env` to `.gitignore`. Use your platform's secret manager in production.
 - **Use the minimum permission level.** Read-only dashboards only need `read`. User-facing apps only need `write`. Server-to-server admin operations need `delete`.
 - **Rotate keys immediately** if they are leaked. Rotation takes effect instantly.
-- **Separate keys per environment.** A `sp_test_` key belongs to a development project; a `sp_live_` key belongs to production. They are never interchangeable.
+- **Separate keys per environment.** A `superso_dev_` key belongs to a development project; a `superso_live_` key belongs to production. They are never interchangeable.
 
 ### Security Rules
 

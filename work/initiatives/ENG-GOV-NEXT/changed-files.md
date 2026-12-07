@@ -1,0 +1,55 @@
+# Authored or reconciled documentation
+
+Scope: 51 Markdown paths including this inventory. No non-Markdown changes authorized. Existing dirty source is protected by baseline fingerprints.
+
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `PROJECT_INDEX.md`
+- `PROJECT_STATUS.md`
+- `SUPERSO_ENGINEERING_SYSTEM_AUDIT.md`
+- `docs/architecture/data.md`
+- `docs/engineering/ai-workflow.md`
+- `docs/engineering/quick-start.md`
+- `docs/engineering/sdlc.md`
+- `docs/engineering/testing.md`
+- `docs/engineering/tools/README.md`
+- `docs/engineering/tools/ai-context-and-mcp.md`
+- `docs/engineering/tools/beads-and-jj.md`
+- `docs/engineering/tools/infisical-and-clipboard.md`
+- `docs/engineering/tools/mailslurp-testing.md`
+- `docs/engineering/tools/terminal-toolkit.md`
+- `docs/environments/accounts.md`
+- `docs/environments/environments.md`
+- `docs/environments/provisioning-checklist.md`
+- `docs/operations/backup-restore.md`
+- `docs/operations/cicd.md`
+- `docs/operations/deployment.md`
+- `docs/operations/migrations.md`
+- `docs/operations/release.md`
+- `docs/security/security.md`
+- `docs/services/README.md`
+- `docs/services/auth.md`
+- `docs/services/functions.md`
+- `work/ACTIVE_WORK.md`
+- `work/HANDOVER.md`
+- `work/HANDOVER_HISTORY.md`
+- `work/TASK_REGISTRY.md`
+- `work/initiatives/ENG-GOV-NEXT/STATUS.md`
+- `work/initiatives/ENG-GOV-NEXT/baseline.md`
+- `work/initiatives/ENG-GOV-NEXT/disposition.md`
+- `work/initiatives/ENG-GOV-NEXT/git-baseline.md`
+- `work/initiatives/ENG-GOV-NEXT/verification.md`
+- `work/tasks/ENG-026.md`
+- `work/tasks/GOV-01.md`
+- `work/tasks/GOV-02.md`
+- `work/tasks/GOV-03.md`
+- `work/tasks/GOV-04.md`
+- `work/tasks/GOV-05.md`
+- `work/tasks/GOV-06.md`
+- `work/tasks/GOV-07.md`
+- `work/tasks/GOV-08.md`
+- `work/tasks/GOV-09.md`
+- `work/tasks/GOV-10.md`
+- `work/tasks/GOV-11.md`
+- `work/tasks/GOV-12.md`
+- `work/initiatives/ENG-GOV-NEXT/changed-files.md`

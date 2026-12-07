@@ -103,7 +103,7 @@ Everything else — authentication, authorization, presence tracking, heartbeat 
 ```
 External SDK Client
         │
-        │  ws://host/v1/realtime?api_key=sp_test_xxxx&token=<jwt>
+        │  ws://host/v1/realtime?api_key=superso_dev_xxxx&token=<jwt>
         ▼
 ┌──────────────────────┐
 │  API Key Middleware  │  Validates key hash, resolves project, checks permission
@@ -150,7 +150,7 @@ External SDK Client
 Every WebSocket connection travels this pipeline in order. No step is skipped.
 
 ```
-Client connects: GET /v1/realtime?api_key=sp_test_xxxx
+Client connects: GET /v1/realtime?api_key=superso_dev_xxxx
         │
         ▼
   API Key Present? ──── No ──▶ 400 API_KEY_MISSING
@@ -269,12 +269,12 @@ Every connection to Superso Realtime requires a valid API key. The key identifie
 ### Key Format
 
 ```
-sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 └─ prefix ─┘└──────────── 32 hex characters ──────────────┘
 ```
 
-- `sp_test_` — development key
-- `sp_live_` — production key
+- `superso_dev_` — development key
+- `superso_live_` — production key
 
 ### Creating API Keys
 
@@ -291,7 +291,7 @@ API keys are created in the Superso dashboard under **Project → API Keys**.
 ### Sending the API Key — WebSocket
 
 ```
-wss://api.superso.live/v1/realtime?api_key=sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+wss://api.superso.live/v1/realtime?api_key=superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 ```
 
 Alternatively via the `X-Api-Key` request header during the HTTP upgrade handshake:
@@ -301,14 +301,14 @@ GET /v1/realtime HTTP/1.1
 Host: api.superso.live
 Upgrade: websocket
 Connection: Upgrade
-X-Api-Key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+X-Api-Key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 ```
 
 ### Sending the API Key — REST
 
 ```http
 POST /v1/realtime/publish
-x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 Content-Type: application/json
 ```
 
@@ -421,7 +421,7 @@ The complete lifecycle from TCP connection to final cleanup.
 1. TCP Connection Established
         │
 2. HTTP Upgrade Request Received
-   GET /v1/realtime?api_key=sp_test_xxxx&token=<jwt>
+   GET /v1/realtime?api_key=superso_dev_xxxx&token=<jwt>
         │
 3. CheckUpgrade Middleware
    ├── Validates api_key (SHA-256 hash lookup)
@@ -753,7 +753,7 @@ When a client disconnects (normally or due to timeout), the engine automatically
 
 ```http
 GET /v1/realtime/presence/presence%2Flobby
-x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 ```
 
 ---
@@ -1264,7 +1264,7 @@ Broadcasts an event to a channel. Requires a `write` API key.
 ```bash
 curl -X POST https://api.superso.live/v1/realtime/publish \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "channel": "broadcast/notifications",
     "event": "new_order",
@@ -1327,7 +1327,7 @@ Returns the current presence state for a channel. Requires a `read` API key.
 
 ```bash
 curl "https://api.superso.live/v1/realtime/presence/presence%2Flobby" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -2087,7 +2087,7 @@ The WebSocket URL and API key are the only configuration values SDKs require. Al
 
 ```typescript
 // realtime.ts
-const API_KEY = 'sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
+const API_KEY = 'superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
 const USER_TOKEN = 'eyJhbGci...'; // from SuperAuth login
 
 class SupersoRealtime {
@@ -2329,7 +2329,7 @@ import asyncio
 import json
 import websockets
 
-API_KEY = "sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+API_KEY = "superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 USER_TOKEN = "eyJhbGci..."
 
 async def realtime_client():
@@ -2377,7 +2377,7 @@ import (
 )
 
 const (
-    apiKey    = "sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+    apiKey    = "superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
     userToken = "eyJhbGci..."
 )
 
@@ -2438,7 +2438,7 @@ func main() {
 // realtime.js
 const WebSocket = require('ws');
 
-const API_KEY = 'sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
+const API_KEY = 'superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
 const TOKEN = 'eyJhbGci...';
 
 const ws = new WebSocket(
@@ -2485,7 +2485,7 @@ import 'dart:convert';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class SupersoRealtime {
-  static const _apiKey = 'sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
+  static const _apiKey = 'superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c';
   static const _baseUrl = 'ws://localhost:8080/v1/realtime';
 
   late WebSocketChannel _channel;
@@ -2637,7 +2637,7 @@ class SupersoRealtime: NSObject, URLSessionWebSocketDelegate {
 }
 
 // Usage
-let rt = SupersoRealtime(apiKey: "sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c")
+let rt = SupersoRealtime(apiKey: "superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c")
 rt.connect(token: authService.accessToken)
 rt.subscribe(to: "database:orders")
 rt.on("event") { msg in
@@ -2822,7 +2822,7 @@ export class RealtimeService implements OnDestroy {
 
 **Never expose production API keys in client-side code.** Use environment variables and build-time injection. For web apps, treat the API key as semi-public but rotate it if compromised. For mobile, consider using a proxy endpoint that generates short-lived tokens.
 
-**Use `sp_test_` keys for development only.** Production deployments must use `sp_live_` keys. `sp_test_` keys have weaker rate limiting and should never be used in production builds.
+**Use `superso_dev_` keys for development only.** Production deployments must use `superso_live_` keys. `superso_dev_` keys have weaker rate limiting and should never be used in production builds.
 
 **Validate JWT expiry before connecting.** The engine silently ignores expired JWTs and falls back to anonymous mode. If your application requires authentication, check JWT expiry on the SDK side before initiating the WebSocket and refresh the token if needed.
 
@@ -2866,7 +2866,7 @@ export class RealtimeService implements OnDestroy {
 
 | Cause | Fix |
 |---|---|
-| Missing `api_key` | Add `?api_key=sp_test_xxxx` to the WebSocket URL |
+| Missing `api_key` | Add `?api_key=superso_dev_xxxx` to the WebSocket URL |
 | Invalid or revoked API key | Generate a new key in the dashboard under Project → API Keys |
 | Realtime disabled for project | Enable it in Project → Realtime → Settings → Enable Realtime |
 | Wrong URL | Verify the WebSocket URL matches `ws://host:port/v1/realtime` |

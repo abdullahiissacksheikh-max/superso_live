@@ -1,0 +1,211 @@
+# Git baseline
+
+Captured 2026-12-06T20:29:54.107183+00:00
+
+```text
+ M backend/cmd/api/main.go
+ M backend/internal/config/config.go
+ M backend/internal/middleware/auth.go
+ M backend/internal/middleware/browser_session.go
+ M backend/internal/modules/admin/handler/admin_handler.go
+ M backend/internal/modules/apikey/repository/api_key_repository.go
+ M backend/internal/modules/apikey/service/api_key_service.go
+ M backend/internal/modules/apikey/tests/lifecycle_test.go
+ M backend/internal/modules/apikey/validator/api_key_validator.go
+ M backend/internal/modules/auth/dto/provider_dto.go
+ M backend/internal/modules/auth/dto/usage_dto.go
+ M backend/internal/modules/auth/dto/user_dto.go
+ M backend/internal/modules/auth/errors/auth_errors.go
+ M backend/internal/modules/auth/handler/otp_policy_handler.go
+ M backend/internal/modules/auth/handler/provider_handler.go
+ M backend/internal/modules/auth/handler/usage_handler.go
+ M backend/internal/modules/auth/migrations/migrations.go
+ M backend/internal/modules/auth/model/otp_policy.go
+ M backend/internal/modules/auth/model/user.go
+ M backend/internal/modules/auth/repository/otp_policy_repository.go
+ M backend/internal/modules/auth/repository/provider_repository.go
+ M backend/internal/modules/auth/repository/user_repository.go
+ M backend/internal/modules/auth/routes/auth_routes.go
+ M backend/internal/modules/auth/service/auth_service.go
+ M backend/internal/modules/auth/service/message_log_service.go
+ M backend/internal/modules/auth/service/otp_policy_service.go
+ M backend/internal/modules/auth/service/provider_service.go
+ M backend/internal/modules/auth/service/usage_service.go
+ M backend/internal/modules/auth/service/user_service.go
+ M backend/internal/modules/extauth/dto/email_dto.go
+ M backend/internal/modules/extauth/dto/phone_dto.go
+ M backend/internal/modules/extauth/dto/user_dto.go
+ M backend/internal/modules/extauth/errors/errors.go
+ M backend/internal/modules/extauth/handler/common_handler.go
+ M backend/internal/modules/extauth/handler/email_handler.go
+ M backend/internal/modules/extauth/handler/helpers.go
+ M backend/internal/modules/extauth/handler/oauth_handler.go
+ M backend/internal/modules/extauth/handler/phone_handler.go
+ M backend/internal/modules/extauth/handler/user_handler.go
+ M backend/internal/modules/extauth/middleware/apikey.go
+ M backend/internal/modules/extauth/middleware/userauth.go
+ M backend/internal/modules/extauth/repository/otp_repository.go
+ M backend/internal/modules/extauth/routes/extauth_routes.go
+ M backend/internal/modules/extauth/service/email_service.go
+ M backend/internal/modules/extauth/service/extauth_service.go
+ M backend/internal/modules/extauth/service/phone_service.go
+ M backend/internal/modules/extauth/service/session_service.go
+ M backend/internal/modules/extauth/service/user_service.go
+ M backend/internal/modules/extauth/tests/token_expiry_test.go
+ M backend/internal/modules/notification/provider/sms/sms.go
+ M backend/internal/modules/notification/service/notification_service.go
+ M backend/pkg/event/engine.go
+ M backend/pkg/messaging/hormuud.go
+ M backend/pkg/policy/engine.go
+ M docs/auth.md
+ M docs/database.md
+ M docs/realtime.md
+ M frontend/src/components/api-keys/CreateApiKeyModal.tsx
+ M frontend/src/components/api-keys/EditApiKeyModal.tsx
+ M frontend/src/components/api-keys/apiKeyForm.ts
+ M frontend/src/components/auth/AddUserModal.tsx
+ M frontend/src/components/auth/EmailProviderModal.tsx
+ M frontend/src/components/auth/FacebookProviderModal.tsx
+ M frontend/src/components/auth/GoogleProviderModal.tsx
+ M frontend/src/components/auth/HormuudIntegrationModal.tsx
+ M frontend/src/components/auth/PhoneProviderModal.tsx
+ M frontend/src/components/auth/ProviderCard.tsx
+ M frontend/src/pages/projects/ProjectApiKeys.tsx
+ M frontend/src/pages/projects/auth/AuthIntegrations.tsx
+ M frontend/src/pages/projects/auth/AuthProviders.tsx
+ M frontend/src/pages/projects/auth/AuthSettings.tsx
+ M frontend/src/pages/projects/auth/AuthUsage.tsx
+ M frontend/src/pages/projects/auth/AuthUserDetail.tsx
+ M frontend/src/pages/projects/auth/AuthUsers.tsx
+ M frontend/src/services/auth-module.service.ts
+ M frontend/src/types/api-key.types.ts
+ M frontend/src/types/auth-module.types.ts
+ M frontend/tests/api-keys/ui/ui.test.tsx
+ M frontend/tests/auth/ui/ui.test.tsx
+ M frontend/vite.config.ts
+ M superso_flutter_sdk/CHANGELOG.md
+ M superso_flutter_sdk/README.md
+ M superso_flutter_sdk/example/lib/main.dart
+ M superso_flutter_sdk/lib/src/auth/auth_module.dart
+ M superso_flutter_sdk/lib/src/auth/auth_types.dart
+ M superso_flutter_sdk/lib/src/auth/email_module.dart
+ M superso_flutter_sdk/lib/src/auth/oauth_module.dart
+ M superso_flutter_sdk/lib/src/auth/phone_module.dart
+ M superso_flutter_sdk/lib/src/auth/session_module.dart
+ M superso_flutter_sdk/lib/src/auth/user_module.dart
+ M superso_flutter_sdk/lib/src/client/superso_http_client.dart
+ M superso_flutter_sdk/lib/src/errors/superso_error.dart
+ M superso_flutter_sdk/lib/src/types/common.dart
+ M superso_flutter_sdk/lib/superso_flutter_sdk.dart
+ M superso_flutter_sdk/pubspec.yaml
+M  supersosdk/CHANGELOG.md
+M  supersosdk/README.md
+M  supersosdk/index.ts
+M  supersosdk/package-lock.json
+MM supersosdk/package.json
+M  supersosdk/src/auth/auth.ts
+M  supersosdk/src/auth/email.ts
+M  supersosdk/src/auth/facebook.ts
+M  supersosdk/src/auth/google.ts
+M  supersosdk/src/auth/index.ts
+M  supersosdk/src/auth/interfaces.ts
+A  supersosdk/src/auth/pkce.ts
+M  supersosdk/src/auth/types.ts
+M  supersosdk/src/auth/user.ts
+M  supersosdk/src/errors/SupersoError.ts
+A  supersosdk/tests/auth-oauth-contract.test.ts
+A  supersosdk/tests/auth-vnext-contract.test.ts
+?? AGENTS.md
+?? AUTH_API_CONTRACT_DIFF.md
+?? AUTH_OTP_COST_POLICY.md
+?? AUTH_PROVIDER_POLICY_MATRIX.md
+?? AUTH_SDK_COMPATIBILITY.md
+?? AUTH_SDK_V052_SKILL_ADDENDUM.md
+?? AUTH_VNEXT_ARCHITECTURE.md
+?? AUTH_VNEXT_RELEASE_HANDOVER.md
+?? AUTH_VNEXT_SECURITY_AUDIT.md
+?? AUTH_VNEXT_STATUS.md
+?? AUTH_VNEXT_TEST_REPORT.md
+?? CHANGELOG.md
+?? CLAUDE.md
+?? PROJECT_INDEX.md
+?? PROJECT_STATUS.md
+?? README.md
+?? SUPERSO_AUTH_VNEXT_CODEX_MISSION.md
+?? SUPERSO_ENGINEERING_SYSTEM_AUDIT.md
+?? backend/internal/config/local_database_test.go
+?? backend/internal/modules/apikey/service/key_prefix_test.go
+?? backend/internal/modules/apikey/tests/prefix_compat_test.go
+?? backend/internal/modules/auth/credit/
+?? backend/internal/modules/auth/handler/identity_handler.go
+?? backend/internal/modules/auth/handler/usage_sms_handler.go
+?? backend/internal/modules/auth/migrations/015_otp_admission_indexes.sql
+?? backend/internal/modules/auth/migrations/016_sms_credit_ledger.sql
+?? backend/internal/modules/auth/migrations/017_identity_fields.sql
+?? backend/internal/modules/auth/migrations/018_email_otp_policy.sql
+?? backend/internal/modules/auth/migrations/019_phone_identity_key.sql
+?? backend/internal/modules/auth/migrations/020_oauth_flow.sql
+?? backend/internal/modules/auth/migrations/021_sms_ledger_survives_project_deletion.sql
+?? backend/internal/modules/auth/migrations/022_login_protection.sql
+?? backend/internal/modules/auth/migrations/023_sms_dispatch_limits.sql
+?? backend/internal/modules/auth/migrations/PREFLIGHT_identity_duplicates.sql
+?? backend/internal/modules/auth/migrations/PREFLIGHT_phone_identity.sql
+?? backend/internal/modules/auth/model/identity_field.go
+?? backend/internal/modules/auth/model/phone.go
+?? backend/internal/modules/auth/model/phone_test.go
+?? backend/internal/modules/auth/model/redirect_url.go
+?? backend/internal/modules/auth/model/redirect_url_test.go
+?? backend/internal/modules/auth/repository/identity_field_repository.go
+?? backend/internal/modules/auth/repository/identity_migration_test.go
+?? backend/internal/modules/auth/repository/provider_guard_test.go
+?? backend/internal/modules/auth/service/identity_service.go
+?? backend/internal/modules/auth/service/identity_service_test.go
+?? backend/internal/modules/auth/service/otp_policy_validation_test.go
+?? backend/internal/modules/auth/service/usage_credit_test.go
+?? backend/internal/modules/auth/service/usage_metrics_service.go
+?? backend/internal/modules/auth/service/usage_metrics_test.go
+?? backend/internal/modules/extauth/handler/oauth_provider.go
+?? backend/internal/modules/extauth/middleware/provider.go
+?? backend/internal/modules/extauth/middleware/provider_test.go
+?? backend/internal/modules/extauth/repository/login_protection_repository.go
+?? backend/internal/modules/extauth/repository/otp_admission_test.go
+?? backend/internal/modules/extauth/repository/otp_key_test.go
+?? backend/internal/modules/extauth/service/contact_reauth.go
+?? backend/internal/modules/extauth/service/identity_profile.go
+?? backend/internal/modules/extauth/service/identity_profile_test.go
+?? backend/internal/modules/extauth/service/login_protection.go
+?? backend/internal/modules/extauth/service/login_protection_test.go
+?? backend/internal/modules/extauth/service/otp_purpose_test.go
+?? backend/internal/modules/extauth/service/phone_pumping_test.go
+?? backend/internal/modules/extauth/tests/auth_upgrade_test.go
+?? backend/internal/modules/extauth/tests/contact_linking_test.go
+?? backend/internal/modules/extauth/tests/login_protection_test.go
+?? backend/internal/modules/extauth/tests/oauth_handoff_test.go
+?? backend/internal/modules/extauth/tests/phone_enumeration_test.go
+?? backend/internal/modules/extauth/tests/register_persist_test.go
+?? backend/internal/modules/notification/provider/sms/hormuud_disabled_test.go
+?? backend/internal/modules/notification/service/sms_routing_test.go
+?? backend/pkg/event/engine_test.go
+?? backend/pkg/messaging/hormuud_test.go
+?? config/
+?? docs/architecture/
+?? docs/decisions/
+?? docs/design/
+?? docs/engineering/
+?? docs/environments/
+?? docs/operations/
+?? docs/product/
+?? docs/psychology/
+?? docs/security/
+?? docs/services/
+?? frontend/src/components/auth/IdentityFieldsPanel.tsx
+?? frontend/src/components/auth/UserMetadataPanel.tsx
+?? frontend/src/components/auth/oauthRedirects.ts
+?? frontend/src/pages/projects/auth/providerReadiness.ts
+?? local/
+?? releases/
+?? superso_flutter_sdk/test/auth_oauth_test.dart
+?? superso_flutter_sdk/test/auth_vnext_candidate_test.dart
+?? supersosdk/.github/
+?? work/
+```

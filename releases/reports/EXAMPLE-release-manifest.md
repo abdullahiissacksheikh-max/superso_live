@@ -1,0 +1,20 @@
+# EXAMPLE — ILLUSTRATIVE ONLY, NOT A RELEASE
+- Status: draft (example)
+- Source commit / tag: <commit>
+- Artifacts and SHA-256: <artifact> <digest>
+- Dependency/toolchain versions: <go> <node> <postgres>
+- Included tasks: <TASK-ID>
+- Affected services: <service>
+- API changes and breaking changes: none (example)
+- SDK compatibility: <SDK version> — <evidence link>
+- Consumer migration requirements: none (example)
+- Development evidence: <report path>
+- Staging evidence: <report path>
+- Security review: <reviewer, date>
+- Migration plan: none (example)
+- Backup and restore proof: <report path>
+- Rollback plan and triggers: restore <previous artifact digest> on readiness failure
+- Owner approval (identity, date): NOT APPROVED
+- Deployment sequence: backup, API, health, dashboard, smoke
+- Post-deployment checks and results: <pending>
+- Known limitations: <list>

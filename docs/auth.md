@@ -37,7 +37,7 @@ SuperAuth sits between your application and your users. Your app never stores pa
 ```
 External Application
         │
-        │  x-api-key: sp_test_xxxx
+        │  x-api-key: superso_dev_xxxx
         ▼
   ┌─────────────┐
   │  API Key    │  Validates key, checks permissions, identifies project
@@ -136,7 +136,7 @@ Every external application connects to SuperAuth using two environment variables
 ```env
 # .env (using flutter_dotenv package)
 API_BASE_URL=https://api.superso.live/v1
-API_KEY=sp_test_xxxxxxxxxxxxxxxxx
+API_KEY=superso_dev_xxxxxxxxxxxxxxxxx
 ```
 
 ```dart
@@ -164,7 +164,7 @@ final response = await http.post(
 ```env
 # .env
 VITE_API_URL=https://api.superso.live/v1
-VITE_API_KEY=sp_test_xxxxxxxxxxxxx
+VITE_API_KEY=superso_dev_xxxxxxxxxxxxx
 ```
 
 ```ts
@@ -190,7 +190,7 @@ const response = await fetch(`${env.apiUrl}/auth/email/login`, {
 ```env
 # .env
 API_URL=https://api.superso.live/v1
-API_KEY=sp_test_xxxxxxxxxxxxx
+API_KEY=superso_dev_xxxxxxxxxxxxx
 ```
 
 ```js
@@ -217,7 +217,7 @@ const response = await fetch(`${apiUrl}/auth/email/login`, {
 ```env
 # .env
 SUPERAUTH_URL=https://api.superso.live/v1
-SUPERAUTH_KEY=sp_test_xxxxxxxxxxxxx
+SUPERAUTH_KEY=superso_dev_xxxxxxxxxxxxx
 ```
 
 ```php
@@ -254,12 +254,12 @@ Every request to SuperAuth must carry a valid API Key. The key identifies which 
 ### Key Format
 
 ```
-sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 └─ prefix ─┘└──────────── 32 hex characters ──────────────┘
 ```
 
-- `sp_test_` prefix → development / test key  
-- `sp_live_` prefix → production / live key  
+- `superso_dev_` prefix → development / test key  
+- `superso_live_` prefix → production / live key  
 
 ### Creating API Keys
 
@@ -296,7 +296,7 @@ A `write` key automatically has `read` permission. A `delete` key automatically 
 
 | Property | Development Key | Production Key |
 |---|---|---|
-| Prefix | `sp_test_` | `sp_live_` |
+| Prefix | `superso_dev_` | `superso_live_` |
 | Logs verbose errors | ✅ | ❌ |
 | Rate limits | Relaxed | Enforced |
 | HTTPS required | ❌ | ✅ |
@@ -320,7 +320,7 @@ A key from Project A **cannot** access resources in Project B. JWTs issued under
 ```http
 POST https://api.superso.live/v1/auth/email/login
 Content-Type: application/json
-x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 
 {"email": "user@example.com", "password": "secret"}
 ```
@@ -330,7 +330,7 @@ x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 ```http
 POST https://api.superso.live/v1/auth/email/login
 Content-Type: application/json
-Authorization: Bearer sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
+Authorization: Bearer superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 
 {"email": "user@example.com", "password": "secret"}
 ```
@@ -343,7 +343,7 @@ Authorization: Bearer sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c
 - **Rotate keys** immediately if they are leaked. The old key is invalidated the moment rotation is complete.
 - **Use expiry dates** for keys given to CI/CD pipelines or third-party services.
 - **Use the minimum required permission**. A registration endpoint only needs `write`, not `delete`.
-- **Separate keys per environment**. Never use a production `sp_live_` key in local development.
+- **Separate keys per environment**. Never use a production `superso_live_` key in local development.
 
 ---
 
@@ -402,7 +402,7 @@ Creates a new user account. Delegates to email registration by default.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write permission) |
+| `x-api-key` | `superso_dev_...` (write permission) |
 
 **Request Body**
 
@@ -477,7 +477,7 @@ Creates a new user account. Delegates to email registration by default.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/register \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "email": "alice@example.com",
     "password": "Str0ng!Password",
@@ -500,7 +500,7 @@ Authenticates a user with email and password. Returns access and refresh tokens.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write permission) |
+| `x-api-key` | `superso_dev_...` (write permission) |
 
 **Request Body**
 
@@ -555,7 +555,7 @@ Authenticates a user with email and password. Returns access and refresh tokens.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/login \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "email": "alice@example.com",
     "password": "Str0ng!Password",
@@ -574,7 +574,7 @@ Revokes the user's current refresh token session. The access token remains valid
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write permission) |
+| `x-api-key` | `superso_dev_...` (write permission) |
 
 **Request Body**
 
@@ -599,7 +599,7 @@ Revokes the user's current refresh token session. The access token remains valid
 ```bash
 curl -X POST https://api.superso.live/v1/auth/logout \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"refresh_token": "7f3a1b8e2c9d4f6a0e5b3c8d1f2a4e7b..."}'
 ```
 
@@ -614,7 +614,7 @@ Issues a new access token and rotates the refresh token. The old refresh token i
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (read permission) |
+| `x-api-key` | `superso_dev_...` (read permission) |
 
 **Request Body**
 
@@ -651,7 +651,7 @@ Issues a new access token and rotates the refresh token. The old refresh token i
 ```bash
 curl -X POST https://api.superso.live/v1/auth/refresh \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"refresh_token": "7f3a1b8e2c9d4f6a0e5b3c8d1f2a4e7b..."}'
 ```
 
@@ -665,7 +665,7 @@ Returns the authenticated user's profile. Requires both the API Key and a valid 
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (read permission) |
+| `x-api-key` | `superso_dev_...` (read permission) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Success Response `200`**
@@ -700,7 +700,7 @@ Returns the authenticated user's profile. Requires both the API Key and a valid 
 
 ```bash
 curl -X GET https://api.superso.live/v1/auth/me \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
@@ -715,7 +715,7 @@ Patches the authenticated user's profile. Only fields included in the request bo
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write permission) |
+| `x-api-key` | `superso_dev_...` (write permission) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Request Body**
@@ -755,7 +755,7 @@ All fields are optional. Include only what you want to change.
 ```bash
 curl -X PATCH https://api.superso.live/v1/auth/profile \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{"full_name": "Alice M. Johnson", "username": "alice_j"}'
 ```
@@ -770,7 +770,7 @@ Permanently soft-deletes the authenticated user's account and revokes all active
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (delete permission) |
+| `x-api-key` | `superso_dev_...` (delete permission) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Success Response `200`**
@@ -787,7 +787,7 @@ Permanently soft-deletes the authenticated user's account and revokes all active
 
 ```bash
 curl -X DELETE https://api.superso.live/v1/auth/account \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
@@ -824,7 +824,7 @@ Sends an OTP code to the user's email address so they can prove ownership of the
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -858,7 +858,7 @@ Sends an OTP code to the user's email address so they can prove ownership of the
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/send-verification \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"email": "alice@example.com"}'
 ```
 
@@ -873,7 +873,7 @@ Validates the OTP code that was sent to the user's email. Marks the email as ver
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -908,7 +908,7 @@ Validates the OTP code that was sent to the user's email. Marks the email as ver
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/verify \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"email": "alice@example.com", "code": "847291"}'
 ```
 
@@ -923,7 +923,7 @@ Sends a password reset OTP to the user's email. Always returns success even if t
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -957,7 +957,7 @@ Sends a password reset OTP to the user's email. Always returns success even if t
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/forgot-password \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"email": "alice@example.com", "options": {"sendPasswordResetEmail": true}}'
 ```
 
@@ -972,7 +972,7 @@ Validates the reset OTP and sets the new password. Revokes all active sessions a
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1006,7 +1006,7 @@ Validates the reset OTP and sets the new password. Revokes all active sessions a
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/reset-password \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{
     "email": "alice@example.com",
     "code": "384720",
@@ -1025,7 +1025,7 @@ Initiates an email address change. Sends a verification OTP to the **new** email
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Request Body**
@@ -1052,7 +1052,7 @@ Initiates an email address change. Sends a verification OTP to the **new** email
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/change \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{"new_email": "alice.new@example.com", "password": "Str0ng!Password"}'
 ```
@@ -1068,7 +1068,7 @@ Completes the email address change by validating the OTP sent to the new email.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Request Body**
@@ -1095,7 +1095,7 @@ Completes the email address change by validating the OTP sent to the new email.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/confirm-change \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{"new_email": "alice.new@example.com", "code": "192837"}'
 ```
@@ -1111,7 +1111,7 @@ Sends a generic OTP to an email address for any purpose (custom verification flo
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1141,7 +1141,7 @@ Sends a generic OTP to an email address for any purpose (custom verification flo
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/send-otp \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"email": "alice@example.com", "purpose": "mfa_verification"}'
 ```
 
@@ -1156,7 +1156,7 @@ Validates a generic OTP for the given email and purpose.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1183,7 +1183,7 @@ Validates a generic OTP for the given email and purpose.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/email/verify-otp \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"email": "alice@example.com", "code": "482910", "purpose": "mfa_verification"}'
 ```
 
@@ -1238,7 +1238,7 @@ Redirects the browser to Google's OAuth consent page.
 
 | Header / Param | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (read permission) |
+| `x-api-key` | `superso_dev_...` (read permission) |
 
 **Usage**
 
@@ -1332,7 +1332,7 @@ SuperAuth → https://yourapp.com/auth/callback?access_token=...
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (read) |
+| `x-api-key` | `superso_dev_...` (read) |
 
 Redirects to Facebook's login dialog (HTTP 302).
 
@@ -1411,7 +1411,7 @@ Sends a 6-digit OTP to the specified phone number.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1442,7 +1442,7 @@ Sends a 6-digit OTP to the specified phone number.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/phone/send-otp \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"phone": "+252612345678", "purpose": "phone_login"}'
 ```
 
@@ -1457,7 +1457,7 @@ Validates an OTP for a given phone number and purpose without logging the user i
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1484,7 +1484,7 @@ Validates an OTP for a given phone number and purpose without logging the user i
 ```bash
 curl -X POST https://api.superso.live/v1/auth/phone/verify-otp \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"phone": "+252612345678", "code": "847291", "purpose": "verify_phone"}'
 ```
 
@@ -1499,7 +1499,7 @@ Authenticates the user with their phone number and OTP. If no account exists for
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1547,13 +1547,13 @@ Step 2: POST /auth/phone/login      → User submits code → receives tokens
 # Step 1 — send OTP
 curl -X POST https://api.superso.live/v1/auth/phone/send-otp \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"phone": "+252612345678", "purpose": "phone_login"}'
 
 # Step 2 — login with code
 curl -X POST https://api.superso.live/v1/auth/phone/login \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"phone": "+252612345678", "code": "847291"}'
 ```
 
@@ -1568,7 +1568,7 @@ Initiates a phone number change. Sends an OTP to the **new** phone number. Requi
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Request Body**
@@ -1595,7 +1595,7 @@ Initiates a phone number change. Sends an OTP to the **new** phone number. Requi
 ```bash
 curl -X POST https://api.superso.live/v1/auth/phone/change \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{"new_phone": "+252611111111", "password": "Str0ng!Password"}'
 ```
@@ -1611,7 +1611,7 @@ Completes a phone number change by validating the OTP sent to the new number.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 | `Authorization` | `Bearer <access_token>` |
 
 **Request Body**
@@ -1638,7 +1638,7 @@ Completes a phone number change by validating the OTP sent to the new number.
 ```bash
 curl -X POST https://api.superso.live/v1/auth/phone/confirm-change \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{"new_phone": "+252611111111", "code": "374829"}'
 ```
@@ -1670,7 +1670,7 @@ Returns a paginated list of users in the project with optional filtering.
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (read) |
+| `x-api-key` | `superso_dev_...` (read) |
 
 **Query Parameters**
 
@@ -1713,11 +1713,11 @@ Returns a paginated list of users in the project with optional filtering.
 ```bash
 # List all users
 curl -X GET "https://api.superso.live/v1/users" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 
 # Search + filter
 curl -X GET "https://api.superso.live/v1/users?search=alice&provider=email&status=active&page=1&limit=20" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1728,7 +1728,7 @@ curl -X GET "https://api.superso.live/v1/users?search=alice&provider=email&statu
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (read) |
+| `x-api-key` | `superso_dev_...` (read) |
 
 **Success Response `200`**
 
@@ -1755,7 +1755,7 @@ curl -X GET "https://api.superso.live/v1/users?search=alice&provider=email&statu
 
 ```bash
 curl -X GET "https://api.superso.live/v1/users/018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1767,7 +1767,7 @@ curl -X GET "https://api.superso.live/v1/users/018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1786,7 +1786,7 @@ curl -X GET "https://api.superso.live/v1/users/018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6
 ```bash
 curl -X PATCH "https://api.superso.live/v1/users/018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a" \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"full_name": "Alice M. Johnson"}'
 ```
 
@@ -1800,13 +1800,13 @@ Soft-deletes the user and revokes all sessions.
 
 | Header | Value |
 |---|---|
-| `x-api-key` | `sp_test_...` (delete) |
+| `x-api-key` | `superso_dev_...` (delete) |
 
 **cURL**
 
 ```bash
 curl -X DELETE "https://api.superso.live/v1/users/018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ```
 
 ---
@@ -1820,7 +1820,7 @@ Prevents the user from logging in without deleting their account.
 | Header | Value |
 |---|---|
 | `Content-Type` | `application/json` |
-| `x-api-key` | `sp_test_...` (write) |
+| `x-api-key` | `superso_dev_...` (write) |
 
 **Request Body**
 
@@ -1848,7 +1848,7 @@ Prevents the user from logging in without deleting their account.
 ```bash
 curl -X POST https://api.superso.live/v1/users/disable \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"user_id": "018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a"}'
 ```
 
@@ -1867,7 +1867,7 @@ Same structure as [Disable User](#105-disable-user).
 ```bash
 curl -X POST https://api.superso.live/v1/users/enable \
   -H "Content-Type: application/json" \
-  -H "x-api-key: sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
+  -H "x-api-key: superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c" \
   -d '{"user_id": "018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a"}'
 ```
 
@@ -2609,7 +2609,7 @@ Complete cURL examples for every endpoint.
 ```bash
 # Variables (set once)
 BASE="https://api.superso.live/v1"
-KEY="sp_test_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
+KEY="superso_dev_4f8a2b1c9d3e7f6a0b5c8d2e1f4a7b3c"
 ACCESS_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 REFRESH_TOKEN="7f3a1b8e2c9d4f6a0e5b3c8d1f2a4e7b..."
 USER_ID="018e8f2a-1b3c-7d4e-9f0a-2b5c8d3e6f1a"
@@ -3092,11 +3092,11 @@ async function getAccessToken() {
 ### API Key Security
 
 - **Never commit keys to source control.** Add `.env` to `.gitignore`.
-- **Never bundle `sp_live_` keys in mobile apps** — they can be extracted from binaries. Use a backend proxy if server-to-server calls are needed from mobile.
+- **Never bundle `superso_live_` keys in mobile apps** — they can be extracted from binaries. Use a backend proxy if server-to-server calls are needed from mobile.
 - **Use the minimum permission** — a read dashboard only needs `read`. A user-facing login flow only needs `write`.
 - **Rotate immediately** on suspected compromise. Rotation is instant — the old key stops working the moment you rotate.
 - **Set expiry dates** on keys used in CI/CD pipelines or temporary integrations.
-- **Separate keys per environment** — a `sp_test_` key belongs to a test project; a `sp_live_` key belongs to the production project. They are never interchangeable.
+- **Separate keys per environment** — a `superso_dev_` key belongs to a test project; a `superso_live_` key belongs to the production project. They are never interchangeable.
 
 ### HTTPS
 

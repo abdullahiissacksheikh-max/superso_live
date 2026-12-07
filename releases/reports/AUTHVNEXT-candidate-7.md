@@ -1,0 +1,18 @@
+# Release manifest: AUTH VNEXT candidate 7 (validation only)
+- Status: release candidate; Development and Staging gates passed locally; owner live-provider checkpoint and release confirmation pending.
+- Source: `c167bce` plus uncommitted tree; fingerprint `ce425d8e08e34c0a8898229ff5b8ce5d3ffba1292a9a559c9409aa595e48c3f9` ([file hashes](AUTHVNEXT-candidate-7.manifest), `local/fingerprint.sh`)
+- Artifacts and digests: none built for release
+- Affected services: auth, API keys, dashboard, SDK examples
+- API changes: see AUTH_API_CONTRACT_DIFF.md
+- SDK compatibility: JS and Flutter 0.5.2 candidates, unpublished
+- Development evidence: AUTH_VNEXT_TEST_REPORT.md
+- Staging evidence: smoke 12/12 and account checks on this fingerprint
+- Security review: open findings in AUTH_VNEXT_SECURITY_AUDIT.md
+- Migration plan: auth 015-023 (Production not planned)
+- Backup and restore proof: none for Production
+- Rollback: not planned until releasable
+- Owner approval (identity, date): NOT APPROVED
+- History: candidate 1 was replaced after review found an account-existence leak; candidate 2 broke user registration (caught by the live SDK smoke test); candidate 3 still revealed accounts on wrong phone codes.
+- Known limitations: live provider sign-in and delivery untested; credit reservation not wired to live dispatch (Hormuud disabled)
+- Revised 2026-12-07 after the dashboard review (labels, tariff network tag); backend unchanged, so the running servers match except the dashboard, which loads on page reload.
+- Candidate 7 (2026-12-07): Hormuud adapter and prepaid dispatch, security closures, dashboard. Go 327/0/1; dashboard all suites pass; JS 187/187, npm publish dry run ok; Flutter 237/237, publish dry run blocked only by uncommitted files; smoke 14/14 and account checks pass on both stages; independent review: no must-fix.

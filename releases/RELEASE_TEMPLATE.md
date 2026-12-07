@@ -1,0 +1,20 @@
+# Release manifest: <component> <version>
+- Status: draft
+- Source commit / tag:
+- Artifacts and SHA-256 (per environment where compiled differently):
+- Dependency/toolchain versions:
+- Included tasks:
+- Affected services:
+- API changes and breaking changes:
+- SDK compatibility (JS, Flutter, evidence):
+- Consumer migration requirements:
+- Development evidence:
+- Staging evidence:
+- Security review (reviewer, date):
+- Migration plan:
+- Backup and restore proof:
+- Rollback plan and triggers:
+- Owner approval (identity, date): NOT APPROVED
+- Deployment sequence:
+- Post-deployment checks and results:
+- Known limitations:
