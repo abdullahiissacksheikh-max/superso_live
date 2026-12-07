@@ -16,7 +16,7 @@ Canonical records are linked; this table holds status only.
 | ENG-010 | Product, design and psychology | done | [record](tasks/ENG-010.md) |
 | ENG-011 | Existing work integration | done | [record](tasks/ENG-011.md) |
 | ENG-012 | Independent final audit | done | [record](tasks/ENG-012.md) |
-| ENG-013 | Configure and verify Development and Staging | approval | [record](tasks/ENG-013.md) |
+| ENG-013 | Configure and verify Development and Staging | passed | [record](tasks/ENG-013.md) |
 | ENG-014 | Final completion audit against the master mission | done | [record](tasks/ENG-014.md) |
 | ENG-015 | Resolve backend compilation blocker | done | [record](tasks/ENG-015.md) |
 | ENG-016 | Isolated local runtimes and commands | done | [record](tasks/ENG-016.md) |
@@ -43,6 +43,10 @@ Canonical records are linked; this table holds status only.
 | ENG-037 | Hormuud credit reservation in dispatch and default SMS caps | passed | [record](tasks/ENG-037.md) |
 | ENG-038 | Close open security items: reauth throttle, OAuth start abuse, server-reported callback URL | passed | [record](tasks/ENG-038.md) |
 | ENG-039 | Dashboard: Hormuud form, verification, statuses, server callback URL | passed | [record](tasks/ENG-039.md) |
+| ENG-040 | Superso Live GitHub release | passed | [record](tasks/ENG-040.md) |
+| ENG-041 | Production deployment of 34d0d57 | passed | [record](tasks/ENG-041.md) |
+| ENG-042 | JavaScript SDK 0.5.2 GitHub and npm | approval | [record](tasks/ENG-042.md) |
+| ENG-043 | Flutter SDK 0.5.2 GitHub and pub.dev | passed | [record](tasks/ENG-043.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 
 ## Proposed, not yet tasks

@@ -1,18 +1,16 @@
-# Release manifest: AUTH VNEXT candidate 7 (validation only)
-- Status: release candidate; Development and Staging gates passed locally; owner live-provider checkpoint and release confirmation pending.
-- Source: `c167bce` plus uncommitted tree; fingerprint `ce425d8e08e34c0a8898229ff5b8ce5d3ffba1292a9a559c9409aa595e48c3f9` ([file hashes](AUTHVNEXT-candidate-7.manifest), `local/fingerprint.sh`)
-- Artifacts and digests: none built for release
-- Affected services: auth, API keys, dashboard, SDK examples
-- API changes: see AUTH_API_CONTRACT_DIFF.md
-- SDK compatibility: JS and Flutter 0.5.2 candidates, unpublished
-- Development evidence: AUTH_VNEXT_TEST_REPORT.md
-- Staging evidence: smoke 12/12 and account checks on this fingerprint
-- Security review: open findings in AUTH_VNEXT_SECURITY_AUDIT.md
-- Migration plan: auth 015-023 (Production not planned)
-- Backup and restore proof: none for Production
-- Rollback: not planned until releasable
-- Owner approval (identity, date): NOT APPROVED
-- History: candidate 1 was replaced after review found an account-existence leak; candidate 2 broke user registration (caught by the live SDK smoke test); candidate 3 still revealed accounts on wrong phone codes.
-- Known limitations: live provider sign-in and delivery untested; credit reservation not wired to live dispatch (Hormuud disabled)
-- Revised 2026-12-07 after the dashboard review (labels, tariff network tag); backend unchanged, so the running servers match except the dashboard, which loads on page reload.
-- Candidate 7 (2026-12-07): Hormuud adapter and prepaid dispatch, security closures, dashboard. Go 327/0/1; dashboard all suites pass; JS 187/187, npm publish dry run ok; Flutter 237/237, publish dry run blocked only by uncommitted files; smoke 14/14 and account checks pass on both stages; independent review: no must-fix.
+# Release manifest: Superso Live 34d0d57 (AUTH VNEXT candidate 7)
+- Status: **released**. Production deployed 2026-12-07 08:24 UTC.
+- Source: GitHub main 34d0d57 (candidate 7 source fingerprint `ce425d8e08e34c0a8898229ff5b8ce5d3ffba1292a9a559c9409aa595e48c3f9`, [file hashes](AUTHVNEXT-candidate-7.manifest)); later 0a4b208 changes one SDK test only.
+- Affected services: auth, API keys, SMS dispatch and credit ledger, notifications SMS, dashboard; SDK examples.
+- API changes: [contract diff](../../AUTH_API_CONTRACT_DIFF.md). Breaking: `/v1/users/*` requires a `users:admin` key scope.
+- SDKs: Flutter `superso_flutter_sdk` 0.5.2 published (repository a903523); JavaScript `supersosdk` 0.5.2 pending owner npm sign-in (repository d2ef19d).
+- Development and Staging evidence: [test report](../../AUTH_VNEXT_TEST_REPORT.md) (Go 327/0/1, dashboard suites, SDKs, smoke 14/14 per stage).
+- Security review: independent reviews with no open must-fix; open items in the [security audit](../../AUTH_VNEXT_SECURITY_AUDIT.md).
+- Owner approval: project owner, 2026-12-07 (release mission).
+- Known limitations: Hormuud prepaid dispatch is implemented but no real SMS has been sent; real email, SMS and Google/Facebook sign-in unverified; authenticated Production checks not run (no authorized Production test account); network-tagged tariffs unused.
+
+## Production deployment, 2026-12-07
+- Previous commit c167bce; deployed 34d0d57 (binary sha256 ec13e900…, dashboard index 44cd444b…).
+- Backup: `/home/deploy/backups/superso-pre-34d0d57-20261207T082406Z` (mode 700): database dump (94 MB, sha256 recorded), previous binary, dashboard archive, env, unit, nginx config. Isolated restore test: 89/89 tables, identical counts.
+- Migrations applied: auth_015 through auth_023, all successful at 08:24:45 UTC.
+- Rollback: restore `/opt/superso/current/api.prev-c167bce` and `frontend/dist-before-34d0d57`, restart `superso-api.service`. Schema changes are additive and remain; the previous binary runs on them. Database restore only from the backup into an isolated copy first, never over live data without owner decision.
