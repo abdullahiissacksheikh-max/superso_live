@@ -8,3 +8,12 @@
 | Resend | Saved, enabled | One test email needs your approval (MailSlurp automation is not yet authorized). |
 | Google, Facebook | Credentials saved; no return URLs | Register the callback URL shown in each dialog; add your app's return URL; enable the provider. |
 Nothing has been sent to a real provider.
+
+## Live provider verification still open (after release 34d0d57)
+| Provider | State | Needed |
+|---|---|---|
+| Hormuud SMS | credentials verified in Development; prepaid dispatch implemented | owner-approved test SMS (1 credit); confirm number format and refid |
+| Africa's Talking | credentials saved | sandbox test, or approved paid test |
+| Resend | credentials saved | approved test email |
+| Google / Facebook | handoff implemented, mocked tests pass | provider console callback URLs, app return URL, approved live sign-in |
+| Production signed-in dashboard | not checked | an authorized Production test account |

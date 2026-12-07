@@ -3,7 +3,7 @@
 - Source: GitHub main 34d0d57 (candidate 7 source fingerprint `ce425d8e08e34c0a8898229ff5b8ce5d3ffba1292a9a559c9409aa595e48c3f9`, [file hashes](AUTHVNEXT-candidate-7.manifest)); later 0a4b208 changes one SDK test only.
 - Affected services: auth, API keys, SMS dispatch and credit ledger, notifications SMS, dashboard; SDK examples.
 - API changes: [contract diff](../../AUTH_API_CONTRACT_DIFF.md). Breaking: `/v1/users/*` requires a `users:admin` key scope.
-- SDKs: Flutter `superso_flutter_sdk` 0.5.2 published (repository a903523); JavaScript `supersosdk` 0.5.2 pending owner npm sign-in (repository d2ef19d).
+- SDKs: Flutter `superso_flutter_sdk` 0.5.2 published (repository a903523); JavaScript `supersosdk` 0.5.2 published on npm, `latest` (repository d2ef19d, shasum 61cf9464…).
 - Development and Staging evidence: [test report](../../AUTH_VNEXT_TEST_REPORT.md) (Go 327/0/1, dashboard suites, SDKs, smoke 14/14 per stage).
 - Security review: independent reviews with no open must-fix; open items in the [security audit](../../AUTH_VNEXT_SECURITY_AUDIT.md).
 - Owner approval: project owner, 2026-12-07 (release mission).

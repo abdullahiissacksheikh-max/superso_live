@@ -45,7 +45,7 @@ Canonical records are linked; this table holds status only.
 | ENG-039 | Dashboard: Hormuud form, verification, statuses, server callback URL | passed | [record](tasks/ENG-039.md) |
 | ENG-040 | Superso Live GitHub release | passed | [record](tasks/ENG-040.md) |
 | ENG-041 | Production deployment of 34d0d57 | passed | [record](tasks/ENG-041.md) |
-| ENG-042 | JavaScript SDK 0.5.2 GitHub and npm | approval | [record](tasks/ENG-042.md) |
+| ENG-042 | JavaScript SDK 0.5.2 GitHub and npm | passed | [record](tasks/ENG-042.md) |
 | ENG-043 | Flutter SDK 0.5.2 GitHub and pub.dev | passed | [record](tasks/ENG-043.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 

@@ -19,3 +19,4 @@ ENG-GOV-NEXT reconciles the knowledge index, tool inventory, Infisical and MailS
 - Google/Facebook OAuth handoff (ADR-0003).
 - API keys: `superso_dev_` / `superso_live_` prefixes; earlier keys valid.
 - Breaking: `/v1/users/*` requires `users:admin`.
+- SDKs: supersosdk 0.5.2 (npm) and superso_flutter_sdk 0.5.2 (pub.dev) published.

@@ -26,3 +26,7 @@ Owner: Codex lead; checkpoint: 7 December 2026. Git root: `/Users/abdullahi/Desk
 - GitHub superso_live main includes release 34d0d57; superso_sdk d2ef19d; superso_flutter_sdk a903523.
 - Production runs 34d0d57; rollback steps in the [manifest](../releases/reports/AUTHVNEXT-candidate-7.md).
 - Next: owner npm sign-in to publish supersosdk 0.5.2 (ENG-042); owner live-provider tests; issue a `users:admin` key to any server that calls `/v1/users/*`.
+
+## Release closed (Claude, 2026-12-07)
+GitHub, npm, pub.dev and Production are consistent: superso_live release 34d0d57 runs in Production; superso_sdk d2ef19d = npm supersosdk 0.5.2; superso_flutter_sdk a903523 = pub.dev 0.5.2.
+Open, separately tracked (not release blockers): real Hormuud SMS, Africa's Talking, Resend email and Google/Facebook sign-in delivery; authenticated Production checks; issuing `users:admin` keys to any server calling `/v1/users/*`.

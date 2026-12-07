@@ -5,7 +5,7 @@ Owner: project owner. Evidence: current repository static reading at `c167bce` p
 ## Release 34d0d57 — 7 December 2026 (current; supersedes the rows below where they differ)
 - **Production:** 34d0d57 deployed 08:24 UTC (previous c167bce); migrations auth_015-023 applied; health and readiness 200; backup `/home/deploy/backups/superso-pre-34d0d57-20261207T082406Z`; [manifest and rollback](releases/reports/AUTHVNEXT-candidate-7.md).
 - **ENG-013:** Production isolation verified (distinct secrets, local VPS database).
-- **SDKs:** Flutter 0.5.2 published on pub.dev; JavaScript 0.5.2 pending owner npm sign-in.
+- **SDKs:** both 0.5.2 published and verified by fresh install: npm `supersosdk` (latest) and pub.dev `superso_flutter_sdk`.
 - **Unverified:** real SMS, email and Google/Facebook sign-in; authenticated Production checks.
 - **Breaking for API consumers:** `/v1/users/*` needs a key with the `users:admin` scope.
 
