@@ -90,4 +90,4 @@ Canonical evidence/status: [OPS-READINESS](initiatives/OPS-READINESS/STATUS.md).
 | OPS-11 | [record](tasks/OPS-11.md) | done |
 | OPS-12 | [record](tasks/OPS-12.md) | done |
 | PLAT-01 | WaafiPay Direct-API form, API key permission options, SDK-route CORS, WaafiPay health, Nginx error CORS | passed | [record](tasks/PLAT-01.md) |
-| PLAT-02 | Authentication statuses, provider-independent SMS template selection, Hormuud ledger readiness, OTP 502 root cause | passed (owner release approval 2026-12-07; Production deployment and real OTP test pending) | [record](tasks/PLAT-02.md) |
+| PLAT-02 | Authentication statuses, provider-independent SMS template selection, Hormuud ledger readiness, OTP 502 root cause | passed | [record](tasks/PLAT-02.md) |
