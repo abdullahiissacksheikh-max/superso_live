@@ -202,6 +202,8 @@ func mapAuthError(c *fiber.Ctx, err error) error {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, authErrors.ErrLastLoginMethod):
 		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"success": false, "message": err.Error(), "error": "LAST_LOGIN_METHOD_CONFIRMATION_REQUIRED"})
+	case errors.Is(err, authErrors.ErrTemplateIntegration):
+		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, authErrors.ErrIntegrationNotFound):
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, authErrors.ErrUserNotFound):

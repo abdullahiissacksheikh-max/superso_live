@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 )
@@ -77,13 +78,16 @@ func (a *AfricasTalkingAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSe
 	body, _ := io.ReadAll(resp.Body)
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		errMsg := fmt.Sprintf("HTTP %d: %s", resp.StatusCode, string(body))
+		errMsg := fmt.Sprintf("HTTP %d: %s", resp.StatusCode, sanitizeProviderText(string(body)))
 		return SMSSendResult{Status: "failed", Error: errMsg}, fmt.Errorf("africastalking: %s", errMsg)
 	}
 
 	// Parse Africa's Talking envelope response.
 	var envelope struct {
 		SMSMessageData struct {
+			// Message explains a rejection such as "InvalidSenderId" when no
+			// recipient was accepted.
+			Message    string `json:"Message"`
 			Recipients []struct {
 				Number    string `json:"number"`
 				MessageID string `json:"messageId"`
@@ -96,12 +100,30 @@ func (a *AfricasTalkingAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSe
 	}
 
 	if len(envelope.SMSMessageData.Recipients) == 0 {
-		return SMSSendResult{Status: "failed", Error: "no recipients in response"}, nil
+		reason := "no recipients in response"
+		if m := sanitizeProviderText(envelope.SMSMessageData.Message); m != "" {
+			reason += ": " + m
+		}
+		return SMSSendResult{Status: "failed", Error: reason}, nil
 	}
 
 	r := envelope.SMSMessageData.Recipients[0]
 	if strings.Contains(strings.ToLower(r.Status), "success") {
 		return SMSSendResult{MessageID: r.MessageID, Status: "sent"}, nil
 	}
-	return SMSSendResult{MessageID: r.MessageID, Status: "failed", Error: r.Status}, nil
+	return SMSSendResult{MessageID: r.MessageID, Status: "failed", Error: sanitizeProviderText(r.Status)}, nil
+}
+
+var longDigits = regexp.MustCompile(`\+?\(?[0-9][0-9 ()./-]{2,}[0-9]`)
+
+// sanitizeProviderText keeps a provider's diagnostic text for logs and the
+// message log while removing phone numbers and codes (any run of 4+ digits,
+// with spaces, dots, dashes or parentheses) and bounding its length to 200
+// characters without splitting a UTF-8 sequence. Never returned to clients.
+func sanitizeProviderText(s string) string {
+	s = strings.TrimSpace(longDigits.ReplaceAllString(s, "<number>"))
+	if r := []rune(s); len(r) > 200 {
+		s = string(r[:200]) + "…"
+	}
+	return s
 }

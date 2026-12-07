@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { authTemplateService, authIntegrationService } from '../../../services/auth-module.service';
+import { integrationOptionLabel } from '../../../components/auth/integrationStatus';
 import type { AuthIntegration, AuthTemplate, TemplateType, UpsertTemplatePayload } from '../../../types/auth-module.types';
 import AuthPanel from '../../../components/auth/AuthPanel';
 
@@ -83,8 +84,11 @@ export default function AuthTemplates() {
   const emailTemplates = templates.filter((t) => t.channel === 'email');
   const smsTemplates = templates.filter((t) => t.channel === 'sms');
 
-  const resendIntegrations = integrations.filter((i) => i.provider === 'resend' && i.enabled);
-  const smsIntegrations = integrations.filter((i) => i.provider === 'africastalking' && i.enabled);
+  // Every integration of this project for the channel, enabled or not: the
+  // editor offers the enabled ones and keeps a disabled current selection
+  // visible instead of silently showing the default.
+  const resendIntegrations = integrations.filter((i) => i.type === 'email');
+  const smsIntegrations = integrations.filter((i) => i.type === 'sms');
 
   return (
     <PageShell>
@@ -197,6 +201,9 @@ function TemplateEditModal({ template, emailIntegrations, smsIntegrations, onClo
   const [showPreview, setShowPreview] = useState(false);
 
   const relevantIntegrations = template.channel === 'email' ? emailIntegrations : smsIntegrations;
+  const current = relevantIntegrations.find((i) => i.id === integrationId);
+  const selectable = relevantIntegrations.filter((i) => i.enabled || i.id === integrationId);
+  const selectedUnavailable = integrationId !== '' && (!current || !current.enabled);
   const isOtpOnly = OTP_ONLY_TYPES.includes(template.type);
   const availableVars = TEMPLATE_VARIABLES[template.type] ?? ['name', 'otp', 'expiry'];
 
@@ -264,32 +271,37 @@ function TemplateEditModal({ template, emailIntegrations, smsIntegrations, onClo
 
         {/* Integration dropdown */}
         <div>
-          <label style={labelStyle}>
-            {template.channel === 'email' ? 'Email Integration (Resend)' : 'SMS Integration (Africa\'s Talking)'}
+          <label htmlFor="template-integration" style={labelStyle}>
+            {template.channel === 'email' ? 'Email Integration' : 'SMS Integration'}
           </label>
-          {relevantIntegrations.length === 0 ? (
+          {selectable.length === 0 && !integrationId ? (
             <div style={{
               padding: '10px 12px', borderRadius: 'var(--radius-md)',
               border: '1px dashed var(--border-default)', backgroundColor: 'var(--bg-tertiary)',
               fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)',
             }}>
-              No enabled {template.channel === 'email' ? 'Resend' : "Africa's Talking"} integrations.
+              No enabled {template.channel === 'email' ? 'email' : 'SMS'} integrations. Configure one in the Integrations tab.
             </div>
           ) : (
             <select
+              id="template-integration"
               value={integrationId}
               onChange={(e) => setIntegrationId(e.target.value)}
               style={inputStyle}
             >
               <option value="">— Use provider default —</option>
-              {relevantIntegrations.map((i) => {
-                const cfg = i.config as Record<string, string>;
-                const label = template.channel === 'email'
-                  ? `Resend (${cfg['from_email'] ?? i.id})`
-                  : `Africa's Talking (${cfg['username'] ?? i.id})`;
-                return <option key={i.id} value={i.id}>{label}</option>;
-              })}
+              {selectable.map((i) => (
+                <option key={i.id} value={i.id}>{integrationOptionLabel(i)}</option>
+              ))}
+              {integrationId && !relevantIntegrations.some((i) => i.id === integrationId) && (
+                <option value={integrationId}>Deleted integration</option>
+              )}
             </select>
+          )}
+          {selectedUnavailable && (
+            <p role="status" style={{ margin: '6px 0 0', fontSize: 'var(--text-xs)', color: '#d97706' }}>
+              The selected integration is disabled or deleted, so this template cannot be sent. Select an enabled integration or the provider default.
+            </p>
           )}
         </div>
 

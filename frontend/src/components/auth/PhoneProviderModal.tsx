@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AuthPanel from './AuthPanel';
+import { integrationOptionLabel } from './integrationStatus';
 import type { AuthIntegration, AuthProvider, UpsertPhoneProviderPayload } from '../../types/auth-module.types';
 
 interface Props {
@@ -48,7 +49,7 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         <Notice color="#2563eb" bg="rgba(59,130,246,0.08)" border="rgba(59,130,246,0.2)">
-          Select an enabled SMS integration. Hormuud is unavailable for live delivery until its gateway contract and prepaid credit controls are verified.
+          Sign-in codes are sent through the SMS integration selected in the OTP SMS template (Templates tab). Hormuud SMS also uses your prepaid credit ledger and SMS limits.
         </Notice>
 
         {error && (
@@ -66,7 +67,7 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
               border: '1px dashed var(--border-default)', backgroundColor: 'var(--bg-tertiary)',
               fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)',
             }}>
-              No enabled SMS integrations. Configure Africa's Talking in the Integrations tab first.
+              No enabled SMS integrations. Configure Hormuud SMS or Africa's Talking in the Integrations tab first.
             </div>
           ) : (
             <select
@@ -77,7 +78,7 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
               <option value="">— None —</option>
               {enabledIntegrations.map((i) => (
                 <option key={i.id} value={i.id}>
-                  {i.provider === 'hormuud' ? 'Hormuud (unavailable)' : "Africa's Talking"} ({(i.config as Record<string, string>)['username'] ?? i.id})
+                  {integrationOptionLabel(i)}
                 </option>
               ))}
             </select>

@@ -75,3 +75,31 @@ export function meaningfulDate(value: string | null | undefined): Date | null {
   if (Number.isNaN(d.getTime()) || d.getUTCFullYear() <= 1) return null;
   return d;
 }
+
+/** Blocked-reason codes from the backend ledger readiness (credit/manage.go). */
+const LEDGER_BLOCKED_TEXT: Record<string, string> = {
+  credit_account_disabled: 'Credit account disabled. Enable the ledger to send Hormuud SMS.',
+  project_not_attached: 'This project is not attached to the credit account.',
+  credit_caps_not_enforced: 'Credit caps are not enforced on this account, so Hormuud sends are refused.',
+  no_package: 'No active credit package. Record a purchased package.',
+  package_not_started: 'The recorded package has not started yet. Check its purchase date.',
+  package_expired: 'Credit package expired. Record a new package.',
+  insufficient_credits: 'Insufficient credits. Record a new package.',
+  no_enabled_tariff: 'Destination tariff missing. Add an enabled tariff, for example +252.',
+};
+
+/**
+ * Text for a blocked ledger. No account is not an error (the project may not
+ * use Hormuud): the empty list already says so, so nothing extra is shown.
+ */
+export function ledgerBlockedText(reason: string | undefined): string | null {
+  if (!reason || reason === 'no_credit_account') return null;
+  return LEDGER_BLOCKED_TEXT[reason] ?? 'Hormuud sending is blocked by the credit ledger.';
+}
+
+/** Explains a recorded provider balance that differs from the local estimate. */
+export function providerDifferenceText(provider: number, local: number): string {
+  const diff = Math.abs(local - provider).toLocaleString();
+  const direction = provider < local ? 'lower' : 'higher';
+  return `The recorded provider balance is ${diff} ${direction} than the local estimate. Recording a balance does not change spendable credits; the local estimate stays based on your packages and sends.`;
+}

@@ -33,6 +33,7 @@ var (
 	// Integration errors
 	ErrIntegrationNotFound = errors.New("integration not found")
 	ErrInvalidIntegration  = errors.New("invalid integration provider")
+	ErrTemplateIntegration = errors.New("the selected integration does not exist in this project or cannot deliver this template's channel")
 
 	// Encryption errors
 	ErrEncryptionFailed = errors.New("failed to encrypt secret")

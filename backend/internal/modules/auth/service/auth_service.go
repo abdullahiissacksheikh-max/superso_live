@@ -77,7 +77,7 @@ func NewAuthServices(
 		Provider:           NewProviderService(providerRepo, checker),
 		User:               NewUserService(userRepo, checker, identitySvc, sessionRepo),
 		Identity:           identitySvc,
-		Template:           NewTemplateService(templateRepo, checker),
+		Template:           NewTemplateService(templateRepo, checker, integrationRepo),
 		Settings:           NewSettingsService(settingsRepo, checker),
 		SecurityPolicy:     NewSecurityPolicyService(securityPolicyRepo, checker),
 		OTPPolicy:          NewOTPPolicyService(otpPolicyRepo, checker),

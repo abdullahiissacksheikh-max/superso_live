@@ -6,7 +6,7 @@ import type {
 import Button from '../ui/Button';
 import {
   capText, formatMinorUnits, localInputToISO, meaningfulDate, normalizePrefix,
-  parseCap, parseMoneyToMinor, parsePositiveInt,
+  parseCap, parseMoneyToMinor, parsePositiveInt, ledgerBlockedText, providerDifferenceText,
 } from './smsControlsModel';
 
 const errorText = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
@@ -92,7 +92,7 @@ function SmsLimitsCard({ projectId }: { projectId: string }) {
         : loadError ? <ErrorRow message={loadError} onRetry={load} />
         : limits && (
           <div style={{ display: 'grid', gap: 14 }}>
-            {!limits.configured && <Notice tone="info">No limits are saved yet: this project currently has no SMS caps.</Notice>}
+            {!limits.configured && <Notice tone="info">No limits are saved yet: the default caps shown below apply until you save your own.</Notice>}
             <div style={grid3}>
               <TextField label="Hourly cap" value={form.hour} inputMode="numeric" onChange={v => edit({ hour: v })} hint={`Used this hour: ${limits.used_hour.toLocaleString()}`} />
               <TextField label="Daily cap" value={form.day} inputMode="numeric" onChange={v => edit({ day: v })} hint={`Used today: ${limits.used_day.toLocaleString()}`} />
@@ -135,6 +135,7 @@ function SmsLimitsCard({ projectId }: { projectId: string }) {
 function HormuudCreditCard({ projectId }: { projectId: string }) {
   const [accounts, setAccounts] = useState<SmsCreditAccount[] | null>(null);
   const [sendReady, setSendReady] = useState(false);
+  const [blockedReason, setBlockedReason] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -144,7 +145,7 @@ function HormuudCreditCard({ projectId }: { projectId: string }) {
     setLoading(true);
     setLoadError(null);
     authSmsService.listCreditAccounts(projectId)
-      .then(r => { setAccounts(r.accounts ?? []); setSendReady(r.send_ready === true); })
+      .then(r => { setAccounts(r.accounts ?? []); setSendReady(r.send_ready === true); setBlockedReason(r.blocked_reason); })
       .catch(e => setLoadError(errorText(e, 'Failed to load credit accounts')))
       .finally(() => setLoading(false));
   }, [projectId]);
@@ -152,15 +153,7 @@ function HormuudCreditCard({ projectId }: { projectId: string }) {
 
   return (
     <Card title="Hormuud prepaid credit" description="Record purchased Hormuud credit packages, per-destination tariffs and provider balance checks.">
-      {sendReady ? (
-        <Notice tone="info">
-          The credit ledger allows Hormuud sends. Each send still needs an active package and a matching tariff; delivery is not confirmed here.
-        </Notice>
-      ) : (
-        <Notice tone="warning">
-          Hormuud sending is blocked. It needs an enabled credit account with an active (unexpired) package and an enabled tariff for the destination.
-        </Notice>
-      )}
+      {!loading && !loadError && <LedgerStatus ready={sendReady} reason={blockedReason} />}
       <div style={{ marginTop: 14 }}>
         {loading ? <p role="status" style={muted}>Loading credit accounts…</p>
           : loadError ? <ErrorRow message={loadError} onRetry={load} />
@@ -198,6 +191,22 @@ function HormuudCreditCard({ projectId }: { projectId: string }) {
       </div>
     </Card>
   );
+}
+
+/** Ready: a clean status line. Blocked: one specific, actionable reason. */
+function LedgerStatus({ ready, reason }: { ready: boolean; reason?: string }) {
+  if (ready) {
+    return (
+      <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 6, margin: 0, fontSize: 'var(--text-xs)', fontWeight: 'var(--font-semibold)', color: '#16a34a' }}>
+        <span aria-hidden="true">●</span> Credit ledger ready
+        <span style={{ fontWeight: 'var(--font-normal)', color: 'var(--text-secondary)' }}>
+          · Destination tariff, message length and credit caps are checked for each send.
+        </span>
+      </p>
+    );
+  }
+  const text = ledgerBlockedText(reason);
+  return text ? <Notice tone="warning">{text}</Notice> : null;
 }
 
 function CreateAccountForm({ projectId, onCancel, onCreated }: { projectId: string; onCancel: () => void; onCreated: (a: SmsCreditAccount) => void }) {
@@ -273,9 +282,7 @@ function CreditAccountDetail({ projectId, accountId, onChanged }: { projectId: s
 
   return (
     <section aria-label={`Credit account ${account.account_ref}`} style={{ ...subCard, display: 'grid', gap: 18 }}>
-      {detail.send_ready
-        ? <Notice tone="info">This account can fund sends: it is enabled with an active package and a tariff. Delivery is not confirmed here.</Notice>
-        : <Notice tone="warning">Sending through this account is blocked. It needs to be enabled, with an active package and an enabled tariff.</Notice>}
+      <LedgerStatus ready={detail.send_ready} reason={detail.blocked_reason} />
       <div>
         <h4 style={subHeading}>Balance</h4>
         <div style={grid3}>
@@ -290,6 +297,11 @@ function CreditAccountDetail({ projectId, accountId, onChanged }: { projectId: s
           ))}
           <div style={{ display: 'flex', gap: 4 }}><dt>Next package expiry:</dt><dd style={{ margin: 0, color: 'var(--text-primary)' }}>{expiry ? expiry.toLocaleDateString() : 'None'}</dd></div>
         </dl>
+        {balance.provider_confirmed_balance != null && balance.provider_confirmed_balance !== balance.estimated_available_credits && (
+          <p style={{ ...muted, fontSize: 'var(--text-xs)', margin: '8px 0 0' }}>
+            {providerDifferenceText(balance.provider_confirmed_balance, balance.estimated_available_credits)}
+          </p>
+        )}
         <p style={{ ...muted, fontSize: 'var(--text-xs)', margin: '8px 0 0' }}>
           Local ledger figures are estimates from recorded packages and sends. Superso does not query Hormuud's balance API; the provider-confirmed balance is only what you record from a balance check.
         </p>

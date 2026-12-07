@@ -203,6 +203,94 @@ type AccountDetail struct {
 	// LastProviderBalanceFailure is the latest Hormuud 204/205 response.
 	LastProviderBalanceFailure *BalanceFailure `json:"last_provider_balance_failure"`
 	SendReady                  bool            `json:"send_ready"`
+	// BlockedReason is set when SendReady is false (see Readiness).
+	BlockedReason string `json:"blocked_reason,omitempty"`
+}
+
+// Readiness reasons. They mirror the refusals of Store.Reserve and
+// DispatchHormuud, so the dashboard never reports a state the ledger would not
+// enforce. They describe whether the ledger can fund a send now; they never
+// claim that an SMS was delivered.
+const (
+	ReadyNoAccount       = "no_credit_account"
+	ReadyAccountDisabled = "credit_account_disabled"
+	ReadyProjectDisabled = "project_not_attached"
+	ReadyCapsNotEnforced = "credit_caps_not_enforced"
+	ReadyNoPackage       = "no_package"
+	ReadyPackageNotStart = "package_not_started"
+	ReadyPackageExpired  = "package_expired"
+	ReadyInsufficient    = "insufficient_credits"
+	ReadyNoTariff        = "no_enabled_tariff"
+)
+
+// Readiness is the ledger's current ability to fund a one-segment Hormuud
+// send at the cheapest enabled tariff. It is a configuration check, not a
+// guarantee for every send: the destination still needs a matching tariff
+// prefix, longer messages cost more, and the hour/day/month credit caps are
+// checked by Reserve for each send.
+type Readiness struct {
+	SendReady     bool   `json:"send_ready"`
+	BlockedReason string `json:"blocked_reason,omitempty"`
+}
+
+// accountReadiness applies the Reserve admission rules for one account and
+// project: account enabled with enforced caps, project attached and enabled,
+// a started, unexpired package with unreserved credits, and an enabled tariff.
+func (m *Manager) accountReadiness(ctx context.Context, projectID, accountID uuid.UUID) (Readiness, error) {
+	var enabled, hardStop, attached, projectEnabled, anyPackage, started, active, funded, tariff bool
+	err := m.db.QueryRowContext(ctx, `SELECT a.enabled, a.hard_stop, l.project_id IS NOT NULL, COALESCE(l.enabled,false),
+		EXISTS(SELECT 1 FROM auth_sms_credit_packages p WHERE p.account_id=a.id),
+		EXISTS(SELECT 1 FROM auth_sms_credit_packages p WHERE p.account_id=a.id AND p.purchased_at<=NOW()),
+		EXISTS(SELECT 1 FROM auth_sms_credit_packages p WHERE p.account_id=a.id AND p.purchased_at<=NOW() AND p.expires_at>NOW()),
+		EXISTS(SELECT 1 FROM auth_sms_credit_packages p WHERE p.account_id=a.id AND p.purchased_at<=NOW() AND p.expires_at>NOW()
+			AND p.purchased_credits - COALESCE((SELECT SUM(r.credits) FROM auth_sms_credit_reservations r WHERE r.package_id=p.id AND r.state<>'released'),0)
+				>= GREATEST(1, COALESCE((SELECT MIN(t.credits_per_segment) FROM auth_sms_credit_tariffs t WHERE t.account_id=a.id AND t.enabled),1))),
+		EXISTS(SELECT 1 FROM auth_sms_credit_tariffs t WHERE t.account_id=a.id AND t.enabled)
+		FROM auth_sms_credit_accounts a LEFT JOIN auth_sms_credit_project_limits l ON l.account_id=a.id AND l.project_id=$2
+		WHERE a.id=$1 AND a.provider='hormuud'`, accountID, projectID).Scan(&enabled, &hardStop, &attached, &projectEnabled, &anyPackage, &started, &active, &funded, &tariff)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Readiness{BlockedReason: ReadyNoAccount}, nil
+	}
+	if err != nil {
+		return Readiness{}, fmt.Errorf("credit readiness: %w", err)
+	}
+	reason := ""
+	switch {
+	case !enabled:
+		reason = ReadyAccountDisabled
+	case !attached || !projectEnabled:
+		reason = ReadyProjectDisabled
+	case !hardStop:
+		reason = ReadyCapsNotEnforced
+	case !anyPackage:
+		reason = ReadyNoPackage
+	case !started:
+		reason = ReadyPackageNotStart
+	case !active:
+		reason = ReadyPackageExpired
+	case !funded:
+		reason = ReadyInsufficient
+	case !tariff:
+		reason = ReadyNoTariff
+	}
+	return Readiness{SendReady: reason == "", BlockedReason: reason}, nil
+}
+
+// ProjectReadiness reports readiness for the account DispatchHormuud would
+// use for this project (same selection order).
+func (m *Manager) ProjectReadiness(ctx context.Context, projectID uuid.UUID) (Readiness, error) {
+	var accountID uuid.UUID
+	err := m.db.QueryRowContext(ctx, `SELECT a.id FROM auth_sms_credit_project_limits l
+		JOIN auth_sms_credit_accounts a ON a.id=l.account_id
+		WHERE l.project_id=$1 AND a.provider='hormuud'
+		ORDER BY (a.enabled AND l.enabled) DESC, a.created_at, a.id LIMIT 1`, projectID).Scan(&accountID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Readiness{BlockedReason: ReadyNoAccount}, nil
+	}
+	if err != nil {
+		return Readiness{}, fmt.Errorf("credit readiness: %w", err)
+	}
+	return m.accountReadiness(ctx, projectID, accountID)
 }
 
 type AccountSettings struct {
@@ -304,9 +392,13 @@ func (m *Manager) GetAccount(ctx context.Context, projectID, accountID uuid.UUID
 	if out.LastProviderBalanceFailure, err = m.lastBalanceFailure(ctx, accountID); err != nil {
 		return nil, err
 	}
-	// Ready means the ledger can admit a send now; delivery also needs an
-	// enabled Hormuud integration.
-	out.SendReady = account.Enabled && out.Balance.Available > 0 && len(out.Tariffs) > 0
+	// Ready means the ledger can admit a send now (same rules as Reserve);
+	// delivery also needs an enabled Hormuud integration.
+	ready, err := m.accountReadiness(ctx, projectID, accountID)
+	if err != nil {
+		return nil, err
+	}
+	out.SendReady, out.BlockedReason = ready.SendReady, ready.BlockedReason
 	return out, nil
 }
 

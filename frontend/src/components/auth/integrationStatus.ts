@@ -21,18 +21,28 @@ export const VERIFICATION_TEXT: Record<IntegrationVerification, string> = {
 };
 
 /**
- * Card status. Credential checks are reported separately from delivery:
- * nothing here ever claims that messages are delivered.
+ * Card status: configuration state only. "Enabled" means the integration is
+ * saved and switched on; it never claims that a message was delivered or a
+ * sign-in completed. Credential checks that failed stay visible.
  */
-export function integrationStatus(provider: IntegrationProvider, integration: AuthIntegration | null): { text: string; tone: IntegrationStatusTone } {
+export function integrationStatus(_provider: IntegrationProvider, integration: AuthIntegration | null): { text: string; tone: IntegrationStatusTone } {
   if (!integration || integration.id === NIL_UUID) return { text: 'Not configured', tone: 'neutral' };
   const { state } = integrationVerification(integration);
   if (state === 'authentication_failed' || state === 'gateway_unreachable') return { text: 'Credentials failed', tone: 'danger' };
-  if (!integration.enabled) {
-    return state === 'verified' ? { text: 'Saved (disabled) · credentials verified', tone: 'warning' } : { text: 'Saved (disabled)', tone: 'warning' };
-  }
-  if (state === 'verified') return { text: 'Credentials verified · delivery unverified', tone: 'success' };
-  if (state === 'unverifiable_basic_auth') return { text: 'Enabled · credentials unverified', tone: 'warning' };
-  if (provider === 'google' || provider === 'facebook') return { text: 'Enabled · sign-in unverified', tone: 'success' };
-  return { text: 'Enabled · delivery unverified', tone: 'success' };
+  if (!integration.enabled) return { text: 'Disabled', tone: 'warning' };
+  return { text: 'Enabled', tone: 'success' };
+}
+
+const INTEGRATION_PROVIDER_LABEL: Record<string, string> = {
+  resend: 'Resend',
+  hormuud: 'Hormuud SMS',
+  africastalking: "Africa's Talking",
+};
+
+/** Option text: provider name, a non-secret account hint, and disabled state. */
+export function integrationOptionLabel(i: AuthIntegration): string {
+  const cfg = i.config as Record<string, unknown>;
+  const name = INTEGRATION_PROVIDER_LABEL[i.provider] ?? i.provider;
+  const hint = [cfg['from_email'], cfg['username'], cfg['sender_id']].find((v) => typeof v === 'string' && v !== '') as string | undefined;
+  return `${name}${hint ? ` (${hint})` : ''}${i.enabled ? '' : ' — disabled'}`;
 }

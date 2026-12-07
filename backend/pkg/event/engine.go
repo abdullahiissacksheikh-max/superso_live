@@ -300,7 +300,7 @@ func (e *engine) DispatchOTP(ctx context.Context, projectID uuid.UUID, channel s
 		slog.Error("event: OTP integration not configured", "project", projectID, "template_type", templateType, "channel", channel, "error", err)
 		return fmt.Errorf("event.DispatchOTP: %w: no active %s integration for this project", extErrors.ErrIntegrationNotConfigured, channel)
 	}
-	slog.Info("event: integration found", "project", projectID, "template_type", templateType, "provider", integ.Provider)
+	slog.Info("event: integration found", "project", projectID, "template_type", templateType, "provider", integ.Provider, "integration", integ.ID)
 	slog.Info("event: provider initialized", "project", projectID, "provider", integ.Provider)
 
 	// Render the body — all {{placeholder}} tokens are substituted before delivery.
@@ -341,7 +341,7 @@ func (e *engine) DispatchOTP(ctx context.Context, projectID uuid.UUID, channel s
 	}
 
 	if err != nil {
-		slog.Error("event: OTP send failed", "project", projectID, "template_type", templateType, "channel", channel, "provider", integ.Provider, "error", err)
+		slog.Error("event: OTP send failed", "project", projectID, "template_type", templateType, "channel", channel, "provider", integ.Provider, "integration", integ.ID, "error", err)
 		return fmt.Errorf("event.DispatchOTP: %w: %v", extErrors.ErrDeliveryFailed, err)
 	}
 	slog.Info("event: OTP sent — database updated", "project", projectID, "template_type", templateType, "channel", channel, "provider", integ.Provider)

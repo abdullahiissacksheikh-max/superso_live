@@ -719,6 +719,8 @@ export interface SmsCreditAccount {
 export interface SmsCreditAccountList {
   accounts: SmsCreditAccount[] | null;
   send_ready: boolean;
+  /** Why the ledger cannot fund a send now (credit/manage.go readiness codes). */
+  blocked_reason?: string;
 }
 
 export interface CreateSmsCreditAccountPayload {
@@ -780,6 +782,7 @@ export interface SmsCreditAccountDetail {
   tariffs: SmsCreditTariff[] | null;
   reconciliations: SmsCreditReconciliation[] | null;
   send_ready: boolean;
+  blocked_reason?: string;
 }
 
 export interface CreateSmsCreditPackagePayload {

@@ -118,7 +118,14 @@ func (h *UsageHandler) PutSMSLimits(c *fiber.Ctx) error {
 func (h *UsageHandler) ListCreditAccounts(c *fiber.Ctx) error {
 	return h.sms(c, fiber.StatusOK, "credit accounts retrieved", func(m *credit.Manager, p, _ uuid.UUID) (any, error) {
 		accounts, err := m.ListAccounts(c.Context(), p)
-		return fiber.Map{"accounts": accounts, "send_ready": false}, err
+		if err != nil {
+			return nil, err
+		}
+		ready, err := m.ProjectReadiness(c.Context(), p)
+		if err != nil {
+			return nil, err
+		}
+		return fiber.Map{"accounts": accounts, "send_ready": ready.SendReady, "blocked_reason": ready.BlockedReason}, nil
 	})
 }
 

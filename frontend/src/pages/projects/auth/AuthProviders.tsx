@@ -5,10 +5,11 @@ import EmailProviderModal from '../../../components/auth/EmailProviderModal';
 import GoogleProviderModal from '../../../components/auth/GoogleProviderModal';
 import FacebookProviderModal from '../../../components/auth/FacebookProviderModal';
 import PhoneProviderModal from '../../../components/auth/PhoneProviderModal';
-import { authProviderService, authIntegrationService } from '../../../services/auth-module.service';
+import { authProviderService, authIntegrationService, authTemplateService } from '../../../services/auth-module.service';
 import type {
   AuthIntegration,
   AuthProvider,
+  AuthTemplate,
   ProviderType,
   UpsertEmailProviderPayload,
   UpsertGoogleProviderPayload,
@@ -23,6 +24,7 @@ export default function AuthProviders() {
 
   const [providers, setProviders] = useState<AuthProvider[]>([]);
   const [integrations, setIntegrations] = useState<AuthIntegration[]>([]);
+  const [otpTemplate, setOtpTemplate] = useState<AuthTemplate | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeModal, setActiveModal] = useState<ProviderType | null>(null);
@@ -34,8 +36,10 @@ export default function AuthProviders() {
     Promise.all([
       authProviderService.list(projectId),
       authIntegrationService.list(projectId),
+      // Templates only refine the phone status; their failure must not hide the page.
+      authTemplateService.list(projectId).catch(() => [] as AuthTemplate[]),
     ])
-      .then(([p, i]) => { setProviders(p); setIntegrations(i); })
+      .then(([p, i, t]) => { setProviders(p); setIntegrations(i); setOtpTemplate(t.find((x) => x.type === 'otp_sms') ?? null); })
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
       .finally(() => setLoading(false));
   }, [projectId]);
@@ -47,12 +51,14 @@ export default function AuthProviders() {
   // before updated data is in state (avoids race-condition stale-data on re-open).
   async function refreshAll(): Promise<void> {
     if (!projectId) return;
-    const [p, i] = await Promise.all([
+    const [p, i, t] = await Promise.all([
       authProviderService.list(projectId!),
       authIntegrationService.list(projectId!),
+      authTemplateService.list(projectId!).catch(() => [] as AuthTemplate[]),
     ]);
     setProviders(p);
     setIntegrations(i);
+    setOtpTemplate(t.find((x) => x.type === 'otp_sms') ?? null);
   }
 
   function getProvider(type: ProviderType): AuthProvider | null {
@@ -108,7 +114,7 @@ export default function AuthProviders() {
           Providers
         </h1>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-          Configure authentication methods. A saved or enabled setting does not prove that email, SMS, or OAuth delivery works. Existing sessions are not revoked when a method is disabled.
+          Configure authentication methods. Existing sessions are not revoked when a method is disabled.
         </p>
       </div>
 
@@ -119,7 +125,7 @@ export default function AuthProviders() {
             key={type}
             provider={type}
             data={getProvider(type)}
-            readiness={providerReadiness(type, getProvider(type), integrations)}
+            readiness={providerReadiness(type, getProvider(type), integrations, otpTemplate)}
             onManage={() => setActiveModal(type)}
           />
         ))}

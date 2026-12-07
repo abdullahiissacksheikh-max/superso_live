@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
@@ -19,13 +20,20 @@ type TemplateService interface {
 }
 
 type templateService struct {
-	repo        authRepo.TemplateRepository
-	projectRepo projectOwnershipChecker
+	repo         authRepo.TemplateRepository
+	projectRepo  projectOwnershipChecker
+	integrations integrationFinder
+}
+
+// integrationFinder is the part of the integration repository the template
+// service needs to validate a template's selected delivery integration.
+type integrationFinder interface {
+	FindByID(ctx context.Context, id uuid.UUID) (*model.AuthIntegration, error)
 }
 
 // NewTemplateService constructs a TemplateService.
-func NewTemplateService(repo authRepo.TemplateRepository, projChecker projectOwnershipChecker) TemplateService {
-	return &templateService{repo: repo, projectRepo: projChecker}
+func NewTemplateService(repo authRepo.TemplateRepository, projChecker projectOwnershipChecker, integrations integrationFinder) TemplateService {
+	return &templateService{repo: repo, projectRepo: projChecker, integrations: integrations}
 }
 
 // defaultTemplateBody returns a sensible default body for each template type.
@@ -167,10 +175,11 @@ func (s *templateService) UpsertTemplate(ctx context.Context, projectID, develop
 	}
 
 	if req.IntegrationID != nil && *req.IntegrationID != "" {
-		id, err := uuid.Parse(*req.IntegrationID)
-		if err == nil {
-			tmpl.IntegrationID = &id
+		id, err := s.templateIntegration(ctx, projectID, templateType, *req.IntegrationID)
+		if err != nil {
+			return nil, err
 		}
+		tmpl.IntegrationID = &id
 	}
 
 	saved, err := s.repo.Upsert(ctx, tmpl)
@@ -180,4 +189,31 @@ func (s *templateService) UpsertTemplate(ctx context.Context, projectID, develop
 
 	resp := dto.ToTemplateResponse(saved)
 	return &resp, nil
+}
+
+// templateIntegration validates the integration a template is pinned to: it
+// must belong to this project and deliver on the template's channel (any SMS
+// provider for an SMS template, e.g. Hormuud or Africa's Talking). A disabled
+// integration may stay selected; delivery through it is refused at send time
+// without falling back to another provider.
+func (s *templateService) templateIntegration(ctx context.Context, projectID uuid.UUID, templateType model.TemplateType, raw string) (uuid.UUID, error) {
+	id, err := uuid.Parse(raw)
+	if err != nil || s.integrations == nil {
+		return uuid.Nil, authErrors.ErrTemplateIntegration
+	}
+	integ, err := s.integrations.FindByID(ctx, id)
+	if errors.Is(err, authErrors.ErrIntegrationNotFound) || (err == nil && integ == nil) {
+		return uuid.Nil, authErrors.ErrTemplateIntegration
+	}
+	if err != nil {
+		return uuid.Nil, fmt.Errorf("templateService.templateIntegration: %w", err)
+	}
+	want := model.IntegrationTypeEmail
+	if model.TemplateChannel(templateType) == "sms" {
+		want = model.IntegrationTypeSMS
+	}
+	if integ.ProjectID != projectID || integ.Type != want {
+		return uuid.Nil, authErrors.ErrTemplateIntegration
+	}
+	return id, nil
 }

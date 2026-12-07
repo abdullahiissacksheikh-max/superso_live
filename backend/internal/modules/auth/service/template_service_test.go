@@ -63,7 +63,7 @@ func exerciseSMSTemplates(t *testing.T, repo authRepo.TemplateRepository, projec
 	t.Helper()
 	ctx := context.Background()
 	owner := uuid.New()
-	svc := NewTemplateService(repo, newProjectOwnershipChecker(templateOwnerRepo{}))
+	svc := NewTemplateService(repo, newProjectOwnershipChecker(templateOwnerRepo{}), nil)
 	for tt, body := range smsDefaults {
 		t.Run(string(tt), func(t *testing.T) {
 			got, err := svc.GetTemplate(ctx, projectID, owner, tt)
@@ -123,7 +123,7 @@ func exerciseSMSTemplates(t *testing.T, repo authRepo.TemplateRepository, projec
 
 func TestSMSDefaultsAndCustomization(t *testing.T) {
 	repo := &memoryTemplateRepo{rows: map[model.TemplateType]*model.AuthTemplate{}}
-	svc := NewTemplateService(repo, newProjectOwnershipChecker(templateOwnerRepo{}))
+	svc := NewTemplateService(repo, newProjectOwnershipChecker(templateOwnerRepo{}), nil)
 	rows, err := svc.ListTemplates(context.Background(), uuid.New(), uuid.New())
 	if err != nil {
 		t.Fatal(err)

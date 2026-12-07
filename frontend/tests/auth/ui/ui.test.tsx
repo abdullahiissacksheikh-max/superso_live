@@ -81,38 +81,144 @@ const emailProvider: AuthProvider = {
 };
 
 test('provider readiness reflects actual route and transport capability', () => {
-  assert.equal(providerReadiness('email', emailProvider, []).label, 'Enabled · no delivery');
+  assert.equal(providerReadiness('email', emailProvider, []).label, 'Needs email integration');
   const hormuud: AuthIntegration = {
     id: '22222222-2222-4222-8222-222222222222', project_id: 'p1', type: 'sms',
-    provider: 'hormuud', config: {}, enabled: true, status: 'active', created_at: '', updated_at: '',
+    provider: 'hormuud', config: {}, enabled: true, status: 'active', created_at: '', updated_at: '2026-12-07T10:00:00Z',
   };
-  assert.equal(providerReadiness('phone', { ...emailProvider, provider: 'phone', integration_id: hormuud.id }, [hormuud]).label, 'Enabled · delivery unverified');
+  const at: AuthIntegration = { ...hormuud, id: '33333333-3333-4333-8333-333333333333', provider: 'africastalking', updated_at: '2026-12-07T11:00:00Z' };
+  const phone = { ...emailProvider, provider: 'phone' as const, integration_id: hormuud.id };
+  const otp = (patch: Partial<AuthTemplate>): AuthTemplate => ({ id: 't1', project_id: 'p1', type: 'otp_sms', label: 'OTP SMS', channel: 'sms',
+    subject: null, body: 'Code {{otp}}', is_custom: true, enabled: true, integration_id: null, created_at: '', updated_at: '', ...patch });
+  // The OTP SMS template decides the route, not the phone provider's own field.
+  const pinnedHormuud = providerReadiness('phone', phone, [hormuud, at], otp({ integration_id: hormuud.id }));
+  assert.equal(pinnedHormuud.label, 'Enabled');
+  assert.match(pinnedHormuud.detail, /Hormuud SMS\. Prepaid credit/);
+  const pinnedAT = providerReadiness('phone', phone, [hormuud, at], otp({ integration_id: at.id }));
+  assert.match(pinnedAT.detail, /Africa's Talking\./);
+  // Provider default = most recently updated enabled SMS integration (server rule).
+  assert.match(providerReadiness('phone', phone, [hormuud, at], otp({})).detail, /Africa's Talking \(provider default\)/);
+  assert.equal(providerReadiness('phone', phone, [hormuud, { ...at, enabled: false }], otp({ integration_id: at.id })).label, 'SMS integration unavailable');
+  assert.equal(providerReadiness('phone', phone, [hormuud], otp({ integration_id: at.id })).label, 'SMS integration unavailable');
+  assert.equal(providerReadiness('phone', phone, [hormuud], otp({ enabled: false })).label, 'OTP template disabled');
+  assert.equal(providerReadiness('phone', phone, [hormuud], null).label, 'OTP template disabled');
+  assert.equal(providerReadiness('phone', phone, [], otp({})).label, 'Needs SMS integration');
   const google = { ...emailProvider, provider: 'google' as const, config: {} };
   assert.equal(providerReadiness('google', google, []).label, 'Needs integration');
   const googleIntegration = { ...hormuud, id: 'g1', provider: 'google' as const, enabled: true };
   assert.equal(providerReadiness('google', google, [googleIntegration]).label, 'Needs return URL');
-  assert.equal(providerReadiness('google', { ...google, config: { redirect_urls: ['com.example.app://cb'] } }, [googleIntegration]).label, 'Configured · untested');
+  assert.equal(providerReadiness('google', { ...google, config: { redirect_urls: ['com.example.app://cb'] } }, [googleIntegration]).label, 'Configured');
+  for (const r of [pinnedHormuud, pinnedAT]) assert.doesNotMatch(r.label + r.detail, /unverified|untested|delivered/i);
   assert.equal(wouldDisableLastMethod('email', false, [emailProvider]), true);
   assert.equal(wouldDisableLastMethod('email', true, [emailProvider], false), true);
   assert.equal(wouldDisableLastMethod('email', false, [emailProvider, { ...emailProvider, provider: 'phone' }]), false);
+});
+
+test('OTP SMS template offers every enabled SMS integration and saves Hormuud', async () => {
+  const originals = [authTemplateService.list, authTemplateService.upsert, authIntegrationService.list] as const;
+  const hormuud: AuthIntegration = { id: 'h1', project_id: 'p1', type: 'sms', provider: 'hormuud', config: { sender_id: 'SUPERSO' },
+    enabled: true, status: 'active', created_at: '', updated_at: '' };
+  const at: AuthIntegration = { ...hormuud, id: 'a1', provider: 'africastalking', config: { username: 'superso' } };
+  const offAT: AuthIntegration = { ...at, id: 'a2', enabled: false };
+  const resend: AuthIntegration = { ...hormuud, id: 'r1', type: 'email', provider: 'resend', config: { from_email: 'no-reply@example.com' } };
+  let stored = { id: 't1', project_id: 'p1', type: 'otp_sms', label: 'OTP SMS', channel: 'sms', subject: null, body: 'Code {{otp}} {{expiry}}',
+    is_custom: true, enabled: true, integration_id: 'a1', created_at: '', updated_at: '' } as AuthTemplate;
+  const payloads: UpsertTemplatePayload[] = [];
+  authTemplateService.list = async () => [{ ...stored }];
+  authIntegrationService.list = async () => [hormuud, at, offAT, resend];
+  authTemplateService.upsert = async (_p, _t, payload) => { payloads.push(payload); stored = { ...stored, integration_id: payload.integration_id ?? null }; return stored; };
+  const el = document.createElement('div'); document.body.append(el);
+  const root = createRoot(el);
+  const render = async () => { await act(async () => { root.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthTemplates />} /></Routes></MemoryRouter>); }); };
+  const click = async (label: string) => {
+    const btn = [...document.querySelectorAll('button')].find(b => b.textContent === label);
+    assert.ok(btn, `button ${label} exists`); await act(async () => { btn.click(); });
+  };
+  try {
+    await render();
+    await click('Edit');
+    assert.ok(document.body.textContent?.includes('SMS Integration'));
+    assert.doesNotMatch(document.body.textContent ?? '', /SMS Integration \(Africa/);
+    const select = document.querySelector('#template-integration') as HTMLSelectElement;
+    const options = [...select.options].map(o => o.textContent);
+    assert.deepEqual(options, ['— Use provider default —', 'Hormuud SMS (SUPERSO)', "Africa's Talking (superso)"], 'enabled SMS integrations only, no email integration');
+    assert.equal(select.value, 'a1', 'current selection is shown');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')!.set!.call(select, 'h1');
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    });
+    await click('Save Changes');
+    assert.equal(payloads.length, 1);
+    assert.equal(payloads[0].integration_id, 'h1');
+    assert.equal(payloads[0].enabled, true, 'enabled state is preserved');
+    await act(async () => { root.unmount(); });
+    // Reload: the saved Hormuud selection persists.
+    const root2 = createRoot(el);
+    await act(async () => { root2.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthTemplates />} /></Routes></MemoryRouter>); });
+    const edit = [...document.querySelectorAll('button')].find(b => b.textContent === 'Edit')!;
+    await act(async () => { edit.click(); });
+    assert.equal((document.querySelector('#template-integration') as HTMLSelectElement).value, 'h1');
+    await act(async () => { root2.unmount(); });
+
+    // A disabled current selection stays visible with a warning.
+    stored = { ...stored, integration_id: 'a2' };
+    const root3 = createRoot(el);
+    await act(async () => { root3.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthTemplates />} /></Routes></MemoryRouter>); });
+    const edit3 = [...document.querySelectorAll('button')].find(b => b.textContent === 'Edit')!;
+    await act(async () => { edit3.click(); });
+    const sel3 = document.querySelector('#template-integration') as HTMLSelectElement;
+    assert.equal(sel3.value, 'a2');
+    assert.ok([...sel3.options].some(o => o.textContent === "Africa's Talking (superso) — disabled"));
+    assert.match(document.body.textContent ?? '', /selected integration is disabled or deleted/);
+    await act(async () => { root3.unmount(); });
+
+    // A stale selection with no enabled integration left can still be cleared.
+    authIntegrationService.list = async () => [resend];
+    stored = { ...stored, integration_id: 'gone' };
+    const root4 = createRoot(el);
+    await act(async () => { root4.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthTemplates />} /></Routes></MemoryRouter>); });
+    const edit4 = [...document.querySelectorAll('button')].find(b => b.textContent === 'Edit')!;
+    await act(async () => { edit4.click(); });
+    const sel4 = document.querySelector('#template-integration') as HTMLSelectElement;
+    assert.ok(sel4, 'select stays available to clear a stale selection');
+    assert.deepEqual([...sel4.options].map(o => o.textContent), ['— Use provider default —', 'Deleted integration']);
+    await act(async () => { root4.unmount(); });
+  } finally {
+    el.remove();
+    [authTemplateService.list, authTemplateService.upsert, authIntegrationService.list] = originals;
+  }
+});
+
+test('credit ledger readiness text is specific and never shown for a ready ledger', async () => {
+  const { ledgerBlockedText, providerDifferenceText } = await import('../../../src/components/auth/smsControlsModel');
+  assert.equal(ledgerBlockedText(undefined), null);
+  assert.equal(ledgerBlockedText('no_credit_account'), null);
+  assert.match(ledgerBlockedText('no_enabled_tariff')!, /Destination tariff missing/);
+  assert.match(ledgerBlockedText('package_expired')!, /expired/);
+  assert.match(ledgerBlockedText('insufficient_credits')!, /Insufficient credits/);
+  assert.match(ledgerBlockedText('credit_account_disabled')!, /disabled/);
+  assert.match(ledgerBlockedText('something_new')!, /blocked/);
+  assert.match(providerDifferenceText(999, 1000), /1 lower than the local estimate.*does not change spendable credits/);
 });
 
 test('last login method requires explicit confirmation and sends it only after approval', async () => {
   const originalList = authProviderService.list;
   const originalIntegrations = authIntegrationService.list;
   const originalUpsert = authProviderService.upsertEmail;
+  const originalTemplates = authTemplateService.list;
   const originalConfirm = window.confirm;
   let approve = false;
   const saved: UpsertEmailProviderPayload[] = [];
   authProviderService.list = async () => [emailProvider];
   authIntegrationService.list = async () => [];
+  authTemplateService.list = async () => [];
   authProviderService.upsertEmail = async (_project, payload) => { saved.push(payload); return emailProvider; };
   window.confirm = () => approve;
   const el = document.createElement('div'); document.body.append(el);
   const root = createRoot(el);
   try {
     await act(async () => { root.render(<MemoryRouter initialEntries={['/p1']}><Routes><Route path="/:id" element={<AuthProviders />} /></Routes></MemoryRouter>); });
-    assert.ok(el.textContent?.includes('Enabled · no delivery'));
+    assert.ok(el.textContent?.includes('Needs email integration'));
     const manage = [...el.querySelectorAll('button')].find(b => b.textContent === 'Manage')!;
     await act(async () => { manage.click(); });
     const toggle = el.querySelector<HTMLButtonElement>('button[role="switch"][aria-label="Enable Email Login"]')!;
@@ -132,6 +238,7 @@ test('last login method requires explicit confirmation and sends it only after a
     authProviderService.list = originalList;
     authIntegrationService.list = originalIntegrations;
     authProviderService.upsertEmail = originalUpsert;
+    authTemplateService.list = originalTemplates;
     window.confirm = originalConfirm;
   }
 });
@@ -357,7 +464,7 @@ test('SMS limits: caps and prefixes validate locally and save the exact payload'
     await act(async () => { buttonNamed(m.el, 'Save limits').click(); });
     await settle();
     assert.match(m.el.textContent ?? '', /hour_cap must not exceed day_cap/);
-    assert.match(m.el.textContent ?? '', /Hormuud sending is blocked.*active \(unexpired\) package.*tariff/);
+    assert.doesNotMatch(m.el.textContent ?? '', /sending is blocked/, 'no generic warning when no ledger is used');
     assert.match(m.el.textContent ?? '', /No Hormuud credit account is recorded/);
   } finally { await m.unmount(); Object.assign(authSmsService, originals); }
 });
@@ -373,7 +480,7 @@ test('Hormuud credit: estimated vs provider-confirmed balances, money in minor u
   const originals = { ...authSmsService };
   const account = { id: 'acct-1', provider: 'hormuud', account_ref: 'HRM-001', currency: 'USD', enabled: true, hard_stop: true,
     hour_cap: null, day_cap: 100, month_cap: null, created_at: '', updated_at: '' };
-  const detail = { account, send_ready: false, tariffs: [], reconciliations: null,
+  const detail = { account, send_ready: false, blocked_reason: 'no_enabled_tariff', tariffs: [], reconciliations: null,
     balance: { purchased_credits: 1000, confirmed_credits: 40, reserved_credits: 5, uncertain_credits: 2, released_credits: 1,
       estimated_available_credits: 953, next_expiry: '0001-01-01T00:00:00Z' },
     packages: [{ id: 'pk1', purchased_credits: 1000, purchase_minor_units: 2599, currency: 'USD',
@@ -382,19 +489,20 @@ test('Hormuud credit: estimated vs provider-confirmed balances, money in minor u
   const settings: unknown[] = [];
   authSmsService.getLimits = async () => ({ configured: false, hour_cap: null, day_cap: null, month_cap: null, hard_stop: true,
     allowed_prefixes: ['+252'], used_hour: 0, used_day: 0, used_month: 0 });
-  authSmsService.listCreditAccounts = async () => ({ accounts: [account], send_ready: false });
+  authSmsService.listCreditAccounts = async () => ({ accounts: [account], send_ready: false, blocked_reason: 'no_enabled_tariff' });
   authSmsService.getCreditAccount = async () => detail;
   authSmsService.updateCreditAccount = async (_p, _id, payload) => { settings.push(payload); return detail; };
   authSmsService.addPackage = async (_p, _id, payload) => { packages.push(payload); return detail; };
   const m = await mount(<SmsControlsPanel projectId="p1" />);
   try {
-    assert.match(m.el.textContent ?? '', /Hormuud sending is blocked.*active \(unexpired\) package.*tariff/);
+    assert.match(m.el.textContent ?? '', /Destination tariff missing\. Add an enabled tariff/);
+    assert.doesNotMatch(m.el.textContent ?? '', /Credit ledger ready/);
     await act(async () => { m.el.querySelector<HTMLButtonElement>('button[aria-label="Manage credit account HRM-001"]')!.click(); });
     await settle();
     const text = m.el.textContent ?? '';
     assert.match(text, /953 credits.*Estimated available \(local ledger\)/);
     assert.match(text, /Not recorded.*Provider-confirmed balance.*Never reconciled/);
-    assert.match(text, /Sending through this account is blocked/);
+    assert.equal((text.match(/Destination tariff missing/g) ?? []).length, 2, 'list and account show the same specific reason');
     assert.match(text, /does not query Hormuud's balance API/);
     assert.match(text, /\$25\.99/, 'price derives from minor units');
     assert.match(text, /Next package expiry:None/);
@@ -474,15 +582,16 @@ test('integration card status separates saved, verified, failed and enabled with
     integrationStatus('hormuud', { ...base, ...patch, config: verification ? { verification, verified_at: '2026-12-07T10:00:00Z' } : {} }).text;
   assert.equal(integrationStatus('hormuud', null).text, 'Not configured');
   assert.equal(integrationStatus('hormuud', { ...base, id: '00000000-0000-0000-0000-000000000000' }).text, 'Not configured');
-  assert.equal(s({}), 'Saved (disabled)');
+  assert.equal(s({}), 'Disabled');
   assert.equal(s({}, 'authentication_failed'), 'Credentials failed');
   assert.equal(s({ enabled: true }, 'gateway_unreachable'), 'Credentials failed');
-  assert.equal(s({ enabled: true }, 'verified'), 'Credentials verified · delivery unverified');
-  assert.equal(s({ enabled: true }, 'unverifiable_basic_auth'), 'Enabled · credentials unverified');
+  assert.equal(s({ enabled: true }, 'verified'), 'Enabled');
+  assert.equal(s({ enabled: true }, 'unverifiable_basic_auth'), 'Enabled');
+  assert.equal(s({ enabled: true }), 'Enabled');
   for (const v of [undefined, 'verified', 'authentication_failed', 'unverifiable_basic_auth']) {
     for (const enabled of [true, false]) {
       const text = s({ enabled }, v);
-      assert.doesNotMatch(text, /gateway unverified|delivery verified|delivered/i);
+      assert.doesNotMatch(text, /unverified|delivery verified|delivered/i);
     }
   }
 });
@@ -538,4 +647,24 @@ test('Hormuud dialog: keeps stored password, checks sender ID, verifies and hand
     assert.match(fresh.el.textContent ?? '', /Password is required/);
     assert.equal([...fresh.el.querySelectorAll('button')].some(b => b.textContent === 'Verify credentials'), false, 'nothing stored to verify');
   } finally { await fresh.unmount(); }
+});
+
+test('Hormuud credit: a ready ledger shows a clean status and no blocking warning', async () => {
+  const { default: SmsControlsPanel } = await import('../../../src/components/auth/SmsControlsPanel');
+  const { authSmsService } = await import('../../../src/services/auth-module.service');
+  const originals = { ...authSmsService };
+  const account = { id: 'acct-1', provider: 'hormuud', account_ref: 'hormuud-note-project', currency: 'USD', enabled: true, hard_stop: true,
+    hour_cap: null, day_cap: null, month_cap: null, created_at: '', updated_at: '' };
+  authSmsService.getLimits = async () => ({ configured: true, hour_cap: 20, day_cap: 100, month_cap: 1000, hard_stop: false,
+    allowed_prefixes: ['+252'], used_hour: 1, used_day: 2, used_month: 2 });
+  authSmsService.listCreditAccounts = async () => ({ accounts: [account], send_ready: true });
+  const el = document.createElement('div'); document.body.append(el);
+  const root = createRoot(el);
+  try {
+    await act(async () => { root.render(<SmsControlsPanel projectId="p1" />); });
+    await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+    const text = el.textContent ?? '';
+    assert.match(text, /Credit ledger ready/);
+    assert.doesNotMatch(text, /blocked|unverified/i);
+  } finally { await act(async () => { root.unmount(); }); el.remove(); Object.assign(authSmsService, originals); }
 });
