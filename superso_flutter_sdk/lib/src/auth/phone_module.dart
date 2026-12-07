@@ -63,6 +63,7 @@ class PhoneModule {
     required String phone,
     required String code,
     PhoneLoginOptions? options,
+    Map<String, dynamic>? metadata,
   }) {
     return withSessionCapture(
       _client,
@@ -72,6 +73,7 @@ class PhoneModule {
           'phone': phone,
           'code': code,
           if (options != null) 'options': options.toJson(),
+          if (metadata != null) 'metadata': metadata,
         },
         decoder: decodeAuthSession,
       ),

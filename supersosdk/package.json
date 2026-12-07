@@ -1,6 +1,6 @@
 {
   "name": "supersosdk",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Official unified TypeScript SDK for Superso Core (Auth, Database, Storage, Realtime, Media, Notifications, Payment, AI).",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -32,5 +32,9 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git"
   }
 }

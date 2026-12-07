@@ -63,8 +63,8 @@ class AuthState {
 /// superso.auth.logout()            superso.auth.password.reset()
 /// superso.auth.refresh()           superso.auth.email.*
 /// superso.auth.me()                superso.auth.phone.*
-/// superso.auth.deleteAccount()     superso.auth.google.signInUrl()
-/// superso.auth.tokens.*            superso.auth.facebook.signInUrl()
+/// superso.auth.deleteAccount()     superso.auth.google.start()
+/// superso.auth.tokens.*            superso.auth.facebook.start()
 ///                                  superso.auth.users.*
 /// ```
 ///
@@ -77,8 +77,6 @@ class AuthModule implements SdkModule, Disposable {
         password = PasswordModule(client),
         email = EmailModule(client),
         phone = PhoneModule(client),
-        google = GoogleAuthModule(client),
-        facebook = FacebookAuthModule(client),
         users = UserModule(client),
         tokens = TokensModule(client),
         _session = SessionModule(client);
@@ -99,10 +97,12 @@ class AuthModule implements SdkModule, Disposable {
   final PhoneModule phone;
 
   /// §7 Google OAuth.
-  final GoogleAuthModule google;
+  late final GoogleAuthModule google = GoogleAuthModule(client,
+      onSession: (session) => _emitSignedIn(session.user));
 
   /// §8 Facebook OAuth.
-  final FacebookAuthModule facebook;
+  late final FacebookAuthModule facebook = FacebookAuthModule(client,
+      onSession: (session) => _emitSignedIn(session.user));
 
   /// §10 admin-level user management.
   final UserModule users;
@@ -142,12 +142,14 @@ class AuthModule implements SdkModule, Disposable {
     required String email,
     required String password,
     String? name,
+    Map<String, dynamic>? metadata,
     RegisterOptions? options,
   }) async {
     final response = await _session.register(
       email: email,
       password: password,
       name: name,
+      metadata: metadata,
       options: options,
     );
     _emitSignedIn(response.data.user);

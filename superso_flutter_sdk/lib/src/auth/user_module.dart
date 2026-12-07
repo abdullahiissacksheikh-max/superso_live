@@ -12,9 +12,9 @@ import 'auth_types.dart';
 /// Implements §10 User APIs from `docs/auth.md` — admin-level endpoints for
 /// managing users within a project.
 ///
-/// These are typically called from a backend using a `read`/`write`/`delete`
-/// API key; end users should never call them directly from a mobile client,
-/// because doing so requires shipping a privileged key inside the app binary.
+/// Call these only from a trusted backend with an API key carrying exact
+/// `users:admin` scope plus the action's `read`/`write`/`delete` permission.
+/// Never ship that key inside a mobile or browser client.
 ///
 /// Exposed at `superso.auth.users`.
 class UserModule {

@@ -29,6 +29,7 @@ class SessionModule {
     required String email,
     required String password,
     String? name,
+    Map<String, dynamic>? metadata,
     RegisterOptions? options,
     RequestOptions? requestOptions,
   }) {
@@ -40,6 +41,7 @@ class SessionModule {
           'email': email,
           'password': password,
           if (name != null) 'name': name,
+          if (metadata != null) 'metadata': metadata,
           if (options != null) 'options': options.toJson(),
         },
         options: requestOptions,

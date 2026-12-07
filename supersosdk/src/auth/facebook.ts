@@ -1,19 +1,36 @@
 import { HttpClient } from '../client/index.js';
+import { withSessionCapture } from './capture.js';
+import { ApiResponse } from '../types/index.js';
 import { IOAuthModule } from './interfaces.js';
+import { LoginResponse, OAuthCompleteRequest, OAuthStartRequest, OAuthStartResponse } from './types.js';
 
 /**
- * FacebookModule implements §8 Facebook OAuth from docs/auth.md. Exposed at
- * `superso.auth.facebook`.
+ * FacebookModule implements Facebook OAuth, exposed at `superso.auth.facebook`.
  *
- * `GET /auth/facebook` requires the `x-api-key` header, which a plain
- * browser navigation cannot attach. Per the docs' recommended pattern,
- * proxy this redirect through your own backend rather than navigating the
- * browser to `signIn()`'s URL directly from client-side JavaScript.
+ * Flow: `start()` with a PKCE challenge, open `authorization_url`, receive
+ * `redirect_uri?code=...&provider=facebook` (or `?error=<code>`), then
+ * `complete()` with the code and the verifier.
  */
 export class FacebookModule implements IOAuthModule {
   constructor(private readonly client: HttpClient) {}
 
-  /** Resolves the URL that starts the Facebook OAuth login flow. */
+  /** `POST /auth/facebook/start`. Never retried automatically. */
+  start(body: OAuthStartRequest): Promise<ApiResponse<OAuthStartResponse>> {
+    return this.client.post<OAuthStartResponse>('/auth/facebook/start', body);
+  }
+
+  /**
+   * `POST /auth/facebook/complete`. Stores the returned tokens like password
+   * login. The code is single-use; never retried automatically.
+   */
+  complete(body: OAuthCompleteRequest): Promise<ApiResponse<LoginResponse>> {
+    return withSessionCapture(this.client, this.client.post<LoginResponse>('/auth/facebook/complete', body));
+  }
+
+  /**
+   * @deprecated Cannot work: a browser navigation cannot send the required
+   * `x-api-key` header. Use {@link start} and {@link complete}.
+   */
   signIn(): string {
     return this.client.resolveUrl('/auth/facebook');
   }

@@ -27,6 +27,7 @@ class EmailModule {
     required String email,
     required String password,
     String? name,
+    Map<String, dynamic>? metadata,
     RegisterOptions? options,
   }) {
     return withSessionCapture(
@@ -37,6 +38,7 @@ class EmailModule {
           'email': email,
           'password': password,
           if (name != null) 'name': name,
+          if (metadata != null) 'metadata': metadata,
           if (options != null) 'options': options.toJson(),
         },
         decoder: decodeAuthSession,
@@ -95,14 +97,18 @@ class EmailModule {
   /// `POST /auth/email/change` — initiates an email address change.
   ///
   /// Sends a verification OTP to the new address. Requires an active access
-  /// token.
+  /// token. Password accounts must supply [password]; a phone-only account
+  /// may omit it after a recent sign-in. The server checks reauthentication.
   Future<ApiResponse<void>> change({
     required String newEmail,
-    required String password,
+    String? password,
   }) {
     return _client.post<void>(
       '/auth/email/change',
-      body: <String, dynamic>{'new_email': newEmail, 'password': password},
+      body: <String, dynamic>{
+        'new_email': newEmail,
+        if (password != null) 'password': password,
+      },
       decoder: decodeVoid,
     );
   }

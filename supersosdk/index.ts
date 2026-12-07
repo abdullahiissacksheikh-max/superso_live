@@ -23,7 +23,7 @@ import { AIModule } from './src/ai/index.js';
  *
  * const superso = new Superso({
  *   baseUrl: "https://api.superso.live/v1", // or your local/custom SDK URL
- *   apiKey: "sp_test_xxxxxxxxx",
+ *   apiKey: "superso_dev_xxxxxxxxx",
  * });
  *
  * const { data } = await superso.auth.login({ email, password });

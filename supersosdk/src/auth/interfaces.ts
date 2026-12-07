@@ -20,6 +20,9 @@ import {
   ListUsersQuery,
   LoginRequest,
   LoginResponse,
+  OAuthCompleteRequest,
+  OAuthStartRequest,
+  OAuthStartResponse,
   PhoneLoginRequest,
   RegisterRequest,
   RegisterResponse,
@@ -74,10 +77,11 @@ export interface IPhoneModule {
   confirmChange(body: ConfirmPhoneChangeRequest): Promise<ApiResponse<null>>;
 }
 
-/** §7/§8 OAuth redirect helpers (Google, Facebook). */
+/** §7/§8 OAuth (Google, Facebook). */
 export interface IOAuthModule {
-  /** Resolves the URL to start the OAuth flow. See docs/auth.md for the
-   *  x-api-key header caveat when redirecting directly from the browser. */
+  start(body: OAuthStartRequest): Promise<ApiResponse<OAuthStartResponse>>;
+  complete(body: OAuthCompleteRequest): Promise<ApiResponse<LoginResponse>>;
+  /** @deprecated Cannot work; use `start` and `complete`. */
   signIn(): string;
 }
 

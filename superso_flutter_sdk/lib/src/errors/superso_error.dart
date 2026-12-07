@@ -45,6 +45,26 @@ class SupersoError implements Exception {
   /// permission rejections (`required_permission` / `granted_permissions`).
   final Object? details;
 
+  /// Backend policy code, when supplied in the response envelope.
+  String? get backendCode {
+    final value = details;
+    if (value is Map) {
+      final code = value['error'];
+      if (code is String) return code;
+    }
+    return null;
+  }
+
+  /// Server supplied retry delay; auth requests are never retried automatically.
+  int? get retryAfterSeconds {
+    final value = details;
+    if (value is Map) {
+      final seconds = value['retry_after'];
+      if (seconds is int && seconds >= 0) return seconds;
+    }
+    return null;
+  }
+
   @override
   String toString() {
     final buffer = StringBuffer('$runtimeType: $message');

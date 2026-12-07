@@ -1,19 +1,36 @@
 import { HttpClient } from '../client/index.js';
+import { withSessionCapture } from './capture.js';
+import { ApiResponse } from '../types/index.js';
 import { IOAuthModule } from './interfaces.js';
+import { LoginResponse, OAuthCompleteRequest, OAuthStartRequest, OAuthStartResponse } from './types.js';
 
 /**
- * GoogleModule implements §7 Google OAuth from docs/auth.md. Exposed at
- * `superso.auth.google`.
+ * GoogleModule implements Google OAuth, exposed at `superso.auth.google`.
  *
- * `GET /auth/google` requires the `x-api-key` header, which a plain browser
- * navigation cannot attach. Per the docs' recommended pattern, proxy this
- * redirect through your own backend rather than navigating the browser to
- * `signIn()`'s URL directly from client-side JavaScript.
+ * Flow: `start()` with a PKCE challenge, open `authorization_url`, receive
+ * `redirect_uri?code=...&provider=google` (or `?error=<code>`), then
+ * `complete()` with the code and the verifier.
  */
 export class GoogleModule implements IOAuthModule {
   constructor(private readonly client: HttpClient) {}
 
-  /** Resolves the URL that starts the Google OAuth consent flow. */
+  /** `POST /auth/google/start`. Never retried automatically. */
+  start(body: OAuthStartRequest): Promise<ApiResponse<OAuthStartResponse>> {
+    return this.client.post<OAuthStartResponse>('/auth/google/start', body);
+  }
+
+  /**
+   * `POST /auth/google/complete`. Stores the returned tokens like password
+   * login. The code is single-use; never retried automatically.
+   */
+  complete(body: OAuthCompleteRequest): Promise<ApiResponse<LoginResponse>> {
+    return withSessionCapture(this.client, this.client.post<LoginResponse>('/auth/google/complete', body));
+  }
+
+  /**
+   * @deprecated Cannot work: a browser navigation cannot send the required
+   * `x-api-key` header. Use {@link start} and {@link complete}.
+   */
   signIn(): string {
     return this.client.resolveUrl('/auth/google');
   }

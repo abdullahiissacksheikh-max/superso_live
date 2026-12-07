@@ -2,6 +2,18 @@
 
 All notable changes to `supersosdk` are documented in this file.
 
+## 0.5.2 (local release candidate; unpublished)
+
+- Add `auth.google` / `auth.facebook` `start()` and `complete()` (redirect handoff with PKCE S256) and `createPkcePair()`. Neither call is retried automatically. Requires the matching backend endpoints.
+- Deprecate `signIn()` on both: the URL it returns cannot work.
+- Examples show the `superso_` API key prefix. No SDK code change; earlier `sp_` keys keep working.
+
+- Add optional project metadata to email registration, first-time phone login, and profile updates; decode optional user metadata and owner-managed role labels without changing the existing route or token contracts.
+- Allow `auth.email.change({new_email})` for a passwordless phone account with a recently authenticated session. Password accounts still require the current password on the server. The confirmation OTP remains actor-bound and single-use.
+- Expose `backendCode` and `retryAfterSeconds` on SDK errors when the server supplies policy metadata. Authentication requests are never automatically retried.
+- `/v1/users/*` now requires a separately issued `users:admin` key plus the matching read/write/delete permission. Use that key only on a trusted server; existing client-held keys must be rotated and removed from privileged user-administration calls.
+- This candidate has not been published. Its new fields and documentation require the Auth vNext backend migrations and policy enforcement before release.
+
 ## 0.5.1
 
 - Updated hosted setup examples to use `https://api.superso.live/v1` and the published npm package name, `supersosdk`.

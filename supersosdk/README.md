@@ -4,11 +4,31 @@ Official unified TypeScript SDK for **Superso Core** — one client, one configu
 
 Modeled after SDKs like Firebase, Supabase, Appwrite, Clerk, and Stripe: configure Superso once, then call any service through a single object.
 
+New project API keys start with `superso_dev_` or `superso_live_`. Keys issued earlier with `sp_test_` or `sp_live_` keep working; the prefix is never proof of environment or authority.
+
 ## Installation
 
 ```bash
 npm install supersosdk
 ```
+
+The source tree currently contains an **unpublished 0.5.2 candidate**. The package registry installation above remains the published version until the owner releases the candidate. See the Auth vNext migration notes below before using this checkout against a local upgraded backend.
+
+### Auth vNext candidate migration
+
+The existing authentication routes and response envelope remain unchanged. Project-defined metadata is optional on `auth.register`, `auth.phone.login` for first-time phone accounts, and `auth.profile.update`; unknown or privileged fields are rejected by the server. Phone-only users can add an email with `auth.email.change({ new_email })` after a recent sign-in, then `auth.email.confirmChange({ new_email, code })`. Password accounts must continue to send their current password in the change request. A linked phone uses the existing `auth.phone.change` and `confirmChange` OTP flow.
+
+```typescript
+await superso.auth.register({ email, password, name, metadata: { grade: 4 } });
+await superso.auth.profile.update({ metadata: { grade: 5 } });
+try {
+  await superso.auth.phone.sendOTP({ phone, purpose: 'phone_login' });
+} catch (error) {
+  // RateLimitError exposes backendCode and retryAfterSeconds when supplied.
+}
+```
+
+`auth.users.*` now needs a separate project key carrying exact `users:admin` plus the matching action permission. That key belongs on a trusted server only. Existing web or mobile applications calling these methods must move those calls to a server endpoint and rotate any client-exposed administration key before the backend upgrade. A public client key remains project-scoped and permission-checked; it must not be treated as confidential.
 
 ## Initialization
 
@@ -17,7 +37,7 @@ import { Superso } from "supersosdk";
 
 const superso = new Superso({
   baseUrl: "https://api.superso.live/v1",
-  apiKey: "sp_test_xxxxxxxxx",
+  apiKey: "superso_dev_xxxxxxxxx",
 });
 ```
 
@@ -92,6 +112,31 @@ Design rules every module follows:
 - No circular imports between modules.
 - No duplicated HTTP logic, headers, URL building, API key handling, Authorization logic, or error handling — everything routes through the shared `HttpClient` and `SupersoConfig`.
 - Every module implements the `SdkModule` interface and receives only the shared `HttpClient`.
+
+## OAuth (Google, Facebook)
+
+Part of the unpublished 0.5.2 candidate; needs a backend with the OAuth start/complete endpoints, and your `redirectUri` on the project's allowlist.
+
+```typescript
+import { createPkcePair } from "supersosdk";
+
+// 1. Start, and keep the verifier on this device.
+const { code_verifier, code_challenge } = await createPkcePair();
+const { data } = await superso.auth.google.start({ redirect_uri: redirectUri, code_challenge });
+sessionStorage.setItem("pkce_verifier", code_verifier);
+window.location.assign(data.authorization_url);
+
+// 2. On the redirect page: ?code=...&provider=google, or ?error=<code>.
+const params = new URLSearchParams(window.location.search);
+const code = params.get("code");
+const verifier = sessionStorage.getItem("pkce_verifier");
+if (code && verifier) {
+  sessionStorage.removeItem("pkce_verifier");
+  await superso.auth.google.complete({ code, code_verifier: verifier }); // tokens are stored
+}
+```
+
+`superso.auth.facebook` works the same way. Neither call is retried automatically. `signIn()` is deprecated: the URL it returns cannot work.
 
 ## Error handling
 

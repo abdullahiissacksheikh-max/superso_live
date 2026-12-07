@@ -20,6 +20,10 @@ export interface AuthUser {
   avatar_url?: string | null;
   country?: string | null;
   timezone?: string | null;
+  /** Owner-assigned profile label; never grants platform or API permissions. */
+  role?: string;
+  /** Project-defined fields visible to this caller. */
+  metadata?: Record<string, unknown>;
   provider: 'email' | 'phone' | 'google' | 'facebook' | string;
   verified?: boolean;
   phone_verified?: boolean;
@@ -50,6 +54,7 @@ export interface AuthProfile {
   avatar_url?: string | null;
   country?: string | null;
   timezone?: string | null;
+  metadata?: Record<string, unknown>;
   updated_at?: string;
 }
 
@@ -73,6 +78,29 @@ export interface UserListResult {
 
 export type RegisterResponse = AuthSession;
 export type LoginResponse = AuthSession;
+
+// ── OAuth completion handoff (start / complete) ─────────────────────────
+
+export interface OAuthStartRequest {
+  /** App URL to return to. Must be on the project's redirect allowlist. */
+  redirect_uri: string;
+  /** base64url(SHA-256(code_verifier)) without padding (S256). */
+  code_challenge: string;
+}
+
+export interface OAuthStartResponse {
+  /** Open this in the user's browser. */
+  authorization_url: string;
+  /** Lifetime of the started flow, in seconds. */
+  expires_in: number;
+}
+
+export interface OAuthCompleteRequest {
+  /** Single-use `code` from the redirect back to `redirect_uri`. */
+  code: string;
+  /** The verifier whose challenge was sent to `start`. */
+  code_verifier: string;
+}
 export type RefreshResponse = AuthTokens;
 /** OTP send/verify endpoints all return `data: null` — the outcome is
  *  carried entirely in `success` and `message`. */
@@ -90,6 +118,7 @@ export interface RegisterRequest {
   email: string;
   password: string;
   name?: string;
+  metadata?: Record<string, unknown>;
   options?: RegisterOptions;
 }
 
@@ -110,6 +139,7 @@ export interface UpdateProfileRequest {
   avatar_url?: string;
   country?: string;
   timezone?: string;
+  metadata?: Record<string, unknown>;
 }
 
 // ── §6 Email authentication request bodies ──────────────────────────────
@@ -132,7 +162,8 @@ export interface ResetPasswordRequest {
 
 export interface ChangeEmailRequest {
   new_email: string;
-  password: string;
+  /** Required for password accounts. A recently signed-in phone-only account may omit it. */
+  password?: string;
 }
 
 export interface ConfirmEmailChangeRequest {
@@ -172,6 +203,8 @@ export interface PhoneLoginRequest {
   phone: string;
   code: string;
   options?: PhoneLoginOptions;
+  /** Custom fields for a first-time phone account. Omit on existing-account login. */
+  metadata?: Record<string, unknown>;
 }
 
 export interface ChangePhoneRequest {

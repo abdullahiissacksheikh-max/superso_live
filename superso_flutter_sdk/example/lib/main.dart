@@ -15,7 +15,7 @@ const String _baseUrl = String.fromEnvironment(
   'SUPERSO_API_BASE_URL',
   defaultValue: 'https://api.superso.live/v1',
 );
-const String _apiKey = 'sp_live_replace_me';
+const String _apiKey = 'superso_live_replace_me';
 
 void main() => runApp(const SupersoExampleApp());
 

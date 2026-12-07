@@ -24,8 +24,8 @@ import { AuthTokens, AuthUser, LoginRequest, LoginResponse, RegisterRequest, Reg
  *   superso.auth.logout()                superso.auth.password.reset()
  *   superso.auth.refresh()                superso.auth.email.*
  *   superso.auth.me()                    superso.auth.phone.*
- *   superso.auth.deleteAccount()         superso.auth.google.signIn()
- *   superso.auth.tokens.*                superso.auth.facebook.signIn()
+ *   superso.auth.deleteAccount()         superso.auth.google.start()
+ *   superso.auth.tokens.*                superso.auth.facebook.start()
  *                                        superso.auth.users.*
  *
  * Every submodule receives only the shared HttpClient — no submodule

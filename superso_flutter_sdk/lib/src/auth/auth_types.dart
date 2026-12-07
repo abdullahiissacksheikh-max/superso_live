@@ -46,6 +46,8 @@ class AuthUser {
     this.avatarUrl,
     this.country,
     this.timezone,
+    this.role,
+    this.metadata,
     this.verified,
     this.phoneVerified,
     this.disabled,
@@ -67,6 +69,8 @@ class AuthUser {
         avatarUrl: json['avatar_url'] as String?,
         country: json['country'] as String?,
         timezone: json['timezone'] as String?,
+        role: json['role'] as String?,
+        metadata: json['metadata'] as Map<String, dynamic>?,
         verified: json['verified'] as bool?,
         phoneVerified: json['phone_verified'] as bool?,
         disabled: json['disabled'] as bool?,
@@ -108,6 +112,12 @@ class AuthUser {
   /// IANA timezone identifier, e.g. `Africa/Mogadishu`.
   final String? timezone;
 
+  /// Owner-assigned profile label. It never grants platform permissions.
+  final String? role;
+
+  /// Project-defined fields visible to this caller.
+  final Map<String, dynamic>? metadata;
+
   /// Whether the email address has been verified.
   final bool? verified;
 
@@ -139,6 +149,8 @@ class AuthUser {
         if (avatarUrl != null) 'avatar_url': avatarUrl,
         if (country != null) 'country': country,
         if (timezone != null) 'timezone': timezone,
+        if (role != null) 'role': role,
+        if (metadata != null) 'metadata': metadata,
         if (verified != null) 'verified': verified,
         if (phoneVerified != null) 'phone_verified': phoneVerified,
         if (disabled != null) 'disabled': disabled,
@@ -244,6 +256,7 @@ class AuthProfile {
     this.avatarUrl,
     this.country,
     this.timezone,
+    this.metadata,
     this.updatedAt,
   });
 
@@ -255,6 +268,7 @@ class AuthProfile {
         avatarUrl: json['avatar_url'] as String?,
         country: json['country'] as String?,
         timezone: json['timezone'] as String?,
+        metadata: json['metadata'] as Map<String, dynamic>?,
         updatedAt: json['updated_at'] as String?,
       );
 
@@ -275,6 +289,9 @@ class AuthProfile {
 
   /// IANA timezone identifier.
   final String? timezone;
+
+  /// Project-defined profile fields visible to this caller.
+  final Map<String, dynamic>? metadata;
 
   /// ISO-8601 last-update timestamp.
   final String? updatedAt;
@@ -449,6 +466,7 @@ class UpdateProfileRequest {
     this.avatarUrl,
     this.country,
     this.timezone,
+    this.metadata,
   });
 
   /// New display name.
@@ -466,6 +484,9 @@ class UpdateProfileRequest {
   /// New IANA timezone identifier.
   final String? timezone;
 
+  /// Project-defined fields. The server validates every key and value.
+  final Map<String, dynamic>? metadata;
+
   /// Encodes this request to the platform's JSON shape.
   ///
   /// Only non-null fields are included, so omitted fields remain unchanged
@@ -476,6 +497,7 @@ class UpdateProfileRequest {
         if (avatarUrl != null) 'avatar_url': avatarUrl,
         if (country != null) 'country': country,
         if (timezone != null) 'timezone': timezone,
+        if (metadata != null) 'metadata': metadata,
       };
 }
 

@@ -52,6 +52,8 @@ export class EmailModule implements IEmailModule {
   /**
    * `POST /auth/email/change` — initiates an email address change. Sends a
    * verification OTP to the new address. Requires an active access token.
+   * Password accounts must supply their password. Phone-only accounts may
+   * omit it after a recent sign-in; the server enforces reauthentication.
    */
   change(body: ChangeEmailRequest): Promise<ApiResponse<null>> {
     return this.client.post<null>('/auth/email/change', body);

@@ -2,9 +2,9 @@ name: superso_flutter_sdk
 description: >-
   Official Flutter SDK for Superso Core: Auth, Database, Storage, Realtime,
   Media, Notifications, Payments and AI behind one strongly-typed client.
-version: 0.5.1
-repository: https://github.com/superso/superso_core
-issue_tracker: https://github.com/superso/superso_core/issues
+version: 0.5.2
+repository: https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk
+issue_tracker: https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk/issues
 documentation: https://docs.superso.io
 
 topics:

@@ -184,7 +184,7 @@ class SupersoHttpClient {
   }) async {
     _assertOpen();
     final url = _buildUrl(path, options?.query);
-    final isRetryable =
+    final isRetryable = !(options?.disableRetry ?? false) &&
         config.retryPolicy.retryableMethods.contains(method.value);
     final maxAttempts = isRetryable ? config.retryPolicy.maxAttempts : 1;
 

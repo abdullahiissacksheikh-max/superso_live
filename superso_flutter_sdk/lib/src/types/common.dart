@@ -169,7 +169,14 @@ enum HttpMethod {
 class RequestOptions {
   /// Creates per-request options.
   const RequestOptions(
-      {this.headers, this.query, this.cancelToken, this.timeout});
+      {this.headers,
+      this.query,
+      this.cancelToken,
+      this.timeout,
+      this.disableRetry = false});
+
+  /// Sends the request once, whatever the client's retry policy says.
+  final bool disableRetry;
 
   /// Extra headers merged into this request only.
   final Map<String, String>? headers;

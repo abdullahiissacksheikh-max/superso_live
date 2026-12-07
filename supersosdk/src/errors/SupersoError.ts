@@ -18,6 +18,20 @@ export class SupersoError extends Error {
   readonly code?: string;
   readonly details?: unknown;
 
+  /** Backend policy code, when supplied in the response envelope. */
+  get backendCode(): string | undefined {
+    if (!this.details || typeof this.details !== 'object') return undefined;
+    const value = (this.details as Record<string, unknown>).error;
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  /** Server supplied retry delay. No SDK auth request is retried automatically. */
+  get retryAfterSeconds(): number | undefined {
+    if (!this.details || typeof this.details !== 'object') return undefined;
+    const value = (this.details as Record<string, unknown>).retry_after;
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+  }
+
   constructor(options: SupersoErrorOptions) {
     super(options.message);
     this.name = 'SupersoError';

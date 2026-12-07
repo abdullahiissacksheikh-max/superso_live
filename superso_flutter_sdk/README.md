@@ -10,6 +10,8 @@ adapted to idiomatic Dart.
 
 ---
 
+New project API keys start with `superso_dev_` or `superso_live_`. Keys issued earlier with `sp_test_` or `sp_live_` keep working; the prefix is never proof of environment or authority.
+
 ## Status
 
 All eight modules are ported. Endpoint parity with the JavaScript SDK is
@@ -43,6 +45,21 @@ dependencies:
   superso_flutter_sdk: ^0.5.1
 ```
 
+This checkout is an **unpublished 0.5.2 release candidate**. The registry instruction above remains for the published package until the owner releases the candidate. For local candidate verification, use a path dependency pointing at this source tree and an upgraded local Auth vNext backend.
+
+### Auth vNext candidate migration
+
+All existing auth routes and response envelopes remain. `register`, first-time `phone.login`, and `profile.update` accept optional project-defined metadata. A phone-only account may call `email.change(newEmail: ...)` without a password after recent sign-in, then confirm with the actor-bound email OTP. Password accounts still send their current password. An email account links a phone through the existing `phone.change` and `confirmChange` flow.
+
+```dart
+await superso.auth.register(email: email, password: password,
+    metadata: {'grade': 4});
+await superso.auth.profile.update(UpdateProfileRequest(metadata: {'grade': 5}));
+// Error objects expose backendCode and retryAfterSeconds when supplied.
+```
+
+`auth.users.*` now requires an exact `users:admin` project key plus the action permission. Never embed that server-only key in Flutter, web, or mobile applications. Move existing user administration calls to a trusted backend and rotate any exposed key before upgrading the server. Client keys remain project-scoped and permission-checked but are not confidential.
+
 ---
 
 ## Quick start
@@ -52,7 +69,7 @@ import 'package:superso_flutter_sdk/superso_flutter_sdk.dart';
 
 final superso = Superso(
   baseUrl: 'https://api.superso.live/v1',
-  apiKey: 'sp_live_xxxxxxxxx',
+  apiKey: 'superso_live_xxxxxxxxx',
 );
 ```
 
@@ -138,17 +155,27 @@ await superso.auth.password.reset(
 
 ### OAuth
 
-`GET /auth/google` requires the `x-api-key` header, which a plain browser
-navigation cannot attach. Proxy the redirect through your own backend:
+Part of the unpublished 0.5.2 candidate; needs a backend with the OAuth
+start/complete endpoints, and your redirect URI on the project's allowlist.
+The SDK has no SHA-256 of its own: hash the verifier in your app (here with
+`package:crypto`, added to your app's dependencies).
 
 ```dart
-final url = superso.auth.google.signInUrl();
-// Your backend attaches x-api-key and 302s to `url`; the app opens that route,
-// then receives tokens back on a deep link:
-superso.auth.tokens
-  ..setAccessToken(accessToken)
-  ..setRefreshToken(refreshToken);
+final verifier = Pkce.generateCodeVerifier();
+final challenge =
+    Pkce.codeChallenge(sha256.convert(ascii.encode(verifier)).bytes);
+final started = await superso.auth.google.start(
+  redirectUri: 'myapp://auth',
+  codeChallenge: challenge,
+);
+// Open started.data.authorizationUrl in the browser. The deep link returns
+// ?code=...&provider=google, or ?error=<code>.
+await superso.auth.google.complete(code: code, codeVerifier: verifier);
+// Tokens are stored and authStateChanges emits.
 ```
+
+Keep the verifier until `complete`. `superso.auth.facebook` works the same
+way. Neither call is retried. `signInUrl()` is deprecated: it cannot work.
 
 ---
 

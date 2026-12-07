@@ -10,7 +10,7 @@
 ///
 /// final superso = Superso(
 ///   baseUrl: 'https://api.superso.live/v1',
-///   apiKey: 'sp_live_xxxxxxxxx',
+///   apiKey: 'superso_live_xxxxxxxxx',
 /// );
 ///
 /// final result = await superso.auth.login(

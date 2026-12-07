@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.2 (local release candidate; unpublished)
+
+- Add `auth.google` / `auth.facebook` `start()` and `complete()` (redirect handoff with PKCE S256), `Pkce` helpers (the app supplies SHA-256), and `RequestOptions.disableRetry`. Neither OAuth call is retried. Requires the matching backend endpoints.
+- Deprecate `signInUrl()`: it cannot work.
+- Examples show the `superso_` API key prefix. No SDK code change; earlier `sp_` keys keep working.
+
+- Add optional project metadata to registration, first-time phone login, and profile updates; decode optional user metadata and owner-managed role labels.
+- Allow passwordless `auth.email.change` for a phone-only account after recent server-verified sign-in. Password accounts still need their current password; confirmation still requires the actor-bound email OTP.
+- Expose `backendCode` and `retryAfterSeconds` on policy errors. No automatic retry of OTP or credential requests was added.
+- `/v1/users/*` requires a separate `users:admin` project key plus the matching action permission. Store this key only on a trusted server, never in Flutter/mobile code.
+- Unpublished candidate; do not use against the existing production backend until Auth vNext is deployed and verified.
+
 All notable changes to `superso_flutter_sdk` are documented in this file.
 
 ## 0.5.1

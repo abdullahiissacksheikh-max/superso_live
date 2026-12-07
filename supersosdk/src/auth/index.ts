@@ -10,6 +10,7 @@ export * from './profile.js';
 export * from './password.js';
 export * from './email.js';
 export * from './phone.js';
+export * from './pkce.js';
 export * from './google.js';
 export * from './facebook.js';
 export * from './user.js';

@@ -6,8 +6,10 @@ import { AuthUser, DisabledUserResult, ListUsersQuery, UpdateProfileRequest, Use
 /**
  * UserModule implements §10 User APIs from docs/auth.md — admin-level
  * endpoints for managing users within a project. These are typically
- * called from a backend using a `read`/`write`/`delete` API key; end users
- * should never call these directly. Exposed at `superso.auth.users`.
+ * called only from a trusted backend using an API key with the exact
+ * `users:admin` scope plus the action's `read`/`write`/`delete` permission.
+ * Never put that key in a browser or mobile app. Exposed at
+ * `superso.auth.users`.
  */
 export class UserModule implements IUserModule {
   constructor(private readonly client: HttpClient) {}
