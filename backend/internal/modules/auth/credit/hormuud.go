@@ -159,9 +159,23 @@ func Classify(err error) (outcome, reason string) {
 	case errors.Is(err, messaging.ErrHormuudInsufficientBalance):
 		return OutcomeFailed, ReasonProviderInsufficientBalance
 	case messaging.IsDefinitiveHormuudFailure(err), errors.Is(err, messaging.ErrHormuudRejected):
-		return OutcomeFailed, ""
+		return OutcomeFailed, providerReason(err)
 	}
-	return OutcomeUncertain, ""
+	return OutcomeUncertain, providerReason(err)
+}
+
+// providerReason names the provider error class for the dispatch record, so
+// operators can tell an authentication failure, a refused number, a token
+// endpoint failure and an uncertain outcome apart. Only fixed codes are
+// recorded, never provider text, numbers or credentials.
+func providerReason(err error) string {
+	for _, e := range []error{messaging.ErrHormuudAuthFailed, messaging.ErrHormuudInvalidSender, messaging.ErrHormuudTooManyParts,
+		messaging.ErrHormuudWrongMobile, messaging.ErrHormuudIncompleteCredential, messaging.ErrHormuudRejected, messaging.ErrHormuudUncertain} {
+		if errors.Is(err, e) {
+			return e.Error()
+		}
+	}
+	return "PROVIDER_TRANSPORT_UNCERTAIN"
 }
 
 // LastProviderBalanceFailure reports the most recent 204/205 for an account.

@@ -170,13 +170,24 @@ func (h *HormuudAdapter) VerifyCredentials(ctx context.Context) error {
 	return err
 }
 
-// HormuudMobile converts an E.164 number to the digits-only form sent to the
-// gateway. The documentation's sample uses digits only and does not specify
-// country-code handling; this is confirmed by the owner's first live test.
+// HormuudMobile converts the E.164 number accepted by the public API to the
+// form sent to the gateway. The documentation's only working send example
+// (Documentation.pdf, "Send Sms example", HTTP 200) uses the 9-digit Somali
+// national number without country code or trunk prefix ("61xxxxxxx"), so a
+// +252 number is sent as its national significant number. Production sends
+// with the full 252… form were refused with the undocumented ResponseCode 209
+// (PLAT-02, 2026-12-07). Other countries are not documented; they keep the
+// international digits.
 func HormuudMobile(to string) (string, bool) {
 	d := strings.TrimPrefix(strings.TrimSpace(to), "+")
 	if len(d) < 7 || len(d) > 15 || strings.Trim(d, "0123456789") != "" {
 		return "", false
+	}
+	if national, ok := strings.CutPrefix(d, "252"); ok {
+		if len(national) != 9 || national[0] == '0' {
+			return "", false
+		}
+		return national, true
 	}
 	return d, true
 }
@@ -290,14 +301,34 @@ func (h *HormuudAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSendResul
 		}
 		return SMSSendResult{MessageID: r.Data.MessageID, Status: "sent", Parts: parts}, nil
 	}
+	// The gateway's ResponseMessage explains a refusal; it is kept (numbers
+	// redacted, length bounded) so an undocumented code can be diagnosed.
+	reason := ""
+	if m := sanitizeProviderText(redactBodyTokens(r.ResponseMessage, msg.Body)); m != "" {
+		reason = ": " + strconv.Quote(m)
+	}
 	if known, ok := hormuudCodes[code]; ok {
 		if known == ErrHormuudAuthFailed {
 			hormuudTokens.Delete(h.cacheKey())
 		}
-		return fail(known)
+		return fail(fmt.Errorf("%w%s", known, reason))
 	}
 	// 500 "Unknown Error" or an undocumented code: charging is not established.
-	return fail(fmt.Errorf("%w: response code %s", ErrHormuudUncertain, strconv.Quote(code)))
+	return fail(fmt.Errorf("%w: response code %s%s", ErrHormuudUncertain, strconv.Quote(code), reason))
+}
+
+// redactBodyTokens removes any code-like word of the sent message (4+
+// characters, uppercase letters and digits, as OTP codes of every configured
+// format are) from provider text, so an echoed body never stores a code.
+func redactBodyTokens(text, body string) string {
+	for _, w := range strings.FieldsFunc(body, func(r rune) bool {
+		return !(r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || r >= '0' && r <= '9')
+	}) {
+		if len(w) >= 4 && strings.Trim(w, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") == "" {
+			text = strings.ReplaceAll(text, w, "<redacted>")
+		}
+	}
+	return text
 }
 
 func basicAuth(user, pass string) string {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -156,7 +157,7 @@ func TestHormuudPrepaidDispatchPostgres(t *testing.T) {
 	if !errors.Is(err, messaging.ErrHormuudUncertain) {
 		t.Fatal(err)
 	}
-	if o, _ := Classify(err); o != OutcomeUncertain {
+	if o, r := Classify(err); o != OutcomeUncertain || r == "" {
 		t.Fatal(o)
 	}
 	if s, _ := reservation("timeout-unc-01"); s != "uncertain" {
@@ -220,5 +221,21 @@ func TestDefaultSMSCapsPostgres(t *testing.T) {
 	}
 	if _, err = gate.Admit(ctx, r); err != nil {
 		t.Fatalf("saved limit ignored: %v", err)
+	}
+}
+
+// PLAT-02: dispatch events name the provider error class instead of "".
+func TestClassifyNamesProviderReason(t *testing.T) {
+	for err, want := range map[error]struct{ outcome, reason string }{
+		fmt.Errorf("%w: response code \"209\"", messaging.ErrHormuudUncertain):           {OutcomeUncertain, "HORMUUD_OUTCOME_UNCERTAIN"},
+		fmt.Errorf("%w: \"msg\"", messaging.ErrHormuudWrongMobile):                       {OutcomeFailed, "HORMUUD_WRONG_MOBILE_NUMBER"},
+		messaging.ErrHormuudAuthFailed:                                                   {OutcomeFailed, "HORMUUD_AUTHENTICATION_FAILED"},
+		fmt.Errorf("%w: token endpoint returned HTTP 503", messaging.ErrHormuudRejected): {OutcomeFailed, "HORMUUD_REJECTED"},
+		errors.New("dial tcp: i/o timeout"):                                              {OutcomeUncertain, "PROVIDER_TRANSPORT_UNCERTAIN"},
+		ErrNoTariff:                                                                      {OutcomeBlocked, ErrNoTariff.Error()},
+	} {
+		if o, r := Classify(err); o != want.outcome || r != want.reason {
+			t.Fatalf("%v: got %s/%s want %+v", err, o, r, want)
+		}
 	}
 }

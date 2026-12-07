@@ -36,7 +36,7 @@ func fakeHormuud(t *testing.T, sendCode string) (*httptest.Server, *int32, *int3
 				w.WriteHeader(http.StatusBadGateway)
 				return
 			}
-			_, _ = w.Write([]byte(`{"ResponseCode":"` + sendCode + `","ResponseMessage":"x","Data":{"MessageID":"m-1","Details":{"TotalSMS":2}}}`))
+			_, _ = w.Write([]byte(`{"ResponseCode":"` + sendCode + `","ResponseMessage":"gateway says no for 615000001","Data":{"MessageID":"m-1","Details":{"TotalSMS":2}}}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -61,7 +61,7 @@ func TestHormuudSendSuccessAndTokenReuse(t *testing.T) {
 	if *tokens != 1 || *sends != 2 {
 		t.Fatalf("tokens %d sends %d", *tokens, *sends)
 	}
-	if (*last)["mobile"] != "252615000001" || (*last)["senderid"] != "SUPERSO" || (*last)["refid"] != "r1" {
+	if (*last)["mobile"] != "615000001" || (*last)["senderid"] != "SUPERSO" || (*last)["refid"] != "r1" {
 		t.Fatalf("payload %v", *last)
 	}
 }
@@ -112,5 +112,55 @@ func TestEstimateSMSParts(t *testing.T) {
 		if got := EstimateSMSParts(body); got != want {
 			t.Fatalf("%q: %d want %d", body, got, want)
 		}
+	}
+}
+
+// PLAT-02: the public API accepts E.164; the adapter sends Somali numbers in
+// the documented national form ("61xxxxxxx", Documentation.pdf send example).
+func TestHormuudMobileForm(t *testing.T) {
+	for in, want := range map[string]string{
+		"+252615000001": "615000001", "+252771234567": "771234567", " +252905551234 ": "905551234",
+		"252615000001": "615000001", "+254700000001": "254700000001", "+15550001234": "15550001234",
+	} {
+		if got, ok := HormuudMobile(in); !ok || got != want {
+			t.Fatalf("%q: got %q %v, want %q", in, got, ok, want)
+		}
+	}
+	for _, bad := range []string{"+2526150000", "+2526150000012", "+2520615000001", "+25,1", "", "+252"} {
+		if got, ok := HormuudMobile(bad); ok {
+			t.Fatalf("%q accepted as %q", bad, got)
+		}
+	}
+}
+
+// PLAT-02: an undocumented code (209 was returned in Production) stays
+// uncertain and carries Hormuud's ResponseMessage, sanitized, for diagnosis.
+func TestHormuudUndocumentedCodeKeepsSanitizedMessage(t *testing.T) {
+	srv, _, sends, _ := fakeHormuud(t, "209")
+	res, err := adapter(srv, "right", HormuudAuthBearer).Send(context.Background(), SMSMessage{To: "+252615000001", Body: "Your code is 482913"})
+	if !errors.Is(err, ErrHormuudUncertain) || IsDefinitiveHormuudFailure(err) || *sends != 1 {
+		t.Fatalf("209: %v (sends %d)", err, *sends)
+	}
+	want := `HORMUUD_OUTCOME_UNCERTAIN: response code "209": "gateway says no for <number>"`
+	if err.Error() != want || res.Error != want {
+		t.Fatalf("got %q / %q, want %q", err.Error(), res.Error, want)
+	}
+	// Documented codes keep their sentinel and also carry the message.
+	srv2, _, _, _ := fakeHormuud(t, "207")
+	_, err = adapter(srv2, "right", HormuudAuthBearer).Send(context.Background(), SMSMessage{To: "+252615000001", Body: "x"})
+	if !errors.Is(err, ErrHormuudWrongMobile) || !IsDefinitiveHormuudFailure(err) || err.Error() != `HORMUUD_WRONG_MOBILE_NUMBER: "gateway says no for <number>"` {
+		t.Fatalf("207: %v", err)
+	}
+}
+
+// Review follow-up: alphabetic/alphanumeric OTP codes echoed by the gateway
+// are redacted too (numeric runs are covered by sanitizeProviderText).
+func TestHormuudEchoedCodeIsRedacted(t *testing.T) {
+	got := sanitizeProviderText(redactBodyTokens("rejected: Your code is QX7PZK and 482913", "Your code is QX7PZK. Expires in 5 minutes. 482913"))
+	if got != "rejected: Your code is <redacted> and <redacted>" {
+		t.Fatalf("got %q", got)
+	}
+	if redactBodyTokens("Invalid sender", "Your code is QX7PZK") != "Invalid sender" {
+		t.Fatal("unrelated text changed")
 	}
 }

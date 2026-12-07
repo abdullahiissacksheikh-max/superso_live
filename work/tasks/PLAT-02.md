@@ -90,3 +90,34 @@ Remaining known limits: readiness does not evaluate per-destination prefix match
 - Rollback: previous binary kept as `/opt/superso/current/api.prev-afa2c87`, previous dashboard as `frontend/dist-before-<commit>`, plus the backup directory. No schema change, so rollback is the binary and dist swap only.
 - Post-deploy verification: health/ready 200, artifact hashes, dashboard pages (Providers, Integrations, Templates) on Note_project, Hormuud selection saved and persisted, existing package/tariff/limits unchanged, CORS/API key regression probes, PLAT-01 dashboard checks. Then the owner performs the real Hormuud OTP test.
 - Known limits: readiness does not evaluate per-destination prefix match or rolling caps (checked per send); no provider-balance adjustment workflow (owner decision: unchanged); historical Africa's Talking rejection reasons are not recoverable.
+
+## Incident reopened: Hormuud OTP still 502 after b343ac9 (2026-12-07)
+Status of the incident: in-progress. PLAT-02 stays open (not done) until the owner's real OTP test passes.
+
+### Deployment of b343ac9 (owner ran the sudo script 14:48–14:49 UTC)
+Gates passed; backup `/home/deploy/backups/superso-pre-b343ac9-20261207T144833Z` (dump 94M, restore test 103/103 tables, 0 differing); backend PID 539505 sha `af559b8876350640`; dashboard `d9fe7b69e55a9f78`; health/ready/site 200; rollback assets `/opt/superso/current/api.prev-afa2c87`, `frontend/dist-before-b343ac9`. Owner then selected Hormuud in the OTP SMS template (saved 15:49:44 +01).
+
+### Evidence (read-only diagnostic `plat02-ro-diag2.sh`, owner sudo, sanitized)
+- OTP SMS template → Hormuud integration `2d30eed6…` (same project). Hormuud: bearer_token, credentials verified 13:08 UTC (token endpoint accepted them), sender ID present (7 chars), username and password present.
+- Three owner sends (15:50, 15:52, 16:00 +01) to a 12-digit +252 number: gate admitted (caps/prefix/emergency stop passed), ledger reserved 1 credit each (tariff v1), adapter obtained a token and called `/api/SendSMS`; Hormuud answered **ResponseCode "209"**; adapter classified it `HORMUUD_OUTCOME_UNCERTAIN` (undocumented code), reservations held `uncertain` (3 credits), client got 502 DELIVERY_FAILED. Hormuud's `ResponseMessage` was discarded by the adapter.
+- VPS → smsapi.hormuud.com reachable (HTTPS 200 on `/`, `/token` answers), so network/TLS is not the cause.
+
+### Root cause (narrowed; the meaning of 209 is not documented)
+The request reached Hormuud with valid credentials and was refused with code 209, which neither Documentation.pdf nor the live help site (smsapi.hormuud.com/Help) defines. The one field where Superso's request diverges from the documentation's only working send example is `mobile`: the example (HTTP 200) uses the 9-digit Somali national number `"61xxxxxxx"`; Superso sent `"2526…"` (12 digits). Earlier records (AUTH_VNEXT_SECURITY_AUDIT.md) state the mobile format "need[s] the first live send to confirm"; these three sends were the first real Hormuud requests from Superso. The adapter comment claiming the format was confirmed by a live test was wrong. Most probable cause: mobile format. Not proven until a send with the documented format succeeds or Hormuud's ResponseMessage names the reason.
+
+### Fix (backend only; no migration; no SDK or public contract change)
+- `pkg/messaging/hormuud.go`: `+252` numbers are sent in the documented national form (9 digits, no 252, no leading 0); other countries unchanged; malformed +252 numbers refused before any request. Every non-200 response keeps Hormuud's `ResponseMessage` (sanitized: 4+ digit runs redacted, 200 runes) in the internal error / message log, never in the public response.
+- `internal/modules/auth/credit/hormuud.go`: dispatch events record a fixed reason code for provider outcomes (`HORMUUD_OUTCOME_UNCERTAIN`, `HORMUUD_WRONG_MOBILE_NUMBER`, `HORMUUD_AUTHENTICATION_FAILED`, `HORMUUD_REJECTED`, `PROVIDER_TRANSPORT_UNCERTAIN`, …) instead of an empty reason, so operators can tell configuration, policy, ledger, token, transport, rejection and uncertain outcomes apart.
+- Tests: `TestHormuudMobileForm`, `TestHormuudUndocumentedCodeKeepsSanitizedMessage`, `TestClassifyNamesProviderReason`; existing payload test updated to the national form.
+
+### Ledger notes
+The 3 uncertain reservations remain held (correct: charging not established). The owner can compare Hormuud's portal balance with the last recorded 999: unchanged means the 209 sends were not charged; record the observed balance with the existing reconciliation. No ledger architecture change.
+
+### Not verifiable without a real send
+Whether 209 meant the mobile format. If the owner's next send fails again, the message log will now contain Hormuud's own ResponseMessage. The help site also lists `POST api/checkbalance` (contract undocumented; not used). Hormuud support: info@hormuud.com.
+
+### Verification of the incident fix
+- Full Go suite `.run/gate.sh`: 33 packages ok (exit 0). After the review follow-up, the affected packages re-run on disposable PostgreSQL: messaging, auth/credit, auth/service, notification (sms, service), extauth (middleware, repository, service, tests) all ok.
+- Independent review (separate AI reviewer, read-only): approve. Verified `%w` wrapping keeps every `errors.Is` caller working, the public response stays the generic DELIVERY_FAILED (`extauth/handler/helpers.go`), reasons are fixed constants, and the +252 mapping fits Somali 9-digit mobile numbers (fixed lines cannot receive SMS and are now refused locally, releasing the reservation). Follow-up applied: alphabetic/alphanumeric OTP formats exist, so code-like words of the sent body are also redacted from Hormuud's text (`TestHormuudEchoedCodeIsRedacted`). Remaining low items (out of scope): Africa's Talking/notification paths still record an empty gate reason.
+- Staging (restarted on the fix, no migration applied): routing unchanged — OTP to a +254 number without tariff routes to the selected Hormuud integration and is refused by the ledger before any provider call (`SMS_TARIFF_UNAPPROVED`, client 502); a malformed phone is refused with 422 `INVALID_PHONE_FORMAT`. A real Hormuud send cannot be exercised on Staging (no mock host configurable outside tests, no real credentials); the documented request/response contract is covered by the mocked adapter tests.
+- SDK impact: none (JS and Flutter stay 0.5.2). Migration: none. Dashboard: unchanged by this fix (backend only).
