@@ -26,6 +26,7 @@ type CreateUserRequest struct {
 	Provider string  `json:"provider"`  // "email" | "google" | "facebook" | "phone"
 	Verified bool    `json:"verified"`
 	Active   bool    `json:"active"` // true = not disabled
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ResetPasswordRequest allows an admin to set a new password for a user.
@@ -46,6 +47,8 @@ type AuthUserResponse struct {
 	Provider           string  `json:"provider"`
 	ProviderUID        *string `json:"provider_uid"`
 	FullName           string  `json:"full_name"`
+	Role               string  `json:"role"` // display label, not authorization
+	Metadata           map[string]interface{} `json:"metadata"`
 	Username           *string `json:"username"`
 	AvatarURL          *string `json:"avatar_url"`
 	Country            *string `json:"country"`
@@ -72,6 +75,8 @@ func ToAuthUserResponse(u *model.AuthUser) AuthUserResponse {
 		Provider:      u.Provider,
 		ProviderUID:   u.ProviderUID,
 		FullName:      u.FullName,
+		Role:          u.Role,
+		Metadata:      u.Metadata,
 		Username:      u.Username,
 		AvatarURL:     u.AvatarURL,
 		Country:       u.Country,

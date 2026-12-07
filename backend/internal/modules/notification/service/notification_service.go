@@ -1,10 +1,11 @@
 // Package notificationservice implements the Notification Engine business logic.
 //
 // Credential Architecture:
-//   email  → resend  (reads api_key_enc from auth_integrations)
-//   sms    → africastalking | hormuud (reads api_key_enc / sender_id_enc)
-//   push   → fcm (reads service account JSON from notification_push_providers — NOT auth_integrations)
-//   inapp  → direct DB write (no external provider)
+//
+//	email  → resend  (reads api_key_enc from auth_integrations)
+//	sms    → africastalking | hormuud (reads api_key_enc / sender_id_enc)
+//	push   → fcm (reads service account JSON from notification_push_providers — NOT auth_integrations)
+//	inapp  → direct DB write (no external provider)
 //
 // Push is the only channel that owns its own credentials in the Notification Engine.
 // Email and SMS continue to read from the Authentication Integration Registry.
@@ -14,8 +15,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"regexp"
@@ -27,10 +30,9 @@ import (
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
-	"superso.io/core/pkg/crypto"
+	"superso.io/core/internal/modules/auth/credit"
 	authmodel "superso.io/core/internal/modules/auth/model"
 	authrepo "superso.io/core/internal/modules/auth/repository"
-	realtimeEngine "superso.io/core/internal/modules/realtime/engine"
 	notificationdto "superso.io/core/internal/modules/notification/dto"
 	notificationerrors "superso.io/core/internal/modules/notification/errors"
 	notificationmodel "superso.io/core/internal/modules/notification/model"
@@ -40,6 +42,9 @@ import (
 	pushprovider "superso.io/core/internal/modules/notification/provider/push"
 	smsprovider "superso.io/core/internal/modules/notification/provider/sms"
 	notificationrepo "superso.io/core/internal/modules/notification/repository"
+	realtimeEngine "superso.io/core/internal/modules/realtime/engine"
+	"superso.io/core/pkg/crypto"
+	"superso.io/core/pkg/messaging"
 )
 
 // ── Hub interface ─────────────────────────────────────────────────────────────
@@ -58,6 +63,8 @@ type NotificationServices struct {
 	db        *database.DB // raw DB access for cross-module operations
 
 	// ── Queue worker state (all fields thread-safe via sync/atomic) ───────────
+	smsGate                   *credit.Gate
+	smsLedger                 *credit.Store // nil refuses Hormuud
 	workerID                  string
 	workerRunning             atomic.Bool
 	workerStartedAt           atomic.Value // stores *time.Time
@@ -76,9 +83,15 @@ func NewNotificationServices(db *database.DB, integRepo authrepo.IntegrationRepo
 		integRepo: integRepo,
 		cryptoKey: crypto.DeriveKey(jwtSecret),
 		db:        db,
+		smsGate:   credit.NewGate(db),
 	}
 	// Stable worker identity: hostname + short UUID suffix
 	hostname, _ := os.Hostname()
+	if ledger, err := svc.smsGate.Ledger(svc.cryptoKey); err == nil {
+		svc.smsLedger = ledger
+	} else {
+		slog.Error("notification: SMS credit ledger unavailable; Hormuud sends will be refused", "error", err)
+	}
 	svc.workerID = hostname + "-" + uuid.New().String()[:8]
 	return svc
 }
@@ -113,7 +126,7 @@ func (s *NotificationServices) GetSettings(ctx context.Context, projectID uuid.U
 		return &notificationmodel.NotificationSettings{
 			ProjectID:        projectID,
 			InAppEnabled:     true,
-			PushEnabled:      true,  // MUST be true — false silently blocks all push sends
+			PushEnabled:      true, // MUST be true — false silently blocks all push sends
 			EmailEnabled:     true,
 			SMSEnabled:       true,
 			RateLimitPerMin:  60,
@@ -284,12 +297,16 @@ func (s *NotificationServices) VerifyEmailDomain(ctx context.Context, projectID 
 }
 
 func (s *NotificationServices) resolveSMSProvider(ctx context.Context, projectID uuid.UUID, settings *notificationmodel.NotificationSettings) (notificationprovider.Provider, error) {
-	// Try Africa's Talking first, then Hormuud
+	// SMS routing must be explicit. An empty selection must never silently
+	// promote a second paid gateway when the preferred one is unavailable.
+	if settings == nil || settings.SMSProvider == "" {
+		return nil, notificationerrors.ErrProviderNotConfigured
+	}
 	for _, providerName := range []authmodel.IntegrationProvider{
 		authmodel.IntegrationProviderAfricasTalking,
 		authmodel.IntegrationProviderHormuud,
 	} {
-		if settings.SMSProvider != "" && string(providerName) != settings.SMSProvider {
+		if string(providerName) != settings.SMSProvider {
 			continue
 		}
 		integration, err := s.integRepo.FindByProvider(ctx, projectID, providerName)
@@ -298,6 +315,14 @@ func (s *NotificationServices) resolveSMSProvider(ctx context.Context, projectID
 		}
 		if !integration.Enabled {
 			continue
+		}
+		if providerName == authmodel.IntegrationProviderHormuud {
+			// Same stored credentials and adapter as Auth SMS.
+			sender, err := messaging.NewSMSProvider(integration.Provider, integration.Credentials, s.cryptoKey)
+			if err != nil {
+				return nil, notificationerrors.ErrProviderNotConfigured
+			}
+			return smsprovider.NewHormuudProvider(sender), nil
 		}
 
 		apiKeyEnc, _ := integration.Credentials["api_key_enc"].(string)
@@ -311,8 +336,6 @@ func (s *NotificationServices) resolveSMSProvider(ctx context.Context, projectID
 		switch providerName {
 		case authmodel.IntegrationProviderAfricasTalking:
 			return smsprovider.NewAfricasTalkingProvider(apiKey, username, senderID), nil
-		case authmodel.IntegrationProviderHormuud:
-			return smsprovider.NewHormuudProvider(apiKey, username, senderID), nil
 		}
 	}
 	return nil, notificationerrors.ErrProviderNotConfigured
@@ -473,9 +496,10 @@ func (s *NotificationServices) buildBaseContext(ctx context.Context, projectID u
 //
 // Derived convenience fields that do not exist as DB columns are appended after
 // the dynamic scan:
-//   first_name   — first word of full_name
-//   last_name    — remainder of full_name after the first space
-//   phone_number — alias for phone (common template convention)
+//
+//	first_name   — first word of full_name
+//	last_name    — remainder of full_name after the first space
+//	phone_number — alias for phone (common template convention)
 func (s *NotificationServices) loadAuthUserFlat(
 	ctx context.Context, projectID uuid.UUID, recipientID string,
 ) map[string]string {
@@ -556,7 +580,7 @@ func (s *NotificationServices) loadAuthUserFlat(
 			flat[col] = strconv.FormatInt(v, 10)
 		case time.Time:
 			flat[col] = v.UTC().Format(time.RFC3339)
-		// nil → column is NULL; omit so the placeholder stays unresolved.
+			// nil → column is NULL; omit so the placeholder stays unresolved.
 		}
 	}
 
@@ -781,12 +805,12 @@ func buildEngineContext(s *notificationmodel.NotificationSchedule, triggerID, tr
 // flexTimeFormats lists the date-time formats accepted by parseFlexTime,
 // in order of specificity. The first successful parse wins.
 var flexTimeFormats = []string{
-	time.RFC3339Nano,          // 2006-01-02T15:04:05.999999999Z07:00
-	time.RFC3339,              // 2006-01-02T15:04:05Z07:00
-	"2006-01-02T15:04:05",    // no timezone — treated as UTC
-	"2006-01-02T15:04",       // short ISO — no seconds, no timezone
-	"2006-01-02 15:04:05",    // space separator — no timezone
-	"2006-01-02 15:04",       // space separator — short
+	time.RFC3339Nano,      // 2006-01-02T15:04:05.999999999Z07:00
+	time.RFC3339,          // 2006-01-02T15:04:05Z07:00
+	"2006-01-02T15:04:05", // no timezone — treated as UTC
+	"2006-01-02T15:04",    // short ISO — no seconds, no timezone
+	"2006-01-02 15:04:05", // space separator — no timezone
+	"2006-01-02 15:04",    // space separator — short
 }
 
 // parseFlexTime parses a date-time string in any of the accepted formats and
@@ -1187,7 +1211,8 @@ func extractPlaceholders(text string) []string {
 // Returns nil if Variables is nil, empty, or cannot be decoded.
 //
 // The schema stores variables as:
-//   [{"name":"app.name","required":true,"default":""},{"name":"urls.verify","required":false,"default":"https://..."}]
+//
+//	[{"name":"app.name","required":true,"default":""},{"name":"urls.verify","required":false,"default":"https://..."}]
 func parseTemplateVars(raw interface{}) []notificationmodel.TemplateVariable {
 	// ── TRACE: parseTemplateVars ──────────────────────────────────────────────
 	if raw == nil {
@@ -1329,9 +1354,9 @@ func buildEffectiveVars(resolved map[string]string, defs []notificationmodel.Tem
 // The search is across every collection, every document, every field in the
 // project's document store (db_documents). Lookup contract:
 //
-//   Template Variable key "app.name"   → searches for JSONB field "app.name"
-//   Template Variable key "guul.user"  → searches for JSONB field "guul.user"
-//   Template Variable key "theme"      → searches for JSONB field "theme"
+//	Template Variable key "app.name"   → searches for JSONB field "app.name"
+//	Template Variable key "guul.user"  → searches for JSONB field "guul.user"
+//	Template Variable key "theme"      → searches for JSONB field "theme"
 //
 // The key is always the exact string from the Template Variable definition.
 // No prefix matching, no fuzzy matching, no namespace expansion, no aliasing.
@@ -1383,23 +1408,23 @@ func (s *NotificationServices) lookupCollectionKey(ctx context.Context, projectI
 //
 // Resolution priority (highest → lowest) for each Template Variable key:
 //
-//  Priority 1 — Template Variable Default (non-empty)
-//    The template author's intent is authoritative. Used immediately; no lookup.
+//	Priority 1 — Template Variable Default (non-empty)
+//	  The template author's intent is authoritative. Used immediately; no lookup.
 //
-//  Priority 2 — Database Collections (exact JSONB field key match)
-//    Searches all db_documents for the project for a top-level JSONB field
-//    whose name matches the Template Variable key exactly.
-//    Works for any key — "app.name", "guul.user", "company.support.email",
-//    "settings.theme", "invoice.id" — no namespace assumptions, no aliasing.
+//	Priority 2 — Database Collections (exact JSONB field key match)
+//	  Searches all db_documents for the project for a top-level JSONB field
+//	  whose name matches the Template Variable key exactly.
+//	  Works for any key — "app.name", "guul.user", "company.support.email",
+//	  "settings.theme", "invoice.id" — no namespace assumptions, no aliasing.
 //
-//  Priority 3–5 — Merged Context (Base → Runtime → Engine)
-//    Pre-merged into the resolved map before Send is called:
-//      Base Context    buildBaseContext()  — project name, user info from DB
-//      Runtime Context schedule.Variables / event.Variables — app-supplied
-//      Engine Context  buildEngineContext() — schedule.*, time.*, meta.*
+//	Priority 3–5 — Merged Context (Base → Runtime → Engine)
+//	  Pre-merged into the resolved map before Send is called:
+//	    Base Context    buildBaseContext()  — project name, user info from DB
+//	    Runtime Context schedule.Variables / event.Variables — app-supplied
+//	    Engine Context  buildEngineContext() — schedule.*, time.*, meta.*
 //
-//  Priority 6 — Unresolved
-//    Placeholder left as-is in rendered output (e.g. {{app.name}}).
+//	Priority 6 — Unresolved
+//	  Placeholder left as-is in rendered output (e.g. {{app.name}}).
 //
 // Contract: the Template Variable key is used verbatim at every lookup stage.
 // "app.name" is never satisfied by "project.name" or any other field.
@@ -1480,7 +1505,7 @@ func (s *NotificationServices) resolveTemplateVars(
 //  2. Database  — optionally store payload in a DB collection (hard fail)
 //  3. Realtime  — optionally publish to a realtime channel (soft fail — continue)
 //  4. Enqueue   — write queue record; for immediate sends, call processQueueItem
-//                 synchronously; for future sends, return "queued" (worker delivers)
+//     synchronously; for future sends, return "queued" (worker delivers)
 //
 // Every failure returns a *notificationerrors.DeliveryError with the exact
 // stage, channel, provider, human-readable message, and raw provider response.
@@ -1793,29 +1818,29 @@ func (s *NotificationServices) Send(ctx context.Context, projectID uuid.UUID, re
 	}
 
 	queueItem := &notificationmodel.NotificationQueue{
-		ProjectID:     projectID,
-		LogID:         nil, // set by processQueueItem after the worker creates the log
-		Channel:       req.Channel,
-		Provider:      "", // resolved by worker at delivery time
-		RecipientRef:  recipientRef,
-		RecipientID:   req.RecipientID,
-		TemplateID:    tmplID,
-		TemplateName:  tmplName,
-		TemplateSlug:  tmplSlug,
-		EventID:       req.EventID,
-		EventKey:      req.EventKey,
-		ScheduleID:    req.ScheduleID,
-		BroadcastID:   req.BroadcastID,
-		Source:        req.Source,
-		Subject:       subject,
-		Body:          body,
-		Payload:       queuePayload,
-		Metadata:      req.Metadata,
-		Status:        notificationmodel.QueueStatusPending,
-		Attempts:      0,
-		MaxAttempts:   settings.MaxRetries,
-		NextAttemptAt: nextAttempt,
-		ScheduledFor:  scheduledFor,
+		ProjectID:      projectID,
+		LogID:          nil, // set by processQueueItem after the worker creates the log
+		Channel:        req.Channel,
+		Provider:       "", // resolved by worker at delivery time
+		RecipientRef:   recipientRef,
+		RecipientID:    req.RecipientID,
+		TemplateID:     tmplID,
+		TemplateName:   tmplName,
+		TemplateSlug:   tmplSlug,
+		EventID:        req.EventID,
+		EventKey:       req.EventKey,
+		ScheduleID:     req.ScheduleID,
+		BroadcastID:    req.BroadcastID,
+		Source:         req.Source,
+		Subject:        subject,
+		Body:           body,
+		Payload:        queuePayload,
+		Metadata:       req.Metadata,
+		Status:         notificationmodel.QueueStatusPending,
+		Attempts:       0,
+		MaxAttempts:    settings.MaxRetries,
+		NextAttemptAt:  nextAttempt,
+		ScheduledFor:   scheduledFor,
 		RetryDelaySecs: settings.RetryDelaySecs,
 	}
 
@@ -3227,10 +3252,10 @@ func (s *NotificationServices) TriggerEvent(ctx context.Context, projectID uuid.
 	)
 
 	resp := &notificationdto.TriggerEventResponse{
-		EventID:     ev.ID.String(),
-		EventKey:    ev.EventKey,
-		RecipientID: req.RecipientID,
-		Deliveries:  []notificationdto.EventDelivery{},
+		EventID:           ev.ID.String(),
+		EventKey:          ev.EventKey,
+		RecipientID:       req.RecipientID,
+		Deliveries:        []notificationdto.EventDelivery{},
 		ChannelsTriggered: []string{},
 		ChannelsSkipped:   []notificationdto.SkippedChannel{},
 	}
@@ -3795,12 +3820,12 @@ func (s *NotificationServices) TestPush(ctx context.Context, projectID uuid.UUID
 			"error", err.Error(),
 		)
 		return map[string]interface{}{
-			"success":       false,
-			"error":         err.Error(),
-			"provider_id":   result.ProviderID,
-			"status":        result.Status,
-			"project_id":    projectID.String(),
-			"token_length":  len(deviceToken),
+			"success":      false,
+			"error":        err.Error(),
+			"provider_id":  result.ProviderID,
+			"status":       result.Status,
+			"project_id":   projectID.String(),
+			"token_length": len(deviceToken),
 		}, err
 	}
 
@@ -4206,7 +4231,7 @@ func (s *NotificationServices) StartQueueWorker(ctx context.Context) {
 				)
 
 				for _, item := range items {
-					item := item // capture loop variable
+					item := item      // capture loop variable
 					sem <- struct{}{} // acquire slot (blocks if at capacity)
 					s.workerCurrentlyProcessing.Add(1)
 					go func() {
@@ -4870,7 +4895,54 @@ func (s *NotificationServices) processQueueItem(ctx context.Context, item *notif
 		Category:     payloadExtras.Category,
 	}
 
-	result, sendErr := provider.Send(ctx, msg)
+	// Queued, scheduled and immediate SMS all dispatch here, through the same
+	// gate as Auth SMS.
+	var admission *credit.Admission
+	if item.Channel == notificationmodel.ChannelSMS {
+		var gateErr error
+		admission, gateErr = s.smsGate.Admit(ctx, credit.DispatchRequest{
+			ProjectID: item.ProjectID, Provider: providerName,
+			Source: credit.SourceNotification, Destination: item.RecipientRef,
+		})
+		if gateErr != nil {
+			recordAnalytics(false)
+			var blocked *credit.BlockedError
+			if !errors.As(gateErr, &blocked) || blocked.Reason != credit.BlockUnavailable {
+				item.MaxAttempts = attempts // policy refusal: no automatic retry
+			}
+			return fail(gateErr, providerName, "")
+		}
+	}
+
+	var result notificationprovider.Result
+	var sendErr error
+	if hp, ok := provider.(*smsprovider.HormuudProvider); ok && item.Channel == notificationmodel.ChannelSMS {
+		// Prepaid: reserve, send once with the queue id as refid, settle.
+		var res credit.DeliveryResult
+		res, sendErr = s.smsLedger.DispatchHormuud(ctx, item.ProjectID, "nq-"+item.ID.String(), msg.RecipientRef, msg.Body, credit.HormuudSender{Provider: hp.Sender()})
+		result = notificationprovider.Result{ProviderID: res.ProviderRef, Status: "sent"}
+		item.MaxAttempts = attempts // a repeated request id never sends; no automatic retry
+		outcome, reason := credit.Classify(sendErr)
+		admission.Finish(ctx, outcome, reason)
+		admission = nil
+		if sendErr != nil {
+			result.Status, result.ErrorMessage = "failed", sendErr.Error()
+		}
+	} else {
+		result, sendErr = provider.Send(ctx, msg)
+	}
+	if admission != nil {
+		var netErr net.Error
+		switch {
+		case errors.As(sendErr, &netErr):
+			admission.Finish(ctx, credit.OutcomeUncertain, "")
+			item.MaxAttempts = attempts // may already be sent: no blind paid retry
+		case sendErr != nil:
+			admission.Finish(ctx, credit.OutcomeFailed, "")
+		default:
+			admission.Finish(ctx, credit.OutcomeAccepted, "")
+		}
+	}
 	if sendErr != nil {
 		recordAnalytics(false)
 		return fail(sendErr, providerName, result.RawResponse)

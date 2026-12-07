@@ -1,21 +1,38 @@
 package messaging
 
+// Hormuud SMS gateway, implemented from the official SMS API documentation
+// (business.hormuud.com/Documentation.pdf, read 2026-12-07):
+//   POST /token            form: grant_type=password, username, password -> access_token
+//   POST /api/SendSMS      Bearer, JSON {refid, mobile, message, senderid, validity}
+//   POST /api/sms/Send     Basic auth, same body
+// Response: {ResponseCode, ResponseMessage, Data{MessageID, Details{TotalSMS}}}.
+// Documented codes: 200 success, 201 authentication failed, 203 invalid sender
+// ID, 204 zero balance, 205 insufficient balance, 206 too many message parts,
+// 207 wrong mobile number, 500 unknown error.
+// The PDF documents no balance endpoint; none is called here.
+// This adapter never retries a send: an ambiguous outcome is reported as
+// ErrHormuudUncertain so the caller keeps the credit reservation uncertain.
+
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
+	"unicode/utf8"
 )
 
-// Hormuud SMS gateway endpoint.
-// Replace with the actual production URL when confirmed with the Hormuud integration team.
-const hormuudSMSURL = "https://smsapi.hormuud.com/api/SendSMS"
-
-// HormuudAuthType controls how credentials are sent to the gateway.
+// HormuudAuthType selects the documented authentication flow.
 type HormuudAuthType string
 
 const (
@@ -23,134 +40,266 @@ const (
 	HormuudAuthBasic  HormuudAuthType = "basic_auth"
 )
 
-// HormuudAdapter sends SMS via the Hormuud SMS gateway.
-// Hormuud is a Somali telecom provider supporting transactional and marketing SMS.
-type HormuudAdapter struct {
-	username        string
-	password        string
-	senderID        string
-	defaultValidity int // TTL in seconds
-	authType        HormuudAuthType
-	client          *http.Client
+// DefaultHormuudBaseURL is the documented API host.
+var DefaultHormuudBaseURL = "https://smsapi.hormuud.com" // replaced only by tests
+
+var (
+	// ErrHormuudNotReady is kept for callers that reported the old disabled state.
+	ErrHormuudNotReady             = errors.New("HORMUUD_DELIVERY_NOT_READY")
+	ErrHormuudAuthFailed           = errors.New("HORMUUD_AUTHENTICATION_FAILED")
+	ErrHormuudInvalidSender        = errors.New("HORMUUD_INVALID_SENDER_ID")
+	ErrHormuudZeroBalance          = errors.New("HORMUUD_ZERO_BALANCE")
+	ErrHormuudInsufficientBalance  = errors.New("HORMUUD_INSUFFICIENT_BALANCE")
+	ErrHormuudTooManyParts         = errors.New("HORMUUD_MESSAGE_PARTS_EXCEEDED")
+	ErrHormuudWrongMobile          = errors.New("HORMUUD_WRONG_MOBILE_NUMBER")
+	ErrHormuudRejected             = errors.New("HORMUUD_REJECTED")
+	ErrHormuudUncertain            = errors.New("HORMUUD_OUTCOME_UNCERTAIN")
+	ErrHormuudVerifyUnsupported    = errors.New("HORMUUD_VERIFY_UNSUPPORTED_FOR_BASIC_AUTH")
+	ErrHormuudIncompleteCredential = errors.New("HORMUUD_CREDENTIALS_INCOMPLETE")
+)
+
+// IsDefinitiveHormuudFailure reports whether the gateway definitively did not
+// accept the message, so a credit reservation can be released.
+func IsDefinitiveHormuudFailure(err error) bool {
+	for _, e := range []error{ErrHormuudAuthFailed, ErrHormuudInvalidSender, ErrHormuudZeroBalance,
+		ErrHormuudInsufficientBalance, ErrHormuudTooManyParts, ErrHormuudWrongMobile, ErrHormuudIncompleteCredential} {
+		if errors.Is(err, e) {
+			return true
+		}
+	}
+	return false
 }
 
-// NewHormuudAdapter constructs a ready-to-use Hormuud SMS adapter.
-// username, password required. senderID optional. authType defaults to bearer_token.
+var hormuudCodes = map[string]error{
+	"201": ErrHormuudAuthFailed, "203": ErrHormuudInvalidSender, "204": ErrHormuudZeroBalance,
+	"205": ErrHormuudInsufficientBalance, "206": ErrHormuudTooManyParts, "207": ErrHormuudWrongMobile,
+}
+
+type hormuudToken struct {
+	value   string
+	expires time.Time
+}
+
+// Tokens are cached per base URL and username, never logged or persisted.
+var hormuudTokens sync.Map
+
+type HormuudAdapter struct {
+	username, password, senderID string
+	validity                     int
+	authType                     HormuudAuthType
+	// BaseURL and Client may be replaced in tests.
+	BaseURL string
+	Client  *http.Client
+}
+
 func NewHormuudAdapter(username, password, senderID string, defaultValidity int, authType HormuudAuthType) *HormuudAdapter {
 	if authType == "" {
 		authType = HormuudAuthBearer
 	}
-	if defaultValidity <= 0 {
-		defaultValidity = 3600
+	if defaultValidity < 0 {
+		defaultValidity = 0
 	}
-	return &HormuudAdapter{
-		username:        username,
-		password:        password,
-		senderID:        senderID,
-		defaultValidity: defaultValidity,
-		authType:        authType,
-		client:          &http.Client{Timeout: 15 * time.Second},
-	}
+	return &HormuudAdapter{username: username, password: password, senderID: senderID, validity: defaultValidity,
+		authType: authType, BaseURL: DefaultHormuudBaseURL, Client: &http.Client{Timeout: 20 * time.Second}}
 }
 
-// Name returns the canonical provider identifier.
 func (h *HormuudAdapter) Name() string { return "hormuud" }
 
-// Send dispatches a single SMS via the Hormuud gateway and returns the result.
-func (h *HormuudAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSendResult, error) {
-	senderID := h.senderID
-	if senderID == "" {
-		senderID = msg.From
-	}
-
-	payload := map[string]interface{}{
-		"senderid": senderID,
-		"mobile":   msg.To,
-		"message":  msg.Body,
-		"validity": h.defaultValidity,
-	}
-	payloadBytes, _ := json.Marshal(payload)
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, hormuudSMSURL, strings.NewReader(string(payloadBytes)))
-	if err != nil {
-		return SMSSendResult{Status: "failed", Error: err.Error()}, fmt.Errorf("hormuud: build request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-
-	// Attach credentials per auth type.
-	switch h.authType {
-	case HormuudAuthBasic:
-		creds := base64.StdEncoding.EncodeToString([]byte(h.username + ":" + h.password))
-		req.Header.Set("Authorization", "Basic "+creds)
-	default: // bearer_token — obtain a token via username/password first
-		token, err := h.fetchBearerToken(ctx)
-		if err != nil {
-			return SMSSendResult{Status: "failed", Error: "auth failed: " + err.Error()},
-				fmt.Errorf("hormuud: fetch token: %w", err)
-		}
-		req.Header.Set("Authorization", "Bearer "+token)
-	}
-
-	resp, err := h.client.Do(req)
-	if err != nil {
-		return SMSSendResult{Status: "failed", Error: err.Error()}, fmt.Errorf("hormuud: http: %w", err)
-	}
-	defer resp.Body.Close()
-
-	body, _ := io.ReadAll(resp.Body)
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		errMsg := fmt.Sprintf("HTTP %d: %s", resp.StatusCode, string(body))
-		return SMSSendResult{Status: "failed", Error: errMsg}, fmt.Errorf("hormuud: %s", errMsg)
-	}
-
-	var result struct {
-		Status    int    `json:"status"`
-		MessageID string `json:"messageId"`
-		Message   string `json:"message"`
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		return SMSSendResult{Status: "failed", Error: "invalid response"}, fmt.Errorf("hormuud: parse: %w", err)
-	}
-
-	if result.Status == 200 || result.Status == 0 {
-		return SMSSendResult{MessageID: result.MessageID, Status: "sent"}, nil
-	}
-	return SMSSendResult{MessageID: result.MessageID, Status: "failed", Error: result.Message}, nil
+func (h *HormuudAdapter) client() *http.Client {
+	c := *h.Client
+	c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &c
 }
 
-// fetchBearerToken authenticates with the Hormuud gateway and returns a short-lived token.
-// In production this should be cached with a TTL to avoid re-authenticating on every send.
-func (h *HormuudAdapter) fetchBearerToken(ctx context.Context) (string, error) {
-	const tokenURL = "https://smsapi.hormuud.com/token"
+// cacheKey binds a cached token to the exact credentials, so a token is never
+// reused for a different password (another project or a rotated secret).
+func (h *HormuudAdapter) cacheKey() string {
+	sum := sha256.Sum256([]byte(h.BaseURL + "\x00" + h.username + "\x00" + h.password))
+	return hex.EncodeToString(sum[:])
+}
 
-	payload := "grant_type=password&username=" + h.username + "&password=" + h.password
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, tokenURL, strings.NewReader(payload))
+// token returns a cached bearer token or exchanges the credentials for one.
+func (h *HormuudAdapter) token(ctx context.Context, fresh bool) (string, error) {
+	if !fresh {
+		if v, ok := hormuudTokens.Load(h.cacheKey()); ok {
+			if t := v.(hormuudToken); time.Now().Before(t.expires) {
+				return t.value, nil
+			}
+		}
+	}
+	form := url.Values{"grant_type": {"password"}, "username": {h.username}, "password": {h.password}}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(h.BaseURL, "/")+"/token", strings.NewReader(form.Encode()))
 	if err != nil {
 		return "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-
-	resp, err := h.client.Do(req)
+	resp, err := h.client().Do(req)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("hormuud token request: %w", err)
 	}
 	defer resp.Body.Close()
+	var body struct {
+		AccessToken string      `json:"access_token"`
+		ExpiresIn   json.Number `json:"expires_in"`
+	}
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if resp.StatusCode == http.StatusBadRequest || resp.StatusCode == http.StatusUnauthorized {
+		return "", ErrHormuudAuthFailed
+	}
+	if resp.StatusCode != http.StatusOK || json.Unmarshal(raw, &body) != nil || body.AccessToken == "" {
+		return "", fmt.Errorf("%w: token endpoint returned HTTP %d", ErrHormuudRejected, resp.StatusCode)
+	}
+	ttl := 30 * time.Minute
+	if n, err := body.ExpiresIn.Int64(); err == nil && n > 120 {
+		ttl = time.Duration(n-60) * time.Second
+	}
+	hormuudTokens.Store(h.cacheKey(), hormuudToken{value: body.AccessToken, expires: time.Now().Add(ttl)})
+	return body.AccessToken, nil
+}
 
-	body, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("HTTP %d: %s", resp.StatusCode, string(body))
+// VerifyCredentials checks the bearer credentials with the token endpoint only.
+// It never sends an SMS. Basic auth has no documented check without sending.
+func (h *HormuudAdapter) VerifyCredentials(ctx context.Context) error {
+	if h.username == "" || h.password == "" {
+		return ErrHormuudIncompleteCredential
 	}
+	if h.authType == HormuudAuthBasic {
+		return ErrHormuudVerifyUnsupported
+	}
+	_, err := h.token(ctx, true)
+	return err
+}
 
-	var tok struct {
-		AccessToken string `json:"access_token"`
+// HormuudMobile converts an E.164 number to the digits-only form sent to the
+// gateway. The documentation's sample uses digits only and does not specify
+// country-code handling; this is confirmed by the owner's first live test.
+func HormuudMobile(to string) (string, bool) {
+	d := strings.TrimPrefix(strings.TrimSpace(to), "+")
+	if len(d) < 7 || len(d) > 15 || strings.Trim(d, "0123456789") != "" {
+		return "", false
 	}
-	if err := json.Unmarshal(body, &tok); err != nil {
-		return "", fmt.Errorf("parse token response: %w", err)
+	return d, true
+}
+
+// EstimateSMSParts estimates billable parts: GSM-7 160/153, otherwise UCS-2 70/67.
+// The gateway's reported TotalSMS is authoritative after a send.
+func EstimateSMSParts(body string) int {
+	gsm := true
+	for _, r := range body {
+		if r > 0x7E || (r < 0x20 && r != '\n' && r != '\r') {
+			gsm = false
+			break
+		}
 	}
-	if tok.AccessToken == "" {
-		return "", fmt.Errorf("empty access_token in response")
+	// GSM-7 extension characters take two units each.
+	n := len(body) + strings.Count(body, "[") + strings.Count(body, "]") + strings.Count(body, "{") +
+		strings.Count(body, "}") + strings.Count(body, "\\") + strings.Count(body, "^") + strings.Count(body, "~") + strings.Count(body, "|")
+	single, multi := 160, 153
+	if !gsm {
+		n = utf8.RuneCountInString(body)
+		single, multi = 70, 67
 	}
-	return tok.AccessToken, nil
+	if n <= single {
+		return 1
+	}
+	return (n + multi - 1) / multi
+}
+
+type hormuudResponse struct {
+	ResponseCode    json.RawMessage `json:"ResponseCode"`
+	ResponseMessage string          `json:"ResponseMessage"`
+	Data            struct {
+		MessageID string `json:"MessageID"`
+		Details   struct {
+			TotalSMS int `json:"TotalSMS"`
+		} `json:"Details"`
+	} `json:"Data"`
+}
+
+func (r hormuudResponse) code() string {
+	s := strings.Trim(strings.TrimSpace(string(r.ResponseCode)), `"`)
+	return strings.TrimSpace(s)
+}
+
+// Send performs exactly one gateway request. LogMeta["refid"], when present, is
+// passed as the documented reference id.
+func (h *HormuudAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSendResult, error) {
+	fail := func(err error) (SMSSendResult, error) {
+		return SMSSendResult{Status: "failed", Error: err.Error()}, err
+	}
+	if h.username == "" || h.password == "" {
+		return fail(ErrHormuudIncompleteCredential)
+	}
+	mobile, ok := HormuudMobile(msg.To)
+	if !ok {
+		return fail(ErrHormuudWrongMobile)
+	}
+	sender := h.senderID
+	if msg.From != "" {
+		sender = msg.From
+	}
+	payload, _ := json.Marshal(map[string]any{
+		"refid": msg.LogMeta["refid"], "mobile": mobile, "message": msg.Body,
+		"senderid": sender, "validity": h.validity,
+	})
+	endpoint := "/api/SendSMS"
+	var auth string
+	if h.authType == HormuudAuthBasic {
+		endpoint = "/api/sms/Send"
+		auth = "Basic " + basicAuth(h.username, h.password)
+	} else {
+		tok, err := h.token(ctx, false)
+		if err != nil {
+			if errors.Is(err, ErrHormuudAuthFailed) {
+				return fail(err)
+			}
+			// No SMS request was made, so nothing was charged.
+			return fail(fmt.Errorf("%w: %v", ErrHormuudRejected, err))
+		}
+		auth = "Bearer " + tok
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(h.BaseURL, "/")+endpoint, bytes.NewReader(payload))
+	if err != nil {
+		return fail(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", auth)
+	resp, err := h.client().Do(req)
+	if err != nil {
+		// The request may have reached the gateway: never resend automatically.
+		return fail(fmt.Errorf("%w: %v", ErrHormuudUncertain, err))
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	if resp.StatusCode == http.StatusUnauthorized {
+		hormuudTokens.Delete(h.cacheKey())
+		return fail(ErrHormuudAuthFailed)
+	}
+	var r hormuudResponse
+	if json.Unmarshal(raw, &r) != nil || r.code() == "" {
+		if resp.StatusCode >= 500 {
+			return fail(fmt.Errorf("%w: HTTP %d", ErrHormuudUncertain, resp.StatusCode))
+		}
+		return fail(fmt.Errorf("%w: unreadable response, HTTP %d", ErrHormuudUncertain, resp.StatusCode))
+	}
+	code := r.code()
+	if code == "200" {
+		parts := r.Data.Details.TotalSMS
+		if r.Data.MessageID == "" {
+			return SMSSendResult{Status: "sent", Parts: parts}, nil
+		}
+		return SMSSendResult{MessageID: r.Data.MessageID, Status: "sent", Parts: parts}, nil
+	}
+	if known, ok := hormuudCodes[code]; ok {
+		if known == ErrHormuudAuthFailed {
+			hormuudTokens.Delete(h.cacheKey())
+		}
+		return fail(known)
+	}
+	// 500 "Unknown Error" or an undocumented code: charging is not established.
+	return fail(fmt.Errorf("%w: response code %s", ErrHormuudUncertain, strconv.Quote(code)))
+}
+
+func basicAuth(user, pass string) string {
+	return base64.StdEncoding.EncodeToString([]byte(user + ":" + pass))
 }

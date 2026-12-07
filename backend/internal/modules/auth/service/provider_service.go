@@ -2,7 +2,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/url"
+	"strings"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/auth/dto"
@@ -20,11 +23,39 @@ type ProviderService interface {
 	UpsertGoogleProvider(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertGoogleProviderRequest) (*dto.ProviderResponse, error)
 	UpsertFacebookProvider(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertFacebookProviderRequest) (*dto.ProviderResponse, error)
 	UpsertPhoneProvider(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertPhoneProviderRequest) (*dto.ProviderResponse, error)
+	// SetOAuthCallbackBase records the server's OAUTH_CALLBACK_BASE_URL, from
+	// which responses report each OAuth provider's callback_url. Call once at
+	// startup, before serving.
+	SetOAuthCallbackBase(base string)
 }
 
 type providerService struct {
-	repo        authRepo.ProviderRepository
-	projectRepo projectOwnershipChecker
+	repo         authRepo.ProviderRepository
+	projectRepo  projectOwnershipChecker
+	callbackBase string // validated; "" = OAuth not configured on this server
+}
+
+func (s *providerService) SetOAuthCallbackBase(base string) {
+	s.callbackBase = ""
+	base = strings.TrimRight(strings.TrimSpace(base), "/")
+	u, err := url.Parse(base)
+	// The same rule the OAuth handler applies before it will run a flow.
+	if err == nil && u.Host != "" && u.RawQuery == "" && u.Fragment == "" &&
+		(u.Scheme == "https" || (u.Scheme == "http" && (u.Hostname() == "localhost" || u.Hostname() == "127.0.0.1"))) {
+		s.callbackBase = base
+	}
+}
+
+// withCallback adds the read-only callback_url to Google and Facebook.
+func (s *providerService) withCallback(r dto.ProviderResponse) dto.ProviderResponse {
+	if r.Provider != model.ProviderGoogle && r.Provider != model.ProviderFacebook {
+		return r
+	}
+	r.CallbackURL = &dto.OptionalString{}
+	if s.callbackBase != "" {
+		r.CallbackURL = &dto.OptionalString{Value: s.callbackBase + "/v1/auth/" + string(r.Provider) + "/callback", Set: true}
+	}
+	return r
 }
 
 // NewProviderService constructs a ProviderService.
@@ -86,9 +117,9 @@ func (s *providerService) ListProviders(ctx context.Context, projectID, develope
 	for _, pt := range model.AllProviderTypes() {
 		if p, ok := storedMap[pt]; ok {
 			p.State = computeState(p)
-			responses = append(responses, dto.ToProviderResponse(p))
+			responses = append(responses, s.withCallback(dto.ToProviderResponse(p)))
 		} else {
-			responses = append(responses, buildDefaultProviderResponse(projectID, pt))
+			responses = append(responses, s.withCallback(buildDefaultProviderResponse(projectID, pt)))
 		}
 	}
 	return responses, nil
@@ -102,14 +133,14 @@ func (s *providerService) GetProvider(ctx context.Context, projectID, developerI
 	p, err := s.repo.FindByProvider(ctx, projectID, provider)
 	if err != nil {
 		if err == authErrors.ErrProviderNotFound {
-			r := buildDefaultProviderResponse(projectID, provider)
+			r := s.withCallback(buildDefaultProviderResponse(projectID, provider))
 			return &r, nil
 		}
 		return nil, fmt.Errorf("providerService.GetProvider: %w", err)
 	}
 
 	p.State = computeState(p)
-	resp := dto.ToProviderResponse(p)
+	resp := s.withCallback(dto.ToProviderResponse(p))
 	return &resp, nil
 }
 
@@ -133,13 +164,40 @@ func (s *providerService) UpsertEmailProvider(ctx context.Context, projectID, de
 		IntegrationID: parseIntegrationID(req.IntegrationID),
 	}
 
-	saved, err := s.repo.Upsert(ctx, cfg)
+	saved, err := s.repo.UpsertGuarded(ctx, cfg, req.ConfirmLockout)
 	if err != nil {
 		return nil, fmt.Errorf("providerService.UpsertEmailProvider: %w", err)
 	}
 	saved.State = computeState(saved)
-	resp := dto.ToProviderResponse(saved)
+	resp := s.withCallback(dto.ToProviderResponse(saved))
 	return &resp, nil
+}
+
+// oauthConfig merges the OAuth settings of a request into the stored ones.
+func (s *providerService) oauthConfig(ctx context.Context, projectID uuid.UUID, provider model.ProviderType, urls *[]string, allowRegistration *bool) (model.ProviderConfigMap, error) {
+	config := model.ProviderConfigMap{}
+	if existing, err := s.repo.FindByProvider(ctx, projectID, provider); err == nil {
+		for k, v := range existing.Config {
+			config[k] = v
+		}
+	} else if !errors.Is(err, authErrors.ErrProviderNotFound) {
+		return nil, err
+	}
+	if urls != nil {
+		if len(*urls) > 20 {
+			return nil, authErrors.ErrInvalidRedirectURL
+		}
+		for _, u := range *urls {
+			if !model.ValidRedirectURL(u) {
+				return nil, authErrors.ErrInvalidRedirectURL
+			}
+		}
+		config["redirect_urls"] = *urls
+	}
+	if allowRegistration != nil {
+		config["allow_registration"] = *allowRegistration
+	}
+	return config, nil
 }
 
 func (s *providerService) UpsertGoogleProvider(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertGoogleProviderRequest) (*dto.ProviderResponse, error) {
@@ -147,20 +205,24 @@ func (s *providerService) UpsertGoogleProvider(ctx context.Context, projectID, d
 		return nil, err
 	}
 
+	config, err := s.oauthConfig(ctx, projectID, model.ProviderGoogle, req.RedirectURLs, req.AllowRegistration)
+	if err != nil {
+		return nil, err
+	}
 	cfg := &model.AuthProviderConfig{
 		ProjectID:     projectID,
 		Provider:      model.ProviderGoogle,
 		IsEnabled:     req.IsEnabled,
-		Config:        model.ProviderConfigMap{},
+		Config:        config,
 		IntegrationID: parseIntegrationID(req.IntegrationID),
 	}
 
-	saved, err := s.repo.Upsert(ctx, cfg)
+	saved, err := s.repo.UpsertGuarded(ctx, cfg, req.ConfirmLockout)
 	if err != nil {
 		return nil, fmt.Errorf("providerService.UpsertGoogleProvider: %w", err)
 	}
 	saved.State = computeState(saved)
-	resp := dto.ToProviderResponse(saved)
+	resp := s.withCallback(dto.ToProviderResponse(saved))
 	return &resp, nil
 }
 
@@ -169,20 +231,24 @@ func (s *providerService) UpsertFacebookProvider(ctx context.Context, projectID,
 		return nil, err
 	}
 
+	config, err := s.oauthConfig(ctx, projectID, model.ProviderFacebook, req.RedirectURLs, req.AllowRegistration)
+	if err != nil {
+		return nil, err
+	}
 	cfg := &model.AuthProviderConfig{
 		ProjectID:     projectID,
 		Provider:      model.ProviderFacebook,
 		IsEnabled:     req.IsEnabled,
-		Config:        model.ProviderConfigMap{},
+		Config:        config,
 		IntegrationID: parseIntegrationID(req.IntegrationID),
 	}
 
-	saved, err := s.repo.Upsert(ctx, cfg)
+	saved, err := s.repo.UpsertGuarded(ctx, cfg, req.ConfirmLockout)
 	if err != nil {
 		return nil, fmt.Errorf("providerService.UpsertFacebookProvider: %w", err)
 	}
 	saved.State = computeState(saved)
-	resp := dto.ToProviderResponse(saved)
+	resp := s.withCallback(dto.ToProviderResponse(saved))
 	return &resp, nil
 }
 
@@ -191,22 +257,27 @@ func (s *providerService) UpsertPhoneProvider(ctx context.Context, projectID, de
 		return nil, err
 	}
 
+	allowRegistration := true
+	if req.AllowRegistration != nil {
+		allowRegistration = *req.AllowRegistration
+	}
 	cfg := &model.AuthProviderConfig{
 		ProjectID: projectID,
 		Provider:  model.ProviderPhone,
 		IsEnabled: req.IsEnabled,
 		Config: model.ProviderConfigMap{
-			"otp_length": req.OTPLength,
-			"otp_expiry": req.OTPExpiry,
+			"otp_length":         req.OTPLength,
+			"otp_expiry":         req.OTPExpiry,
+			"allow_registration": allowRegistration,
 		},
 		IntegrationID: parseIntegrationID(req.IntegrationID),
 	}
 
-	saved, err := s.repo.Upsert(ctx, cfg)
+	saved, err := s.repo.UpsertGuarded(ctx, cfg, req.ConfirmLockout)
 	if err != nil {
 		return nil, fmt.Errorf("providerService.UpsertPhoneProvider: %w", err)
 	}
 	saved.State = computeState(saved)
-	resp := dto.ToProviderResponse(saved)
+	resp := s.withCallback(dto.ToProviderResponse(saved))
 	return &resp, nil
 }

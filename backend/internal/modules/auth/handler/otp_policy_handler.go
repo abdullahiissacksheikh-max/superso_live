@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/auth/model"
@@ -54,6 +55,9 @@ func (h *OTPPolicyHandler) UpdateOTPPolicy(c *fiber.Ctx) error {
 
 	updated, err := h.svc.Update(c.Context(), projectID, developerID, &req)
 	if err != nil {
+		if errors.Is(err, service.ErrInvalidOTPPolicy) {
+			return response.Error(c, fiber.StatusUnprocessableEntity, "OTP policy values are outside the supported ranges")
+		}
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "otp policy updated", updated)

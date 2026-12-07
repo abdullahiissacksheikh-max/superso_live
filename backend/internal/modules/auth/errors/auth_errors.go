@@ -8,28 +8,31 @@ var (
 	ErrNotProjectOwner = errors.New("project does not belong to this developer")
 
 	// Provider errors
-	ErrProviderNotFound    = errors.New("provider configuration not found")
-	ErrInvalidProvider     = errors.New("invalid provider type")
-	ErrProviderNotEnabled  = errors.New("provider is not enabled")
-	ErrProviderDecrypt     = errors.New("failed to decrypt provider secret")
+	ErrProviderNotFound   = errors.New("provider configuration not found")
+	ErrInvalidRedirectURL = errors.New("invalid return URL: use exact https, loopback http or reverse-domain app URLs")
+	ErrInvalidProvider    = errors.New("invalid provider type")
+	ErrProviderNotEnabled = errors.New("provider is not enabled")
+	ErrProviderDecrypt    = errors.New("failed to decrypt provider secret")
+	ErrLastLoginMethod    = errors.New("disabling the last configured login method requires confirmation")
 
 	// User errors
 	ErrUserNotFound        = errors.New("user not found")
 	ErrUserAlreadyExists   = errors.New("user with this email or phone already exists")
+	ErrInvalidPhoneFormat  = errors.New("new phone numbers must use international E.164 format")
 	ErrUserDisabled        = errors.New("user account is disabled")
 	ErrUserAlreadyDisabled = errors.New("user is already disabled")
 	ErrUserAlreadyEnabled  = errors.New("user is already enabled")
 
 	// Template errors
-	ErrTemplateNotFound  = errors.New("template not found")
-	ErrInvalidTemplate   = errors.New("invalid template type")
+	ErrTemplateNotFound = errors.New("template not found")
+	ErrInvalidTemplate  = errors.New("invalid template type")
 
 	// Settings errors
 	ErrSettingsNotFound = errors.New("auth settings not found")
 
 	// Integration errors
-	ErrIntegrationNotFound  = errors.New("integration not found")
-	ErrInvalidIntegration   = errors.New("invalid integration provider")
+	ErrIntegrationNotFound = errors.New("integration not found")
+	ErrInvalidIntegration  = errors.New("invalid integration provider")
 
 	// Encryption errors
 	ErrEncryptionFailed = errors.New("failed to encrypt secret")
@@ -39,5 +42,7 @@ var (
 	ErrNotFound = errors.New("resource not found")
 
 	// Messaging errors
-	ErrMessagingSendFailed = errors.New("failed to send message")
+	ErrMessagingSendFailed        = errors.New("failed to send message")
+	ErrPasswordRequired           = errors.New("password is required")
+	ErrProviderVerificationFailed = errors.New("provider credentials could not be verified; the integration was saved disabled")
 )

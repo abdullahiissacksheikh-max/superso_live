@@ -47,7 +47,7 @@ func dashboardIdentity(secret string, optional bool) fiber.Handler {
 			ClearDashboardSession(c)
 			return c.JSON(fiber.Map{"success": true, "data": nil})
 		}
-		token := c.Cookies(DashboardSessionCookie)
+		token := c.Cookies(DashboardCookieName())
 		if optional && token == "" && c.Get("Authorization") == "" {
 			return c.JSON(fiber.Map{"success": true, "data": nil})
 		}

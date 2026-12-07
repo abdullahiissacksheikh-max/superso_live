@@ -38,7 +38,13 @@ func NewExtAuthServices(
 	policyEngine policy.Engine,
 	webhookSvc authSvc.WebhookService,
 	integRepo authRepo.IntegrationRepository,
+	providerRepo authRepo.ProviderRepository,
+	identities ...authSvc.IdentityService,
 ) *ExtAuthServices {
+	var identity authSvc.IdentityService
+	if len(identities) != 0 {
+		identity = identities[0]
+	}
 	eventEngine := event.NewEngine(templateRepo, integRepo, msgLogSvc)
 	tracking := NewTrackingService(deviceRepo, activityRepo)
 	security := NewSecurityService(deviceRepo)
@@ -48,13 +54,20 @@ func NewExtAuthServices(
 	// Media) consults this verifier through JWTService.ValidateAccessToken.
 	SetUnlimitedSessionVerifier(NewUnlimitedSessionVerifier(sessionRepo))
 
+	email := NewEmailService(userRepo, settingsRepo, otpRepo, sessionSvc, eventEngine, tracking, policyEngine, webhookSvc, identity)
+	phone := NewPhoneService(userRepo, otpRepo, sessionSvc, eventEngine, tracking, policyEngine, webhookSvc, providerRepo, identity)
+	if throttle, ok := sessionRepo.(extRepo.LoginThrottle); ok {
+		email.(*emailService).throttle = throttle
+		phone.(*phoneService).throttle = throttle
+	}
+
 	return &ExtAuthServices{
 		Tracking:   tracking,
 		Security:   security,
 		Session:    sessionSvc,
-		Email:      NewEmailService(userRepo, settingsRepo, otpRepo, sessionSvc, eventEngine, tracking, policyEngine, webhookSvc),
-		Phone:      NewPhoneService(userRepo, otpRepo, sessionSvc, eventEngine, tracking, policyEngine, webhookSvc),
-		User:       NewUserService(userRepo),
+		Email:      email,
+		Phone:      phone,
+		User:       NewUserService(userRepo, identity),
 		DeviceRepo: deviceRepo,
 	}
 }

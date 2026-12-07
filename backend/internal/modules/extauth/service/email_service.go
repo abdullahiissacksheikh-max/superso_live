@@ -2,12 +2,15 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
+	"unicode"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
+	authErrors "superso.io/core/internal/modules/auth/errors"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
 	authSvc "superso.io/core/internal/modules/auth/service"
@@ -99,6 +102,8 @@ type emailService struct {
 	tracking     TrackingService
 	policyEngine policy.Engine
 	webhookSvc   authSvc.WebhookService
+	identity     authSvc.IdentityService
+	throttle     extRepo.LoginThrottle
 }
 
 // NewEmailService constructs an EmailService.
@@ -111,7 +116,12 @@ func NewEmailService(
 	tracking TrackingService,
 	policyEngine policy.Engine,
 	webhookSvc authSvc.WebhookService,
+	identities ...authSvc.IdentityService,
 ) EmailService {
+	var identity authSvc.IdentityService
+	if len(identities) != 0 {
+		identity = identities[0]
+	}
 	return &emailService{
 		userRepo:     userRepo,
 		settingsRepo: settingsRepo,
@@ -121,18 +131,19 @@ func NewEmailService(
 		tracking:     tracking,
 		policyEngine: policyEngine,
 		webhookSvc:   webhookSvc,
+		identity:     identity,
 	}
 }
 
 // ── OTP policy helpers (package-level — shared by emailService and phoneService) ──
 
 // evaluateOTPSend checks OTP send policy and returns the generation parameters.
-// On policy engine failure it returns safe defaults so auth is not blocked.
-func evaluateOTPSend(ctx context.Context, eng policy.Engine, projectID uuid.UUID, target, ip, fingerprint string) (format authModel.OTPFormat, length int, ttl time.Duration, maxAttempts int, err error) {
+// A policy lookup failure denies delivery so paid sends cannot bypass limits.
+func evaluateOTPSend(ctx context.Context, eng policy.Engine, projectID uuid.UUID, channel, target, ip, fingerprint string) (format authModel.OTPFormat, length int, ttl time.Duration, maxAttempts int, err error) {
 	if eng != nil {
-		decision, pErr := eng.EvaluateOTPSend(ctx, projectID, target, ip, fingerprint)
+		decision, pErr := eng.EvaluateOTPSendChannel(ctx, projectID, channel, target, ip, fingerprint)
 		if pErr != nil {
-			slog.Warn("policy: EvaluateOTPSend error, using defaults", "project_id", projectID, "error", pErr)
+			return "", 0, 0, 0, fmt.Errorf("OTP policy unavailable: %w", pErr)
 		} else if !decision.Allow {
 			return authModel.OTPFormatNumeric, 0, 0, 0, decision.Error
 		} else {
@@ -143,20 +154,25 @@ func evaluateOTPSend(ctx context.Context, eng policy.Engine, projectID uuid.UUID
 }
 
 // otpMaxAttempts loads the max verification attempts from policy for the given project.
-// Falls back to defaultOTPMaxAttempts on any error.
-func otpMaxAttempts(ctx context.Context, eng policy.Engine, projectID uuid.UUID) int {
+// A policy lookup error is returned rather than silently widening the limit.
+func otpMaxAttempts(ctx context.Context, eng policy.Engine, projectID uuid.UUID, channel string) (int, error) {
 	if eng != nil {
 		p, err := eng.GetOTPPolicy(ctx, projectID)
-		if err == nil {
-			return p.MaxVerificationAttempts
+		if err != nil {
+			return 0, fmt.Errorf("OTP verification policy unavailable: %w", err)
 		}
+		return p.ForChannel(channel).MaxVerificationAttempts, nil
 	}
-	return defaultOTPMaxAttempts
+	return defaultOTPMaxAttempts, nil
 }
 
 // ── Register ──────────────────────────────────────────────────────────────────
 
 func (s *emailService) Register(ctx context.Context, projectID uuid.UUID, req *extDto.EmailRegisterRequest, ip, ua string) (*extDto.AuthResult, *event.Result, error) {
+	metadata, err := validateIdentityCreate(ctx, s.identity, projectID, req.Metadata)
+	if err != nil {
+		return nil, nil, err
+	}
 	// Check for existing account (ErrUserNotFound means free to register).
 	if _, err := s.userRepo.FindByEmail(ctx, req.Email, projectID); err == nil {
 		return nil, nil, extErrors.ErrEmailAlreadyExists
@@ -175,6 +191,7 @@ func (s *emailService) Register(ctx context.Context, projectID uuid.UUID, req *e
 		PasswordHash: string(hash),
 		Provider:     "email",
 		FullName:     req.Name,
+		Metadata:     metadata,
 	}
 
 	saved, err := s.userRepo.Create(ctx, u)
@@ -223,7 +240,7 @@ func (s *emailService) Register(ctx context.Context, projectID uuid.UUID, req *e
 	}
 
 	return &extDto.AuthResult{
-		User:         saved,
+		User:         publicIdentity(ctx, s.identity, saved),
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		TokenType:    "Bearer",
@@ -247,13 +264,29 @@ func (s *emailService) dispatchVerificationEmail(ctx context.Context, projectID 
 func (s *emailService) Login(ctx context.Context, projectID uuid.UUID, req *extDto.EmailLoginRequest, ip, uaStr string) (*extDto.AuthResult, *event.Result, error) {
 	user, err := s.userRepo.FindByEmailForAuth(ctx, req.Email, projectID)
 	if err != nil {
+		if !errors.Is(err, authErrors.ErrUserNotFound) {
+			return nil, nil, fmt.Errorf("emailService.Login lookup: %w", err)
+		}
+		user = nil
+	}
+	if err := s.reserveLogin(ctx, projectID, req.Email, ip, user); err != nil {
+		return nil, nil, err
+	}
+	var hash []byte
+	if user != nil {
+		hash = []byte(user.PasswordHash)
+	}
+	if len(hash) == 0 {
+		_ = bcrypt.CompareHashAndPassword(dummyPasswordHash(), []byte(req.Password))
 		return nil, nil, extErrors.ErrInvalidCredentials
 	}
+	if err := bcrypt.CompareHashAndPassword(hash, []byte(req.Password)); err != nil {
+		return nil, nil, extErrors.ErrInvalidCredentials
+	}
+	s.releaseLogin(ctx, projectID, req.Email, ip)
+	// Only someone who knows the password learns that the account is disabled.
 	if user.Disabled {
 		return nil, nil, extErrors.ErrAccountDisabled
-	}
-	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)); err != nil {
-		return nil, nil, extErrors.ErrInvalidCredentials
 	}
 
 	_ = s.userRepo.UpdateLastLogin(ctx, user.ID, ip)
@@ -376,7 +409,7 @@ func (s *emailService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 	}
 
 	return &extDto.AuthResult{
-		User:         user,
+		User:         publicIdentity(ctx, s.identity, user),
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		TokenType:    "Bearer",
@@ -386,19 +419,65 @@ func (s *emailService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 
 // ── Verification ──────────────────────────────────────────────────────────────
 
-// SendVerification re-sends a verification OTP for an existing account.
+// SendVerification re-sends a verification OTP. Unknown emails pass the same
+// policy, cooldown and challenge accounting and get the same answer; only a
+// real account's stored address receives mail.
 func (s *emailService) SendVerification(ctx context.Context, projectID uuid.UUID, email, ip string) error {
-	user, err := s.userRepo.FindByEmail(ctx, email, projectID)
+	user, err := s.findForMail(ctx, projectID, email)
 	if err != nil {
-		return extErrors.ErrAccountNotFound
+		return err
 	}
-	return s.dispatchOTPVerification(ctx, projectID, user.ID, email, user.FullName, ip)
+	var userID *uuid.UUID
+	if user != nil {
+		userID = &user.ID
+	}
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "email", email, ip, "")
+	if policyErr != nil {
+		return policyErr
+	}
+	_, code, err := s.otpRepo.Create(ctx, projectID, userID, email, extModel.OTPChannelEmail, extModel.OTPPurposeVerifyEmail, format, length, ttl, ip, "")
+	if err != nil {
+		return fmt.Errorf("emailService.SendVerification create OTP: %w", err)
+	}
+	if user == nil {
+		return nil
+	}
+	data := event.TemplateData{
+		Name:      user.FullName,
+		Email:     storedEmail(user, email),
+		Code:      code,
+		Expiry:    otpExpiry(ttl),
+		ProjectID: projectID.String(),
+	}
+	deliverDetached(projectID, "verification", func(send context.Context) error {
+		return s.eventEngine.DispatchOTP(send, projectID, "email", authModel.TemplateOTPEmail, data)
+	})
+	return nil
+}
+
+// findForMail returns (nil, nil) for an unknown email.
+func (s *emailService) findForMail(ctx context.Context, projectID uuid.UUID, email string) (*authModel.AuthUser, error) {
+	user, err := s.userRepo.FindByEmail(ctx, email, projectID)
+	if errors.Is(err, authErrors.ErrUserNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
+}
+
+func storedEmail(user *authModel.AuthUser, fallback string) string {
+	if user.Email != nil && *user.Email != "" {
+		return *user.Email
+	}
+	return fallback
 }
 
 // dispatchOTPVerification generates and sends the verification OTP. Shared by
 // Register (via dispatchVerificationEmail) and SendVerification.
 func (s *emailService) dispatchOTPVerification(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, email, name, ip string) error {
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, email, ip, "")
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "email", email, ip, "")
 	if policyErr != nil {
 		return policyErr
 	}
@@ -422,12 +501,18 @@ func (s *emailService) VerifyEmail(ctx context.Context, projectID uuid.UUID, ema
 	if err != nil {
 		return extErrors.ErrOTPNotFound
 	}
+	// Mark the account first (idempotent), so a failure leaves the code usable.
+	if err := s.checkOTP(ctx, otp, code); err != nil {
+		return err
+	}
+	if otp.UserID != nil {
+		if err := s.userRepo.SetVerified(ctx, *otp.UserID, projectID); err != nil {
+			return err
+		}
+	}
 	return s.consumeOTP(ctx, otp, code, func() error {
 		if otp.UserID == nil {
 			return extErrors.ErrUserNotFound
-		}
-		if err := s.userRepo.SetVerified(ctx, *otp.UserID, projectID); err != nil {
-			return err
 		}
 		bgCtx := context.Background()
 		go s.tracking.RecordActivity(bgCtx, *otp.UserID, projectID,
@@ -444,7 +529,10 @@ func (s *emailService) VerifyEmail(ctx context.Context, projectID uuid.UUID, ema
 // ── OTP flows ─────────────────────────────────────────────────────────────────
 
 func (s *emailService) SendOTP(ctx context.Context, projectID uuid.UUID, email, purpose, ip, fingerprint string) error {
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, email, ip, fingerprint)
+	if purpose != string(extModel.OTPPurposeVerifyEmail) && purpose != string(extModel.OTPPurposeEmailLogin) {
+		return extErrors.ErrInvalidOTPPurpose
+	}
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "email", email, ip, fingerprint)
 	if policyErr != nil {
 		return policyErr
 	}
@@ -467,6 +555,9 @@ func (s *emailService) SendOTP(ctx context.Context, projectID uuid.UUID, email, 
 }
 
 func (s *emailService) VerifyOTP(ctx context.Context, projectID uuid.UUID, email, code, purpose string) error {
+	if purpose != string(extModel.OTPPurposeVerifyEmail) && purpose != string(extModel.OTPPurposeEmailLogin) {
+		return extErrors.ErrInvalidOTPPurpose
+	}
 	otp, err := s.otpRepo.FindLatest(ctx, projectID, email, extModel.OTPPurpose(purpose))
 	if err != nil {
 		return extErrors.ErrOTPNotFound
@@ -484,25 +575,36 @@ func (s *emailService) VerifyOTP(ctx context.Context, projectID uuid.UUID, email
 // ── Password reset ────────────────────────────────────────────────────────────
 
 func (s *emailService) ForgotPassword(ctx context.Context, projectID uuid.UUID, req *extDto.ForgotPasswordRequest, ip string) (*event.Result, error) {
-	user, err := s.userRepo.FindByEmail(ctx, req.Email, projectID)
+	// Unknown and known emails pass the same policy and challenge accounting,
+	// and get the same response.
+	user, err := s.findForMail(ctx, projectID, req.Email)
 	if err != nil {
-		// Prevent user enumeration: return empty result as if sent.
-		return &event.Result{}, nil
+		return nil, err
+	}
+	var userID *uuid.UUID
+	if user != nil {
+		userID = &user.ID
 	}
 
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, req.Email, ip, "")
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "email", req.Email, ip, "")
 	if policyErr != nil {
 		return nil, policyErr
 	}
 
-	_, code, err := s.otpRepo.Create(ctx, projectID, &user.ID, req.Email, extModel.OTPChannelEmail, extModel.OTPPurposeResetPassword, format, length, ttl, ip, "")
+	_, code, err := s.otpRepo.Create(ctx, projectID, userID, req.Email, extModel.OTPChannelEmail, extModel.OTPPurposeResetPassword, format, length, ttl, ip, "")
 	if err != nil {
 		return nil, fmt.Errorf("emailService.ForgotPassword create OTP: %w", err)
+	}
+	// The documented flag means "accepted: mail is sent if the email is
+	// registered". It is the same either way.
+	accepted := &event.Result{PasswordResetEmailSent: true}
+	if user == nil {
+		return accepted, nil
 	}
 
 	data := event.TemplateData{
 		Name:      user.FullName,
-		Email:     req.Email,
+		Email:     storedEmail(user, req.Email),
 		Code:      code,
 		Expiry:    otpExpiry(ttl),
 		ProjectID: projectID.String(),
@@ -517,39 +619,67 @@ func (s *emailService) ForgotPassword(ctx context.Context, projectID uuid.UUID, 
 		opts.SendPasswordResetSMS = smsDecision.SendSMS
 	}
 
-	result := s.eventEngine.DispatchPasswordReset(ctx, projectID, opts, data)
-	return &result, nil
+	deliverDetached(projectID, "password reset", func(send context.Context) error {
+		if r := s.eventEngine.DispatchPasswordReset(send, projectID, opts, data); !r.PasswordResetEmailSent {
+			return errors.New("password reset email was not sent")
+		}
+		return nil
+	})
+	return accepted, nil
 }
 
 func (s *emailService) ResetPassword(ctx context.Context, projectID uuid.UUID, req *extDto.ResetPasswordRequest) error {
+	settings, err := s.settingsRepo.GetOrCreate(ctx, projectID)
+	if err != nil {
+		return err
+	}
+	upper, lower, digit, symbol := false, false, false, false
+	for _, ch := range req.NewPassword {
+		upper = upper || unicode.IsUpper(ch)
+		lower = lower || unicode.IsLower(ch)
+		digit = digit || unicode.IsDigit(ch)
+		symbol = symbol || (!unicode.IsLetter(ch) && !unicode.IsDigit(ch) && !unicode.IsSpace(ch))
+	}
+	if len([]rune(req.NewPassword)) < settings.MinPasswordLength || len(req.NewPassword) > 72 || (settings.PasswordPolicy == "strong" && !(upper && lower && digit && symbol)) {
+		return extErrors.ErrPasswordPolicy
+	}
 	otp, err := s.otpRepo.FindLatest(ctx, projectID, req.Email, extModel.OTPPurposeResetPassword)
 	if err != nil {
 		return extErrors.ErrOTPNotFound
 	}
-
-	return s.consumeOTP(ctx, otp, req.Code, func() error {
-		hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
-		if err != nil {
-			return err
+	if err := s.checkOTP(ctx, otp, req.Code); err != nil {
+		return err
+	}
+	// Everything that can fail cheaply runs before the code is spent.
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	user, err := s.userRepo.FindByEmail(ctx, req.Email, projectID)
+	if err != nil {
+		return extErrors.ErrAccountNotFound
+	}
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, projectID, "email")
+	if err != nil {
+		return err
+	}
+	if err := s.otpRepo.VerifyAndResetPassword(ctx, otp.ID, projectID, user.ID, req.Code, string(hash), maxAttempts); err != nil {
+		return err
+	}
+	if s.throttle != nil {
+		if err := s.throttle.ClearLoginFailures(ctx, projectID, req.Email); err != nil {
+			slog.Warn("login throttle clear failed", "project", projectID, "error", err)
 		}
-		user, err := s.userRepo.FindByEmail(ctx, req.Email, projectID)
-		if err != nil {
-			return extErrors.ErrAccountNotFound
-		}
-		_ = s.sessionSvc.RevokeAll(ctx, user.ID, projectID)
-		if err := s.userRepo.SetPassword(ctx, user.ID, projectID, string(hash)); err != nil {
-			return err
-		}
-		bgCtx := context.Background()
-		go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
-			authModel.EventPasswordReset, "", "", map[string]string{"email": req.Email})
-		if s.webhookSvc != nil {
-			s.webhookSvc.Dispatch(bgCtx, projectID, authModel.NotifEventPasswordReset, map[string]interface{}{
-				"user_id": user.ID.String(), "email": req.Email,
-			})
-		}
-		return nil
-	})
+	}
+	bgCtx := context.Background()
+	go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
+		authModel.EventPasswordReset, "", "", map[string]string{"email": req.Email})
+	if s.webhookSvc != nil {
+		s.webhookSvc.Dispatch(bgCtx, projectID, authModel.NotifEventPasswordReset, map[string]interface{}{
+			"user_id": user.ID.String(), "email": req.Email,
+		})
+	}
+	return nil
 }
 
 // ── Email change ──────────────────────────────────────────────────────────────
@@ -560,19 +690,15 @@ func (s *emailService) SendEmailChange(ctx context.Context, projectID uuid.UUID,
 		return extErrors.ErrAccountNotFound
 	}
 
+	if err := verifyContactChangeReauthLimited(ctx, s.userRepo, s.sessionSvc, s.throttle, ip, user, projectID, req.Password); err != nil {
+		return err
+	}
 	var currentEmail string
 	if user.Email != nil {
 		currentEmail = *user.Email
 	}
-	userWithPwd, err := s.userRepo.FindByEmailForAuth(ctx, currentEmail, projectID)
-	if err != nil {
-		return extErrors.ErrInvalidCredentials
-	}
-	if err := bcrypt.CompareHashAndPassword([]byte(userWithPwd.PasswordHash), []byte(req.Password)); err != nil {
-		return extErrors.ErrInvalidCredentials
-	}
 
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, req.NewEmail, ip, "")
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "email", req.NewEmail, ip, "")
 	if policyErr != nil {
 		return policyErr
 	}
@@ -599,19 +725,36 @@ func (s *emailService) ConfirmEmailChange(ctx context.Context, projectID uuid.UU
 	if err != nil {
 		return extErrors.ErrOTPNotFound
 	}
+	if otp.UserID == nil || *otp.UserID != userID {
+		return extErrors.ErrOTPNotFound
+	}
 
-	return s.consumeOTP(ctx, otp, req.Code, func() error {
-		if err := s.userRepo.UpdateEmail(ctx, userID, projectID, req.NewEmail); err != nil {
-			return err
-		}
-		bgCtx := context.Background()
-		go s.tracking.RecordActivity(bgCtx, userID, projectID,
-			authModel.EventEmailChanged, "", "", map[string]string{"new_email": req.NewEmail})
-		return nil
-	})
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, projectID, "email")
+	if err != nil {
+		return err
+	}
+	if err := s.otpRepo.VerifyAndLinkContact(ctx, otp.ID, projectID, userID, req.NewEmail, extModel.OTPChannelEmail, req.Code, maxAttempts); err != nil {
+		return err
+	}
+	bgCtx := context.Background()
+	go s.tracking.RecordActivity(bgCtx, userID, projectID,
+		authModel.EventEmailChanged, "", "", map[string]string{"new_email": req.NewEmail})
+	return nil
 }
 
 // ── OTP helper ────────────────────────────────────────────────────────────────
+
+// checkOTP validates a code without spending it.
+func (s *emailService) checkOTP(ctx context.Context, otp *extModel.AuthOTP, code string) error {
+	if otp.IsExpired() {
+		return extErrors.ErrOTPExpired
+	}
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, otp.ProjectID, "email")
+	if err != nil {
+		return err
+	}
+	return s.otpRepo.Verify(ctx, otp.ID, otp.ProjectID, code, maxAttempts)
+}
 
 // consumeOTP validates a bcrypt-hashed OTP code, enforces attempt limits and
 // expiry, marks it used on success, then calls onSuccess (if non-nil).
@@ -619,18 +762,12 @@ func (s *emailService) consumeOTP(ctx context.Context, otp *extModel.AuthOTP, co
 	if otp.IsExpired() {
 		return extErrors.ErrOTPExpired
 	}
-	maxAttempts := otpMaxAttempts(ctx, s.policyEngine, otp.ProjectID)
-	if otp.Attempts >= maxAttempts {
-		return extErrors.ErrOTPMaxAttempts
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, otp.ProjectID, "email")
+	if err != nil {
+		return err
 	}
-
-	if err := bcrypt.CompareHashAndPassword([]byte(otp.CodeHash), []byte(code)); err != nil {
-		_ = s.otpRepo.IncrementAttempts(ctx, otp.ID)
-		return extErrors.ErrOTPInvalid
-	}
-
-	if err := s.otpRepo.MarkUsed(ctx, otp.ID); err != nil {
-		return fmt.Errorf("consumeOTP mark used: %w", err)
+	if err := s.otpRepo.VerifyAndConsume(ctx, otp.ID, otp.ProjectID, code, maxAttempts); err != nil {
+		return err
 	}
 
 	if onSuccess != nil {

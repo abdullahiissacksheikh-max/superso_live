@@ -2,10 +2,13 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 
 	"github.com/google/uuid"
+	"superso.io/core/internal/modules/auth/credit"
 	authErrors "superso.io/core/internal/modules/auth/errors"
 	"superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
@@ -25,10 +28,12 @@ type MessageLogService interface {
 }
 
 type messageLogService struct {
-	logRepo       authRepo.MessageLogRepository
-	integRepo     authRepo.IntegrationRepository
-	projectRepo   projectOwnershipChecker
-	encKey        []byte
+	logRepo     authRepo.MessageLogRepository
+	integRepo   authRepo.IntegrationRepository
+	projectRepo projectOwnershipChecker
+	encKey      []byte
+	gate        *credit.Gate
+	ledger      *credit.Store // nil refuses every Hormuud send
 }
 
 // NewMessageLogService constructs a MessageLogService.
@@ -37,12 +42,19 @@ func NewMessageLogService(
 	integRepo authRepo.IntegrationRepository,
 	projChecker projectOwnershipChecker,
 	encKey []byte,
+	gate *credit.Gate, // a nil gate refuses every SMS
 ) MessageLogService {
+	ledger, err := gate.Ledger(encKey)
+	if err != nil {
+		slog.Error("messaging: SMS credit ledger unavailable; Hormuud sends will be refused", "error", err)
+	}
 	return &messageLogService{
+		ledger:      ledger,
 		logRepo:     logRepo,
 		integRepo:   integRepo,
 		projectRepo: projChecker,
 		encKey:      encKey,
+		gate:        gate,
 	}
 }
 
@@ -76,7 +88,7 @@ func (s *messageLogService) SendSMS(
 		MessageType:   model.MessageTypeSMS,
 		TemplateType:  templateType,
 		Recipient:     msg.To,
-		Message:       msg.Body,
+		Message:       logBody(templateType, msg.Body),
 		Status:        model.MessageStatusPending,
 	}
 	if msg.UserID != "" {
@@ -92,7 +104,44 @@ func (s *messageLogService) SendSMS(
 	}
 	slog.Info("messaging: SMS queued", "project", projectID, "log_id", saved.ID, "provider", integ.Provider)
 
-	result, sendErr := provider.Send(ctx, msg)
+	// The single paid-SMS gate: enablement recheck and project budget.
+	source := "auth_message"
+	if templateType != nil && *templateType != "" {
+		source = *templateType
+	}
+	admission, gateErr := s.gate.Admit(ctx, credit.DispatchRequest{
+		ProjectID: projectID, IntegrationID: integrationID, Provider: string(integ.Provider),
+		Source: source, Destination: msg.To,
+	})
+	if gateErr != nil {
+		blocked := gateErr.Error()
+		_ = s.logRepo.UpdateStatus(ctx, saved.ID, model.MessageStatusFailed, nil, &blocked)
+		saved.Status, saved.Error = model.MessageStatusFailed, &blocked
+		return saved, fmt.Errorf("messageLogService.SendSMS: %w: %w", authErrors.ErrMessagingSendFailed, gateErr)
+	}
+
+	var result messaging.SMSSendResult
+	var sendErr error
+	var outcome, reason string
+	if integ.Provider == model.IntegrationProviderHormuud {
+		// Prepaid: reserve before sending; the request id is Hormuud's refid,
+		// so a repeated id never sends twice.
+		requestID := msg.LogMeta["refid"]
+		if requestID == "" {
+			requestID = "ml-" + saved.ID.String()
+		}
+		var res credit.DeliveryResult
+		res, sendErr = s.ledger.DispatchHormuud(ctx, projectID, requestID, msg.To, msg.Body, credit.HormuudSender{Provider: provider, From: msg.From})
+		result = messaging.SMSSendResult{MessageID: res.ProviderRef, Status: "sent", Parts: res.Parts}
+		if sendErr != nil {
+			result.Status, result.Error = "failed", sendErr.Error()
+		}
+		outcome, reason = credit.Classify(sendErr)
+	} else {
+		result, sendErr = provider.Send(ctx, msg)
+		outcome, reason = smsOutcome(result, sendErr)
+	}
+	admission.Finish(ctx, outcome, reason)
 
 	status := model.MessageStatus(result.Status)
 	var provMsgID *string
@@ -133,6 +182,21 @@ func (s *messageLogService) SendSMS(
 	return saved, nil
 }
 
+// smsOutcome classifies an adapter result. A transport error or timeout may
+// have reached the provider, so it is uncertain rather than failed.
+func smsOutcome(result messaging.SMSSendResult, err error) (string, string) {
+	var netErr net.Error
+	switch {
+	case errors.Is(err, messaging.ErrHormuudNotReady):
+		return credit.OutcomeBlocked, credit.BlockProviderNotReady
+	case errors.As(err, &netErr), errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+		return credit.OutcomeUncertain, ""
+	case err != nil || result.Status == string(model.MessageStatusFailed):
+		return credit.OutcomeFailed, ""
+	}
+	return credit.OutcomeAccepted, ""
+}
+
 func (s *messageLogService) SendEmail(
 	ctx context.Context,
 	projectID uuid.UUID,
@@ -162,7 +226,7 @@ func (s *messageLogService) SendEmail(
 		MessageType:   model.MessageTypeEmail,
 		TemplateType:  templateType,
 		Recipient:     msg.To,
-		Message:       msg.HTML,
+		Message:       logBody(templateType, msg.HTML),
 		Status:        model.MessageStatusPending,
 	}
 	if msg.UserID != "" {
@@ -219,4 +283,17 @@ func (s *messageLogService) ListLogs(ctx context.Context, projectID, developerID
 		return nil, err
 	}
 	return s.logRepo.FindByProject(ctx, projectID, limit, offset)
+}
+
+// logBody keeps one-time codes and reset links out of message logs.
+func logBody(templateType *string, body string) string {
+	if templateType == nil {
+		return body
+	}
+	switch model.TemplateType(*templateType) {
+	case model.TemplateOTPSMS, model.TemplateOTPEmail, model.TemplateForgotPasswordSMS, model.TemplatePhoneChangeSMS,
+		model.TemplatePasswordReset, model.TemplateEmailVerification, model.TemplateEmailChange:
+		return "[withheld: contains a one-time code or link]"
+	}
+	return body
 }

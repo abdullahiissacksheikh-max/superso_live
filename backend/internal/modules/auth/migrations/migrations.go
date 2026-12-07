@@ -48,6 +48,33 @@ var addUnlimitedSessionLifetime string
 //go:embed 014_session_idle_timeout.sql
 var addSessionIdleTimeout string
 
+//go:embed 015_otp_admission_indexes.sql
+var addOTPAdmissionIndexes string
+
+//go:embed 016_sms_credit_ledger.sql
+var addSMSCreditLedger string
+
+//go:embed 017_identity_fields.sql
+var addIdentityFields string
+
+//go:embed 018_email_otp_policy.sql
+var addEmailOTPPolicy string
+
+//go:embed 019_phone_identity_key.sql
+var addPhoneIdentityKey string
+
+//go:embed 020_oauth_flow.sql
+var addOAuthFlow string
+
+//go:embed 022_login_protection.sql
+var addLoginProtection string
+
+//go:embed 023_sms_dispatch_limits.sql
+var addSMSDispatchLimits string
+
+//go:embed 021_sms_ledger_survives_project_deletion.sql
+var retainSMSLedger string
+
 // All contains all auth module migrations in dependency order.
 var All = []coremigrations.Migration{
 	{Name: "auth_001_create_auth_tables", SQL: createAuthTables},
@@ -64,4 +91,13 @@ var All = []coremigrations.Migration{
 	{Name: "auth_012_access_token_expiry_mode", SQL: addAccessTokenExpiryMode},
 	{Name: "auth_013_unlimited_session_lifetime", SQL: addUnlimitedSessionLifetime},
 	{Name: "auth_014_session_idle_timeout", SQL: addSessionIdleTimeout},
+	{Name: "auth_015_otp_admission_indexes", SQL: addOTPAdmissionIndexes},
+	{Name: "auth_016_sms_credit_ledger", SQL: addSMSCreditLedger},
+	{Name: "auth_017_identity_fields", SQL: addIdentityFields},
+	{Name: "auth_018_email_otp_policy", SQL: addEmailOTPPolicy},
+	{Name: "auth_019_phone_identity_key", SQL: addPhoneIdentityKey},
+	{Name: "auth_020_oauth_flow", SQL: addOAuthFlow},
+	{Name: "auth_021_sms_ledger_survives_project_deletion", SQL: retainSMSLedger},
+	{Name: "auth_022_login_protection", SQL: addLoginProtection},
+	{Name: "auth_023_sms_dispatch_limits", SQL: addSMSDispatchLimits},
 }

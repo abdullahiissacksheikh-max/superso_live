@@ -7,6 +7,7 @@ export const PERMISSIONS = [
   'read',
   'write',
   'delete',
+  'users:admin',
 ] as const;
 
 export type Permission = typeof PERMISSIONS[number];
@@ -18,7 +19,7 @@ export interface APIKey {
   description: string;
   created_by: string;
   created_by_name: string;
-  key_prefix: string;       // "sp_live_" | "sp_test_"
+  key_prefix: string;       // "superso_live_" | "superso_dev_"; earlier keys: "sp_live_" | "sp_test_"
   permissions: string[];
   allowed_domains: string[];
   allowed_ips: string[];
@@ -84,12 +85,13 @@ export interface APIKeyFilters {
 // ── Display helpers ───────────────────────────────────────────────────────────
 
 export function keyEnvironment(keyPrefix: string): APIKeyEnvironment {
-  return keyPrefix === 'sp_live_' ? 'production' : 'development';
+  return keyPrefix === 'superso_live_' || keyPrefix === 'sp_live_' ? 'production' : 'development';
 }
 
 export function maskedKey(keyPrefix: string): string {
   // Only known public prefixes belong in the display; never echo a credential
   // if a caller accidentally passes one instead of its prefix.
-  const prefix = keyPrefix === 'sp_test_' || keyPrefix === 'sp_live_' ? keyPrefix : '';
+  const known = ['superso_dev_', 'superso_live_', 'sp_test_', 'sp_live_']; // sp_* are earlier keys
+  const prefix = known.includes(keyPrefix) ? keyPrefix : '';
   return prefix + '••••••••••••';
 }

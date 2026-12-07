@@ -1,21 +1,24 @@
 import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import AuthPanel from './AuthPanel';
 import type { AuthIntegration, AuthProvider, UpsertPhoneProviderPayload } from '../../types/auth-module.types';
 
 interface Props {
   provider: AuthProvider | null;
-  integrations: AuthIntegration[]; // africastalking sms integrations only
+  integrations: AuthIntegration[];
   onClose: () => void;
   onSave: (payload: UpsertPhoneProviderPayload) => Promise<void>;
 }
 
 export default function PhoneProviderModal({ provider, integrations, onClose, onSave }: Props) {
+  const { id: projectId } = useParams<{ id: string }>();
   const cfg = provider?.config ?? {};
 
   const [isEnabled, setIsEnabled] = useState(provider?.is_enabled ?? false);
+  const [allowRegistration, setAllowRegistration] = useState((cfg['allow_registration'] as boolean | undefined) ?? true);
   const [integrationId, setIntegrationId] = useState(provider?.integration_id ?? '');
-  const [otpLength, setOtpLength] = useState((cfg['otp_length'] as number) ?? 6);
-  const [otpExpiry, setOtpExpiry] = useState((cfg['otp_expiry'] as number) ?? 300);
+  const otpLength = (cfg['otp_length'] as number) ?? 6;
+  const otpExpiry = (cfg['otp_expiry'] as number) ?? 300;
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +28,7 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
     try {
       await onSave({
         is_enabled: isEnabled,
+        allow_registration: allowRegistration,
         otp_length: otpLength,
         otp_expiry: otpExpiry,
         integration_id: integrationId || null,
@@ -37,14 +41,14 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
     }
   }
 
-  const enabledIntegrations = integrations.filter((i) => i.enabled);
+  const enabledIntegrations = integrations.filter((i) => i.enabled && i.type === 'sms');
 
   return (
     <AuthPanel title="Phone Number (OTP)" onClose={onClose} maxWidth={520}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         <Notice color="#2563eb" bg="rgba(59,130,246,0.08)" border="rgba(59,130,246,0.2)">
-          SMS credentials are managed in Integrations → Africa's Talking. Select the integration to link here.
+          Select an enabled SMS integration. Hormuud is unavailable for live delivery until its gateway contract and prepaid credit controls are verified.
         </Notice>
 
         {error && (
@@ -55,7 +59,7 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
 
         {/* Integration dropdown */}
         <div>
-          <label style={labelStyle}>SMS Integration (Africa's Talking)</label>
+          <label style={labelStyle}>SMS Integration</label>
           {enabledIntegrations.length === 0 ? (
             <div style={{
               padding: '10px 12px', borderRadius: 'var(--radius-md)',
@@ -73,36 +77,25 @@ export default function PhoneProviderModal({ provider, integrations, onClose, on
               <option value="">— None —</option>
               {enabledIntegrations.map((i) => (
                 <option key={i.id} value={i.id}>
-                  Africa's Talking ({(i.config as Record<string, string>)['username'] ?? i.id})
+                  {i.provider === 'hormuud' ? 'Hormuud (unavailable)' : "Africa's Talking"} ({(i.config as Record<string, string>)['username'] ?? i.id})
                 </option>
               ))}
             </select>
           )}
         </div>
 
-        {/* OTP settings */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <div>
-            <label style={labelStyle}>OTP Length</label>
-            <select value={otpLength} onChange={(e) => setOtpLength(parseInt(e.target.value, 10))} style={inputStyle}>
-              {[4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} digits</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={labelStyle}>OTP Expiry</label>
-            <select value={otpExpiry} onChange={(e) => setOtpExpiry(parseInt(e.target.value, 10))} style={inputStyle}>
-              <option value={60}>1 minute</option>
-              <option value={120}>2 minutes</option>
-              <option value={300}>5 minutes</option>
-              <option value={600}>10 minutes</option>
-              <option value={1800}>30 minutes</option>
-              <option value={3600}>1 hour</option>
-            </select>
-          </div>
-        </div>
+        <p style={{ margin: 0, fontSize: 'var(--text-xs)', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+          Code length, expiry and abuse limits are managed in the shared{' '}
+          <Link to={`/dashboard/projects/${projectId}/auth/settings?tab=otp_policy`}>OTP Policy</Link>.
+          Existing phone-specific values are retained for compatibility; the shared policy controls dispatch.
+        </p>
 
         {/* Enable toggle */}
         <ToggleRow label="Enable Provider" checked={isEnabled} onChange={setIsEnabled} />
+        <ToggleRow label="Allow new users to register by phone" checked={allowRegistration} onChange={setAllowRegistration} />
+        <p style={{ margin: '-8px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
+          Existing users can still sign in when the provider is enabled. Unknown numbers create accounts only if registration is allowed.
+        </p>
 
         {/* Actions */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
@@ -130,6 +123,7 @@ function ToggleRow({ label, checked, onChange }: { label: string; checked: boole
       <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>{label}</span>
       <button
         role="switch" aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
         style={{
           width: 40, height: 22, borderRadius: 'var(--radius-full)',

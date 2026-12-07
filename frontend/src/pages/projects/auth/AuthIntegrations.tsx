@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { authIntegrationService } from '../../../services/auth-module.service';
 import type {
   AuthIntegration,
@@ -15,6 +16,8 @@ import AfricasTalkingIntegrationModal from '../../../components/auth/AfricasTalk
 import HormuudIntegrationModal from '../../../components/auth/HormuudIntegrationModal';
 import GoogleIntegrationModal from '../../../components/auth/GoogleIntegrationModal';
 import FacebookIntegrationModal from '../../../components/auth/FacebookIntegrationModal';
+import SmsControlsPanel from '../../../components/auth/SmsControlsPanel';
+import { integrationStatus, NIL_UUID, type IntegrationStatusTone } from '../../../components/auth/integrationStatus';
 
 type ActiveModal = IntegrationProvider | null;
 
@@ -63,8 +66,21 @@ export default function AuthIntegrations() {
   }
 
   async function handleUpsertHormuud(payload: UpsertHormuudPayload) {
-    await authIntegrationService.upsertHormuud(projectId!, payload);
-    await refreshIntegrations();
+    try {
+      await authIntegrationService.upsertHormuud(projectId!, payload);
+    } finally {
+      // A failed credential check still saves the configuration disabled, so
+      // the card must reflect the stored state even when the save rejects.
+      await refreshIntegrations().catch(() => {});
+    }
+  }
+
+  async function handleVerifyHormuud(): Promise<AuthIntegration> {
+    try {
+      return await authIntegrationService.verifyHormuud(projectId!);
+    } finally {
+      await refreshIntegrations().catch(() => {});
+    }
   }
 
   async function handleUpsertGoogle(payload: UpsertGoogleIntegrationPayload) {
@@ -95,6 +111,7 @@ export default function AuthIntegrations() {
       {/* Email Services */}
       <Section label="Email Services">
         <IntegrationCard
+          provider="resend"
           label="Resend"
           description="Transactional email delivery for verification, password reset, and OTP emails."
           integration={getIntegration('resend')}
@@ -105,7 +122,12 @@ export default function AuthIntegrations() {
 
       {/* SMS Services */}
       <Section label="SMS Services">
+        <p style={{ margin: '0 0 4px', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
+          Code expiry and abuse limits are configured in the shared{' '}
+          <Link to={`/dashboard/projects/${projectId}/auth/settings?tab=otp_policy`}>OTP Policy</Link>. SMS credentials and credit controls are separate.
+        </p>
         <IntegrationCard
+          provider="africastalking"
           label="Africa's Talking"
           description="SMS delivery for OTP and phone verification across Africa."
           integration={getIntegration('africastalking')}
@@ -113,17 +135,20 @@ export default function AuthIntegrations() {
           onConfigure={() => setActiveModal('africastalking')}
         />
         <IntegrationCard
+          provider="hormuud"
           label="Hormuud SMS"
           description="Somali telecom SMS gateway for OTP, payment alerts, security alerts, and general notifications."
           integration={getIntegration('hormuud')}
           icon={<SmsIcon />}
           onConfigure={() => setActiveModal('hormuud')}
         />
+        {projectId && <SmsControlsPanel projectId={projectId} />}
       </Section>
 
       {/* OAuth Providers */}
       <Section label="OAuth Providers">
         <IntegrationCard
+          provider="google"
           label="Google"
           description="OAuth 2.0 integration for Google Sign-In."
           integration={getIntegration('google')}
@@ -131,6 +156,7 @@ export default function AuthIntegrations() {
           onConfigure={() => setActiveModal('google')}
         />
         <IntegrationCard
+          provider="facebook"
           label="Facebook"
           description="OAuth integration for Facebook Login."
           integration={getIntegration('facebook')}
@@ -159,6 +185,7 @@ export default function AuthIntegrations() {
           integration={getIntegration('hormuud')}
           onClose={() => setActiveModal(null)}
           onSave={handleUpsertHormuud}
+          onVerify={handleVerifyHormuud}
         />
       )}
       {activeModal === 'google' && (
@@ -198,12 +225,15 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-// The backend always returns a placeholder for unconfigured integrations with
-// id = uuid.Nil ("00000000-0000-0000-0000-000000000000"). We must check the id,
-// not null, to correctly detect whether an integration has been saved.
-const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+const STATUS_COLORS: Record<IntegrationStatusTone, string> = {
+  neutral: 'var(--text-tertiary)',
+  warning: 'var(--status-warning-fg)',
+  success: 'var(--status-success-fg)',
+  danger: 'var(--status-danger-fg)',
+};
 
-function IntegrationCard({ label, description, integration, icon, onConfigure }: {
+function IntegrationCard({ provider, label, description, integration, icon, onConfigure }: {
+  provider: IntegrationProvider;
   label: string;
   description: string;
   integration: AuthIntegration | null;
@@ -211,15 +241,8 @@ function IntegrationCard({ label, description, integration, icon, onConfigure }:
   onConfigure: () => void;
 }) {
   const isConfigured = integration !== null && integration.id !== NIL_UUID;
-  const isEnabled = integration?.enabled ?? false;
-
-  function statusLabel() {
-    if (!isConfigured) return { text: 'Not Configured', color: 'var(--text-tertiary)' };
-    if (!isEnabled)    return { text: 'Disabled', color: '#d97706' };
-    return                    { text: 'Active', color: '#16a34a' };
-  }
-
-  const status = statusLabel();
+  const computed = integrationStatus(provider, integration);
+  const status = { text: computed.text, color: STATUS_COLORS[computed.tone] };
 
   return (
     <div

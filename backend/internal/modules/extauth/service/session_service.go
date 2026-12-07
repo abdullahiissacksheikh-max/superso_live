@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
@@ -146,6 +147,10 @@ func (s *sessionService) Create(ctx context.Context, user *authModel.AuthUser, i
 		return "", "", 0, fmt.Errorf("sessionService.Create: %w", err)
 	}
 
+	// A sign-in (not a refresh) proves identity on this session. A failure
+	// leaves it unmarked, which only means a later reauthentication prompt.
+	s.markAuthenticated(ctx, accessToken, user.ProjectID, time.Now())
+
 	// ── 4. Background device tracking ────────────────────────────────────────
 	bgCtx := context.Background()
 	go s.tracking.RecordDevice(bgCtx, user.ID, user.ProjectID, userAgent, DeviceHints{IP: ip})
@@ -177,6 +182,13 @@ func (s *sessionService) Refresh(ctx context.Context, projectID uuid.UUID, plain
 		return "", "", 0, fmt.Errorf("sessionService.Refresh: %w", err)
 	}
 
+	var authenticatedAt time.Time
+	if times, ok := s.repo.(extRepo.SessionAuthTimes); ok {
+		if authenticatedAt, err = times.AuthenticatedAt(ctx, session.ID, session.UserID, projectID); err != nil {
+			return "", "", 0, fmt.Errorf("sessionService.Refresh: %w", err)
+		}
+	}
+
 	// Rotate: remove the old session first, so the presented refresh token —
 	// and any unlimited access token bound to it — stops working.
 	if err := s.repo.Delete(ctx, plainRefreshToken); err != nil {
@@ -190,6 +202,10 @@ func (s *sessionService) Refresh(ctx context.Context, projectID uuid.UUID, plain
 	accessToken, newRefresh, expiresIn, err := s.issue(ctx, user, lt, ip, uaStr)
 	if err != nil {
 		return "", "", 0, fmt.Errorf("sessionService.Refresh: %w", err)
+	}
+
+	if !authenticatedAt.IsZero() {
+		s.markAuthenticated(ctx, accessToken, projectID, authenticatedAt)
 	}
 
 	bgCtx := context.Background()
@@ -206,6 +222,41 @@ func (s *sessionService) Revoke(ctx context.Context, plainRefreshToken string) e
 
 func (s *sessionService) RevokeAll(ctx context.Context, userID, projectID uuid.UUID) error {
 	return s.repo.DeleteAllForUser(ctx, userID, projectID)
+}
+
+// markAuthenticated stamps the session named by the token just issued here.
+func (s *sessionService) markAuthenticated(ctx context.Context, accessToken string, projectID uuid.UUID, at time.Time) {
+	times, ok := s.repo.(extRepo.SessionAuthTimes)
+	if !ok {
+		return
+	}
+	claims := &EndUserClaims{}
+	if _, _, err := jwt.NewParser().ParseUnverified(accessToken, claims); err != nil {
+		return
+	}
+	sid, err := uuid.Parse(claims.SessionID)
+	if err != nil {
+		return
+	}
+	if err := times.SetAuthenticatedAt(ctx, sid, projectID, at); err != nil {
+		slog.Warn("sessionService: failed to record authentication time", "session_id", sid, "error", err)
+	}
+}
+
+// RecentlyAuthenticated reports whether this session's user signed in on it
+// within the window.
+func (s *sessionService) RecentlyAuthenticated(ctx context.Context, sessionID, userID, projectID uuid.UUID, within time.Duration) (bool, error) {
+	times, ok := s.repo.(extRepo.SessionAuthTimes)
+	if !ok {
+		return false, nil
+	}
+	at, err := times.AuthenticatedAt(ctx, sessionID, userID, projectID)
+	if err != nil || at.IsZero() {
+		return false, err
+	}
+	age := time.Since(at)
+	// A minute of tolerance for clock differences between instances.
+	return age > -time.Minute && age <= within, nil
 }
 
 func ipFromSession(s *extModel.AuthSession) string {

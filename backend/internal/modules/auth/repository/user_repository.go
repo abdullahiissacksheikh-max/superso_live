@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -11,8 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 	"superso.io/core/internal/database"
-	authErrors "superso.io/core/internal/modules/auth/errors"
 	"superso.io/core/internal/modules/auth/dto"
+	authErrors "superso.io/core/internal/modules/auth/errors"
 	"superso.io/core/internal/modules/auth/model"
 )
 
@@ -52,11 +53,13 @@ type UserRepository interface {
 	// SetPassword updates the password_hash for a user.
 	SetPassword(ctx context.Context, id, projectID uuid.UUID, passwordHash string) error
 	// UpdateProfile patches mutable profile fields (nil pointer = no change).
-	UpdateProfile(ctx context.Context, id, projectID uuid.UUID, fullName string, username, avatarURL, country, timezone *string) error
+	UpdateProfile(ctx context.Context, id, projectID uuid.UUID, fullName string, username, avatarURL, country, timezone *string, metadataPatch ...map[string]interface{}) error
 	// UpdateEmail changes the user's email address (used after OTP confirmation).
 	UpdateEmail(ctx context.Context, id, projectID uuid.UUID, email string) error
 	// UpdatePhone changes the user's phone number (used after OTP confirmation).
 	UpdatePhone(ctx context.Context, id, projectID uuid.UUID, phone string) error
+	SetRole(ctx context.Context, id, projectID, actorAdminID uuid.UUID, role string) (*model.AuthUser, error)
+	MergeMetadata(ctx context.Context, id, projectID uuid.UUID, patch map[string]interface{}) (*model.AuthUser, error)
 }
 
 type userRepository struct {
@@ -69,9 +72,9 @@ func NewUserRepository(db *database.DB) UserRepository {
 }
 
 const userColumns = `
-	id, public_id, project_id, email, phone,
+	id, COALESCE(public_id, '') AS public_id, project_id, email, phone,
 	provider, provider_uid, full_name, username, avatar_url,
-	country, timezone,
+	country, timezone, role, metadata,
 	verified, verification_sent_at, phone_verified,
 	disabled, last_login_at, last_ip, deleted_at,
 	created_at, updated_at
@@ -81,21 +84,22 @@ const userColumns = `
 // Used only by auth-critical lookups (login). The extra field is scanned
 // directly into model.AuthUser.PasswordHash (json:"-", never serialized).
 const userColumnsWithPassword = `
-	id, public_id, project_id, email, phone,
+	id, COALESCE(public_id, '') AS public_id, project_id, email, phone,
 	provider, provider_uid, full_name, username, avatar_url,
-	country, timezone,
+	country, timezone, role, metadata,
 	verified, verification_sent_at, phone_verified,
 	disabled, last_login_at, last_ip, deleted_at,
 	created_at, updated_at,
-	password_hash
+	COALESCE(password_hash, '') AS password_hash
 `
 
 func scanUser(row interface{ Scan(...interface{}) error }) (*model.AuthUser, error) {
 	u := &model.AuthUser{}
+	var metadataJSON []byte
 	err := row.Scan(
 		&u.ID, &u.PublicID, &u.ProjectID, &u.Email, &u.Phone,
 		&u.Provider, &u.ProviderUID, &u.FullName, &u.Username, &u.AvatarURL,
-		&u.Country, &u.Timezone,
+		&u.Country, &u.Timezone, &u.Role, &metadataJSON,
 		&u.Verified, &u.VerificationSentAt, &u.PhoneVerified,
 		&u.Disabled, &u.LastLoginAt, &u.LastIP, &u.DeletedAt,
 		&u.CreatedAt, &u.UpdatedAt,
@@ -103,15 +107,22 @@ func scanUser(row interface{ Scan(...interface{}) error }) (*model.AuthUser, err
 	if err != nil {
 		return nil, err
 	}
+	if err := json.Unmarshal(metadataJSON, &u.Metadata); err != nil {
+		return nil, fmt.Errorf("scan user metadata: %w", err)
+	}
+	if u.Metadata == nil {
+		u.Metadata = map[string]interface{}{}
+	}
 	return u, nil
 }
 
 func scanUserWithPassword(row interface{ Scan(...interface{}) error }) (*model.AuthUser, error) {
 	u := &model.AuthUser{}
+	var metadataJSON []byte
 	err := row.Scan(
 		&u.ID, &u.PublicID, &u.ProjectID, &u.Email, &u.Phone,
 		&u.Provider, &u.ProviderUID, &u.FullName, &u.Username, &u.AvatarURL,
-		&u.Country, &u.Timezone,
+		&u.Country, &u.Timezone, &u.Role, &metadataJSON,
 		&u.Verified, &u.VerificationSentAt, &u.PhoneVerified,
 		&u.Disabled, &u.LastLoginAt, &u.LastIP, &u.DeletedAt,
 		&u.CreatedAt, &u.UpdatedAt,
@@ -119,6 +130,12 @@ func scanUserWithPassword(row interface{ Scan(...interface{}) error }) (*model.A
 	)
 	if err != nil {
 		return nil, err
+	}
+	if err := json.Unmarshal(metadataJSON, &u.Metadata); err != nil {
+		return nil, fmt.Errorf("scan user metadata: %w", err)
+	}
+	if u.Metadata == nil {
+		u.Metadata = map[string]interface{}{}
 	}
 	return u, nil
 }
@@ -134,29 +151,46 @@ func mapUserPgError(err error) error {
 }
 
 func (r *userRepository) Create(ctx context.Context, u *model.AuthUser) (*model.AuthUser, error) {
+	if u.Phone != nil {
+		canonical, ok := model.CanonicalPhone(*u.Phone)
+		if !ok {
+			return nil, authErrors.ErrInvalidPhoneFormat
+		}
+		u.Phone = &canonical
+	}
 	now := time.Now().UTC()
 	u.ID = uuid.New()
 	u.CreatedAt = now
 	u.UpdatedAt = now
+	if u.Role == "" {
+		u.Role = "user"
+	}
+	if u.Metadata == nil {
+		u.Metadata = map[string]interface{}{}
+	}
+	metadataJSON, err := json.Marshal(u.Metadata)
+	if err != nil {
+		return nil, fmt.Errorf("repository.Create metadata: %w", err)
+	}
 
 	query := `
 		INSERT INTO auth_users (
 			id, public_id, project_id, email, phone,
 			password_hash, provider, provider_uid, full_name, username, avatar_url,
-			country, timezone, verified, phone_verified, disabled,
+			country, timezone, role, metadata, verified, phone_verified, disabled,
 			created_at, updated_at
 		) VALUES (
 			$1, $2, $3, $4, $5,
 			$6, $7, $8, $9, $10, $11,
-			$12, $13, $14, $15, $16,
-			$17, $18
+			$12, $13, $14, $15::jsonb, $16, $17, $18,
+			$19, $20
 		)
 		RETURNING ` + userColumns
 
 	row := r.db.QueryRowContext(ctx, query,
 		u.ID, u.PublicID, u.ProjectID, u.Email, u.Phone,
 		u.PasswordHash, u.Provider, u.ProviderUID, u.FullName, u.Username, u.AvatarURL,
-		u.Country, u.Timezone, u.Verified, u.PhoneVerified, u.Disabled,
+		u.Country, u.Timezone, u.Role, string(metadataJSON), u.Verified, u.PhoneVerified, u.Disabled,
 		u.CreatedAt, u.UpdatedAt,
 	)
 	saved, err := scanUser(row)
@@ -386,7 +420,7 @@ func (r *userRepository) FindByEmail(ctx context.Context, email string, projectI
 }
 
 func (r *userRepository) FindByPhone(ctx context.Context, phone string, projectID uuid.UUID) (*model.AuthUser, error) {
-	query := "SELECT " + userColumns + " FROM auth_users WHERE phone = $1 AND project_id = $2 AND deleted_at IS NULL"
+	query := "SELECT " + userColumns + " FROM auth_users WHERE auth_phone_identity_key(phone) = auth_phone_identity_key($1) AND project_id = $2 AND deleted_at IS NULL"
 	u, err := scanUser(r.db.QueryRowContext(ctx, query, phone, projectID))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -410,7 +444,7 @@ func (r *userRepository) FindByEmailForAuth(ctx context.Context, email string, p
 }
 
 func (r *userRepository) FindByPhoneForAuth(ctx context.Context, phone string, projectID uuid.UUID) (*model.AuthUser, error) {
-	query := "SELECT " + userColumnsWithPassword + " FROM auth_users WHERE phone = $1 AND project_id = $2 AND deleted_at IS NULL"
+	query := "SELECT " + userColumnsWithPassword + " FROM auth_users WHERE auth_phone_identity_key(phone) = auth_phone_identity_key($1) AND project_id = $2 AND deleted_at IS NULL"
 	u, err := scanUserWithPassword(r.db.QueryRowContext(ctx, query, phone, projectID))
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -484,7 +518,15 @@ func (r *userRepository) SetPassword(ctx context.Context, id, projectID uuid.UUI
 	return nil
 }
 
-func (r *userRepository) UpdateProfile(ctx context.Context, id, projectID uuid.UUID, fullName string, username, avatarURL, country, timezone *string) error {
+func (r *userRepository) UpdateProfile(ctx context.Context, id, projectID uuid.UUID, fullName string, username, avatarURL, country, timezone *string, metadataPatch ...map[string]interface{}) error {
+	patch := map[string]interface{}{}
+	if len(metadataPatch) != 0 && metadataPatch[0] != nil {
+		patch = metadataPatch[0]
+	}
+	encoded, err := json.Marshal(patch)
+	if err != nil {
+		return fmt.Errorf("repository.UpdateProfile metadata: %w", err)
+	}
 	result, err := r.db.ExecContext(ctx,
 		`UPDATE auth_users
 		 SET full_name  = $1,
@@ -492,10 +534,11 @@ func (r *userRepository) UpdateProfile(ctx context.Context, id, projectID uuid.U
 		     avatar_url = COALESCE($3, avatar_url),
 		     country    = COALESCE($4, country),
 		     timezone   = COALESCE($5, timezone),
+		     metadata   = metadata || $6::jsonb,
 		     updated_at = NOW()
-		 WHERE id = $6 AND project_id = $7 AND deleted_at IS NULL`,
+		 WHERE id = $7 AND project_id = $8 AND deleted_at IS NULL`,
 		fullName, username, avatarURL, country, timezone,
-		id, projectID,
+		string(encoded), id, projectID,
 	)
 	if err != nil {
 		return fmt.Errorf("repository.UpdateProfile: %w", err)
@@ -524,10 +567,14 @@ func (r *userRepository) UpdateEmail(ctx context.Context, id, projectID uuid.UUI
 }
 
 func (r *userRepository) UpdatePhone(ctx context.Context, id, projectID uuid.UUID, phone string) error {
+	canonical, ok := model.CanonicalPhone(phone)
+	if !ok {
+		return authErrors.ErrInvalidPhoneFormat
+	}
 	result, err := r.db.ExecContext(ctx,
 		`UPDATE auth_users SET phone = $1, phone_verified = TRUE, updated_at = NOW()
 		 WHERE id = $2 AND project_id = $3 AND deleted_at IS NULL`,
-		phone, id, projectID,
+		canonical, id, projectID,
 	)
 	if err != nil {
 		return fmt.Errorf("repository.UpdatePhone: %w", mapUserPgError(err))
@@ -537,4 +584,52 @@ func (r *userRepository) UpdatePhone(ctx context.Context, id, projectID uuid.UUI
 		return authErrors.ErrUserNotFound
 	}
 	return nil
+}
+
+func (r *userRepository) SetRole(ctx context.Context, id, projectID, actorAdminID uuid.UUID, role string) (*model.AuthUser, error) {
+	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	var oldRole string
+	if err := tx.QueryRowContext(ctx, `SELECT role FROM auth_users WHERE id=$1 AND project_id=$2 AND deleted_at IS NULL FOR UPDATE`, id, projectID).Scan(&oldRole); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, authErrors.ErrUserNotFound
+		}
+		return nil, err
+	}
+	if oldRole != role {
+		if _, err := tx.ExecContext(ctx, `UPDATE auth_users SET role=$1, updated_at=NOW() WHERE id=$2 AND project_id=$3`, role, id, projectID); err != nil {
+			return nil, err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO auth_user_role_audit (project_id,user_id,actor_admin_id,old_role,new_role) VALUES ($1,$2,$3,$4,$5)`, projectID, id, actorAdminID, oldRole, role); err != nil {
+			return nil, err
+		}
+	}
+	u, err := scanUser(tx.QueryRowContext(ctx, `SELECT `+userColumns+` FROM auth_users WHERE id=$1 AND project_id=$2`, id, projectID))
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return u, nil
+}
+
+func (r *userRepository) MergeMetadata(ctx context.Context, id, projectID uuid.UUID, patch map[string]interface{}) (*model.AuthUser, error) {
+	encoded, err := json.Marshal(patch)
+	if err != nil {
+		return nil, fmt.Errorf("repository.MergeMetadata: %w", err)
+	}
+	query := `UPDATE auth_users SET metadata=metadata || $1::jsonb, updated_at=NOW()
+		WHERE id=$2 AND project_id=$3 AND deleted_at IS NULL RETURNING ` + userColumns
+	u, err := scanUser(r.db.QueryRowContext(ctx, query, string(encoded), id, projectID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, authErrors.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("repository.MergeMetadata: %w", err)
+	}
+	return u, nil
 }

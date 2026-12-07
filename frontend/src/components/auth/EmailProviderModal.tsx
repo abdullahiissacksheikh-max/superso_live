@@ -151,6 +151,7 @@ function ToggleRow({ label, checked, onChange }: { label: string; checked: boole
       <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>{label}</span>
       <button
         role="switch" aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
         style={{
           width: 40, height: 22, borderRadius: 'var(--radius-full)',

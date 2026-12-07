@@ -10,9 +10,10 @@ import (
 
 // validPermissions is the complete set of supported permission values.
 var validPermissions = map[string]bool{
-	"read":   true,
-	"write":  true,
-	"delete": true,
+	"read":        true,
+	"write":       true,
+	"delete":      true,
+	"users:admin": true,
 }
 
 // validExpiresIn is the complete set of supported expiration options.

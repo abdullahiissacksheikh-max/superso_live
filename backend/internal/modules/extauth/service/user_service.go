@@ -5,9 +5,10 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
+	authDTO "superso.io/core/internal/modules/auth/dto"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
-	authDTO "superso.io/core/internal/modules/auth/dto"
+	authSvc "superso.io/core/internal/modules/auth/service"
 	extDto "superso.io/core/internal/modules/extauth/dto"
 	extErrors "superso.io/core/internal/modules/extauth/errors"
 )
@@ -16,6 +17,7 @@ import (
 type UserService interface {
 	// GetByID returns a single user by ID (scoped to project).
 	GetByID(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error)
+	GetAdminByID(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error)
 	// List returns a paginated list of users for the project.
 	List(ctx context.Context, projectID uuid.UUID, q *extDto.ListUsersQuery) ([]*authModel.AuthUser, int, error)
 	// UpdateProfile patches profile fields for the authenticated end user.
@@ -32,11 +34,16 @@ type UserService interface {
 
 type userService struct {
 	userRepo authRepo.UserRepository
+	identity authSvc.IdentityService
 }
 
 // NewUserService constructs a UserService.
-func NewUserService(userRepo authRepo.UserRepository) UserService {
-	return &userService{userRepo: userRepo}
+func NewUserService(userRepo authRepo.UserRepository, identities ...authSvc.IdentityService) UserService {
+	var identity authSvc.IdentityService
+	if len(identities) != 0 {
+		identity = identities[0]
+	}
+	return &userService{userRepo: userRepo, identity: identity}
 }
 
 func (s *userService) GetByID(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error) {
@@ -44,7 +51,15 @@ func (s *userService) GetByID(ctx context.Context, id, projectID uuid.UUID) (*au
 	if err != nil {
 		return nil, extErrors.ErrUserNotFound
 	}
-	return user, nil
+	return publicIdentity(ctx, s.identity, user), nil
+}
+
+func (s *userService) GetAdminByID(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error) {
+	user, err := s.userRepo.FindByID(ctx, id, projectID)
+	if err != nil {
+		return nil, extErrors.ErrUserNotFound
+	}
+	return adminIdentity(user), nil
 }
 
 func (s *userService) List(ctx context.Context, projectID uuid.UUID, q *extDto.ListUsersQuery) ([]*authModel.AuthUser, int, error) {
@@ -69,10 +84,17 @@ func (s *userService) List(ctx context.Context, projectID uuid.UUID, q *extDto.L
 	if err != nil {
 		return nil, 0, fmt.Errorf("userService.List: %w", err)
 	}
+	for i, user := range users {
+		users[i] = adminIdentity(user)
+	}
 	return users, total, nil
 }
 
 func (s *userService) UpdateProfile(ctx context.Context, userID, projectID uuid.UUID, req *extDto.UpdateProfileRequest) (*authModel.AuthUser, error) {
+	metadata, err := validateIdentityPatch(ctx, s.identity, projectID, req.Metadata, false)
+	if err != nil {
+		return nil, err
+	}
 	user, err := s.userRepo.FindByID(ctx, userID, projectID)
 	if err != nil {
 		return nil, extErrors.ErrUserNotFound
@@ -83,14 +105,19 @@ func (s *userService) UpdateProfile(ctx context.Context, userID, projectID uuid.
 		fullName = *req.FullName
 	}
 
-	if err := s.userRepo.UpdateProfile(ctx, userID, projectID, fullName, req.Username, req.AvatarURL, req.Country, req.Timezone); err != nil {
+	if err := s.userRepo.UpdateProfile(ctx, userID, projectID, fullName, req.Username, req.AvatarURL, req.Country, req.Timezone, metadata); err != nil {
 		return nil, fmt.Errorf("userService.UpdateProfile: %w", err)
 	}
 
-	return s.userRepo.FindByID(ctx, userID, projectID)
+	updated, err := s.userRepo.FindByID(ctx, userID, projectID)
+	return publicIdentity(ctx, s.identity, updated), err
 }
 
 func (s *userService) UpdateUser(ctx context.Context, id, projectID uuid.UUID, req *extDto.UpdateUserRequest) (*authModel.AuthUser, error) {
+	metadata, err := validateIdentityPatch(ctx, s.identity, projectID, req.Metadata, true)
+	if err != nil {
+		return nil, err
+	}
 	user, err := s.userRepo.FindByID(ctx, id, projectID)
 	if err != nil {
 		return nil, extErrors.ErrUserNotFound
@@ -101,11 +128,12 @@ func (s *userService) UpdateUser(ctx context.Context, id, projectID uuid.UUID, r
 		fullName = *req.FullName
 	}
 
-	if err := s.userRepo.UpdateProfile(ctx, id, projectID, fullName, req.Username, req.AvatarURL, req.Country, req.Timezone); err != nil {
+	if err := s.userRepo.UpdateProfile(ctx, id, projectID, fullName, req.Username, req.AvatarURL, req.Country, req.Timezone, metadata); err != nil {
 		return nil, fmt.Errorf("userService.UpdateUser: %w", err)
 	}
 
-	return s.userRepo.FindByID(ctx, id, projectID)
+	updated, err := s.userRepo.FindByID(ctx, id, projectID)
+	return adminIdentity(updated), err
 }
 
 func (s *userService) Disable(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error) {
@@ -113,7 +141,7 @@ func (s *userService) Disable(ctx context.Context, id, projectID uuid.UUID) (*au
 	if err != nil {
 		return nil, extErrors.ErrUserNotFound
 	}
-	return u, nil
+	return adminIdentity(u), nil
 }
 
 func (s *userService) Enable(ctx context.Context, id, projectID uuid.UUID) (*authModel.AuthUser, error) {
@@ -121,7 +149,7 @@ func (s *userService) Enable(ctx context.Context, id, projectID uuid.UUID) (*aut
 	if err != nil {
 		return nil, extErrors.ErrUserNotFound
 	}
-	return u, nil
+	return adminIdentity(u), nil
 }
 
 func (s *userService) Delete(ctx context.Context, id, projectID uuid.UUID, sessionSvc SessionService) error {

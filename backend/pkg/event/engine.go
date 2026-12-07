@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	"github.com/google/uuid"
+	authErrors "superso.io/core/internal/modules/auth/errors"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
 	authSvc "superso.io/core/internal/modules/auth/service"
@@ -97,8 +98,9 @@ func (e *engine) tryGetTemplate(ctx context.Context, projectID uuid.UUID, tt aut
 // resolution):
 //
 //  1. If the template has its own IntegrationID, use it — but only if that
-//     integration still exists and is enabled.
-//  2. Otherwise (unset, deleted, or disabled) fall back to the project's
+//     integration still exists, is enabled and belongs to this project/channel.
+//     A missing or disabled pinned integration refuses delivery.
+//  2. Only when unset, use the project's
 //     currently enabled integration for the template's channel (email/sms).
 //  3. If neither resolves, the channel is genuinely not configured for this
 //     project — return ErrIntegrationNotFound so callers can surface a real
@@ -117,18 +119,22 @@ func (e *engine) resolveIntegration(ctx context.Context, projectID uuid.UUID, t 
 
 	if t.IntegrationID != nil {
 		integ, err := e.integRepo.FindByID(ctx, *t.IntegrationID)
-		if err == nil && integ.Enabled {
+		if err == nil && integ != nil && integ.Enabled && integ.ProjectID == projectID && integ.Type == integType {
 			slog.Info("event: integration found", "project", projectID, "type", t.Type, "provider", integ.Provider, "source", "template")
 			return integ, nil
 		}
-		slog.Info("event: template-assigned integration unavailable — falling back to project default",
-			"project", projectID, "type", t.Type, "channel", channel)
+		// A pinned provider is an explicit routing choice. Never turn its
+		// failure or disablement into a send through another paid provider.
+		return nil, authErrors.ErrIntegrationNotFound
 	}
 
 	integ, err := e.integRepo.FindEnabledByType(ctx, projectID, integType)
 	if err != nil {
 		slog.Warn("event: no enabled integration configured for channel", "project", projectID, "channel", channel, "error", err)
 		return nil, err
+	}
+	if integ == nil || !integ.Enabled || integ.ProjectID != projectID || integ.Type != integType {
+		return nil, authErrors.ErrIntegrationNotFound
 	}
 	slog.Info("event: integration found", "project", projectID, "type", t.Type, "provider", integ.Provider, "source", "project_default")
 	return integ, nil

@@ -104,6 +104,25 @@ func GetProjectID(c *fiber.Ctx) uuid.UUID {
 	return v
 }
 
+// PrivilegedUserKey requires an explicitly owner-issued, server-only user
+// administration scope. The ordinary read/write/delete hierarchy does not
+// imply this capability; otherwise a public registration key could disable
+// or delete arbitrary users in its project.
+func PrivilegedUserKey() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		key := GetAPIKey(c)
+		if key == nil {
+			return respondUnauthorized(c, extErrors.ErrInvalidAPIKey)
+		}
+		for _, permission := range key.Permissions {
+			if permission == "users:admin" {
+				return c.Next()
+			}
+		}
+		return respondForbiddenInsufficientPerms(c, "users:admin", key.Permissions)
+	}
+}
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 // extractRawKey reads the API key from the x-api-key header or the

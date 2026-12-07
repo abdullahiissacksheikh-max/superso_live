@@ -192,14 +192,24 @@ func mapAuthError(c *fiber.Ctx, err error) error {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, authErrors.ErrNotProjectOwner):
 		return response.Error(c, fiber.StatusNotFound, authErrors.ErrProjectNotFound.Error())
+	case errors.Is(err, authErrors.ErrPasswordRequired):
+		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
+	case errors.Is(err, authErrors.ErrProviderVerificationFailed):
+		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
+	case errors.Is(err, authErrors.ErrInvalidRedirectURL):
+		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, authErrors.ErrProviderNotFound):
 		return response.Error(c, fiber.StatusNotFound, err.Error())
+	case errors.Is(err, authErrors.ErrLastLoginMethod):
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"success": false, "message": err.Error(), "error": "LAST_LOGIN_METHOD_CONFIRMATION_REQUIRED"})
 	case errors.Is(err, authErrors.ErrIntegrationNotFound):
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, authErrors.ErrUserNotFound):
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, authErrors.ErrUserAlreadyExists):
 		return response.Error(c, fiber.StatusConflict, err.Error())
+	case errors.Is(err, authErrors.ErrInvalidPhoneFormat):
+		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 	case errors.Is(err, authErrors.ErrUserAlreadyDisabled):
 		return response.Error(c, fiber.StatusConflict, err.Error())
 	case errors.Is(err, authErrors.ErrUserAlreadyEnabled):

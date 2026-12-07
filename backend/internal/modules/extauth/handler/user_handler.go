@@ -63,7 +63,7 @@ func (h *UserHandler) GetByID(c *fiber.Ctx) error {
 		return badRequest(c, "invalid user id")
 	}
 
-	user, err := h.userSvc.GetByID(c.Context(), id, projectID)
+	user, err := h.userSvc.GetAdminByID(c.Context(), id, projectID)
 	if err != nil {
 		return notFound(c, err.Error())
 	}
@@ -87,7 +87,7 @@ func (h *UserHandler) Update(c *fiber.Ctx) error {
 
 	user, err := h.userSvc.UpdateUser(c.Context(), id, projectID, &req)
 	if err != nil {
-		return notFound(c, err.Error())
+		return domainError(c, err)
 	}
 	return ok(c, "User updated", user, nil)
 }

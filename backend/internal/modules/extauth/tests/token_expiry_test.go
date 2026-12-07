@@ -140,11 +140,11 @@ func setupEnv(dsn string) (*env, error) {
 	)
 	extSvcs := extSvc.NewExtAuthServices(userRepo, templateRepo, settingsRepo, otpRepo, sessionRepo,
 		authSvcs.MessageLog, deviceRepo, activityRepo, testSecret, engine, authSvcs.Webhook,
-		authRepository.NewIntegrationRepository(db))
+		authRepository.NewIntegrationRepository(db), authRepository.NewProviderRepository(db), authSvcs.Identity)
 
 	app := fiber.New(fiber.Config{DisableStartupMessage: true})
 	authRoutes.RegisterAuthRoutes(app.Group("/api/v1"), authSvcs, testSecret)
-	extRoutes.RegisterExtAuthRoutes(app, extSvcs, akRepo, testSecret)
+	extRoutes.RegisterExtAuthRoutes(app, extSvcs, akRepo, authRepository.NewProviderRepository(db), testSecret)
 	dbSDKRoutes.RegisterSDKDatabaseRoutes(app, dbService.NewDatabaseServices(db), akRepo, testSecret)
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -408,6 +408,165 @@ func TestSettingsDefaultsAndFinitePersist(t *testing.T) {
 	again := admin(t, e, tn, http.MethodGet, nil).data()
 	if again["jwt_expiration_minutes"] != float64(120) || again["access_token_expiry_mode"] != "finite" {
 		t.Fatalf("reload: %v", again)
+	}
+}
+
+func TestIndependentEmailOTPPolicyPersistsAndIsOwnerScoped(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	path := "/api/v1/projects/" + tn.ProjectID.String() + "/auth/settings/otp"
+	headers := map[string]string{"Authorization": "Bearer " + tn.AdminJWT}
+	initial := call(t, e, http.MethodGet, path, nil, headers)
+	if initial.Status != http.StatusOK {
+		t.Fatalf("initial OTP policy: %d %s", initial.Status, initial.Raw)
+	}
+	policy := initial.data()
+	email, ok := policy["email_policy"].(map[string]interface{})
+	if !ok {
+		t.Fatalf("new project missing independent email policy: %v", policy)
+	}
+	email["min_resend_interval_seconds"] = float64(47)
+	email["max_per_day"] = float64(17)
+	email["project_day_cap"] = float64(50)
+	updated := call(t, e, http.MethodPut, path, policy, headers)
+	if updated.Status != http.StatusOK {
+		t.Fatalf("update email OTP policy: %d %s", updated.Status, updated.Raw)
+	}
+	reloaded := call(t, e, http.MethodGet, path, nil, headers)
+	got, ok := reloaded.data()["email_policy"].(map[string]interface{})
+	if reloaded.Status != http.StatusOK || !ok || got["min_resend_interval_seconds"] != float64(47) || got["max_per_day"] != float64(17) || got["project_day_cap"] != float64(50) {
+		t.Fatalf("email OTP policy did not persist: %d %s", reloaded.Status, reloaded.Raw)
+	}
+	other := newTenant(t, e)
+	denied := call(t, e, http.MethodGet, path, nil, map[string]string{"Authorization": "Bearer " + other.AdminJWT})
+	if denied.Status == http.StatusOK {
+		t.Fatalf("other project owner read OTP policy: %d %s", denied.Status, denied.Raw)
+	}
+	email["max_per_day"] = float64(0)
+	invalid := call(t, e, http.MethodPut, path, policy, headers)
+	if invalid.Status != http.StatusUnprocessableEntity {
+		t.Fatalf("invalid independent email policy: %d %s", invalid.Status, invalid.Raw)
+	}
+}
+
+// A normal client key can register/login but cannot administer the user
+// directory. The extra scope is exact and can be revoked without rotating
+// the key; APIKeyMiddleware reads persisted permissions on every request.
+func TestUserAdministrationRequiresExplicitServerScope(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	headers := map[string]string{"x-api-key": tn.Key}
+	for _, route := range []struct{ method, path string }{
+		{http.MethodGet, "/v1/users/"},
+		{http.MethodGet, "/v1/users/" + uuid.NewString()},
+		{http.MethodPatch, "/v1/users/" + uuid.NewString()},
+		{http.MethodDelete, "/v1/users/" + uuid.NewString()},
+		{http.MethodPost, "/v1/users/disable"},
+		{http.MethodPost, "/v1/users/enable"},
+	} {
+		r := call(t, e, route.method, route.path, map[string]string{}, headers)
+		if r.Status != http.StatusForbidden || r.errCode() != "INSUFFICIENT_PERMISSIONS" {
+			t.Fatalf("%s %s with client key: %d %s", route.method, route.path, r.Status, r.Raw)
+		}
+	}
+	mustExec(t, e, `UPDATE api_keys SET permissions='["read","write","delete","users:admin"]'::jsonb WHERE project_id=$1`, tn.ProjectID)
+	r := call(t, e, http.MethodGet, "/v1/users/", nil, headers)
+	if r.Status != http.StatusOK {
+		t.Fatalf("explicit privileged scope: %d %s", r.Status, r.Raw)
+	}
+	mustExec(t, e, `UPDATE api_keys SET permissions='["read","write","delete"]'::jsonb WHERE project_id=$1`, tn.ProjectID)
+	r = call(t, e, http.MethodGet, "/v1/users/", nil, headers)
+	if r.Status != http.StatusForbidden {
+		t.Fatalf("revoked privileged scope: %d %s", r.Status, r.Raw)
+	}
+}
+
+func TestDisabledProviderRoutesRejectBeforeSideEffects(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	for _, provider := range []string{"email", "phone", "google", "facebook"} {
+		mustExec(t, e, `INSERT INTO auth_provider_configs(project_id,provider,is_enabled,config) VALUES($1,$2,FALSE,'{}'::jsonb)`, tn.ProjectID, provider)
+	}
+	headers := map[string]string{"X-API-Key": tn.Key}
+	for _, route := range []struct {
+		method, path string
+		body         map[string]string
+	}{
+		{http.MethodPost, "/v1/auth/register", map[string]string{"email": "new@example.test", "password": "Password-123"}},
+		{http.MethodPost, "/v1/auth/email/register", map[string]string{"email": "new@example.test", "password": "Password-123"}},
+		{http.MethodPost, "/v1/auth/login", map[string]string{"email": "new@example.test", "password": "Password-123"}},
+		{http.MethodPost, "/v1/auth/email/login", map[string]string{"email": "new@example.test", "password": "Password-123"}},
+		{http.MethodPost, "/v1/auth/email/send-otp", map[string]string{"email": "new@example.test", "purpose": "verify_email"}},
+		{http.MethodPost, "/v1/auth/phone/send-otp", map[string]string{"phone": "+252615000001", "purpose": "phone_login"}},
+		{http.MethodPost, "/v1/auth/phone/login", map[string]string{"phone": "+252615000001", "code": "123456"}},
+		{http.MethodGet, "/v1/auth/google", nil},
+		{http.MethodGet, "/v1/auth/google/callback", nil},
+		{http.MethodGet, "/v1/auth/facebook", nil},
+		{http.MethodGet, "/v1/auth/facebook/callback", nil},
+	} {
+		r := call(t, e, route.method, route.path, route.body, headers)
+		if r.Status != http.StatusForbidden || r.errCode() != "AUTH_PROVIDER_DISABLED" {
+			t.Fatalf("disabled provider %s %s: %d %s", route.method, route.path, r.Status, r.Raw)
+		}
+	}
+	var users, challenges int
+	if err := e.db.QueryRowContext(context.Background(), `SELECT count(*) FROM auth_users WHERE project_id=$1`, tn.ProjectID).Scan(&users); err != nil || users != 0 {
+		t.Fatalf("disabled routes created users: %d %v", users, err)
+	}
+	if err := e.db.QueryRowContext(context.Background(), `SELECT count(*) FROM auth_otps WHERE project_id=$1`, tn.ProjectID).Scan(&challenges); err != nil || challenges != 0 {
+		t.Fatalf("disabled routes created OTPs: %d %v", challenges, err)
+	}
+}
+
+func TestProjectKeyNegativeMatrixPostgres(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	if r := call(t, e, http.MethodGet, "/v1/auth/me", nil, nil); r.Status != http.StatusUnauthorized {
+		t.Fatalf("missing key: %d %s", r.Status, r.Raw)
+	}
+	if r := call(t, e, http.MethodGet, "/v1/auth/me", nil, map[string]string{"X-API-Key": "invalid-key"}); r.Status != http.StatusUnauthorized {
+		t.Fatalf("invalid key: %d %s", r.Status, r.Raw)
+	}
+	headers := map[string]string{"X-API-Key": tn.Key}
+	mustExec(t, e, `UPDATE api_keys SET expires_at=NOW()-INTERVAL '1 second' WHERE project_id=$1`, tn.ProjectID)
+	if r := call(t, e, http.MethodGet, "/v1/auth/me", nil, headers); r.Status != http.StatusUnauthorized {
+		t.Fatalf("expired key: %d %s", r.Status, r.Raw)
+	}
+	mustExec(t, e, `UPDATE api_keys SET expires_at=NULL,is_active=FALSE WHERE project_id=$1`, tn.ProjectID)
+	if r := call(t, e, http.MethodGet, "/v1/auth/me", nil, headers); r.Status != http.StatusUnauthorized {
+		t.Fatalf("revoked key: %d %s", r.Status, r.Raw)
+	}
+	mustExec(t, e, `UPDATE api_keys SET is_active=TRUE,permissions='["read"]'::jsonb WHERE project_id=$1`, tn.ProjectID)
+	if r := call(t, e, http.MethodPost, "/v1/auth/login", map[string]string{"email": "x@example.test", "password": "invalid"}, headers); r.Status != http.StatusForbidden {
+		t.Fatalf("read-only key wrote: %d %s", r.Status, r.Raw)
+	}
+	mustExec(t, e, `UPDATE api_keys SET permissions='["read","write","delete"]'::jsonb WHERE project_id=$1`, tn.ProjectID)
+	u := newUser(t, e, tn)
+	tokens := login(t, e, tn, u)
+	other := newTenant(t, e)
+	if r := call(t, e, http.MethodGet, "/v1/auth/me", nil, map[string]string{"X-API-Key": other.Key, "Authorization": "Bearer " + tokens.Access}); r.Status != http.StatusUnauthorized {
+		t.Fatalf("cross-project access: %d %s", r.Status, r.Raw)
+	}
+}
+
+func TestPublicProfileCannotAssignRolePostgres(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	u := newUser(t, e, tn)
+	tokens := login(t, e, tn, u)
+	headers := map[string]string{"X-API-Key": tn.Key, "Authorization": "Bearer " + tokens.Access}
+	r := call(t, e, http.MethodPatch, "/v1/auth/profile", map[string]interface{}{"metadata": map[string]string{"role": "admin"}}, headers)
+	if r.Status != http.StatusUnprocessableEntity {
+		t.Fatalf("public role metadata assignment: %d %s", r.Status, r.Raw)
+	}
+	rolePath := "/api/v1/projects/" + tn.ProjectID.String() + "/auth/users/" + u.ID.String() + "/role"
+	r = call(t, e, http.MethodPatch, rolePath, map[string]string{"role": "admin"}, map[string]string{"Authorization": "Bearer " + tokens.Access})
+	if r.Status == http.StatusOK {
+		t.Fatalf("end-user token changed role: %d %s", r.Status, r.Raw)
+	}
+	var stored string
+	if err := e.db.QueryRowContext(context.Background(), `SELECT role FROM auth_users WHERE id=$1`, u.ID).Scan(&stored); err != nil || stored != "user" {
+		t.Fatalf("role changed despite denial: %q %v", stored, err)
 	}
 }
 

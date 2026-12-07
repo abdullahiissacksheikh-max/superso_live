@@ -22,16 +22,29 @@ type UserService interface {
 	EnableUser(ctx context.Context, projectID, developerID, userID uuid.UUID) (*dto.AuthUserResponse, error)
 	ResetPassword(ctx context.Context, projectID, developerID, userID uuid.UUID, newPassword string) error
 	DeleteUser(ctx context.Context, projectID, developerID, userID uuid.UUID) error
+	SetRole(ctx context.Context, projectID, developerID, userID uuid.UUID, role string) (*dto.AuthUserResponse, error)
+	UpdateMetadata(ctx context.Context, projectID, developerID, userID uuid.UUID, metadata map[string]interface{}) (*dto.AuthUserResponse, error)
 }
 
 type userService struct {
 	repo        authRepo.UserRepository
 	projectRepo projectOwnershipChecker
+	identity    IdentityService
+	sessions    sessionRevoker
+}
+
+// sessionRevoker ends an end user's sessions.
+type sessionRevoker interface {
+	DeleteAllForUser(ctx context.Context, userID, projectID uuid.UUID) error
 }
 
 // NewUserService constructs a UserService.
-func NewUserService(repo authRepo.UserRepository, projChecker projectOwnershipChecker) UserService {
-	return &userService{repo: repo, projectRepo: projChecker}
+func NewUserService(repo authRepo.UserRepository, projChecker projectOwnershipChecker, identity IdentityService, sessions ...sessionRevoker) UserService {
+	s := &userService{repo: repo, projectRepo: projChecker, identity: identity}
+	if len(sessions) != 0 {
+		s.sessions = sessions[0]
+	}
+	return s
 }
 
 func (s *userService) CreateUser(ctx context.Context, projectID, developerID uuid.UUID, req *dto.CreateUserRequest) (*dto.AuthUserResponse, error) {
@@ -53,6 +66,11 @@ func (s *userService) CreateUser(ctx context.Context, projectID, developerID uui
 		Verified:  req.Verified,
 		Disabled:  !req.Active,
 	}
+	metadata, err := s.identity.ValidateCreate(ctx, projectID, req.Metadata, true)
+	if err != nil {
+		return nil, err
+	}
+	u.Metadata = metadata
 
 	// Optional fields
 	if req.Email != nil && strings.TrimSpace(*req.Email) != "" {
@@ -82,6 +100,38 @@ func (s *userService) CreateUser(ctx context.Context, projectID, developerID uui
 		return nil, fmt.Errorf("userService.CreateUser: %w", err)
 	}
 	resp := dto.ToAuthUserResponse(saved)
+	return &resp, nil
+}
+
+func (s *userService) SetRole(ctx context.Context, projectID, developerID, userID uuid.UUID, role string) (*dto.AuthUserResponse, error) {
+	if err := s.projectRepo.assertOwnership(ctx, projectID, developerID); err != nil {
+		return nil, err
+	}
+	role = strings.TrimSpace(role)
+	if !identityKeyPattern.MatchString(role) {
+		return nil, fmt.Errorf("%w: invalid role", ErrInvalidIdentityFields)
+	}
+	u, err := s.repo.SetRole(ctx, userID, projectID, developerID, role)
+	if err != nil {
+		return nil, err
+	}
+	resp := dto.ToAuthUserResponse(u)
+	return &resp, nil
+}
+
+func (s *userService) UpdateMetadata(ctx context.Context, projectID, developerID, userID uuid.UUID, metadata map[string]interface{}) (*dto.AuthUserResponse, error) {
+	if err := s.projectRepo.assertOwnership(ctx, projectID, developerID); err != nil {
+		return nil, err
+	}
+	patch, err := s.identity.ValidatePatch(ctx, projectID, metadata, true)
+	if err != nil {
+		return nil, err
+	}
+	u, err := s.repo.MergeMetadata(ctx, userID, projectID, patch)
+	if err != nil {
+		return nil, err
+	}
+	resp := dto.ToAuthUserResponse(u)
 	return &resp, nil
 }
 
@@ -183,7 +233,16 @@ func (s *userService) ResetPassword(ctx context.Context, projectID, developerID,
 	if err != nil {
 		return fmt.Errorf("userService.ResetPassword: hash: %w", err)
 	}
-	return s.repo.ResetPassword(ctx, userID, projectID, string(hash))
+	if err := s.repo.ResetPassword(ctx, userID, projectID, string(hash)); err != nil {
+		return err
+	}
+	// A reset ends every session; failure is reported so the admin can retry.
+	if s.sessions != nil {
+		if err := s.sessions.DeleteAllForUser(ctx, userID, projectID); err != nil {
+			return fmt.Errorf("userService.ResetPassword: revoke sessions: %w", err)
+		}
+	}
+	return nil
 }
 
 func (s *userService) DeleteUser(ctx context.Context, projectID, developerID, userID uuid.UUID) error {

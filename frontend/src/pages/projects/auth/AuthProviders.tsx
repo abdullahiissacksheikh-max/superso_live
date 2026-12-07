@@ -16,6 +16,7 @@ import type {
   UpsertPhoneProviderPayload,
 } from '../../../types/auth-module.types';
 import { PROVIDER_ORDER } from '../../../types/auth-module.types';
+import { providerReadiness, wouldDisableLastMethod } from './providerReadiness';
 
 export default function AuthProviders() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -63,23 +64,36 @@ export default function AuthProviders() {
     return integrations.filter((i) => set.has(i.provider));
   }
 
+  function confirmLastMethod(type: ProviderType, isEnabled: boolean, allowEmailLogin = true): boolean {
+    if (!wouldDisableLastMethod(type, isEnabled, providers, allowEmailLogin)) return true;
+    return window.confirm('This is the last enabled login method for this project. New users may be unable to sign in. Existing sessions remain active. Continue?');
+  }
+
   async function handleUpsertEmail(payload: UpsertEmailProviderPayload) {
-    await authProviderService.upsertEmail(projectId!, payload);
+    const lockout = wouldDisableLastMethod('email', payload.is_enabled, providers, payload.allow_login);
+    if (lockout && !confirmLastMethod('email', payload.is_enabled, payload.allow_login)) throw new Error('No changes saved.');
+    await authProviderService.upsertEmail(projectId!, { ...payload, confirm_lockout: lockout });
     await refreshAll();
   }
 
   async function handleUpsertGoogle(payload: UpsertGoogleProviderPayload) {
-    await authProviderService.upsertGoogle(projectId!, payload);
+    const lockout = wouldDisableLastMethod('google', payload.is_enabled, providers);
+    if (lockout && !confirmLastMethod('google', payload.is_enabled)) throw new Error('No changes saved.');
+    await authProviderService.upsertGoogle(projectId!, { ...payload, confirm_lockout: lockout });
     await refreshAll();
   }
 
   async function handleUpsertFacebook(payload: UpsertFacebookProviderPayload) {
-    await authProviderService.upsertFacebook(projectId!, payload);
+    const lockout = wouldDisableLastMethod('facebook', payload.is_enabled, providers);
+    if (lockout && !confirmLastMethod('facebook', payload.is_enabled)) throw new Error('No changes saved.');
+    await authProviderService.upsertFacebook(projectId!, { ...payload, confirm_lockout: lockout });
     await refreshAll();
   }
 
   async function handleUpsertPhone(payload: UpsertPhoneProviderPayload) {
-    await authProviderService.upsertPhone(projectId!, payload);
+    const lockout = wouldDisableLastMethod('phone', payload.is_enabled, providers);
+    if (lockout && !confirmLastMethod('phone', payload.is_enabled)) throw new Error('No changes saved.');
+    await authProviderService.upsertPhone(projectId!, { ...payload, confirm_lockout: lockout });
     await refreshAll();
   }
 
@@ -94,7 +108,7 @@ export default function AuthProviders() {
           Providers
         </h1>
         <p style={{ margin: '6px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
-          Configure authentication methods. Credentials are managed separately in Integrations.
+          Configure authentication methods. A saved or enabled setting does not prove that email, SMS, or OAuth delivery works. Existing sessions are not revoked when a method is disabled.
         </p>
       </div>
 
@@ -105,6 +119,7 @@ export default function AuthProviders() {
             key={type}
             provider={type}
             data={getProvider(type)}
+            readiness={providerReadiness(type, getProvider(type), integrations)}
             onManage={() => setActiveModal(type)}
           />
         ))}

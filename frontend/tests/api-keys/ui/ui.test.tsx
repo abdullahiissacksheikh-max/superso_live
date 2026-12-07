@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import ApiKeyRevealModal from '../../../src/components/api-keys/ApiKeyRevealModal';
 import ApiKeyCard from '../../../src/components/api-keys/ApiKeyCard';
 import RotateApiKeyModal from '../../../src/components/api-keys/RotateApiKeyModal';
+import CreateApiKeyModal from '../../../src/components/api-keys/CreateApiKeyModal';
 import { maskedKey, keyEnvironment } from '../../../src/types/api-key.types';
 import type { APIKey } from '../../../src/types/api-key.types';
 
@@ -113,6 +114,32 @@ function stubClipboard(impl: (t: string) => Promise<void>) {
 function removeClipboard() {
   Object.defineProperty(globalThis.navigator, 'clipboard', { configurable: true, value: undefined });
 }
+
+test('privileged user scope requires explicit confirmation and remains separate from action permission', async () => {
+  const requests: string[][] = [];
+  const originalConfirm = window.confirm;
+  let confirmed = false;
+  window.confirm = () => confirmed;
+  try {
+    const { el, unmount } = await mount(
+      <CreateApiKeyModal isOpen isSubmitting={false} onClose={() => {}} onCreate={async payload => { requests.push(payload.permissions); }} />,
+    );
+    const name = el.querySelector('input[placeholder="e.g. Mobile App Key"]') as HTMLInputElement;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(name, 'Server admin key');
+      name.dispatchEvent(new window.Event('input', { bubbles: true }));
+      button(el, /Users:admin \(server only\)/).click();
+    });
+    assert.match(text(el), /Keep this key on your server/);
+    const submit = async () => { await act(async () => { el.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); }); await flush(); };
+    await submit();
+    assert.equal(requests.length, 0, 'declining privileged confirmation prevents issuance');
+    confirmed = true;
+    await submit();
+    assert.deepEqual(requests, [['read', 'users:admin']], 'privileged scope and action are explicit');
+    await unmount();
+  } finally { window.confirm = originalConfirm; }
+});
 
 test('create: the full secret is shown once and Copy API Key writes exactly it', async () => {
   const writes = stubClipboard(async () => {});

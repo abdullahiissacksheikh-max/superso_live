@@ -11,6 +11,9 @@ import (
 
 const LocalUserID = "user_id" // string — parsed from JWT sub claim
 
+// LocalSessionID is the access token's session id ("" on tokens without one).
+const LocalSessionID = "session_id"
+
 // UserAuthMiddleware validates the end-user JWT access token from
 // the Authorization: Bearer header.
 //
@@ -37,6 +40,7 @@ func UserAuthMiddleware(masterSecret string) fiber.Handler {
 		}
 
 		c.Locals(LocalUserID, claims.UserID)
+		c.Locals(LocalSessionID, claims.SessionID)
 		return c.Next()
 	}
 }

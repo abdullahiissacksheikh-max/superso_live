@@ -76,9 +76,9 @@ func hashKey(plainKey string) string {
 // keyPrefix returns the environment-specific prefix for a project.
 func keyPrefix(env projectModel.ProjectEnvironment) string {
 	if env == projectModel.EnvironmentProduction {
-		return "sp_live_"
+		return "superso_live_"
 	}
-	return "sp_test_"
+	return "superso_dev_"
 }
 
 // ── Expiration helper ─────────────────────────────────────────────────────────

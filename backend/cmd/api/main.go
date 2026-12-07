@@ -44,6 +44,7 @@ import (
 	dbRoutes "superso.io/core/internal/modules/database/routes"
 	sdkDbRoutes "superso.io/core/internal/modules/database/sdk/routes"
 	dbService "superso.io/core/internal/modules/database/service"
+	extauthHandler "superso.io/core/internal/modules/extauth/handler"
 	extauthMigrations "superso.io/core/internal/modules/extauth/migrations"
 	extauthRepository "superso.io/core/internal/modules/extauth/repository"
 	extauthRoutes "superso.io/core/internal/modules/extauth/routes"
@@ -224,6 +225,8 @@ func main() {
 	// sessionRepo is passed so UserTrackingService can list/revoke sessions for the admin dashboard.
 	// Encryption key is derived from JWTSecret (no additional env var required)
 	authSvcs := authService.NewAuthServices(db, pRepo, extSessionRepo, cfg.JWTSecret)
+	// Dashboard shows the callback URL this server actually uses (or none).
+	authSvcs.Provider.SetOAuthCallbackBase(os.Getenv("OAUTH_CALLBACK_BASE_URL"))
 
 	// Policy Engine — the single authority for all auth policy decisions.
 	// Repos are cheap wrappers over the shared DB connection.
@@ -292,6 +295,8 @@ func main() {
 		notifIntegRepo,   // IntegrationRepository — resolves each template's delivery integration,
 		// falling back to the project's enabled integration for that channel
 		// when a template has none of its own assigned (see pkg/event.resolveIntegration).
+		authRepository.NewProviderRepository(db),
+		authSvcs.Identity,
 	)
 
 	// ── Project lifecycle (archive / delete) ─────────────────────────────────
@@ -347,7 +352,13 @@ func main() {
 	dbRoutes.RegisterDatabaseRoutes(api, dbSvcs, cfg.JWTSecret)
 
 	// External Auth API — routes at /v1/* (no /api prefix — public BaaS endpoints)
-	extauthRoutes.RegisterExtAuthRoutes(app, extAuthSvcs, akRepo, cfg.JWTSecret)
+	// OAuth stays disabled until OAUTH_CALLBACK_BASE_URL names this server.
+	oauthHandler := extauthHandler.NewOAuthHandler(extauthHandler.OAuthDeps{
+		DB: db, Providers: authRepository.NewProviderRepository(db), Integrations: authRepository.NewIntegrationRepository(db),
+		Identity: authSvcs.Identity, Sessions: extAuthSvcs.Session, Tracking: extAuthSvcs.Tracking,
+		MasterSecret: cfg.JWTSecret, CallbackBase: os.Getenv("OAUTH_CALLBACK_BASE_URL"),
+	})
+	extauthRoutes.RegisterExtAuthRoutes(app, extAuthSvcs, akRepo, authRepository.NewProviderRepository(db), cfg.JWTSecret, oauthHandler)
 
 	// Public Database SDK API — routes at /v1/database/* (API key + optional user JWT)
 	sdkDbRoutes.RegisterSDKDatabaseRoutes(app, dbSvcs, akRepo, cfg.JWTSecret)
@@ -454,7 +465,7 @@ func main() {
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
-		if err := app.Listen(":" + cfg.Port); err != nil {
+		if err := app.Listen(os.Getenv("BIND_ADDRESS") + ":" + cfg.Port); err != nil {
 			slog.Error("server error", "error", err)
 		}
 	}()

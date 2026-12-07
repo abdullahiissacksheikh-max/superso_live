@@ -55,9 +55,18 @@ func BrowserOriginAllowed(c *fiber.Ctx, requireOrigin bool) bool {
 	return true
 }
 
+// DashboardCookieName separates local Staging from local Development: cookies
+// are scoped by host, not port, so both would otherwise share one on localhost.
+func DashboardCookieName() string {
+	if os.Getenv("APP_ENV") == "staging" {
+		return DashboardSessionCookie + "_staging"
+	}
+	return DashboardSessionCookie
+}
+
 func SetDashboardSession(c *fiber.Ctx, token string) {
 	c.Cookie(&fiber.Cookie{
-		Name: DashboardSessionCookie, Value: token, Path: "/api/v1", HTTPOnly: true,
+		Name: DashboardCookieName(), Value: token, Path: "/api/v1", HTTPOnly: true,
 		Secure: c.Secure() || os.Getenv("APP_ENV") == "production", SameSite: "Strict",
 		MaxAge: 24 * 60 * 60, Expires: time.Now().Add(24 * time.Hour),
 	})
@@ -66,7 +75,7 @@ func SetDashboardSession(c *fiber.Ctx, token string) {
 
 func ClearDashboardSession(c *fiber.Ctx) {
 	c.Cookie(&fiber.Cookie{
-		Name: DashboardSessionCookie, Value: "", Path: "/api/v1", HTTPOnly: true,
+		Name: DashboardCookieName(), Value: "", Path: "/api/v1", HTTPOnly: true,
 		Secure: c.Secure() || os.Getenv("APP_ENV") == "production", SameSite: "Strict",
 		MaxAge: -1, Expires: time.Unix(1, 0),
 	})

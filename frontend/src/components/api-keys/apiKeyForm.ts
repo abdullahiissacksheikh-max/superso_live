@@ -4,7 +4,7 @@
 
 /** Permission model shown to users (docs/auth.md, hierarchical). */
 export const PERMISSION_HINT =
-  'Write also allows reads. Delete also allows writes and reads. Choose the lowest level the app needs.';
+  'Write also allows reads. Delete also allows writes and reads. Users:admin is separate and requires an action permission. Keep that key on a trusted server only.';
 
 export const DOMAIN_HINT =
   'Leave empty to allow all. When set, only browser requests whose Origin matches are accepted (e.g. app.example.com, *.example.com); server or mobile apps without an Origin header are rejected.';

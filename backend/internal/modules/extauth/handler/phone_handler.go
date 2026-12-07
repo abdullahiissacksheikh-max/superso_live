@@ -94,7 +94,7 @@ func (h *PhoneHandler) ChangePhone(c *fiber.Ctx) error {
 	}
 	slog.Info("extauth: validation passed", "endpoint", "phone/change", "project", projectID, "user", userID)
 
-	if err := h.phoneSvc.ChangePhone(c.Context(), projectID, userID, &req, clientIP(c)); err != nil {
+	if err := h.phoneSvc.ChangePhone(callerSession(c), projectID, userID, &req, clientIP(c)); err != nil {
 		slog.Error("extauth: phone/change failed", "project", projectID, "user", userID, "error", err)
 		return domainError(c, err)
 	}

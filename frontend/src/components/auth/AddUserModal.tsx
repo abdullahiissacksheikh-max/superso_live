@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import AuthPanel from './AuthPanel';
-import type { CreateUserPayload, ProviderType } from '../../types/auth-module.types';
+import type { CreateUserPayload, IdentityField, ProviderType } from '../../types/auth-module.types';
 
 interface Props {
   onClose: () => void;
   onSave: (payload: CreateUserPayload) => Promise<void>;
+  fields?: IdentityField[];
 }
 
-export default function AddUserModal({ onClose, onSave }: Props) {
+export default function AddUserModal({ onClose, onSave, fields = [] }: Props) {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -18,9 +19,27 @@ export default function AddUserModal({ onClose, onSave }: Props) {
   const [active, setActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rawMetadata, setRawMetadata] = useState<Record<string, string>>({});
 
   async function handleSave() {
     if (!fullName.trim()) { setError('Full name is required'); return; }
+    const metadata: Record<string, string | number | boolean> = {};
+    for (const field of fields) {
+      const raw = rawMetadata[field.key]?.trim() ?? '';
+      if (!raw) {
+        if (field.required && field.default_value === undefined) { setError(`${field.key} is required`); return; }
+        continue;
+      }
+      if (field.type === 'number') {
+        const value = Number(raw);
+        if (!Number.isFinite(value)) { setError(`${field.key} must be a number`); return; }
+        metadata[field.key] = value;
+      } else if (field.type === 'boolean') {
+        metadata[field.key] = raw === 'true';
+      } else {
+        metadata[field.key] = raw;
+      }
+    }
     setSaving(true);
     setError(null);
     try {
@@ -33,6 +52,7 @@ export default function AddUserModal({ onClose, onSave }: Props) {
         provider,
         verified,
         active,
+        metadata,
       });
       onClose();
     } catch (e: unknown) {
@@ -122,6 +142,15 @@ export default function AddUserModal({ onClose, onSave }: Props) {
             <option value="phone">Phone (OTP)</option>
           </select>
         </Field>
+
+        {/* Verified + Active toggles */}
+        {fields.length > 0 && <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <strong>Custom profile fields</strong>
+          {fields.map(field => <Field key={field.key} label={`${field.key}${field.required ? ' *' : ''}`}>
+            {field.type === 'boolean' ? <select aria-label={field.key} value={rawMetadata[field.key] ?? ''} onChange={e => setRawMetadata(current => ({ ...current, [field.key]: e.target.value }))} style={inputStyle}><option value="">Use default</option><option value="true">Yes</option><option value="false">No</option></select>
+              : <input aria-label={field.key} type={field.type === 'number' ? 'number' : 'text'} maxLength={field.type === 'string' ? field.max_length : undefined} value={rawMetadata[field.key] ?? ''} onChange={e => setRawMetadata(current => ({ ...current, [field.key]: e.target.value }))} style={inputStyle} />}
+          </Field>)}
+        </div>}
 
         {/* Verified + Active toggles */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingTop: 4 }}>

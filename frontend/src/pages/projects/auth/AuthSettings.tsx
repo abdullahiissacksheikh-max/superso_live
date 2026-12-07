@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import {
   authSettingsService,
   authSecurityPolicyService,
@@ -16,6 +16,7 @@ import type {
   SessionLimitBehavior,
   TrustedDeviceLifetime,
   OTPPolicy,
+  EmailOTPPolicy,
   OTPFormat,
   NotificationPolicy,
   AuthWebhook,
@@ -68,7 +69,9 @@ const TABS: { id: SettingsTab; label: string }[] = [
 
 export default function AuthSettingsPage() {
   const { id: projectId } = useParams<{ id: string }>();
-  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selected = searchParams.get('tab');
+  const activeTab: SettingsTab = TABS.some(t => t.id === selected) ? selected as SettingsTab : 'general';
 
   return (
     <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 940 }}>
@@ -90,7 +93,7 @@ export default function AuthSettingsPage() {
         {TABS.map((t) => (
           <button
             key={t.id}
-            onClick={() => setActiveTab(t.id)}
+            onClick={() => setSearchParams(t.id === 'general' ? {} : { tab: t.id })}
             style={{
               padding: '8px 14px',
               fontSize: 'var(--text-xs)',
@@ -799,6 +802,14 @@ function OTPPolicyTab({ projectId }: { projectId: string }) {
   if (loading) return <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Loading…</p>;
   if (!policy) return null;
 
+  const emailDefaults: EmailOTPPolicy = { expiry_minutes: 10, max_verification_attempts: 5, lock_duration_minutes: 60,
+    min_resend_interval_seconds: 30, max_per_minute: 6, max_per_hour: 30, max_per_day: 100,
+    max_per_ip_per_hour: 30, max_per_email_per_hour: 6, max_per_device_per_hour: 30 };
+  const emailField = (label: string, key: keyof EmailOTPPolicy) => policy.email_policy && <div style={{ marginBottom: 16 }} key={key}>
+    <label style={labelStyle}>{label}</label>
+    <input type="number" min={key.startsWith('project_') ? 0 : 1} value={policy.email_policy[key] ?? 0} onChange={e => setPolicy({ ...policy, email_policy: { ...policy.email_policy!, [key]: Number(e.target.value) } })} style={inputStyle} />
+  </div>;
+
   const field = (label: string, key: keyof OTPPolicy, type: 'number' | 'text' = 'number') => (
     <div style={{ marginBottom: 16 }}>
       <label style={labelStyle}>{label}</label>
@@ -844,6 +855,28 @@ function OTPPolicyTab({ projectId }: { projectId: string }) {
         {field('Cooldown Message', 'cooldown_message', 'text')}
         {field('Lock Message', 'lock_message', 'text')}
       </div>
+
+      <section aria-label="Email OTP policy" style={{ borderTop: '1px solid var(--border-default)', paddingTop: 20, marginTop: 20 }}>
+        <h3>Independent email OTP policy</h3>
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>Existing projects keep their shared limits until this is enabled. Email limits do not change SMS credits or SMS OTP limits.</p>
+        <label><input type="checkbox" checked={Boolean(policy.email_policy)} onChange={e => setPolicy({ ...policy, email_policy: e.target.checked ? emailDefaults : null })} /> Use separate email limits</label>
+        {policy.email_policy && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0 18px', marginTop: 16 }}>
+          {emailField('Email expiry (minutes)', 'expiry_minutes')}
+          {emailField('Email resend cooldown (seconds)', 'min_resend_interval_seconds')}
+          {emailField('Email per minute', 'max_per_minute')}
+          {emailField('Email per hour', 'max_per_hour')}
+          {emailField('Email per target hour', 'max_per_email_per_hour')}
+          {emailField('Email per target day', 'max_per_day')}
+          {emailField('Email per IP hour', 'max_per_ip_per_hour')}
+          {emailField('Email per device hour', 'max_per_device_per_hour')}
+          {emailField('Email verification attempts', 'max_verification_attempts')}
+          {emailField('Email block (minutes)', 'lock_duration_minutes')}
+          <p>Project quotas use rolling windows; 0 keeps the existing unlimited aggregate quota.</p>
+          {emailField('Project email per rolling hour (0 = unlimited)', 'project_hour_cap')}
+          {emailField('Project email per rolling day (0 = unlimited)', 'project_day_cap')}
+          {emailField('Project email per rolling 30 days (0 = unlimited)', 'project_month_cap')}
+        </div>}
+      </section>
 
       {error && <p style={errorStyle}>{error}</p>}
       {success && <p style={successStyle}>OTP policy saved.</p>}

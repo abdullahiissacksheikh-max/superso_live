@@ -14,16 +14,17 @@ import (
 // All routes are JWT-protected using the developer's platform JWT.
 func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecret string) {
 	integrationH := handler.NewIntegrationHandler(svcs.Integration)
-	providerH    := handler.NewProviderHandler(svcs.Provider)
-	userH        := handler.NewUserHandler(svcs.User, svcs.UserTracking)
-	templateH    := handler.NewTemplateHandler(svcs.Template)
-	settingsH    := handler.NewSettingsHandler(svcs.Settings)
+	providerH := handler.NewProviderHandler(svcs.Provider)
+	userH := handler.NewUserHandler(svcs.User, svcs.UserTracking)
+	identityH := handler.NewIdentityHandler(svcs.Identity)
+	templateH := handler.NewTemplateHandler(svcs.Template)
+	settingsH := handler.NewSettingsHandler(svcs.Settings)
 	securityPolH := handler.NewSecurityPolicyHandler(svcs.SecurityPolicy)
-	otpPolH      := handler.NewOTPPolicyHandler(svcs.OTPPolicy)
-	notifPolH    := handler.NewNotificationPolicyHandler(svcs.NotificationPolicy)
-	webhookH     := handler.NewWebhookHandler(svcs.WebhookAdmin)
-	usageH       := handler.NewUsageHandler(svcs.Usage)
-	messageLogH  := handler.NewMessageLogHandler(svcs.MessageLog)
+	otpPolH := handler.NewOTPPolicyHandler(svcs.OTPPolicy)
+	notifPolH := handler.NewNotificationPolicyHandler(svcs.NotificationPolicy)
+	webhookH := handler.NewWebhookHandler(svcs.WebhookAdmin)
+	usageH := handler.NewUsageHandler(svcs.Usage)
+	messageLogH := handler.NewMessageLogHandler(svcs.MessageLog)
 
 	auth := router.Group("/projects/:projectId/auth")
 	auth.Use(middleware.JWTProtected(jwtSecret))
@@ -35,6 +36,7 @@ func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecr
 	integrations.Put("/resend", integrationH.UpsertResend)
 	integrations.Put("/africastalking", integrationH.UpsertAfricasTalking)
 	integrations.Put("/hormuud", integrationH.UpsertHormuud)
+	integrations.Post("/hormuud/verify", integrationH.VerifyHormuud)
 	integrations.Put("/google", integrationH.UpsertGoogleIntegration)
 	integrations.Put("/facebook", integrationH.UpsertFacebookIntegration)
 	integrations.Delete("/:id", integrationH.DeleteIntegration)
@@ -53,6 +55,8 @@ func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecr
 	users.Get("/", userH.ListUsers)
 	users.Post("/", userH.CreateUser)
 	users.Get("/:userId", userH.GetUser)
+	users.Patch("/:userId/role", userH.SetRole)
+	users.Patch("/:userId/metadata", userH.UpdateMetadata)
 	users.Post("/:userId/disable", userH.DisableUser)
 	users.Post("/:userId/enable", userH.EnableUser)
 	users.Post("/:userId/reset-password", userH.ResetPassword)
@@ -69,6 +73,10 @@ func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecr
 	users.Put("/:userId/security", userH.UpsertUserSecurityOverride)
 	users.Delete("/:userId/security", userH.DeleteUserSecurityOverride)
 
+	identity := auth.Group("/identity")
+	identity.Get("/fields", identityH.GetFields)
+	identity.Put("/fields", identityH.ReplaceFields)
+
 	// ── Templates ─────────────────────────────────────────────────────────────
 	templates := auth.Group("/templates")
 	templates.Get("/", templateH.ListTemplates)
@@ -80,6 +88,20 @@ func RegisterAuthRoutes(router fiber.Router, svcs *service.AuthServices, jwtSecr
 
 	// ── Usage ─────────────────────────────────────────────────────────────────
 	auth.Get("/usage", usageH.GetUsage)
+	auth.Get("/usage/credits", usageH.GetCreditUsage)
+	auth.Get("/usage/metrics", usageH.GetMetrics)
+
+	// ── SMS limits and prepaid credit ledger ──────────────────────────────────
+	sms := auth.Group("/sms")
+	sms.Get("/limits", usageH.GetSMSLimits)
+	sms.Put("/limits", usageH.PutSMSLimits)
+	sms.Get("/credit/accounts", usageH.ListCreditAccounts)
+	sms.Post("/credit/accounts", usageH.CreateCreditAccount)
+	sms.Get("/credit/accounts/:accountId", usageH.GetCreditAccount)
+	sms.Put("/credit/accounts/:accountId", usageH.UpdateCreditAccount)
+	sms.Post("/credit/accounts/:accountId/packages", usageH.AddCreditPackage)
+	sms.Put("/credit/accounts/:accountId/tariffs", usageH.PutCreditTariff)
+	sms.Post("/credit/accounts/:accountId/reconciliations", usageH.ReconcileCredit)
 
 	// ── Settings ──────────────────────────────────────────────────────────────
 	settings := auth.Group("/settings")

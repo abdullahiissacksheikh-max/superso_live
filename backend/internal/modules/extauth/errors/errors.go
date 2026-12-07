@@ -7,13 +7,19 @@ import (
 	"fmt"
 )
 
+var ErrPasswordPolicy = errors.New("password does not meet the project password policy")
+
 const (
-	CodeMissingAPIKey     = "MISSING_API_KEY"
-	CodeInvalidAPIKey     = "INVALID_API_KEY"
-	CodeInsufficientPerms = "INSUFFICIENT_PERMISSIONS"
-	CodeIPNotAllowed      = "IP_NOT_ALLOWED"
-	CodeOriginNotAllowed  = "ORIGIN_NOT_ALLOWED"
-	CodeProjectInactive   = "PROJECT_INACTIVE"
+	CodeMissingAPIKey            = "MISSING_API_KEY"
+	CodeInvalidAPIKey            = "INVALID_API_KEY"
+	CodeInsufficientPerms        = "INSUFFICIENT_PERMISSIONS"
+	CodeIPNotAllowed             = "IP_NOT_ALLOWED"
+	CodeOriginNotAllowed         = "ORIGIN_NOT_ALLOWED"
+	CodeProjectInactive          = "PROJECT_INACTIVE"
+	CodeProviderDisabled         = "AUTH_PROVIDER_DISABLED"
+	CodeInvalidOTPPurpose        = "INVALID_OTP_PURPOSE"
+	CodeReauthenticationRequired = "REAUTHENTICATION_REQUIRED"
+	CodeRegistrationDisabled     = "REGISTRATION_DISABLED"
 
 	CodeMissingAccessToken   = "MISSING_ACCESS_TOKEN"
 	CodeInvalidAccessToken   = "INVALID_ACCESS_TOKEN"
@@ -27,6 +33,7 @@ const (
 	CodeEmailNotEnabled    = "EMAIL_AUTH_NOT_ENABLED"
 	CodePhoneNotEnabled    = "PHONE_AUTH_NOT_ENABLED"
 	CodeEmailNotVerified   = "EMAIL_NOT_VERIFIED"
+	CodePhoneNotVerified   = "PHONE_NOT_VERIFIED"
 
 	CodeSessionNotFound      = "SESSION_NOT_FOUND"
 	CodeSessionExpired       = "SESSION_EXPIRED"
@@ -41,6 +48,7 @@ const (
 	CodeOTPCooldown    = "OTP_COOLDOWN"
 	CodeOTPRateLimit   = "OTP_RATE_LIMIT"
 	CodeOTPLocked      = "OTP_LOCKED"
+	CodeLoginRateLimit = "LOGIN_RATE_LIMIT"
 
 	CodeDeviceNotTrusted = "DEVICE_NOT_TRUSTED"
 
@@ -92,6 +100,10 @@ func NewRateLimit(message string) *AuthError {
 	return &AuthError{Code: CodeOTPRateLimit, Message: message}
 }
 
+func NewLoginRateLimit(retryAfterSeconds int) *AuthError {
+	return &AuthError{Code: CodeLoginRateLimit, Message: "Too many sign-in attempts. Please try again later.", RetryAfter: retryAfterSeconds}
+}
+
 func NewDeviceLimit(message string, maxDevices int) *AuthError {
 	return &AuthError{
 		Code:    CodeDeviceLimitReached,
@@ -134,12 +146,16 @@ var (
 	ErrAccountDisabled    = New(CodeAccountDisabled, "This account has been disabled")
 	ErrAccountNotFound    = New(CodeAccountNotFound, "Account not found")
 	ErrEmailNotVerified   = New(CodeEmailNotVerified, "Email address has not been verified")
+	ErrPhoneNotVerified   = New(CodePhoneNotVerified, "Phone number has not been verified")
 
-	ErrOTPNotFound        = New(CodeOTPNotFound, "OTP not found or already used")
-	ErrOTPExpired         = New(CodeOTPExpired, "OTP has expired")
-	ErrOTPInvalid         = New(CodeOTPInvalid, "OTP code is invalid")
-	ErrOTPMaxAttempts     = New(CodeOTPMaxAttempts, "Too many incorrect attempts — request a new code")
-	ErrOTPProviderMissing = New(CodeOTPProviderMissing, "No active SMS/email integration configured for this project")
+	ErrOTPNotFound              = New(CodeOTPNotFound, "OTP not found or already used")
+	ErrInvalidOTPPurpose        = New(CodeInvalidOTPPurpose, "Unsupported OTP purpose for this channel")
+	ErrReauthenticationRequired = New(CodeReauthenticationRequired, "Sign in again before changing this contact")
+	ErrRegistrationDisabled     = New(CodeRegistrationDisabled, "Registration is disabled for this project")
+	ErrOTPExpired               = New(CodeOTPExpired, "OTP has expired")
+	ErrOTPInvalid               = New(CodeOTPInvalid, "OTP code is invalid")
+	ErrOTPMaxAttempts           = New(CodeOTPMaxAttempts, "Too many incorrect attempts — request a new code")
+	ErrOTPProviderMissing       = New(CodeOTPProviderMissing, "No active SMS/email integration configured for this project")
 
 	ErrSessionNotFound = New(CodeSessionNotFound, "Session not found or expired")
 	ErrSessionExpired  = New(CodeSessionExpired, "Refresh token has expired")

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"log/slog"
 
 	"github.com/gofiber/fiber/v2"
@@ -113,12 +114,12 @@ func (h *EmailHandler) SendEmailChange(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return badRequest(c, "invalid request body")
 	}
-	if req.NewEmail == "" || req.Password == "" {
-		return badRequest(c, "new_email and password are required")
+	if req.NewEmail == "" {
+		return badRequest(c, "new_email is required")
 	}
 	slog.Info("extauth: validation passed", "endpoint", "email/change", "project", projectID, "user", userID)
 
-	if err := h.emailSvc.SendEmailChange(c.Context(), projectID, userID, &req, clientIP(c)); err != nil {
+	if err := h.emailSvc.SendEmailChange(callerSession(c), projectID, userID, &req, clientIP(c)); err != nil {
 		slog.Error("extauth: email/change failed", "project", projectID, "user", userID, "error", err)
 		return domainError(c, err)
 	}
@@ -233,6 +234,11 @@ func (h *EmailHandler) VerifyEmailOTP(c *fiber.Ctx) error {
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────
+
+func callerSession(c *fiber.Ctx) context.Context {
+	sid, _ := c.Locals(extMiddleware.LocalSessionID).(string)
+	return extSvc.WithSessionID(c.Context(), sid)
+}
 
 func mustUserID(c *fiber.Ctx) uuid.UUID {
 	s, _ := c.Locals("user_id").(string)

@@ -71,6 +71,7 @@ type Engine interface {
 	// It checks cooldown, per-target rate limits, and per-IP rate limits.
 	// Returns a decision with OTP generation parameters when allowed.
 	EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, target, ip, fingerprint string) (*OTPDecision, error)
+	EvaluateOTPSendChannel(ctx context.Context, projectID uuid.UUID, channel, target, ip, fingerprint string) (*OTPDecision, error)
 
 	// EvaluateSession decides whether a new session can be created for the user.
 	// It enforces the project's session limit policy.
@@ -89,11 +90,11 @@ type Engine interface {
 // ── Implementation ────────────────────────────────────────────────────────────
 
 type engine struct {
-	otpPolicyRepo    authRepo.OTPPolicyRepository
-	secPolicyRepo    authRepo.SecurityPolicyRepository
-	notifPolicyRepo  authRepo.NotificationPolicyRepository
-	sessionRepo      extRepo.SessionRepository
-	otpRepo          extRepo.OTPRepository
+	otpPolicyRepo   authRepo.OTPPolicyRepository
+	secPolicyRepo   authRepo.SecurityPolicyRepository
+	notifPolicyRepo authRepo.NotificationPolicyRepository
+	sessionRepo     extRepo.SessionRepository
+	otpRepo         extRepo.OTPRepository
 }
 
 // New constructs a policy Engine.
@@ -116,16 +117,23 @@ func New(
 // ── EvaluateOTPSend ───────────────────────────────────────────────────────────
 
 func (e *engine) EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, target, ip, fingerprint string) (*OTPDecision, error) {
+	return e.EvaluateOTPSendChannel(ctx, projectID, "sms", target, ip, fingerprint)
+}
+
+func (e *engine) EvaluateOTPSendChannel(ctx context.Context, projectID uuid.UUID, channel, target, ip, fingerprint string) (*OTPDecision, error) {
 	policy, err := e.otpPolicyRepo.GetOrCreate(ctx, projectID)
 	if err != nil {
-		slog.Warn("policy.EvaluateOTPSend: failed to load OTP policy, using defaults", "project_id", projectID, "error", err)
-		policy = authModel.DefaultOTPPolicy(projectID)
+		return nil, fmt.Errorf("load OTP policy: %w", err)
 	}
+	policy = policy.ForChannel(channel)
 
 	// ── 1. Cooldown check ─────────────────────────────────────────────────────
 	// Reject if a code was sent to this target too recently.
 	if policy.MinResendIntervalSeconds > 0 {
-		recent, _ := e.otpRepo.FindMostRecentSent(ctx, projectID, target)
+		recent, err := e.otpRepo.FindMostRecentSent(ctx, projectID, target)
+		if err != nil {
+			return nil, fmt.Errorf("check OTP cooldown: %w", err)
+		}
 		if recent != nil {
 			elapsed := time.Since(recent.CreatedAt)
 			cooldown := policy.ResendCooldown()
@@ -147,7 +155,10 @@ func (e *engine) EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, targe
 
 	// ── 2. Per-target hour rate limit ─────────────────────────────────────────
 	if policy.MaxPerHour > 0 {
-		count, _ := e.otpRepo.CountRecentByTarget(ctx, projectID, target, time.Hour)
+		count, err := e.otpRepo.CountRecentByTarget(ctx, projectID, target, time.Hour)
+		if err != nil {
+			return nil, fmt.Errorf("check OTP hourly limit: %w", err)
+		}
 		if count >= policy.MaxPerHour {
 			return &OTPDecision{
 				Allow: false,
@@ -158,7 +169,10 @@ func (e *engine) EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, targe
 
 	// ── 3. Per-target day rate limit ──────────────────────────────────────────
 	if policy.MaxPerDay > 0 {
-		count, _ := e.otpRepo.CountRecentByTarget(ctx, projectID, target, 24*time.Hour)
+		count, err := e.otpRepo.CountRecentByTarget(ctx, projectID, target, 24*time.Hour)
+		if err != nil {
+			return nil, fmt.Errorf("check OTP daily limit: %w", err)
+		}
 		if count >= policy.MaxPerDay {
 			return &OTPDecision{
 				Allow: false,
@@ -169,7 +183,10 @@ func (e *engine) EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, targe
 
 	// ── 4. Per-IP hour rate limit ─────────────────────────────────────────────
 	if policy.MaxPerIPPerHour > 0 && ip != "" {
-		count, _ := e.otpRepo.CountRecentByIP(ctx, projectID, ip, time.Hour)
+		count, err := e.otpRepo.CountRecentByIP(ctx, projectID, ip, time.Hour)
+		if err != nil {
+			return nil, fmt.Errorf("check OTP IP limit: %w", err)
+		}
 		if count >= policy.MaxPerIPPerHour {
 			return &OTPDecision{
 				Allow: false,
@@ -180,7 +197,10 @@ func (e *engine) EvaluateOTPSend(ctx context.Context, projectID uuid.UUID, targe
 
 	// ── 5. Failed-attempts check (lock detection) ─────────────────────────────
 	if policy.MaxVerificationAttempts > 0 {
-		failCount, _ := e.otpRepo.CountFailedAttempts(ctx, projectID, target, policy.LockDuration())
+		failCount, err := e.otpRepo.CountFailedAttempts(ctx, projectID, target, policy.LockDuration())
+		if err != nil {
+			return nil, fmt.Errorf("check OTP failed attempts: %w", err)
+		}
 		if failCount >= policy.MaxVerificationAttempts*policy.LockDurationMinutes {
 			return &OTPDecision{
 				Allow: false,
@@ -299,7 +319,7 @@ func (e *engine) GetNotificationDecision(ctx context.Context, projectID uuid.UUI
 func (e *engine) GetOTPPolicy(ctx context.Context, projectID uuid.UUID) (*authModel.OTPPolicy, error) {
 	p, err := e.otpPolicyRepo.GetOrCreate(ctx, projectID)
 	if err != nil {
-		return authModel.DefaultOTPPolicy(projectID), nil
+		return nil, err
 	}
 	return p, nil
 }

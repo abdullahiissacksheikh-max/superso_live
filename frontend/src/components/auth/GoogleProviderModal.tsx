@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import AuthPanel from './AuthPanel';
+import { parseOAuthRedirects } from './oauthRedirects';
+import OAuthProviderOptions from './OAuthProviderOptions';
 import type { AuthIntegration, AuthProvider, UpsertGoogleProviderPayload } from '../../types/auth-module.types';
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
 export default function GoogleProviderModal({ provider, integrations, onClose, onSave }: Props) {
   const [isEnabled, setIsEnabled] = useState(provider?.is_enabled ?? false);
   const [integrationId, setIntegrationId] = useState(provider?.integration_id ?? '');
+  const [redirectURLs, setRedirectURLs] = useState<string[]>((provider?.config['redirect_urls'] as string[] | undefined) ?? []);
+  const [allowRegistration, setAllowRegistration] = useState((provider?.config['allow_registration'] as boolean | undefined) ?? true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +23,10 @@ export default function GoogleProviderModal({ provider, integrations, onClose, o
     setSaving(true);
     setError(null);
     try {
+      parseOAuthRedirects(redirectURLs.join('\n'));
       await onSave({
+        redirect_urls: redirectURLs,
+        allow_registration: allowRegistration,
         is_enabled: isEnabled,
         integration_id: integrationId || null,
       });
@@ -42,7 +49,7 @@ export default function GoogleProviderModal({ provider, integrations, onClose, o
         </Notice>
 
         {error && (
-          <Notice color="var(--error)" bg="rgba(220,38,38,0.08)" border="rgba(220,38,38,0.2)">
+          <Notice role="alert" color="var(--error)" bg="rgba(220,38,38,0.08)" border="rgba(220,38,38,0.2)">
             {error}
           </Notice>
         )}
@@ -74,6 +81,14 @@ export default function GoogleProviderModal({ provider, integrations, onClose, o
           )}
         </div>
 
+        <OAuthProviderOptions
+          callbackURL={provider?.callback_url}
+          providerLabel="Google"
+          redirectURLs={redirectURLs}
+          onRedirectURLsChange={setRedirectURLs}
+          allowRegistration={allowRegistration}
+          onAllowRegistrationChange={setAllowRegistration}
+        />
         {/* Enable toggle */}
         <ToggleRow label="Enable Provider" checked={isEnabled} onChange={setIsEnabled} />
 
@@ -89,9 +104,9 @@ export default function GoogleProviderModal({ provider, integrations, onClose, o
   );
 }
 
-function Notice({ color, bg, border, children }: { color: string; bg: string; border: string; children: React.ReactNode }) {
+function Notice({ color, bg, border, role, children }: { color: string; bg: string; border: string; role?: 'alert'; children: React.ReactNode }) {
   return (
-    <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: bg, border: `1px solid ${border}`, fontSize: 'var(--text-xs)', color }}>
+    <div role={role} style={{ padding: '10px 14px', borderRadius: 'var(--radius-md)', backgroundColor: bg, border: `1px solid ${border}`, fontSize: 'var(--text-xs)', color }}>
       {children}
     </div>
   );

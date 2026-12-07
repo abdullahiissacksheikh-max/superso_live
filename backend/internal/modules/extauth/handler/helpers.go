@@ -3,9 +3,11 @@ package handler
 import (
 	"errors"
 	"log/slog"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	authErrors "superso.io/core/internal/modules/auth/errors"
+	authSvc "superso.io/core/internal/modules/auth/service"
 	extDto "superso.io/core/internal/modules/extauth/dto"
 	extErrors "superso.io/core/internal/modules/extauth/errors"
 	"superso.io/core/pkg/event"
@@ -85,7 +87,11 @@ func domainError(c *fiber.Ctx, err error) error {
 	// ── Typed AuthError (policy engine, rate limits, messaging pipeline, etc.) ──
 	if ae, ok := extErrors.IsAuthError(err); ok {
 		switch ae.Code {
-		case extErrors.CodeOTPCooldown, extErrors.CodeOTPRateLimit, extErrors.CodeOTPLocked:
+		case extErrors.CodeInvalidOTPPurpose:
+			return c.Status(fiber.StatusBadRequest).JSON(extDto.APIResponse{Success: false, Message: ae.Message, Error: ae.Code})
+		case extErrors.CodeReauthenticationRequired, extErrors.CodeRegistrationDisabled, extErrors.CodePhoneNotVerified:
+			return c.Status(fiber.StatusForbidden).JSON(extDto.APIResponse{Success: false, Message: ae.Message, Error: ae.Code})
+		case extErrors.CodeOTPCooldown, extErrors.CodeOTPRateLimit, extErrors.CodeOTPLocked, extErrors.CodeLoginRateLimit:
 			resp := extDto.APIResponse{
 				Success: false,
 				Message: ae.Message,
@@ -93,6 +99,7 @@ func domainError(c *fiber.Ctx, err error) error {
 			}
 			if ae.RetryAfter > 0 {
 				resp.RetryAfter = ae.RetryAfter
+				c.Set(fiber.HeaderRetryAfter, strconv.Itoa(ae.RetryAfter))
 			}
 			return c.Status(fiber.StatusTooManyRequests).JSON(resp)
 
@@ -133,6 +140,10 @@ func domainError(c *fiber.Ctx, err error) error {
 
 	// ── auth-module sentinels (integration/template repository, messaging) ────
 	switch {
+	case errors.Is(err, extErrors.ErrPasswordPolicy):
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(extDto.APIResponse{Success: false, Message: err.Error(), Error: "PASSWORD_POLICY"})
+	case errors.Is(err, authSvc.ErrInvalidMetadata):
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(extDto.APIResponse{Success: false, Message: "invalid profile metadata", Error: "INVALID_METADATA"})
 	case errors.Is(err, authErrors.ErrIntegrationNotFound):
 		slog.Warn("extauth: integration not found", "path", c.Path(), "error", err)
 		return c.Status(fiber.StatusServiceUnavailable).JSON(extDto.APIResponse{
@@ -158,6 +169,11 @@ func domainError(c *fiber.Ctx, err error) error {
 
 	case errors.Is(err, extErrors.ErrAccountDisabled):
 		return c.Status(fiber.StatusForbidden).JSON(extDto.APIResponse{Success: false, Message: err.Error()})
+
+	case errors.Is(err, authErrors.ErrUserAlreadyExists):
+		return c.Status(fiber.StatusConflict).JSON(extDto.APIResponse{Success: false, Message: "An account with this email or phone already exists"})
+	case errors.Is(err, authErrors.ErrInvalidPhoneFormat):
+		return c.Status(fiber.StatusUnprocessableEntity).JSON(extDto.APIResponse{Success: false, Message: err.Error(), Error: "INVALID_PHONE_FORMAT"})
 
 	case errors.Is(err, extErrors.ErrEmailAlreadyExists),
 		errors.Is(err, extErrors.ErrPhoneAlreadyExists):

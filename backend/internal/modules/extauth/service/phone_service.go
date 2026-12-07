@@ -2,10 +2,14 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"strings"
+	"time"
 
 	"github.com/google/uuid"
-	"golang.org/x/crypto/bcrypt"
+	authErrors "superso.io/core/internal/modules/auth/errors"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
 	authSvc "superso.io/core/internal/modules/auth/service"
@@ -35,6 +39,7 @@ type PhoneService interface {
 }
 
 type phoneService struct {
+	throttle     extRepo.LoginThrottle
 	userRepo     authRepo.UserRepository
 	otpRepo      extRepo.OTPRepository
 	sessionSvc   SessionService
@@ -42,6 +47,30 @@ type phoneService struct {
 	tracking     TrackingService
 	policyEngine policy.Engine
 	webhookSvc   authSvc.WebhookService
+	providerRepo authRepo.ProviderRepository
+	identity     authSvc.IdentityService
+}
+
+func providerConfigFlag(config authModel.ProviderConfigMap, key string) bool {
+	value, exists := config[key]
+	if !exists {
+		return true // compatibility with provider rows created before this flag
+	}
+	flag, ok := value.(bool)
+	return ok && flag
+}
+
+// New contacts require an unambiguous international number. Exact legacy
+// national numbers remain usable for existing accounts, but cannot create a
+// new account or paid OTP destination. No country is guessed from locale/IP.
+func phoneInput(raw string) (string, bool, error) {
+	if canonical, ok := authModel.CanonicalPhone(raw); ok {
+		return canonical, true, nil
+	}
+	if raw == "" || len(raw) > 64 || strings.HasPrefix(raw, "+") || strings.TrimSpace(raw) != raw {
+		return "", false, authErrors.ErrInvalidPhoneFormat
+	}
+	return raw, false, nil
 }
 
 // NewPhoneService constructs a PhoneService.
@@ -53,7 +82,13 @@ func NewPhoneService(
 	tracking TrackingService,
 	policyEngine policy.Engine,
 	webhookSvc authSvc.WebhookService,
+	providerRepo authRepo.ProviderRepository,
+	identities ...authSvc.IdentityService,
 ) PhoneService {
+	var identity authSvc.IdentityService
+	if len(identities) != 0 {
+		identity = identities[0]
+	}
 	return &phoneService{
 		userRepo:     userRepo,
 		otpRepo:      otpRepo,
@@ -62,11 +97,33 @@ func NewPhoneService(
 		tracking:     tracking,
 		policyEngine: policyEngine,
 		webhookSvc:   webhookSvc,
+		providerRepo: providerRepo,
+		identity:     identity,
 	}
 }
 
 func (s *phoneService) SendOTP(ctx context.Context, projectID uuid.UUID, phone, purpose, ip, fingerprint string) error {
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, phone, ip, fingerprint)
+	if purpose != string(extModel.OTPPurposePhoneLogin) && purpose != string(extModel.OTPPurposeVerifyPhone) {
+		return extErrors.ErrInvalidOTPPurpose
+	}
+	resolved, international, err := phoneInput(phone)
+	if err != nil {
+		return err
+	}
+	if !international {
+		if _, err := s.userRepo.FindByPhone(ctx, resolved, projectID); err != nil {
+			if errors.Is(err, authErrors.ErrUserNotFound) {
+				return authErrors.ErrInvalidPhoneFormat
+			}
+			return err
+		}
+	}
+	phone = resolved
+	closed, deliver, err := s.mayMessagePhone(ctx, projectID, phone, purpose)
+	if err != nil {
+		return err
+	}
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "sms", phone, ip, fingerprint)
 	if policyErr != nil {
 		return policyErr
 	}
@@ -82,10 +139,69 @@ func (s *phoneService) SendOTP(ctx context.Context, projectID uuid.UUID, phone, 
 		Expiry:    otpExpiry(ttl),
 		ProjectID: projectID.String(),
 	}
-	return s.eventEngine.DispatchOTP(ctx, projectID, "sms", authModel.TemplateOTPSMS, data)
+	if !closed {
+		return s.eventEngine.DispatchOTP(ctx, projectID, "sms", authModel.TemplateOTPSMS, data)
+	}
+	// Registration closed: unknown and known numbers must behave alike. Both
+	// passed the same policy, cooldown and challenge accounting above; delivery
+	// is detached so neither its latency nor its errors reveal an account.
+	if deliver {
+		// A fresh context: the request context is pooled and reused by Fiber.
+		go func() {
+			send, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			defer func() {
+				if r := recover(); r != nil {
+					slog.Error("phone OTP delivery panicked", "project", projectID)
+				}
+			}()
+			if err := s.eventEngine.DispatchOTP(send, projectID, "sms", authModel.TemplateOTPSMS, data); err != nil {
+				slog.Error("phone OTP delivery failed", "project", projectID, "error", err)
+			}
+		}()
+	}
+	return nil
+}
+
+// mayMessagePhone reports whether the project has closed phone registration
+// and, if so, whether this number belongs to a usable account. It stops paid SMS
+// to unknown numbers (and sign-in SMS to disabled accounts). A missing provider
+// row keeps legacy behaviour.
+func (s *phoneService) mayMessagePhone(ctx context.Context, projectID uuid.UUID, phone, purpose string) (closed, deliver bool, err error) {
+	if s.providerRepo == nil {
+		return false, true, nil
+	}
+	cfg, err := s.providerRepo.FindByProvider(ctx, projectID, authModel.ProviderPhone)
+	if errors.Is(err, authErrors.ErrProviderNotFound) {
+		return false, true, nil
+	}
+	if err != nil {
+		return false, false, fmt.Errorf("load phone registration policy: %w", err)
+	}
+	if providerConfigFlag(cfg.Config, "allow_registration") {
+		return false, true, nil
+	}
+	user, err := s.userRepo.FindByPhone(ctx, phone, projectID)
+	if errors.Is(err, authErrors.ErrUserNotFound) {
+		return true, false, nil
+	}
+	if err != nil {
+		return false, false, err
+	}
+	// Login rejects disabled and unverified accounts, so do not pay to message them.
+	blocked := purpose == string(extModel.OTPPurposePhoneLogin) && (user.Disabled || !user.PhoneVerified)
+	return true, !blocked, nil
 }
 
 func (s *phoneService) VerifyOTP(ctx context.Context, projectID uuid.UUID, phone, code, purpose string) error {
+	if purpose != string(extModel.OTPPurposePhoneLogin) && purpose != string(extModel.OTPPurposeVerifyPhone) {
+		return extErrors.ErrInvalidOTPPurpose
+	}
+	resolved, _, err := phoneInput(phone)
+	if err != nil {
+		return err
+	}
+	phone = resolved
 	otp, err := s.otpRepo.FindLatest(ctx, projectID, phone, extModel.OTPPurpose(purpose))
 	if err != nil {
 		return extErrors.ErrOTPNotFound
@@ -107,18 +223,76 @@ func (s *phoneService) VerifyOTP(ctx context.Context, projectID uuid.UUID, phone
 }
 
 func (s *phoneService) Login(ctx context.Context, projectID uuid.UUID, req *extDto.PhoneLoginRequest, ip, ua string) (*extDto.AuthResult, *event.Result, error) {
+	resolved, international, err := phoneInput(req.Phone)
+	if err != nil {
+		return nil, nil, err
+	}
+	req.Phone = resolved
 	otp, err := s.otpRepo.FindLatest(ctx, projectID, req.Phone, extModel.OTPPurposePhoneLogin)
 	if err != nil {
 		return nil, nil, extErrors.ErrOTPNotFound
+	}
+	// Nothing about the account or the registration policy is looked at until
+	// the code is correct on a live, uncapped challenge.
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, projectID, "sms")
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.otpRepo.Verify(ctx, otp.ID, projectID, req.Code, maxAttempts); err != nil {
+		return nil, nil, err
+	}
+	existingUser, lookupErr := s.userRepo.FindByPhone(ctx, req.Phone, projectID)
+	if lookupErr != nil && !errors.Is(lookupErr, authErrors.ErrUserNotFound) {
+		return nil, nil, fmt.Errorf("phoneService.Login lookup: %w", lookupErr)
+	}
+	if existingUser != nil {
+		if len(req.Metadata) != 0 {
+			return nil, nil, authSvc.ErrInvalidMetadata
+		}
+		if existingUser.Disabled {
+			return nil, nil, extErrors.ErrAccountDisabled
+		}
+		if !existingUser.PhoneVerified {
+			return nil, nil, extErrors.ErrPhoneNotVerified
+		}
+	}
+	if existingUser == nil && !international {
+		return nil, nil, authErrors.ErrInvalidPhoneFormat
+	}
+	var metadata map[string]interface{}
+	if existingUser == nil {
+		metadata, err = validateIdentityCreate(ctx, s.identity, projectID, req.Metadata)
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	if s.providerRepo != nil {
+		if errors.Is(lookupErr, authErrors.ErrUserNotFound) {
+			cfg, cfgErr := s.providerRepo.FindByProvider(ctx, projectID, authModel.ProviderPhone)
+			if cfgErr != nil && !errors.Is(cfgErr, authErrors.ErrProviderNotFound) {
+				return nil, nil, fmt.Errorf("load phone registration policy: %w", cfgErr)
+			}
+			if cfgErr == nil && !providerConfigFlag(cfg.Config, "allow_registration") {
+				return nil, nil, extErrors.ErrRegistrationDisabled
+			}
+		}
+	}
+
+	// A full device limit must not cost the user their code.
+	if existingUser != nil && s.policyEngine != nil {
+		if decision, err := s.policyEngine.EvaluateSession(ctx, projectID, existingUser.ID); err == nil && decision != nil && !decision.Allow {
+			return nil, nil, decision.Error
+		}
 	}
 
 	var user *authModel.AuthUser
 
 	err = s.consumePhoneOTP(ctx, otp, req.Code, func() error {
-		// Find or create the user for this phone number.
-		existing, err := s.userRepo.FindByPhone(ctx, req.Phone, projectID)
-		if err == nil {
-			user = existing
+		// The lookup above distinguished not-found from a database failure
+		// before consuming the challenge. A real account cannot fall through
+		// into auto-registration on a transient lookup error.
+		if existingUser != nil {
+			user = existingUser
 			return nil
 		}
 		// First-time phone login: auto-create account.
@@ -130,6 +304,7 @@ func (s *phoneService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 			Provider:      "phone",
 			FullName:      "",
 			PhoneVerified: true,
+			Metadata:      metadata,
 		})
 		if err != nil {
 			return fmt.Errorf("phoneService.Login create user: %w", err)
@@ -235,7 +410,7 @@ func (s *phoneService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 	}
 
 	return &extDto.AuthResult{
-		User:         user,
+		User:         publicIdentity(ctx, s.identity, user),
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,
 		TokenType:    "Bearer",
@@ -244,27 +419,24 @@ func (s *phoneService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 }
 
 func (s *phoneService) ChangePhone(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, req *extDto.ChangePhoneRequest, ip string) error {
+	canonical, international, err := phoneInput(req.NewPhone)
+	if err != nil {
+		return err
+	}
+	if !international {
+		return authErrors.ErrInvalidPhoneFormat
+	}
+	req.NewPhone = canonical
 	user, err := s.userRepo.FindByID(ctx, userID, projectID)
 	if err != nil {
 		return extErrors.ErrAccountNotFound
 	}
 
-	// Require current password to initiate phone change.
-	var currentEmail string
-	if user.Email != nil {
-		currentEmail = *user.Email
-	}
-	if currentEmail != "" {
-		userWithPwd, err := s.userRepo.FindByEmailForAuth(ctx, currentEmail, projectID)
-		if err != nil {
-			return extErrors.ErrInvalidCredentials
-		}
-		if err := bcrypt.CompareHashAndPassword([]byte(userWithPwd.PasswordHash), []byte(req.Password)); err != nil {
-			return extErrors.ErrInvalidCredentials
-		}
+	if err := verifyContactChangeReauthLimited(ctx, s.userRepo, s.sessionSvc, s.throttle, ip, user, projectID, req.Password); err != nil {
+		return err
 	}
 
-	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, req.NewPhone, ip, "")
+	format, length, ttl, _, policyErr := evaluateOTPSend(ctx, s.policyEngine, projectID, "sms", req.NewPhone, ip, "")
 	if policyErr != nil {
 		return policyErr
 	}
@@ -285,20 +457,33 @@ func (s *phoneService) ChangePhone(ctx context.Context, projectID uuid.UUID, use
 }
 
 func (s *phoneService) ConfirmPhoneChange(ctx context.Context, projectID uuid.UUID, userID uuid.UUID, req *extDto.ConfirmPhoneChangeRequest) error {
+	canonical, international, err := phoneInput(req.NewPhone)
+	if err != nil {
+		return err
+	}
+	if !international {
+		return authErrors.ErrInvalidPhoneFormat
+	}
+	req.NewPhone = canonical
 	otp, err := s.otpRepo.FindLatest(ctx, projectID, req.NewPhone, extModel.OTPPurposeChangePhone)
 	if err != nil {
 		return extErrors.ErrOTPNotFound
 	}
+	if otp.UserID == nil || *otp.UserID != userID {
+		return extErrors.ErrOTPNotFound
+	}
 
-	return s.consumePhoneOTP(ctx, otp, req.Code, func() error {
-		if err := s.userRepo.UpdatePhone(ctx, userID, projectID, req.NewPhone); err != nil {
-			return err
-		}
-		bgCtx := context.Background()
-		go s.tracking.RecordActivity(bgCtx, userID, projectID,
-			authModel.EventPhoneChanged, "", "", map[string]string{"new_phone": req.NewPhone})
-		return nil
-	})
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, projectID, "sms")
+	if err != nil {
+		return err
+	}
+	if err := s.otpRepo.VerifyAndLinkContact(ctx, otp.ID, projectID, userID, req.NewPhone, extModel.OTPChannelSMS, req.Code, maxAttempts); err != nil {
+		return err
+	}
+	bgCtx := context.Background()
+	go s.tracking.RecordActivity(bgCtx, userID, projectID,
+		authModel.EventPhoneChanged, "", "", map[string]string{"new_phone": req.NewPhone})
+	return nil
 }
 
 // ── OTP helper ────────────────────────────────────────────────────────────────
@@ -307,18 +492,12 @@ func (s *phoneService) consumePhoneOTP(ctx context.Context, otp *extModel.AuthOT
 	if otp.IsExpired() {
 		return extErrors.ErrOTPExpired
 	}
-	maxAttempts := otpMaxAttempts(ctx, s.policyEngine, otp.ProjectID)
-	if otp.Attempts >= maxAttempts {
-		return extErrors.ErrOTPMaxAttempts
+	maxAttempts, err := otpMaxAttempts(ctx, s.policyEngine, otp.ProjectID, "sms")
+	if err != nil {
+		return err
 	}
-
-	if err := bcrypt.CompareHashAndPassword([]byte(otp.CodeHash), []byte(code)); err != nil {
-		_ = s.otpRepo.IncrementAttempts(ctx, otp.ID)
-		return extErrors.ErrOTPInvalid
-	}
-
-	if err := s.otpRepo.MarkUsed(ctx, otp.ID); err != nil {
-		return fmt.Errorf("consumePhoneOTP mark used: %w", err)
+	if err := s.otpRepo.VerifyAndConsume(ctx, otp.ID, otp.ProjectID, code, maxAttempts); err != nil {
+		return err
 	}
 
 	if onSuccess != nil {

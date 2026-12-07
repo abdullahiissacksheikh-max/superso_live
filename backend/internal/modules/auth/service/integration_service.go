@@ -2,7 +2,10 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"superso.io/core/pkg/messaging"
+	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/auth/dto"
@@ -19,6 +22,7 @@ type IntegrationService interface {
 	UpsertResend(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertResendRequest) (*dto.IntegrationResponse, error)
 	UpsertAfricasTalking(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertAfricasTalkingRequest) (*dto.IntegrationResponse, error)
 	UpsertHormuud(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertHormuudRequest) (*dto.IntegrationResponse, error)
+	VerifyHormuud(ctx context.Context, projectID, developerID uuid.UUID) (*dto.IntegrationResponse, error)
 	UpsertGoogleIntegration(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertGoogleIntegrationRequest) (*dto.IntegrationResponse, error)
 	UpsertFacebookIntegration(ctx context.Context, projectID, developerID uuid.UUID, req *dto.UpsertFacebookIntegrationRequest) (*dto.IntegrationResponse, error)
 	DeleteIntegration(ctx context.Context, projectID, developerID uuid.UUID, id uuid.UUID) error
@@ -158,9 +162,21 @@ func (s *integrationService) UpsertHormuud(ctx context.Context, projectID, devel
 		return nil, err
 	}
 
-	encPassword, err := crypto.Encrypt(s.encKey, req.Password)
-	if err != nil {
-		return nil, authErrors.ErrEncryptionFailed
+	existing, findErr := s.repo.FindByProvider(ctx, projectID, model.IntegrationProviderHormuud)
+	if findErr != nil && !errors.Is(findErr, authErrors.ErrIntegrationNotFound) {
+		return nil, fmt.Errorf("integrationService.UpsertHormuud: %w", findErr)
+	}
+	var encPassword string
+	var err error
+	if req.Password != "" {
+		if encPassword, err = crypto.Encrypt(s.encKey, req.Password); err != nil {
+			return nil, authErrors.ErrEncryptionFailed
+		}
+	} else if existing != nil {
+		encPassword, _ = existing.Credentials["password_enc"].(string)
+	}
+	if encPassword == "" {
+		return nil, authErrors.ErrPasswordRequired
 	}
 
 	authType := req.AuthType
@@ -186,9 +202,72 @@ func (s *integrationService) UpsertHormuud(ctx context.Context, projectID, devel
 		},
 	}
 
+	// Enabling requires the credentials to pass verification first. On failure
+	// the configuration is still saved, disabled, so nothing has to be re-entered.
+	var verifyErr error
+	if req.Enabled {
+		verifyErr = s.verifyHormuud(ctx, i)
+		if verifyErr != nil {
+			i.Enabled = false
+		}
+	}
 	saved, err := s.repo.Upsert(ctx, i)
 	if err != nil {
 		return nil, fmt.Errorf("integrationService.UpsertHormuud: %w", err)
+	}
+	if verifyErr != nil {
+		return nil, fmt.Errorf("%w: %s", authErrors.ErrProviderVerificationFailed, verifyErr.Error())
+	}
+	r := dto.ToIntegrationResponse(saved, safeConfig(saved.Credentials))
+	return &r, nil
+}
+
+// verifyHormuud checks the stored credentials against the Hormuud token
+// endpoint (no SMS is sent) and records the outcome on i. Basic auth has no
+// documented check without sending, so it is recorded as unverified.
+func (s *integrationService) verifyHormuud(ctx context.Context, i *model.AuthIntegration) error {
+	adapter, err := messaging.NewSMSProvider(model.IntegrationProviderHormuud, i.Credentials, s.encKey)
+	if err != nil {
+		return err
+	}
+	h, ok := adapter.(*messaging.HormuudAdapter)
+	if !ok {
+		return errors.New("unexpected Hormuud adapter")
+	}
+	vctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	err = h.VerifyCredentials(vctx)
+	result := "verified"
+	switch {
+	case err == nil:
+	case errors.Is(err, messaging.ErrHormuudVerifyUnsupported):
+		result, err = "unverifiable_basic_auth", nil
+	case errors.Is(err, messaging.ErrHormuudAuthFailed):
+		result = "authentication_failed"
+	default:
+		result = "gateway_unreachable"
+	}
+	i.Credentials["verification"] = result
+	i.Credentials["verified_at"] = time.Now().UTC().Format(time.RFC3339)
+	return err
+}
+
+// VerifyHormuud re-checks the saved credentials and records the result.
+func (s *integrationService) VerifyHormuud(ctx context.Context, projectID, developerID uuid.UUID) (*dto.IntegrationResponse, error) {
+	if err := s.projectRepo.assertOwnership(ctx, projectID, developerID); err != nil {
+		return nil, err
+	}
+	i, err := s.repo.FindByProvider(ctx, projectID, model.IntegrationProviderHormuud)
+	if err != nil {
+		return nil, err
+	}
+	verifyErr := s.verifyHormuud(ctx, i)
+	if verifyErr != nil {
+		i.Enabled = false
+	}
+	saved, err := s.repo.Upsert(ctx, i)
+	if err != nil {
+		return nil, fmt.Errorf("integrationService.VerifyHormuud: %w", err)
 	}
 	r := dto.ToIntegrationResponse(saved, safeConfig(saved.Credentials))
 	return &r, nil

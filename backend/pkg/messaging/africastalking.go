@@ -13,6 +13,19 @@ import (
 
 const africasTalkingSMSURL = "https://api.africastalking.com/version1/messaging"
 
+// AfricasTalkingSandboxURL is Africa's Talking's free sandbox. The provider
+// reserves the username "sandbox" for it; sandbox messages are not delivered
+// or charged.
+const AfricasTalkingSandboxURL = "https://api.sandbox.africastalking.com/version1/messaging"
+
+// AfricasTalkingEndpoint picks the sandbox for the reserved sandbox username.
+func AfricasTalkingEndpoint(username string) string {
+	if username == "sandbox" {
+		return AfricasTalkingSandboxURL
+	}
+	return africasTalkingSMSURL
+}
+
 // AfricasTalkingAdapter sends SMS via the Africa's Talking HTTP API.
 type AfricasTalkingAdapter struct {
 	apiKey   string
@@ -47,7 +60,7 @@ func (a *AfricasTalkingAdapter) Send(ctx context.Context, msg SMSMessage) (SMSSe
 		form.Set("from", msg.From)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, africasTalkingSMSURL, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, AfricasTalkingEndpoint(a.username), strings.NewReader(form.Encode()))
 	if err != nil {
 		return SMSSendResult{Status: "failed", Error: err.Error()}, fmt.Errorf("africastalking: build request: %w", err)
 	}

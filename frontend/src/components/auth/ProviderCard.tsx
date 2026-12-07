@@ -1,9 +1,11 @@
 import type { AuthProvider, ProviderType } from '../../types/auth-module.types';
-import { PROVIDER_LABELS, providerStateLabel, providerStateColor } from '../../types/auth-module.types';
+import { PROVIDER_LABELS } from '../../types/auth-module.types';
+import type { ProviderReadiness } from '../../pages/projects/auth/providerReadiness';
 
 interface Props {
   provider: ProviderType;
   data: AuthProvider | null; // null = not configured yet
+  readiness: ProviderReadiness;
   onManage: () => void;
 }
 
@@ -40,11 +42,10 @@ function ProviderIcon({ provider }: { provider: ProviderType }) {
   }
 }
 
-export default function ProviderCard({ provider, data, onManage }: Props) {
-  const state = data?.state ?? 'not_configured';
-  const isConfigured = state !== 'not_configured';
-  const stateColor = providerStateColor(state);
-  const label = providerStateLabel(state);
+export default function ProviderCard({ provider, data, readiness, onManage }: Props) {
+  const isConfigured = Boolean(data && data.id !== '00000000-0000-0000-0000-000000000000');
+  const stateColor = readiness.color;
+  const label = readiness.label;
 
   return (
     <div style={{
@@ -103,6 +104,9 @@ export default function ProviderCard({ provider, data, onManage }: Props) {
               {label}
             </span>
           </div>
+          <p style={{ margin: '5px 0 0', maxWidth: 420, fontSize: 'var(--text-xs)', lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+            {readiness.detail}
+          </p>
         </div>
       </div>
 

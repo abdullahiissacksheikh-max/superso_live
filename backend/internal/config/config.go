@@ -55,7 +55,8 @@ type MediaConfig struct {
 func Load() (*Config, error) {
 	// The production service provides its own environment file. Keep dotenv
 	// loading for local development and standalone tools.
-	if os.Getenv("APP_ENV") != "production" {
+	// Staging never reads .env: that file belongs to Development.
+	if env := os.Getenv("APP_ENV"); env != "production" && env != "staging" {
 		_ = godotenv.Load()
 	}
 
@@ -120,6 +121,11 @@ func (c *Config) validate() error {
 			return err
 		}
 	}
+	if c.AppEnv != "production" {
+		if err := validateLocalDatabaseURL(c.AppEnv, c.DatabaseURL, os.Getenv("DATABASE_EXPECTED_HOST")); err != nil {
+			return err
+		}
+	}
 	if c.JWTSecret == "" {
 		return fmt.Errorf("JWT_SECRET is required but not set")
 	}
@@ -143,6 +149,34 @@ func validateProductionDatabaseURL(value string) error {
 	password, ok := u.User.Password()
 	if !ok || strings.TrimSpace(password) == "" || password == "YOUR_PASSWORD" {
 		return fmt.Errorf("production DATABASE_URL requires the privately configured VPS database password")
+	}
+	return nil
+}
+
+// validateLocalDatabaseURL keeps non-production modes away from the known
+// Production database identity and, when DATABASE_EXPECTED_HOST is set (it is
+// mandatory for staging), away from any other stage's database. Errors never
+// include the connection string.
+func validateLocalDatabaseURL(env, value, expectedHost string) error {
+	if env == "staging" && expectedHost == "" {
+		return fmt.Errorf("DATABASE_EXPECTED_HOST is required when APP_ENV=staging")
+	}
+	u, err := url.Parse(value)
+	if err != nil {
+		return fmt.Errorf("DATABASE_URL is not a valid URL")
+	}
+	host := strings.ToLower(u.Hostname())
+	user := ""
+	if u.User != nil {
+		user = u.User.Username()
+	}
+	query := u.Query()
+	if u.Path == "/superso_production" || user == "superso_live" || strings.HasSuffix(host, "superso.live") ||
+		query.Get("dbname") == "superso_production" || query.Get("user") == "superso_live" {
+		return fmt.Errorf("DATABASE_URL targets the Production database; refused for APP_ENV=%s", env)
+	}
+	if expectedHost != "" && (host != strings.ToLower(expectedHost) || query.Has("host") || query.Has("hostaddr") || query.Has("service")) {
+		return fmt.Errorf("DATABASE_URL host does not match DATABASE_EXPECTED_HOST for APP_ENV=%s", env)
 	}
 	return nil
 }

@@ -15,6 +15,7 @@
 package service
 
 import (
+	"superso.io/core/internal/modules/auth/credit"
 	"superso.io/core/internal/database"
 	authRepo "superso.io/core/internal/modules/auth/repository"
 	extRepo "superso.io/core/internal/modules/extauth/repository"
@@ -28,6 +29,7 @@ type AuthServices struct {
 	Integration         IntegrationService
 	Provider            ProviderService
 	User                UserService
+	Identity            IdentityService
 	Template            TemplateService
 	Settings            SettingsService
 	SecurityPolicy      SecurityPolicyService
@@ -58,6 +60,7 @@ func NewAuthServices(
 	integrationRepo       := authRepo.NewIntegrationRepository(db)
 	providerRepo          := authRepo.NewProviderRepository(db)
 	userRepo              := authRepo.NewUserRepository(db)
+	identitySvc           := NewIdentityService(authRepo.NewIdentityFieldRepository(db), checker)
 	templateRepo          := authRepo.NewTemplateRepository(db)
 	settingsRepo          := authRepo.NewSettingsRepository(db)
 	securityPolicyRepo    := authRepo.NewSecurityPolicyRepository(db)
@@ -72,7 +75,8 @@ func NewAuthServices(
 	return &AuthServices{
 		Integration:        NewIntegrationService(integrationRepo, checker, encKey),
 		Provider:           NewProviderService(providerRepo, checker),
-		User:               NewUserService(userRepo, checker),
+		User:               NewUserService(userRepo, checker, identitySvc, sessionRepo),
+		Identity:           identitySvc,
 		Template:           NewTemplateService(templateRepo, checker),
 		Settings:           NewSettingsService(settingsRepo, checker),
 		SecurityPolicy:     NewSecurityPolicyService(securityPolicyRepo, checker),
@@ -81,7 +85,7 @@ func NewAuthServices(
 		WebhookAdmin:       NewWebhookAdminService(webhookRepo, checker, encKey),
 		Webhook:            NewWebhookService(webhookRepo, jwtSecret),
 		Usage:              NewUsageService(db, checker),
-		MessageLog:         NewMessageLogService(messageLogRepo, integrationRepo, checker, encKey),
+		MessageLog:         NewMessageLogService(messageLogRepo, integrationRepo, checker, encKey, credit.NewGate(db)),
 		UserTracking:       NewUserTrackingService(sessionRepo, deviceRepo, activityRepo, overrideRepo, checker),
 	}
 }

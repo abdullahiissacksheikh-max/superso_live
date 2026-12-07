@@ -21,6 +21,8 @@ const (
 type OTPPolicy struct {
 	ID        uuid.UUID `json:"id"`
 	ProjectID uuid.UUID `json:"project_id"`
+	// Nil preserves the legacy shared limits for projects created before vNext.
+	EmailPolicy *EmailOTPPolicy `json:"email_policy,omitempty"`
 
 	// ── OTP generation ────────────────────────────────────────────────────────
 	OTPLength        int       `json:"otp_length"`         // 4–8 digits
@@ -53,27 +55,74 @@ type OTPPolicy struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// EmailOTPPolicy overrides only email challenge limits. SMS keeps the legacy
+// project policy. This is stored with that policy, so no second settings owner
+// or conflicting dashboard control exists.
+type EmailOTPPolicy struct {
+	ProjectHourCap           int `json:"project_hour_cap,omitempty"`
+	ProjectDayCap            int `json:"project_day_cap,omitempty"`
+	ProjectMonthCap          int `json:"project_month_cap,omitempty"`
+	ExpiryMinutes            int `json:"expiry_minutes"`
+	MaxVerificationAttempts  int `json:"max_verification_attempts"`
+	LockDurationMinutes      int `json:"lock_duration_minutes"`
+	MinResendIntervalSeconds int `json:"min_resend_interval_seconds"`
+	MaxPerMinute             int `json:"max_per_minute"`
+	MaxPerHour               int `json:"max_per_hour"`
+	MaxPerDay                int `json:"max_per_day"`
+	MaxPerIPPerHour          int `json:"max_per_ip_per_hour"`
+	MaxPerEmailPerHour       int `json:"max_per_email_per_hour"`
+	MaxPerDevicePerHour      int `json:"max_per_device_per_hour"`
+}
+
+func DefaultEmailOTPPolicy() *EmailOTPPolicy {
+	return &EmailOTPPolicy{ExpiryMinutes: 10, MaxVerificationAttempts: 5, LockDurationMinutes: 60,
+		MinResendIntervalSeconds: 30, MaxPerMinute: 6, MaxPerHour: 30, MaxPerDay: 100,
+		MaxPerIPPerHour: 30, MaxPerEmailPerHour: 6, MaxPerDevicePerHour: 30}
+}
+
+// ForChannel returns a detached effective policy. Existing projects with no
+// email override retain their previous behavior until the owner saves one.
+func (p *OTPPolicy) ForChannel(channel string) *OTPPolicy {
+	copy := *p
+	if channel != "email" || p.EmailPolicy == nil {
+		return &copy
+	}
+	e := p.EmailPolicy
+	copy.OTPExpiryMinutes = e.ExpiryMinutes
+	copy.MaxVerificationAttempts = e.MaxVerificationAttempts
+	copy.LockDurationMinutes = e.LockDurationMinutes
+	copy.MinResendIntervalSeconds = e.MinResendIntervalSeconds
+	copy.MaxPerMinute = e.MaxPerMinute
+	copy.MaxPerHour = e.MaxPerHour
+	copy.MaxPerDay = e.MaxPerDay
+	copy.MaxPerIPPerHour = e.MaxPerIPPerHour
+	copy.MaxPerEmailPerHour = e.MaxPerEmailPerHour
+	copy.MaxPerDevicePerHour = e.MaxPerDevicePerHour
+	return &copy
+}
+
 // DefaultOTPPolicy returns a production-safe OTP policy for a new project.
 func DefaultOTPPolicy(projectID uuid.UUID) *OTPPolicy {
 	return &OTPPolicy{
-		ProjectID:               projectID,
-		OTPLength:               6,
-		OTPFormat:               OTPFormatNumeric,
-		OTPExpiryMinutes:        10,
-		MaxVerificationAttempts: 5,
-		LockDurationMinutes:     30,
-		PermanentLockThreshold:  3,
+		ProjectID:                projectID,
+		EmailPolicy:              DefaultEmailOTPPolicy(),
+		OTPLength:                6,
+		OTPFormat:                OTPFormatNumeric,
+		OTPExpiryMinutes:         10,
+		MaxVerificationAttempts:  5,
+		LockDurationMinutes:      30,
+		PermanentLockThreshold:   3,
 		MinResendIntervalSeconds: 60,
-		MaxPerMinute:            3,
-		MaxPerHour:              10,
-		MaxPerDay:               20,
-		MaxPerIPPerHour:         10,
-		MaxPerEmailPerHour:      5,
-		MaxPerPhonePerHour:      5,
-		MaxPerDevicePerHour:     10,
-		RateLimitMessage:        "Too many requests. Please try again later.",
-		CooldownMessage:         "Please wait before requesting a new code.",
-		LockMessage:             "Too many failed attempts. Please try again later.",
+		MaxPerMinute:             3,
+		MaxPerHour:               10,
+		MaxPerDay:                20,
+		MaxPerIPPerHour:          10,
+		MaxPerEmailPerHour:       5,
+		MaxPerPhonePerHour:       5,
+		MaxPerDevicePerHour:      10,
+		RateLimitMessage:         "Too many requests. Please try again later.",
+		CooldownMessage:          "Please wait before requesting a new code.",
+		LockMessage:              "Too many failed attempts. Please try again later.",
 	}
 }
 

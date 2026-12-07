@@ -3,10 +3,12 @@ import type {
   AuthIntegration,
   AuthProvider,
   AuthUser,
+  IdentityField,
   AuthUserListResponse,
   AuthTemplate,
   AuthSettings,
   AuthUsage,
+  HormuudCredits,
   AuthUserFilters,
   CreateUserPayload,
   UpsertResendPayload,
@@ -28,6 +30,18 @@ import type {
   SecurityPolicy,
   UserSecurityOverride,
   UpsertUserSecurityOverridePayload,
+  UsageMetrics,
+  UsageMetricsPeriod,
+  SmsLimits,
+  SmsLimitsPayload,
+  SmsCreditAccountList,
+  SmsCreditAccountDetail,
+  SmsCreditAccount,
+  CreateSmsCreditAccountPayload,
+  UpdateSmsCreditAccountPayload,
+  CreateSmsCreditPackagePayload,
+  SmsCreditTariff,
+  CreateSmsCreditReconciliationPayload,
 } from '../types/auth-module.types';
 
 // ── Helper ────────────────────────────────────────────────────────────────────
@@ -65,6 +79,11 @@ export const authIntegrationService = {
 
   upsertHormuud(projectId: string, payload: UpsertHormuudPayload): Promise<AuthIntegration> {
     return api.put(`${base(projectId)}/integrations/hormuud`, payload).then((r) => r.data.data);
+  },
+
+  /** Re-checks stored Hormuud credentials against the token endpoint. Sends no SMS. */
+  verifyHormuud(projectId: string): Promise<AuthIntegration> {
+    return api.post(`${base(projectId)}/integrations/hormuud/verify`).then((r) => r.data.data);
   },
 
   delete(projectId: string, id: string): Promise<void> {
@@ -122,6 +141,14 @@ export const authUserService = {
     return api.get(`${base(projectId)}/users/${userId}`).then((r) => r.data.data);
   },
 
+  setRole(projectId: string, userId: string, role: string): Promise<AuthUser> {
+    return api.patch(`${base(projectId)}/users/${userId}/role`, { role }).then((r) => r.data.data);
+  },
+
+  updateMetadata(projectId: string, userId: string, metadata: Record<string, string | number | boolean>): Promise<AuthUser> {
+    return api.patch(`${base(projectId)}/users/${userId}/metadata`, { metadata }).then((r) => r.data.data);
+  },
+
   disable(projectId: string, userId: string): Promise<AuthUser> {
     return api.post(`${base(projectId)}/users/${userId}/disable`).then((r) => r.data.data);
   },
@@ -165,6 +192,15 @@ export const authUserService = {
   },
 };
 
+export const authIdentityFieldService = {
+  list(projectId: string): Promise<IdentityField[]> {
+    return api.get(`${base(projectId)}/identity/fields`).then((r) => r.data.data);
+  },
+  replace(projectId: string, fields: IdentityField[]): Promise<IdentityField[]> {
+    return api.put(`${base(projectId)}/identity/fields`, { fields }).then((r) => r.data.data);
+  },
+};
+
 // ── Template service ──────────────────────────────────────────────────────────
 
 export const authTemplateService = {
@@ -198,6 +234,44 @@ export const authSettingsService = {
 export const authUsageService = {
   get(projectId: string): Promise<AuthUsage> {
     return api.get(`${base(projectId)}/usage`).then((r) => r.data.data);
+  },
+  getCredits(projectId: string): Promise<HormuudCredits> {
+    return api.get(`${base(projectId)}/usage/credits`).then((r) => r.data.data);
+  },
+  getMetrics(projectId: string, period: UsageMetricsPeriod): Promise<UsageMetrics> {
+    return api.get(`${base(projectId)}/usage/metrics`, { params: { period } }).then((r) => r.data.data);
+  },
+};
+
+// ── SMS limits and Hormuud credit ledger (owner-only) ─────────────────────────
+
+export const authSmsService = {
+  getLimits(projectId: string): Promise<SmsLimits> {
+    return api.get(`${base(projectId)}/sms/limits`).then((r) => r.data.data);
+  },
+  updateLimits(projectId: string, payload: SmsLimitsPayload): Promise<SmsLimits> {
+    return api.put(`${base(projectId)}/sms/limits`, payload).then((r) => r.data.data);
+  },
+  listCreditAccounts(projectId: string): Promise<SmsCreditAccountList> {
+    return api.get(`${base(projectId)}/sms/credit/accounts`).then((r) => r.data.data);
+  },
+  createCreditAccount(projectId: string, payload: CreateSmsCreditAccountPayload): Promise<SmsCreditAccount> {
+    return api.post(`${base(projectId)}/sms/credit/accounts`, payload).then((r) => r.data.data);
+  },
+  getCreditAccount(projectId: string, accountId: string): Promise<SmsCreditAccountDetail> {
+    return api.get(`${base(projectId)}/sms/credit/accounts/${encodeURIComponent(accountId)}`).then((r) => r.data.data);
+  },
+  updateCreditAccount(projectId: string, accountId: string, payload: UpdateSmsCreditAccountPayload): Promise<SmsCreditAccountDetail> {
+    return api.put(`${base(projectId)}/sms/credit/accounts/${encodeURIComponent(accountId)}`, payload).then((r) => r.data.data);
+  },
+  addPackage(projectId: string, accountId: string, payload: CreateSmsCreditPackagePayload): Promise<SmsCreditAccountDetail> {
+    return api.post(`${base(projectId)}/sms/credit/accounts/${encodeURIComponent(accountId)}/packages`, payload).then((r) => r.data.data);
+  },
+  upsertTariff(projectId: string, accountId: string, payload: SmsCreditTariff): Promise<SmsCreditAccountDetail> {
+    return api.put(`${base(projectId)}/sms/credit/accounts/${encodeURIComponent(accountId)}/tariffs`, payload).then((r) => r.data.data);
+  },
+  addReconciliation(projectId: string, accountId: string, payload: CreateSmsCreditReconciliationPayload): Promise<SmsCreditAccountDetail> {
+    return api.post(`${base(projectId)}/sms/credit/accounts/${encodeURIComponent(accountId)}/reconciliations`, payload).then((r) => r.data.data);
   },
 };
 

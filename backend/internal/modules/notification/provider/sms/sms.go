@@ -15,6 +15,7 @@ import (
 	"time"
 
 	notificationprovider "superso.io/core/internal/modules/notification/provider"
+	"superso.io/core/pkg/messaging"
 )
 
 // ── Africa's Talking ──────────────────────────────────────────────────────────
@@ -86,7 +87,7 @@ func (p *AfricasTalkingProvider) Send(ctx context.Context, msg notificationprovi
 		form.Set("from", p.senderID)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, atEndpoint, strings.NewReader(form.Encode()))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, messaging.AfricasTalkingEndpoint(p.username), strings.NewReader(form.Encode()))
 	if err != nil {
 		return notificationprovider.Result{Status: "failed", ErrorMessage: err.Error()}, err
 	}
@@ -99,7 +100,8 @@ func (p *AfricasTalkingProvider) Send(ctx context.Context, msg notificationprovi
 	if err != nil {
 		humanMsg := fmt.Sprintf("Africa's Talking SMS network error: %s", err.Error())
 		slog.Error("africastalking: http request failed", "error", err)
-		return notificationprovider.Result{Status: "failed", ErrorMessage: humanMsg}, fmt.Errorf("%s", humanMsg)
+		// Wrapped so the dispatcher can classify the outcome as uncertain.
+		return notificationprovider.Result{Status: "failed", ErrorMessage: humanMsg}, fmt.Errorf("Africa's Talking SMS network error: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -160,15 +162,18 @@ func (p *AfricasTalkingProvider) Send(ctx context.Context, msg notificationprovi
 
 // ── Hormuud ───────────────────────────────────────────────────────────────────
 
+// HormuudProvider wraps the verified Hormuud adapter. It is prepaid, so it is
+// only dispatched through the credit ledger (Sender); Send itself refuses.
 type HormuudProvider struct {
-	apiKey   string
-	username string
-	senderID string
+	sender messaging.SMSProvider
 }
 
-func NewHormuudProvider(apiKey, username, senderID string) *HormuudProvider {
-	return &HormuudProvider{apiKey: apiKey, username: username, senderID: senderID}
+func NewHormuudProvider(sender messaging.SMSProvider) *HormuudProvider {
+	return &HormuudProvider{sender: sender}
 }
+
+// Sender returns the adapter for ledger-controlled dispatch.
+func (p *HormuudProvider) Sender() messaging.SMSProvider { return p.sender }
 
 func (p *HormuudProvider) Channel() string      { return "sms" }
 func (p *HormuudProvider) ProviderName() string { return "hormuud" }
@@ -204,52 +209,9 @@ func humanizeHormuudError(httpStatus int, rawBody string) string {
 	return fmt.Sprintf("Hormuud SMS delivery failed with HTTP %d.", httpStatus)
 }
 
-// Hormuud uses Africa's Talking protocol (same API shape, different endpoint).
+// Send refuses: an unreserved Hormuud send would spend prepaid credit
+// without accounting. The notification worker uses Sender via the ledger.
 func (p *HormuudProvider) Send(ctx context.Context, msg notificationprovider.Message) (notificationprovider.Result, error) {
-	form := url.Values{}
-	form.Set("username", p.username)
-	form.Set("to", msg.RecipientRef)
-	form.Set("message", msg.Body)
-	if p.senderID != "" {
-		form.Set("from", p.senderID)
-	}
-
-	// Hormuud may differ in endpoint; using AT-compatible endpoint as placeholder.
-	endpoint := atEndpoint
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
-	if err != nil {
-		return notificationprovider.Result{Status: "failed", ErrorMessage: err.Error()}, err
-	}
-	req.Header.Set("apiKey", p.apiKey)
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("Accept", "application/json")
-
-	client := &http.Client{Timeout: 15 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		humanMsg := fmt.Sprintf("Hormuud SMS network error: %s", err.Error())
-		slog.Error("hormuud: http request failed", "error", err)
-		return notificationprovider.Result{Status: "failed", ErrorMessage: humanMsg}, fmt.Errorf("%s", humanMsg)
-	}
-	defer resp.Body.Close()
-
-	respBody, _ := io.ReadAll(resp.Body)
-	respBodyStr := strings.TrimSpace(string(respBody))
-
-	if resp.StatusCode >= 400 {
-		humanMsg := humanizeHormuudError(resp.StatusCode, respBodyStr)
-		slog.Error("hormuud: delivery failed",
-			"http_status", resp.StatusCode,
-			"human_message", humanMsg,
-			"raw_body", respBodyStr,
-		)
-		return notificationprovider.Result{
-			Status:       "failed",
-			ErrorMessage: humanMsg,
-			RawResponse:  respBodyStr,
-		}, fmt.Errorf("%s", humanMsg)
-	}
-
-	slog.Info("hormuud: sms sent", "to", msg.RecipientRef)
-	return notificationprovider.Result{Status: "sent"}, nil
+	return notificationprovider.Result{Status: "failed", ErrorMessage: "Hormuud SMS must be dispatched through the prepaid credit ledger"},
+		fmt.Errorf("hormuud send without credit reservation refused")
 }

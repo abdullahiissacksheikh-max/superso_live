@@ -42,9 +42,11 @@ export interface UpsertFacebookIntegrationPayload {
   enabled: boolean;
 }
 
+export type IntegrationVerification = 'verified' | 'authentication_failed' | 'gateway_unreachable' | 'unverifiable_basic_auth';
+
 export interface UpsertHormuudPayload {
   username: string;
-  password: string;          // encrypted server-side; never returned
+  password: string;          // encrypted server-side; never returned. Empty keeps the stored password.
   sender_id?: string;
   default_validity?: number; // TTL in seconds, default 3600
   auth_type: 'bearer_token' | 'basic_auth';
@@ -64,6 +66,8 @@ export interface AuthProvider {
   config: Record<string, unknown>;
   integration_id: string | null;
   state: ProviderState;
+  /** Server-issued OAuth callback to register with Google/Facebook; null/absent when OAuth is not configured on the server. */
+  callback_url?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -78,23 +82,32 @@ export interface UpsertEmailProviderPayload {
   password_policy: 'standard' | 'strong';
   allow_password_reset: boolean;
   integration_id?: string | null;
+  confirm_lockout?: boolean;
 }
 
 export interface UpsertGoogleProviderPayload {
+  redirect_urls?: string[];
+  allow_registration?: boolean;
   is_enabled: boolean;
   integration_id?: string | null;
+  confirm_lockout?: boolean;
 }
 
 export interface UpsertFacebookProviderPayload {
+  redirect_urls?: string[];
+  allow_registration?: boolean;
   is_enabled: boolean;
   integration_id?: string | null;
+  confirm_lockout?: boolean;
 }
 
 export interface UpsertPhoneProviderPayload {
   is_enabled: boolean;
+  allow_registration?: boolean; // unknown-phone auto-registration; omitted preserves existing policy
   otp_length: number;
   otp_expiry: number; // seconds
   integration_id?: string | null;
+  confirm_lockout?: boolean;
 }
 
 // ── User types ────────────────────────────────────────────────────────────────
@@ -112,6 +125,8 @@ export interface AuthUser {
   avatar_url: string | null;
   country: string | null;
   timezone: string | null;
+  role?: string; // Owner-managed profile label; never an authorization grant.
+  metadata?: Record<string, string | number | boolean>;
   verified: boolean;
   phone_verified: boolean;
   disabled: boolean;
@@ -132,6 +147,17 @@ export interface CreateUserPayload {
   provider: ProviderType;
   verified: boolean;
   active: boolean;
+  metadata?: Record<string, string | number | boolean>;
+}
+
+export interface IdentityField {
+  key: string;
+  type: 'string' | 'number' | 'boolean';
+  required: boolean;
+  default_value?: string | number | boolean;
+  visible_to_user: boolean;
+  writable_by_user: boolean;
+  max_length: number;
 }
 
 export interface AuthUserListResponse {
@@ -427,6 +453,25 @@ export interface AuthUsage {
   total_sessions: number;
 }
 
+export interface HormuudCredits {
+  configured: boolean;
+  provider: 'hormuud';
+  send_ready: boolean;
+  accounts: Array<{
+    account_id: string;
+    currency: string;
+    enabled: boolean;
+    shared_account: boolean;
+    project_confirmed_credits: number;
+    project_reserved_credits: number;
+    project_uncertain_credits: number;
+    project_released_credits: number;
+    project_daily_cap?: number | null;
+    project_daily_used_credits: number;
+    next_expiry?: string | null;
+  }>;
+}
+
 // ── Display helpers ───────────────────────────────────────────────────────────
 
 export const PROVIDER_LABELS: Record<ProviderType, string> = {
@@ -466,9 +511,26 @@ export function providerStateColor(state: ProviderState): string {
 
 export type OTPFormat = 'numeric' | 'alphanumeric' | 'alpha';
 
+export interface EmailOTPPolicy {
+  project_hour_cap?: number;
+  project_day_cap?: number;
+  project_month_cap?: number;
+  expiry_minutes: number;
+  max_verification_attempts: number;
+  lock_duration_minutes: number;
+  min_resend_interval_seconds: number;
+  max_per_minute: number;
+  max_per_hour: number;
+  max_per_day: number;
+  max_per_ip_per_hour: number;
+  max_per_email_per_hour: number;
+  max_per_device_per_hour: number;
+}
+
 export interface OTPPolicy {
   id?: string;
   project_id?: string;
+  email_policy?: EmailOTPPolicy | null;
   otp_length: number;
   otp_format: OTPFormat;
   otp_expiry_minutes: number;
@@ -588,3 +650,145 @@ export const ALL_WEBHOOK_EVENTS: string[] = [
   'user.account_locked',
   'user.account_disabled',
 ];
+
+// ── Usage metrics (owner-only, aggregated) ────────────────────────────────────
+
+export type UsageMetricsPeriod = '24h' | '7d' | '30d';
+
+export interface UsageSendMetric {
+  channel: string;
+  provider: string;
+  accepted: number;
+  blocked: number;
+  failed: number;
+  uncertain: number;
+}
+
+export interface UsageOTPMetric {
+  channel: string;
+  issued: number;
+  verified: number;
+  superseded: number;
+  expired_unverified: number;
+  pending: number;
+  failed_attempts: number;
+}
+
+export interface UsageMetrics {
+  period: UsageMetricsPeriod;
+  from: string;
+  to: string;
+  sends: UsageSendMetric[] | null;
+  otp: UsageOTPMetric[] | null;
+}
+
+// ── SMS limits ────────────────────────────────────────────────────────────────
+
+export interface SmsLimitsPayload {
+  hour_cap: number | null;
+  day_cap: number | null;
+  month_cap: number | null;
+  hard_stop: boolean;
+  allowed_prefixes: string[];
+}
+
+export interface SmsLimits extends SmsLimitsPayload {
+  configured: boolean;
+  used_hour: number;
+  used_day: number;
+  used_month: number;
+  updated_at?: string | null;
+}
+
+// ── Hormuud prepaid credit ledger ─────────────────────────────────────────────
+
+export interface SmsCreditAccount {
+  id: string;
+  provider: string;
+  account_ref: string;
+  currency: string;
+  enabled: boolean;
+  hard_stop: boolean;
+  hour_cap: number | null;
+  day_cap: number | null;
+  month_cap: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SmsCreditAccountList {
+  accounts: SmsCreditAccount[] | null;
+  send_ready: boolean;
+}
+
+export interface CreateSmsCreditAccountPayload {
+  account_ref: string;
+  currency: string;
+  enabled: boolean;
+  hour_cap: number | null;
+  day_cap: number | null;
+  month_cap: number | null;
+}
+
+export interface UpdateSmsCreditAccountPayload {
+  enabled: boolean;
+  hour_cap: number | null;
+  day_cap: number | null;
+  month_cap: number | null;
+}
+
+export interface SmsCreditBalance {
+  purchased_credits: number;
+  confirmed_credits: number;
+  reserved_credits: number;
+  uncertain_credits: number;
+  released_credits: number;
+  estimated_available_credits: number;
+  next_expiry?: string | null;
+  provider_confirmed_balance?: number | null;
+  reconciled_at?: string | null;
+}
+
+export interface SmsCreditPackage {
+  id?: string;
+  purchased_credits: number;
+  purchase_minor_units: number;
+  currency: string;
+  purchased_at: string;
+  expires_at: string;
+  source_note: string;
+}
+
+export interface SmsCreditTariff {
+  destination_prefix: string;
+  network_tag: string;
+  tariff_version: string;
+  credits_per_segment: number;
+  enabled: boolean;
+}
+
+export interface SmsCreditReconciliation {
+  provider_confirmed_balance: number;
+  observed_at: string;
+  source_note: string;
+}
+
+export interface SmsCreditAccountDetail {
+  account: SmsCreditAccount;
+  balance: SmsCreditBalance;
+  packages: SmsCreditPackage[] | null;
+  tariffs: SmsCreditTariff[] | null;
+  reconciliations: SmsCreditReconciliation[] | null;
+  send_ready: boolean;
+}
+
+export interface CreateSmsCreditPackagePayload {
+  purchased_credits: number;
+  purchase_minor_units: number;
+  currency: string;
+  purchased_at: string;
+  expires_at: string;
+  source_note: string;
+}
+
+export type CreateSmsCreditReconciliationPayload = SmsCreditReconciliation;

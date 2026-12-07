@@ -7,10 +7,10 @@ import "context"
 
 // SMSMessage is the input for any SMS send operation.
 type SMSMessage struct {
-	To      string // recipient phone number (E.164 preferred)
-	Body    string // message content
-	From    string // sender ID or phone (may be ignored by some gateways)
-	UserID  string // optional: platform user ID for logging
+	To      string            // recipient phone number (E.164 preferred)
+	Body    string            // message content
+	From    string            // sender ID or phone (may be ignored by some gateways)
+	UserID  string            // optional: platform user ID for logging
 	LogMeta map[string]string // optional: extra key/value metadata for message_logs
 }
 
@@ -19,6 +19,8 @@ type SMSSendResult struct {
 	MessageID string // gateway-assigned message ID (empty on failure)
 	Status    string // "sent" | "failed"
 	Error     string // non-empty on failure
+	// Parts is the number of billable SMS parts the gateway reports (0 if unknown).
+	Parts int
 }
 
 // SMSProvider is the interface every SMS gateway adapter must satisfy.

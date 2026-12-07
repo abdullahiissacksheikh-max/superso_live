@@ -2,16 +2,22 @@ package service
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
+	"superso.io/core/internal/modules/auth/credit"
 	"superso.io/core/internal/modules/auth/dto"
 )
 
 // UsageService provides authentication usage metrics for a project.
 type UsageService interface {
 	GetUsage(ctx context.Context, projectID, developerID uuid.UUID) (*dto.UsageResponse, error)
+	GetCreditUsage(ctx context.Context, projectID, developerID uuid.UUID) (*dto.CreditUsageResponse, error)
+	GetMetrics(ctx context.Context, projectID, developerID uuid.UUID, period string) (*dto.UsageMetricsResponse, error)
+	// SMSAdmin returns the limit and ledger manager only to the project owner.
+	SMSAdmin(ctx context.Context, projectID, developerID uuid.UUID) (*credit.Manager, error)
 }
 
 type usageService struct {
@@ -105,4 +111,50 @@ func (s *usageService) GetUsage(ctx context.Context, projectID, developerID uuid
 	}
 
 	return resp, nil
+}
+
+// GetCreditUsage exposes only this project's ledger counters to its owner.
+// Package and account-wide remaining balance are withheld for accounts shared
+// with other projects, which may belong to a different developer.
+func (s *usageService) GetCreditUsage(ctx context.Context, projectID, developerID uuid.UUID) (*dto.CreditUsageResponse, error) {
+	if err := s.projectRepo.assertOwnership(ctx, projectID, developerID); err != nil {
+		return nil, err
+	}
+	out := &dto.CreditUsageResponse{Provider: "hormuud", SendReady: false, Accounts: []dto.ProjectCreditUsage{}}
+	rows, err := s.db.QueryContext(ctx, `SELECT a.id,a.currency,(a.enabled AND l.enabled),l.day_cap,
+		(SELECT COUNT(*)>1 FROM auth_sms_credit_project_limits x WHERE x.account_id=a.id AND x.enabled),
+		COALESCE((SELECT SUM(r.credits) FILTER(WHERE r.state='confirmed') FROM auth_sms_credit_reservations r WHERE r.account_id=a.id AND r.project_id=l.project_id),0),
+		COALESCE((SELECT SUM(r.credits) FILTER(WHERE r.state='reserved') FROM auth_sms_credit_reservations r WHERE r.account_id=a.id AND r.project_id=l.project_id),0),
+		COALESCE((SELECT SUM(r.credits) FILTER(WHERE r.state='uncertain') FROM auth_sms_credit_reservations r WHERE r.account_id=a.id AND r.project_id=l.project_id),0),
+		COALESCE((SELECT SUM(r.credits) FILTER(WHERE r.state='released') FROM auth_sms_credit_reservations r WHERE r.account_id=a.id AND r.project_id=l.project_id),0),
+		COALESCE((SELECT SUM(r.credits) FROM auth_sms_credit_reservations r WHERE r.account_id=a.id AND r.project_id=l.project_id AND r.state<>'released' AND r.created_at>=NOW()-INTERVAL '24 hours'),0),
+		(SELECT MIN(p.expires_at) FROM auth_sms_credit_packages p WHERE p.account_id=a.id AND p.purchased_at<=NOW() AND p.expires_at>NOW())
+		FROM auth_sms_credit_project_limits l JOIN auth_sms_credit_accounts a ON a.id=l.account_id
+		WHERE l.project_id=$1 AND a.provider='hormuud' ORDER BY a.created_at,a.id`, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("usageService.GetCreditUsage: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var row dto.ProjectCreditUsage
+		var cap sql.NullInt64
+		var expiry sql.NullTime
+		if err = rows.Scan(&row.AccountID, &row.Currency, &row.Enabled, &cap, &row.SharedAccount, &row.ProjectConfirmedCredits, &row.ProjectReservedCredits, &row.ProjectUncertainCredits, &row.ProjectReleasedCredits, &row.ProjectDailyUsedCredits, &expiry); err != nil {
+			return nil, fmt.Errorf("usageService.GetCreditUsage scan: %w", err)
+		}
+		if cap.Valid {
+			v := cap.Int64
+			row.ProjectDailyCap = &v
+		}
+		if expiry.Valid {
+			v := expiry.Time
+			row.NextExpiry = &v
+		}
+		out.Accounts = append(out.Accounts, row)
+	}
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+	out.Configured = len(out.Accounts) > 0
+	return out, nil
 }

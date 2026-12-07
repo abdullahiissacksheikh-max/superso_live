@@ -134,6 +134,9 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
     if (!form.name.trim()) errs.name = 'Name is required';
     else if (form.name.length > 100) errs.name = 'Max 100 characters';
     if (form.permissions.length === 0) errs.permissions = 'Select at least one permission';
+    else if (form.permissions.includes('users:admin') && !form.permissions.some(p => p === 'read' || p === 'write' || p === 'delete')) {
+      errs.permissions = 'Users:admin also needs read, write, or delete permission';
+    }
     if (form.expiresIn === 'custom') {
       const iso = localToIso(form.expiresAt);
       if (!iso) errs.expiresAt = 'Date is required';
@@ -148,6 +151,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+    if (form.permissions.includes('users:admin') && !apiKey.permissions.includes('users:admin') && !window.confirm('This change grants privileged user administration. Keep the key only on a trusted server. Continue?')) return;
     const payload: UpdateAPIKeyPayload = {
       name: form.name.trim(),
       description: form.description.trim(),
@@ -251,11 +255,16 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
                       transition: 'all var(--transition-fast)',
                     }}
                   >
-                    {perm}
+                    {perm === 'users:admin' ? 'Users:admin (server only)' : perm}
                   </button>
                 );
               })}
             </div>
+            {form.permissions.includes('users:admin') && (
+              <p role="note" style={{ margin: '8px 0 0', color: 'var(--status-danger-fg)', fontSize: 'var(--text-xs)' }}>
+                Privileged user administration. Keep this key on your server; it can disable, change, and delete project users when paired with action permissions.
+              </p>
+            )}
           </FieldGroup>
 
           <FieldGroup label="Allowed Domains" hint={DOMAIN_HINT} error={errors.domain}>

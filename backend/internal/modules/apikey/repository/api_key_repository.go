@@ -227,15 +227,19 @@ func (r *apiKeyRepository) FindAllByProject(ctx context.Context, projectID uuid.
 	args = append(args, projectID)
 	argIdx++
 
-	// Environment filter via key_prefix
-	if params.Env == "development" {
-		conditions = append(conditions, fmt.Sprintf("ak.key_prefix = $%d", argIdx))
-		args = append(args, "sp_test_")
-		argIdx++
-	} else if params.Env == "production" {
-		conditions = append(conditions, fmt.Sprintf("ak.key_prefix = $%d", argIdx))
-		args = append(args, "sp_live_")
-		argIdx++
+	// Environment filter via key_prefix. Keys issued before the superso_ prefix
+	// keep their stored sp_ prefix and stay filterable.
+	var prefixes []string
+	switch params.Env {
+	case "development":
+		prefixes = []string{"superso_dev_", "sp_test_"}
+	case "production":
+		prefixes = []string{"superso_live_", "sp_live_"}
+	}
+	if len(prefixes) == 2 {
+		conditions = append(conditions, fmt.Sprintf("ak.key_prefix IN ($%d, $%d)", argIdx, argIdx+1))
+		args = append(args, prefixes[0], prefixes[1])
+		argIdx += 2
 	}
 
 	// Status filter

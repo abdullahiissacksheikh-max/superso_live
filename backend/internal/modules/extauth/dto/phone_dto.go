@@ -27,9 +27,10 @@ type VerifyPhoneOTPRequest struct {
 // PhoneLoginRequest authenticates via phone OTP in a single step.
 // Step 1: SendPhoneOTP → Step 2: PhoneLogin (with the received code).
 type PhoneLoginRequest struct {
-	Phone   string            `json:"phone"`
-	Code    string            `json:"code"`
-	Options PhoneLoginOptions `json:"options"`
+	Phone    string                 `json:"phone"`
+	Code     string                 `json:"code"`
+	Options  PhoneLoginOptions      `json:"options"`
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ChangePhoneRequest initiates a phone number change (sends OTP to new number).

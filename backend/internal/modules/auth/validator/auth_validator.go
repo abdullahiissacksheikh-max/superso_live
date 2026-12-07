@@ -2,6 +2,7 @@ package validator
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"superso.io/core/internal/modules/auth/dto"
@@ -67,10 +68,11 @@ func ValidateGoogleIntegration(req *dto.UpsertGoogleIntegrationRequest) Validati
 }
 
 // ValidateHormuud validates a Hormuud SMS integration upsert request.
+var hormuudSender = regexp.MustCompile(`^[A-Za-z0-9 ]{1,11}$`)
+
 func ValidateHormuud(req *dto.UpsertHormuudRequest) ValidationErrors {
 	errs := make(ValidationErrors)
 	req.Username = strings.TrimSpace(req.Username)
-	req.Password = strings.TrimSpace(req.Password)
 	req.SenderID = strings.TrimSpace(req.SenderID)
 	if req.AuthType == "" {
 		req.AuthType = "bearer_token"
@@ -78,8 +80,9 @@ func ValidateHormuud(req *dto.UpsertHormuudRequest) ValidationErrors {
 	if req.Username == "" {
 		errs["username"] = "username is required"
 	}
-	if req.Password == "" {
-		errs["password"] = "password is required"
+	// An empty password keeps the stored one; whitespace is never trimmed from it.
+	if req.SenderID != "" && !hormuudSender.MatchString(req.SenderID) {
+		errs["sender_id"] = "sender_id must be 1-11 letters, digits or spaces"
 	}
 	if req.AuthType != "bearer_token" && req.AuthType != "basic_auth" {
 		errs["auth_type"] = "auth_type must be 'bearer_token' or 'basic_auth'"

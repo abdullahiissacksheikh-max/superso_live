@@ -20,6 +20,9 @@ type AuthUser struct {
 	Provider            string     `json:"provider"`
 	ProviderUID         *string    `json:"provider_uid"`
 	FullName            string     `json:"full_name"`
+	Role                string     `json:"role"` // owner-managed label; does not grant API permissions
+	Metadata            map[string]interface{} `json:"-"` // full internal values; may include owner-only fields
+	PublicMetadata      map[string]interface{} `json:"metadata,omitempty"`
 	Username            *string    `json:"username"`
 	AvatarURL           *string    `json:"avatar_url"`
 	Country             *string    `json:"country"`

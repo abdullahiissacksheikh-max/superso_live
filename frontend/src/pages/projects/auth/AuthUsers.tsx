@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { authUserService } from '../../../services/auth-module.service';
-import type { AuthUser, AuthUserFilters, AuthUserListResponse, CreateUserPayload } from '../../../types/auth-module.types';
+import type { AuthUser, AuthUserFilters, AuthUserListResponse, CreateUserPayload, IdentityField } from '../../../types/auth-module.types';
 import AddUserModal from '../../../components/auth/AddUserModal';
+import IdentityFieldsPanel from '../../../components/auth/IdentityFieldsPanel';
 
 export default function AuthUsers() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -15,20 +16,32 @@ export default function AuthUsers() {
     search: '', provider: '', status: '', sort: 'newest', page: 1, limit: 20,
   });
   const [showAddModal, setShowAddModal] = useState(false);
+  const [identityFields, setIdentityFields] = useState<IdentityField[]>([]);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionBusyId, setActionBusyId] = useState<string | null>(null);
 
   const searchRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestId = useRef(0);
 
   const fetchUsers = useCallback((f: AuthUserFilters) => {
     if (!projectId) return;
+    const request = ++requestId.current;
     setLoading(true);
+    setError(null);
     authUserService.list(projectId, f)
-      .then(setResult)
-      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load users'))
-      .finally(() => setLoading(false));
+      .then((data) => { if (request === requestId.current) setResult(data); })
+      .catch((e) => { if (request === requestId.current) setError(e instanceof Error ? e.message : 'Failed to load users'); })
+      .finally(() => { if (request === requestId.current) setLoading(false); });
   }, [projectId]);
 
-  useEffect(() => { fetchUsers(filters); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    fetchUsers(filters);
+    return () => {
+      requestId.current++;
+      if (searchRef.current) clearTimeout(searchRef.current);
+    };
+  }, [fetchUsers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Close menu on outside click
   useEffect(() => {
@@ -61,20 +74,45 @@ export default function AuthUsers() {
     fetchUsers(filters);
   }
 
-  async function handleDisable(userId: string) {
-    await authUserService.disable(projectId!, userId);
-    fetchUsers(filters);
+  async function handleDisable(user: AuthUser) {
+    if (!window.confirm(`Disable ${user.full_name || user.email || user.phone || 'this user'}? Existing sessions may be revoked by the server.`)) return;
+    setActionBusyId(user.id);
+    setActionError(null);
+    try {
+      await authUserService.disable(projectId!, user.id);
+      fetchUsers(filters);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to disable user');
+    } finally {
+      setActionBusyId(null);
+    }
   }
 
   async function handleEnable(userId: string) {
-    await authUserService.enable(projectId!, userId);
-    fetchUsers(filters);
+    setActionBusyId(userId);
+    setActionError(null);
+    try {
+      await authUserService.enable(projectId!, userId);
+      fetchUsers(filters);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to enable user');
+    } finally {
+      setActionBusyId(null);
+    }
   }
 
   async function handleDelete(userId: string) {
     if (!confirm('Delete this user? This action cannot be undone.')) return;
-    await authUserService.delete(projectId!, userId);
-    fetchUsers(filters);
+    setActionBusyId(userId);
+    setActionError(null);
+    try {
+      await authUserService.delete(projectId!, userId);
+      fetchUsers(filters);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to delete user');
+    } finally {
+      setActionBusyId(null);
+    }
   }
 
   const users = result?.users ?? [];
@@ -84,7 +122,7 @@ export default function AuthUsers() {
   return (
     <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
             Users
@@ -105,10 +143,14 @@ export default function AuthUsers() {
         </button>
       </div>
 
+      {projectId && <IdentityFieldsPanel projectId={projectId} onSaved={setIdentityFields} />}
+
       {/* Filters */}
+      {actionError && <div role="alert" style={{ marginBottom: 12 }}><ErrorMsg message={actionError} /></div>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, flexWrap: 'wrap' as const }}>
         <input
           type="text"
+          aria-label="Search users"
           placeholder="Search name, email, phone, username…"
           value={filters.search}
           onChange={(e) => onSearchChange(e.target.value)}
@@ -116,7 +158,7 @@ export default function AuthUsers() {
             height: 34, padding: '0 12px', borderRadius: 'var(--radius-md)',
             border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-tertiary)',
             color: 'var(--text-primary)', fontSize: 'var(--text-sm)', outline: 'none',
-            width: 260,
+            width: 'min(100%, 260px)',
           }}
         />
         <FilterSelect
@@ -160,7 +202,7 @@ export default function AuthUsers() {
         <EmptyState />
       ) : (
         <>
-          <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+          <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' as const }}>
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border-default)', backgroundColor: 'var(--bg-secondary)' }}>
@@ -181,13 +223,14 @@ export default function AuthUsers() {
                   <UserRow
                     key={user.id}
                     user={user}
+                    busy={actionBusyId === user.id}
                     menuOpen={menuOpenId === user.id}
                     onMenuToggle={(e) => {
                       e.stopPropagation();
                       setMenuOpenId(menuOpenId === user.id ? null : user.id);
                     }}
                     onViewDetail={() => navigate(`/dashboard/projects/${projectId}/auth/users/${user.id}`)}
-                    onDisable={() => handleDisable(user.id)}
+                    onDisable={() => handleDisable(user)}
                     onEnable={() => handleEnable(user.id)}
                     onDelete={() => handleDelete(user.id)}
                   />
@@ -213,6 +256,7 @@ export default function AuthUsers() {
 
       {showAddModal && (
         <AddUserModal
+          fields={identityFields}
           onClose={() => setShowAddModal(false)}
           onSave={handleCreateUser}
         />
@@ -223,8 +267,9 @@ export default function AuthUsers() {
 
 // ── UserRow ───────────────────────────────────────────────────────────────────
 
-function UserRow({ user, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnable, onDelete }: {
+function UserRow({ user, busy, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnable, onDelete }: {
   user: AuthUser;
+  busy: boolean;
   menuOpen: boolean;
   onMenuToggle: (e: React.MouseEvent) => void;
   onViewDetail: () => void;
@@ -247,6 +292,9 @@ function UserRow({ user, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnab
     <tr
       style={{ borderBottom: '1px solid var(--border-default)', cursor: 'pointer' }}
       onClick={onViewDetail}
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onViewDetail(); } }}
+      aria-label={`View ${displayName}`}
       onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--bg-overlay)'; }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
     >
@@ -312,15 +360,11 @@ function UserRow({ user, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnab
 
       {/* Verified */}
       <td style={{ padding: '12px 14px' }}>
-        {user.verified ? (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        ) : (
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        )}
+        <div style={{ display: 'grid', gap: 3, fontSize: 'var(--text-xs)', whiteSpace: 'nowrap' }}>
+          {user.email && <span style={{ color: user.verified ? '#16a34a' : '#d97706' }}>Email {user.verified ? 'verified' : 'pending'}</span>}
+          {user.phone && <span style={{ color: user.phone_verified ? '#16a34a' : '#d97706' }}>Phone {user.phone_verified ? 'verified' : 'pending'}</span>}
+          {!user.email && !user.phone && <span>—</span>}
+        </div>
       </td>
 
       {/* Status */}
@@ -344,6 +388,9 @@ function UserRow({ user, menuOpen, onMenuToggle, onViewDetail, onDisable, onEnab
         <div style={{ position: 'relative' }}>
           <button
             onClick={onMenuToggle}
+            disabled={busy}
+            aria-label={`Actions for ${displayName}`}
+            aria-expanded={menuOpen}
             style={{
               width: 28, height: 28, borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-default)', backgroundColor: 'transparent',
@@ -408,6 +455,7 @@ function FilterSelect({ value, onChange, options }: {
   return (
     <select
       value={value}
+      aria-label={options[0]?.label ?? 'Filter users'}
       onChange={(e) => onChange(e.target.value)}
       style={{
         height: 34, padding: '0 10px', borderRadius: 'var(--radius-md)',

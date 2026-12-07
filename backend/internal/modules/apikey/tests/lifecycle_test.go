@@ -785,7 +785,9 @@ func TestDeleteFailsSafelyAndRetriesIdempotently(t *testing.T) {
 // project/repository Delete. A new table that breaks this fails here.
 func TestEveryProjectTableIsRemovedWithItsProject(t *testing.T) {
 	e := getEnv(t)
-	explicit := map[string]bool{"permission_audit_log": true}
+	// auth_sms_credit_reservations is billing history and is deliberately kept
+	// after its project is deleted (auth_021).
+	explicit := map[string]bool{"permission_audit_log": true, "auth_sms_credit_reservations": true, "auth_sms_audit": true}
 	rows, err := e.db.QueryContext(context.Background(), `
 		SELECT c.table_name,
 		       EXISTS (

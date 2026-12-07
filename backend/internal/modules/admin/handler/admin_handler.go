@@ -78,10 +78,10 @@ func (h *AdminHandler) Login(c *fiber.Ctx) error {
 // Logout also clears an expired/revoked cookie without allowing an old token to
 // revoke a newly issued session. It never logs or returns the presented token.
 func (h *AdminHandler) Logout(c *fiber.Ctx) error {
-	if !middleware.BrowserOriginAllowed(c, c.Cookies(middleware.DashboardSessionCookie) != "") {
+	if !middleware.BrowserOriginAllowed(c, c.Cookies(middleware.DashboardCookieName()) != "") {
 		return response.Error(c, 403, "browser origin denied")
 	}
-	token := c.Cookies(middleware.DashboardSessionCookie)
+	token := c.Cookies(middleware.DashboardCookieName())
 	if parts := strings.SplitN(c.Get("Authorization"), " ", 2); len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
 		token = parts[1]
 	}

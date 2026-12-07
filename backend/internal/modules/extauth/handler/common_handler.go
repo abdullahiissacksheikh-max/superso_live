@@ -95,7 +95,7 @@ func (h *CommonHandler) UpdateProfile(c *fiber.Ctx) error {
 
 	user, err := h.userSvc.UpdateProfile(c.Context(), userID, projectID, &req)
 	if err != nil {
-		return notFound(c, err.Error())
+		return domainError(c, err)
 	}
 	return ok(c, "Profile updated", user, nil)
 }

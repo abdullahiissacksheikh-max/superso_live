@@ -112,6 +112,24 @@ func (h *IntegrationHandler) UpsertAfricasTalking(c *fiber.Ctx) error {
 	return response.Success(c, fiber.StatusOK, "africa's talking integration updated", i)
 }
 
+// VerifyHormuud handles POST /api/v1/projects/:projectId/auth/integrations/hormuud/verify.
+// It contacts only the Hormuud token endpoint; no SMS is sent.
+func (h *IntegrationHandler) VerifyHormuud(c *fiber.Ctx) error {
+	developerID := mustDeveloperID(c)
+	if developerID == uuid.Nil {
+		return response.Error(c, fiber.StatusUnauthorized, "unauthorized")
+	}
+	projectID, err := uuid.Parse(c.Params("projectId"))
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
+	}
+	i, err := h.svc.VerifyHormuud(c.Context(), projectID, developerID)
+	if err != nil {
+		return mapAuthError(c, err)
+	}
+	return response.Success(c, fiber.StatusOK, "hormuud credentials checked", i)
+}
+
 // UpsertHormuud handles PUT /api/v1/projects/:projectId/auth/integrations/hormuud
 func (h *IntegrationHandler) UpsertHormuud(c *fiber.Ctx) error {
 	developerID := mustDeveloperID(c)

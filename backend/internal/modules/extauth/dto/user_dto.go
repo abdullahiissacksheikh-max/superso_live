@@ -9,6 +9,7 @@ type UpdateProfileRequest struct {
 	AvatarURL *string `json:"avatar_url"`
 	Country   *string `json:"country"`
 	Timezone  *string `json:"timezone"`
+	Metadata  map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // ── User management (admin-facing external API) ───────────────────────────────
@@ -29,6 +30,7 @@ type UpdateUserRequest struct {
 	AvatarURL *string `json:"avatar_url"`
 	Country   *string `json:"country"`
 	Timezone  *string `json:"timezone"`
+	Metadata  map[string]interface{} `json:"metadata,omitempty"`
 }
 
 // DisableEnableRequest is the body for POST /v1/users/disable and /enable.

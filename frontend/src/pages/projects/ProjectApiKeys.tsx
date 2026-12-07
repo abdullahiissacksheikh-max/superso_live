@@ -107,6 +107,9 @@ export default function ProjectApiKeys() {
           <p className="ss-page-subtitle">
             Issue, scope, rotate, and revoke authentication credentials for client and server applications.
           </p>
+          <p style={{ margin: '8px 0 0', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', maxWidth: 700 }}>
+            Keys with Users:admin can manage project user accounts. Keep them on trusted servers only; never place them in browser or mobile code.
+          </p>
         </div>
 
         <button

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, type CSSProperties, type ReactNode } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { authUserService, authUserSecurityService } from '../../../services/auth-module.service';
+import UserMetadataPanel from '../../../components/auth/UserMetadataPanel';
 import type {
   AuthUser, UserSession, UserDevice, UserActivity, UserActivityResponse,
   UserSecurityOverride, UpsertUserSecurityOverridePayload, SessionMode,
@@ -17,23 +18,29 @@ export default function AuthUserDetail() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [roleDraft, setRoleDraft] = useState('user');
 
   useEffect(() => {
     if (!projectId || !userId) return;
     authUserService.get(projectId, userId)
-      .then(setUser)
+      .then((loaded) => { setUser(loaded); setRoleDraft(loaded.role || 'user'); })
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load user'))
       .finally(() => setLoading(false));
   }, [projectId, userId]);
 
   async function handleToggleDisable() {
     if (!user || !projectId) return;
+    if (!user.disabled && !window.confirm(`Disable ${user.full_name || user.email || user.phone || 'this user'}?`)) return;
     setActionLoading(true);
+    setActionError(null);
     try {
       const updated = user.disabled
         ? await authUserService.enable(projectId, user.id)
         : await authUserService.disable(projectId, user.id);
       setUser(updated);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not update user');
     } finally {
       setActionLoading(false);
     }
@@ -42,8 +49,31 @@ export default function AuthUserDetail() {
   async function handleDelete() {
     if (!user || !projectId) return;
     if (!confirm('Delete this user? This cannot be undone.')) return;
-    await authUserService.delete(projectId, user.id);
-    navigate(`/dashboard/projects/${projectId}/auth/users`);
+    setActionError(null);
+    try {
+      await authUserService.delete(projectId, user.id);
+      navigate(`/dashboard/projects/${projectId}/auth/users`);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not delete user');
+    }
+  }
+
+  async function handleSaveRole() {
+    if (!user || !projectId || !userId) return;
+    const role = roleDraft.trim();
+    if (!/^[a-z][a-z0-9_]{0,39}$/.test(role)) {
+      setActionError('Use a lowercase role label with letters, numbers, and underscores.');
+      return;
+    }
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const updated = await authUserService.setRole(projectId, userId, role);
+      setUser(updated);
+      setRoleDraft(updated.role || role);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not save role label');
+    } finally { setActionLoading(false); }
   }
 
   if (loading) return <Shell><LoadingSkeleton /></Shell>;
@@ -69,14 +99,15 @@ export default function AuthUserDetail() {
     <Shell>
       {/* Back */}
       <BackBtn onClick={() => navigate(`/dashboard/projects/${projectId}/auth/users`)} />
+      {actionError && <div role="alert" style={{ marginBottom: 12 }}><ErrorMsg message={actionError} /></div>}
 
       {/* Header card */}
       <div style={{
         backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
         borderRadius: 'var(--radius-lg)', padding: '24px', marginBottom: 24,
-        display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16,
+        display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16,
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, minWidth: 0 }}>
           {user.avatar_url ? (
             <img src={user.avatar_url} alt={displayName} style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover' }} />
           ) : (
@@ -152,8 +183,19 @@ export default function AuthUserDetail() {
         </div>
       </div>
 
+      <div style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: 16, marginBottom: 24 }}>
+        <label htmlFor="auth-user-role" style={{ display: 'block', color: 'var(--text-primary)', fontSize: 'var(--text-sm)', fontWeight: 600, marginBottom: 6 }}>Owner-managed role label</label>
+        <p style={{ margin: '0 0 10px', color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>This label is profile data. It does not grant dashboard or API permissions.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <input id="auth-user-role" value={roleDraft} onChange={e => setRoleDraft(e.target.value)} maxLength={40} style={{ flex: '1 1 180px', minWidth: 0, height: 36, borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', padding: '0 10px' }} />
+          <button type="button" disabled={actionLoading || roleDraft.trim() === (user.role || 'user')} onClick={handleSaveRole} style={{ borderRadius: 'var(--radius-md)', border: '1px solid var(--border-default)', background: 'var(--bg-tertiary)', color: 'var(--text-primary)', padding: '0 14px' }}>Save role label</button>
+        </div>
+      </div>
+
+      {projectId && <UserMetadataPanel projectId={projectId} user={user} onSaved={setUser} />}
+
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--border-default)', marginBottom: 24 }}>
+      <div style={{ display: 'flex', gap: 0, overflowX: 'auto', borderBottom: '1px solid var(--border-default)', marginBottom: 24 }}>
         {([
           ['overview',  'Overview'],
           ['sessions',  'Sessions'],
@@ -165,7 +207,7 @@ export default function AuthUserDetail() {
             key={tab}
             onClick={() => setActiveTab(tab)}
             style={{
-              height: 38, padding: '0 16px',
+              height: 38, flexShrink: 0, padding: '0 16px',
               border: 'none', borderBottom: activeTab === tab ? '2px solid var(--accent)' : '2px solid transparent',
               backgroundColor: 'transparent',
               color: activeTab === tab ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -194,7 +236,7 @@ export default function AuthUserDetail() {
 
 function OverviewTab({ user }: { user: AuthUser }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, maxWidth: 720 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 16, maxWidth: 720 }}>
       <InfoCard label="Full Name" value={user.full_name || '—'} />
       <InfoCard label="Username" value={user.username ? `@${user.username}` : '—'} />
       <InfoCard label="Email" value={user.email || '—'} />

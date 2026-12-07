@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { authUsageService } from '../../../services/auth-module.service';
-import type { AuthUsage } from '../../../types/auth-module.types';
+import type { AuthUsage, HormuudCredits } from '../../../types/auth-module.types';
 import { PROVIDER_LABELS } from '../../../types/auth-module.types';
+import UsageMetricsPanel from '../../../components/auth/UsageMetricsPanel';
 
 export default function AuthUsage() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -10,6 +11,9 @@ export default function AuthUsage() {
   const [usage, setUsage] = useState<AuthUsage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [credits, setCredits] = useState<HormuudCredits | null>(null);
+  const [creditsError, setCreditsError] = useState(false);
+  const [creditsLoading, setCreditsLoading] = useState(true);
 
   const fetchUsage = useCallback(() => {
     if (!projectId) return;
@@ -21,6 +25,16 @@ export default function AuthUsage() {
   }, [projectId]);
 
   useEffect(() => { fetchUsage(); }, [fetchUsage]);
+  useEffect(() => {
+    if (!projectId) return;
+    let live = true;
+    setCreditsLoading(true);
+    authUsageService.getCredits(projectId)
+      .then(data => { if (live) { setCredits(data); setCreditsError(false); } })
+      .catch(() => { if (live) setCreditsError(true); })
+      .finally(() => { if (live) setCreditsLoading(false); });
+    return () => { live = false; };
+  }, [projectId]);
 
   if (loading) return <PageShell><LoadingSkeleton /></PageShell>;
   if (error) return <PageShell><ErrorMsg message={error} /></PageShell>;
@@ -52,6 +66,42 @@ export default function AuthUsage() {
         <StatCard label="Disabled" value={usage.disabled_users} />
         <StatCard label="New (30d)" value={usage.recent_signups} />
         <StatCard label="Active Sessions" value={usage.total_sessions} />
+      </div>
+
+      {projectId && <UsageMetricsPanel projectId={projectId} />}
+
+      <SectionHeader>Hormuud credit controls</SectionHeader>
+      <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: 18, backgroundColor: 'var(--bg-secondary)', marginBottom: 28 }}>
+        {creditsLoading ? (
+          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>Loading credit ledger…</p>
+        ) : creditsError || !credits ? (
+          <p role="status" style={{ margin: 0, color: 'var(--text-secondary)' }}>Credit ledger unavailable. No balance or delivery status can be confirmed.</p>
+        ) : !credits.configured ? (
+          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>No prepaid Hormuud account is configured for this project. Live delivery is unavailable.</p>
+        ) : (
+          <>
+            <p style={{ margin: '0 0 12px', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+              {credits.send_ready ? 'Credit policy allows dispatch; live provider delivery is not verified here.' : 'Live Hormuud delivery is unavailable.'} Credits below are project ledger values, not a provider-confirmed account balance.
+            </p>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {credits.accounts.map(account => (
+                <div key={account.account_id} style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: 12 }}>
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 8 }}>
+                    {account.shared_account ? 'Shared provider account · project allocation' : 'Project provider account'} · {account.enabled ? 'Enabled' : 'Disabled'} · {account.currency}
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', fontSize: 'var(--text-sm)', color: 'var(--text-primary)' }}>
+                    <span>Confirmed consumed: {account.project_confirmed_credits}</span>
+                    <span>Reserved: {account.project_reserved_credits}</span>
+                    <span>Uncertain: {account.project_uncertain_credits}</span>
+                    <span>Released: {account.project_released_credits}</span>
+                    {account.project_daily_cap != null && <span>Daily cap: {account.project_daily_used_credits} / {account.project_daily_cap}</span>}
+                    {account.next_expiry && <span>Next package expiry: {new Date(account.next_expiry).toLocaleDateString()}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Provider breakdown */}
