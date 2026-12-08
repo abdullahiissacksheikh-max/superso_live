@@ -9,6 +9,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	authModel "superso.io/core/internal/modules/auth/model"
+	"superso.io/core/pkg/tokenkeys"
 )
 
 const unitSecret = "jwt-unit-test-secret-0123456789abcdef"
@@ -37,10 +38,20 @@ func withVerifier(t *testing.T, v UnlimitedSessionVerifier) {
 	t.Cleanup(func() { SetUnlimitedSessionVerifier(nil) })
 }
 
+// signRaw signs claims in the current (ARCH-14) form: EndUserClaims get
+// typ/aud for projectID when unset, and the HKDF-derived project key is used.
 func signRaw(t *testing.T, projectID uuid.UUID, claims jwt.Claims, method jwt.SigningMethod) string {
 	t.Helper()
-	key := []byte(unitSecret + "|" + projectID.String())
-	tok, err := jwt.NewWithClaims(method, claims).SignedString(key)
+	if c, ok := claims.(EndUserClaims); ok {
+		if c.TokenType == "" {
+			c.TokenType = tokenkeys.TypeAccess
+		}
+		if len(c.Audience) == 0 {
+			c.Audience = jwt.ClaimStrings{tokenkeys.ProjectAudience(projectID.String())}
+		}
+		claims = c
+	}
+	tok, err := jwt.NewWithClaims(method, claims).SignedString(tokenkeys.ProjectAccessKey(unitSecret, projectID.String()))
 	if err != nil {
 		t.Fatalf("sign: %v", err)
 	}

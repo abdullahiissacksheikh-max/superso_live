@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync/atomic"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	authModel "superso.io/core/internal/modules/auth/model"
+	"superso.io/core/pkg/tokenkeys"
 )
 
 const (
@@ -75,8 +77,14 @@ type EndUserClaims struct {
 	AccessMode string `json:"access_mode,omitempty"`
 	// SessionID binds production access tokens to their refresh-token session.
 	SessionID string `json:"sid,omitempty"`
+	// TokenType is the `typ` claim ("access"); empty only on legacy tokens
+	// issued before ARCH-14. The audience is "superso:project:<projectID>".
+	TokenType string `json:"typ,omitempty"`
 	jwt.RegisteredClaims
 }
+
+// isLegacy reports whether claims have the pre-ARCH-14 form (no aud, no typ).
+func (c *EndUserClaims) isLegacy() bool { return c.TokenType == "" && len(c.Audience) == 0 }
 
 // AccessTokenPolicy is the expiry policy applied when issuing one token.
 type AccessTokenPolicy struct {
@@ -116,11 +124,14 @@ func SetUnlimitedSessionVerifier(v UnlimitedSessionVerifier) {
 }
 
 // JWTService issues and validates end-user JWTs for a given project.
-// Each project's tokens are signed with a project-specific key derived from:
+// Each project's tokens are signed with a project-specific key derived with
+// HKDF from the platform secret (tokenkeys.ProjectAccessKey) and carry
+// aud "superso:project:<projectID>" and typ "access" (ARCH-14). Legacy tokens
+// signed with masterSecret + "|" + projectID and without aud/typ are accepted
+// only under tokenkeys.AcceptLegacy.
 //
-//	masterSecret + "|" + projectID
-//
-// This ensures tokens from one project cannot be used on another.
+// This ensures tokens from one project cannot be used on another, nor as a
+// dashboard or Media token.
 type JWTService interface {
 	// IssueAccessToken creates a finite JWT with the legacy 15-minute
 	// lifetime. Production issuance uses IssueAccessTokenWithPolicy.
@@ -146,8 +157,13 @@ func NewJWTService(masterSecret string, projectID uuid.UUID) JWTService {
 	return &jwtService{masterSecret: masterSecret, projectID: projectID}
 }
 
-// signingKey derives the HMAC secret for this project.
+// signingKey is the HKDF-derived HMAC key for this project's access tokens.
 func (s *jwtService) signingKey() []byte {
+	return tokenkeys.ProjectAccessKey(s.masterSecret, s.projectID.String())
+}
+
+// legacySigningKey is the pre-ARCH-14 key, used only to verify legacy tokens.
+func (s *jwtService) legacySigningKey() []byte {
 	return []byte(s.masterSecret + "|" + s.projectID.String())
 }
 
@@ -163,7 +179,9 @@ func (s *jwtService) IssueAccessTokenWithPolicy(user *authModel.AuthUser, policy
 		UserID:    user.ID.String(),
 		PublicID:  user.PublicID,
 		Provider:  user.Provider,
+		TokenType: tokenkeys.TypeAccess,
 		RegisteredClaims: jwt.RegisteredClaims{
+			Audience: jwt.ClaimStrings{tokenkeys.ProjectAudience(user.ProjectID.String())},
 			Subject:  user.ID.String(),
 			IssuedAt: jwt.NewNumericDate(now),
 		},
@@ -212,8 +230,11 @@ func (s *jwtService) ValidateAccessTokenContext(ctx context.Context, tokenStr st
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
 		}
+		if c, ok := t.Claims.(*EndUserClaims); ok && c.isLegacy() {
+			return s.legacySigningKey(), nil
+		}
 		return s.signingKey(), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {
 			return nil, fmt.Errorf("jwtService.ValidateAccessToken: %w", ErrAccessTokenExpired)
@@ -223,6 +244,23 @@ func (s *jwtService) ValidateAccessTokenContext(ctx context.Context, tokenStr st
 	claims, ok := token.Claims.(*EndUserClaims)
 	if !ok || !token.Valid {
 		return nil, fmt.Errorf("jwtService.ValidateAccessToken: %w", ErrAccessTokenInvalid)
+	}
+	if claims.isLegacy() {
+		var iat time.Time
+		if claims.IssuedAt != nil {
+			iat = claims.IssuedAt.Time
+		}
+		if err := tokenkeys.AcceptLegacy(iat); err != nil {
+			return nil, fmt.Errorf("jwtService.ValidateAccessToken: %w: %v", ErrAccessTokenInvalid, err)
+		}
+	} else if claims.TokenType != tokenkeys.TypeAccess ||
+		!slices.Contains(claims.Audience, tokenkeys.ProjectAudience(s.projectID.String())) {
+		return nil, fmt.Errorf("jwtService.ValidateAccessToken: %w: wrong audience or type", ErrAccessTokenInvalid)
+	}
+	// Defence in depth: the project claim must name this project for every
+	// token form (the key already binds it).
+	if claims.ProjectID != s.projectID.String() {
+		return nil, fmt.Errorf("jwtService.ValidateAccessToken: %w: project mismatch", ErrAccessTokenInvalid)
 	}
 
 	if claims.AccessMode == "" {

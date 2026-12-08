@@ -2382,6 +2382,11 @@ func (s *NotificationServices) RegisterDevice(ctx context.Context, projectID uui
 	return s.repo.RegisterDevice(ctx, d)
 }
 
+// DeviceBelongsTo reports whether the device belongs to the user.
+func (s *NotificationServices) DeviceBelongsTo(ctx context.Context, projectID, id uuid.UUID, userID string) (bool, error) {
+	return s.repo.DeviceBelongsTo(ctx, projectID, id, userID)
+}
+
 func (s *NotificationServices) ListDevices(ctx context.Context, projectID uuid.UUID, userID string, limit, offset int) ([]*notificationmodel.NotificationDevice, int, error) {
 	if limit <= 0 {
 		limit = 50

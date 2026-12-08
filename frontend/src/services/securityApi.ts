@@ -56,6 +56,15 @@ export interface RoleReviewItem {
   updated_by?: string;
 }
 
+export interface WouldDenyCount {
+  policy: string;
+  count: number;
+}
+
+export interface SecurityCapabilities {
+  trusted_proxies_configured: boolean;
+}
+
 function unwrap<T>(env: Envelope<T>, fallback: string): T {
   if (!env.success) throw new Error(env.error?.message ?? fallback);
   return env.data as T;
@@ -92,6 +101,18 @@ export function createSecurityApi(http: HttpLike) {
     async roleSourceReview(projectId: string): Promise<RoleReviewItem[]> {
       const { data } = await http.get<Envelope<RoleReviewItem[]>>(`${base(projectId)}/role-sources/review`);
       return unwrap(data, 'Failed to load role documents to review') ?? [];
+    },
+    /** Report-only denials per policy over the last `days` days. */
+    async wouldDeny(projectId: string, days = 7): Promise<WouldDenyCount[]> {
+      const { data } = await http.get<Envelope<{ days: number; policies: WouldDenyCount[] | null }>>(
+        `${base(projectId)}/would-deny?days=${days}`,
+      );
+      return unwrap(data, 'Failed to load would-deny counts')?.policies ?? [];
+    },
+    /** Server capabilities relevant to security options (booleans only). */
+    async capabilities(projectId: string): Promise<SecurityCapabilities> {
+      const { data } = await http.get<Envelope<SecurityCapabilities>>(`${base(projectId)}/capabilities`);
+      return unwrap(data, 'Failed to load capabilities');
     },
     /** WaafiPay HPP callback host allowlist; empty = transition mode. */
     async getCallbackHosts(projectId: string): Promise<string[]> {

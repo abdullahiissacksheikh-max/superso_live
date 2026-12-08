@@ -11,6 +11,7 @@
 package stripehandler
 
 import (
+	"database/sql"
 	"errors"
 	"github.com/google/uuid"
 	"log/slog"
@@ -137,7 +138,12 @@ func (h *SDKStripeHandler) GetPaymentIntent(c *fiber.Ctx) error {
 	}
 	// ARCH-07: the payment read rule (paymenthandler.CanRead).
 	if m := paymenthandler.CallerMeta(c); !m.Trusted {
-		if owner, oerr := h.svc.PaymentIntentOwner(c.Context(), pid, piID); oerr == nil && !paymenthandler.CanRead(c, m, owner) {
+		owner, oerr := h.svc.PaymentIntentOwner(c.Context(), pid, piID)
+		if oerr != nil && !errors.Is(oerr, sql.ErrNoRows) {
+			// Fail closed on a lookup error (closure review L1).
+			return response.Error(c, fiber.StatusInternalServerError, "failed to load payment intent")
+		}
+		if oerr == nil && !paymenthandler.CanRead(c, m, owner) {
 			return mapSDKErr(c, stripeerrors.ErrPaymentIntentNotFound)
 		}
 	}
@@ -242,7 +248,11 @@ func (h *SDKStripeHandler) GetCustomer(c *fiber.Ctx) error {
 	// readable only by that user or a trusted server key — no key-only
 	// transition read.
 	if m := paymenthandler.CallerMeta(c); !m.Trusted {
-		if owner, oerr := h.svc.CustomerOwner(c.Context(), pid, customerID); oerr == nil && owner != "" && owner != m.UserID {
+		owner, oerr := h.svc.CustomerOwner(c.Context(), pid, customerID)
+		if oerr != nil && !errors.Is(oerr, sql.ErrNoRows) {
+			return response.Error(c, fiber.StatusInternalServerError, "failed to load customer")
+		}
+		if oerr == nil && owner != "" && owner != m.UserID {
 			return mapSDKErr(c, stripeerrors.ErrCustomerNotFound)
 		}
 	}

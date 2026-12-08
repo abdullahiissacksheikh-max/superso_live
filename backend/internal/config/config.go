@@ -7,8 +7,10 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/joho/godotenv"
+	"superso.io/core/pkg/tokenkeys"
 )
 
 // Config holds all application configuration loaded from environment variables.
@@ -21,6 +23,14 @@ type Config struct {
 	APIKeyEncryptionKey string
 	Media               MediaConfig
 	Proxy               ProxyConfig
+	// TokenLegacy bounds acceptance of pre-ARCH-14 tokens (no aud/typ,
+	// legacy signing key). See tokenkeys.LegacyPolicy.
+	//
+	//	TOKEN_LEGACY_CUTOFF  RFC 3339; legacy tokens must be issued before it.
+	//	                     Empty (default): the process start instant.
+	//	TOKEN_LEGACY_UNTIL   RFC 3339; no legacy token is accepted from then on.
+	//	                     Empty (default): accepted until natural expiry.
+	TokenLegacy tokenkeys.LegacyPolicy
 }
 
 // ProxyConfig controls which client IP the API sees (Fiber c.IP()), used by
@@ -81,11 +91,36 @@ func Load() (*Config, error) {
 	}
 	cfg.Proxy = proxy
 
+	legacy, err := loadTokenLegacyPolicy()
+	if err != nil {
+		return nil, err
+	}
+	cfg.TokenLegacy = legacy
+
 	if err := cfg.validate(); err != nil {
 		return nil, err
 	}
 
 	return cfg, nil
+}
+
+func loadTokenLegacyPolicy() (tokenkeys.LegacyPolicy, error) {
+	var p tokenkeys.LegacyPolicy
+	for _, f := range []struct {
+		key string
+		dst *time.Time
+	}{{"TOKEN_LEGACY_CUTOFF", &p.Cutoff}, {"TOKEN_LEGACY_UNTIL", &p.Until}} {
+		v := strings.TrimSpace(os.Getenv(f.key))
+		if v == "" {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339, v)
+		if err != nil {
+			return p, fmt.Errorf("%s must be an RFC 3339 timestamp", f.key)
+		}
+		*f.dst = t.UTC()
+	}
+	return p, nil
 }
 
 func loadProxyConfig() (ProxyConfig, error) {

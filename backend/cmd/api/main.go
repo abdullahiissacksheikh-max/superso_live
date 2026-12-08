@@ -9,7 +9,9 @@ import (
 	"superso.io/core/internal/authz"
 	paymentHandler "superso.io/core/internal/modules/payment/handler"
 	paymentOrderResolver "superso.io/core/internal/modules/payment/orderresolver"
+	rtEngine "superso.io/core/internal/modules/realtime/engine"
 	securityRoutes "superso.io/core/internal/modules/security"
+	"sync"
 	"syscall"
 	"time"
 
@@ -87,6 +89,7 @@ import (
 	"superso.io/core/pkg/logger"
 	"superso.io/core/pkg/policy"
 	"superso.io/core/pkg/response"
+	"superso.io/core/pkg/tokenkeys"
 )
 
 func main() {
@@ -106,6 +109,19 @@ func main() {
 	slog.Info("jwt configured",
 		"secret_length", len(cfg.JWTSecret),
 		"note", "all admin modules use this single secret for signing and validation",
+	)
+
+	// ── Token legacy acceptance (ARCH-14) ────────────────────────────────────
+	tokenkeys.SetLegacyPolicy(cfg.TokenLegacy)
+	legacy := tokenkeys.CurrentLegacyPolicy()
+	slog.Info("token legacy acceptance",
+		"cutoff", legacy.Cutoff.Format(time.RFC3339),
+		"until", func() string {
+			if legacy.Until.IsZero() {
+				return "natural expiry"
+			}
+			return legacy.Until.Format(time.RFC3339)
+		}(),
 	)
 
 	// ── Database ─────────────────────────────────────────────────────────────
@@ -275,6 +291,9 @@ func main() {
 		ok, err := dbSvcs.Rules.Evaluate(ctx, projectID, collection, operation, userID)
 		return err == nil && ok
 	})
+	// Ownership-based read rules: a signed-in subscriber receives only the
+	// documents the rule allows them, evaluated per event (F7).
+	rtSvcs.Hub().SetDatabaseFilterAuthorizer(dbRealtimeFilter{rules: dbSvcs.Rules, cache: &exprCache{m: map[string]exprEntry{}}})
 
 	// Media Engine — Pion SFU + sessions/participants/voice/breakout/waiting room.
 	// Participant tokens are signed with a key derived from the JWT secret.
@@ -528,4 +547,65 @@ func proxyHeader(cfg *config.Config) string {
 		return ""
 	}
 	return cfg.Proxy.Header
+}
+
+// dbRealtimeFilter adapts the database rules service to the realtime hub's
+// per-document authorizer (F7). The read expression is cached for a short
+// TTL so a broadcast costs one rule load per collection, not one per
+// subscriber (closure review M2); rule changes apply within exprTTL, the
+// same bound as the hub's decision cache.
+type dbRealtimeFilter struct {
+	rules interface {
+		Scope(ctx context.Context, projectID uuid.UUID, collection, userID string) (authz.Scope, error)
+		Expr(ctx context.Context, projectID uuid.UUID, collection, operation string) (*authz.Expr, error)
+		AllowExpr(ctx context.Context, projectID uuid.UUID, e *authz.Expr, userID string, res *authz.Resource) (bool, error)
+	}
+	cache *exprCache
+}
+
+type exprCache struct {
+	mu sync.Mutex
+	m  map[string]exprEntry
+}
+
+type exprEntry struct {
+	e       *authz.Expr
+	expires time.Time
+}
+
+const exprTTL = 5 * time.Second
+
+func (f dbRealtimeFilter) Filterable(ctx context.Context, projectID uuid.UUID, collection, userID string) bool {
+	sc, err := f.rules.Scope(ctx, projectID, collection, userID)
+	return err == nil && !sc.Deny()
+}
+
+func (f dbRealtimeFilter) readExpr(ctx context.Context, projectID uuid.UUID, collection string) (*authz.Expr, error) {
+	key, now := projectID.String()+"|"+collection, time.Now()
+	f.cache.mu.Lock()
+	if en, ok := f.cache.m[key]; ok && now.Before(en.expires) {
+		f.cache.mu.Unlock()
+		return en.e, nil
+	}
+	f.cache.mu.Unlock()
+	e, err := f.rules.Expr(ctx, projectID, collection, "read")
+	if err != nil {
+		return nil, err
+	}
+	f.cache.mu.Lock()
+	if len(f.cache.m) > 10000 {
+		f.cache.m = map[string]exprEntry{}
+	}
+	f.cache.m[key] = exprEntry{e: e, expires: now.Add(exprTTL)}
+	f.cache.mu.Unlock()
+	return e, nil
+}
+
+func (f dbRealtimeFilter) Doc(ctx context.Context, projectID uuid.UUID, collection, userID string, doc rtEngine.DocResource) bool {
+	e, err := f.readExpr(ctx, projectID, collection)
+	if err != nil {
+		return false
+	}
+	ok, err := f.rules.AllowExpr(ctx, projectID, e, userID, &authz.Resource{CreatedBy: doc.CreatedBy, Data: doc.Data})
+	return err == nil && ok
 }

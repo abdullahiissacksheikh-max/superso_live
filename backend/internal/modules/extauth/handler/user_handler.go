@@ -175,6 +175,9 @@ func (h *UserHandler) Update(c *fiber.Ctx) error {
 	if h.isSelf(c, id) {
 		return selfActionNotAllowed(c)
 	}
+	if protected, err := extMiddleware.ProtectedAdminTarget(c, id); protected {
+		return err
+	}
 
 	var req extDto.UpdateUserRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -209,6 +212,9 @@ func (h *UserHandler) Delete(c *fiber.Ctx) error {
 	if h.isSelf(c, id) {
 		return selfActionNotAllowed(c)
 	}
+	if protected, err := extMiddleware.ProtectedAdminTarget(c, id); protected {
+		return err
+	}
 	if _, err := h.userSvc.GetAdminByID(c.Context(), id, projectID); err != nil {
 		return userNotFound(c, err)
 	}
@@ -237,6 +243,9 @@ func (h *UserHandler) Disable(c *fiber.Ctx) error {
 	if h.isSelf(c, id) {
 		return selfActionNotAllowed(c)
 	}
+	if protected, err := extMiddleware.ProtectedAdminTarget(c, id); protected {
+		return err
+	}
 
 	user, err := h.userSvc.Disable(c.Context(), id, projectID)
 	if err != nil {
@@ -259,6 +268,9 @@ func (h *UserHandler) Enable(c *fiber.Ctx) error {
 	id, err := uuid.Parse(req.UserID)
 	if err != nil {
 		return badRequest(c, "invalid user_id")
+	}
+	if protected, err := extMiddleware.ProtectedAdminTarget(c, id); protected {
+		return err
 	}
 
 	user, err := h.userSvc.Enable(c.Context(), id, projectID)

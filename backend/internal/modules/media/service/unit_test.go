@@ -15,7 +15,7 @@ func TestTokenRoundTrip(t *testing.T) {
 	ts := NewTokenSigner(strings.Repeat("s", 40))
 	pid, sid, prj := uuid.New(), uuid.New(), uuid.New()
 	tok, exp := ts.Issue(pid, sid, prj)
-	if !strings.HasPrefix(tok, "mpt1.") || time.Until(exp) < ParticipantTokenTTL-time.Minute {
+	if !strings.HasPrefix(tok, "mpt2.") || time.Until(exp) < ParticipantTokenTTL-time.Minute {
 		t.Fatalf("bad token %q exp %v", tok, exp)
 	}
 	c, err := ts.Verify(tok)
@@ -27,17 +27,17 @@ func TestTokenRoundTrip(t *testing.T) {
 func TestTokenRejectsForgeryAndExpiry(t *testing.T) {
 	ts := NewTokenSigner(strings.Repeat("s", 40))
 	tok, _ := ts.Issue(uuid.New(), uuid.New(), uuid.New())
-	parts := strings.Split(strings.TrimPrefix(tok, "mpt1."), ".")
+	parts := strings.Split(strings.TrimPrefix(tok, "mpt2."), ".")
 
 	other := NewTokenSigner(strings.Repeat("x", 40))
 	forged, _ := other.Issue(uuid.New(), uuid.New(), uuid.New())
-	fparts := strings.Split(strings.TrimPrefix(forged, "mpt1."), ".")
+	fparts := strings.Split(strings.TrimPrefix(forged, "mpt2."), ".")
 
 	for name, bad := range map[string]string{
 		"empty":           "",
-		"no prefix":       strings.TrimPrefix(tok, "mpt1."),
+		"no prefix":       strings.TrimPrefix(tok, "mpt2."),
 		"other secret":    forged,
-		"swapped payload": "mpt1." + fparts[0] + "." + parts[1],
+		"swapped payload": "mpt2." + fparts[0] + "." + parts[1],
 		"truncated sig":   tok[:len(tok)-2],
 		"extra segment":   tok + ".x",
 		"platform jwt":    "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig",

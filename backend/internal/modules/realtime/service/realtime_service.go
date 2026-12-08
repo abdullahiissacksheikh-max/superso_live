@@ -425,6 +425,10 @@ func (s *RealtimeServices) PublishDatabaseEvent(
 	eventType, collection, docID string,
 	data interface{},
 ) {
+	s.publishDatabaseEvent(projectID, eventType, collection, docID, data, nil)
+}
+
+func (s *RealtimeServices) publishDatabaseEvent(projectID uuid.UUID, eventType, collection, docID string, data interface{}, doc *engine.DocResource) {
 	collectionChannel := "database:" + collection
 
 	payload := map[string]interface{}{
@@ -441,6 +445,7 @@ func (s *RealtimeServices) PublishDatabaseEvent(
 		Event:     eventType,
 		Data:      payload,
 		ActorType: "server",
+		Doc:       doc,
 	})
 
 	if docID == "" {
@@ -455,7 +460,15 @@ func (s *RealtimeServices) PublishDatabaseEvent(
 		Event:     eventType,
 		Data:      payload,
 		ActorType: "server",
+		Doc:       doc,
 	})
+}
+
+// PublishDatabaseDocEvent is PublishDatabaseEvent with the changed document's
+// owner and data, so subscribers admitted under an ownership rule receive
+// only the documents their read rule allows (F7).
+func (s *RealtimeServices) PublishDatabaseDocEvent(projectID uuid.UUID, eventType, collection, docID string, data interface{}, createdBy string, docData map[string]interface{}) {
+	s.publishDatabaseEvent(projectID, eventType, collection, docID, data, &engine.DocResource{CreatedBy: createdBy, Data: docData})
 }
 
 // ── Usage ─────────────────────────────────────────────────────────────────────

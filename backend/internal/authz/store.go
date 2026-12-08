@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
@@ -102,6 +104,17 @@ INSERT INTO project_security_settings (project_id, service, mode)
 SELECT p.id, s.service, 'report_only'
 FROM projects p CROSS JOIN (VALUES ('notifications'), ('storage'), ('ai')) AS s(service)
 ON CONFLICT (project_id, service) DO NOTHING;
+`},
+	// Daily would-deny counters for report-only mode (owner evidence before
+	// switching a service to enforced). Counts only, no request data.
+	{Name: "authz_002_would_deny", SQL: `
+CREATE TABLE IF NOT EXISTS project_policy_would_deny (
+  project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  policy     TEXT NOT NULL,
+  day        DATE NOT NULL,
+  count      BIGINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (project_id, policy, day)
+);
 `},
 }
 
@@ -319,7 +332,113 @@ func (c *Checker) Check(ctx context.Context, projectID uuid.UUID, name string, s
 	}
 	if mode == ModeReportOnly {
 		slog.Warn("authz: policy would deny (report-only)", "project_id", projectID, "policy", name, "signed_in", s.UserID != "")
+		c.Store.recordWouldDeny(ctx, projectID, name)
 		return Decision{Allowed: true, PolicyDeny: true, ReportOnly: true}, nil
 	}
 	return Decision{PolicyDeny: true}, nil
+}
+
+// Would-deny counts are aggregated in memory and flushed in batches, so a
+// flood of denied requests costs a map increment, not a contended row
+// upsert per request (closure review M1). Counts are best effort: at most
+// one flush interval is lost on a crash.
+type wouldDenyKey struct {
+	store     *Store
+	projectID uuid.UUID
+	policy    string
+	day       string
+}
+
+const wouldDenyFlushEvery = 10 * time.Second
+
+var wouldDenyBuf = struct {
+	sync.Mutex
+	m       map[wouldDenyKey]int64
+	started bool
+}{m: map[wouldDenyKey]int64{}}
+
+// recordWouldDeny counts a report-only denial (best effort; never blocks).
+func (s *Store) recordWouldDeny(_ context.Context, projectID uuid.UUID, policy string) {
+	if s == nil || s.db == nil {
+		return
+	}
+	k := wouldDenyKey{store: s, projectID: projectID, policy: policy, day: time.Now().UTC().Format("2006-01-02")}
+	wouldDenyBuf.Lock()
+	if len(wouldDenyBuf.m) < 100000 { // bound memory between flushes
+		wouldDenyBuf.m[k]++
+	}
+	if !wouldDenyBuf.started {
+		wouldDenyBuf.started = true
+		go func() {
+			for range time.Tick(wouldDenyFlushEvery) {
+				FlushWouldDeny(context.Background())
+			}
+		}()
+	}
+	wouldDenyBuf.Unlock()
+}
+
+// FlushWouldDeny writes all buffered would-deny counts.
+func FlushWouldDeny(ctx context.Context) { flushWouldDeny(ctx, nil) }
+
+// flushWouldDeny writes buffered counts (only, when non-nil, the project's)
+// with a detached, bounded context; failed entries go back to the buffer.
+func flushWouldDeny(_ context.Context, only *uuid.UUID) {
+	wouldDenyBuf.Lock()
+	batch := map[wouldDenyKey]int64{}
+	for k, n := range wouldDenyBuf.m {
+		if only == nil || k.projectID == *only {
+			batch[k] = n
+			delete(wouldDenyBuf.m, k)
+		}
+	}
+	wouldDenyBuf.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	for k, n := range batch {
+		if _, err := k.store.db.ExecContext(ctx, `INSERT INTO project_policy_would_deny (project_id, policy, day, count) VALUES ($1,$2,$3::date,$4)
+			ON CONFLICT (project_id, policy, day) DO UPDATE SET count = project_policy_would_deny.count + EXCLUDED.count`, k.projectID, k.policy, k.day, n); err != nil {
+			slog.Warn("authz: would-deny counter flush", "error", err)
+			wouldDenyBuf.Lock()
+			wouldDenyBuf.m[k] += n
+			wouldDenyBuf.Unlock()
+		}
+	}
+}
+
+// RecordWouldDeny counts a report-only denial decided outside Checker (inbox
+// and user-data guards).
+func RecordWouldDeny(ctx context.Context, projectID uuid.UUID, policy string) {
+	if c := Default(); c != nil {
+		c.Store.recordWouldDeny(ctx, projectID, policy)
+	}
+}
+
+// WouldDenyCount is one policy's report-only denials over a period.
+type WouldDenyCount struct {
+	Policy string `json:"policy"`
+	Count  int64  `json:"count"`
+}
+
+// WouldDeny returns report-only denial counts per policy for the last days.
+func (s *Store) WouldDeny(ctx context.Context, projectID uuid.UUID, days int) ([]WouldDenyCount, error) {
+	if days <= 0 || days > 90 {
+		days = 7
+	}
+	flushWouldDeny(ctx, &projectID)
+	rows, err := s.db.QueryContext(ctx, `SELECT policy, SUM(count) FROM project_policy_would_deny
+		WHERE project_id = $1 AND day > (NOW() AT TIME ZONE 'UTC')::date - $2::int GROUP BY policy ORDER BY policy`, projectID, days)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []WouldDenyCount{}
+	for rows.Next() {
+		var w WouldDenyCount
+		if err := rows.Scan(&w.Policy, &w.Count); err != nil {
+			return nil, err
+		}
+		out = append(out, w)
+	}
+	return out, rows.Err()
 }

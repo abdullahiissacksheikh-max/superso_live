@@ -796,6 +796,7 @@ func (h *SDKNotificationHandler) RegisterDevice(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
+	req.UserID = inboxUser(c, req.UserID) // signed-in user: always the token's user
 	device, err := h.svc.RegisterDevice(c.UserContext(), pid, req)
 	if err != nil {
 		return sdkMapErr(c, err)
@@ -819,7 +820,7 @@ func (h *SDKNotificationHandler) DeactivateDevice(c *fiber.Ctx) error {
 // GET /v1/notifications/devices?user_id=&limit=&offset=
 func (h *SDKNotificationHandler) ListDevices(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	limit := c.QueryInt("limit", 50)
 	offset := c.QueryInt("offset", 0)
 	if limit > 200 {
@@ -905,7 +906,7 @@ func (h *SDKNotificationHandler) ListAllPreferences(c *fiber.Ctx) error {
 // When user_id is supplied, returns that specific user's preferences.
 func (h *SDKNotificationHandler) GetPreferences(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 
 	if userID == "" {
 		// Project-wide listing.
@@ -951,7 +952,7 @@ func (h *SDKNotificationHandler) GetPreferences(c *fiber.Ctx) error {
 // Returns preferences for a specific user via URL parameter.
 func (h *SDKNotificationHandler) GetPreferencesByUser(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Params("userId")
+	userID := inboxUser(c, c.Params("userId"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "userId is required")
 	}
@@ -972,6 +973,7 @@ func (h *SDKNotificationHandler) UpdatePreferences(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
+	body.UserID = inboxUser(c, body.UserID)
 	if body.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -994,6 +996,7 @@ func (h *SDKNotificationHandler) ResetPreferences(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
+	body.UserID = inboxUser(c, body.UserID)
 	if body.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -1015,7 +1018,7 @@ func (h *SDKNotificationHandler) GetPreferenceDefaults(c *fiber.Ctx) error {
 // GET /v1/notifications/preferences/categories?user_id=
 func (h *SDKNotificationHandler) GetPreferenceCategories(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -1048,6 +1051,7 @@ func (h *SDKNotificationHandler) PreviewPreferences(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
+	req.UserID = inboxUser(c, req.UserID)
 	if req.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}

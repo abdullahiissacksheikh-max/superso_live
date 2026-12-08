@@ -97,6 +97,12 @@ func NewDocumentService(
 	}
 }
 
+// DocRealtimeNotifier is a RealtimeNotifier that also accepts the changed
+// document's owner and data for per-document filtering (F7).
+type DocRealtimeNotifier interface {
+	PublishDatabaseDocEvent(projectID uuid.UUID, eventType, collection, docID string, data interface{}, createdBy string, docData map[string]interface{})
+}
+
 func (s *documentService) SetRealtimeNotifier(n RealtimeNotifier) {
 	s.realtime = n
 }
@@ -109,7 +115,7 @@ func (s *documentService) publishDatabaseEvent(projectID uuid.UUID, eventType, c
 	if s.realtime == nil || doc == nil {
 		return
 	}
-	s.realtime.PublishDatabaseEvent(projectID, eventType, collection, docID, map[string]interface{}{
+	payload := map[string]interface{}{
 		"id":         doc.ID.String(),
 		"doc_id":     doc.DocID,
 		"collection": doc.Collection,
@@ -117,7 +123,17 @@ func (s *documentService) publishDatabaseEvent(projectID uuid.UUID, eventType, c
 		"data":       doc.Data,
 		"version":    doc.Version,
 		"updated_at": doc.UpdatedAt,
-	})
+	}
+	// Ownership-ruled subscribers are filtered per document (F7).
+	if dn, ok := s.realtime.(DocRealtimeNotifier); ok {
+		owner := ""
+		if doc.CreatedBy != nil {
+			owner = *doc.CreatedBy
+		}
+		dn.PublishDatabaseDocEvent(projectID, eventType, collection, docID, payload, owner, doc.Data)
+		return
+	}
+	s.realtime.PublishDatabaseEvent(projectID, eventType, collection, docID, payload)
 }
 
 func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, collection, docID string, data map[string]interface{}, createdBy *string) (*model.Document, error) {

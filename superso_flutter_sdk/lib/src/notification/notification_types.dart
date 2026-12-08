@@ -1487,3 +1487,175 @@ class InboxCounts {
   @override
   String toString() => 'InboxCounts(total: $total, unread: $unread)';
 }
+
+/// The channel→template mappings of one event, as returned by
+/// `GET /notifications/events/:id/templates` (`{items, total}`).
+@immutable
+class EventTemplateMappingList {
+  /// Creates a mapping list.
+  const EventTemplateMappingList({required this.items, required this.total});
+
+  /// Decodes a mapping list from JSON.
+  factory EventTemplateMappingList.fromJson(Map<String, dynamic>? json) {
+    final items = (json?['items'] as List<dynamic>? ?? const <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map(EventTemplateMapping.fromJson)
+        .toList(growable: false);
+    return EventTemplateMappingList(
+      items: items,
+      total: (json?['total'] as num?)?.toInt() ?? items.length,
+    );
+  }
+
+  /// The event's current mappings.
+  final List<EventTemplateMapping> items;
+
+  /// Number of mappings.
+  final int total;
+
+  @override
+  String toString() => 'EventTemplateMappingList(total: $total)';
+}
+
+/// One notification category with its state for a user, as returned by
+/// `GET /notifications/preferences/categories`.
+@immutable
+class NotificationPreferenceCategory {
+  /// Creates a category.
+  const NotificationPreferenceCategory({
+    required this.key,
+    required this.name,
+    required this.enabled,
+  });
+
+  /// Decodes a category from JSON.
+  factory NotificationPreferenceCategory.fromJson(Map<String, dynamic> json) =>
+      NotificationPreferenceCategory(
+        key: json['key'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        enabled: json['enabled'] as bool? ?? false,
+      );
+
+  /// Stable category key, e.g. `marketing`.
+  final String key;
+
+  /// Display name.
+  final String name;
+
+  /// Whether the category is currently enabled for the user.
+  final bool enabled;
+
+  @override
+  String toString() =>
+      'NotificationPreferenceCategory(key: $key, enabled: $enabled)';
+}
+
+/// A supported preferred-language option, as returned by
+/// `GET /notifications/preferences/languages`.
+@immutable
+class NotificationLanguageOption {
+  /// Creates a language option.
+  const NotificationLanguageOption({required this.value, required this.label});
+
+  /// Decodes a language option from JSON.
+  factory NotificationLanguageOption.fromJson(Map<String, dynamic> json) =>
+      NotificationLanguageOption(
+        value: json['value'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+      );
+
+  /// Language code sent to the backend, e.g. `en`.
+  final String value;
+
+  /// Human-readable label.
+  final String label;
+
+  @override
+  String toString() => 'NotificationLanguageOption($value)';
+}
+
+/// What the preference gate would do for a user, channel and category, as
+/// returned by `POST /notifications/preferences/preview`. Nothing is sent.
+@immutable
+class NotificationPreferencePreview {
+  /// Creates a preview.
+  const NotificationPreferencePreview({
+    required this.willReceive,
+    required this.channels,
+    required this.notes,
+    this.blockedBy,
+  });
+
+  /// Decodes a preview from JSON.
+  factory NotificationPreferencePreview.fromJson(Map<String, dynamic>? json) {
+    final channels = <String, bool>{};
+    final raw = json?['channels'];
+    if (raw is Map<String, dynamic>) {
+      raw.forEach((k, v) {
+        if (v is bool) channels[k] = v;
+      });
+    }
+    return NotificationPreferencePreview(
+      willReceive: json?['will_receive'] as bool? ?? false,
+      blockedBy: json?['blocked_by'] as String?,
+      channels: Map<String, bool>.unmodifiable(channels),
+      notes: (json?['notes'] as List<dynamic>? ?? const <dynamic>[])
+          .whereType<String>()
+          .toList(growable: false),
+    );
+  }
+
+  /// Whether the user would receive the notification.
+  final bool willReceive;
+
+  /// The skip reason when [willReceive] is `false`.
+  final String? blockedBy;
+
+  /// Per-channel enabled state, keyed by channel wire value.
+  final Map<String, bool> channels;
+
+  /// Human-readable explanations.
+  final List<String> notes;
+
+  @override
+  String toString() => 'NotificationPreferencePreview(willReceive: '
+      '$willReceive, blockedBy: $blockedBy)';
+}
+
+/// One delivery channel and whether it is enabled in the project settings,
+/// as returned by `GET /notifications/channels[/:channel]`.
+@immutable
+class NotificationChannelDetail {
+  /// Creates a channel detail.
+  const NotificationChannelDetail({
+    required this.channel,
+    required this.name,
+    required this.description,
+    required this.enabled,
+  });
+
+  /// Decodes a channel detail from JSON.
+  factory NotificationChannelDetail.fromJson(Map<String, dynamic>? json) =>
+      NotificationChannelDetail(
+        channel: NotificationChannel.fromWire(json?['channel'] as String?),
+        name: json?['name'] as String? ?? '',
+        description: json?['description'] as String? ?? '',
+        enabled: json?['enabled'] as bool? ?? false,
+      );
+
+  /// The channel.
+  final NotificationChannel channel;
+
+  /// Display name.
+  final String name;
+
+  /// Description.
+  final String description;
+
+  /// Whether the channel is enabled in the project settings.
+  final bool enabled;
+
+  @override
+  String toString() =>
+      'NotificationChannelDetail(${channel.wireValue}, enabled: $enabled)';
+}

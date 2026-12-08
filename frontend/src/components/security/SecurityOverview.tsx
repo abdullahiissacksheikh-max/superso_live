@@ -8,6 +8,7 @@ import {
   type EnforcementMode,
   type RoleReviewItem,
   type SecurityModes,
+  type WouldDenyCount,
 } from '../../services/securityApi';
 import PolicySettings, { ModeBadge } from './PolicySettings';
 
@@ -18,7 +19,7 @@ const SERVICE_LABEL: Record<EnforcedService, string> = {
 };
 
 const SERVICE_EFFECT: Record<EnforcedService, string> = {
-  notifications: 'Key-only sends and inbox reads by user_id are denied unless the caller is a trusted server key or allowed by notifications.send.',
+  notifications: 'Key-only sends, and inbox, preference and device access by user_id, are denied unless the caller is a trusted server key, a signed-in user acting on their own data, or allowed by notifications.send.',
   storage: 'Uploads, deletes and bucket management need a signed-in user allowed by storage.write / storage.manage, or a trusted server key.',
   ai: 'AI chat needs a signed-in user allowed by ai.chat, or a trusted server key.',
 };
@@ -50,6 +51,8 @@ export default function SecurityOverview({ projectId }: { projectId: string }) {
   const [modesErr, setModesErr] = useState<string | null>(null);
   const [review, setReview] = useState<RoleReviewItem[] | null>(null);
   const [reviewErr, setReviewErr] = useState<string | null>(null);
+  const [wouldDeny, setWouldDeny] = useState<WouldDenyCount[] | null>(null);
+  const [wouldDenyErr, setWouldDenyErr] = useState<string | null>(null);
 
   const loadModes = useCallback(() => {
     securityService.getModes(projectId).then(setModes).catch((e) => setModesErr(policyErrorMessage(e, 'Failed to load enforcement modes')));
@@ -57,6 +60,7 @@ export default function SecurityOverview({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     loadModes();
+    securityService.wouldDeny(projectId, 7).then(setWouldDeny).catch((e) => setWouldDenyErr(policyErrorMessage(e, 'Failed to load would-deny counts')));
     securityService.roleSourceReview(projectId).then(setReview).catch((e) => setReviewErr(policyErrorMessage(e, 'Failed to load role documents')));
   }, [loadModes, projectId]);
 
@@ -81,6 +85,24 @@ export default function SecurityOverview({ projectId }: { projectId: string }) {
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {ENFORCED_SERVICES.map((svc) => (
               <ModeRow key={svc} projectId={projectId} service={svc} mode={modes[svc] ?? 'enforced'} onChanged={loadModes} />
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div>
+        <h3 style={sub}>Would-deny in the last 7 days</h3>
+        <p style={muted}>
+          Requests that report-only mode allowed but enforcement would refuse. Check this is zero (or explained) before switching a
+          service to enforced.
+        </p>
+        {wouldDenyErr && <p role="alert" style={{ color: 'var(--status-danger-fg)', fontSize: 'var(--text-sm)' }}>{wouldDenyErr}</p>}
+        {!wouldDeny && !wouldDenyErr && <p style={muted}>Loading…</p>}
+        {wouldDeny && wouldDeny.length === 0 && <p style={{ ...muted, margin: 0 }}>No would-deny requests recorded.</p>}
+        {wouldDeny && wouldDeny.length > 0 && (
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--text-sm)', lineHeight: 1.9 }}>
+            {wouldDeny.map((w) => (
+              <li key={w.policy}><code>{w.policy}</code>: {w.count}</li>
             ))}
           </ul>
         )}

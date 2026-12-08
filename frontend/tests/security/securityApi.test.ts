@@ -74,6 +74,17 @@ test('callback hosts: get/put under payment/gateway, null hosts → []', async (
   assert.deepEqual(calls[1].body, { hosts: ['Shop.Example.com'] });
 });
 
+test('would-deny counts and capabilities', async () => {
+  const { http, calls } = fake({
+    [`GET /projects/${P}/security/would-deny?days=7`]: { success: true, data: { days: 7, policies: [{ policy: 'notifications.user_data', count: 3 }] } },
+    [`GET /projects/${P}/security/capabilities`]: { success: true, data: { trusted_proxies_configured: false } },
+  });
+  const api = createSecurityApi(http);
+  assert.deepEqual(await api.wouldDeny(P), [{ policy: 'notifications.user_data', count: 3 }]);
+  assert.deepEqual(await api.capabilities(P), { trusted_proxies_configured: false });
+  assert.equal(calls.length, 2);
+});
+
 test('path segments are encoded; failure envelopes and transport errors surface', async () => {
   const err = Object.assign(new Error('role source members is writable'), { code: 'ROLE_SOURCE_NOT_PROTECTED', status: 422 });
   const { http, calls } = fake({

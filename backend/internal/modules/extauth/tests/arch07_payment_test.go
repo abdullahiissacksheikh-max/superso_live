@@ -156,6 +156,7 @@ var (
 func getPayEnv(t *testing.T) *payEnv {
 	t.Helper()
 	base := getEnv(t)
+	ensureAuthz(t, base)
 	payOnce.Do(func() {
 		db := base.db
 		akRepo := apiKeyRepository.NewAPIKeyRepository(db)
@@ -593,7 +594,7 @@ func TestARCH07ReadOwnershipAndMasking(t *testing.T) {
 	}{
 		{"A reads own", pt.Key, pt.tokA, aID, 200},
 		{"B reads A's", pt.Key, pt.tokB, aID, 404},
-		{"key-only reads A's (transition, deprecated)", pt.Key, "", aID, 200},
+		{"key-only reads A's (transition ended: refused)", pt.Key, "", aID, 404},
 		{"A reads an unowned purchase", pt.Key, pt.tokA, keyID, 200},
 		{"key-only reads key-only purchase", pt.Key, "", keyID, 200},
 		{"trusted reads A's", pt.TrustedKey, "", aID, 200},
@@ -616,14 +617,16 @@ func TestARCH07ReadOwnershipAndMasking(t *testing.T) {
 			t.Errorf("%s: unmasked phone or raw data for a non-trusted caller: %s", tc.label, r.Raw)
 		}
 	}
-	// The transition read is marked deprecated.
-	req, _ := http.NewRequest(http.MethodGet, p.base+"/v1/payment/transaction/"+aID, nil)
-	req.Header.Set("X-API-Key", pt.Key)
-	if res, err := p.client.Do(req); err != nil || res.Header.Get("Deprecation") == "" {
-		t.Errorf("key-only read of a user's payment without a Deprecation header (%v)", err)
-	} else {
-		res.Body.Close()
+	// Key-only status lookup of a user's payment is refused too.
+	if r := call(t, p.env, http.MethodGet, "/v1/payment/status?reference_id="+dataStr(byA, "reference_id"), nil, hdr(pt.Key, "")); r.Status != http.StatusNotFound {
+		t.Errorf("key-only status of a user's payment: want 404, got %d %s", r.Status, r.Raw)
 	}
+	// A signed-in user allowed by payments.merchant reads any payment.
+	mustExec(t, p.env, `INSERT INTO project_policies(project_id,name,expression) VALUES($1,'payments.merchant','"auth"'::jsonb) ON CONFLICT (project_id,name) DO UPDATE SET expression=EXCLUDED.expression`, pt.ProjectID)
+	if r := call(t, p.env, http.MethodGet, "/v1/payment/transaction/"+aID, nil, hdr(pt.Key, pt.tokB)); r.Status != 200 {
+		t.Errorf("merchant-policy user reads A's payment: %d %s", r.Status, r.Raw)
+	}
+	mustExec(t, p.env, `DELETE FROM project_policies WHERE project_id=$1 AND name='payments.merchant'`, pt.ProjectID)
 	before := p.fake.count(pt.merchant, "HPP_GETTRANINFO")
 	if r := call(t, p.env, http.MethodGet, "/v1/payment/status?reference_id="+dataStr(byA, "reference_id"), nil, hdr(pt.Key, pt.tokB)); r.Status != http.StatusNotFound {
 		t.Errorf("B status of A's purchase: want 404, got %d %s", r.Status, r.Raw)

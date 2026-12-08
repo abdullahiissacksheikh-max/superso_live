@@ -78,7 +78,7 @@ func dashboardIdentity(secret string, optional bool) fiber.Handler {
 		if lookup == nil {
 			return response.Error(c, 503, "account verification unavailable")
 		}
-		state, err := lookup(c.Context(), claims.AdminID)
+		state, err := lookup(c.UserContext(), claims.AdminID)
 		if err != nil {
 			if optional {
 				if errors.Is(err, sql.ErrNoRows) {

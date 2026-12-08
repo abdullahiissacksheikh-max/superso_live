@@ -113,6 +113,7 @@ type NotificationRepository interface {
 	// Devices
 	RegisterDevice(ctx context.Context, d *notificationmodel.NotificationDevice) (*notificationmodel.NotificationDevice, error)
 	GetDeviceByToken(ctx context.Context, projectID uuid.UUID, token string) (*notificationmodel.NotificationDevice, error)
+	DeviceBelongsTo(ctx context.Context, projectID, id uuid.UUID, userID string) (bool, error)
 	ListDevices(ctx context.Context, projectID uuid.UUID, userID string, limit, offset int) ([]*notificationmodel.NotificationDevice, int, error)
 	DeactivateDevice(ctx context.Context, id, projectID uuid.UUID) error
 	UpdateDevice(ctx context.Context, id, projectID uuid.UUID, token, appVersion, deviceModel string) (*notificationmodel.NotificationDevice, error)
@@ -1398,6 +1399,13 @@ func (r *postgresNotificationRepository) GetDeviceByToken(ctx context.Context, p
 		return nil, nil
 	}
 	return d, err
+}
+
+// DeviceBelongsTo reports whether device id of the project belongs to userID.
+func (r *postgresNotificationRepository) DeviceBelongsTo(ctx context.Context, projectID, id uuid.UUID, userID string) (bool, error) {
+	var ok bool
+	err := r.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM notification_devices WHERE project_id=$1 AND id=$2 AND user_id=$3)`, projectID, id, userID).Scan(&ok)
+	return ok, err
 }
 
 func (r *postgresNotificationRepository) ListDevices(ctx context.Context, projectID uuid.UUID, userID string, limit, offset int) ([]*notificationmodel.NotificationDevice, int, error) {

@@ -60,6 +60,11 @@ type BroadcastRequest struct {
 	Data      interface{}
 	ExcludeID string // client ID to exclude (the SDK client that published)
 
+	// Doc is the changed document for database:* events (nil for
+	// collection-lifecycle events). Subscribers admitted under an ownership
+	// rule receive an event only when their read rule allows this document.
+	Doc *DocResource
+
 	// Audit context — optional. Set by Dispatcher for client-originated publishes,
 	// and by the service layer for server-originated broadcasts.
 	ActorType       string  // "sdk_client" | "server"; defaults to "server" when empty
@@ -116,6 +121,29 @@ type ChannelInfo struct {
 // using the same rules as the database REST API. userID is nil for an
 // anonymous (API-key-only) caller. ARCH-04 (A0b).
 type DatabaseReadAuthorizer func(ctx context.Context, projectID uuid.UUID, collection, operation string, userID *string) bool
+
+// DocResource is the document an event is about (owner and data only).
+type DocResource struct {
+	CreatedBy string
+	Data      map[string]interface{}
+}
+
+// DatabaseFilterAuthorizer decides ownership-ruled reads (F7, closure
+// review 2026-12-08). Filterable reports whether a signed-in user whose
+// collection-level read is denied may still subscribe and receive only the
+// documents the read rule allows them (an ownership-based rule); Doc
+// evaluates the read rule for one event's document.
+type DatabaseFilterAuthorizer interface {
+	Filterable(ctx context.Context, projectID uuid.UUID, collection string, userID string) bool
+	Doc(ctx context.Context, projectID uuid.UUID, collection string, userID string, doc DocResource) bool
+}
+
+// SetDatabaseFilterAuthorizer installs the per-document authorizer.
+func (h *Hub) SetDatabaseFilterAuthorizer(f DatabaseFilterAuthorizer) {
+	h.dbAuthzMu.Lock()
+	h.dbFilter = f
+	h.dbAuthzMu.Unlock()
+}
 
 // databaseChannelTarget splits "database:<collection>[/<docId>]" into the
 // collection and the read operation it needs. ok=false for other channels
@@ -180,8 +208,9 @@ func (h *Hub) tryAcquireAuthSlot() bool {
 func (h *Hub) releaseAuthSlot() { <-h.dbAuthSlots }
 
 type databaseAuthEntry struct {
-	allowed bool
-	expires time.Time
+	allowed  bool
+	filtered bool // allowed only per document (ownership rule)
+	expires  time.Time
 }
 
 func databaseAuthKey(c *Client, channel string, now time.Time) (string, bool) {
@@ -198,18 +227,23 @@ func databaseAuthKey(c *Client, channel string, now time.Time) (string, bool) {
 
 // cachedDatabaseDecision returns a cached decision without evaluating.
 func (h *Hub) cachedDatabaseDecision(c *Client, channel string) (allowed, known bool) {
+	allowed, _, known = h.cachedDatabaseEntry(c, channel)
+	return allowed, known
+}
+
+func (h *Hub) cachedDatabaseEntry(c *Client, channel string) (allowed, filtered, known bool) {
 	now := time.Now()
 	key, ok := databaseAuthKey(c, channel, now)
 	if !ok {
-		return false, true // malformed: always denied
+		return false, false, true // malformed: always denied
 	}
 	h.dbAuthCacheMu.Lock()
 	defer h.dbAuthCacheMu.Unlock()
 	e, hit := h.dbAuthCache[key]
 	if !hit || now.After(e.expires) {
-		return false, false
+		return false, false, false
 	}
-	return e.allowed, true
+	return e.allowed, e.filtered, true
 }
 
 // databaseReadAllowed evaluates (or reuses a fresh cached decision for) the
@@ -217,13 +251,20 @@ func (h *Hub) cachedDatabaseDecision(c *Client, channel string) (allowed, known 
 // channel, a missing authorizer or an evaluation timeout. Must not be called
 // on the hub's event loop.
 func (h *Hub) databaseReadAllowed(c *Client, channel string) bool {
-	if allowed, known := h.cachedDatabaseDecision(c, channel); known {
-		return allowed
+	allowed, _ := h.databaseReadDecision(c, channel)
+	return allowed
+}
+
+// databaseReadDecision is databaseReadAllowed plus whether the subscriber is
+// admitted only per document (filtered).
+func (h *Hub) databaseReadDecision(c *Client, channel string) (bool, bool) {
+	if allowed, filtered, known := h.cachedDatabaseEntry(c, channel); known {
+		return allowed, filtered
 	}
 	now := time.Now()
 	key, ok := databaseAuthKey(c, channel, now)
 	if !ok {
-		return false
+		return false, false
 	}
 	// Singleflight: concurrent callers for the same decision wait for the
 	// first evaluation instead of issuing their own (review R1).
@@ -231,8 +272,8 @@ func (h *Hub) databaseReadAllowed(c *Client, channel string) bool {
 	if wait, busy := h.dbInflight[key]; busy {
 		h.dbAuthCacheMu.Unlock()
 		<-wait
-		allowed, known := h.cachedDatabaseDecision(c, channel)
-		return known && allowed
+		allowed, filtered, known := h.cachedDatabaseEntry(c, channel)
+		return known && allowed, known && filtered
 	}
 	done := make(chan struct{})
 	h.dbInflight[key] = done
@@ -245,21 +286,46 @@ func (h *Hub) databaseReadAllowed(c *Client, channel string) bool {
 	}()
 	collection, op, _, _ := databaseChannelTarget(channel)
 	h.dbAuthzMu.RLock()
-	fn := h.dbAuthz
+	fn, filter := h.dbAuthz, h.dbFilter
 	h.dbAuthzMu.RUnlock()
-	allowed := false
+	allowed, filtered := false, false
 	if fn != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), databaseAuthTimeout)
-		allowed = fn(ctx, c.ProjectID, collection, op, c.EffectiveUserID(now))
+		uid := c.EffectiveUserID(now)
+		allowed = fn(ctx, c.ProjectID, collection, op, uid)
+		if !allowed && filter != nil && uid != nil && *uid != "" {
+			filtered = filter.Filterable(ctx, c.ProjectID, collection, *uid)
+			allowed = filtered
+		}
 		cancel()
 	}
 	h.dbAuthCacheMu.Lock()
 	if len(h.dbAuthCache) > 10000 { // bound memory; entries are cheap to recompute
 		h.dbAuthCache = map[string]databaseAuthEntry{}
 	}
-	h.dbAuthCache[key] = databaseAuthEntry{allowed: allowed, expires: now.Add(databaseAuthTTL)}
+	h.dbAuthCache[key] = databaseAuthEntry{allowed: allowed, filtered: filtered, expires: now.Add(databaseAuthTTL)}
 	h.dbAuthCacheMu.Unlock()
-	return allowed
+	return allowed, filtered
+}
+
+// databaseDocAllowed evaluates the read rule for one event's document for a
+// filtered subscriber. Collection-lifecycle events (no document) are not
+// delivered to filtered subscribers. Fail closed.
+func (h *Hub) databaseDocAllowed(c *Client, channel string, doc *DocResource) bool {
+	if doc == nil {
+		return false
+	}
+	uid := c.EffectiveUserID(time.Now())
+	collection, _, _, ok := databaseChannelTarget(channel)
+	h.dbAuthzMu.RLock()
+	filter := h.dbFilter
+	h.dbAuthzMu.RUnlock()
+	if !ok || uid == nil || *uid == "" || filter == nil {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), databaseAuthTimeout)
+	defer cancel()
+	return filter.Doc(ctx, c.ProjectID, collection, *uid, *doc)
 }
 
 // databaseReadAllowedCached reads the decision cached by databaseReadAllowed
@@ -280,6 +346,7 @@ func (h *Hub) runDatabaseDelivery(ch chan BroadcastRequest) {
 type Hub struct {
 	// Database read authorization for database:* channels (ARCH-04).
 	dbAuthz       DatabaseReadAuthorizer
+	dbFilter      DatabaseFilterAuthorizer
 	dbAuthzMu     sync.RWMutex
 	dbAuthCache   map[string]databaseAuthEntry
 	dbAuthCacheMu sync.Mutex
@@ -778,7 +845,11 @@ func (h *Hub) deliver(req BroadcastRequest) {
 			}
 			allowed, seen := decided[identity]
 			if !seen {
-				allowed = h.databaseReadAllowed(c, req.Channel)
+				var filtered bool
+				allowed, filtered = h.databaseReadDecision(c, req.Channel)
+				if allowed && filtered {
+					allowed = h.databaseDocAllowed(c, req.Channel, req.Doc)
+				}
 				decided[identity] = allowed
 			}
 			if !allowed {

@@ -428,3 +428,36 @@ func TestARCH08TrustedToggleValidation(t *testing.T) {
 		t.Fatalf("legacy opt-in without IPs: want 422, got %d %s", r.Status, r.Raw)
 	}
 }
+
+// F8 (closure review 2026-12-08): a policy-authorised user admin cannot
+// change another user administrator; a trusted server key can.
+func TestARCH08ProtectedAdminTarget(t *testing.T) {
+	e := getARCH08Env(t)
+	at := newA08Tenant(t, e)
+	for _, name := range []string{authz.PolicyUsersRead, authz.PolicyUsersUpdate, authz.PolicyUsersDisable, authz.PolicyUsersDelete} {
+		setPolicy(t, e, at.ProjectID, name, adminRole)
+	}
+	setRoleDoc(t, e, at.ProjectID, at.admin.ID, "admin")
+	peer := newUser(t, e, at.tenant)
+	setRoleDoc(t, e, at.ProjectID, peer.ID, "admin")
+	h := hdr(at.Key, at.adminTok)
+	pid := peer.ID.String()
+	for _, rt := range []a08Route{
+		{"update peer", http.MethodPatch, "/v1/users/" + pid, map[string]string{"full_name": "x"}, ""},
+		{"disable peer", http.MethodPost, "/v1/users/disable", map[string]string{"user_id": pid}, ""},
+		{"enable peer", http.MethodPost, "/v1/users/enable", map[string]string{"user_id": pid}, ""},
+		{"delete peer", http.MethodDelete, "/v1/users/" + pid, nil, ""},
+	} {
+		if r := call(t, e, rt.method, rt.path, rt.body, h); r.Status != 403 || code(r) != "PROTECTED_TARGET" {
+			t.Fatalf("%s: want 403 PROTECTED_TARGET, got %d %s", rt.name, r.Status, r.Raw)
+		}
+	}
+	// Reading a peer stays allowed; an ordinary user stays manageable.
+	wantOK(t, call(t, e, http.MethodGet, "/v1/users/"+pid, nil, h), "read peer")
+	wantOK(t, call(t, e, http.MethodPatch, "/v1/users/"+at.target.ID.String(), map[string]string{"full_name": "y"}, h), "update ordinary user")
+	// A trusted server key may change the peer.
+	wantOK(t, call(t, e, http.MethodPatch, "/v1/users/"+pid, map[string]string{"full_name": "z"}, hdr(at.trusted, "")), "trusted updates peer")
+	// Once the peer's role is removed, it is an ordinary target again.
+	delRoleDoc(t, e, at.ProjectID, peer.ID)
+	wantOK(t, call(t, e, http.MethodPost, "/v1/users/disable", map[string]string{"user_id": pid}, h), "disable former admin")
+}

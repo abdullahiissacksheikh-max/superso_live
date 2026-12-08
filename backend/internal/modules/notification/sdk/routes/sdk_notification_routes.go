@@ -124,6 +124,13 @@ func RegisterSDKNotificationRoutes(
 	// inbox: key → optional user token → inbox user binding.
 	inboxRead := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{readKey(), user, h.InboxGuard, hd} }
 	inboxWrite := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{writeKey(), user, h.InboxGuard, hd} }
+	// User-owned preferences/devices: user from the token (closure review
+	// 2026-12-08); project-wide listings need a trusted server key.
+	userRead := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{readKey(), user, h.UserScopeGuard, hd} }
+	userWrite := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{writeKey(), user, h.UserScopeGuard, hd} }
+	projectWide := func(hd fiber.Handler) []fiber.Handler {
+		return []fiber.Handler{readKey(), user, h.ProjectWideGuard, hd}
+	}
 
 	n := app.Group("/v1/notifications")
 
@@ -180,26 +187,26 @@ func RegisterSDKNotificationRoutes(
 	n.Delete("/queue/:id", writeKey(), h.CancelQueueItem)
 
 	// ── Devices ───────────────────────────────────────────────────────────────
-	n.Post("/devices", writeKey(), h.RegisterDevice)
-	n.Get("/devices", readKey(), h.ListDevices)
-	n.Patch("/devices/:deviceId", writeKey(), h.UpdateDevice)
-	n.Delete("/devices/:deviceId", writeKey(), h.DeactivateDevice)
+	n.Post("/devices", userWrite(h.RegisterDevice)...)
+	n.Get("/devices", userRead(h.ListDevices)...)
+	n.Patch("/devices/:deviceId", writeKey(), user, h.UserScopeGuard, h.OwnDevice, h.UpdateDevice)
+	n.Delete("/devices/:deviceId", writeKey(), user, h.UserScopeGuard, h.OwnDevice, h.DeactivateDevice)
 
 	// ── Preferences — literal sub-paths MUST be before parameterised paths ────
 	// Dedicated project-wide listing (no user_id ever required)
-	n.Get("/preferences/all", readKey(), h.ListAllPreferences)
+	n.Get("/preferences/all", projectWide(h.ListAllPreferences)...)
 	n.Get("/preferences/defaults", readKey(), h.GetPreferenceDefaults)
-	n.Get("/preferences/categories", readKey(), h.GetPreferenceCategories)
+	n.Get("/preferences/categories", userRead(h.GetPreferenceCategories)...)
 	n.Get("/preferences/timezones", readKey(), h.GetPreferenceTimezones)
 	n.Get("/preferences/languages", readKey(), h.GetPreferenceLanguages)
 	n.Get("/preferences/frequencies", readKey(), h.GetPreferenceFrequencies)
-	n.Post("/preferences/reset", writeKey(), h.ResetPreferences)
-	n.Post("/preferences/preview", writeKey(), h.PreviewPreferences)
+	n.Post("/preferences/reset", userWrite(h.ResetPreferences)...)
+	n.Post("/preferences/preview", userWrite(h.PreviewPreferences)...)
 	// User-scoped alias via URL param
-	n.Get("/preferences/users/:userId", readKey(), h.GetPreferencesByUser)
+	n.Get("/preferences/users/:userId", userRead(h.GetPreferencesByUser)...)
 	// Project-wide listing when no user_id; single-user when ?user_id= is supplied
-	n.Get("/preferences", readKey(), h.GetPreferences)
-	n.Patch("/preferences", writeKey(), h.UpdatePreferences)
+	n.Get("/preferences", userRead(h.GetPreferences)...)
+	n.Patch("/preferences", userWrite(h.UpdatePreferences)...)
 
 	// ── Events — full CRUD + template mappings + status + history + testing ───
 	// Literal sub-paths before param paths to avoid Fiber routing conflicts.

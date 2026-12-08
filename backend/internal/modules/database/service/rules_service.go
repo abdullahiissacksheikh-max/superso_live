@@ -36,6 +36,9 @@ type RulesService interface {
 	// Expr returns the effective deployed expression for an operation (deny
 	// when nothing is deployed).
 	Expr(ctx context.Context, projectID uuid.UUID, collection, operation string) (*authz.Expr, error)
+	// AllowExpr evaluates an already-loaded expression (realtime delivery
+	// loads the rule once per broadcast, closure review M2).
+	AllowExpr(ctx context.Context, projectID uuid.UUID, e *authz.Expr, userID string, res *authz.Resource) (bool, error)
 	// Allow evaluates an operation on one document (res may be nil when the
 	// operation has no single document; ownership forms then deny).
 	Allow(ctx context.Context, projectID uuid.UUID, collection, operation, userID string, res *authz.Resource) (bool, error)
@@ -207,6 +210,10 @@ func (s *rulesService) Allow(ctx context.Context, projectID uuid.UUID, collectio
 		return false, err
 	}
 	return ok, nil
+}
+
+func (s *rulesService) AllowExpr(ctx context.Context, projectID uuid.UUID, e *authz.Expr, userID string, res *authz.Resource) (bool, error) {
+	return authz.NewEvaluator(s.roles, projectID).Allow(ctx, e, authz.Subject{UserID: userID}, res)
 }
 
 func (s *rulesService) Scope(ctx context.Context, projectID uuid.UUID, collection, userID string) (authz.Scope, error) {

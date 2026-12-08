@@ -8,6 +8,7 @@ import (
 	"log/slog"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
 	"superso.io/core/internal/authz"
 	"superso.io/core/pkg/response"
 )
@@ -68,4 +69,36 @@ func RequirePolicy(name string) fiber.Handler {
 		}
 		return c.Next()
 	}
+}
+
+// adminPolicies are the user-administration policies; a user who satisfies
+// any of them is a protected target (F8).
+var adminPolicies = []string{authz.PolicyUsersUpdate, authz.PolicyUsersDisable, authz.PolicyUsersDelete}
+
+// ProtectedAdminTarget reports whether a policy-authorised user admin (actor
+// kind "user") is about to act on another user administrator. Peers are
+// protected: only a trusted server key or a users:admin key may update,
+// disable, enable or delete a user who satisfies a user-administration
+// policy (admin privilege boundary, F8). Key actors are never limited here.
+func ProtectedAdminTarget(c *fiber.Ctx, target uuid.UUID) (bool, error) {
+	if kind, _ := UserAdminActor(c); kind != "user" {
+		return false, nil
+	}
+	chk := authz.Default()
+	if chk == nil {
+		return true, response.CodedError(c, fiber.StatusServiceUnavailable, "POLICY_UNAVAILABLE", "policy evaluation is not available")
+	}
+	for _, name := range adminPolicies {
+		d, err := chk.Check(c.UserContext(), GetProjectID(c), name, authz.Subject{UserID: target.String()})
+		if err != nil {
+			slog.Error("authz: protected target check failed", "policy", name, "error", err)
+			return true, response.CodedError(c, fiber.StatusServiceUnavailable, "POLICY_UNAVAILABLE", "policy evaluation is not available")
+		}
+		if d.Allowed && !d.PolicyDeny {
+			return true, response.CodedErrorWithDetails(c, fiber.StatusForbidden, "PROTECTED_TARGET",
+				"another user administrator can only be changed with a trusted server key",
+				map[string]interface{}{"required_permission": "trusted_server"})
+		}
+	}
+	return false, nil
 }

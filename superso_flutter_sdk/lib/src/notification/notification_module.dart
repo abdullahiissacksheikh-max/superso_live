@@ -1,5 +1,6 @@
 /// The Notification module: send, broadcast, trigger, inbox, templates,
-/// schedules, queue, devices, preferences, providers, and analytics.
+/// schedules, queue, devices, preferences, channels, providers, and
+/// analytics.
 ///
 /// Dart port of `supersosdk/src/notification/*`.
 library;
@@ -681,6 +682,56 @@ class EventsModule {
     );
   }
 
+  /// `GET /notifications/events/:id/templates` — the event's current
+  /// channel→template mappings (`{items, total}`). Added in 0.7.0.
+  Future<ApiResponse<EventTemplateMappingList>> templates(String id) {
+    final templatesPath =
+        '/notifications/events/${encodeSegment(id)}/templates';
+    return withNotificationErrors(
+      () => _client.get<EventTemplateMappingList>(
+        templatesPath,
+        decoder: (data) =>
+            EventTemplateMappingList.fromJson(data as Map<String, dynamic>?),
+      ),
+    );
+  }
+
+  /// `POST /notifications/events/:id/test` — test-fires the event for one
+  /// recipient. Server-side: needs the project's `notifications.send`
+  /// policy or a trusted server key. The backend does not default
+  /// [dryRun]; pass `dryRun: true` to avoid real delivery. Added in 0.7.0.
+  Future<ApiResponse<NotificationSendResult>> test(
+    String id, {
+    required String recipientId,
+    String? recipientRef,
+    Map<String, dynamic>? context,
+    List<NotificationChannel>? channels,
+    bool? dryRun,
+  }) {
+    final testPath = '/notifications/events/${encodeSegment(id)}/test';
+    if (recipientId.trim().isEmpty) {
+      throw const ValidationError(
+        'Superso: a non-empty recipientId is required to test an event.',
+      );
+    }
+    return withNotificationErrors(
+      () => _client.post<NotificationSendResult>(
+        testPath,
+        body: <String, dynamic>{
+          'recipient_id': recipientId,
+          if (recipientRef != null) 'recipient_ref': recipientRef,
+          if (context != null) 'context': context,
+          if (channels != null)
+            'channels':
+                channels.map((c) => c.wireValue).toList(growable: false),
+          if (dryRun != null) 'dry_run': dryRun,
+        },
+        decoder: (data) =>
+            NotificationSendResult.fromJson(data as Map<String, dynamic>?),
+      ),
+    );
+  }
+
   static NotificationEvent _event(Object? data) => NotificationEvent.fromJson(
       data as Map<String, dynamic>? ?? const <String, dynamic>{});
 }
@@ -861,6 +912,16 @@ class QueueModule {
           limit: limit,
           offset: offset);
 
+  /// `POST /notifications/queue/:id/retry` — re-queues a failed item.
+  /// Server-side: needs the project's `notifications.send` policy (for the
+  /// signed-in user) or a trusted server key. Added in 0.7.0.
+  Future<ApiResponse<void>> retry(String id) {
+    final retryPath = '/notifications/queue/${encodeSegment(id)}/retry';
+    return withNotificationErrors(
+      () => _client.post<void>(retryPath, decoder: (_) {}),
+    );
+  }
+
   /// `DELETE /notifications/queue/:id` — cancels a pending item.
   Future<ApiResponse<void>> cancel(String id) {
     return withNotificationErrors(
@@ -916,6 +977,13 @@ class QueueModule {
 
 /// Push device registration.
 ///
+/// Devices are user-scoped like the inbox (backend, SDK 0.7.0): with a
+/// signed-in user the user id comes from the access token, so `userId` is
+/// optional and sent only when given (a different id → [PermissionError]
+/// with `backendCode` `FORBIDDEN_USER`; another user's device → 404).
+/// Without a token only a trusted server key may name a user or list every
+/// device.
+///
 /// Exposed at `superso.notification.devices`.
 class DevicesModule {
   /// Creates a devices module bound to [client].
@@ -926,9 +994,10 @@ class DevicesModule {
   /// `POST /notifications/devices` — registers a push token.
   ///
   /// Call this after obtaining a token from `firebase_messaging` or an APNs
-  /// plugin, and again whenever the token rotates.
+  /// plugin, and again whenever the token rotates. [userId] is optional
+  /// (0.7.0): omit it for the signed-in user.
   Future<ApiResponse<NotificationDevice>> register({
-    required String userId,
+    String? userId,
     required String deviceToken,
     required DevicePlatform platform,
     DeviceProviderName? provider,
@@ -944,7 +1013,7 @@ class DevicesModule {
       () => _client.post<NotificationDevice>(
         '/notifications/devices',
         body: <String, dynamic>{
-          'user_id': userId,
+          if (userId != null && userId.isNotEmpty) 'user_id': userId,
           'device_token': deviceToken,
           'platform': platform.wireValue,
           if (provider != null) 'provider': provider.wireValue,
@@ -956,7 +1025,8 @@ class DevicesModule {
     );
   }
 
-  /// `GET /notifications/devices`
+  /// `GET /notifications/devices` — the signed-in user's devices. [userId]
+  /// (another user) or a project-wide list needs a trusted server key.
   Future<ApiResponse<NotificationPage<NotificationDevice>>> list({
     String? userId,
     int? limit,
@@ -967,7 +1037,7 @@ class DevicesModule {
         '/notifications/devices',
         options: RequestOptions(
           query: <String, Object?>{
-            'user_id': userId,
+            if (userId != null && userId.isNotEmpty) 'user_id': userId,
             'limit': limit,
             'offset': offset,
           },
@@ -987,9 +1057,10 @@ class DevicesModule {
     String? appVersion,
     String? deviceModel,
   }) {
+    final devicePath = '/notifications/devices/${encodeSegment(deviceId)}';
     return withNotificationErrors(
       () => _client.patch<NotificationDevice>(
-        '/notifications/devices/${encodeSegment(deviceId)}',
+        devicePath,
         body: <String, dynamic>{
           if (deviceToken != null) 'device_token': deviceToken,
           if (appVersion != null) 'app_version': appVersion,
@@ -1002,9 +1073,10 @@ class DevicesModule {
 
   /// `DELETE /notifications/devices/:deviceId` — stops pushes to this device.
   Future<ApiResponse<void>> unregister(String deviceId) {
+    final unregisterPath = '/notifications/devices/${encodeSegment(deviceId)}';
     return withNotificationErrors(
       () => _client.delete<void>(
-        '/notifications/devices/${encodeSegment(deviceId)}',
+        unregisterPath,
         decoder: (_) {},
       ),
     );
@@ -1017,6 +1089,14 @@ class DevicesModule {
 
 /// Per-user notification preferences.
 ///
+/// Preferences are user-scoped like the inbox (backend, SDK 0.7.0): with a
+/// signed-in user the user id comes from the access token, so every `userId`
+/// is optional and sent only when given; a different id fails with
+/// [PermissionError] (`backendCode` `FORBIDDEN_USER`). Without a token only a
+/// trusted server key may name a user (enforced projects answer
+/// [UserTokenRequiredError]). Project-wide listings ([list], [listAll]) need
+/// a trusted server key ([TrustedKeyRequiredError] otherwise).
+///
 /// Exposed at `superso.notification.preferences`.
 class PreferencesModule {
   /// Creates a preferences module bound to [client].
@@ -1025,6 +1105,8 @@ class PreferencesModule {
   final SupersoHttpClient _client;
 
   /// `GET /notifications/preferences/all` — every user's preferences.
+  /// Requires a trusted server key ([TrustedKeyRequiredError] otherwise,
+  /// also for a signed-in user). For the signed-in user use [get].
   Future<ApiResponse<NotificationPage<NotificationPreference>>> listAll({
     String? search,
     NotificationChannel? channel,
@@ -1039,7 +1121,9 @@ class PreferencesModule {
           limit: limit,
           offset: offset);
 
-  /// `GET /notifications/preferences` — project-wide preferences.
+  /// `GET /notifications/preferences` — project-wide preferences, for a
+  /// trusted server key. With a signed-in user the backend scopes the call to
+  /// that user (one record, not a page) — use [get] instead.
   Future<ApiResponse<NotificationPage<NotificationPreference>>> list({
     String? search,
     NotificationChannel? channel,
@@ -1054,20 +1138,26 @@ class PreferencesModule {
           limit: limit,
           offset: offset);
 
-  /// `GET /notifications/preferences?user_id=` — one user's preferences.
-  Future<ApiResponse<NotificationPreference>> get(String userId) {
+  /// `GET /notifications/preferences` — the signed-in user's preferences
+  /// (or, with a trusted server key, [userId]'s). [userId] is optional since
+  /// 0.7.0 and sent only when given.
+  Future<ApiResponse<NotificationPreference>> get([String? userId]) {
     return withNotificationErrors(
       () => _client.get<NotificationPreference>(
         '/notifications/preferences',
-        options: RequestOptions(query: <String, Object?>{'user_id': userId}),
+        options: RequestOptions(query: <String, Object?>{
+          if (userId != null && userId.isNotEmpty) 'user_id': userId,
+        }),
         decoder: _preference,
       ),
     );
   }
 
-  /// `PATCH /notifications/preferences` — updates one user's preferences.
+  /// `PATCH /notifications/preferences` — updates the signed-in user's (or,
+  /// with a trusted server key, [userId]'s) preferences. [userId] is
+  /// optional since 0.7.0.
   Future<ApiResponse<NotificationPreference>> update({
-    required String userId,
+    String? userId,
     bool? receiveNotifications,
     bool? inappEnabled,
     bool? pushEnabled,
@@ -1085,7 +1175,7 @@ class PreferencesModule {
       () => _client.patch<NotificationPreference>(
         '/notifications/preferences',
         body: <String, dynamic>{
-          'user_id': userId,
+          if (userId != null && userId.isNotEmpty) 'user_id': userId,
           if (receiveNotifications != null)
             'receive_notifications': receiveNotifications,
           if (inappEnabled != null) 'inapp_enabled': inappEnabled,
@@ -1108,11 +1198,14 @@ class PreferencesModule {
   }
 
   /// `POST /notifications/preferences/reset` — restores project defaults.
-  Future<ApiResponse<NotificationPreference>> reset(String userId) {
+  /// [userId] is optional since 0.7.0 (omit it for the signed-in user).
+  Future<ApiResponse<NotificationPreference>> reset([String? userId]) {
     return withNotificationErrors(
       () => _client.post<NotificationPreference>(
         '/notifications/preferences/reset',
-        body: <String, dynamic>{'user_id': userId},
+        body: <String, dynamic>{
+          if (userId != null && userId.isNotEmpty) 'user_id': userId,
+        },
         decoder: _preference,
       ),
     );
@@ -1147,6 +1240,63 @@ class PreferencesModule {
       ),
     );
   }
+
+  /// `GET /notifications/preferences/categories` — the project's categories
+  /// with their state for one user. With a signed-in user the backend takes
+  /// the user from the access token; [userId] is sent only when given (a
+  /// trusted server key reading another user). Added in 0.7.0.
+  Future<ApiResponse<List<NotificationPreferenceCategory>>> categories({
+    String? userId,
+  }) {
+    return withNotificationErrors(
+      () => _client.get<List<NotificationPreferenceCategory>>(
+        '/notifications/preferences/categories',
+        options: RequestOptions(query: <String, Object?>{'user_id': userId}),
+        decoder: (data) => _objects(data)
+            .map(NotificationPreferenceCategory.fromJson)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  /// `GET /notifications/preferences/languages` — supported preferred
+  /// languages. Added in 0.7.0.
+  Future<ApiResponse<List<NotificationLanguageOption>>> languages() {
+    return withNotificationErrors(
+      () => _client.get<List<NotificationLanguageOption>>(
+        '/notifications/preferences/languages',
+        decoder: (data) => _objects(data)
+            .map(NotificationLanguageOption.fromJson)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  /// `POST /notifications/preferences/preview` — simulates the preference
+  /// gate for a [channel]/[category] without sending anything. [userId] is
+  /// optional as in [categories] and omitted when not given. Added in 0.7.0.
+  Future<ApiResponse<NotificationPreferencePreview>> preview({
+    String? userId,
+    NotificationChannel? channel,
+    String? category,
+  }) {
+    return withNotificationErrors(
+      () => _client.post<NotificationPreferencePreview>(
+        '/notifications/preferences/preview',
+        body: <String, dynamic>{
+          if (userId != null && userId.isNotEmpty) 'user_id': userId,
+          if (channel != null) 'channel': channel.wireValue,
+          if (category != null && category.isNotEmpty) 'category': category,
+        },
+        decoder: (data) => NotificationPreferencePreview.fromJson(
+            data as Map<String, dynamic>?),
+      ),
+    );
+  }
+
+  static Iterable<Map<String, dynamic>> _objects(Object? data) =>
+      (data is List<dynamic> ? data : const <dynamic>[])
+          .whereType<Map<String, dynamic>>();
 
   Future<ApiResponse<NotificationPage<NotificationPreference>>> _list(
     String path, {
@@ -1212,6 +1362,44 @@ class PreferencesModule {
   }
 }
 
+/// The project's delivery channels and whether each is enabled in the
+/// project settings. Added in 0.7.0.
+///
+/// Exposed at `superso.notification.channels`.
+class NotificationChannelsModule {
+  /// Creates a channels module bound to [client].
+  const NotificationChannelsModule(this._client);
+
+  final SupersoHttpClient _client;
+
+  /// `GET /notifications/channels` — every delivery channel.
+  Future<ApiResponse<List<NotificationChannelDetail>>> list() {
+    return withNotificationErrors(
+      () => _client.get<List<NotificationChannelDetail>>(
+        '/notifications/channels',
+        decoder: (data) => (data is List<dynamic> ? data : const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(NotificationChannelDetail.fromJson)
+            .toList(growable: false),
+      ),
+    );
+  }
+
+  /// `GET /notifications/channels/:channel` — one delivery channel.
+  Future<ApiResponse<NotificationChannelDetail>> get(
+      NotificationChannel channel) {
+    final channelPath =
+        '/notifications/channels/${encodeSegment(channel.wireValue)}';
+    return withNotificationErrors(
+      () => _client.get<NotificationChannelDetail>(
+        channelPath,
+        decoder: (data) =>
+            NotificationChannelDetail.fromJson(data as Map<String, dynamic>?),
+      ),
+    );
+  }
+}
+
 /// Delivery provider status.
 ///
 /// Exposed at `superso.notification.providers`.
@@ -1258,8 +1446,7 @@ class ProvidersModule {
 /// ```dart
 /// // Register this device for push
 /// await superso.notification.devices.register(
-///   userId: user.id,
-///   deviceToken: fcmToken,
+///   deviceToken: fcmToken, // userId: only with a trusted server key
 ///   platform: DevicePlatform.android,
 /// );
 ///
@@ -1272,15 +1459,15 @@ class ProvidersModule {
 /// );
 ///
 /// // Read the in-app inbox
-/// final inbox = await superso.notification.inbox.list(userId: user.id);
+/// final inbox = await superso.notification.inbox.list();
 /// print('${inbox.data.unreadCount} unread');
 /// ```
 ///
 /// Event management is exposed as flat, Event-suffixed methods (matching
 /// [trigger]/[send]/[broadcast] rather than an `.events` submodule property):
 /// [createEvent], [updateEvent], [deleteEvent], [listEvents], [getEvent],
-/// [getEventHistory], [mapTemplates], [updateStatus], and [triggerEvent]
-/// (an alias of [trigger]).
+/// [getEventHistory], [getEventTemplates], [testEvent], [mapTemplates],
+/// [updateStatus], and [triggerEvent] (an alias of [trigger]).
 class NotificationModule implements SdkModule {
   /// Creates the notification module bound to [client].
   NotificationModule(this.client)
@@ -1291,6 +1478,7 @@ class NotificationModule implements SdkModule {
         queue = QueueModule(client),
         devices = DevicesModule(client),
         preferences = PreferencesModule(client),
+        channels = NotificationChannelsModule(client),
         providers = ProvidersModule(client);
 
   @override
@@ -1320,6 +1508,9 @@ class NotificationModule implements SdkModule {
 
   /// Per-user preferences.
   final PreferencesModule preferences;
+
+  /// Delivery channels and their enabled state.
+  final NotificationChannelsModule channels;
 
   /// Delivery provider status.
   final ProvidersModule providers;
@@ -1553,6 +1744,31 @@ class NotificationModule implements SdkModule {
     int? offset,
   }) =>
       _events.getHistory(id, limit: limit, offset: offset);
+
+  /// `GET /notifications/events/:id/templates` — the event's current
+  /// channel→template mappings. Added in 0.7.0.
+  Future<ApiResponse<EventTemplateMappingList>> getEventTemplates(String id) =>
+      _events.templates(id);
+
+  /// `POST /notifications/events/:id/test` — test-fires an event for one
+  /// recipient. Server-side (`notifications.send` policy or a trusted
+  /// server key). Pass `dryRun: true` to avoid real delivery. Added in 0.7.0.
+  Future<ApiResponse<NotificationSendResult>> testEvent(
+    String id, {
+    required String recipientId,
+    String? recipientRef,
+    Map<String, dynamic>? context,
+    List<NotificationChannel>? channels,
+    bool? dryRun,
+  }) =>
+      _events.test(
+        id,
+        recipientId: recipientId,
+        recipientRef: recipientRef,
+        context: context,
+        channels: channels,
+        dryRun: dryRun,
+      );
 
   /// `GET /notifications/analytics` — aggregated delivery analytics.
   ///

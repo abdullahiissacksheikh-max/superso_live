@@ -58,6 +58,7 @@ func (h *SDKNotificationHandler) InboxGuard(c *fiber.Ctx) error {
 	if mode == authz.ModeReportOnly {
 		slog.Warn("authz: report-only would-deny", "policy", inboxPolicyName, "project_id", pid,
 			"reason", "inbox read without a user access token", "path", c.Path())
+		authz.RecordWouldDeny(c.UserContext(), pid, inboxPolicyName)
 		c.Set("X-Superso-Policy", "would-deny "+inboxPolicyName)
 		return c.Next()
 	}

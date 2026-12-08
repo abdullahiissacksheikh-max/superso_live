@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { securityService } from '../../services/security.service';
 import { TRUSTED_KEY_HINT, TRUSTED_KEY_WARNING } from './apiKeyForm';
 
 /**
@@ -16,6 +19,24 @@ export default function TrustedServerField({
   error?: string;
   disabled?: boolean;
 }) {
+  // Trusted keys need verified client IPs: without TRUSTED_PROXIES on the
+  // server the backend refuses them (422 TRUSTED_PROXIES_NOT_CONFIGURED), so
+  // the toggle is disabled up front. Unknown capability keeps it enabled.
+  const { id: projectId } = useParams<{ id: string }>();
+  const [proxiesConfigured, setProxiesConfigured] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!projectId) return;
+    let live = true;
+    securityService
+      .capabilities(projectId)
+      .then((c) => live && setProxiesConfigured(c.trusted_proxies_configured))
+      .catch(() => live && setProxiesConfigured(null));
+    return () => {
+      live = false;
+    };
+  }, [projectId]);
+  const unavailable = proxiesConfigured === false && !checked;
+  disabled = disabled || unavailable;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <label
@@ -57,6 +78,11 @@ export default function TrustedServerField({
       >
         Warning: {TRUSTED_KEY_WARNING}
       </p>
+      {unavailable && (
+        <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: 0 }}>
+          Unavailable: the Superso API has no trusted proxy configured, so client IPs cannot be verified.
+        </p>
+      )}
       {error && <p role="alert" style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)', margin: 0 }}>{error}</p>}
     </div>
   );

@@ -15,6 +15,18 @@ Tenant data, user credentials and sessions, API keys, provider credentials, sign
 | End user | user JWT bound to a project | own profile, sessions, devices; database rules | [extauth routes](../../backend/internal/modules/extauth/routes/extauth_routes.go) |
 | Media participant / host | participant proof, host or moderator rank | session actions | [media routes](../../backend/internal/modules/media/api/routes.go) |
 
+## Token contexts (ARCH-14, working tree, not deployed)
+Every signed token carries `typ` and `aud` and is signed with its own key derived by HKDF-SHA256 from `JWT_SECRET` ([tokenkeys](../../backend/pkg/tokenkeys/tokenkeys.go)); validators require their own typ/aud and key.
+
+| Token | aud / typ | Lifetime | Validators |
+|---|---|---|---|
+| Dashboard (developer, Super Admin) JWT | `superso:dashboard` / `access` | 24 h, session version rechecked | `middleware.JWTProtected`, admin logout |
+| End-user access JWT | `superso:project:<id>` / `access` | project policy (finite minutes, or unlimited bound to its session) | extauth user middleware, API-key middleware, Database SDK, Realtime WS/REST, Media, Payment SDK, all via `JWTService.ValidateAccessToken*` |
+| Media participant token `mpt2.` | `superso:project:<id>:media` / `media-participant` | 24 h | Media participant routes |
+| End-user refresh token, OAuth state/app code, OTP links, API keys | opaque random, stored hashed, project-checked | per setting | their repositories (not signed tokens) |
+
+Legacy tokens (no aud/typ, pre-ARCH-14 key: raw secret, `secret|projectId`, `mpt1.`) are accepted only if `iat` < `TOKEN_LEGACY_CUTOFF` (RFC 3339; default: process start) and, when `TOKEN_LEGACY_UNTIL` is set, before that instant. Without a deadline they live until natural expiry: dashboard ≤ 24 h, Media ≤ 24 h, end-user finite tokens ≤ the project access lifetime, end-user **unlimited** tokens until their session ends (logout, revocation, idle/absolute session expiry). Refresh always issues new-format tokens. Setting the deadline forces dashboard users and end users still holding a legacy access token to refresh (end users with a valid refresh token migrate silently; dashboard users sign in again).
+
 ## Main threats and controls
 | Threat | Current control | Open item |
 |---|---|---|

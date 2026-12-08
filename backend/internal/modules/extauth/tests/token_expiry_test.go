@@ -59,6 +59,7 @@ import (
 	"superso.io/core/internal/testsupport"
 	pkgauth "superso.io/core/pkg/auth"
 	"superso.io/core/pkg/policy"
+	"superso.io/core/pkg/tokenkeys"
 )
 
 const testSecret = "auth-expiry-integration-secret-0123456789abcdef"
@@ -385,7 +386,7 @@ func unverifiedClaims(t *testing.T, tok string) *extSvc.EndUserClaims {
 
 func signFor(t *testing.T, projectID uuid.UUID, c extSvc.EndUserClaims) string {
 	t.Helper()
-	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString([]byte(testSecret + "|" + projectID.String()))
+	s, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(tokenkeys.ProjectAccessKey(testSecret, projectID.String()))
 	if err != nil {
 		t.Fatal(err)
 	}

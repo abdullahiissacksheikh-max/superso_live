@@ -70,7 +70,7 @@ func (h *AdminAIHandler) SaveProvider(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 	slog.Debug("ai admin: save provider", "project_id", pid, "provider", req.ProviderName)
-	p, err := h.svc.SaveProvider(c.Context(), pid, req)
+	p, err := h.svc.SaveProvider(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("ai admin: save provider failed", "error", err)
 		return mapAdminErr(c, err)
@@ -85,7 +85,7 @@ func (h *AdminAIHandler) ListProviders(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	providers, err := h.svc.ListProviders(c.Context(), pid)
+	providers, err := h.svc.ListProviders(c.UserContext(), pid)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -103,7 +103,7 @@ func (h *AdminAIHandler) GetProvider(c *fiber.Ctx) error {
 		return err
 	}
 	name := c.Params("providerName")
-	p, err := h.svc.GetProvider(c.Context(), pid, name)
+	p, err := h.svc.GetProvider(c.UserContext(), pid, name)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -122,7 +122,7 @@ func (h *AdminAIHandler) UpdateProviderStatus(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	if err := h.svc.UpdateProviderStatus(c.Context(), pid, name, req.Enabled); err != nil {
+	if err := h.svc.UpdateProviderStatus(c.UserContext(), pid, name, req.Enabled); err != nil {
 		return mapAdminErr(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "Provider status updated", nil)
@@ -136,7 +136,7 @@ func (h *AdminAIHandler) DeleteProvider(c *fiber.Ctx) error {
 		return err
 	}
 	name := c.Params("providerName")
-	if err := h.svc.DeleteProvider(c.Context(), pid, name); err != nil {
+	if err := h.svc.DeleteProvider(c.UserContext(), pid, name); err != nil {
 		return mapAdminErr(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "Provider deleted", nil)
@@ -151,7 +151,7 @@ func (h *AdminAIHandler) TestProvider(c *fiber.Ctx) error {
 	}
 	name := c.Params("providerName")
 	slog.Info("ai admin: testing provider connection", "project_id", pid, "provider", name)
-	result, err := h.svc.TestProviderConnection(c.Context(), pid, name)
+	result, err := h.svc.TestProviderConnection(c.UserContext(), pid, name)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -171,7 +171,7 @@ func (h *AdminAIHandler) SaveLimits(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	lim, err := h.svc.SaveLimits(c.Context(), pid, req)
+	lim, err := h.svc.SaveLimits(c.UserContext(), pid, req)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -185,7 +185,7 @@ func (h *AdminAIHandler) GetLimits(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	lim, err := h.svc.GetLimits(c.Context(), pid)
+	lim, err := h.svc.GetLimits(c.UserContext(), pid)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -202,7 +202,7 @@ func (h *AdminAIHandler) GetAnalytics(c *fiber.Ctx) error {
 		return err
 	}
 	period := c.Query("period", "30d")
-	analytics, err := h.svc.GetAnalytics(c.Context(), pid, period)
+	analytics, err := h.svc.GetAnalytics(c.UserContext(), pid, period)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -216,7 +216,7 @@ func (h *AdminAIHandler) GetUsageSummary(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
-	summary, err := h.svc.GetUsageSummary(c.Context(), pid)
+	summary, err := h.svc.GetUsageSummary(c.UserContext(), pid)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -240,7 +240,7 @@ func (h *AdminAIHandler) ListLogs(c *fiber.Ctx) error {
 		b := s == "true"
 		f.Success = &b
 	}
-	logs, total, err := h.svc.ListUsageLogs(c.Context(), pid, f)
+	logs, total, err := h.svc.ListUsageLogs(c.UserContext(), pid, f)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}

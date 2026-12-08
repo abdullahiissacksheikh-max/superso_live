@@ -42,10 +42,10 @@ says so in the relevant class documentation. Shipping a method that reliably
 
 ```yaml
 dependencies:
-  superso_flutter_sdk: ^0.6.0
+  superso_flutter_sdk: ^0.7.0
 ```
 
-Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. Since 0.6.0 a base without the version segment throws `ConfigurationError` (`allowUnversionedBaseUrl: true` is an explicit opt-out for a reverse proxy that adds the version itself). See the [changelog](CHANGELOG.md) for the 0.6.0 breaking changes and migration notes.
+Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. Since 0.6.0 a base without the version segment throws `ConfigurationError` (`allowUnversionedBaseUrl: true` is an explicit opt-out for a reverse proxy that adds the version itself). See the [changelog](CHANGELOG.md) for the 0.7.0 notification additions and the 0.6.0 breaking changes and migration notes.
 
 ### Auth vNext candidate migration
 
@@ -427,7 +427,7 @@ connection.onIceCandidate.listen((candidate) {
 ```dart
 // Register for push
 await superso.notification.devices.register(
-  userId: user.id,
+  // userId is optional for the signed-in user (0.7.0).
   deviceToken: fcmToken,
   platform: DevicePlatform.android,
 );
@@ -464,7 +464,29 @@ await superso.notification.triggerEvent(
 );
 final history = await superso.notification.getEventHistory(event.data.id);
 print('${history.data.total} delivery attempts');
+final mappings = await superso.notification.getEventTemplates(event.data.id);
+print('${mappings.data.total} channels mapped');
+
+// 0.7.0: channels, preference categories/languages and a dry preview.
+final channels = await superso.notification.channels.list();
+final email = await superso.notification.channels.get(NotificationChannel.email);
+final categories = await superso.notification.preferences.categories();
+final languages = await superso.notification.preferences.languages();
+final preview = await superso.notification.preferences.preview(
+  channel: NotificationChannel.email,
+  category: 'marketing',
+);
+print('would receive: ${preview.data.willReceive}');
+
+// Server-side only (notifications.send policy or a trusted server key):
+// await superso.notification.queue.retry(queueItemId);
+// await superso.notification.testEvent(event.data.id,
+//     recipientId: user.id, dryRun: true); // omit dryRun → real delivery
 ```
+
+Preferences and devices are user-scoped like the inbox (backend behaviour, SDK 0.7.0): with a signed-in user the user id comes from the access token, so `userId` is optional and sent only when given in `preferences.get()` / `update()` / `reset()` / `categories()` / `preview()` and `devices.register()` / `list()`. A different `userId` → `PermissionError` (`backendCode` `FORBIDDEN_USER`), even in report-only projects. Reading another user's preferences/devices requires a trusted server key without a user token. `preferences.list()` / `listAll()` are project-wide listings for a trusted server key (`TrustedKeyRequiredError` otherwise); with a user token use `preferences.get()`. Payments: a public key without a user token gets 404 for a user's payment.
+
+The backend compatibility aliases `PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:userId` and `GET /preferences/users/:userId` are intentionally not exposed: the SDK already calls the equivalent `PATCH` / `?user_id=` routes.
 
 ---
 

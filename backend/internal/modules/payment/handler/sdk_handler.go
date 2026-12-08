@@ -677,23 +677,28 @@ func CallerMeta(c *fiber.Ctx) paymentservice.CallMeta { return callMeta(c) }
 // CanRead is canRead for the Stripe SDK handler.
 func CanRead(c *fiber.Ctx, m paymentservice.CallMeta, owner string) bool { return canRead(c, m, owner) }
 
-// canRead applies the read rule for payment records (ARCH-07): trusted
-// server keys read everything; a signed-in user never reads another user's
-// payment. Transition until the policy layer (ARCH-08, SDK 0.6.0): a key-only
-// caller may still read a user's payment (masked, no raw data), so existing
-// merchant servers keep working; the response carries a Deprecation header
-// and the read is logged.
+// canRead applies the read rule for payment records (ARCH-07, transition
+// ended by owner decision 2026-12-08): trusted server keys and payments:server
+// keys read everything; a payment made without a user token (owner "") stays
+// readable with the project key; a user's payment is readable only by that
+// user or by a signed-in user allowed by the payments.merchant policy. A
+// public key without a user token can no longer read a user's payment.
 func canRead(c *fiber.Ctx, m paymentservice.CallMeta, owner string) bool {
 	if m.Trusted || owner == "" || owner == m.UserID {
 		return true
 	}
-	if m.UserID != "" {
+	if m.UserID == "" {
+		slog.Info("payment: key-only read of a user's payment refused", "path", c.Route().Path)
 		return false
 	}
-	c.Set("Deprecation", "true")
-	c.Set("Warning", `299 - "reading a user's payment with a non-server key is deprecated; use a payments:server key"`)
-	slog.Warn("payment: key-only read of a user's payment (transition)", "path", c.Route().Path)
-	return true
+	if k := extMiddleware.GetAPIKey(c); k != nil {
+		if chk := authz.Default(); chk != nil {
+			if d, err := chk.Check(c.UserContext(), k.ProjectID, authz.PolicyPaymentsMerchant, authz.Subject{UserID: m.UserID}); err == nil && d.Allowed {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 type windowLimiter struct {
@@ -767,6 +772,10 @@ func OptionalPayer(masterSecret string) fiber.Handler {
 		pid := extMiddleware.GetProjectID(c)
 		claims, err := extSvc.NewJWTService(masterSecret, pid).ValidateAccessTokenContext(c.UserContext(), strings.TrimPrefix(auth, "Bearer "))
 		if err != nil || claims.ProjectID != pid.String() {
+			// Closure review L2 (accepted risk): an invalid/expired token is
+			// still ignored, because 0.5.x SDKs attach the stored token
+			// automatically and refusing would block their payments. The
+			// purchase is then unowned (masked fields for key-only reads).
 			slog.Debug("payment: ignoring an invalid access token", "path", c.Route().Path)
 			return c.Next()
 		}
