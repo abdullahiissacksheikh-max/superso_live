@@ -169,6 +169,9 @@ func main() {
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
 
+	// Temporary /v1/v1 payment/stripe alias for supersosdk 0.5.2 (ARCH-06).
+	app.Use(legacyV1V1Alias())
+
 	middleware.ConfigureBrowserOrigins(dashboardOrigins)
 	// Dashboard routes: credentialed, fixed origins. SDK routes (/v1): any
 	// well-formed origin, no credentials; per-key Allowed Domains decide.
