@@ -6,6 +6,8 @@
 /// Dart port of `supersosdk/src/utils/url.ts`.
 library;
 
+import '../errors/superso_error.dart';
+
 /// Serializes a map into a `?a=1&b=2` query string, skipping null values.
 ///
 /// Returns an empty string when [query] yields no usable entries, so the
@@ -45,4 +47,11 @@ String joinPath(List<String> segments) {
 /// Every module uses this when interpolating a user-supplied identifier into a
 /// URL path, so an ID containing `/` or a space can never break routing. This
 /// is the Dart equivalent of the TypeScript SDK's `encodeURIComponent` calls.
-String encodeSegment(String segment) => Uri.encodeComponent(segment);
+/// Empty, "." and ".." are rejected (as in the TypeScript SDK) because
+/// percent-encoding leaves them unchanged and they would alter the path.
+String encodeSegment(String segment) {
+  if (segment.isEmpty || segment == '.' || segment == '..') {
+    throw ValidationError('Invalid resource id "$segment".');
+  }
+  return Uri.encodeComponent(segment);
+}

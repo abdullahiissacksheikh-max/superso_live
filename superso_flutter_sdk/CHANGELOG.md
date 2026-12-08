@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.5.2 (local release candidate; unpublished)
+## 0.5.3
+
+Backward-compatible fixes (ARCH-05). Canonical configuration: one client with `baseUrl: 'https://api.superso.live/v1'` and your project API key.
+
+- **Payments:** Flutter payment paths were already correct; with an unversioned base, payment/Stripe requests now keep `/v1` (same rule as the JavaScript SDK).
+- **Base URL validation:** the base is trimmed and normalized; invalid values (no http/https, no host, credentials, query, fragment, empty/`.`/`..` segments, repeated version segments) throw `ConfigurationError` (a `ValidationError`). A base without a version segment logs a warning through the configured logger and will be rejected in 0.6.0.
+- **Ids encoded:** user and database ids are percent-encoded; empty, `.` and `..` ids are rejected with `ValidationError`.
+- **Dashboard-only methods deprecated:** `notification.queue.get/statistics/worker/history` and `notification.logs()` called routes that do not exist on the SDK API; they now reject with `UnsupportedOperationError` without a request and will be removed in 0.6.0.
+- **Payment reference:** `purchase` and `hpp.purchase` require `referenceId` or `invoiceId`, `preauthorize` requires `referenceId` (the backend always required them).
+- **Errors:** `backendCode` and `retryAfterSeconds` now read the real envelope (`error.code`, `error.retry_after`); new `requiredPermission`.
+- **Inbox click:** `notification.inbox.click()` now sends `POST` (it sent `PATCH`, which the backend rejects).
+- `SupersoError.details` keeps its 0.5.2 shape.
+
+## 0.5.2 (published 2026-12-07)
 
 - Add `auth.google` / `auth.facebook` `start()` and `complete()` (redirect handoff with PKCE S256), `Pkce` helpers (the app supplies SHA-256), and `RequestOptions.disableRetry`. Neither OAuth call is retried. Requires the matching backend endpoints.
 - Deprecate `signInUrl()`: it cannot work.

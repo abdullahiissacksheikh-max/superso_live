@@ -42,10 +42,10 @@ says so in the relevant class documentation. Shipping a method that reliably
 
 ```yaml
 dependencies:
-  superso_flutter_sdk: ^0.5.1
+  superso_flutter_sdk: ^0.5.3
 ```
 
-This checkout is an **unpublished 0.5.2 release candidate**. The registry instruction above remains for the published package until the owner releases the candidate. For local candidate verification, use a path dependency pointing at this source tree and an upgraded local Auth vNext backend.
+Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. See the [changelog](CHANGELOG.md) for 0.5.3 fixes.
 
 ### Auth vNext candidate migration
 
@@ -155,8 +155,7 @@ await superso.auth.password.reset(
 
 ### OAuth
 
-Part of the unpublished 0.5.2 candidate; needs a backend with the OAuth
-start/complete endpoints, and your redirect URI on the project's allowlist.
+Available since 0.5.2; needs your redirect URI on the project's allowlist.
 The SDK has no SHA-256 of its own: hash the verifier in your app (here with
 `package:crypto`, added to your app's dependencies).
 

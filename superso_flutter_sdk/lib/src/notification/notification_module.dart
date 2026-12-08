@@ -185,9 +185,9 @@ class InboxModule {
   Future<ApiResponse<InboxItem>> unstar(String id) =>
       _item('PATCH', id, '/unstar');
 
-  /// `PATCH /notifications/inbox/:id/click` — records a tap.
+  /// `POST /notifications/inbox/:id/click` — records a tap.
   Future<ApiResponse<InboxItem>> click(String id) =>
-      _item('PATCH', id, '/click');
+      _item('POST', id, '/click');
 
   /// `PATCH /notifications/inbox/read-all` — marks every item read.
   Future<ApiResponse<void>> readAll(String userId) {
@@ -328,12 +328,14 @@ class InboxModule {
     String id,
     String suffix,
   ) {
-    final path = '/notifications/inbox/${encodeSegment(id)}$suffix';
-    return withNotificationErrors(
-      () => method == 'GET'
-          ? _client.get<InboxItem>(path, decoder: _inboxItem)
-          : _client.patch<InboxItem>(path, decoder: _inboxItem),
-    );
+    return withNotificationErrors(() {
+      final path = '/notifications/inbox/${encodeSegment(id)}$suffix';
+      return switch (method) {
+        'GET' => _client.get<InboxItem>(path, decoder: _inboxItem),
+        'POST' => _client.post<InboxItem>(path, decoder: _inboxItem),
+        _ => _client.patch<InboxItem>(path, decoder: _inboxItem),
+      };
+    });
   }
 
   static InboxList _inboxList(Object? data) => InboxList.fromJson(
@@ -833,7 +835,8 @@ class QueueModule {
           limit: limit,
           offset: offset);
 
-  /// `GET /notifications/queue/history` — completed and failed items.
+  /// @nodoc
+  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
   Future<ApiResponse<NotificationPage<QueueItem>>> history({
     QueueStatus? status,
     NotificationChannel? channel,
@@ -847,50 +850,36 @@ class QueueModule {
     SortDirection? sortDir,
     int? limit,
     int? offset,
-  }) =>
-      _list('/notifications/queue/history',
-          status: status,
-          channel: channel,
-          source: source,
-          provider: provider,
-          templateId: templateId,
-          search: search,
-          dateFrom: dateFrom,
-          dateTo: dateTo,
-          sortBy: sortBy,
-          sortDir: sortDir,
-          limit: limit,
-          offset: offset);
+  }) {
+    return Future<
+        ApiResponse<
+            NotificationPage<QueueItem>>>.error(const UnsupportedOperationError(
+        'notification.queue.history() is dashboard-only; it has no SDK API and is deprecated.'));
+  }
 
-  /// `GET /notifications/queue/:id`
+  /// @nodoc
+  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
   Future<ApiResponse<QueueItem>> get(String id) {
-    return withNotificationErrors(
-      () => _client.get<QueueItem>(
-        '/notifications/queue/${encodeSegment(id)}',
-        decoder: (data) => QueueItem.fromJson(
-            data as Map<String, dynamic>? ?? const <String, dynamic>{}),
-      ),
-    );
+    return Future<ApiResponse<QueueItem>>.error(const UnsupportedOperationError(
+        'notification.queue.get() is dashboard-only; it has no SDK API and is deprecated.'));
   }
 
-  /// `GET /notifications/queue/statistics` — aggregate counts by status.
+  /// @nodoc
+  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
   Future<ApiResponse<Map<String, dynamic>>> statistics() {
-    return withNotificationErrors(
-      () => _client.get<Map<String, dynamic>>(
-        '/notifications/queue/statistics',
-        decoder: _map,
-      ),
-    );
+    return Future<
+        ApiResponse<
+            Map<String, dynamic>>>.error(const UnsupportedOperationError(
+        'notification.queue.statistics() is dashboard-only; it has no SDK API and is deprecated.'));
   }
 
-  /// `GET /notifications/queue/worker` — worker health and throughput.
+  /// @nodoc
+  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
   Future<ApiResponse<Map<String, dynamic>>> worker() {
-    return withNotificationErrors(
-      () => _client.get<Map<String, dynamic>>(
-        '/notifications/queue/worker',
-        decoder: _map,
-      ),
-    );
+    return Future<
+        ApiResponse<
+            Map<String, dynamic>>>.error(const UnsupportedOperationError(
+        'notification.queue.worker() is dashboard-only; it has no SDK API and is deprecated.'));
   }
 
   /// `DELETE /notifications/queue/:id` — cancels a pending item.
@@ -944,9 +933,6 @@ class QueueModule {
       ),
     );
   }
-
-  static Map<String, dynamic> _map(Object? data) =>
-      data as Map<String, dynamic>? ?? const <String, dynamic>{};
 }
 
 /// Push device registration.
@@ -1589,10 +1575,9 @@ class NotificationModule implements SdkModule {
   }) =>
       _events.getHistory(id, limit: limit, offset: offset);
 
-  /// `GET /notifications/queue/history` — the delivery log.
-  ///
-  /// The platform exposes delivery history through the queue history endpoint;
-  /// this is a named alias so callers looking for "logs" find it.
+  /// Deprecated: backed by the dashboard-only queue history (no SDK route);
+  /// completes with [UnsupportedOperationError] without a request. Removed in 0.6.0.
+  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
   Future<ApiResponse<NotificationPage<QueueItem>>> logs({
     QueueStatus? status,
     NotificationChannel? channel,

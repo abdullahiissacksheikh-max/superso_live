@@ -9,6 +9,20 @@
 /// error-handling logic ports across the two SDKs unchanged.
 library;
 
+// Raw backend `error` object per thrown error, so backendCode works without
+// changing the shape of [SupersoError.details] (which stays
+// `error.details ?? error` for 0.5.x compatibility).
+final Expando<Map<String, dynamic>> _errorEnvelopes =
+    Expando<Map<String, dynamic>>('supersoErrorEnvelope');
+
+/// SDK-internal: records the backend error envelope on [error].
+void attachErrorEnvelope(SupersoError error, Object? json) {
+  if (json is Map<String, dynamic>) {
+    final envelope = json['error'];
+    if (envelope is Map<String, dynamic>) _errorEnvelopes[error] = envelope;
+  }
+}
+
 /// Base class for every error thrown by the SDK.
 ///
 /// Catch this to handle any Superso failure uniformly:
@@ -45,22 +59,43 @@ class SupersoError implements Exception {
   /// permission rejections (`required_permission` / `granted_permissions`).
   final Object? details;
 
-  /// Backend policy code, when supplied in the response envelope.
+  /// The backend's own error code (e.g. `INSUFFICIENT_PERMISSIONS`,
+  /// `ACCESS_DENIED`) from the response envelope
+  /// `{success:false, error:{code, message, retry_after, policy, details}}`.
+  /// [code] stays the SDK's generic class code (`PERMISSION_ERROR`, …).
   String? get backendCode {
+    final envelope = _errorEnvelopes[this];
+    final code = envelope?['code'];
+    if (code is String && code.isNotEmpty) return code;
     final value = details;
     if (value is Map) {
-      final code = value['error'];
-      if (code is String) return code;
+      final legacy = value['error'];
+      if (legacy is String) return legacy;
     }
     return null;
   }
 
   /// Server supplied retry delay; auth requests are never retried automatically.
   int? get retryAfterSeconds {
-    final value = details;
-    if (value is Map) {
-      final seconds = value['retry_after'];
-      if (seconds is int && seconds >= 0) return seconds;
+    for (final source in <Object?>[_errorEnvelopes[this], details]) {
+      if (source is Map) {
+        final seconds = source['retry_after'];
+        if (seconds is int && seconds >= 0) return seconds;
+      }
+    }
+    return null;
+  }
+
+  /// For `INSUFFICIENT_PERMISSIONS`: the API key permission the operation required.
+  String? get requiredPermission {
+    for (final source in <Object?>[
+      _errorEnvelopes[this]?['details'],
+      details
+    ]) {
+      if (source is Map) {
+        final value = source['required_permission'];
+        if (value is String) return value;
+      }
     }
     return null;
   }
@@ -212,4 +247,20 @@ SupersoError errorFromResponse(int status, String message, [Object? details]) {
   if (status == 429) return RateLimitError(message, details);
   if (status >= 500) return ServerError(message, status, details);
   return SupersoError(message: message, status: status, details: details);
+}
+
+/// The SDK was configured incorrectly (e.g. an invalid `baseUrl`). Thrown
+/// synchronously by the constructor; no request is sent. A [ValidationError]
+/// so existing `on ValidationError` handlers keep working.
+class ConfigurationError extends ValidationError {
+  /// Creates a configuration error.
+  const ConfigurationError(super.message);
+}
+
+/// The method has no supported public API contract and makes no request
+/// (e.g. dashboard-only notification queue statistics).
+class UnsupportedOperationError extends SupersoError {
+  /// Creates the error.
+  const UnsupportedOperationError(String message)
+      : super(message: message, code: 'UNSUPPORTED_OPERATION');
 }

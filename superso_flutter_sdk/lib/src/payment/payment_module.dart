@@ -89,6 +89,13 @@ Future<T> withPaymentErrors<T>(Future<T> Function() operation) async {
   }
 }
 
+void _requireReference(String? value, String field) {
+  if (value == null || value.trim().isEmpty) {
+    throw ValidationError(
+        '"$field" is required: the server uses it to identify the payment.');
+  }
+}
+
 void _requireNonEmpty(String value, String field) {
   if (value.trim().isEmpty) {
     throw ValidationError('Superso: `$field` is required and cannot be empty.');
@@ -158,6 +165,9 @@ class HppModule {
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
     _requirePositive(amount, 'amount');
+    _requireReference(
+        (referenceId?.trim().isNotEmpty ?? false) ? referenceId : invoiceId,
+        'referenceId (or invoiceId)');
     return withPaymentErrors(
       () => _client.post<PaymentResult>(
         '/payment/hpp/purchase',
@@ -503,6 +513,9 @@ class PaymentModule implements SdkModule {
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
     _requirePositive(amount, 'amount');
+    _requireReference(
+        (referenceId?.trim().isNotEmpty ?? false) ? referenceId : invoiceId,
+        'referenceId (or invoiceId)');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/purchase',
@@ -549,6 +562,7 @@ class PaymentModule implements SdkModule {
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
     _requirePositive(amount, 'amount');
+    _requireReference(referenceId, 'referenceId');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/preauthorize',

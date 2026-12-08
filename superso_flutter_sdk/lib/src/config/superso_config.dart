@@ -3,6 +3,8 @@
 /// Dart port of `supersosdk/src/config/SupersoConfig.ts`.
 library;
 
+import 'dart:developer' as developer;
+
 import '../errors/superso_error.dart';
 
 /// Signature for the logger the SDK writes diagnostics through.
@@ -187,15 +189,30 @@ class SupersoConfig {
           defaultHeaders ?? const <String, String>{},
         ),
         timeout = timeout {
-    if (baseUrl.isEmpty) {
-      throw const ValidationError(
+    if (baseUrl.trim().isEmpty) {
+      throw const ConfigurationError(
         'Superso: `baseUrl` is required to initialize the SDK.',
       );
     }
-    _baseUrl = _stripTrailingSlash(baseUrl);
+    final normalized = normalizeBaseUrl(baseUrl);
+    _baseUrl = normalized.url;
+    _versioned = normalized.versioned;
+    if (!_versioned) {
+      final warning =
+          'Superso: baseUrl "$_baseUrl" has no API version segment. '
+          'Use the versioned base, e.g. "https://api.superso.live/v1". '
+          'Unversioned bases are deprecated and will be rejected in 0.6.0.';
+      logger?.call(SupersoLogLevel.warning, warning, null);
+      if (_warned.add(warning)) developer.log(warning, name: 'superso');
+    }
   }
 
   late String _baseUrl;
+  late bool _versioned;
+  static final Set<String> _warned = <String>{};
+
+  /// True when the base URL ends with an API version segment such as `/v1`.
+  bool get isVersioned => _versioned;
   String? _apiKey;
   String? _accessToken;
   String? _refreshToken;
@@ -282,9 +299,98 @@ class SupersoConfig {
   /// module should ever build URLs manually.
   String resolveUrl(String path) {
     final cleanPath = path.startsWith('/') ? path : '/$path';
+    // Endpoint paths are relative to the versioned base and never carry a
+    // version themselves (exactly one /v1 in every request URL).
+    if (RegExp(r'^/v\d+(/|$)').hasMatch(cleanPath) ||
+        cleanPath.contains('//')) {
+      throw ConfigurationError(
+          'Superso internal error: endpoint path "$cleanPath" must be relative to the versioned baseUrl.');
+    }
+    // Same compatibility rule as the JavaScript SDK: with an unversioned
+    // base, payment/Stripe requests keep their /v1 prefix.
+    if (!_versioned && RegExp(r'^/(payment|stripe)(/|$)').hasMatch(cleanPath)) {
+      return '$_baseUrl/v1$cleanPath';
+    }
     return '$_baseUrl$cleanPath';
   }
+}
 
-  static String _stripTrailingSlash(String url) =>
-      url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+/// Result of [normalizeBaseUrl].
+class NormalizedBaseUrl {
+  /// Creates the result.
+  const NormalizedBaseUrl(this.url, this.versioned);
+
+  /// Normalized base URL without trailing slashes.
+  final String url;
+
+  /// Whether the path ends with an API version segment (`/v1`).
+  final bool versioned;
+}
+
+/// Validates and normalizes a base URL — the same contract as the
+/// JavaScript SDK: absolute http(s) URL with a host, or a same-origin
+/// relative path starting with "/"; no credentials, query or fragment; no
+/// empty, "." or ".." segments; at most one version segment; trailing
+/// slashes removed. Throws [ConfigurationError].
+NormalizedBaseUrl normalizeBaseUrl(String input) {
+  final raw = input.trim();
+  String prefix;
+  String pathname;
+  if (raw.startsWith('/') && !raw.startsWith('//')) {
+    if (raw.contains('?') || raw.contains('#')) {
+      throw const ConfigurationError(
+          'Superso: `baseUrl` must not contain a query or fragment.');
+    }
+    prefix = '';
+    pathname = raw;
+  } else {
+    if (!RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*://').hasMatch(raw) ||
+        raw.contains(r'\\')) {
+      throw ConfigurationError(
+          'Superso: `baseUrl` "$raw" is not a valid URL. Use e.g. "https://api.superso.live/v1".');
+    }
+    final uri = Uri.tryParse(raw);
+    if (uri == null || !uri.hasScheme) {
+      throw ConfigurationError(
+          'Superso: `baseUrl` "$raw" is not a valid URL. Use e.g. "https://api.superso.live/v1".');
+    }
+    if (uri.scheme != 'http' && uri.scheme != 'https') {
+      throw const ConfigurationError(
+          'Superso: `baseUrl` must use http or https.');
+    }
+    if (uri.host.isEmpty) {
+      throw const ConfigurationError('Superso: `baseUrl` must include a host.');
+    }
+    if (uri.userInfo.isNotEmpty) {
+      throw const ConfigurationError(
+          'Superso: `baseUrl` must not contain credentials.');
+    }
+    if (raw.contains('?') || raw.contains('#')) {
+      throw const ConfigurationError(
+          'Superso: `baseUrl` must not contain a query or fragment.');
+    }
+    final afterScheme = raw.substring(raw.indexOf('//') + 2);
+    final slash = afterScheme.indexOf('/');
+    // Canonical authority, same as the JavaScript URL API: lowercase scheme
+    // and host, default port dropped, IPv6 in brackets.
+    final host = uri.host.contains(':') ? '[${uri.host}]' : uri.host;
+    final defaultPort = (uri.scheme == 'http' && uri.port == 80) ||
+        (uri.scheme == 'https' && uri.port == 443);
+    final port = uri.hasPort && !defaultPort ? ':${uri.port}' : '';
+    prefix = '${uri.scheme}://$host$port';
+    pathname = slash >= 0 ? afterScheme.substring(slash) : '/';
+  }
+  final trimmed = pathname.replaceAll(RegExp(r'/+$'), '');
+  final segments = trimmed.isEmpty ? <String>[] : trimmed.split('/').sublist(1);
+  if (segments.any((s) => s.isEmpty || s == '.' || s == '..')) {
+    throw const ConfigurationError(
+        'Superso: `baseUrl` path must not contain empty, "." or ".." segments.');
+  }
+  final version = RegExp(r'^v\d+$');
+  if (segments.where(version.hasMatch).length > 1) {
+    throw const ConfigurationError(
+        'Superso: `baseUrl` contains more than one API version segment (e.g. "/v1/v1").');
+  }
+  final versioned = segments.isNotEmpty && version.hasMatch(segments.last);
+  return NormalizedBaseUrl('$prefix$trimmed', versioned);
 }

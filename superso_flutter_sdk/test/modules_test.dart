@@ -456,6 +456,9 @@ void main() {
       final result = await h.superso.payment.purchase(
         accountNo: '252615000000',
         amount: 10.5,
+        // 0.5.3: a reference is required client-side (the backend rejects
+        // a purchase without reference_id/invoice_id).
+        referenceId: 'ref-1',
       );
 
       final body = bodyOf(h.requests.single);
