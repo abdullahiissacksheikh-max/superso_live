@@ -31,6 +31,7 @@ import {
   validateAccessTokenMinutes,
   validateDuration,
 } from './accessTokenExpiry';
+import PolicySettings, { type PolicyRowSpec } from '../../../components/security/PolicySettings';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -47,7 +48,8 @@ type SettingsTab =
   | 'refresh_tokens'
   | 'otp_policy'
   | 'notifications'
-  | 'webhooks';
+  | 'webhooks'
+  | 'user_access';
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'general',          label: 'General' },
@@ -63,6 +65,17 @@ const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'otp_policy',       label: 'OTP Policy' },
   { id: 'notifications',    label: 'Notifications' },
   { id: 'webhooks',         label: 'Webhooks' },
+  { id: 'user_access',      label: 'User management access' },
+];
+
+// users.* policies (ARCH-08): who may administer end users from an app, with
+// a user token. Default: no one (trusted server key or legacy users:admin key only).
+const USER_ACCESS_ROWS: PolicyRowSpec[] = [
+  { name: 'users.read',    label: 'List and view users' },
+  { name: 'users.update',  label: 'Update users' },
+  { name: 'users.disable', label: 'Disable and enable users', hint: 'Applies to every user, including other administrators.' },
+  { name: 'users.delete',  label: 'Delete users', hint: 'Applies to every user, including other administrators.' },
+  { name: 'users.create',  label: 'Create users' },
 ];
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -123,6 +136,14 @@ export default function AuthSettingsPage() {
       {activeTab === 'otp_policy'        && <OTPPolicyTab projectId={projectId!} />}
       {activeTab === 'notifications'     && <NotificationPolicyTab projectId={projectId!} />}
       {activeTab === 'webhooks'          && <WebhooksTab projectId={projectId!} />}
+      {activeTab === 'user_access'       && (
+        <PolicySettings
+          projectId={projectId!}
+          title="User management access"
+          description="Which signed-in users of your app may manage other users through /v1/users. Trusted server keys (and legacy keys with user administration) are always allowed. Users can never update, disable or delete themselves. Roles come from a collection you choose, e.g. members/<user id> with field role."
+          rows={USER_ACCESS_ROWS}
+        />
+      )}
     </div>
   );
 }

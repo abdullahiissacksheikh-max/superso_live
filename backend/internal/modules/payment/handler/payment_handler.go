@@ -256,3 +256,42 @@ func (h *PaymentHandler) GetAnalytics(c *fiber.Ctx) error {
 	}
 	return response.Success(c, fiber.StatusOK, "Analytics retrieved", a)
 }
+
+// GetCallbackHosts returns the HPP callback host allowlist.
+//
+// GET /api/v1/projects/:projectId/payment/gateway/callback-hosts
+func (h *PaymentHandler) GetCallbackHosts(c *fiber.Ctx) error {
+	pid, err := projectID(c)
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
+	}
+	hosts, err := h.svc.GetCallbackHosts(c.Context(), pid)
+	if err != nil {
+		return mapErr(c, err)
+	}
+	return response.Success(c, fiber.StatusOK, "Callback hosts retrieved", fiber.Map{"hosts": hosts})
+}
+
+// SetCallbackHosts replaces the HPP callback host allowlist.
+//
+// PUT /api/v1/projects/:projectId/payment/gateway/callback-hosts  {"hosts": ["shop.example.com", "*.example.com"]}
+func (h *PaymentHandler) SetCallbackHosts(c *fiber.Ctx) error {
+	pid, err := projectID(c)
+	if err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
+	}
+	var body struct {
+		Hosts []string `json:"hosts"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
+	}
+	hosts, err := h.svc.SetCallbackHosts(c.Context(), pid, body.Hosts)
+	if err != nil {
+		if errors.Is(err, paymenterrors.ErrCallbackHostNotAllowed) {
+			return response.CodedError(c, fiber.StatusUnprocessableEntity, "INVALID_CALLBACK_HOST", "callback hosts must be host names such as shop.example.com or *.example.com (at most 20)")
+		}
+		return mapErr(c, err)
+	}
+	return response.Success(c, fiber.StatusOK, "Callback hosts saved", fiber.Map{"hosts": hosts})
+}

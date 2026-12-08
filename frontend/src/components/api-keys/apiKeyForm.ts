@@ -86,3 +86,44 @@ export function normalizeIp(raw: string): { value: string } | { error: string } 
 export function errorMessage(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
 }
+
+// ── Trusted server key (ARCH-08) ─────────────────────────────────────────────
+
+export const TRUSTED_KEY_WARNING = 'Never put this key in a web, mobile or desktop app.';
+
+export const TRUSTED_KEY_HINT =
+  'Acts without a user token inside this project and bypasses project policies (still limited by Read/Write/Delete, expiry and Allowed IPs). Requires public Allowed IPs; Allowed Domains must be empty.';
+
+/** Domain hint shown under Allowed Domains (plan 05 item 3). */
+export const BROWSER_ONLY_DOMAIN_HINT = 'Browser apps only. Leave empty for mobile, desktop and server apps.';
+
+/**
+ * Client-side mirror of the server's trusted-key checks (the server is
+ * authoritative and also rejects private/loopback IPs). Returns field errors.
+ */
+export function trustedKeyErrors(trusted: boolean, domains: string[], ips: string[]): Record<string, string> {
+  if (!trusted) return {};
+  const errs: Record<string, string> = {};
+  if (ips.length === 0) errs.ip = 'A trusted server key requires at least one Allowed IP.';
+  if (domains.length > 0) errs.domain = 'A trusted server key must not have Allowed Domains. Remove them first.';
+  return errs;
+}
+
+const TRUSTED_ERROR_FIELDS: Record<string, { field: string; message: string }> = {
+  TRUSTED_KEY_IPS_REQUIRED: { field: 'ip', message: 'A trusted server key requires at least one Allowed IP.' },
+  TRUSTED_KEY_DOMAINS_NOT_ALLOWED: { field: 'domain', message: 'A trusted server key must not have Allowed Domains.' },
+  TRUSTED_KEY_IP_NOT_PUBLIC: {
+    field: 'ip',
+    message: 'Trusted server key IPs must be public addresses (no loopback, private or link-local ranges; IPv4 at least /16, IPv6 at least /32).',
+  },
+  TRUSTED_PROXIES_NOT_CONFIGURED: {
+    field: 'trusted',
+    message: 'Trusted server keys are unavailable: the Superso API has no trusted proxy configured, so client IPs cannot be verified.',
+  },
+};
+
+/** Maps a 422 trusted-key error code to {field, message}; null for other errors. */
+export function trustedKeyServerError(err: unknown): { field: string; message: string } | null {
+  const code = typeof err === 'object' && err !== null ? (err as { code?: unknown }).code : undefined;
+  return typeof code === 'string' && code in TRUSTED_ERROR_FIELDS ? TRUSTED_ERROR_FIELDS[code] : null;
+}

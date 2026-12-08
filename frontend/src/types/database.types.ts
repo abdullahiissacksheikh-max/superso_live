@@ -1,3 +1,5 @@
+import type { PolicyExpr } from '../components/security/policyExpression';
+
 // ── Collection ────────────────────────────────────────────────────────────────
 
 export interface Collection {
@@ -226,7 +228,11 @@ export interface CreateIndexPayload {
 
 // ── Rules ─────────────────────────────────────────────────────────────────────
 
-export type RuleExpr = boolean | 'public' | 'auth' | 'authenticated' | 'deny' | 'false' | 'true';
+/**
+ * Rule expression (ARCH-08): true/false/"public"/"auth"/"owner",
+ * {"owner_field": f}, {"role": {collection, field, in}}, {"any": [...]}, {"all": [...]}.
+ */
+export type RuleExpr = PolicyExpr;
 
 export interface RuleSet {
   read: RuleExpr;

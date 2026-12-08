@@ -29,6 +29,8 @@ export interface APIKey {
   permissions: string[];
   allowed_domains: string[];
   allowed_ips: string[];
+  /** Trusted server key (ARCH-08): acts without a user token in its project. */
+  trusted_server?: boolean;
   last_used_at: string | null;
   expires_at: string | null;
   is_active: boolean;
@@ -50,6 +52,7 @@ export interface CreateAPIKeyPayload {
   allowed_ips: string[];
   expires_in: ExpiresInOption;
   expires_at: string | null; // ISO 8601, only when expires_in === 'custom'
+  trusted_server: boolean;
 }
 
 /** 'keep' (update only) leaves the current expiry unchanged — also the
@@ -65,6 +68,8 @@ export interface UpdateAPIKeyPayload {
   allowed_ips: string[];
   expires_in: UpdateExpiresInOption;
   expires_at: string | null;
+  /** Omitted keeps the current value. */
+  trusted_server?: boolean;
 }
 
 // ── Response wrappers ─────────────────────────────────────────────────────────

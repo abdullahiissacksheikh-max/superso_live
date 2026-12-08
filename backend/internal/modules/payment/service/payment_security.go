@@ -455,3 +455,49 @@ func (s *paymentService) validateCallbackURLs(ctx context.Context, gw *paymentmo
 	}
 	return nil
 }
+
+// GetCallbackHosts returns the project's HPP callback host allowlist.
+func (s *paymentService) GetCallbackHosts(ctx context.Context, projectID uuid.UUID) ([]string, error) {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil || gw == nil {
+		return nil, paymenterrors.ErrGatewayNotFound
+	}
+	hosts, err := s.repo.GetCallbackHosts(ctx, gw.ID)
+	if hosts == nil {
+		hosts = []string{}
+	}
+	return hosts, err
+}
+
+// SetCallbackHosts validates and stores the allowlist: lower-case host
+// names (optionally "*.example.com"), no scheme, port, path or IP literal
+// wildcards; at most 20 entries.
+func (s *paymentService) SetCallbackHosts(ctx context.Context, projectID uuid.UUID, hosts []string) ([]string, error) {
+	gw, err := s.repo.GetGatewayByProject(ctx, projectID, paymentmodel.GatewayWaafipay)
+	if err != nil || gw == nil {
+		return nil, paymenterrors.ErrGatewayNotFound
+	}
+	if len(hosts) > 20 {
+		return nil, paymenterrors.ErrCallbackHostNotAllowed
+	}
+	out := make([]string, 0, len(hosts))
+	seen := map[string]bool{}
+	for _, h := range hosts {
+		h = strings.ToLower(strings.TrimSpace(h))
+		if h == "" {
+			continue
+		}
+		name := strings.TrimPrefix(h, "*.")
+		if strings.ContainsAny(name, "/:@*, ") || !strings.Contains(name, ".") || len(h) > 253 {
+			return nil, paymenterrors.ErrCallbackHostNotAllowed
+		}
+		if !seen[h] {
+			seen[h] = true
+			out = append(out, h)
+		}
+	}
+	if err := s.repo.SetCallbackHosts(ctx, gw.ID, out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}

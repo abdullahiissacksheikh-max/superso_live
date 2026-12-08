@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM"], "module": "NodeNext", "moduleResolution": "NodeNext",
+    "strict": true, "skipLibCheck": true, "types": ["node"],
+    "rootDir": "../..", "outDir": "../../node_modules/.tmp/security-tests"
+  },
+  "include": ["policyExpression.test.ts", "securityApi.test.ts", "../../src/components/security/policyExpression.ts", "../../src/services/securityApi.ts"]
+}

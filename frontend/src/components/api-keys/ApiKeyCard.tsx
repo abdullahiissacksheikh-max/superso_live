@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { apiKeyService } from '../../services/api-key.service';
 import { copyToClipboard } from './clipboard';
 import type { APIKey } from '../../types/api-key.types';
-import { keyEnvironment, maskedKey } from '../../types/api-key.types';
+import { PRIVILEGED_USER_PERMISSION, keyEnvironment, maskedKey } from '../../types/api-key.types';
 
 interface ApiKeyCardProps {
   apiKey: APIKey;
@@ -101,6 +101,16 @@ export default function ApiKeyCard({ apiKey, onEdit, onRotate, onSetStatus, onDe
               <Badge color={statusStyle.color} bg={statusStyle.bg} border={statusStyle.border}>
                 {apiKey.status.charAt(0).toUpperCase() + apiKey.status.slice(1)}
               </Badge>
+              {apiKey.trusted_server && (
+                <Badge color="var(--status-warning-fg)" bg="var(--status-warning-bg)" border="var(--status-warning-border)">
+                  <span title="Trusted server key: acts without a user token inside this project. Server use only.">Server</span>
+                </Badge>
+              )}
+              {apiKey.permissions.includes(PRIVILEGED_USER_PERMISSION) && (
+                <Badge color="var(--status-info-fg)" bg="var(--status-info-bg)" border="var(--status-info-border)">
+                  <span title="This key still holds the legacy users:admin scope (/v1/users only).">Legacy user administration</span>
+                </Badge>
+              )}
             </div>
           </div>
           <CardMenu apiKey={apiKey} onEdit={onEdit} onRotate={onRotate} onSetStatus={onSetStatus} onDelete={onDelete} />

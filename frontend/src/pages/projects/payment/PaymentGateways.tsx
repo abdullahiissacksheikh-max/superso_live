@@ -8,6 +8,8 @@ import type {
   SaveStripeGatewayRequest,
   StripeGatewayHealth,
 } from '../../../services/payment.service';
+import PolicySettings from '../../../components/security/PolicySettings';
+import { MerchantOperationsNote, StripeWebhookEndpoint, WaafiCallbackHosts } from '../../../components/security/PaymentSecurity';
 
 type GatewayTab = 'waafipay' | 'stripe';
 
@@ -419,6 +421,7 @@ export default function PaymentGateways() {
               {waafiSaving ? 'Saving…' : waafiGw ? 'Update Configuration' : 'Connect WaafiPay'}
             </button>
           </div>
+          {projectId && <WaafiCallbackHosts projectId={projectId} connected={!!waafiGw} />}
         </>
       )}
 
@@ -537,6 +540,7 @@ export default function PaymentGateways() {
               <div style={{ marginBottom: 16, fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
                 Webhook Signing
               </div>
+              {projectId && <StripeWebhookEndpoint projectId={projectId} hasSecret={!!stripeGw?.has_webhook_secret} />}
               <label style={labelStyle}>
                 Webhook Secret (optional) {stripeGw?.has_webhook_secret ? '— leave blank to keep existing' : ''}
               </label>
@@ -577,6 +581,19 @@ export default function PaymentGateways() {
             </button>
           </div>
         </>
+      )}
+
+      {/* ── Merchant access (ARCH-08 payments.merchant) ── */}
+      {projectId && (
+        <div style={{ marginTop: 24 }}>
+          <MerchantOperationsNote />
+          <PolicySettings
+            projectId={projectId}
+            title="Merchant operations access"
+            description="Which signed-in users of your app may perform merchant operations (for example refunds) with a user token. Default: no one; trusted server keys are always allowed."
+            rows={[{ name: 'payments.merchant', label: 'Merchant operations' }]}
+          />
+        </div>
       )}
     </div>
   );

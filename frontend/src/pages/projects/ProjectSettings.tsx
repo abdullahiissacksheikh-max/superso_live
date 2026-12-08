@@ -5,6 +5,7 @@ import { COLOR_MAP, ENVIRONMENT_LABEL, REGION_LABEL, COMMON_TIMEZONES } from '..
 import { projectService } from '../../services/project.service';
 import ArchiveProjectModal from '../../components/projects/ArchiveProjectModal';
 import DeleteProjectModal from '../../components/projects/DeleteProjectModal';
+import SecurityOverview from '../../components/security/SecurityOverview';
 
 interface OutletContext {
   project: Project;
@@ -267,6 +268,13 @@ export default function ProjectSettings() {
           </div>
         </form>
       </Section>
+
+      {/* ── Security (ARCH-08/09) ──────────────────────────────────────── */}
+      <div id="security">
+        <Section title="Security">
+          <SecurityOverview projectId={project.id} />
+        </Section>
+      </div>
 
       {/* ── Danger Zone ──────────────────────────────────────────────────── */}
       <Section title="Danger Zone" danger>

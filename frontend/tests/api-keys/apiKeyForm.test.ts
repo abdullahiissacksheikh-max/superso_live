@@ -2,7 +2,7 @@
 // Run (from frontend/): node node_modules/typescript/bin/tsc -p tests/api-keys && node node_modules/.tmp/api-keys-tests/tests/api-keys/apiKeyForm.test.js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { localToIso, normalizeDomain, normalizeIp, toDatetimeLocal } from '../../src/components/api-keys/apiKeyForm.js';
+import { TRUSTED_KEY_WARNING, localToIso, normalizeDomain, normalizeIp, toDatetimeLocal, trustedKeyErrors, trustedKeyServerError } from '../../src/components/api-keys/apiKeyForm.js';
 import { filterProjects, isExternalCleanupFailure } from '../../src/components/projects/projectLifecycle.js';
 import { copyFailureMessage, copyToClipboard } from '../../src/components/api-keys/clipboard.js';
 
@@ -83,4 +83,18 @@ test('clipboard: failure is reported, never silently swallowed', async () => {
 
   assert.match(copyFailureMessage('unsupported'), /blocked clipboard access/);
   assert.match(copyFailureMessage('denied'), /blocked by your browser/);
+});
+
+test('trusted server key: IPs required, domains not allowed, server codes mapped to fields', () => {
+  assert.equal(TRUSTED_KEY_WARNING, 'Never put this key in a web, mobile or desktop app.');
+  assert.deepEqual(trustedKeyErrors(false, ['a.example.com'], []), {});
+  assert.deepEqual(Object.keys(trustedKeyErrors(true, [], [])), ['ip']);
+  assert.deepEqual(Object.keys(trustedKeyErrors(true, ['a.example.com'], ['203.0.113.7'])), ['domain']);
+  assert.deepEqual(trustedKeyErrors(true, [], ['203.0.113.7']), {});
+  assert.equal(trustedKeyServerError({ code: 'TRUSTED_KEY_IPS_REQUIRED' })?.field, 'ip');
+  assert.equal(trustedKeyServerError({ code: 'TRUSTED_KEY_IP_NOT_PUBLIC' })?.field, 'ip');
+  assert.equal(trustedKeyServerError({ code: 'TRUSTED_KEY_DOMAINS_NOT_ALLOWED' })?.field, 'domain');
+  assert.equal(trustedKeyServerError({ code: 'TRUSTED_PROXIES_NOT_CONFIGURED' })?.field, 'trusted');
+  assert.equal(trustedKeyServerError({ code: 'OTHER' }), null);
+  assert.equal(trustedKeyServerError(new Error('x')), null);
 });

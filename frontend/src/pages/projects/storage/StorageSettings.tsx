@@ -4,6 +4,7 @@ import {
   listWebhooks, createWebhook, deleteWebhook, updateWebhook,
   type StorageWebhook, type CreateWebhookRequest,
 } from '../../../services/storage.service';
+import PolicySettings from '../../../components/security/PolicySettings';
 
 const WEBHOOK_EVENTS = [
   'file.uploaded',
@@ -86,6 +87,22 @@ export default function StorageSettings() {
       </div>
 
       {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'rgba(239,68,68,0.1)', color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{error}</div>}
+
+      {/* Access policies (ARCH-08) */}
+      {projectId && (
+        <div style={{ marginBottom: 28, maxWidth: 760 }}>
+          <PolicySettings
+            projectId={projectId}
+            title="Access"
+            description="Who may upload and delete files, and who may create, update and delete buckets, with a user token. Trusted server keys are always allowed."
+            rows={[
+              { name: 'storage.write', label: 'Upload and delete files' },
+              { name: 'storage.manage', label: 'Manage buckets (create, update, delete)' },
+            ]}
+            service="storage"
+          />
+        </div>
+      )}
 
       {/* Webhooks */}
       <section>

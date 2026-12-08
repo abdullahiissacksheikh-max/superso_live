@@ -1,5 +1,6 @@
 import { toDatetimeLocal } from './apiKeyForm';
-import { DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, localToIso, normalizeDomain, normalizeIp } from './apiKeyForm';
+import { BROWSER_ONLY_DOMAIN_HINT, DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, localToIso, normalizeDomain, normalizeIp, trustedKeyErrors, trustedKeyServerError } from './apiKeyForm';
+import TrustedServerField from './TrustedServerField';
 import { useState, useEffect } from 'react';
 import { PERMISSIONS, PRIVILEGED_USER_PERMISSION, type UpdateExpiresInOption } from '../../types/api-key.types';
 import type { APIKey, UpdateAPIKeyPayload } from '../../types/api-key.types';
@@ -23,6 +24,7 @@ interface FormState {
   expiresAt: string;
   domainInput: string;
   ipInput: string;
+  trustedServer: boolean;
 }
 
 function toExpiresIn(expiresAt: string | null): UpdateExpiresInOption {
@@ -40,6 +42,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
     expiresAt: '',
     domainInput: '',
     ipInput: '',
+    trustedServer: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -55,6 +58,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
         expiresAt: toDatetimeLocal(apiKey.expires_at),
         domainInput: '',
         ipInput: '',
+        trustedServer: apiKey.trusted_server === true,
       });
       setErrors({});
     }
@@ -141,6 +145,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
     }
     if (form.domainInput.trim()) errs.domain = 'Press Add to include this domain, or clear the field';
     if (form.ipInput.trim()) errs.ip = 'Press Add to include this IP, or clear the field';
+    Object.assign(errs, { ...trustedKeyErrors(form.trustedServer, form.allowedDomains, form.allowedIPs), ...errs });
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -156,11 +161,13 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
       allowed_ips: form.allowedIPs,
       expires_in: form.expiresIn,
       expires_at: form.expiresIn === 'custom' ? localToIso(form.expiresAt) : null,
+      trusted_server: form.trustedServer,
     };
     try {
       await onUpdate(apiKey.id, payload);
     } catch (err) {
-      setErrors({ form: errorMessage(err, 'The API key could not be saved.') });
+      const trusted = trustedKeyServerError(err);
+      setErrors(trusted ? { [trusted.field]: trusted.message } : { form: errorMessage(err, 'The API key could not be saved.') });
     }
   };
 
@@ -258,12 +265,23 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
             </div>
             {form.permissions.includes(PRIVILEGED_USER_PERMISSION) && (
               <p role="note" style={{ margin: '8px 0 0', color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>
-                This key also has server-only user administration access. It is kept unchanged.
+                Legacy user administration: this key also has server-only user administration access (/v1/users only). It is never converted and stays as is; for new server integrations, create a new trusted server key instead.
               </p>
             )}
           </FieldGroup>
 
-          <FieldGroup label="Allowed Domains" hint={DOMAIN_HINT} error={errors.domain}>
+          <TrustedServerField
+            checked={form.trustedServer}
+            onChange={(v) => set('trustedServer', v)}
+            error={errors.trusted}
+            disabled={isSubmitting}
+          />
+
+          <FieldGroup
+            label="Allowed Domains"
+            hint={form.trustedServer ? 'Disabled for trusted server keys. Remove any existing domains.' : `${BROWSER_ONLY_DOMAIN_HINT} ${DOMAIN_HINT}`}
+            error={errors.domain}
+          >
             <div style={{ display: 'flex', gap: 8, marginBottom: form.allowedDomains.length > 0 ? 8 : 0 }}>
               <input
                 type="text"
@@ -276,16 +294,18 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
                   }
                 }}
                 placeholder="example.com"
-                style={{ ...inputStyle(false), flex: 1 }}
+                aria-label="Allowed domain"
+                disabled={form.trustedServer}
+                style={{ ...inputStyle(false), flex: 1, opacity: form.trustedServer ? 0.6 : 1 }}
               />
-              <button type="button" onClick={addDomain} style={addBtnStyle}>
+              <button type="button" onClick={addDomain} disabled={form.trustedServer} style={addBtnStyle}>
                 Add
               </button>
             </div>
             <TagList items={form.allowedDomains} onRemove={removeDomain} />
           </FieldGroup>
 
-          <FieldGroup label="Allowed IPs" hint={IP_HINT} error={errors.ip}>
+          <FieldGroup label={form.trustedServer ? 'Allowed IPs *' : 'Allowed IPs'} hint={form.trustedServer ? `Required for trusted server keys: public IPs only. ${IP_HINT}` : IP_HINT} error={errors.ip}>
             <div style={{ display: 'flex', gap: 8, marginBottom: form.allowedIPs.length > 0 ? 8 : 0 }}>
               <input
                 type="text"
@@ -298,6 +318,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
                   }
                 }}
                 placeholder="192.168.1.0/24"
+                aria-label="Allowed IP or CIDR range"
                 style={{ ...inputStyle(false), flex: 1 }}
               />
               <button type="button" onClick={addIP} style={addBtnStyle}>
@@ -399,7 +420,7 @@ function FieldGroup({
       </label>
       {hint && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginTop: -2, marginBottom: 2 }}>{hint}</p>}
       {children}
-      {error && <p style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)', marginTop: 2 }}>{error}</p>}
+      {error && <p role="alert" style={{ fontSize: 'var(--text-xs)', color: 'var(--status-danger-fg)', marginTop: 2 }}>{error}</p>}
     </div>
   );
 }

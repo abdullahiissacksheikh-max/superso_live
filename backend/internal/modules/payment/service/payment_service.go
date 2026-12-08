@@ -34,6 +34,9 @@ type PaymentService interface {
 	UpdateGatewayStatus(ctx context.Context, projectID uuid.UUID, req paymentdto.UpdateGatewayStatusRequest) error
 	DeleteGateway(ctx context.Context, projectID uuid.UUID) error
 	CheckGatewayHealth(ctx context.Context, projectID uuid.UUID) (*paymentmodel.PaymentGateway, error)
+	// HPP callback host allowlist (ARCH-07/ARCH-09 owner API).
+	GetCallbackHosts(ctx context.Context, projectID uuid.UUID) ([]string, error)
+	SetCallbackHosts(ctx context.Context, projectID uuid.UUID, hosts []string) ([]string, error)
 
 	// Direct API operations
 	Purchase(ctx context.Context, projectID uuid.UUID, req paymentdto.PurchaseRequest) (*paymentdto.PaymentResult, error)

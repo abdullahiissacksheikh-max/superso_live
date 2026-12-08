@@ -34,6 +34,7 @@ type PaymentRepository interface {
 	ListTransactions(ctx context.Context, projectID uuid.UUID, operation, status string, limit, offset int) ([]*paymentmodel.PaymentTransaction, int, error)
 	// ARCH-07.
 	GetCallbackHosts(ctx context.Context, gatewayID uuid.UUID) ([]string, error)
+	SetCallbackHosts(ctx context.Context, gatewayID uuid.UUID, hosts []string) error
 	FindByIdempotencyKey(ctx context.Context, projectID uuid.UUID, key string) (*paymentmodel.PaymentTransaction, error)
 	FinalizeTransaction(ctx context.Context, projectID, id uuid.UUID, f TransactionOutcome) error
 	GetOriginal(ctx context.Context, projectID uuid.UUID, providerTxID, referenceID string, operations []string) (*paymentmodel.PaymentTransaction, error)
@@ -730,6 +731,14 @@ func (r *postgresPaymentRepository) ReserveChild(ctx context.Context, parent, ch
 // (operation and status names; never user input).
 func pgTextArray(values []string) string {
 	return "{" + strings.Join(values, ",") + "}"
+}
+
+// SetCallbackHosts replaces the gateway's HPP callback host allowlist
+// (empty array = transition: any https host, logged).
+func (r *postgresPaymentRepository) SetCallbackHosts(ctx context.Context, gatewayID uuid.UUID, hosts []string) error {
+	_, err := r.db.ExecContext(ctx, `UPDATE payment_gateways SET callback_hosts = CASE WHEN $2::text = '' THEN '{}'::text[] ELSE string_to_array($2::text, ',') END, updated_at = NOW() WHERE id = $1`,
+		gatewayID, strings.Join(hosts, ","))
+	return err
 }
 
 // GetCallbackHosts returns the gateway's HPP callback host allowlist.

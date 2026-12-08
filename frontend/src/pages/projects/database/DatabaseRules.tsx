@@ -2,7 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { databaseService } from '../../../services/database.service';
+import { securityService } from '../../../services/security.service';
+import { policyErrorMessage } from '../../../services/securityApi';
 import type { Rules, RuleExpr, RuleSet } from '../../../types/database.types';
+import ExpressionPicker from '../../../components/security/ExpressionPicker';
+import { describeExpr, parseExpr, roleCollections, validateExpr } from '../../../components/security/policyExpression';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED STYLES
@@ -37,11 +41,21 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'success' | 'danger' = 'ghost')
   cursor: 'pointer',
 });
 
-const EXPR_OPTIONS: { value: string; label: string; description: string }[] = [
-  { value: 'true',  label: 'Allow All',     description: 'Public — anyone can perform this operation' },
-  { value: 'auth',  label: 'Authenticated', description: 'Only signed-in users' },
-  { value: 'false', label: 'Deny All',      description: 'No one can perform this operation' },
-];
+const RULE_KEYS: (keyof RuleSet)[] = ['read', 'write', 'create', 'update', 'delete', 'list'];
+
+/** Collections referenced by role conditions in rule sets and service policies. */
+function collectRoleSources(exprs: (RuleExpr | undefined)[]): string[] {
+  const out: string[] = [];
+  for (const e of exprs) {
+    if (e === undefined) continue;
+    for (const c of roleCollections(parseExpr(e))) if (!out.includes(c)) out.push(c);
+  }
+  return out.sort();
+}
+
+function ruleSetErrors(rs: RuleSet): string[] {
+  return RULE_KEYS.flatMap((k) => (rs[k] === undefined ? [] : validateExpr(parseExpr(rs[k]), 'rule')));
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // RULE EXPRESSION HELPERS
@@ -50,13 +64,15 @@ const EXPR_OPTIONS: { value: string; label: string; description: string }[] = [
 function exprMeta(expr: RuleExpr | undefined): { label: string; color: string; bg: string } {
   if (expr === undefined)
     return { label: 'inherit', color: '#9ca3af', bg: '#9ca3af18' };
-  if (expr === true || expr === 'public' || expr === 'true')
-    return { label: 'Allow All', color: '#22c55e', bg: '#22c55e18' };
-  if (expr === false || expr === 'false' || expr === 'deny')
-    return { label: 'Deny All', color: '#ef4444', bg: '#ef444418' };
-  if (expr === 'auth' || expr === 'authenticated')
-    return { label: 'Auth Only', color: '#3b82f6', bg: '#3b82f618' };
-  return { label: String(expr), color: '#9ca3af', bg: '#9ca3af18' };
+  const node = parseExpr(expr);
+  const label = describeExpr(node, 'rule');
+  switch (node.kind) {
+    case 'allow': return { label, color: '#22c55e', bg: '#22c55e18' };
+    case 'deny':  return { label, color: '#ef4444', bg: '#ef444418' };
+    case 'auth':  return { label, color: '#3b82f6', bg: '#3b82f618' };
+    case 'unknown': return { label, color: '#f59e0b', bg: '#f59e0b18' };
+    default:      return { label, color: '#8b5cf6', bg: '#8b5cf618' };
+  }
 }
 
 function RuleBadge({ expr, label: overrideLabel }: { expr: RuleExpr | undefined; label?: string }) {
@@ -70,8 +86,11 @@ function RuleBadge({ expr, label: overrideLabel }: { expr: RuleExpr | undefined;
       backgroundColor: bg,
       color,
       border: `1px solid ${color}30`,
+      maxWidth: '100%',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
-    }}>
+    }} title={overrideLabel ?? label}>
       {overrideLabel ?? label}
     </span>
   );
@@ -129,32 +148,24 @@ function RuleExprSelect({
   label,
   value,
   onChange,
+  inherit,
+  collections,
 }: {
   label: string;
   value: RuleExpr | undefined;
-  onChange: (v: RuleExpr) => void;
+  onChange: (v: RuleExpr | undefined) => void;
+  inherit?: boolean;
+  collections: string[];
 }) {
-  const strVal = value === undefined ? 'inherit' : String(value);
-
   return (
-    <div style={{ marginBottom: 12 }}>
-      <label style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 4, fontWeight: 'var(--font-medium)' }}>
-        {label}
-      </label>
-      <select
-        style={{ ...inputStyle }}
-        value={strVal}
-        onChange={(e) => {
-          const v = e.target.value;
-          if (v === 'true')  onChange(true);
-          else if (v === 'false') onChange(false);
-          else onChange(v as RuleExpr);
-        }}
-      >
-        <option value="inherit">(inherit from read / write)</option>
-        {EXPR_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label} — {o.description}</option>)}
-      </select>
-    </div>
+    <ExpressionPicker
+      label={label}
+      value={value}
+      onChange={onChange}
+      mode="rule"
+      allowInherit={inherit}
+      collections={collections}
+    />
   );
 }
 
@@ -527,12 +538,16 @@ function RulesCard({
   onUpdated,
   onDelete,
   onDuplicate,
+  collections,
+  roleSources,
 }: {
   rules: Rules;
   projectId: string;
   onUpdated: () => void;
   onDelete: (r: Rules) => void;
   onDuplicate: (r: Rules) => void;
+  collections: string[];
+  roleSources: string[];
 }) {
   const [mode,      setMode]      = useState<'view' | 'edit'>('view');
   const [ruleSet,   setRuleSet]   = useState<RuleSet>({ ...rules.rules });
@@ -546,8 +561,14 @@ function RulesCard({
     setRuleSet({ ...rules.rules });
   }, [rules]);
 
-  const setExpr = (key: keyof RuleSet) => (v: RuleExpr) =>
-    setRuleSet(r => ({ ...r, [key]: v }));
+  const setExpr = (key: keyof RuleSet) => (v: RuleExpr | undefined) =>
+    setRuleSet(r => {
+      const next = { ...r, [key]: v };
+      if (v === undefined) delete next[key];
+      return next;
+    });
+  const invalid = ruleSetErrors(ruleSet).length > 0;
+  const isRoleSource = !!rules.collection && roleSources.includes(rules.collection);
 
   const save = async () => {
     setSaving(true);
@@ -558,7 +579,7 @@ function RulesCard({
       setTimeout(() => setSavedMsg(false), 2500);
       onUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to save rules');
+      setErr(policyErrorMessage(e, 'Failed to save rules'));
     } finally {
       setSaving(false);
     }
@@ -572,7 +593,7 @@ function RulesCard({
       setMode('view');
       onUpdated();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to deploy rules');
+      setErr(policyErrorMessage(e, 'Failed to deploy rules'));
     } finally {
       setDeploying(false);
     }
@@ -638,6 +659,19 @@ function RulesCard({
                   FALLBACK
                 </span>
               )}
+              {isRoleSource && (
+                <span
+                  title="Roles are read from this collection. Its create, update and delete rules must be Deny All or role-only."
+                  style={{
+                    fontSize: '0.62rem', fontWeight: 600,
+                    padding: '1px 6px', borderRadius: 4,
+                    backgroundColor: '#8b5cf618', color: '#8b5cf6',
+                    border: '1px solid #8b5cf630',
+                  }}
+                >
+                  ROLE SOURCE
+                </span>
+              )}
               {rules.is_deployed ? (
                 <span style={{
                   fontSize: '0.62rem', fontWeight: 600,
@@ -695,12 +729,12 @@ function RulesCard({
                 Cancel
               </button>
               <button style={{ ...btnStyle('ghost'), padding: '5px 12px', fontSize: '0.78rem' }}
-                onClick={save} disabled={saving || deploying}>
+                onClick={save} disabled={saving || deploying || invalid}>
                 {saving ? 'Saving…' : 'Save Draft'}
               </button>
               <button
                 onClick={deploy}
-                disabled={saving || deploying}
+                disabled={saving || deploying || invalid}
                 style={{
                   padding: '5px 14px',
                   borderRadius: 'var(--radius-md)',
@@ -725,7 +759,7 @@ function RulesCard({
 
       {/* ── Edit mode: form ──────────────────────────────────────────────── */}
       {mode === 'edit' && (
-        <div style={{ padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
+        <div style={{ padding: '16px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
           {/* Read */}
           <div>
             <div style={{
@@ -735,8 +769,8 @@ function RulesCard({
             }}>
               Read
             </div>
-            <RuleExprSelect label="Read (default)" value={ruleSet.read}   onChange={setExpr('read')} />
-            <RuleExprSelect label="List override"  value={ruleSet.list}   onChange={setExpr('list')} />
+            <RuleExprSelect label="Read (default)" value={ruleSet.read}   onChange={(v) => setExpr('read')(v ?? false)} collections={collections} />
+            <RuleExprSelect label="List override"  value={ruleSet.list}   onChange={setExpr('list')} inherit collections={collections} />
           </div>
 
           {/* Write */}
@@ -748,10 +782,16 @@ function RulesCard({
             }}>
               Write
             </div>
-            <RuleExprSelect label="Write (default)"  value={ruleSet.write}  onChange={setExpr('write')} />
-            <RuleExprSelect label="Create override"  value={ruleSet.create} onChange={setExpr('create')} />
-            <RuleExprSelect label="Update override"  value={ruleSet.update} onChange={setExpr('update')} />
-            <RuleExprSelect label="Delete override"  value={ruleSet.delete} onChange={setExpr('delete')} />
+            {isRoleSource && (
+              <p role="note" style={{ margin: '0 0 10px', fontSize: 'var(--text-xs)', color: 'var(--status-warning-fg, #b45309)' }}>
+                Role source: create, update and delete must be Deny All or role-only (no Auth, Allow, Owner).
+                Any role listed here can grant any role in this collection.
+              </p>
+            )}
+            <RuleExprSelect label="Write (default)"  value={ruleSet.write}  onChange={(v) => setExpr('write')(v ?? false)} collections={collections} />
+            <RuleExprSelect label="Create override"  value={ruleSet.create} onChange={setExpr('create')} inherit collections={collections} />
+            <RuleExprSelect label="Update override"  value={ruleSet.update} onChange={setExpr('update')} inherit collections={collections} />
+            <RuleExprSelect label="Delete override"  value={ruleSet.delete} onChange={setExpr('delete')} inherit collections={collections} />
           </div>
 
           {/* Reference */}
@@ -772,6 +812,10 @@ function RulesCard({
                   { label: 'Allow All',    color: '#22c55e', desc: 'Public access' },
                   { label: 'Auth Only',    color: '#3b82f6', desc: 'Requires valid session' },
                   { label: 'Deny All',     color: '#ef4444', desc: 'Blocked completely' },
+                  { label: 'Owner only',   color: '#8b5cf6', desc: 'Document creator (created_by)' },
+                  { label: 'Owner field',  color: '#8b5cf6', desc: 'A document field holds the user id' },
+                  { label: 'Role',         color: '#8b5cf6', desc: 'Value in <collection>/<user id>' },
+                  { label: 'Any / All of', color: '#8b5cf6', desc: 'OR / AND of up to 8 conditions' },
                   { label: 'inherit',      color: '#9ca3af', desc: 'Falls back to Read/Write' },
                 ].map(r => (
                   <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -787,7 +831,7 @@ function RulesCard({
 
       {/* Error */}
       {err && (
-        <div style={{ padding: '0 18px 12px', color: 'var(--error)', fontSize: 'var(--text-xs)' }}>
+        <div role="alert" style={{ padding: '0 18px 12px', color: 'var(--error)', fontSize: 'var(--text-xs)' }}>
           {err}
         </div>
       )}
@@ -814,6 +858,23 @@ export default function DatabaseRules() {
   // Duplicate state
   const [duplicatingRule, setDuplicatingRule] = useState<Rules | null>(null);
 
+  // Collections (role-picker suggestions) and service-policy role references.
+  const [collections, setCollections] = useState<string[]>([]);
+  const [policyExprs, setPolicyExprs] = useState<RuleExpr[]>([]);
+  useEffect(() => {
+    if (!projectId) return;
+    databaseService.listCollections(projectId)
+      .then((cs) => setCollections(cs.map((c) => c.path || c.name).filter((c) => !!c && !c.includes('/'))))
+      .catch(() => setCollections([]));
+    securityService.listPolicies(projectId)
+      .then((ps) => setPolicyExprs(ps.map((p) => p.expression as RuleExpr)))
+      .catch(() => setPolicyExprs([]));
+  }, [projectId]);
+  const roleSources = collectRoleSources([
+    ...rules.flatMap((r) => RULE_KEYS.map((k) => r.rules[k])),
+    ...policyExprs,
+  ]);
+
   const fetchRules = useCallback(() => {
     if (!projectId) return;
     setLoading(true);
@@ -835,7 +896,7 @@ export default function DatabaseRules() {
       setRules(prev => prev.filter(r => r.id !== deletingRule.id));
       fetchRules();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to delete rules');
+      setErr(policyErrorMessage(e, 'Failed to delete rules'));
       setDeletingRule(null);
     } finally {
       setDeleting(false);
@@ -860,7 +921,26 @@ export default function DatabaseRules() {
       </div>
 
       {loading && <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Loading rules…</div>}
-      {err && <p style={{ color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{err}</p>}
+      {err && <p role="alert" style={{ color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{err}</p>}
+
+      {roleSources.length > 0 && (
+        <div role="note" style={{
+          padding: '10px 14px', marginBottom: 14,
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--border-default)',
+          backgroundColor: 'var(--bg-secondary)',
+          fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.6,
+        }}>
+          <strong>Role sources:</strong>{' '}
+          {roleSources.map((c, i) => (
+            <span key={c}>{i > 0 && ', '}<code style={{ fontFamily: 'monospace' }}>{c}</code></span>
+          ))}
+          . Roles are read from <code>&lt;collection&gt;/&lt;user id&gt;</code>. Their create, update and delete rules must be
+          Deny All or role-only; deploys that break this fail with “Role source not protected”. Create the first
+          administrator's role document in Database → Data or with a trusted server key. Documents to review are listed
+          in Project Settings → Security.
+        </div>
+      )}
 
       {!loading && projectId && (
         <>
@@ -873,6 +953,8 @@ export default function DatabaseRules() {
               onUpdated={fetchRules}
               onDelete={setDeletingRule}
               onDuplicate={setDuplicatingRule}
+              collections={collections}
+              roleSources={roleSources}
             />
           ))}
 
@@ -885,6 +967,8 @@ export default function DatabaseRules() {
               onUpdated={fetchRules}
               onDelete={setDeletingRule}
               onDuplicate={setDuplicatingRule}
+              collections={collections}
+              roleSources={roleSources}
             />
           ))}
 

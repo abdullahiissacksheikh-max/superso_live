@@ -35,6 +35,7 @@ import (
 	paymenthandler "superso.io/core/internal/modules/payment/handler"
 	"superso.io/core/internal/modules/payment/orderresolver"
 	paymentrepo "superso.io/core/internal/modules/payment/repository"
+	paymentAdminRoutes "superso.io/core/internal/modules/payment/routes"
 	paymentRoutes "superso.io/core/internal/modules/payment/sdk/routes"
 	paymentservice "superso.io/core/internal/modules/payment/service"
 	stripeRepository "superso.io/core/internal/modules/stripe/repository"
@@ -163,6 +164,7 @@ func getPayEnv(t *testing.T) *payEnv {
 		paymenthandler.SetOrderResolver(orderresolver.New(dbService.NewDatabaseServices(db)))
 		app := fiber.New(fiber.Config{DisableStartupMessage: true})
 		paymentRoutes.RegisterPaymentSDKRoutes(app, pay, akRepo, stripeSvc, testSecret)
+		paymentAdminRoutes.RegisterPaymentAdminRoutes(app.Group("/api/v1"), pay, testSecret)
 		stripeRoutes.RegisterStripeSDKRoutes(app, stripeSvc, akRepo, testSecret)
 		ln, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
@@ -899,5 +901,39 @@ func TestARCH07StripeWebhook(t *testing.T) {
 	_ = p.db.QueryRow(`SELECT count(*) FROM stripe_webhook_events WHERE project_id = $1 AND stripe_event_id IN ('evt_1','evt_2')`, pt.ProjectID).Scan(&n)
 	if n != 2 {
 		t.Errorf("recorded webhook events: %d, want 2", n)
+	}
+}
+
+// The owner API manages the HPP callback host allowlist (ARCH-09).
+func TestARCH07CallbackHostsOwnerAPI(t *testing.T) {
+	p := getPayEnv(t)
+	pt := newPayTenant(t, p)
+	url := "/api/v1/projects/" + pt.ProjectID.String() + "/payment/gateway/callback-hosts"
+	owner := map[string]string{"Authorization": "Bearer " + pt.AdminJWT}
+	if r := call(t, p.env, http.MethodPut, url, map[string]interface{}{"hosts": []string{"https://evil.test/x"}}, owner); r.Status != 422 || r.errCode() != "INVALID_CALLBACK_HOST" {
+		t.Errorf("invalid host: %d %s", r.Status, r.Raw)
+	}
+	if r := call(t, p.env, http.MethodPut, url, map[string]interface{}{"hosts": []string{"Shop.Example.test", "*.cdn.example.test", "shop.example.test"}}, owner); r.Status != 200 {
+		t.Fatalf("save hosts: %d %s", r.Status, r.Raw)
+	}
+	r := call(t, p.env, http.MethodGet, url, nil, owner)
+	hosts, _ := r.data()["hosts"].([]interface{})
+	if r.Status != 200 || len(hosts) != 2 || hosts[0] != "shop.example.test" {
+		t.Errorf("get hosts: %d %s", r.Status, r.Raw)
+	}
+	hpp := func(u string) resp {
+		return call(t, p.env, http.MethodPost, "/v1/payment/hpp/purchase", map[string]interface{}{"amount": 2, "reference_id": ref(), "success_callback_url": u}, hdr(pt.Key, ""))
+	}
+	if r := hpp("https://other.example.test/ok"); r.Status != 422 {
+		t.Errorf("unlisted host after save: %d", r.Status)
+	}
+	if r := hpp("https://shop.example.test/ok"); r.Status != 200 {
+		t.Errorf("listed host: %d %s", r.Status, r.Raw)
+	}
+	if r := call(t, p.env, http.MethodPut, url, map[string]interface{}{"hosts": []string{}}, owner); r.Status != 200 {
+		t.Errorf("clear hosts: %d", r.Status)
+	}
+	if r := hpp("https://other.example.test/ok"); r.Status != 200 {
+		t.Errorf("cleared allowlist (transition): %d", r.Status)
 	}
 }

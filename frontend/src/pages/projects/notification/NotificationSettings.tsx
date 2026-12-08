@@ -7,11 +7,12 @@ import {
   type NotificationSettings,
   type NotificationChannel,
 } from '../../../services/notification.service';
+import PolicySettings from '../../../components/security/PolicySettings';
 
 const CHANNELS: NotificationChannel[] = ['inapp', 'push', 'email', 'sms'];
 const CHANNEL_LABELS: Record<string, string> = { inapp: 'In-App', push: 'Push', email: 'Email', sms: 'SMS' };
 
-type Tab = 'general' | 'email';
+type Tab = 'general' | 'email' | 'access';
 
 export default function NotificationSettings() {
   const { id: projectId } = useParams<{ id: string }>();
@@ -180,7 +181,7 @@ export default function NotificationSettings() {
 
       {/* Tab bar */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 28, borderBottom: '1px solid var(--border-default)' }}>
-        {(['general', 'email'] as Tab[]).map((t) => (
+        {(['general', 'email', 'access'] as Tab[]).map((t) => (
           <button key={t} onClick={() => { setTab(t); setError(''); setSaved(false); }} style={{
             padding: '8px 18px', border: 'none', background: 'transparent', cursor: 'pointer',
             fontSize: 'var(--text-sm)', fontWeight: tab === t ? 'var(--font-semibold)' : 'var(--font-regular)',
@@ -188,13 +189,24 @@ export default function NotificationSettings() {
             borderBottom: tab === t ? '2px solid var(--accent)' : '2px solid transparent',
             marginBottom: -1,
           }}>
-            {t === 'general' ? 'General' : 'Email Delivery'}
+            {t === 'general' ? 'General' : t === 'email' ? 'Email Delivery' : 'Access'}
           </button>
         ))}
       </div>
 
       {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--error-subtle)', color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{error}</div>}
       {saved && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 'var(--radius-md)', background: 'var(--success-subtle)', color: 'var(--success)', fontSize: 'var(--text-sm)' }}>✓ Settings saved successfully</div>}
+
+      {/* ── Access Tab (ARCH-08 policies) ─────────────────────────────────── */}
+      {tab === 'access' && projectId && (
+        <PolicySettings
+          projectId={projectId}
+          title="Sending access"
+          description="Who may send, broadcast, trigger, schedule, test and retry notifications with a user token. Trusted server keys are always allowed. Each user's inbox is read with their own token; the project-wide inbox list requires a trusted server key."
+          rows={[{ name: 'notifications.send', label: 'Send notifications' }]}
+          service="notifications"
+        />
+      )}
 
       {/* ── General Tab ─────────────────────────────────────────────────────── */}
       {tab === 'general' && settings && (

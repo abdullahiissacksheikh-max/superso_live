@@ -41,6 +41,8 @@ func RegisterPaymentAdminRoutes(api fiber.Router, svc paymentservice.PaymentServ
 	p.Patch("/gateway/status", h.UpdateGatewayStatus)
 	p.Get("/gateway/health", h.CheckGatewayHealth)
 	p.Delete("/gateway", h.DeleteGateway)
+	p.Get("/gateway/callback-hosts", h.GetCallbackHosts)
+	p.Put("/gateway/callback-hosts", h.SetCallbackHosts)
 
 	// Transactions
 	p.Get("/transactions", h.ListTransactions)
