@@ -23,6 +23,13 @@ void attachErrorEnvelope(SupersoError error, Object? json) {
   }
 }
 
+/// SDK-internal: carries the backend error envelope of [from] over to [to]
+/// when a module re-wraps an error in its own class.
+void copyErrorEnvelope(SupersoError from, SupersoError to) {
+  final envelope = _errorEnvelopes[from];
+  if (envelope != null) _errorEnvelopes[to] = envelope;
+}
+
 /// Base class for every error thrown by the SDK.
 ///
 /// Catch this to handle any Superso failure uniformly:

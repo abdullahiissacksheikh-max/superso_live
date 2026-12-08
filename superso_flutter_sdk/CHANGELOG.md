@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.4
+
+Backward-compatible additions for the backend payment hardening (ARCH-07). Requires a backend with ARCH-07 deployed; against an older backend the new fields and header are ignored.
+
+- **Trusted amounts:** `purchase`, `preauthorize`, `hpp.purchase` and `stripe.createPaymentIntent` accept `order: PaymentOrderRef(collection:, docId:)`. The server reads the price from that database document (the collection must deny writes to end users) and ignores the client amount; `amount`/`amountMinor` become optional when `order` is given.
+- **Idempotency:** `purchase`, `preauthorize`, `reversal`, `commit`, `cancel`, `hpp.purchase`, `hpp.refund`, `stripe.createPaymentIntent` and `stripe.createRefund` accept `idempotencyKey` (sent as `Idempotency-Key`); the backend uses it for refund, reversal, commit, cancel and Stripe refunds — reuse it to retry one of those safely. `stripe.createRefund` sends a new key per call when none is given, so two partial refunds of one order are never merged. Purchases are de-duplicated by `referenceId`; `PaymentResult.idempotentReplay` is `true` for a stored result. A reference reused for a different request (other user, amount, currency or phone) fails with `409 IDEMPOTENCY_KEY_REUSED`; an HPP retry returns the same `hppUrl`.
+- **Server-only operations:** refunds, reversals, commit, cancel and Stripe capture/cancel/refund need a server key with the `payments:server` scope; other keys get `403 TRUSTED_KEY_REQUIRED`. Never call them from an app.
+- **Errors:** new `PaymentErrorCodes` constants for `SupersoError.backendCode`. Payment errors re-wrapped as `PaymentError` now keep `backendCode`, and a 422 carrying a payment rule code (`REFUND_EXCEEDS_ORIGINAL`, `ORDER_NOT_PAYABLE`, …) is a `PaymentError`, not `GatewayNotConfiguredError`.
+- **Reads:** a signed-in user never sees another user's payment; non-server keys get a masked phone and no provider raw data. Reading a user's payment with a key and no user token is deprecated and will need a `payments:server` key in 0.6.0.
+
 ## 0.5.3
 
 Backward-compatible fixes (ARCH-05). Canonical configuration: one client with `baseUrl: 'https://api.superso.live/v1'` and your project API key.

@@ -42,10 +42,10 @@ says so in the relevant class documentation. Shipping a method that reliably
 
 ```yaml
 dependencies:
-  superso_flutter_sdk: ^0.5.3
+  superso_flutter_sdk: ^0.5.4
 ```
 
-Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. See the [changelog](CHANGELOG.md) for 0.5.3 fixes.
+Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. See the [changelog](CHANGELOG.md) for 0.5.3 fixes and the 0.5.4 payment additions (trusted order amounts, idempotency keys, server-only refunds).
 
 ### Auth vNext candidate migration
 

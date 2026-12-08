@@ -236,6 +236,7 @@ class PaymentResult {
     this.providerResponseCode,
     this.providerErrorCode,
     this.httpStatus,
+    this.idempotentReplay = false,
   });
 
   /// Decodes a payment result from JSON.
@@ -254,6 +255,7 @@ class PaymentResult {
         providerResponseCode: json['provider_response_code'] as String?,
         providerErrorCode: json['provider_error_code'] as String?,
         httpStatus: (json['http_status'] as num?)?.toInt(),
+        idempotentReplay: json['idempotent_replay'] == true,
       );
 
   /// The outcome.
@@ -304,6 +306,10 @@ class PaymentResult {
 
   /// The complete decoded payload.
   final Map<String, dynamic> raw;
+
+  /// True when the server returned the stored result of an earlier identical
+  /// request (no new charge). Since 0.5.4.
+  final bool idempotentReplay;
 
   /// Whether the gateway approved this operation.
   bool get isApproved => status == PaymentStatus.approved;
@@ -708,4 +714,64 @@ class LineItemInput {
         'price_id': priceId,
         'quantity': quantity,
       };
+}
+
+/// A protected database document holding the trusted price (0.5.4,
+/// backend ARCH-07).
+///
+/// The server reads `amount` (WaafiPay, major units) or `amount_minor`
+/// (Stripe), optional `currency`, optional `user_id` (must be the signed-in
+/// caller) and `paid` from the document and ignores the client amount. The
+/// collection's rules must deny create/update/delete to end users, otherwise
+/// the server answers `422 ORDER_NOT_PAYABLE`.
+@immutable
+class PaymentOrderRef {
+  /// Creates an order reference.
+  const PaymentOrderRef({required this.collection, required this.docId});
+
+  /// Collection name.
+  final String collection;
+
+  /// Document id.
+  final String docId;
+
+  /// Wire shape `{ collection, doc_id }`.
+  Map<String, dynamic> toJson() =>
+      <String, dynamic>{'collection': collection, 'doc_id': docId};
+}
+
+/// Backend error codes of the payment routes, read through
+/// `SupersoError.backendCode` (0.5.4, backend ARCH-07).
+abstract final class PaymentErrorCodes {
+  /// 403: refund, reversal, commit, cancel and Stripe capture/cancel/refund
+  /// need a server key with the `payments:server` scope.
+  static const trustedKeyRequired = 'TRUSTED_KEY_REQUIRED';
+
+  /// 409: the original is not approved, or the hold was already settled.
+  static const invalidTransactionState = 'INVALID_TRANSACTION_STATE';
+
+  /// 422: refunds would exceed the original amount.
+  static const refundExceedsOriginal = 'REFUND_EXCEEDS_ORIGINAL';
+
+  /// 422: currency differs from the original.
+  static const currencyMismatch = 'CURRENCY_MISMATCH';
+
+  /// 409: the reference or key was already used for a different request.
+  static const idempotencyKeyReused = 'IDEMPOTENCY_KEY_REUSED';
+
+  /// 409: an identical request is in flight or its outcome is unknown.
+  static const inProgress = 'IN_PROGRESS';
+
+  /// 503: the attempt could not be recorded; the provider was not called.
+  static const paymentNotRecorded = 'PAYMENT_NOT_RECORDED';
+
+  /// 422: HPP callback URL is not https or not an allowed host.
+  static const callbackHostNotAllowed = 'CALLBACK_HOST_NOT_ALLOWED';
+
+  /// 429: too many payment prompts.
+  static const rateLimited = 'RATE_LIMITED';
+
+  /// 422: the order document is missing, paid, another user's, or its
+  /// collection is not write-protected.
+  static const orderNotPayable = 'ORDER_NOT_PAYABLE';
 }

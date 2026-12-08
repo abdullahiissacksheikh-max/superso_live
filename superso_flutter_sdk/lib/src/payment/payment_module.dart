@@ -10,6 +10,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math';
 
 import '../client/superso_http_client.dart';
 import '../errors/superso_error.dart';
@@ -56,6 +57,14 @@ class GatewayNotConfiguredError extends PaymentError {
         );
 }
 
+// 422 codes that describe a refused payment, not a gateway configuration.
+const Set<String?> _paymentRuleCodes = <String?>{
+  PaymentErrorCodes.refundExceedsOriginal,
+  PaymentErrorCodes.currencyMismatch,
+  PaymentErrorCodes.callbackHostNotAllowed,
+  PaymentErrorCodes.orderNotPayable,
+};
+
 /// Wraps a Payment call, normalizing failures into this hierarchy.
 Future<T> withPaymentErrors<T>(Future<T> Function() operation) async {
   try {
@@ -71,19 +80,28 @@ Future<T> withPaymentErrors<T>(Future<T> Function() operation) async {
   } on CancelledError {
     rethrow;
   } on SupersoError catch (error) {
-    if (error.status == 422 || error.code == 'GATEWAY_NOT_CONFIGURED') {
-      throw GatewayNotConfiguredError(
+    // 0.5.4: a 422 with a payment backend code (REFUND_EXCEEDS_ORIGINAL,
+    // ORDER_NOT_PAYABLE, …) is not a gateway configuration problem. The
+    // backend envelope is kept so `backendCode` stays readable.
+    final PaymentError wrapped;
+    if ((error.status == 422 &&
+            !_paymentRuleCodes.contains(error.backendCode)) ||
+        error.code == 'GATEWAY_NOT_CONFIGURED') {
+      wrapped = GatewayNotConfiguredError(
         error.message,
         error.status,
         error.details,
       );
+    } else {
+      wrapped = PaymentError(
+        error.message,
+        status: error.status,
+        code: error.code,
+        details: error.details,
+      );
     }
-    throw PaymentError(
-      error.message,
-      status: error.status,
-      code: error.code,
-      details: error.details,
-    );
+    copyErrorEnvelope(error, wrapped);
+    throw wrapped;
   } on Object catch (error) {
     throw PaymentError('$error');
   }
@@ -106,6 +124,37 @@ void _requirePositive(num value, String field) {
   if (value <= 0) {
     throw ValidationError('Superso: `$field` must be greater than zero.');
   }
+}
+
+/// An [order] replaces the client amount (0.5.4); otherwise [value] is
+/// required and positive.
+void _requireAmountOrOrder(num? value, PaymentOrderRef? order, String field) {
+  if (order != null) {
+    _requireNonEmpty(order.collection, 'order.collection');
+    _requireNonEmpty(order.docId, 'order.docId');
+    if (value != null) _requirePositive(value, field);
+    return;
+  }
+  if (value == null) {
+    throw ValidationError(
+        'Superso: `$field` is required unless an `order` is given.');
+  }
+  _requirePositive(value, field);
+}
+
+/// Request options carrying the `Idempotency-Key` header (0.5.4).
+RequestOptions? _idempotency(String? key, {bool generate = false}) {
+  var k = key?.trim() ?? '';
+  if (k.isEmpty && generate) k = _newIdempotencyKey();
+  if (k.isEmpty) return null;
+  return RequestOptions(headers: <String, String>{'Idempotency-Key': k});
+}
+
+String _newIdempotencyKey() {
+  final r = Random.secure();
+  return List<int>.generate(16, (_) => r.nextInt(256))
+      .map((b) => b.toRadixString(16).padLeft(2, '0'))
+      .join();
 }
 
 /// Gateway discovery.
@@ -155,25 +204,29 @@ class HppModule {
   /// override that resolution for one request.
   Future<ApiResponse<PaymentResult>> purchase({
     required String accountNo,
-    required double amount,
+    double? amount,
     String? currency,
     String? invoiceId,
     String? referenceId,
     String? description,
     String? successCallbackUrl,
     String? failureCallbackUrl,
+    PaymentOrderRef? order,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
-    _requirePositive(amount, 'amount');
+    _requireAmountOrOrder(amount, order, 'amount');
     _requireReference(
         (referenceId?.trim().isNotEmpty ?? false) ? referenceId : invoiceId,
         'referenceId (or invoiceId)');
     return withPaymentErrors(
       () => _client.post<PaymentResult>(
         '/payment/hpp/purchase',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'account_no': accountNo,
-          'amount': amount,
+          if (amount != null) 'amount': amount,
+          if (order != null) 'order': order.toJson(),
           if (currency != null) 'currency': currency,
           if (invoiceId != null) 'invoice_id': invoiceId,
           if (referenceId != null) 'reference_id': referenceId,
@@ -189,15 +242,20 @@ class HppModule {
   }
 
   /// `POST /v1/payment/refund` — refunds a settled transaction.
+  ///
+  /// Requires a trusted server key (`payments:server` scope); never call it
+  /// from a client app. Reuse [idempotencyKey] to retry one refund safely.
   Future<ApiResponse<PaymentResult>> refund({
     required String transactionId,
     double? amount,
     String? description,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(transactionId, 'transactionId');
     return withPaymentErrors(
       () => _client.post<PaymentResult>(
         '/payment/refund',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'transaction_id': transactionId,
           if (amount != null) 'amount': amount,
@@ -254,21 +312,25 @@ class StripeModule {
   ///
   /// [amountMinor] is in the currency's smallest unit — cents for USD.
   Future<ApiResponse<StripePaymentIntent>> createPaymentIntent({
-    required int amountMinor,
+    int? amountMinor,
     required String orderId,
+    PaymentOrderRef? order,
+    String? idempotencyKey,
     String? currency,
     String? customerId,
     StripeCaptureMethod? captureMethod,
     String? description,
     Map<String, String>? metadata,
   }) {
-    _requirePositive(amountMinor, 'amountMinor');
+    _requireAmountOrOrder(amountMinor, order, 'amountMinor');
     _requireNonEmpty(orderId, 'orderId');
     return withPaymentErrors(
       () => _client.post<StripePaymentIntent>(
         '/stripe/payment-intents',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
-          'amount_minor': amountMinor,
+          if (amountMinor != null) 'amount_minor': amountMinor,
+          if (order != null) 'order': order.toJson(),
           'order_id': orderId,
           if (currency != null) 'currency': currency,
           if (customerId != null) 'customer_id': customerId,
@@ -412,19 +474,22 @@ class StripeModule {
 
   /// `POST /v1/stripe/refund` — refunds a PaymentIntent.
   ///
-  /// [orderId] doubles as the idempotency key, so retrying with the same value
-  /// will not double-refund.
+  /// Since 0.5.4 every call sends an `Idempotency-Key` header: pass the same
+  /// [idempotencyKey] to retry one refund safely, or let the SDK generate a
+  /// new key per call. Requires a trusted server key (`payments:server`).
   Future<ApiResponse<StripeRefund>> createRefund({
     required String stripePaymentIntentId,
     required String orderId,
     int? amountMinor,
     StripeRefundReason? reason,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(stripePaymentIntentId, 'stripePaymentIntentId');
     _requireNonEmpty(orderId, 'orderId');
     return withPaymentErrors(
       () => _client.post<StripeRefund>(
         '/stripe/refund',
+        options: _idempotency(idempotencyKey, generate: true),
         body: <String, dynamic>{
           'stripe_payment_intent_id': stripePaymentIntentId,
           'order_id': orderId,
@@ -503,25 +568,32 @@ class PaymentModule implements SdkModule {
   final StripeModule stripe;
 
   /// `POST /v1/payment/purchase` — charges an account immediately.
+  ///
+  /// Pass [order] to take the amount from a protected order document; the
+  /// purchase is de-duplicated by [referenceId] (`PaymentResult.idempotentReplay`).
   Future<ApiResponse<PaymentResult>> purchase({
     required String accountNo,
-    required double amount,
+    double? amount,
     String? currency,
     String? invoiceId,
     String? referenceId,
     String? description,
+    PaymentOrderRef? order,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
-    _requirePositive(amount, 'amount');
+    _requireAmountOrOrder(amount, order, 'amount');
     _requireReference(
         (referenceId?.trim().isNotEmpty ?? false) ? referenceId : invoiceId,
         'referenceId (or invoiceId)');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/purchase',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'account_no': accountNo,
-          'amount': amount,
+          if (amount != null) 'amount': amount,
+          if (order != null) 'order': order.toJson(),
           if (currency != null) 'currency': currency,
           if (invoiceId != null) 'invoice_id': invoiceId,
           if (referenceId != null) 'reference_id': referenceId,
@@ -533,14 +605,18 @@ class PaymentModule implements SdkModule {
   }
 
   /// `POST /v1/payment/reversal` — reverses a same-day charge.
+  ///
+  /// Requires a trusted server key (`payments:server` scope).
   Future<ApiResponse<PaymentResult>> reversal({
     required String transactionId,
     String? description,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(transactionId, 'transactionId');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/reversal',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'transaction_id': transactionId,
           if (description != null) 'description': description,
@@ -555,20 +631,24 @@ class PaymentModule implements SdkModule {
   /// Follow with [commit] to capture, or [cancel] to release.
   Future<ApiResponse<PaymentResult>> preauthorize({
     required String accountNo,
-    required double amount,
+    double? amount,
     String? currency,
     String? referenceId,
     String? description,
+    PaymentOrderRef? order,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(accountNo, 'accountNo');
-    _requirePositive(amount, 'amount');
+    _requireAmountOrOrder(amount, order, 'amount');
     _requireReference(referenceId, 'referenceId');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/preauthorize',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'account_no': accountNo,
-          'amount': amount,
+          if (amount != null) 'amount': amount,
+          if (order != null) 'order': order.toJson(),
           if (currency != null) 'currency': currency,
           if (referenceId != null) 'reference_id': referenceId,
           if (description != null) 'description': description,
@@ -579,14 +659,18 @@ class PaymentModule implements SdkModule {
   }
 
   /// `POST /v1/payment/commit` — captures a preauthorized hold.
+  ///
+  /// Requires a trusted server key (`payments:server` scope).
   Future<ApiResponse<PaymentResult>> commit({
     required String transactionId,
     String? description,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(transactionId, 'transactionId');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/commit',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'transaction_id': transactionId,
           if (description != null) 'description': description,
@@ -597,14 +681,18 @@ class PaymentModule implements SdkModule {
   }
 
   /// `POST /v1/payment/cancel` — releases a preauthorized hold.
+  ///
+  /// Requires a trusted server key (`payments:server` scope).
   Future<ApiResponse<PaymentResult>> cancel({
     required String transactionId,
     String? description,
+    String? idempotencyKey,
   }) {
     _requireNonEmpty(transactionId, 'transactionId');
     return withPaymentErrors(
       () => client.post<PaymentResult>(
         '/payment/cancel',
+        options: _idempotency(idempotencyKey),
         body: <String, dynamic>{
           'transaction_id': transactionId,
           if (description != null) 'description': description,
