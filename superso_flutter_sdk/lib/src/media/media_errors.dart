@@ -225,7 +225,12 @@ Future<T> withMediaErrors<T>(Future<T> Function() operation) async {
         details: error.details,
       );
     }
-    if (error is AuthenticationError || error is RateLimitError) rethrow;
+    if (error is AuthenticationError ||
+        error is PermissionError ||
+        error is RateLimitError ||
+        error.backendCode == AuthorizationErrorCodes.policyUnavailable) {
+      rethrow;
+    }
     if (error is MediaError) rethrow;
     throw MediaError(
       error.message,

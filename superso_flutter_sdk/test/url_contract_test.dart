@@ -1,5 +1,4 @@
-// 0.5.3 canonical URL contract (ARCH-05), mirrors supersosdk/tests/url-contract.test.ts.
-// ignore_for_file: deprecated_member_use_from_same_package
+// Canonical URL contract (ARCH-05; strict in 0.6.0), mirrors supersosdk/tests/url-contract.test.ts.
 
 import 'dart:convert';
 
@@ -175,15 +174,51 @@ void main() {
     });
   }
 
-  test(
-      'unversioned base keeps payment /v1 (parity with the JS 0.5.2 compatibility rule)',
+  test('0.6.0: unversioned base throws ConfigurationError', () {
+    for (final bad in [
+      'https://legacy.test',
+      'https://legacy.test/',
+      'http://localhost:8081',
+      '/api'
+    ]) {
+      expect(() => Superso(baseUrl: bad, apiKey: 'k'),
+          throwsA(isA<ConfigurationError>()),
+          reason: bad);
+      expect(() => SupersoConfig(baseUrl: bad), throwsA(isA<ValidationError>()),
+          reason: bad);
+    }
+  });
+
+  test('0.6.0: allowUnversionedBaseUrl uses the base as given (no /v1 added)',
       () async {
-    final h = make('https://legacy.test');
+    final requests = <http.Request>[];
+    final config = SupersoConfig(
+        baseUrl: 'https://proxy.test/superso',
+        apiKey: 'k',
+        retryPolicy: RetryPolicy.none,
+        allowUnversionedBaseUrl: true);
+    final s = Superso(
+      baseUrl: 'ignored',
+      httpClient: SupersoHttpClient(config, httpClient: MockClient((r) async {
+        requests.add(r);
+        return http.Response('{"success":true,"data":{}}', 200,
+            headers: {'content-type': 'application/json'});
+      })),
+    );
     try {
-      await h.s.payment.gateway.get();
+      await s.payment.gateway.get();
     } on Object catch (_) {}
-    expect(h.requests.single.url.path, '/v1/payment/gateway');
-    expect(h.s.config.isVersioned, isFalse);
+    try {
+      await s.auth.me();
+    } on Object catch (_) {}
+    expect(requests.map((r) => r.url.path).toList(),
+        ['/superso/payment/gateway', '/superso/auth/me']);
+    expect(config.isVersioned, isFalse);
+    expect(
+        () => Superso(
+            baseUrl: 'https://proxy.test/superso',
+            allowUnversionedBaseUrl: true),
+        returnsNormally);
   });
 
   test('base URL validation', () {
@@ -243,20 +278,6 @@ void main() {
     } on Object catch (_) {}
     expect(h.requests.single.method, 'POST');
     expect(h.requests.single.url.path, '/v1/notifications/inbox/n1/click');
-  });
-
-  test('dashboard-only queue/logs make no request', () async {
-    final h = make('https://api.test/v1');
-    for (final f in <Future<Object?> Function()>[
-      () => h.s.notification.queue.statistics(),
-      () => h.s.notification.queue.worker(),
-      () => h.s.notification.queue.history(),
-      () => h.s.notification.queue.get('q1'),
-      () => h.s.notification.logs(),
-    ]) {
-      await expectLater(f(), throwsA(isA<UnsupportedOperationError>()));
-    }
-    expect(h.requests, isEmpty);
   });
 
   test('payment reference validated client-side', () {

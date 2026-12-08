@@ -80,6 +80,9 @@ Future<T> withPaymentErrors<T>(Future<T> Function() operation) async {
   } on CancelledError {
     rethrow;
   } on SupersoError catch (error) {
+    if (error.backendCode == AuthorizationErrorCodes.policyUnavailable) {
+      rethrow; // 503 POLICY_UNAVAILABLE stays a ServerError.
+    }
     // 0.5.4: a 422 with a payment backend code (REFUND_EXCEEDS_ORIGINAL,
     // ORDER_NOT_PAYABLE, …) is not a gateway configuration problem. The
     // backend envelope is kept so `backendCode` stays readable.
@@ -243,8 +246,10 @@ class HppModule {
 
   /// `POST /v1/payment/refund` — refunds a settled transaction.
   ///
-  /// Requires a trusted server key (`payments:server` scope); never call it
-  /// from a client app. Reuse [idempotencyKey] to retry one refund safely.
+  /// Requires a trusted server key (`payments:server` scope) or a signed-in
+  /// user allowed by the project's `payments.merchant` policy; otherwise
+  /// [TrustedKeyRequiredError]. Never ship a server key in a client app.
+  /// Reuse [idempotencyKey] to retry one refund safely.
   Future<ApiResponse<PaymentResult>> refund({
     required String transactionId,
     double? amount,
@@ -280,6 +285,12 @@ class PaymentTransactionsModule {
   final SupersoHttpClient _client;
 
   /// `GET /v1/payment/transaction/:id`
+  ///
+  /// Ownership: with a signed-in user's token only that user's own payments
+  /// are returned (another user's is not found); non-server keys get a masked
+  /// phone and no provider raw data. Reading a user's payment with a key and
+  /// no user token is deprecated server-side (`Deprecation` header); use a
+  /// `payments:server` / trusted server key for merchant-side lookups.
   Future<ApiResponse<PaymentTransaction>> get(String transactionId) {
     _requireNonEmpty(transactionId, 'transactionId');
     return withPaymentErrors(
@@ -705,6 +716,12 @@ class PaymentModule implements SdkModule {
   /// `GET /v1/payment/status` — looks up an operation's current outcome.
   ///
   /// Supply either [referenceId] or [transactionId].
+  ///
+  /// Ownership: with a signed-in user's token only that user's own payments
+  /// are returned (another user's is not found); non-server keys get a masked
+  /// phone and no provider raw data. Reading a user's payment with a key and
+  /// no user token is deprecated server-side (`Deprecation` header); use a
+  /// `payments:server` / trusted server key for merchant-side lookups.
   Future<ApiResponse<PaymentResult>> status({
     String? referenceId,
     String? transactionId,

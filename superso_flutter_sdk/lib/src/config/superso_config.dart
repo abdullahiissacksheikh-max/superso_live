@@ -3,8 +3,6 @@
 /// Dart port of `supersosdk/src/config/SupersoConfig.ts`.
 library;
 
-import 'dart:developer' as developer;
-
 import '../errors/superso_error.dart';
 
 /// Signature for the logger the SDK writes diagnostics through.
@@ -172,7 +170,14 @@ class RetryPolicy {
 class SupersoConfig {
   /// Creates a configuration.
   ///
-  /// Throws a [ValidationError] if [baseUrl] is empty.
+  /// Throws a [ConfigurationError] (a [ValidationError]) when [baseUrl] is
+  /// empty or invalid, or — since 0.6.0 — has no API version segment
+  /// (`https://api.superso.live` instead of `https://api.superso.live/v1`).
+  ///
+  /// [allowUnversionedBaseUrl] is an explicit opt-out for a reverse proxy
+  /// that adds the version itself (`https://example.com/superso` →
+  /// `.../v1`): the base is then used exactly as given, with no version added
+  /// to any request, payments included.
   SupersoConfig({
     required String baseUrl,
     String? apiKey,
@@ -182,6 +187,7 @@ class SupersoConfig {
     Duration timeout = const Duration(seconds: 30),
     this.retryPolicy = const RetryPolicy(),
     this.logger,
+    this.allowUnversionedBaseUrl = false,
   })  : _apiKey = apiKey,
         _accessToken = accessToken,
         _refreshToken = refreshToken,
@@ -197,22 +203,25 @@ class SupersoConfig {
     final normalized = normalizeBaseUrl(baseUrl);
     _baseUrl = normalized.url;
     _versioned = normalized.versioned;
-    if (!_versioned) {
-      final warning =
-          'Superso: baseUrl "$_baseUrl" has no API version segment. '
-          'Use the versioned base, e.g. "https://api.superso.live/v1". '
-          'Unversioned bases are deprecated and will be rejected in 0.6.0.';
-      logger?.call(SupersoLogLevel.warning, warning, null);
-      if (_warned.add(warning)) developer.log(warning, name: 'superso');
+    if (!_versioned && !allowUnversionedBaseUrl) {
+      throw ConfigurationError(
+        'Superso: baseUrl must include the API version, e.g. '
+        'https://api.superso.live/v1 (got "$_baseUrl"). For a reverse proxy '
+        'that adds the version itself, pass allowUnversionedBaseUrl: true.',
+      );
     }
   }
 
   late String _baseUrl;
   late bool _versioned;
-  static final Set<String> _warned = <String>{};
 
   /// True when the base URL ends with an API version segment such as `/v1`.
+  /// Always true unless [allowUnversionedBaseUrl] is set.
   bool get isVersioned => _versioned;
+
+  /// Accept a base without a version segment (prefix proxies only). The base
+  /// is used as given; no `/v1` is added to any request.
+  final bool allowUnversionedBaseUrl;
   String? _apiKey;
   String? _accessToken;
   String? _refreshToken;
@@ -305,11 +314,6 @@ class SupersoConfig {
         cleanPath.contains('//')) {
       throw ConfigurationError(
           'Superso internal error: endpoint path "$cleanPath" must be relative to the versioned baseUrl.');
-    }
-    // Same compatibility rule as the JavaScript SDK: with an unversioned
-    // base, payment/Stripe requests keep their /v1 prefix.
-    if (!_versioned && RegExp(r'^/(payment|stripe)(/|$)').hasMatch(cleanPath)) {
-      return '$_baseUrl/v1$cleanPath';
     }
     return '$_baseUrl$cleanPath';
   }

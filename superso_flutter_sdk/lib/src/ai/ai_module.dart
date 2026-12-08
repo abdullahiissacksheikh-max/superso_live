@@ -338,12 +338,17 @@ Future<T> withAIErrors<T>(Future<T> Function() operation) async {
   } on CancelledError {
     rethrow;
   } on SupersoError catch (error) {
-    throw AIError(
+    if (error.backendCode == AuthorizationErrorCodes.policyUnavailable) {
+      rethrow; // 503 POLICY_UNAVAILABLE stays a ServerError.
+    }
+    final wrapped = AIError(
       error.message,
       status: error.status,
       code: error.code,
       details: error.details,
     );
+    copyErrorEnvelope(error, wrapped);
+    throw wrapped;
   } on Object catch (error) {
     throw AIError('$error');
   }

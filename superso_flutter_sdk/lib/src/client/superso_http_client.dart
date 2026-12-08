@@ -301,7 +301,12 @@ class SupersoHttpClient {
         SupersoLogLevel.error,
         'HTTP ${intercepted.statusCode} $url — $message',
       );
-      final error = errorFromResponse(intercepted.statusCode, message, details);
+      final error = errorFromResponse(
+        intercepted.statusCode,
+        message,
+        details,
+        backendCodeOf(json),
+      );
       attachErrorEnvelope(error, json);
       throw error;
     }

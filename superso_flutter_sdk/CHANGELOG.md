@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.6.0
+
+Minor release for the backend authorization layer (ARCH-08: project policies, application-owned roles, trusted server keys). Same contract as `supersosdk` 0.6.0. Requires a backend with ARCH-08 deployed.
+
+Breaking:
+
+- **Strict base URL:** a `baseUrl` without an API version segment (`https://api.superso.live`) now throws `ConfigurationError` (a `ValidationError`) instead of logging a warning, and payment/Stripe requests no longer get `/v1` added for such a base. `allowUnversionedBaseUrl: true` (on `Superso` / `SupersoConfig`) is an explicit opt-out for a reverse proxy that adds the version itself; the base is then used exactly as given.
+- **Removed** `notification.queue.get/history/statistics/worker` and `notification.logs()` (deprecated in 0.5.3; dashboard-only, they never reached an SDK route).
+- **Typed errors:** 403 `POLICY_DENIED` is now `PolicyDeniedError`, 403 `TRUSTED_KEY_REQUIRED` is `TrustedKeyRequiredError` (both `PermissionError` subclasses), 401 `MISSING_ACCESS_TOKEN` is `UserTokenRequiredError` (an `AuthenticationError`). `code`, `status`, `details` and `backendCode` are unchanged, so `on PermissionError` / `on AuthenticationError` handlers keep working; only exact `runtimeType` comparisons change. `errorFromResponse` takes an optional fourth `backendCode` argument.
+- **Behaviour of the backend (not the SDK) that apps will see:** the notification inbox belongs to the signed-in user (a different `userId` → 403 `FORBIDDEN_USER`; key-only `inbox.listAll()` → `TrustedKeyRequiredError`; in enforced projects key-only inbox calls → `UserTokenRequiredError`); `auth.users.*` and notification send/broadcast/trigger/schedules need a policy or a trusted key.
+
+- **Backend behaviour (since backend 20b7625):** SDK collection rename/delete need the `database.manage` policy or a trusted server key; once a project is enforced (new projects are; existing projects start report-only) key-only notification send, storage writes/management and AI chat are denied; `storage.write` and `ai.chat` default to a signed-in user.
+
+Added:
+
+- `auth.users.create(CreateUserRequest(email:, phone:, fullName:, password:, metadata:))` → `POST /v1/users`. For a signed-in app admin allowed by the project's `users.create` policy, or a trusted server key (legacy `users:admin` keys keep working). Without `email` or `phone` it fails with `ValidationError` before any request.
+- `auth.devices.list()`, `trust(id)`, `untrust(id)` (`/v1/auth/devices*`, signed-in user) and the `AuthDevice` model.
+- `PolicyDeniedError.policy` (from `error.details.policy`), `AuthorizationErrorCodes` (`POLICY_DENIED`, `TRUSTED_KEY_REQUIRED`, `MISSING_ACCESS_TOKEN`, `POLICY_UNAVAILABLE`, `FORBIDDEN_USER`, `USER_ID_REQUIRED`, `ROLE_SOURCE_NOT_PROTECTED`, `ROLE_SOURCE_IN_USE`, plus `all`) and `isAuthorizationPolicyError(error)` (true for `PolicyDeniedError`, `TrustedKeyRequiredError`, `UserTokenRequiredError` and a 503 `POLICY_UNAVAILABLE`). `POLICY_UNAVAILABLE` stays a `ServerError`. The typed errors pass through the Notification, Storage, AI and Payment wrappers unchanged.
+- Notification inbox: `readAll`, `archiveAll`, `deleteAll` take an optional `userId` (omit it for the signed-in user; source-compatible); every inbox `userId` is documented as optional.
+- Notification, AI and Storage errors now keep `backendCode` when re-wrapped (e.g. `USER_ID_REQUIRED`). `POLICY_UNAVAILABLE` (503) passes through every module wrapper, Media included, as `ServerError`; Media now also passes `PermissionError` through.
+- Payments: own-transaction read semantics documented (a signed-in user sees only their own payments; key-only reads of a user's payment are deprecated server-side); server-only operations also accept a signed-in user allowed by `payments.merchant`.
+
+Migration:
+
+1. Use `baseUrl: 'https://api.superso.live/v1'` (one client for every module). Apps that kept an origin-only base for payments must switch to the versioned base.
+2. Replace calls to the removed queue/logs methods: they always failed; queue statistics and delivery logs are in the dashboard.
+3. Sign the user in before inbox calls and drop `userId` (`inbox.list()`, `inbox.readAll()`); keep `userId` only on your server with a trusted key.
+4. Move user administration either to your server (trusted key) or to signed-in app admins via the `users.*` policies; catch `PolicyDeniedError` for denials.
+
 ## 0.5.4
 
 Backward-compatible additions for the backend payment hardening (ARCH-07). Requires a backend with ARCH-07 deployed; against an older backend the new fields and header are ignored.

@@ -74,8 +74,10 @@ class Superso implements Disposable {
   /// Creates a Superso client.
   ///
   /// [baseUrl] is required and must include the API version, e.g.
-  /// `https://api.superso.live/v1`. [apiKey] identifies your project and is sent
-  /// as `x-api-key` on every request.
+  /// `https://api.superso.live/v1`; a base without a version segment throws
+  /// `ConfigurationError` (0.6.0). [allowUnversionedBaseUrl] is an explicit
+  /// opt-out for a reverse proxy that adds the version itself. [apiKey]
+  /// identifies your project and is sent as `x-api-key` on every request.
   ///
   /// [timeout] bounds each request (default 30 seconds). [retryPolicy] controls
   /// automatic retries of transport failures and 5xx/429 responses on
@@ -96,6 +98,7 @@ class Superso implements Disposable {
     Duration timeout = const Duration(seconds: 30),
     RetryPolicy retryPolicy = const RetryPolicy(),
     SupersoLogger? logger,
+    bool allowUnversionedBaseUrl = false,
     SupersoHttpClient? httpClient,
   })  : config = httpClient?.config ??
             SupersoConfig(
@@ -107,6 +110,7 @@ class Superso implements Disposable {
               timeout: timeout,
               retryPolicy: retryPolicy,
               logger: logger,
+              allowUnversionedBaseUrl: allowUnversionedBaseUrl,
             ),
         _injectedClient = httpClient {
     client = _injectedClient ?? SupersoHttpClient(config);

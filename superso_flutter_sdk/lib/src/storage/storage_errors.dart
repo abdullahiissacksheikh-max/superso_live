@@ -125,13 +125,18 @@ Future<T> withStorageErrors<T>(
   } on CancelledError {
     rethrow;
   } on SupersoError catch (error) {
+    if (error.backendCode == AuthorizationErrorCodes.policyUnavailable) {
+      rethrow; // 503 POLICY_UNAVAILABLE stays a ServerError.
+    }
     if (error.status == 413) {
       throw QuotaExceededError(error.message, error.details);
     }
     if (error.status == 415) {
       throw MultipartError(error.message, error.status, error.details);
     }
-    throw errorFactory(error.message, error.status, error.details);
+    final wrapped = errorFactory(error.message, error.status, error.details);
+    copyErrorEnvelope(error, wrapped);
+    throw wrapped;
   } on Object catch (error) {
     throw errorFactory('$error', null, null);
   }

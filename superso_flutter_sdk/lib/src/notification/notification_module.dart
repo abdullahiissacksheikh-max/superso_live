@@ -1,5 +1,5 @@
 /// The Notification module: send, broadcast, trigger, inbox, templates,
-/// schedules, queue, devices, preferences, providers, logs, and analytics.
+/// schedules, queue, devices, preferences, providers, and analytics.
 ///
 /// Dart port of `supersosdk/src/notification/*`.
 library;
@@ -72,18 +72,36 @@ Future<T> withNotificationErrors<T>(Future<T> Function() operation) async {
   } on CancelledError {
     rethrow;
   } on SupersoError catch (error) {
-    throw NotificationError(
+    if (error.backendCode == AuthorizationErrorCodes.policyUnavailable) {
+      rethrow; // 503 POLICY_UNAVAILABLE stays a ServerError.
+    }
+    // Keep the backend envelope so `backendCode` (e.g. USER_ID_REQUIRED,
+    // POLICY_UNAVAILABLE) stays readable on the wrapped error.
+    final wrapped = NotificationError(
       error.message,
       status: error.status,
       code: error.code,
       details: error.details,
     );
+    copyErrorEnvelope(error, wrapped);
+    throw wrapped;
   } on Object catch (error) {
     throw NotificationError('$error');
   }
 }
 
 /// The in-app inbox (`docs/notification.md` — In-App Inbox).
+///
+/// The inbox belongs to the signed-in user (backend ARCH-08): with an access
+/// token the server uses the token's user and every `userId` parameter is
+/// optional — omit it. A `userId` that differs from the signed-in user fails
+/// with [PermissionError] (`backendCode` `FORBIDDEN_USER`). Without a token
+/// only a trusted server key may pass `userId`; otherwise the server answers
+/// [UserTokenRequiredError] (`MISSING_ACCESS_TOKEN`) once the project's
+/// notifications enforcement is on, and `USER_ID_REQUIRED` (400) when no user
+/// is known. [listAll] needs a trusted server key
+/// ([TrustedKeyRequiredError]) unless a user is signed in, in which case it
+/// returns that user's items.
 ///
 /// Exposed at `superso.notification.inbox`.
 class InboxModule {
@@ -92,7 +110,8 @@ class InboxModule {
 
   final SupersoHttpClient _client;
 
-  /// `GET /notifications/inbox` — a recipient's items.
+  /// `GET /notifications/inbox` — the signed-in user's items ([userId] only
+  /// with a trusted server key, or equal to the signed-in user).
   Future<ApiResponse<InboxList>> list({
     String? userId,
     int? limit,
@@ -129,7 +148,8 @@ class InboxModule {
     );
   }
 
-  /// `GET /notifications/inbox/all` — every item in the project.
+  /// `GET /notifications/inbox/all` — every item in the project (trusted
+  /// server key only); with a user token, that user's items.
   Future<ApiResponse<InboxList>> listAll({
     int? limit,
     int? offset,
@@ -190,22 +210,26 @@ class InboxModule {
       _item('POST', id, '/click');
 
   /// `PATCH /notifications/inbox/read-all` — marks every item read.
-  Future<ApiResponse<void>> readAll(String userId) {
+  ///
+  /// [userId] is optional (0.6.0): omit it for the signed-in user.
+  Future<ApiResponse<void>> readAll([String? userId]) {
     return withNotificationErrors(
       () => _client.patch<void>(
         '/notifications/inbox/read-all',
-        body: <String, dynamic>{'user_id': userId},
+        body: <String, dynamic>{if (userId != null) 'user_id': userId},
         decoder: (_) {},
       ),
     );
   }
 
   /// `PATCH /notifications/inbox/archive-all` — archives every item.
-  Future<ApiResponse<void>> archiveAll(String userId) {
+  ///
+  /// [userId] is optional (0.6.0): omit it for the signed-in user.
+  Future<ApiResponse<void>> archiveAll([String? userId]) {
     return withNotificationErrors(
       () => _client.patch<void>(
         '/notifications/inbox/archive-all',
-        body: <String, dynamic>{'user_id': userId},
+        body: <String, dynamic>{if (userId != null) 'user_id': userId},
         decoder: (_) {},
       ),
     );
@@ -232,11 +256,13 @@ class InboxModule {
   }
 
   /// `DELETE /notifications/inbox/delete-all` — deletes every item.
-  Future<ApiResponse<void>> deleteAll(String userId) {
+  ///
+  /// [userId] is optional (0.6.0): omit it for the signed-in user.
+  Future<ApiResponse<void>> deleteAll([String? userId]) {
     return withNotificationErrors(
       () => _client.delete<void>(
         '/notifications/inbox/delete-all',
-        body: <String, dynamic>{'user_id': userId},
+        body: <String, dynamic>{if (userId != null) 'user_id': userId},
         decoder: (_) {},
       ),
     );
@@ -834,53 +860,6 @@ class QueueModule {
           sortDir: sortDir,
           limit: limit,
           offset: offset);
-
-  /// @nodoc
-  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
-  Future<ApiResponse<NotificationPage<QueueItem>>> history({
-    QueueStatus? status,
-    NotificationChannel? channel,
-    NotificationSource? source,
-    NotificationProviderName? provider,
-    String? templateId,
-    String? search,
-    String? dateFrom,
-    String? dateTo,
-    QueueSortBy? sortBy,
-    SortDirection? sortDir,
-    int? limit,
-    int? offset,
-  }) {
-    return Future<
-        ApiResponse<
-            NotificationPage<QueueItem>>>.error(const UnsupportedOperationError(
-        'notification.queue.history() is dashboard-only; it has no SDK API and is deprecated.'));
-  }
-
-  /// @nodoc
-  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
-  Future<ApiResponse<QueueItem>> get(String id) {
-    return Future<ApiResponse<QueueItem>>.error(const UnsupportedOperationError(
-        'notification.queue.get() is dashboard-only; it has no SDK API and is deprecated.'));
-  }
-
-  /// @nodoc
-  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
-  Future<ApiResponse<Map<String, dynamic>>> statistics() {
-    return Future<
-        ApiResponse<
-            Map<String, dynamic>>>.error(const UnsupportedOperationError(
-        'notification.queue.statistics() is dashboard-only; it has no SDK API and is deprecated.'));
-  }
-
-  /// @nodoc
-  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
-  Future<ApiResponse<Map<String, dynamic>>> worker() {
-    return Future<
-        ApiResponse<
-            Map<String, dynamic>>>.error(const UnsupportedOperationError(
-        'notification.queue.worker() is dashboard-only; it has no SDK API and is deprecated.'));
-  }
 
   /// `DELETE /notifications/queue/:id` — cancels a pending item.
   Future<ApiResponse<void>> cancel(String id) {
@@ -1574,22 +1553,6 @@ class NotificationModule implements SdkModule {
     int? offset,
   }) =>
       _events.getHistory(id, limit: limit, offset: offset);
-
-  /// Deprecated: backed by the dashboard-only queue history (no SDK route);
-  /// completes with [UnsupportedOperationError] without a request. Removed in 0.6.0.
-  @Deprecated('Dashboard-only (owner API); no SDK route. Removed in 0.6.0.')
-  Future<ApiResponse<NotificationPage<QueueItem>>> logs({
-    QueueStatus? status,
-    NotificationChannel? channel,
-    int? limit,
-    int? offset,
-  }) =>
-      queue.history(
-        status: status,
-        channel: channel,
-        limit: limit,
-        offset: offset,
-      );
 
   /// `GET /notifications/analytics` — aggregated delivery analytics.
   ///

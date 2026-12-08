@@ -11,6 +11,7 @@ library;
 
 export 'auth_module.dart';
 export 'auth_types.dart';
+export 'device_module.dart';
 export 'email_module.dart';
 export 'oauth_module.dart';
 export 'otp.dart';

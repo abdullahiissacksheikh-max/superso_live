@@ -42,10 +42,10 @@ says so in the relevant class documentation. Shipping a method that reliably
 
 ```yaml
 dependencies:
-  superso_flutter_sdk: ^0.5.4
+  superso_flutter_sdk: ^0.6.0
 ```
 
-Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. See the [changelog](CHANGELOG.md) for 0.5.3 fixes and the 0.5.4 payment additions (trusted order amounts, idempotency keys, server-only refunds).
+Use one client with the versioned base URL (`https://api.superso.live/v1`) for every module, payments included. Since 0.6.0 a base without the version segment throws `ConfigurationError` (`allowUnversionedBaseUrl: true` is an explicit opt-out for a reverse proxy that adds the version itself). See the [changelog](CHANGELOG.md) for the 0.6.0 breaking changes and migration notes.
 
 ### Auth vNext candidate migration
 
@@ -58,7 +58,19 @@ await superso.auth.profile.update(UpdateProfileRequest(metadata: {'grade': 5}));
 // Error objects expose backendCode and retryAfterSeconds when supplied.
 ```
 
-`auth.users.*` now requires an exact `users:admin` project key plus the action permission. Never embed that server-only key in Flutter, web, or mobile applications. Move existing user administration calls to a trusted backend and rotate any exposed key before upgrading the server. Client keys remain project-scoped and permission-checked but are not confidential.
+`auth.users.*` (including `auth.users.create`, 0.6.0) is admitted for a signed-in app admin whom the project's `users.read` / `users.create` / `users.update` / `users.disable` / `users.delete` policy allows (default deny; e.g. a role kept in one of your own write-protected collections), or for a trusted server key / legacy `users:admin` key. Never embed a server key in Flutter, web, or mobile applications. Client keys remain project-scoped and permission-checked but are not confidential.
+
+```dart
+// Signed in as an app admin allowed by the users.create policy:
+try {
+  await superso.auth.users.create(
+      const CreateUserRequest(email: 'new@example.com', fullName: 'New User'));
+} on PolicyDeniedError catch (e) {
+  print('denied by ${e.policy}'); // users.create
+}
+```
+
+The signed-in user's devices: `auth.devices.list()`, `trust(id)`, `untrust(id)`.
 
 ---
 
@@ -427,7 +439,9 @@ await superso.notification.send(
   body: 'Your order is on its way.',
 );
 
-final inbox = await superso.notification.inbox.list(userId: user.id);
+// The inbox is the signed-in user's: no userId needed (a different one is
+// rejected with FORBIDDEN_USER).
+final inbox = await superso.notification.inbox.list();
 print('${inbox.data.unreadCount} unread');
 await superso.notification.inbox.read(inbox.data.items.first.id);
 
@@ -518,10 +532,14 @@ try {
   await superso.database.documents.get('posts', id);
 } on DocumentNotFoundError {
   // 404 with error.code == 'DOCUMENT_NOT_FOUND'
+} on PolicyDeniedError catch (e) {
+  // 403 POLICY_DENIED — the project's policy (e.policy) denies this user.
 } on PermissionError catch (e) {
-  // 403 — e.details carries required_permission / granted_permissions
-  // when the rejection came from the API-key scope check.
-  print(e.details);
+  // 403 — e.backendCode / e.requiredPermission explain the rejection
+  // (e.g. INSUFFICIENT_PERMISSIONS, FORBIDDEN_USER).
+  print(e.backendCode);
+} on UserTokenRequiredError {
+  // 401 — sign the user in first.
 } on NetworkError {
   // Never reached the server.
 } on SupersoError catch (e) {
@@ -533,13 +551,20 @@ try {
 |---|---|---|
 | `ValidationError` | 400 / 422 | Payload failed validation |
 | `AuthenticationError` | 401 | Missing / invalid / expired credentials |
+| `UserTokenRequiredError` | 401 | A signed-in user is required (`MISSING_ACCESS_TOKEN`); an `AuthenticationError` |
 | `PermissionError` | 403 | Authenticated but not authorized |
+| `PolicyDeniedError` | 403 | The project's policy denies the user (`POLICY_DENIED`, `policy` getter); a `PermissionError` |
+| `TrustedKeyRequiredError` | 403 | Needs a trusted server key (`TRUSTED_KEY_REQUIRED`); a `PermissionError` |
 | `NotFoundError` | 404 | Resource does not exist |
 | `ConflictError` | 409 | Already exists |
 | `RateLimitError` | 429 | Too many requests |
 | `ServerError` | 5xx | Server-side failure |
 | `NetworkError` | — | Never reached the server |
 | `CancelledError` | — | Aborted via a `CancelToken` |
+
+`SupersoError.backendCode` carries the server's code; `AuthorizationErrorCodes` lists the authorization codes (`POLICY_DENIED`, `TRUSTED_KEY_REQUIRED`, `MISSING_ACCESS_TOKEN`, `POLICY_UNAVAILABLE`, `FORBIDDEN_USER`, `USER_ID_REQUIRED`, `ROLE_SOURCE_NOT_PROTECTED`, `ROLE_SOURCE_IN_USE`); `isAuthorizationPolicyError(e)` is true for `PolicyDeniedError`, `TrustedKeyRequiredError`, `UserTokenRequiredError` and a 503 `POLICY_UNAVAILABLE`. `POLICY_UNAVAILABLE` (503) stays a `ServerError`, also inside module calls.
+
+Intentional difference from the JavaScript SDK: plain 403s such as `FORBIDDEN_USER` are rethrown as `PermissionError` by every Flutter module (Media included), whereas JS wraps them in the module's error class; `backendCode` is the same in both.
 
 ---
 

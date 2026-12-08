@@ -11,6 +11,7 @@ import '../client/superso_http_client.dart';
 import '../interfaces/sdk_module.dart';
 import '../types/common.dart';
 import 'auth_types.dart';
+import 'device_module.dart';
 import 'email_module.dart';
 import 'oauth_module.dart';
 import 'password_module.dart';
@@ -66,6 +67,7 @@ class AuthState {
 /// superso.auth.deleteAccount()     superso.auth.google.start()
 /// superso.auth.tokens.*            superso.auth.facebook.start()
 ///                                  superso.auth.users.*
+///                                  superso.auth.devices.*
 /// ```
 ///
 /// Every submodule receives only the shared [SupersoHttpClient] — no submodule
@@ -78,6 +80,7 @@ class AuthModule implements SdkModule, Disposable {
         email = EmailModule(client),
         phone = PhoneModule(client),
         users = UserModule(client),
+        devices = DeviceModule(client),
         tokens = TokensModule(client),
         _session = SessionModule(client);
 
@@ -106,6 +109,9 @@ class AuthModule implements SdkModule, Disposable {
 
   /// §10 admin-level user management.
   final UserModule users;
+
+  /// The signed-in user's devices — `/auth/devices` (0.6.0).
+  final DeviceModule devices;
 
   /// Access/refresh token accessors.
   final TokensModule tokens;

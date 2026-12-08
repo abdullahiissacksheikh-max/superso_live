@@ -243,17 +243,169 @@ class ServerError extends SupersoError {
 /// This is the ONLY place status-to-error mapping happens — it is used
 /// exclusively by the shared HTTP client so every module gets identical error
 /// handling. Mirrors `errorFromResponse` in the TypeScript SDK exactly.
-SupersoError errorFromResponse(int status, String message, [Object? details]) {
+///
+/// [backendCode] (the envelope's `error.code`) refines the class (0.6.0):
+/// 403 `POLICY_DENIED` → [PolicyDeniedError], 403 `TRUSTED_KEY_REQUIRED` →
+/// [TrustedKeyRequiredError], 401 `MISSING_ACCESS_TOKEN` →
+/// [UserTokenRequiredError]. Each is a subclass of
+/// the status class, so existing `on PermissionError` /
+/// `on AuthenticationError` handlers keep catching them.
+SupersoError errorFromResponse(
+  int status,
+  String message, [
+  Object? details,
+  String? backendCode,
+]) {
   if (status == 400 || status == 422) {
     return ValidationError(message, details, status);
   }
-  if (status == 401) return AuthenticationError(message, details);
-  if (status == 403) return PermissionError(message, details);
+  if (status == 401) {
+    if (backendCode == AuthorizationErrorCodes.missingAccessToken) {
+      return UserTokenRequiredError(message, details);
+    }
+    return AuthenticationError(message, details);
+  }
+  if (status == 403) {
+    if (backendCode == AuthorizationErrorCodes.policyDenied) {
+      return PolicyDeniedError(message, details);
+    }
+    if (backendCode == AuthorizationErrorCodes.trustedKeyRequired) {
+      return TrustedKeyRequiredError(message, details);
+    }
+    return PermissionError(message, details);
+  }
   if (status == 404) return NotFoundError(message, details);
   if (status == 409) return ConflictError(message, details);
   if (status == 429) return RateLimitError(message, details);
   if (status >= 500) return ServerError(message, status, details);
   return SupersoError(message: message, status: status, details: details);
+}
+
+/// SDK-internal: the backend error code of a decoded error body — the
+/// envelope's `error.code`, or the legacy string `error` field.
+String? backendCodeOf(Object? json) {
+  if (json is Map<String, dynamic>) {
+    final error = json['error'];
+    if (error is Map<String, dynamic>) {
+      final code = error['code'];
+      if (code is String && code.isNotEmpty) return code;
+    } else if (error is String && error.isNotEmpty) {
+      return error;
+    }
+  }
+  return null;
+}
+
+/// Backend error codes of the authorization layer (backend ARCH-08), read
+/// through [SupersoError.backendCode]. [SupersoError.code] stays the SDK's
+/// class code (`PERMISSION_ERROR`, …).
+abstract final class AuthorizationErrorCodes {
+  /// 403: the project's policy (e.g. `users.create`, `notifications.send`,
+  /// `storage.write`) denies the signed-in user; see
+  /// [PolicyDeniedError.policy]. Raised as [PolicyDeniedError].
+  static const policyDenied = 'POLICY_DENIED';
+
+  /// 403: the operation needs a trusted server key (e.g. listing every
+  /// user's inbox, server-only payment operations). Raised as
+  /// [TrustedKeyRequiredError].
+  static const trustedKeyRequired = 'TRUSTED_KEY_REQUIRED';
+
+  /// 401: no access token was sent where a signed-in user is required.
+  /// Raised as [UserTokenRequiredError].
+  static const missingAccessToken = 'MISSING_ACCESS_TOKEN';
+
+  /// 503: the policy could not be evaluated; the request was refused (fail
+  /// closed). A [ServerError]; retry later.
+  static const policyUnavailable = 'POLICY_UNAVAILABLE';
+
+  /// 403: a `userId` different from the signed-in user was supplied to the
+  /// notification inbox. A [PermissionError].
+  static const forbiddenUser = 'FORBIDDEN_USER';
+
+  /// 400: no user is known for an inbox call (no access token and no
+  /// `userId` with a trusted server key).
+  static const userIdRequired = 'USER_ID_REQUIRED';
+
+  /// 422: a collection used as a role source must deny create/update/delete
+  /// to ordinary users (rules `false` or role-only).
+  static const roleSourceNotProtected = 'ROLE_SOURCE_NOT_PROTECTED';
+
+  /// 409: the collection is a role source referenced by a rule or policy and
+  /// cannot be renamed or deleted.
+  static const roleSourceInUse = 'ROLE_SOURCE_IN_USE';
+
+  /// Every code above.
+  static const Set<String> all = <String>{
+    policyDenied,
+    trustedKeyRequired,
+    missingAccessToken,
+    policyUnavailable,
+    forbiddenUser,
+    userIdRequired,
+    roleSourceNotProtected,
+    roleSourceInUse,
+  };
+}
+
+/// True for an authorization-layer refusal: [PolicyDeniedError],
+/// [TrustedKeyRequiredError], [UserTokenRequiredError], or a 503
+/// `POLICY_UNAVAILABLE` [ServerError]. Same rule as the JavaScript SDK.
+bool isAuthorizationPolicyError(Object? error) =>
+    error is PolicyDeniedError ||
+    error is TrustedKeyRequiredError ||
+    error is UserTokenRequiredError ||
+    (error is ServerError &&
+        error.status == 503 &&
+        error.backendCode == AuthorizationErrorCodes.policyUnavailable);
+
+/// The project's policy denied the signed-in user (HTTP 403 `POLICY_DENIED`).
+///
+/// A [PermissionError], so `on PermissionError` keeps catching it. [policy]
+/// names the denying policy (e.g. `users.create`); the response carries no
+/// other data.
+class PolicyDeniedError extends PermissionError {
+  /// Creates a policy-denied error.
+  const PolicyDeniedError([
+    super.message = "This operation is not allowed by the project's policy.",
+    super.details,
+  ]);
+
+  /// The denying policy name from `error.details.policy`, e.g.
+  /// `users.create`, or `null` when the server did not send one.
+  String? get policy {
+    for (final source in <Object?>[
+      _errorEnvelopes[this]?['details'],
+      details
+    ]) {
+      if (source is Map) {
+        final value = source['policy'];
+        if (value is String && value.isNotEmpty) return value;
+      }
+    }
+    return null;
+  }
+}
+
+/// The operation needs a trusted server key (HTTP 403
+/// `TRUSTED_KEY_REQUIRED`). Never ship such a key in an app; call the
+/// operation from your server. A [PermissionError].
+class TrustedKeyRequiredError extends PermissionError {
+  /// Creates a trusted-key-required error.
+  const TrustedKeyRequiredError([
+    super.message = 'This operation requires a trusted server key.',
+    super.details,
+  ]);
+}
+
+/// A signed-in user's access token is required (HTTP 401
+/// `MISSING_ACCESS_TOKEN`). Sign the user in (the
+/// SDK then sends the token automatically). An [AuthenticationError].
+class UserTokenRequiredError extends AuthenticationError {
+  /// Creates a user-token-required error.
+  const UserTokenRequiredError([
+    super.message = "A signed-in user's access token is required.",
+    super.details,
+  ]);
 }
 
 /// The SDK was configured incorrectly (e.g. an invalid `baseUrl`). Thrown

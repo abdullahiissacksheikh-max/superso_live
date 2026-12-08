@@ -537,3 +537,50 @@ class ListUsersQuery {
         'status': status,
       };
 }
+
+/// Body of `POST /users` (`auth.users.create`, backend ARCH-08).
+///
+/// At least one of [email] or [phone] is required (otherwise
+/// `ValidationError` without a request). Without a [password] the user signs
+/// in through OTP or password reset. Role, verification flags and provider
+/// identities cannot be set here.
+@immutable
+class CreateUserRequest {
+  /// Creates a user-creation request.
+  const CreateUserRequest({
+    this.email,
+    this.phone,
+    this.fullName,
+    this.password,
+    this.metadata,
+  });
+
+  /// Email address.
+  final String? email;
+
+  /// Phone number in E.164 format.
+  final String? phone;
+
+  /// Display name.
+  final String? fullName;
+
+  /// Initial password. Omit for passwordless (OTP / reset) sign-in.
+  final String? password;
+
+  /// Project-defined fields. The server validates every key and value.
+  final Map<String, dynamic>? metadata;
+
+  /// Encodes this request to the platform's JSON shape; null fields are
+  /// omitted, [email] and [phone] are trimmed and omitted when empty.
+  Map<String, dynamic> toJson() {
+    final e = email?.trim();
+    final p = phone?.trim();
+    return <String, dynamic>{
+      if (e != null && e.isNotEmpty) 'email': e,
+      if (p != null && p.isNotEmpty) 'phone': p,
+      if (fullName != null) 'full_name': fullName,
+      if (password != null) 'password': password,
+      if (metadata != null) 'metadata': metadata,
+    };
+  }
+}
