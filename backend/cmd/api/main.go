@@ -346,6 +346,14 @@ func main() {
 
 	// ── Routes ────────────────────────────────────────────────────────────────
 	api := app.Group("/api/v1")
+	// ARCH-13: tenant isolation for every project-scoped dashboard route.
+	// Registered before all module routers so none of them can be reached
+	// for a project the signed-in developer does not own.
+	api.Use("/projects/:projectId", middleware.JWTProtected(cfg.JWTSecret), middleware.ProjectOwner(func(ctx context.Context, pid, developerID uuid.UUID) error {
+		// FindByID refuses a project of another developer.
+		_, err := pRepo.FindByID(ctx, pid, developerID)
+		return err
+	}))
 	if err := adminHandler.RegisterOwnerSetup(api, db, os.Getenv("SUPER_ADMIN_SETUP_SHA256")); err != nil {
 		slog.Error("invalid owner setup configuration", "error", err)
 		os.Exit(1)
