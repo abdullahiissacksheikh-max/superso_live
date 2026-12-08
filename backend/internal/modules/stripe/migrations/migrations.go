@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS stripe_webhook_events (
 
 // schema008 adds a per-gateway merchant-configured default currency.
 //
-// Empty string ('') means "not explicitly configured" — the service layer
+// An empty value means "not explicitly configured" — the service layer
 // resolves the effective currency at request time as:
 //  1. SDK-supplied `currency` on the request, if present
 //  2. This column, if the merchant has set one
@@ -138,4 +138,22 @@ var All = []migrations.Migration{
 	{Name: "stripe_006_refunds", SQL: schema006},
 	{Name: "stripe_007_webhook_events", SQL: schema007},
 	{Name: "stripe_008_gateway_currency", SQL: schema008},
+	{Name: "stripe_009_security", SQL: schema009},
+	{Name: "stripe_010_webhook_order", SQL: schema010},
 }
+
+// schema009 (ARCH-07): end-user ownership on Stripe objects created through
+// the SDK. Additive; the previous binary ignores the columns.
+var schema009 = `
+ALTER TABLE stripe_payment_intents ADD COLUMN IF NOT EXISTS user_id TEXT;
+ALTER TABLE stripe_checkout_sessions ADD COLUMN IF NOT EXISTS user_id TEXT;
+ALTER TABLE stripe_customers ADD COLUMN IF NOT EXISTS user_id TEXT;
+ALTER TABLE stripe_refunds ADD COLUMN IF NOT EXISTS user_id TEXT;
+`
+
+// schema010 (ARCH-07): creation time (Unix seconds) of the newest webhook
+// event applied to a PaymentIntent; older, out-of-order events are ignored.
+// Separate from 009 so a database that already ran 009 still gets it.
+var schema010 = `
+ALTER TABLE stripe_payment_intents ADD COLUMN IF NOT EXISTS last_event_created BIGINT NOT NULL DEFAULT 0;
+`

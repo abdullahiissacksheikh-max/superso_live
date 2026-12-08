@@ -60,15 +60,15 @@ const (
 // payment gateway, scoped to a project. Only one gateway of each type exists
 // per project (enforced by UNIQUE constraint on project_id + gateway).
 type PaymentGateway struct {
-	ID              uuid.UUID  `json:"id"`
-	ProjectID       uuid.UUID  `json:"project_id"`
-	Gateway         string     `json:"gateway"`
-	Status          string     `json:"status"`
-	Environment     string     `json:"environment"`
-	MerchantUID     string     `json:"merchant_uid"`
-	APIUserID       string     `json:"api_user_id"`
-	APIURL          string     `json:"api_url"`
-	StoreID         string     `json:"store_id"`
+	ID          uuid.UUID `json:"id"`
+	ProjectID   uuid.UUID `json:"project_id"`
+	Gateway     string    `json:"gateway"`
+	Status      string    `json:"status"`
+	Environment string    `json:"environment"`
+	MerchantUID string    `json:"merchant_uid"`
+	APIUserID   string    `json:"api_user_id"`
+	APIURL      string    `json:"api_url"`
+	StoreID     string    `json:"store_id"`
 	// Currency is the merchant-configured default currency (ISO 4217, e.g.
 	// "SOS", "USD") for every payment operation on this gateway. Empty string
 	// means the merchant has not set one explicitly — the service layer then
@@ -143,6 +143,11 @@ type PaymentTransaction struct {
 	ErrorMessage  string                 `json:"error_message"`
 	RawResponse   map[string]interface{} `json:"raw_response"`
 	CreatedAt     time.Time              `json:"created_at"`
+	// ARCH-07: ownership, linkage and idempotency.
+	UserID              string     `json:"user_id,omitempty"`
+	Actor               string     `json:"actor,omitempty"`
+	ParentTransactionID *uuid.UUID `json:"parent_transaction_id,omitempty"`
+	IdempotencyKey      string     `json:"-"`
 }
 
 // ── PaymentLog ────────────────────────────────────────────────────────────────

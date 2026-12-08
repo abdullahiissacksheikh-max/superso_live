@@ -13,6 +13,9 @@ var schema001 string
 //go:embed 002_gateway_currency.sql
 var schema002 string
 
+//go:embed 003_payment_security.sql
+var schema003 string
+
 // All contains every payment migration in execution order.
 var All = []migrations.Migration{
 	{
@@ -22,5 +25,9 @@ var All = []migrations.Migration{
 	{
 		Name: "payment_002_gateway_currency",
 		SQL:  schema002,
+	},
+	{
+		Name: "payment_003_security",
+		SQL:  schema003,
 	},
 }

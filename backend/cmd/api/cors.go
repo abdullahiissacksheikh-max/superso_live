@@ -40,6 +40,8 @@ func allowHeaders() string {
 	return strings.Join([]string{
 		"Origin", "Content-Type", "Accept", "Authorization", "x-api-key",
 		"X-App-Version", "X-SDK-Version", "X-Device-Model", "X-Platform",
+		// ARCH-07: payment idempotency.
+		"Idempotency-Key",
 		// Media participant proof sent by supersosdk on self-service calls
 		// (media-state, leave, permission requests, speaker queue).
 		mediaAPI.ParticipantTokenHeader,

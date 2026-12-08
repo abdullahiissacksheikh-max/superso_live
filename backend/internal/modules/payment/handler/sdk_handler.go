@@ -23,10 +23,14 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	paymentservice "superso.io/core/internal/modules/payment/service"
+	"sync"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
+	extSvc "superso.io/core/internal/modules/extauth/service"
 	paymentdto "superso.io/core/internal/modules/payment/dto"
 	paymenterrors "superso.io/core/internal/modules/payment/errors"
 	paymentmodel "superso.io/core/internal/modules/payment/model"
@@ -68,7 +72,7 @@ func sdkProjectID(c *fiber.Ctx) (uuid.UUID, error) {
 // Returns the exact json.Unmarshal error so callers can surface a meaningful message.
 func bindSDK(c *fiber.Ctx, op string, dst interface{}) error {
 	body := c.Body()
-	slog.Debug("payment SDK: incoming payload", "op", op, "body", string(body))
+	slog.Debug("payment SDK: incoming payload", "op", op, "bytes", len(body))
 	if err := json.Unmarshal(body, dst); err != nil {
 		slog.Warn("payment SDK: bind error", "op", op, "error", err)
 		return err
@@ -97,12 +101,25 @@ func (h *SDKPaymentHandler) Purchase(c *fiber.Ctx) error {
 	}
 
 	req := raw.Normalize()
+	if raw.Order != nil {
+		amt, oerr := ResolveOrder(c, pid, raw.Order.Collection, raw.Order.DocID)
+		if oerr != nil {
+			return mapSDKErr(c, oerr, nil)
+		}
+		req.Amount = amt.Amount
+		if amt.Currency != "" {
+			req.Currency = amt.Currency
+		}
+	}
 	slog.Debug("payment SDK: normalized", "op", "purchase",
-		"phone", req.Phone, "amount", req.Amount,
+		"phone", paymentservice.MaskPhone(req.Phone), "amount", req.Amount,
 		"currency", req.Currency, "reference_id", req.ReferenceID,
 		"invoice_id", req.InvoiceID)
 
-	result, err := h.inner.svc.Purchase(c.Context(), pid, req)
+	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
+		return mapSDKErr(c, err, nil)
+	}
+	result, err := h.inner.svc.Purchase(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "purchase", "error", err)
 		return mapSDKErr(c, err, result)
@@ -129,7 +146,7 @@ func (h *SDKPaymentHandler) Reversal(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "reversal", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Reversal(c.Context(), pid, req)
+	result, err := h.inner.svc.Reversal(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "reversal", "error", err)
 		return mapSDKErr(c, err, result)
@@ -159,7 +176,7 @@ func (h *SDKPaymentHandler) Refund(c *fiber.Ctx) error {
 	slog.Debug("payment SDK: normalized", "op", "refund",
 		"transaction_id", req.TransactionID, "amount", req.Amount)
 
-	result, err := h.inner.svc.Refund(c.Context(), pid, req)
+	result, err := h.inner.svc.Refund(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "refund", "error", err)
 		return mapSDKErr(c, err, result)
@@ -186,10 +203,23 @@ func (h *SDKPaymentHandler) Preauthorize(c *fiber.Ctx) error {
 	}
 
 	req := raw.Normalize()
+	if raw.Order != nil {
+		amt, oerr := ResolveOrder(c, pid, raw.Order.Collection, raw.Order.DocID)
+		if oerr != nil {
+			return mapSDKErr(c, oerr, nil)
+		}
+		req.Amount = amt.Amount
+		if amt.Currency != "" {
+			req.Currency = amt.Currency
+		}
+	}
 	slog.Debug("payment SDK: normalized", "op", "preauthorize",
-		"phone", req.Phone, "amount", req.Amount, "currency", req.Currency)
+		"phone", paymentservice.MaskPhone(req.Phone), "amount", req.Amount, "currency", req.Currency)
 
-	result, err := h.inner.svc.Preauthorize(c.Context(), pid, req)
+	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
+		return mapSDKErr(c, err, nil)
+	}
+	result, err := h.inner.svc.Preauthorize(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "preauthorize", "error", err)
 		return mapSDKErr(c, err, result)
@@ -216,7 +246,7 @@ func (h *SDKPaymentHandler) Commit(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "commit", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Commit(c.Context(), pid, req)
+	result, err := h.inner.svc.Commit(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "commit", "error", err)
 		return mapSDKErr(c, err, result)
@@ -243,7 +273,7 @@ func (h *SDKPaymentHandler) CancelHold(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "cancel", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Cancel(c.Context(), pid, req)
+	result, err := h.inner.svc.Cancel(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "cancel", "error", err)
 		return mapSDKErr(c, err, result)
@@ -270,10 +300,23 @@ func (h *SDKPaymentHandler) HPPPurchase(c *fiber.Ctx) error {
 	}
 
 	req := raw.Normalize()
+	if raw.Order != nil {
+		amt, oerr := ResolveOrder(c, pid, raw.Order.Collection, raw.Order.DocID)
+		if oerr != nil {
+			return mapSDKErr(c, oerr, nil)
+		}
+		req.Amount = amt.Amount
+		if amt.Currency != "" {
+			req.Currency = amt.Currency
+		}
+	}
 	slog.Debug("payment SDK: normalized", "op", "hpp/purchase",
-		"phone", req.Phone, "amount", req.Amount, "reference_id", req.ReferenceID)
+		"phone", paymentservice.MaskPhone(req.Phone), "amount", req.Amount, "reference_id", req.ReferenceID)
 
-	result, err := h.inner.svc.HPPPurchase(c.Context(), pid, req)
+	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
+		return mapSDKErr(c, err, nil)
+	}
+	result, err := h.inner.svc.HPPPurchase(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "hpp/purchase", "error", err)
 		return mapSDKErr(c, err, result)
@@ -297,7 +340,11 @@ func (h *SDKPaymentHandler) GetTransaction(c *fiber.Ctx) error {
 	if err != nil {
 		return mapErr(c, err)
 	}
-	return response.Success(c, fiber.StatusOK, "Transaction retrieved", t)
+	m := callMeta(c)
+	if !canRead(c, m, t.UserID) {
+		return mapErr(c, paymenterrors.ErrTransactionNotFound)
+	}
+	return response.Success(c, fiber.StatusOK, "Transaction retrieved", publicTransaction(t, m.Trusted))
 }
 
 // GetStatus performs a transaction lookup via WaafiPay and returns live status.
@@ -312,11 +359,24 @@ func (h *SDKPaymentHandler) GetStatus(c *fiber.Ctx) error {
 		ReferenceID:   c.Query("reference_id"),
 		TransactionID: c.Query("transaction_id"),
 	}
-	result, err := h.inner.svc.TransactionLookup(c.Context(), pid, req)
-	if err != nil {
-		return mapSDKErr(c, err, result)
+	m := callMeta(c)
+	if !m.Trusted {
+		// Only transactions recorded in this project, and never another
+		// signed-in user's (ARCH-07; see canRead). Trusted server keys may look up
+		// any merchant transaction.
+		local, lerr := h.inner.svc.LocalTransaction(c.Context(), pid, req.ReferenceID, req.TransactionID)
+		if lerr != nil || !canRead(c, m, local.UserID) {
+			return mapSDKErr(c, paymenterrors.ErrTransactionNotFound, nil)
+		}
+		// Ask the provider only about the local row (never forward an
+		// identifier the ownership check did not cover).
+		req = paymentdto.TransactionLookupRequest{ReferenceID: local.ReferenceID, TransactionID: local.TransactionID}
 	}
-	return response.Success(c, fiber.StatusOK, "Status retrieved", result)
+	result, err := h.inner.svc.TransactionLookup(paymentservice.WithCallMeta(c.Context(), m), pid, req)
+	if err != nil {
+		return mapSDKErr(c, err, publicResult(result, m.Trusted))
+	}
+	return response.Success(c, fiber.StatusOK, "Status retrieved", publicResult(result, m.Trusted))
 }
 
 // GetGatewayConfig returns the public configuration for a specific payment gateway.
@@ -474,7 +534,233 @@ func mapSDKErr(c *fiber.Ctx, err error, result interface{}) error {
 		return response.Error(c, fiber.StatusPaymentRequired, err.Error())
 	case errors.Is(err, paymenterrors.ErrWaafiAPIError):
 		return response.Error(c, fiber.StatusBadGateway, err.Error())
+	case errors.Is(err, paymenterrors.ErrInvalidTransactionState):
+		return response.CodedError(c, fiber.StatusConflict, "INVALID_TRANSACTION_STATE", err.Error())
+	case errors.Is(err, paymenterrors.ErrRefundExceedsOriginal):
+		return response.CodedError(c, fiber.StatusUnprocessableEntity, "REFUND_EXCEEDS_ORIGINAL", err.Error())
+	case errors.Is(err, paymenterrors.ErrCurrencyMismatch):
+		return response.CodedError(c, fiber.StatusUnprocessableEntity, "CURRENCY_MISMATCH", err.Error())
+	case errors.Is(err, paymenterrors.ErrIdempotencyKeyReused):
+		return response.CodedError(c, fiber.StatusConflict, "IDEMPOTENCY_KEY_REUSED", err.Error())
+	case errors.Is(err, paymenterrors.ErrIdempotencyInProgress):
+		return response.CodedError(c, fiber.StatusConflict, "IN_PROGRESS", err.Error())
+	case errors.Is(err, paymenterrors.ErrPersistence):
+		return response.CodedError(c, fiber.StatusServiceUnavailable, "PAYMENT_NOT_RECORDED", err.Error())
+	case errors.Is(err, paymenterrors.ErrCallbackHostNotAllowed):
+		return response.CodedError(c, fiber.StatusUnprocessableEntity, "CALLBACK_HOST_NOT_ALLOWED", err.Error())
+	case errors.Is(err, paymenterrors.ErrRateLimited):
+		return response.CodedError(c, fiber.StatusTooManyRequests, "RATE_LIMITED", err.Error())
+	case errors.Is(err, paymenterrors.ErrOrderNotPayable):
+		return response.CodedError(c, fiber.StatusUnprocessableEntity, "ORDER_NOT_PAYABLE", err.Error())
 	default:
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
+	}
+}
+
+// ── ARCH-07 helpers ────────────────────────────────────────────────────────────
+
+// PaymentServerScope is the exact API key scope that authorizes merchant-side
+// payment mutations (refund, reversal, commit, cancel, Stripe capture/cancel/
+// refund). The ordinary read/write/delete hierarchy never implies it, and
+// users:admin does not satisfy it.
+const PaymentServerScope = "payments:server"
+
+func hasScope(perms []string, scope string) bool {
+	for _, p := range perms {
+		if p == scope {
+			return true
+		}
+	}
+	return false
+}
+
+// callMeta builds the caller context from the request locals.
+func callMeta(c *fiber.Ctx) paymentservice.CallMeta {
+	m := paymentservice.CallMeta{IdempotencyKey: strings.TrimSpace(c.Get("Idempotency-Key"))}
+	if uid, ok := c.Locals(extMiddleware.LocalUserID).(string); ok && uid != "" {
+		m.UserID = uid
+		m.Actor = "user:" + uid
+	}
+	if k := extMiddleware.GetAPIKey(c); k != nil {
+		m.Trusted = hasScope(k.Permissions, PaymentServerScope)
+		if m.Actor == "" {
+			m.Actor = "key:" + k.ID.String()
+		}
+	}
+	return m
+}
+
+// RequirePaymentServer gates merchant-side mutations behind the
+// payments:server scope (AUD-006). Runs after the API key middleware.
+func RequirePaymentServer() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		k := extMiddleware.GetAPIKey(c)
+		if k == nil {
+			return response.CodedError(c, fiber.StatusUnauthorized, "INVALID_API_KEY", "Invalid or expired API key")
+		}
+		if !hasScope(k.Permissions, PaymentServerScope) {
+			return response.CodedErrorWithDetails(c, fiber.StatusForbidden, "TRUSTED_KEY_REQUIRED",
+				"this payment operation requires a trusted server key",
+				map[string]interface{}{"required_permission": PaymentServerScope})
+		}
+		return c.Next()
+	}
+}
+
+// publicTransaction hides provider raw data and the full phone number from
+// non-trusted callers.
+func publicTransaction(t *paymentmodel.PaymentTransaction, trusted bool) *paymentmodel.PaymentTransaction {
+	if t == nil || trusted {
+		return t
+	}
+	cp := *t
+	cp.RawResponse = nil
+	cp.Phone = paymentservice.MaskPhone(t.Phone)
+	cp.Actor = ""
+	return &cp
+}
+
+func publicResult(r *paymentdto.PaymentResult, trusted bool) *paymentdto.PaymentResult {
+	if r == nil || trusted {
+		return r
+	}
+	cp := *r
+	cp.Raw = nil
+	cp.Phone = paymentservice.MaskPhone(r.Phone)
+	return &cp
+}
+
+// chargeRateLimit bounds charge-initiating requests (wallet prompts) per
+// project and per destination phone. In-process (single API instance).
+func chargeRateLimit(projectID uuid.UUID, phone string, m paymentservice.CallMeta) error {
+	now := time.Now()
+	if !m.Trusted && !chargeLimiter.allow("p:"+projectID.String(), 120, time.Minute, now) {
+		return paymenterrors.ErrRateLimited
+	}
+	if m.UserID != "" && !chargeLimiter.allow("u:"+projectID.String()+":"+m.UserID, 10, 10*time.Minute, now) {
+		return paymenterrors.ErrRateLimited
+	}
+	if digits := phoneDigits(phone); digits != "" && !chargeLimiter.allow("n:"+projectID.String()+":"+digits, 5, 10*time.Minute, now) {
+		return paymenterrors.ErrRateLimited
+	}
+	return nil
+}
+
+// phoneDigits keeps the last 9 digits so "+252 61 1234567", "252611234567"
+// and "0611234567" share one counter.
+func phoneDigits(p string) string {
+	var b []byte
+	for i := 0; i < len(p); i++ {
+		if p[i] >= '0' && p[i] <= '9' {
+			b = append(b, p[i])
+		}
+	}
+	if len(b) > 9 {
+		b = b[len(b)-9:]
+	}
+	return string(b)
+}
+
+// CallerMeta exposes the caller context to the Stripe SDK handler.
+func CallerMeta(c *fiber.Ctx) paymentservice.CallMeta { return callMeta(c) }
+
+// CanRead is canRead for the Stripe SDK handler.
+func CanRead(c *fiber.Ctx, m paymentservice.CallMeta, owner string) bool { return canRead(c, m, owner) }
+
+// canRead applies the read rule for payment records (ARCH-07): trusted
+// server keys read everything; a signed-in user never reads another user's
+// payment. Transition until the policy layer (ARCH-08, SDK 0.6.0): a key-only
+// caller may still read a user's payment (masked, no raw data), so existing
+// merchant servers keep working; the response carries a Deprecation header
+// and the read is logged.
+func canRead(c *fiber.Ctx, m paymentservice.CallMeta, owner string) bool {
+	if m.Trusted || owner == "" || owner == m.UserID {
+		return true
+	}
+	if m.UserID != "" {
+		return false
+	}
+	c.Set("Deprecation", "true")
+	c.Set("Warning", `299 - "reading a user's payment with a non-server key is deprecated; use a payments:server key"`)
+	slog.Warn("payment: key-only read of a user's payment (transition)", "path", c.Route().Path)
+	return true
+}
+
+type windowLimiter struct {
+	mu   sync.Mutex
+	hits map[string][]time.Time
+}
+
+var chargeLimiter = &windowLimiter{hits: map[string][]time.Time{}}
+
+func (l *windowLimiter) allow(key string, limit int, window time.Duration, now time.Time) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if len(l.hits) > 50000 {
+		// Evict expired windows only; live counters survive a flood.
+		for k, ts := range l.hits {
+			if len(ts) == 0 || now.Sub(ts[len(ts)-1]) >= 10*time.Minute {
+				delete(l.hits, k)
+			}
+		}
+	}
+	kept := l.hits[key][:0]
+	for _, t := range l.hits[key] {
+		if now.Sub(t) < window {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) >= limit {
+		l.hits[key] = kept
+		return false
+	}
+	l.hits[key] = append(kept, now)
+	return true
+}
+
+// OrderAmount is a trusted amount read from a protected order document.
+type OrderAmount struct {
+	Amount      float64 // major units (WaafiPay)
+	AmountMinor int64   // minor units (Stripe)
+	Currency    string
+}
+
+// OrderResolver reads a trusted amount from a database document (T1).
+// Wired in cmd/api; nil disables order references (422).
+type OrderResolver func(ctx context.Context, projectID uuid.UUID, collection, docID, userID string) (*OrderAmount, error)
+
+var orderResolver OrderResolver
+
+// SetOrderResolver installs the T1 order resolver.
+func SetOrderResolver(r OrderResolver) { orderResolver = r }
+
+// ResolveOrder resolves an order reference for the calling user.
+func ResolveOrder(c *fiber.Ctx, projectID uuid.UUID, collection, docID string) (*OrderAmount, error) {
+	if orderResolver == nil || collection == "" || docID == "" {
+		return nil, paymenterrors.ErrOrderNotPayable
+	}
+	uid, _ := c.Locals(extMiddleware.LocalUserID).(string)
+	return orderResolver(c.Context(), projectID, collection, docID, uid)
+}
+
+// OptionalPayer identifies the end user of an optional access token on
+// payment routes (ARCH-07). Unlike the generic optional middleware, an
+// invalid or expired token is ignored instead of rejected: 0.5.x SDKs attach
+// the stored token automatically, and before ARCH-07 payment routes ignored
+// it. Ignoring it only removes the caller's identity (fewer rights).
+func OptionalPayer(masterSecret string) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		auth := c.Get("Authorization")
+		if !strings.HasPrefix(auth, "Bearer ") {
+			return c.Next()
+		}
+		pid := extMiddleware.GetProjectID(c)
+		claims, err := extSvc.NewJWTService(masterSecret, pid).ValidateAccessTokenContext(c.UserContext(), strings.TrimPrefix(auth, "Bearer "))
+		if err != nil || claims.ProjectID != pid.String() {
+			slog.Debug("payment: ignoring an invalid access token", "path", c.Route().Path)
+			return c.Next()
+		}
+		c.Locals(extMiddleware.LocalUserID, claims.UserID)
+		return c.Next()
 	}
 }

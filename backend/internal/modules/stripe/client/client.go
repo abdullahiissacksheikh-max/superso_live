@@ -291,6 +291,10 @@ type CreateRefundInput struct {
 	AmountMinor     *int64
 	Reason          string
 	OrderID         string
+	// RequestKey makes the idempotency key unique per refund request
+	// (ARCH-07 / AUD-022): retries of one request reuse it; a second partial
+	// refund uses a new one.
+	RequestKey string
 }
 
 // RefundOutput holds the result of a Refund operation.
@@ -312,7 +316,7 @@ func (c *Client) CreateRefund(ctx context.Context, in CreateRefundInput) (*Refun
 	if in.Reason != "" {
 		params.Reason = stripe.String(in.Reason)
 	}
-	params.IdempotencyKey = stripe.String("refund_" + in.OrderID)
+	params.IdempotencyKey = stripe.String("refund_" + in.PaymentIntentID + "_" + in.OrderID + "_" + in.RequestKey)
 	ref, err := c.sc.V1Refunds.Create(ctx, params)
 	if err != nil {
 		return nil, mapStripeError(err)

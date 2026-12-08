@@ -14,6 +14,8 @@ var validPermissions = map[string]bool{
 	"write":       true,
 	"delete":      true,
 	"users:admin": true,
+	// ARCH-07: exact server scope for merchant-side payment mutations.
+	"payments:server": true,
 }
 
 // validExpiresIn is the complete set of supported expiration options.

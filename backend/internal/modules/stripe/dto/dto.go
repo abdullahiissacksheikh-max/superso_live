@@ -45,6 +45,11 @@ type GatewayResponse struct {
 
 // CreatePaymentIntentRequest creates a new PaymentIntent on Stripe and persists it.
 type CreatePaymentIntentRequest struct {
+	// Order (ARCH-07, T1): protected database document with amount_minor/currency.
+	Order *struct {
+		Collection string `json:"collection"`
+		DocID      string `json:"doc_id"`
+	} `json:"order,omitempty"`
 	AmountMinor   int64             `json:"amount_minor"`   // smallest currency unit (e.g. cents)
 	Currency      string            `json:"currency"`       // e.g. "usd"
 	OrderID       string            `json:"order_id"`       // your internal order reference
@@ -126,7 +131,7 @@ type SetupIntentResponse struct {
 
 // CreateCheckoutSessionRequest creates a Stripe Checkout Session.
 type CreateCheckoutSessionRequest struct {
-	Mode       string            `json:"mode"`       // "payment" | "subscription" | "setup"
+	Mode       string            `json:"mode"` // "payment" | "subscription" | "setup"
 	LineItems  []LineItemRequest `json:"line_items"`
 	SuccessURL string            `json:"success_url"`
 	CancelURL  string            `json:"cancel_url"`
@@ -161,6 +166,8 @@ type RefundRequest struct {
 	AmountMinor           *int64 `json:"amount_minor"` // nil = full refund
 	Reason                string `json:"reason"`
 	OrderID               string `json:"order_id"` // used for idempotency key
+	// RequestKey (ARCH-07): Idempotency-Key header, or a new random key.
+	RequestKey string `json:"-"`
 }
 
 // RefundResponse is returned for refund operations.

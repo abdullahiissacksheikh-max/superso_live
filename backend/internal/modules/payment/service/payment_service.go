@@ -49,6 +49,9 @@ type PaymentService interface {
 
 	// Transactions
 	GetTransaction(ctx context.Context, projectID, id uuid.UUID) (*paymentmodel.PaymentTransaction, error)
+	// LocalTransaction finds a transaction recorded in this project by
+	// provider transaction id or merchant reference (ARCH-07 ownership).
+	LocalTransaction(ctx context.Context, projectID uuid.UUID, referenceID, transactionID string) (*paymentmodel.PaymentTransaction, error)
 	ListTransactions(ctx context.Context, projectID uuid.UUID, f paymentdto.TransactionFilter) ([]*paymentmodel.PaymentTransaction, int, error)
 
 	// Logs & Analytics
@@ -77,6 +80,14 @@ func New(repo paymentrepo.PaymentRepository, jwtSecret string) PaymentService {
 
 		validateURL: waaficlient.ValidateAPIURL,
 	}
+}
+
+// NewWithURLValidator is New with a replaceable API URL validator. Tests
+// use it to reach a local fake provider; production code uses New.
+func NewWithURLValidator(repo paymentrepo.PaymentRepository, jwtSecret string, validate func(string) error) PaymentService {
+	s := New(repo, jwtSecret).(*paymentService)
+	s.validateURL = validate
+	return s
 }
 
 // ── Internal helpers ──────────────────────────────────────────────────────────
@@ -552,8 +563,17 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 		return nil, err
 	}
 
+	// ARCH-07: reserve before the provider call (idempotency, no unrecorded charges).
+	row, replay, err := s.reserveOriginal(ctx, gw, paymentmodel.OpPurchase, req.ReferenceID, &paymentmodel.PaymentTransaction{ReferenceID: req.ReferenceID, Amount: &req.Amount, Currency: currency, Phone: req.Phone, Description: req.Description})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpPurchase, currency, map[string]interface{}{
-		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID, "invoice_id": req.InvoiceID,
+		"account_no": MaskPhone(req.Phone), "amount": req.Amount, "reference_id": req.ReferenceID, "invoice_id": req.InvoiceID,
 	})
 
 	start := time.Now()
@@ -576,6 +596,7 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 		"reference_id": req.ReferenceID, "description": req.Description,
 	}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpPurchase, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpPurchase, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -585,16 +606,16 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 	status := waafiStatusToTxStatus(resp)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
-		TransactionID:         resp.StringParam("transactionId"),
-		ReferenceID:           req.ReferenceID,
-		Amount:                &req.Amount,
-		Currency:              currency,
-		Phone:                 req.Phone,
-		Description:           resp.ResponseMsg,
-		ProviderResponseCode:  resp.ResponseCode,
-		ProviderErrorCode:     resp.ErrorCode,
-		HTTPStatus:            resp.HTTPStatus,
-		Raw:                   resp.Params,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          req.ReferenceID,
+		Amount:               &req.Amount,
+		Currency:             currency,
+		Phone:                req.Phone,
+		Description:          resp.ResponseMsg,
+		ProviderResponseCode: resp.ResponseCode,
+		ProviderErrorCode:    resp.ErrorCode,
+		HTTPStatus:           resp.HTTPStatus,
+		Raw:                  resp.Params,
 	}
 
 	respData := waafiRespData(resp)
@@ -603,7 +624,7 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpPurchase, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpPurchase, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -627,6 +648,16 @@ func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req 
 		return nil, err
 	}
 
+	// ARCH-07: the original must exist in this project and be in the right
+	// state; the child is reserved under a row lock before the provider call.
+	_, row, replay, err := s.reserveChild(ctx, gw, paymentmodel.OpReversal, req.TransactionID, "", []string{paymentmodel.OpPurchase}, nil, paymentrepo.ChildRule{Ceiling: true, CeilingOperations: refundOperations})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpReversal, "", map[string]interface{}{"transaction_id": req.TransactionID})
 
 	start := time.Now()
@@ -641,6 +672,7 @@ func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req 
 
 	reqData := map[string]interface{}{"transaction_id": req.TransactionID, "description": req.Description}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpReversal, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpReversal, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -664,7 +696,7 @@ func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req 
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpReversal, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpReversal, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -698,8 +730,17 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 		return nil, err
 	}
 
+	// ARCH-07: reserve before the provider call (idempotency, no unrecorded charges).
+	row, replay, err := s.reserveOriginal(ctx, gw, paymentmodel.OpPreauthorize, req.ReferenceID, &paymentmodel.PaymentTransaction{ReferenceID: req.ReferenceID, Amount: &req.Amount, Currency: currency, Phone: req.Phone, Description: req.Description})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpPreauthorize, currency, map[string]interface{}{
-		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID,
+		"account_no": MaskPhone(req.Phone), "amount": req.Amount, "reference_id": req.ReferenceID,
 	})
 
 	start := time.Now()
@@ -720,6 +761,7 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 		"reference_id": req.ReferenceID,
 	}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpPreauthorize, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpPreauthorize, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -747,7 +789,7 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpPreauthorize, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpPreauthorize, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -771,6 +813,16 @@ func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req pa
 		return nil, err
 	}
 
+	// ARCH-07: the original must exist in this project and be in the right
+	// state; the child is reserved under a row lock before the provider call.
+	_, row, replay, err := s.reserveChild(ctx, gw, paymentmodel.OpCommit, req.TransactionID, "", []string{paymentmodel.OpPreauthorize}, nil, paymentrepo.ChildRule{ExclusiveOperations: []string{paymentmodel.OpCommit, paymentmodel.OpCancel}})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpCommit, "", map[string]interface{}{"transaction_id": req.TransactionID})
 
 	start := time.Now()
@@ -785,6 +837,7 @@ func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req pa
 
 	reqData := map[string]interface{}{"transaction_id": req.TransactionID}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpCommit, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpCommit, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -808,7 +861,7 @@ func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req pa
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpCommit, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpCommit, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -832,6 +885,16 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 		return nil, err
 	}
 
+	// ARCH-07: the original must exist in this project and be in the right
+	// state; the child is reserved under a row lock before the provider call.
+	_, row, replay, err := s.reserveChild(ctx, gw, paymentmodel.OpCancel, req.TransactionID, "", []string{paymentmodel.OpPreauthorize}, nil, paymentrepo.ChildRule{ExclusiveOperations: []string{paymentmodel.OpCommit, paymentmodel.OpCancel}})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpCancel, "", map[string]interface{}{"transaction_id": req.TransactionID})
 
 	start := time.Now()
@@ -846,6 +909,7 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 
 	reqData := map[string]interface{}{"transaction_id": req.TransactionID}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpCancel, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpCancel, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -869,7 +933,7 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpCancel, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpCancel, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -900,8 +964,20 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 		return nil, err
 	}
 
+	if err := s.validateCallbackURLs(ctx, gw, req.SuccessCallbackURL, req.FailureCallbackURL); err != nil {
+		return nil, err
+	}
+	// ARCH-07: reserve before the provider call (idempotency, no unrecorded charges).
+	row, replay, err := s.reserveOriginal(ctx, gw, paymentmodel.OpHPPPurchase, req.ReferenceID, &paymentmodel.PaymentTransaction{ReferenceID: req.ReferenceID, Amount: &req.Amount, Currency: currency, Phone: req.Phone, Description: req.Description})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpHPPPurchase, currency, map[string]interface{}{
-		"account_no": req.Phone, "amount": req.Amount, "reference_id": req.ReferenceID,
+		"account_no": MaskPhone(req.Phone), "amount": req.Amount, "reference_id": req.ReferenceID,
 	})
 
 	start := time.Now()
@@ -924,6 +1000,7 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 		"reference_id": req.ReferenceID,
 	}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpHPPPurchase, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpHPPPurchase, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -953,7 +1030,14 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpHPPPurchase, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpHPPPurchase, result, respData)
+	// ARCH-07: a created HPP session is not a payment. The row stays pending
+	// (with the page URL for replays) until a status lookup reports the
+	// customer's outcome; refunds need an approved original.
+	stored := *result
+	if stored.Status == paymentmodel.TxApproved {
+		stored.Status = "pending"
+	}
+	s.finalize(ctx, row, &stored, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -980,6 +1064,19 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 		return nil, err
 	}
 
+	// ARCH-07: the original must exist in this project and be in the right
+	// state; the child is reserved under a row lock before the provider call.
+	orig, row, replay, err := s.reserveChild(ctx, gw, paymentmodel.OpHPPRefund, req.TransactionID, req.ReferenceID, []string{paymentmodel.OpHPPPurchase, paymentmodel.OpPurchase}, &req.Amount, paymentrepo.ChildRule{Ceiling: true, CeilingOperations: refundOperations})
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		return replay, nil
+	}
+	// Send the original's identifiers to the provider, not the request's
+	// (the local check may have matched on one of them only).
+	req.TransactionID, req.ReferenceID = orig.TransactionID, orig.ReferenceID
+
 	logGatewayRequest(projectID, gw, paymentmodel.OpHPPRefund, "", map[string]interface{}{
 		"transaction_id": req.TransactionID, "reference_id": req.ReferenceID, "amount": req.Amount,
 	})
@@ -1001,6 +1098,7 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 		"amount": req.Amount,
 	}
 	if callErr != nil {
+		s.finalizeTimeout(ctx, row, callErr)
 		slog.Error("payment: waafipay transport error", "gateway", paymentmodel.GatewayWaafipay, "operation", paymentmodel.OpHPPRefund, "project_id", projectID, "error", callErr.Error(), "duration_ms", dur.Milliseconds())
 		s.auditLog(ctx, projectID, paymentmodel.OpHPPRefund, paymentmodel.LogError, reqData, nil, dur, callErr.Error())
 		return nil, fmt.Errorf("%w: %s", paymenterrors.ErrWaafiAPIError, callErr.Error())
@@ -1026,7 +1124,7 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpHPPRefund, logStatus, reqData, respData, dur, errMsg)
-	s.recordTransaction(ctx, gw, paymentmodel.OpHPPRefund, result, respData)
+	s.finalize(ctx, row, result, respData)
 
 	if !resp.IsSuccess() {
 		return result, declinedErr(resp)
@@ -1119,4 +1217,3 @@ func (s *paymentService) GetAnalytics(ctx context.Context, projectID uuid.UUID) 
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-

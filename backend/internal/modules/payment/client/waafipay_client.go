@@ -24,6 +24,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -173,8 +174,38 @@ func redactEnvelope(env waafiEnvelope) waafiEnvelope {
 		}
 		redacted[k] = v
 	}
+	if pi, ok := m["payerInfo"].(map[string]interface{}); ok {
+		cp := make(map[string]interface{}, len(pi))
+		for k, v := range pi {
+			cp[k] = v
+		}
+		if acc, ok := cp["accountNo"].(string); ok {
+			cp["accountNo"] = maskDigits(acc)
+		}
+		redacted["payerInfo"] = cp
+	}
 	env.ServiceParams = redacted
 	return env
+}
+
+// maskDigits keeps the last three characters of a wallet number (ARCH-07:
+// no full phone numbers in logs).
+func maskDigits(v string) string {
+	if len(v) <= 3 {
+		return strings.Repeat("*", len(v))
+	}
+	return strings.Repeat("*", len(v)-3) + v[len(v)-3:]
+}
+
+// accountNoInJSON matches wallet/account numbers in provider response bodies.
+var accountNoInJSON = regexp.MustCompile(`("(?:accountNo|payerId|customerMobile|msisdn)"\s*:\s*")([^"]*)(")`)
+
+// maskAccountNumbers masks wallet numbers inside a raw JSON body for logging.
+func maskAccountNumbers(body string) string {
+	return accountNoInJSON.ReplaceAllStringFunc(body, func(m string) string {
+		parts := accountNoInJSON.FindStringSubmatch(m)
+		return parts[1] + maskDigits(parts[2]) + parts[3]
+	})
 }
 
 // ── Internal call helper ──────────────────────────────────────────────────────
@@ -239,7 +270,7 @@ func (c *Client) call(ctx context.Context, apiURL, serviceName string, params in
 		"service_name", serviceName,
 		"endpoint", apiURL,
 		"http_status", resp.StatusCode,
-		"body", string(raw),
+		"body", maskAccountNumbers(string(raw)),
 	)
 
 	var result Response
@@ -407,7 +438,7 @@ type HPPPurchaseParams struct {
 // Returns hppUrl, directPaymentLink, orderId, referenceId in Params.
 func (c *Client) HPPPurchase(ctx context.Context, apiURL string, p HPPPurchaseParams) (*Response, error) {
 	params := map[string]interface{}{
-		"merchantUid":            p.MerchantUID,
+		"merchantUid":           p.MerchantUID,
 		"storeId":               p.StoreID,
 		"hppKey":                p.HPPKey,
 		"paymentMethod":         "MWALLET_ACCOUNT",
@@ -481,4 +512,3 @@ func (c *Client) TransactionLookup(ctx context.Context, apiURL string, p Transac
 	}
 	return c.call(ctx, apiURL, "HPP_GETTRANINFO", params)
 }
-

@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	paymentHandler "superso.io/core/internal/modules/payment/handler"
+	paymentOrderResolver "superso.io/core/internal/modules/payment/orderresolver"
 	"syscall"
 	"time"
 
@@ -443,13 +445,15 @@ func main() {
 
 	// SDK Payment API — external app endpoints at /v1/payment/*
 	// stripeSvc is passed so GET /v1/payment/gateway can discover Stripe gateways.
-	sdkPaymentRoutes.RegisterPaymentSDKRoutes(app, pmtSvc, akRepo, stripeSvc)
+	// Trusted payment amounts from protected order documents (ARCH-07, T1).
+	paymentHandler.SetOrderResolver(paymentOrderResolver.New(dbSvcs))
+	sdkPaymentRoutes.RegisterPaymentSDKRoutes(app, pmtSvc, akRepo, stripeSvc, cfg.JWTSecret)
 
 	// Stripe Gateway — Admin API at /api/v1/projects/:projectId/stripe/*
 	stripeAdminRoutes.RegisterStripeAdminRoutes(api, stripeSvc, cfg.JWTSecret)
 
 	// Stripe Gateway — SDK API at /v1/stripe/*
-	sdkStripeRoutes.RegisterStripeSDKRoutes(app, stripeSvc, akRepo)
+	sdkStripeRoutes.RegisterStripeSDKRoutes(app, stripeSvc, akRepo, cfg.JWTSecret)
 
 	// AI Gateway module
 	aiRepo := aiRepository.New(db)

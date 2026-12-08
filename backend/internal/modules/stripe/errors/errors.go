@@ -24,14 +24,14 @@ var (
 
 	// ── Environment / key validation errors ───────────────────────────────────
 	// Publishable key prefix errors
-	ErrInvalidPublishableKey              = errors.New("invalid Publishable Key: must begin with pk_test_ (sandbox) or pk_live_ (production)")
-	ErrTestPublishableKeyInProduction     = errors.New("test Publishable Key (pk_test_) cannot be used in Production environment")
-	ErrLivePublishableKeyInSandbox        = errors.New("live Publishable Key (pk_live_) cannot be used in Sandbox environment")
+	ErrInvalidPublishableKey          = errors.New("invalid Publishable Key: must begin with pk_test_ (sandbox) or pk_live_ (production)")
+	ErrTestPublishableKeyInProduction = errors.New("test Publishable Key (pk_test_) cannot be used in Production environment")
+	ErrLivePublishableKeyInSandbox    = errors.New("live Publishable Key (pk_live_) cannot be used in Sandbox environment")
 
 	// Restricted key prefix errors
-	ErrInvalidRestrictedKey              = errors.New("invalid Restricted Key: must begin with rk_test_ (sandbox) or rk_live_ (production)")
-	ErrTestRestrictedKeyInProduction     = errors.New("test Restricted Key (rk_test_) cannot be used in Production environment")
-	ErrLiveRestrictedKeyInSandbox        = errors.New("live Restricted Key (rk_live_) cannot be used in Sandbox environment")
+	ErrInvalidRestrictedKey          = errors.New("invalid Restricted Key: must begin with rk_test_ (sandbox) or rk_live_ (production)")
+	ErrTestRestrictedKeyInProduction = errors.New("test Restricted Key (rk_test_) cannot be used in Production environment")
+	ErrLiveRestrictedKeyInSandbox    = errors.New("live Restricted Key (rk_live_) cannot be used in Sandbox environment")
 
 	// Webhook secret errors
 	ErrInvalidWebhookSecret = errors.New("invalid Webhook Secret: must begin with whsec_")

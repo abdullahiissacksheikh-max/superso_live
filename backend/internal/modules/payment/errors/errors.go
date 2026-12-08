@@ -30,4 +30,15 @@ var (
 
 	// Transaction errors
 	ErrTransactionNotFound = errors.New("transaction not found")
+
+	// ARCH-07 payment security.
+	ErrInvalidTransactionState = errors.New("the original transaction is not in a state that allows this operation")
+	ErrRefundExceedsOriginal   = errors.New("refund amount exceeds the amount still refundable on the original transaction")
+	ErrCurrencyMismatch        = errors.New("currency must match the original transaction")
+	ErrIdempotencyInProgress   = errors.New("a request with this idempotency key is still in progress; retry later")
+	ErrPersistence             = errors.New("the payment could not be recorded; no provider request was made")
+	ErrCallbackHostNotAllowed  = errors.New("callback URL host is not in the gateway's allowed callback hosts")
+	ErrRateLimited             = errors.New("too many payment requests; retry later")
+	ErrOrderNotPayable         = errors.New("order document cannot be used as a trusted amount source")
+	ErrIdempotencyKeyReused    = errors.New("this reference or idempotency key was already used for a different request")
 )

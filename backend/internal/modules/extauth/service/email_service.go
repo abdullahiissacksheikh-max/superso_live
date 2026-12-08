@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 	"unicode"
 
@@ -380,6 +381,20 @@ func (s *emailService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 
 	// ── Background tasks ─────────────────────────────────────────────────────
 	bgCtx := context.Background()
+
+	// ARCH-12: the request strings (IP, user agent, options) may alias
+	// fasthttp buffers that are reused once the handler returns. Detach every
+	// string the goroutines below read.
+	ip, uaStr, email = strings.Clone(ip), strings.Clone(uaStr), strings.Clone(email)
+	hints = DeviceHints{
+		IP:          strings.Clone(hints.IP),
+		AppVersion:  strings.Clone(hints.AppVersion),
+		SDKVersion:  strings.Clone(hints.SDKVersion),
+		DeviceModel: strings.Clone(hints.DeviceModel),
+		Platform:    strings.Clone(hints.Platform),
+		AcceptLang:  strings.Clone(hints.AcceptLang),
+	}
+	deviceInfo.Browser, deviceInfo.OS, deviceInfo.Platform = strings.Clone(deviceInfo.Browser), strings.Clone(deviceInfo.OS), strings.Clone(deviceInfo.Platform)
 
 	// Full device record with geo enrichment (async — includes ip-api.com call).
 	go s.tracking.RecordDevice(bgCtx, user.ID, projectID, uaStr, hints)

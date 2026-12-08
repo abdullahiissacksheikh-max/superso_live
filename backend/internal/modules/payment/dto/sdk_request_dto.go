@@ -73,6 +73,9 @@ func coalesceStr(values ...string) string {
 // Accepted reference aliases: reference_id | referenceId | invoice_id | invoiceId
 // Accepted amount formats  : "0.01" (JSON string) | 0.01 (JSON number)
 type SDKPurchaseRequest struct {
+	// Order (ARCH-07, T1): a protected database document that supplies the
+	// trusted amount and currency; client amount/currency are then ignored.
+	Order *OrderRef `json:"order,omitempty"`
 	// Phone / wallet number aliases
 	Phone              string `json:"phone"`
 	AccountNo          string `json:"account_no"`
@@ -137,6 +140,9 @@ func (r *SDKReversalRequest) Normalize() ReversalRequest {
 // Accepted reference aliases: reference_id | referenceId
 // Accepted amount formats  : "0.01" (JSON string) | 0.01 (JSON number)
 type SDKPreauthorizeRequest struct {
+	// Order (ARCH-07, T1): a protected database document that supplies the
+	// trusted amount and currency; client amount/currency are then ignored.
+	Order              *OrderRef   `json:"order,omitempty"`
 	Phone              string      `json:"phone"`
 	AccountNo          string      `json:"account_no"`
 	AccountNoCamel     string      `json:"accountNo"`
@@ -207,6 +213,9 @@ func (r *SDKCancelRequest) Normalize() CancelRequest {
 // Accepted reference aliases: reference_id | referenceId | invoice_id | invoiceId
 // Accepted amount formats  : "0.01" (JSON string) | 0.01 (JSON number)
 type SDKHPPPurchaseRequest struct {
+	// Order (ARCH-07, T1): a protected database document that supplies the
+	// trusted amount and currency; client amount/currency are then ignored.
+	Order              *OrderRef   `json:"order,omitempty"`
 	Phone              string      `json:"phone"`
 	AccountNo          string      `json:"account_no"`
 	AccountNoCamel     string      `json:"accountNo"`
@@ -262,4 +271,10 @@ func (r *SDKRefundRequest) Normalize() RefundRequest {
 		Amount:        r.Amount.Float64(),
 		Description:   r.Description,
 	}
+}
+
+// OrderRef points to a database document holding a trusted amount.
+type OrderRef struct {
+	Collection string `json:"collection"`
+	DocID      string `json:"doc_id"`
 }

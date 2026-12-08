@@ -26,6 +26,16 @@ type StripeRepository interface {
 	CreatePaymentIntent(ctx context.Context, pi *stripemodel.StripePaymentIntent) error
 	GetPaymentIntentByStripeID(ctx context.Context, projectID uuid.UUID, stripePIID string) (*stripemodel.StripePaymentIntent, error)
 	UpdatePaymentIntentStatus(ctx context.Context, projectID uuid.UUID, stripePIID, status string) error
+	// ARCH-07.
+	SetPaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID, userID string) error
+	GetPaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID string) (string, error)
+	// ApplyPaymentIntentEvent sets the status from a webhook event unless a
+	// newer event was already applied or the status is final. Reports
+	// whether the row changed.
+	ApplyPaymentIntentEvent(ctx context.Context, projectID uuid.UUID, stripePIID, status string, eventCreated int64) (bool, error)
+	RecordWebhookEvent(ctx context.Context, projectID uuid.UUID, eventID, eventType string) (bool, error)
+	SetCustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID, userID string) error
+	GetCustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID string) (string, error)
 	ListPaymentIntents(ctx context.Context, projectID uuid.UUID, limit, offset int) ([]*stripemodel.StripePaymentIntent, error)
 
 	// Customers
@@ -49,7 +59,6 @@ type StripeRepository interface {
 	CreateRefund(ctx context.Context, r *stripemodel.StripeRefund) error
 	GetRefundByStripeID(ctx context.Context, projectID uuid.UUID, stripeRefundID string) (*stripemodel.StripeRefund, error)
 	ListRefunds(ctx context.Context, projectID uuid.UUID, limit, offset int) ([]*stripemodel.StripeRefund, error)
-
 }
 
 // ── Implementation ────────────────────────────────────────────────────────────
@@ -520,3 +529,50 @@ func (r *postgresStripeRepository) ListRefunds(ctx context.Context, projectID uu
 	return out, rows.Err()
 }
 
+// ── ARCH-07 ──────────────────────────────────────────────────────────────────
+
+func (r *postgresStripeRepository) SetPaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID, userID string) error {
+	_, err := r.db.ExecContext(ctx, `UPDATE stripe_payment_intents SET user_id = NULLIF($3,'') WHERE project_id = $1 AND stripe_pi_id = $2`, projectID, stripePIID, userID)
+	return err
+}
+
+func (r *postgresStripeRepository) GetPaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID string) (string, error) {
+	var owner string
+	err := r.db.QueryRowContext(ctx, `SELECT COALESCE(user_id,'') FROM stripe_payment_intents WHERE project_id = $1 AND stripe_pi_id = $2`, projectID, stripePIID).Scan(&owner)
+	return owner, err
+}
+
+func (r *postgresStripeRepository) ApplyPaymentIntentEvent(ctx context.Context, projectID uuid.UUID, stripePIID, status string, eventCreated int64) (bool, error) {
+	res, err := r.db.ExecContext(ctx, `UPDATE stripe_payment_intents
+		SET status = $3, last_event_created = $4, updated_at = NOW()
+		WHERE project_id = $1 AND stripe_pi_id = $2
+		  AND last_event_created <= $4
+		  AND status NOT IN ('succeeded','canceled')
+		  AND status <> $3`, projectID, stripePIID, status, eventCreated)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n == 1, nil
+}
+
+// RecordWebhookEvent stores a processed event id; false when already seen.
+func (r *postgresStripeRepository) RecordWebhookEvent(ctx context.Context, projectID uuid.UUID, eventID, eventType string) (bool, error) {
+	res, err := r.db.ExecContext(ctx, `INSERT INTO stripe_webhook_events (project_id, stripe_event_id, event_type) VALUES ($1,$2,$3) ON CONFLICT (project_id, stripe_event_id) DO NOTHING`, projectID, eventID, eventType)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n == 1, nil
+}
+
+func (r *postgresStripeRepository) SetCustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID, userID string) error {
+	_, err := r.db.ExecContext(ctx, `UPDATE stripe_customers SET user_id = NULLIF($3,'') WHERE project_id = $1 AND stripe_customer_id = $2`, projectID, stripeCustomerID, userID)
+	return err
+}
+
+func (r *postgresStripeRepository) GetCustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID string) (string, error) {
+	var owner string
+	err := r.db.QueryRowContext(ctx, `SELECT COALESCE(user_id,'') FROM stripe_customers WHERE project_id = $1 AND stripe_customer_id = $2`, projectID, stripeCustomerID).Scan(&owner)
+	return owner, err
+}

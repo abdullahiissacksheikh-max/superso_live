@@ -24,6 +24,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
+	paymenthandler "superso.io/core/internal/modules/payment/handler"
 	stripehandler "superso.io/core/internal/modules/stripe/handler"
 	stripeservice "superso.io/core/internal/modules/stripe/service"
 )
@@ -33,23 +34,32 @@ func RegisterStripeSDKRoutes(
 	app *fiber.App,
 	svc *stripeservice.StripeService,
 	akRepo apiKeyRepo.APIKeyRepository,
+	masterSecret string,
 ) {
 	h := stripehandler.NewSDKStripeHandler(svc)
 
 	readKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
 	writeKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
 
+	// ARCH-07: optional end-user token (ownership); merchant-side mutations
+	// need the payments:server scope.
+	optUser := paymenthandler.OptionalPayer(masterSecret)
+	server := paymenthandler.RequirePaymentServer()
+
+	// Signed Stripe webhooks (public: Stripe cannot send an API key).
+	app.Post("/v1/stripe/webhook/:projectId", h.Webhook)
+
 	s := app.Group("/v1/stripe")
 
 	// PaymentIntents
-	s.Post("/payment-intents", writeKey(), h.CreatePaymentIntent)
-	s.Get("/payment-intents/:piId", readKey(), h.GetPaymentIntent)
-	s.Post("/payment-intents/:piId/capture", writeKey(), h.CapturePaymentIntent)
-	s.Post("/payment-intents/:piId/cancel", writeKey(), h.CancelPaymentIntent)
+	s.Post("/payment-intents", writeKey(), optUser, h.CreatePaymentIntent)
+	s.Get("/payment-intents/:piId", readKey(), optUser, h.GetPaymentIntent)
+	s.Post("/payment-intents/:piId/capture", writeKey(), server, h.CapturePaymentIntent)
+	s.Post("/payment-intents/:piId/cancel", writeKey(), server, h.CancelPaymentIntent)
 
 	// Customers
-	s.Post("/customers", writeKey(), h.CreateCustomer)
-	s.Get("/customers/:customerId", readKey(), h.GetCustomer)
+	s.Post("/customers", writeKey(), optUser, h.CreateCustomer)
+	s.Get("/customers/:customerId", readKey(), optUser, h.GetCustomer)
 
 	// SetupIntents
 	s.Post("/setup-intents", writeKey(), h.CreateSetupIntent)
@@ -58,5 +68,5 @@ func RegisterStripeSDKRoutes(
 	s.Post("/checkout-sessions", writeKey(), h.CreateCheckoutSession)
 
 	// Refunds
-	s.Post("/refund", writeKey(), h.Refund)
+	s.Post("/refund", writeKey(), server, h.Refund)
 }

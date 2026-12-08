@@ -35,6 +35,7 @@ func RegisterPaymentSDKRoutes(
 	svc paymentservice.PaymentService,
 	akRepo apiKeyRepo.APIKeyRepository,
 	stripeGw paymenthandler.StripeGatewayProvider,
+	masterSecret string,
 ) {
 	inner := paymenthandler.NewPaymentHandler(svc)
 	h := paymenthandler.NewSDKPaymentHandler(inner, stripeGw)
@@ -42,23 +43,29 @@ func RegisterPaymentSDKRoutes(
 	readKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
 	writeKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
 
+	// ARCH-07: an end-user access token, when present, identifies the payer
+	// (ownership of purchases and reads); merchant-side mutations need the
+	// payments:server scope.
+	optUser := paymenthandler.OptionalPayer(masterSecret)
+	server := paymenthandler.RequirePaymentServer()
+
 	p := root.Group("/v1/payment")
 
 	// Gateway discovery — read the active gateway config (no secrets ever exposed)
 	p.Get("/gateway", readKey(), h.GetGatewayConfig)
 
 	// Direct API operations (write — deduct / mutate funds)
-	p.Post("/purchase",     writeKey(), h.Purchase)
-	p.Post("/reversal",     writeKey(), h.Reversal)
-	p.Post("/refund",       writeKey(), h.Refund)
-	p.Post("/preauthorize", writeKey(), h.Preauthorize)
-	p.Post("/commit",       writeKey(), h.Commit)
-	p.Post("/cancel",       writeKey(), h.CancelHold)
+	p.Post("/purchase", writeKey(), optUser, h.Purchase)
+	p.Post("/reversal", writeKey(), server, h.Reversal)
+	p.Post("/refund", writeKey(), server, h.Refund)
+	p.Post("/preauthorize", writeKey(), optUser, h.Preauthorize)
+	p.Post("/commit", writeKey(), server, h.Commit)
+	p.Post("/cancel", writeKey(), server, h.CancelHold)
 
 	// HPP
-	p.Post("/hpp/purchase", writeKey(), h.HPPPurchase)
+	p.Post("/hpp/purchase", writeKey(), optUser, h.HPPPurchase)
 
 	// Read operations
-	p.Get("/transaction/:id", readKey(), h.GetTransaction)
-	p.Get("/status",          readKey(), h.GetStatus)
+	p.Get("/transaction/:id", readKey(), optUser, h.GetTransaction)
+	p.Get("/status", readKey(), optUser, h.GetStatus)
 }

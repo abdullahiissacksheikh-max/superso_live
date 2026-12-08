@@ -7,8 +7,10 @@ package stripeservice
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/stripe/stripe-go/v85/webhook"
 	"log/slog"
 	"strings"
 
@@ -386,6 +388,10 @@ func (s *StripeService) CapturePaymentIntent(ctx context.Context, projectID uuid
 		return nil, err
 	}
 
+	// ARCH-07: only payment intents created through this project.
+	if _, err := s.repo.GetPaymentIntentByStripeID(ctx, projectID, req.StripePaymentIntentID); err != nil {
+		return nil, stripeerrors.ErrPaymentIntentNotFound
+	}
 	out, err := client.CapturePaymentIntent(ctx, req.StripePaymentIntentID, req.AmountToCapture)
 	if err != nil {
 		return nil, err
@@ -417,6 +423,10 @@ func (s *StripeService) CancelPaymentIntent(ctx context.Context, projectID uuid.
 		return nil, err
 	}
 
+	// ARCH-07: only payment intents created through this project.
+	if _, err := s.repo.GetPaymentIntentByStripeID(ctx, projectID, req.StripePaymentIntentID); err != nil {
+		return nil, stripeerrors.ErrPaymentIntentNotFound
+	}
 	out, err := client.CancelPaymentIntent(ctx, req.StripePaymentIntentID)
 	if err != nil {
 		return nil, err
@@ -450,6 +460,11 @@ func (s *StripeService) GetPaymentIntent(ctx context.Context, projectID uuid.UUI
 		return nil, err
 	}
 
+	// ARCH-07: unknown ids are never proxied to Stripe.
+	if _, err := s.repo.GetPaymentIntentByStripeID(ctx, projectID, stripePIID); err != nil {
+		return nil, stripeerrors.ErrPaymentIntentNotFound
+	}
+
 	// 2. Fetch live status from Stripe — this is the authoritative source of truth.
 	slog.Info("stripe: reading PaymentIntent from Stripe API",
 		"project_id", projectID, "pi_id", stripePIID)
@@ -464,15 +479,9 @@ func (s *StripeService) GetPaymentIntent(ctx context.Context, projectID uuid.UUI
 	// 3. Load DB record for enriched fields (order_id, metadata, etc.).
 	dbPI, dbErr := s.repo.GetPaymentIntentByStripeID(ctx, projectID, stripePIID)
 	if dbErr != nil {
-		// DB record missing — return Stripe live data directly.
-		slog.Warn("stripe: PaymentIntent not found in DB, returning live Stripe data",
-			"pi_id", stripePIID)
-		return &stripedto.PaymentIntentResponse{
-			StripePIID:  livePI.StripeID,
-			Status:      livePI.Status,
-			AmountMinor: livePI.AmountMinor,
-			Currency:    livePI.Currency,
-		}, nil
+		// ARCH-07: never return live data for a payment intent this project
+		// did not create (it may belong to the merchant account at large).
+		return nil, stripeerrors.ErrPaymentIntentNotFound
 	}
 	slog.Info("stripe: database status", "pi_id", stripePIID, "db_status", dbPI.Status)
 
@@ -825,11 +834,16 @@ func (s *StripeService) Refund(ctx context.Context, projectID uuid.UUID, req str
 		return nil, err
 	}
 
+	// ARCH-07: only payment intents created through this project.
+	if _, err := s.repo.GetPaymentIntentByStripeID(ctx, projectID, req.StripePaymentIntentID); err != nil {
+		return nil, stripeerrors.ErrPaymentIntentNotFound
+	}
 	out, err := client.CreateRefund(ctx, stripeclient.CreateRefundInput{
 		PaymentIntentID: req.StripePaymentIntentID,
 		AmountMinor:     req.AmountMinor,
 		Reason:          req.Reason,
 		OrderID:         req.OrderID,
+		RequestKey:      req.RequestKey,
 	})
 	if err != nil {
 		return nil, err
@@ -885,3 +899,75 @@ func (s *StripeService) ListRefunds(ctx context.Context, projectID uuid.UUID, li
 	return out, nil
 }
 
+// ── ARCH-07: ownership and webhooks ──────────────────────────────────────────
+
+// SetPaymentIntentOwner records the end user who created a payment intent.
+func (s *StripeService) SetPaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID, userID string) error {
+	return s.repo.SetPaymentIntentOwner(ctx, projectID, stripePIID, userID)
+}
+
+// PaymentIntentOwner returns the end user who created a payment intent ("" if none).
+func (s *StripeService) PaymentIntentOwner(ctx context.Context, projectID uuid.UUID, stripePIID string) (string, error) {
+	return s.repo.GetPaymentIntentOwner(ctx, projectID, stripePIID)
+}
+
+// HandleWebhook verifies a Stripe webhook with the project's stored signing
+// secret, ignores replays (stripe_webhook_events) and applies payment intent
+// status updates that are not older than the local record. It returns
+// ErrWebhookSecretNotSet when the project has no secret, and a signature
+// error for invalid payloads; nothing is changed in either case.
+func (s *StripeService) HandleWebhook(ctx context.Context, projectID uuid.UUID, payload []byte, signature string) error {
+	gw, err := s.repo.GetGateway(ctx, projectID)
+	if err != nil || gw == nil {
+		return stripeerrors.ErrGatewayNotFound
+	}
+	if gw.WebhookSecretEncrypted == "" {
+		return stripeerrors.ErrWebhookSecretNotSet
+	}
+	secret, err := crypto.Decrypt(s.encKey, gw.WebhookSecretEncrypted)
+	if err != nil {
+		return stripeerrors.ErrWebhookSecretNotSet
+	}
+	ev, err := webhook.ConstructEventWithOptions(payload, signature, secret, webhook.ConstructEventOptions{IgnoreAPIVersionMismatch: true})
+	if err != nil {
+		return ErrWebhookSignature
+	}
+	// Test-mode events never change a production gateway's records and vice
+	// versa.
+	if ev.Livemode != (gw.Environment == "production") {
+		slog.Warn("stripe webhook: event mode does not match the gateway environment", "event", ev.ID, "project_id", projectID)
+		return nil
+	}
+	// Apply first, then record: an event is marked processed only after it
+	// was applied, so a failed attempt is retried by Stripe. Applying is
+	// idempotent and ordered: an event older than the newest one applied to
+	// a PaymentIntent, or one for a final PaymentIntent, changes nothing.
+	if strings.HasPrefix(string(ev.Type), "payment_intent.") {
+		var obj struct {
+			ID     string `json:"id"`
+			Status string `json:"status"`
+		}
+		if err := json.Unmarshal(ev.Data.Raw, &obj); err == nil && obj.ID != "" && obj.Status != "" {
+			if _, err := s.repo.ApplyPaymentIntentEvent(ctx, projectID, obj.ID, obj.Status, ev.Created); err != nil {
+				return err
+			}
+		}
+	}
+	if _, err := s.repo.RecordWebhookEvent(ctx, projectID, ev.ID, string(ev.Type)); err != nil {
+		slog.Warn("stripe webhook: record event", "event", ev.ID, "error", err)
+	}
+	return nil
+}
+
+// ErrWebhookSignature is returned for a webhook with an invalid signature.
+var ErrWebhookSignature = errors.New("invalid stripe webhook signature")
+
+// SetCustomerOwner records the end user who created a customer (ARCH-07).
+func (s *StripeService) SetCustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID, userID string) error {
+	return s.repo.SetCustomerOwner(ctx, projectID, stripeCustomerID, userID)
+}
+
+// CustomerOwner returns the end user who created a customer ("" if none).
+func (s *StripeService) CustomerOwner(ctx context.Context, projectID uuid.UUID, stripeCustomerID string) (string, error) {
+	return s.repo.GetCustomerOwner(ctx, projectID, stripeCustomerID)
+}
