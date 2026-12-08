@@ -1,0 +1,2981 @@
+[
+  {
+    "file": "dist/src/ai/chat.js",
+    "line": 30,
+    "owner": null,
+    "operation": "createChatModule",
+    "callee": "client.post",
+    "arguments": [
+      "'/ai/chat'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/ai/chat'",
+    "body": "buildChatRequestBody({\n                messages: request.messages,\n                provider: request.provider,\n                model: request.model,\n                temperature: request.temperature,\n                maxTokens: request.maxTokens,\n                stream: request.stream,\n                userId: request.userId,\n            })",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/devices.js",
+    "line": 15,
+    "owner": "AuthDevicesModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/auth/devices'"
+    ],
+    "method": "GET",
+    "path": "'/auth/devices'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/devices.js",
+    "line": 19,
+    "owner": "AuthDevicesModule",
+    "operation": "trust",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/auth/devices/${encodeSegment(deviceId)}/trust`"
+    ],
+    "method": "POST",
+    "path": "`/auth/devices/${encodeSegment(deviceId)}/trust`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/devices.js",
+    "line": 23,
+    "owner": "AuthDevicesModule",
+    "operation": "untrust",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/auth/devices/${encodeSegment(deviceId)}/trust`"
+    ],
+    "method": "DELETE",
+    "path": "`/auth/devices/${encodeSegment(deviceId)}/trust`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 14,
+    "owner": "EmailModule",
+    "operation": "register",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/register'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/register'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 18,
+    "owner": "EmailModule",
+    "operation": "login",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/login'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/login'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 26,
+    "owner": "EmailModule",
+    "operation": "sendVerification",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/send-verification'",
+      "{ email }"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/send-verification'",
+    "body": "{ email }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 33,
+    "owner": "EmailModule",
+    "operation": "verify",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/verify'",
+      "{ email, code }"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/verify'",
+    "body": "{ email, code }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 42,
+    "owner": "EmailModule",
+    "operation": "change",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/change'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/change'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 49,
+    "owner": "EmailModule",
+    "operation": "confirmChange",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/confirm-change'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/confirm-change'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 53,
+    "owner": "EmailModule",
+    "operation": "sendOTP",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/send-otp'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/send-otp'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/email.js",
+    "line": 57,
+    "owner": "EmailModule",
+    "operation": "verifyOTP",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/verify-otp'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/verify-otp'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/facebook.js",
+    "line": 15,
+    "owner": "FacebookModule",
+    "operation": "start",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/facebook/start'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/facebook/start'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/facebook.js",
+    "line": 22,
+    "owner": "FacebookModule",
+    "operation": "complete",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/facebook/complete'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/facebook/complete'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/google.js",
+    "line": 15,
+    "owner": "GoogleModule",
+    "operation": "start",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/google/start'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/google/start'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/google.js",
+    "line": 22,
+    "owner": "GoogleModule",
+    "operation": "complete",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/google/complete'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/google/complete'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/password.js",
+    "line": 18,
+    "owner": "PasswordModule",
+    "operation": "forgot",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/forgot-password'",
+      "{ email, options }"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/forgot-password'",
+    "body": "{ email, options }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/password.js",
+    "line": 25,
+    "owner": "PasswordModule",
+    "operation": "reset",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/email/reset-password'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/email/reset-password'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/phone.js",
+    "line": 13,
+    "owner": "PhoneModule",
+    "operation": "sendOTP",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/phone/send-otp'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/phone/send-otp'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/phone.js",
+    "line": 20,
+    "owner": "PhoneModule",
+    "operation": "verifyOTP",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/phone/verify-otp'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/phone/verify-otp'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/phone.js",
+    "line": 28,
+    "owner": "PhoneModule",
+    "operation": "login",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/phone/login'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/phone/login'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/phone.js",
+    "line": 35,
+    "owner": "PhoneModule",
+    "operation": "change",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/phone/change'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/phone/change'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/phone.js",
+    "line": 42,
+    "owner": "PhoneModule",
+    "operation": "confirmChange",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/phone/confirm-change'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/phone/confirm-change'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/profile.js",
+    "line": 11,
+    "owner": "ProfileModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "'/auth/profile'",
+      "body"
+    ],
+    "method": "PATCH",
+    "path": "'/auth/profile'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 15,
+    "owner": "SessionModule",
+    "operation": "register",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/register'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/register'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 19,
+    "owner": "SessionModule",
+    "operation": "login",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/login'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/auth/login'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 38,
+    "owner": "SessionModule",
+    "operation": "logout",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/logout'",
+      "{ refresh_token: token }"
+    ],
+    "method": "POST",
+    "path": "'/auth/logout'",
+    "body": "{ refresh_token: token }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 54,
+    "owner": "SessionModule",
+    "operation": "refresh",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/auth/refresh'",
+      "{ refresh_token: token }"
+    ],
+    "method": "POST",
+    "path": "'/auth/refresh'",
+    "body": "{ refresh_token: token }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 58,
+    "owner": "SessionModule",
+    "operation": "me",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/auth/me'"
+    ],
+    "method": "GET",
+    "path": "'/auth/me'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/session.js",
+    "line": 62,
+    "owner": "SessionModule",
+    "operation": "deleteAccount",
+    "callee": "this.client.delete",
+    "arguments": [
+      "'/auth/account'"
+    ],
+    "method": "DELETE",
+    "path": "'/auth/account'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 27,
+    "owner": "UserModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/users'",
+      "{\n            query: query,\n        }"
+    ],
+    "method": "GET",
+    "path": "'/users'",
+    "options": "{\n            query: query,\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 33,
+    "owner": "UserModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/users/${encodeSegment(id)}`"
+    ],
+    "method": "GET",
+    "path": "`/users/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 37,
+    "owner": "UserModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/users/${encodeSegment(id)}`",
+      "body"
+    ],
+    "method": "PATCH",
+    "path": "`/users/${encodeSegment(id)}`",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 41,
+    "owner": "UserModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/users/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/users/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 45,
+    "owner": "UserModule",
+    "operation": "disable",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/users/disable'",
+      "{ user_id: userId }"
+    ],
+    "method": "POST",
+    "path": "'/users/disable'",
+    "body": "{ user_id: userId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 49,
+    "owner": "UserModule",
+    "operation": "enable",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/users/enable'",
+      "{ user_id: userId }"
+    ],
+    "method": "POST",
+    "path": "'/users/enable'",
+    "body": "{ user_id: userId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/auth/user.js",
+    "line": 78,
+    "owner": "UserModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/users'",
+      "payload"
+    ],
+    "method": "POST",
+    "path": "'/users'",
+    "body": "{}",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/batch.js",
+    "line": 54,
+    "owner": "BatchBuilder",
+    "operation": "commit",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/database/batch'",
+      "{ operations: this.operations }"
+    ],
+    "method": "POST",
+    "path": "'/database/batch'",
+    "body": "{ operations: this.operations }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/batch.js",
+    "line": 74,
+    "owner": null,
+    "operation": "bulkUpsert",
+    "callee": "client.post",
+    "arguments": [
+      "'/database/bulk'",
+      "{ collection, documents }"
+    ],
+    "method": "POST",
+    "path": "'/database/bulk'",
+    "body": "{ collection, documents }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/collections.js",
+    "line": 20,
+    "owner": "CollectionsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/database/collections'",
+      "{\n            query: parentPath ? { parent_path: parentPath } : undefined,\n        }"
+    ],
+    "method": "GET",
+    "path": "'/database/collections'",
+    "options": "{\n            query: parentPath ? { parent_path: parentPath } : undefined,\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/collections.js",
+    "line": 29,
+    "owner": "CollectionsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/database/collections'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/database/collections'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/collections.js",
+    "line": 33,
+    "owner": "CollectionsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/database/collections/${encodeSegment(path)}`"
+    ],
+    "method": "GET",
+    "path": "`/database/collections/${encodeSegment(path)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/collections.js",
+    "line": 43,
+    "owner": "CollectionsModule",
+    "operation": "rename",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/database/collections/${encodeSegment(path)}`",
+      "{ new_name: newName }"
+    ],
+    "method": "PATCH",
+    "path": "`/database/collections/${encodeSegment(path)}`",
+    "body": "{ new_name: newName }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/collections.js",
+    "line": 47,
+    "owner": "CollectionsModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/database/collections/${encodeSegment(path)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/database/collections/${encodeSegment(path)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 42,
+    "owner": "DocumentsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents`",
+      "{\n            doc_id: docId,\n            data,\n        }"
+    ],
+    "method": "POST",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents`",
+    "body": "{\n            doc_id: docId,\n            data,\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 49,
+    "owner": "DocumentsModule",
+    "operation": "set",
+    "callee": "this.client.put",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+      "{ data }"
+    ],
+    "method": "PUT",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+    "body": "{ data }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 53,
+    "owner": "DocumentsModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+      "{ data }"
+    ],
+    "method": "PATCH",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+    "body": "{ data }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 61,
+    "owner": "DocumentsModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 74,
+    "owner": "DocumentsModule",
+    "operation": "restore",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}/restore`"
+    ],
+    "method": "POST",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}/restore`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 78,
+    "owner": "DocumentsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`"
+    ],
+    "method": "GET",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents/${encodeSegment(docId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 90,
+    "owner": "DocumentsModule",
+    "operation": "exists",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/database/exists'",
+      "{\n                collection,\n                doc_id: docId,\n            }"
+    ],
+    "method": "POST",
+    "path": "'/database/exists'",
+    "body": "{\n                collection,\n                doc_id: docId,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/documents.js",
+    "line": 100,
+    "owner": "DocumentsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/database/collections/${encodeSegment(collection)}/documents`",
+      "{\n                query: { limit: query?.limit, offset: query?.offset },\n            }"
+    ],
+    "method": "GET",
+    "path": "`/database/collections/${encodeSegment(collection)}/documents`",
+    "options": "{\n                query: { limit: query?.limit, offset: query?.offset },\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/queries.js",
+    "line": 11,
+    "owner": null,
+    "operation": "executeQuery",
+    "callee": "client.post",
+    "arguments": [
+      "'/database/query'",
+      "query"
+    ],
+    "method": "POST",
+    "path": "'/database/query'",
+    "body": "query",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/queries.js",
+    "line": 32,
+    "owner": null,
+    "operation": "executeCount",
+    "callee": "client.post",
+    "arguments": [
+      "'/database/count'",
+      "query"
+    ],
+    "method": "POST",
+    "path": "'/database/count'",
+    "body": "query",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/database/queries.js",
+    "line": 47,
+    "owner": null,
+    "operation": "executeExists",
+    "callee": "client.post",
+    "arguments": [
+      "'/database/exists'",
+      "{ ...query, limit: 1 }"
+    ],
+    "method": "POST",
+    "path": "'/database/exists'",
+    "body": "{ ...query, limit: 1 }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/analytics.js",
+    "line": 10,
+    "owner": "MediaAnalyticsModule",
+    "operation": "overview",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/overview'"
+    ],
+    "method": "GET",
+    "path": "'/media/overview'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/attendance.js",
+    "line": 14,
+    "owner": "AttendanceModule",
+    "operation": "summary",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/attendance')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/attendance')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/attendance.js",
+    "line": 21,
+    "owner": "AttendanceModule",
+    "operation": "events",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/attendance/events')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/attendance/events')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 20,
+    "owner": "BreakoutRoomsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/breakout-rooms')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/breakout-rooms')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 27,
+    "owner": "BreakoutRoomsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 34,
+    "owner": "BreakoutRoomsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/breakout-rooms')",
+      "request"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/breakout-rooms')",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 41,
+    "owner": "BreakoutRoomsModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 48,
+    "owner": "BreakoutRoomsModule",
+    "operation": "close",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}/close`)"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}/close`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 54,
+    "owner": "BreakoutRoomsModule",
+    "operation": "closeAll",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/breakout-rooms/close-all')"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/breakout-rooms/close-all')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 61,
+    "owner": "BreakoutRoomsModule",
+    "operation": "remove",
+    "callee": "this.client.delete",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)"
+    ],
+    "method": "DELETE",
+    "path": "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 67,
+    "owner": "BreakoutRoomsModule",
+    "operation": "move",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}/participants/${seg(participantId)}/move`)"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, `/breakout-rooms/${seg(roomId)}/participants/${seg(participantId)}/move`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/breakout-rooms.js",
+    "line": 74,
+    "owner": "BreakoutRoomsModule",
+    "operation": "returnToMain",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/breakout-rooms/participants/${seg(participantId)}/return`)"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, `/breakout-rooms/participants/${seg(participantId)}/return`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/moderation.js",
+    "line": 55,
+    "owner": "ModerationModule",
+    "operation": "act",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body"
+    ],
+    "method": "POST",
+    "path": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/participants.js",
+    "line": 22,
+    "owner": "ParticipantsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/participants'",
+      "{ query: toMediaQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/media/participants'",
+    "options": "{ query: toMediaQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/participants.js",
+    "line": 29,
+    "owner": "ParticipantsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/participants/${seg(participantId)}`"
+    ],
+    "method": "GET",
+    "path": "`/media/participants/${seg(participantId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/participants.js",
+    "line": 41,
+    "owner": "ParticipantsModule",
+    "operation": "leave",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, '/leave')",
+      "undefined",
+      "{ headers }"
+    ],
+    "method": "POST",
+    "path": "sessionParticipantPath(sessionId, participantId, '/leave')",
+    "body": "undefined",
+    "options": "{ headers }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/participants.js",
+    "line": 53,
+    "owner": "ParticipantsModule",
+    "operation": "updateMediaState",
+    "callee": "this.client.patch",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, '/media-state')",
+      "request",
+      "{ headers }"
+    ],
+    "method": "PATCH",
+    "path": "sessionParticipantPath(sessionId, participantId, '/media-state')",
+    "body": "request",
+    "options": "{ headers }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 37,
+    "owner": "PermissionsModule",
+    "operation": "self",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body",
+      "{\n                headers,\n            }"
+    ],
+    "method": "POST",
+    "path": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "body": "body",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 83,
+    "owner": "PermissionsModule",
+    "operation": "listRequests",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/permission-requests')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/permission-requests')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 90,
+    "owner": "PermissionsModule",
+    "operation": "audit",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/permission-audit')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/permission-audit')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 18,
+    "owner": null,
+    "operation": "joinAndStore",
+    "callee": "client.post",
+    "arguments": [
+      "path",
+      "body"
+    ],
+    "method": "POST",
+    "path": "path",
+    "body": "{ ...(request ?? {}) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 47,
+    "owner": "SessionsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/sessions'",
+      "{ query: toMediaQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/media/sessions'",
+    "options": "{ query: toMediaQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 59,
+    "owner": "SessionsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/media/sessions'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/media/sessions'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 66,
+    "owner": "SessionsModule",
+    "operation": "resolveJoinToken",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/sessions/by-join-token'",
+      "{\n                query: { join_token: joinToken },\n            }"
+    ],
+    "method": "GET",
+    "path": "'/media/sessions/by-join-token'",
+    "options": "{\n                query: { join_token: joinToken },\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 75,
+    "owner": "SessionsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId)"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 82,
+    "owner": "SessionsModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "sessionPath(sessionId)",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "sessionPath(sessionId)",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 93,
+    "owner": "SessionsModule",
+    "operation": "start",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/start')"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/start')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 100,
+    "owner": "SessionsModule",
+    "operation": "end",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/end')"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/end')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 107,
+    "owner": "SessionsModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "sessionPath(sessionId)"
+    ],
+    "method": "DELETE",
+    "path": "sessionPath(sessionId)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 123,
+    "owner": "SessionsModule",
+    "operation": "participants",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/participants')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/participants')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 132,
+    "owner": "SessionsModule",
+    "operation": "getParticipant",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId)"
+    ],
+    "method": "GET",
+    "path": "sessionParticipantPath(sessionId, participantId)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 139,
+    "owner": "SessionsModule",
+    "operation": "timeline",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/timeline')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/timeline')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 148,
+    "owner": "SessionsModule",
+    "operation": "tracks",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/tracks')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/tracks')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/settings.js",
+    "line": 10,
+    "owner": "SettingsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/settings'"
+    ],
+    "method": "GET",
+    "path": "'/media/settings'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/settings.js",
+    "line": 24,
+    "owner": "SettingsModule",
+    "operation": "update",
+    "callee": "this.client.put",
+    "arguments": [
+      "'/media/settings'",
+      "request"
+    ],
+    "method": "PUT",
+    "path": "'/media/settings'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 18,
+    "owner": "SpeakerQueueModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/speaker-queue')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/speaker-queue')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 30,
+    "owner": "SpeakerQueueModule",
+    "operation": "join",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/speaker-queue')",
+      "body",
+      "{ headers }"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/speaker-queue')",
+    "body": "{ participant_id: participantId }",
+    "options": "{ headers }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 38,
+    "owner": "SpeakerQueueModule",
+    "operation": "leave",
+    "callee": "this.client.delete",
+    "arguments": [
+      "sessionPath(sessionId, `/speaker-queue/${seg(participantId)}`)",
+      "undefined",
+      "headers ? { headers } : undefined"
+    ],
+    "method": "DELETE",
+    "path": "sessionPath(sessionId, `/speaker-queue/${seg(participantId)}`)",
+    "body": "undefined",
+    "options": "headers ? { headers } : undefined",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 44,
+    "owner": "SpeakerQueueModule",
+    "operation": "promote",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/speaker-queue/promote')",
+      "request"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/speaker-queue/promote')",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 51,
+    "owner": "SpeakerQueueModule",
+    "operation": "endTurn",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}/end`)"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}/end`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 57,
+    "owner": "SpeakerQueueModule",
+    "operation": "remove",
+    "callee": "this.client.delete",
+    "arguments": [
+      "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}`)"
+    ],
+    "method": "DELETE",
+    "path": "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}`)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speaker-queue.js",
+    "line": 63,
+    "owner": "SpeakerQueueModule",
+    "operation": "setPriority",
+    "callee": "this.client.patch",
+    "arguments": [
+      "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}/priority`)",
+      "{ priority }"
+    ],
+    "method": "PATCH",
+    "path": "sessionPath(sessionId, `/speaker-queue/entries/${seg(entryId)}/priority`)",
+    "body": "{ priority }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/speakers.js",
+    "line": 16,
+    "owner": "SpeakersModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/speakers')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/speakers')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/telemetry.js",
+    "line": 23,
+    "owner": "TelemetryModule",
+    "operation": "push",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/media/participants/${seg(participantId)}/telemetry`",
+      "payload",
+      "{\n                headers,\n            }"
+    ],
+    "method": "PATCH",
+    "path": "`/media/participants/${seg(participantId)}/telemetry`",
+    "body": "payload",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/usage.js",
+    "line": 10,
+    "owner": "UsageModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/usage'",
+      "{\n                query: days !== undefined ? { days } : undefined,\n            }"
+    ],
+    "method": "GET",
+    "path": "'/media/usage'",
+    "options": "{\n                query: days !== undefined ? { days } : undefined,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 35,
+    "owner": "VoiceRoomsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/voice-rooms'",
+      "{ query: toMediaQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/media/voice-rooms'",
+    "options": "{ query: toMediaQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 43,
+    "owner": "VoiceRoomsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/media/voice-rooms'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/media/voice-rooms'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 50,
+    "owner": "VoiceRoomsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "voiceRoomPath(roomId)"
+    ],
+    "method": "GET",
+    "path": "voiceRoomPath(roomId)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 57,
+    "owner": "VoiceRoomsModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "voiceRoomPath(roomId)",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "voiceRoomPath(roomId)",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 64,
+    "owner": "VoiceRoomsModule",
+    "operation": "start",
+    "callee": "this.client.post",
+    "arguments": [
+      "voiceRoomPath(roomId, '/start')"
+    ],
+    "method": "POST",
+    "path": "voiceRoomPath(roomId, '/start')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 71,
+    "owner": "VoiceRoomsModule",
+    "operation": "end",
+    "callee": "this.client.post",
+    "arguments": [
+      "voiceRoomPath(roomId, '/end')"
+    ],
+    "method": "POST",
+    "path": "voiceRoomPath(roomId, '/end')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 78,
+    "owner": "VoiceRoomsModule",
+    "operation": "transferHost",
+    "callee": "this.client.post",
+    "arguments": [
+      "voiceRoomPath(roomId, '/transfer-host')",
+      "{ participant_id: participantId }"
+    ],
+    "method": "POST",
+    "path": "voiceRoomPath(roomId, '/transfer-host')",
+    "body": "{ participant_id: participantId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 89,
+    "owner": "VoiceRoomsModule",
+    "operation": "participants",
+    "callee": "this.client.get",
+    "arguments": [
+      "voiceRoomPath(roomId, '/participants')",
+      "{\n                query: toMediaQuery(params),\n            }"
+    ],
+    "method": "GET",
+    "path": "voiceRoomPath(roomId, '/participants')",
+    "options": "{\n                query: toMediaQuery(params),\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/voice-rooms.js",
+    "line": 97,
+    "owner": "VoiceRoomsModule",
+    "operation": "action",
+    "callee": "this.client.post",
+    "arguments": [
+      "voiceRoomPath(roomId, `/participants/${seg(participantId)}/${action}`)",
+      "undefined",
+      "headers ? { headers } : undefined"
+    ],
+    "method": "POST",
+    "path": "voiceRoomPath(roomId, `/participants/${seg(participantId)}/${action}`)",
+    "body": "undefined",
+    "options": "headers ? { headers } : undefined",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/waiting-room.js",
+    "line": 23,
+    "owner": "WaitingRoomModule",
+    "operation": "queue",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/waiting-room/queue')"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, '/waiting-room/queue')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/waiting-room.js",
+    "line": 35,
+    "owner": "WaitingRoomModule",
+    "operation": "status",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, `/waiting-room/${seg(entryId)}`)",
+      "headers ? { headers } : undefined"
+    ],
+    "method": "GET",
+    "path": "sessionPath(sessionId, `/waiting-room/${seg(entryId)}`)",
+    "options": "headers ? { headers } : undefined",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/waiting-room.js",
+    "line": 42,
+    "owner": "WaitingRoomModule",
+    "operation": "admitAll",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/waiting-room/admit-all')"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, '/waiting-room/admit-all')",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/media/waiting-room.js",
+    "line": 60,
+    "owner": "WaitingRoomModule",
+    "operation": "decide",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/waiting-room/${seg(entryId)}/${decision}`)",
+      "request"
+    ],
+    "method": "POST",
+    "path": "sessionPath(sessionId, `/waiting-room/${seg(entryId)}/${decision}`)",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/analytics.js",
+    "line": 16,
+    "owner": "AnalyticsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/analytics'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/analytics'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/broadcast.js",
+    "line": 22,
+    "owner": "NotificationBroadcastModule",
+    "operation": "broadcast",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/broadcast'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/broadcast'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/devices.js",
+    "line": 25,
+    "owner": "DevicesModule",
+    "operation": "register",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/devices'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/devices'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/devices.js",
+    "line": 29,
+    "owner": "DevicesModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/devices'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/devices'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/devices.js",
+    "line": 33,
+    "owner": "DevicesModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/devices/${encodeSegment(deviceId)}`",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/devices/${encodeSegment(deviceId)}`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/devices.js",
+    "line": 37,
+    "owner": "DevicesModule",
+    "operation": "unregister",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/devices/${encodeSegment(deviceId)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/devices/${encodeSegment(deviceId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 33,
+    "owner": "NotificationEventsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/events'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/events'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 37,
+    "owner": "NotificationEventsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}`"
+    ],
+    "method": "GET",
+    "path": "`/notifications/events/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 46,
+    "owner": "NotificationEventsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/events'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/events'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 56,
+    "owner": "NotificationEventsModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}`",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/events/${encodeSegment(id)}`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 60,
+    "owner": "NotificationEventsModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/events/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 69,
+    "owner": "NotificationEventsModule",
+    "operation": "mapTemplates",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}/templates`",
+      "{ templates }"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/events/${encodeSegment(id)}/templates`",
+    "body": "{ templates }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 78,
+    "owner": "NotificationEventsModule",
+    "operation": "updateStatus",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}/status`",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/events/${encodeSegment(id)}/status`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 88,
+    "owner": "NotificationEventsModule",
+    "operation": "getHistory",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}/history`",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "`/notifications/events/${encodeSegment(id)}/history`",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 32,
+    "owner": "InboxModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 36,
+    "owner": "InboxModule",
+    "operation": "listAll",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox/all'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox/all'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 40,
+    "owner": "InboxModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}`"
+    ],
+    "method": "GET",
+    "path": "`/notifications/inbox/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 44,
+    "owner": "InboxModule",
+    "operation": "read",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/read`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/read`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 48,
+    "owner": "InboxModule",
+    "operation": "unread",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/unread`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/unread`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 53,
+    "owner": "InboxModule",
+    "operation": "readAll",
+    "callee": "this.client.patch",
+    "arguments": [
+      "'/notifications/inbox/read-all'",
+      "body"
+    ],
+    "method": "PATCH",
+    "path": "'/notifications/inbox/read-all'",
+    "body": "userId === undefined ? {} : { user_id: userId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 57,
+    "owner": "InboxModule",
+    "operation": "archive",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/archive`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/archive`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 61,
+    "owner": "InboxModule",
+    "operation": "restore",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/restore`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/restore`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 66,
+    "owner": "InboxModule",
+    "operation": "archiveAll",
+    "callee": "this.client.patch",
+    "arguments": [
+      "'/notifications/inbox/archive-all'",
+      "body"
+    ],
+    "method": "PATCH",
+    "path": "'/notifications/inbox/archive-all'",
+    "body": "userId === undefined ? {} : { user_id: userId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 70,
+    "owner": "InboxModule",
+    "operation": "star",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/star`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/star`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 74,
+    "owner": "InboxModule",
+    "operation": "unstar",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/unstar`"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/unstar`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 78,
+    "owner": "InboxModule",
+    "operation": "click",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/click`"
+    ],
+    "method": "POST",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/click`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 82,
+    "owner": "InboxModule",
+    "operation": "count",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox/count'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox/count'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 86,
+    "owner": "InboxModule",
+    "operation": "categories",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox/categories'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox/categories'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 90,
+    "owner": "InboxModule",
+    "operation": "history",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox/history'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox/history'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 94,
+    "owner": "InboxModule",
+    "operation": "search",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/inbox/search'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/inbox/search'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 98,
+    "owner": "InboxModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/inbox/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 102,
+    "owner": "InboxModule",
+    "operation": "deletePermanent",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/inbox/${encodeSegment(id)}/permanent`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/inbox/${encodeSegment(id)}/permanent`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/inbox.js",
+    "line": 107,
+    "owner": "InboxModule",
+    "operation": "deleteAll",
+    "callee": "this.client.delete",
+    "arguments": [
+      "'/notifications/inbox/delete-all'",
+      "body"
+    ],
+    "method": "DELETE",
+    "path": "'/notifications/inbox/delete-all'",
+    "body": "userId === undefined ? {} : { user_id: userId }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 16,
+    "owner": "PreferencesModule",
+    "operation": "listAll",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/all'",
+      "{\n            query: toNotificationQuery(params),\n        }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences/all'",
+    "options": "{\n            query: toNotificationQuery(params),\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 22,
+    "owner": "PreferencesModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences'",
+      "{\n            query: toNotificationQuery(params),\n        }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences'",
+    "options": "{\n            query: toNotificationQuery(params),\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 31,
+    "owner": "PreferencesModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 38,
+    "owner": "PreferencesModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "'/notifications/preferences'",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "'/notifications/preferences'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 45,
+    "owner": "PreferencesModule",
+    "operation": "reset",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/preferences/reset'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/preferences/reset'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 49,
+    "owner": "PreferencesModule",
+    "operation": "defaults",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/defaults'"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences/defaults'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 53,
+    "owner": "PreferencesModule",
+    "operation": "timezones",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/timezones'"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences/timezones'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 57,
+    "owner": "PreferencesModule",
+    "operation": "frequencies",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/frequencies'"
+    ],
+    "method": "GET",
+    "path": "'/notifications/preferences/frequencies'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/providers.js",
+    "line": 14,
+    "owner": "ProvidersModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/providers'"
+    ],
+    "method": "GET",
+    "path": "'/notifications/providers'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/providers.js",
+    "line": 18,
+    "owner": "ProvidersModule",
+    "operation": "status",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/providers/status'"
+    ],
+    "method": "GET",
+    "path": "'/notifications/providers/status'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/queue.js",
+    "line": 20,
+    "owner": "QueueModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/queue'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/queue'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/queue.js",
+    "line": 24,
+    "owner": "QueueModule",
+    "operation": "cancel",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/queue/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/queue/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/schedules.js",
+    "line": 16,
+    "owner": "SchedulesModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/schedules'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/schedules'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/schedules.js",
+    "line": 20,
+    "owner": "SchedulesModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/schedules/${encodeSegment(id)}`"
+    ],
+    "method": "GET",
+    "path": "`/notifications/schedules/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/schedules.js",
+    "line": 29,
+    "owner": "SchedulesModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/schedules'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/schedules'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/schedules.js",
+    "line": 33,
+    "owner": "SchedulesModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/notifications/schedules/${encodeSegment(id)}`",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "`/notifications/schedules/${encodeSegment(id)}`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/schedules.js",
+    "line": 37,
+    "owner": "SchedulesModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/schedules/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/schedules/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/send.js",
+    "line": 16,
+    "owner": "SendModule",
+    "operation": "send",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/send'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/send'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 23,
+    "owner": "TemplatesModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/templates'",
+      "{ query: toNotificationQuery(params) }"
+    ],
+    "method": "GET",
+    "path": "'/notifications/templates'",
+    "options": "{ query: toNotificationQuery(params) }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 27,
+    "owner": "TemplatesModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/templates/${encodeSegment(id)}`"
+    ],
+    "method": "GET",
+    "path": "`/notifications/templates/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 32,
+    "owner": "TemplatesModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/templates'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/templates'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 37,
+    "owner": "TemplatesModule",
+    "operation": "update",
+    "callee": "this.client.put",
+    "arguments": [
+      "`/notifications/templates/${encodeSegment(id)}`",
+      "request"
+    ],
+    "method": "PUT",
+    "path": "`/notifications/templates/${encodeSegment(id)}`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 41,
+    "owner": "TemplatesModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/notifications/templates/${encodeSegment(id)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/notifications/templates/${encodeSegment(id)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 55,
+    "owner": "TemplatesModule",
+    "operation": "preview",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/templates/${encodeSegment(templateId)}`"
+    ],
+    "method": "GET",
+    "path": "`/notifications/templates/${encodeSegment(templateId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/templates.js",
+    "line": 56,
+    "owner": "TemplatesModule",
+    "operation": "preview",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/send'",
+      "{\n                channel: template.data.channel,\n                recipient_id: recipientId,\n                template_id: templateId,\n                context,\n            }"
+    ],
+    "method": "POST",
+    "path": "'/notifications/send'",
+    "body": "{\n                channel: template.data.channel,\n                recipient_id: recipientId,\n                template_id: templateId,\n                context,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/notification/trigger.js",
+    "line": 18,
+    "owner": "TriggerModule",
+    "operation": "trigger",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/trigger'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/notifications/trigger'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/cancel.js",
+    "line": 13,
+    "owner": null,
+    "operation": "cancel",
+    "callee": "client.post",
+    "arguments": [
+      "'/payment/cancel'",
+      "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/cancel'",
+    "body": "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/checkout.js",
+    "line": 35,
+    "owner": "CheckoutModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/stripe/checkout-sessions'",
+      "{\n                mode: request.mode,\n                line_items: request.lineItems.map((item) => ({\n                    price_id: item.priceId,\n                    quantity: item.quantity,\n                })),\n                success_url: request.successUrl,\n                cancel_url: request.cancelUrl,\n                customer_id: request.customerId,\n                metadata: request.metadata,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/stripe/checkout-sessions'",
+    "body": "{\n                mode: request.mode,\n                line_items: request.lineItems.map((item) => ({\n                    price_id: item.priceId,\n                    quantity: item.quantity,\n                })),\n                success_url: request.successUrl,\n                cancel_url: request.cancelUrl,\n                customer_id: request.customerId,\n                metadata: request.metadata,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/commit.js",
+    "line": 13,
+    "owner": null,
+    "operation": "commit",
+    "callee": "client.post",
+    "arguments": [
+      "'/payment/commit'",
+      "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/commit'",
+    "body": "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/customers.js",
+    "line": 28,
+    "owner": "CustomersModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/stripe/customers'",
+      "{\n                email: request.email,\n                name: request.name,\n                internal_user_id: request.internalUserId,\n                metadata: request.metadata,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/stripe/customers'",
+    "body": "{\n                email: request.email,\n                name: request.name,\n                internal_user_id: request.internalUserId,\n                metadata: request.metadata,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/customers.js",
+    "line": 41,
+    "owner": "CustomersModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/stripe/customers/${encodeSegment(customerId)}`",
+      "{\n                signal: options?.signal,\n            }"
+    ],
+    "method": "GET",
+    "path": "`/stripe/customers/${encodeSegment(customerId)}`",
+    "options": "{\n                signal: options?.signal,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/gateway.js",
+    "line": 29,
+    "owner": "GatewayModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/payment/gateway'",
+      "{\n                query: { gateway: params?.gateway },\n                signal: options?.signal,\n            }"
+    ],
+    "method": "GET",
+    "path": "'/payment/gateway'",
+    "options": "{\n                query: { gateway: params?.gateway },\n                signal: options?.signal,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/hpp.js",
+    "line": 26,
+    "owner": "HPPModule",
+    "operation": "purchase",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/payment/hpp/purchase'",
+      "{\n                account_no: request.accountNo,\n                amount: request.amount,\n                order: orderWire(request.order),\n                currency: request.currency,\n                invoice_id: request.invoiceId,\n                reference_id: request.referenceId,\n                description: request.description,\n                success_callback_url: request.successCallbackUrl,\n                failure_callback_url: request.failureCallbackUrl,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/hpp/purchase'",
+    "body": "{\n                account_no: request.accountNo,\n                amount: request.amount,\n                order: orderWire(request.order),\n                currency: request.currency,\n                invoice_id: request.invoiceId,\n                reference_id: request.referenceId,\n                description: request.description,\n                success_callback_url: request.successCallbackUrl,\n                failure_callback_url: request.failureCallbackUrl,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/hpp.js",
+    "line": 43,
+    "owner": "HPPModule",
+    "operation": "refund",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/payment/refund'",
+      "{\n                transaction_id: request.transactionId,\n                reference_id: request.referenceId,\n                amount: request.amount,\n                description: request.description,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/refund'",
+    "body": "{\n                transaction_id: request.transactionId,\n                reference_id: request.referenceId,\n                amount: request.amount,\n                description: request.description,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/payment-intents.js",
+    "line": 26,
+    "owner": "PaymentIntentsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/stripe/payment-intents'",
+      "{\n                amount_minor: request.amountMinor,\n                order: orderWire(request.order),\n                currency: request.currency,\n                order_id: request.orderId,\n                customer_id: request.customerId,\n                capture_method: request.captureMethod,\n                description: request.description,\n                metadata: request.metadata,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/stripe/payment-intents'",
+    "body": "{\n                amount_minor: request.amountMinor,\n                order: orderWire(request.order),\n                currency: request.currency,\n                order_id: request.orderId,\n                customer_id: request.customerId,\n                capture_method: request.captureMethod,\n                description: request.description,\n                metadata: request.metadata,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/payment-intents.js",
+    "line": 43,
+    "owner": "PaymentIntentsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/stripe/payment-intents/${encodeSegment(piId)}`",
+      "{\n                signal: options?.signal,\n            }"
+    ],
+    "method": "GET",
+    "path": "`/stripe/payment-intents/${encodeSegment(piId)}`",
+    "options": "{\n                signal: options?.signal,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/payment-intents.js",
+    "line": 53,
+    "owner": "PaymentIntentsModule",
+    "operation": "capture",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/stripe/payment-intents/${encodeSegment(piId)}/capture`",
+      "{ amount_to_capture: request?.amountToCapture }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "`/stripe/payment-intents/${encodeSegment(piId)}/capture`",
+    "body": "{ amount_to_capture: request?.amountToCapture }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/payment-intents.js",
+    "line": 61,
+    "owner": "PaymentIntentsModule",
+    "operation": "cancel",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/stripe/payment-intents/${encodeSegment(piId)}/cancel`",
+      "undefined",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "`/stripe/payment-intents/${encodeSegment(piId)}/cancel`",
+    "body": "undefined",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/preauthorize.js",
+    "line": 14,
+    "owner": null,
+    "operation": "preauthorize",
+    "callee": "client.post",
+    "arguments": [
+      "'/payment/preauthorize'",
+      "{\n            account_no: request.accountNo,\n            amount: request.amount,\n            order: orderWire(request.order),\n            currency: request.currency,\n            reference_id: request.referenceId,\n            description: request.description,\n        }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/preauthorize'",
+    "body": "{\n            account_no: request.accountNo,\n            amount: request.amount,\n            order: orderWire(request.order),\n            currency: request.currency,\n            reference_id: request.referenceId,\n            description: request.description,\n        }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/purchase.js",
+    "line": 13,
+    "owner": null,
+    "operation": "purchase",
+    "callee": "client.post",
+    "arguments": [
+      "'/payment/purchase'",
+      "{\n            account_no: request.accountNo,\n            amount: request.amount,\n            order: orderWire(request.order),\n            currency: request.currency,\n            invoice_id: request.invoiceId,\n            reference_id: request.referenceId,\n            description: request.description,\n        }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/purchase'",
+    "body": "{\n            account_no: request.accountNo,\n            amount: request.amount,\n            order: orderWire(request.order),\n            currency: request.currency,\n            invoice_id: request.invoiceId,\n            reference_id: request.referenceId,\n            description: request.description,\n        }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/refunds.js",
+    "line": 29,
+    "owner": "RefundsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/stripe/refund'",
+      "{\n                stripe_payment_intent_id: request.stripePaymentIntentId,\n                order_id: request.orderId,\n                amount_minor: request.amountMinor,\n                reason: request.reason,\n            }",
+      "paymentRequestOptions(options, true)"
+    ],
+    "method": "POST",
+    "path": "'/stripe/refund'",
+    "body": "{\n                stripe_payment_intent_id: request.stripePaymentIntentId,\n                order_id: request.orderId,\n                amount_minor: request.amountMinor,\n                reason: request.reason,\n            }",
+    "options": "paymentRequestOptions(options, true)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/reversal.js",
+    "line": 13,
+    "owner": null,
+    "operation": "reversal",
+    "callee": "client.post",
+    "arguments": [
+      "'/payment/reversal'",
+      "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/payment/reversal'",
+    "body": "{\n            transaction_id: request.transactionId,\n            description: request.description,\n        }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/setup-intents.js",
+    "line": 26,
+    "owner": "SetupIntentsModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/stripe/setup-intents'",
+      "{\n                stripe_customer_id: request.stripeCustomerId,\n                usage: request.usage,\n            }",
+      "paymentRequestOptions(options)"
+    ],
+    "method": "POST",
+    "path": "'/stripe/setup-intents'",
+    "body": "{\n                stripe_customer_id: request.stripeCustomerId,\n                usage: request.usage,\n            }",
+    "options": "paymentRequestOptions(options)",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/status.js",
+    "line": 14,
+    "owner": null,
+    "operation": "status",
+    "callee": "client.get",
+    "arguments": [
+      "'/payment/status'",
+      "{\n            query: {\n                reference_id: params.referenceId,\n                transaction_id: params.transactionId,\n            },\n            signal: options?.signal,\n        }"
+    ],
+    "method": "GET",
+    "path": "'/payment/status'",
+    "options": "{\n            query: {\n                reference_id: params.referenceId,\n                transaction_id: params.transactionId,\n            },\n            signal: options?.signal,\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/payment/transactions.js",
+    "line": 30,
+    "owner": "PaymentTransactionsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/payment/transaction/${encodeSegment(transactionId)}`",
+      "{\n                signal: options?.signal,\n            }"
+    ],
+    "method": "GET",
+    "path": "`/payment/transaction/${encodeSegment(transactionId)}`",
+    "options": "{\n                signal: options?.signal,\n            }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/realtime/client.js",
+    "line": 16,
+    "owner": "RealtimeRestClient",
+    "operation": "publish",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/realtime/publish'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/realtime/publish'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/realtime/client.js",
+    "line": 20,
+    "owner": "RealtimeRestClient",
+    "operation": "broadcast",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/realtime/broadcast'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "'/realtime/broadcast'",
+    "body": "body",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/realtime/client.js",
+    "line": 24,
+    "owner": "RealtimeRestClient",
+    "operation": "presence",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/realtime/presence/${encodeSegment(channel)}`"
+    ],
+    "method": "GET",
+    "path": "`/realtime/presence/${encodeSegment(channel)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/bucket.js",
+    "line": 16,
+    "owner": "BucketModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/storage/buckets'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/storage/buckets'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/bucket.js",
+    "line": 20,
+    "owner": "BucketModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/storage/buckets'"
+    ],
+    "method": "GET",
+    "path": "'/storage/buckets'",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/bucket.js",
+    "line": 24,
+    "owner": "BucketModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/storage/buckets/${encodeSegment(bucketId)}`"
+    ],
+    "method": "GET",
+    "path": "`/storage/buckets/${encodeSegment(bucketId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/bucket.js",
+    "line": 32,
+    "owner": "BucketModule",
+    "operation": "update",
+    "callee": "this.client.patch",
+    "arguments": [
+      "`/storage/buckets/${encodeSegment(bucketId)}`",
+      "request"
+    ],
+    "method": "PATCH",
+    "path": "`/storage/buckets/${encodeSegment(bucketId)}`",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/bucket.js",
+    "line": 36,
+    "owner": "BucketModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/storage/buckets/${encodeSegment(bucketId)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/storage/buckets/${encodeSegment(bucketId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/chunked.js",
+    "line": 25,
+    "owner": "ChunkedUploadModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/storage/uploads'",
+      "request"
+    ],
+    "method": "POST",
+    "path": "'/storage/uploads'",
+    "body": "request",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/chunked.js",
+    "line": 29,
+    "owner": "ChunkedUploadModule",
+    "operation": "status",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/storage/uploads/${encodeSegment(uploadId)}`"
+    ],
+    "method": "GET",
+    "path": "`/storage/uploads/${encodeSegment(uploadId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/file.js",
+    "line": 36,
+    "owner": "FileModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/storage/buckets/${encodeSegment(bucketId)}/files`",
+      "{\n            query: toStorageQuery(params),\n        }"
+    ],
+    "method": "GET",
+    "path": "`/storage/buckets/${encodeSegment(bucketId)}/files`",
+    "options": "{\n            query: toStorageQuery(params),\n        }",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/file.js",
+    "line": 42,
+    "owner": "FileModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/storage/files/${encodeSegment(fileId)}`"
+    ],
+    "method": "GET",
+    "path": "`/storage/files/${encodeSegment(fileId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/file.js",
+    "line": 46,
+    "owner": "FileModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/storage/files/${encodeSegment(fileId)}`"
+    ],
+    "method": "DELETE",
+    "path": "`/storage/files/${encodeSegment(fileId)}`",
+    "verification": "published runtime call site"
+  },
+  {
+    "file": "dist/src/storage/upload.js",
+    "line": 20,
+    "owner": "UploadService",
+    "operation": "upload",
+    "callee": "this.client.postFormData",
+    "arguments": [
+      "'/storage/files/upload'",
+      "formData"
+    ],
+    "method": "POST",
+    "path": "'/storage/files/upload'",
+    "body": "buildUploadFormData(file, options)",
+    "verification": "published runtime call site"
+  }
+]

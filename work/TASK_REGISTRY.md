@@ -92,3 +92,23 @@ Canonical evidence/status: [OPS-READINESS](initiatives/OPS-READINESS/STATUS.md).
 | PLAT-01 | WaafiPay Direct-API form, API key permission options, SDK-route CORS, WaafiPay health, Nginx error CORS | passed | [record](tasks/PLAT-01.md) |
 | PLAT-02 | Authentication statuses, provider-independent SMS template selection, Hormuud ledger readiness, OTP 502 root cause | passed | [record](tasks/PLAT-02.md) |
 | PLAT-03 | Authentication management: account status derivation, provider enforcement, Edit User, Hormuud settings | passed | [record](tasks/PLAT-03.md) |
+
+## ARCH-01 architecture audit and implementation
+
+| ID | Title | Status | Record |
+|---|---|---|---|
+| AUDIT-01 | Master core architecture, security and dual SDK audit (investigation only) | approval | [record](tasks/AUDIT-01.md) |
+| ARCH-01 | General-purpose BaaS architecture, authorization simplification and dual SDK remediation plan | in-progress | [record](tasks/ARCH-01.md) |
+| ARCH-02 | Phase 0 — second independent review of the corrected ARCH-01 plan | done | [record](tasks/ARCH-02.md) |
+| ARCH-03 | A0 — enforce database rules on SDK routes (checkRule, parseProjectAndID) | passed | [record](tasks/ARCH-03.md) |
+| ARCH-04 | A0b — realtime database channel read rules; temporary collection-management protection | passed | [record](tasks/ARCH-04.md) |
+| ARCH-05 | Workstream A — canonical base URL and SDK defect fixes (JS/Flutter 0.5.3) | passed | [record](tasks/ARCH-05.md) |
+| ARCH-06 | A-compat — temporary /v1/v1 payment and stripe alias for JS 0.5.2 | passed | [record](tasks/ARCH-06.md) |
+| ARCH-07 | Workstream B — payment security remediation (+ SDK 0.5.4) | passed | [record](tasks/ARCH-07.md) |
+| ARCH-08 | Workstream C — generic authorization (policies, roles, trusted key, users.*) | passed | [record](tasks/ARCH-08.md) |
+| ARCH-09 | Workstream D — dashboard for implemented functionality | passed | [record](tasks/ARCH-09.md) |
+| ARCH-10 | Workstream E — dual SDK parity gate, 0.6.0 SDKs, skills | passed | [record](tasks/ARCH-10.md) |
+| ARCH-11 | Workstream F — independent QA, releases, deployment, final audit | in-progress | [record](tasks/ARCH-11.md) |
+| ARCH-12 | Pre-existing data race: email_service.go RecordDevice goroutine reads fasthttp-owned strings | passed | [record](tasks/ARCH-12.md) |
+| ARCH-13 | Dashboard tenant isolation: cross-developer project access (critical hotfix) | passed | [record](tasks/ARCH-13.md) |
+| ARCH-14 | Token defence in depth: aud/typ claims, HKDF-derived keys (review-S correction 7) | pending | [record](tasks/ARCH-14.md) |

@@ -1,0 +1,93 @@
+[
+  {
+    "file": "lib/src/auth/oauth_module.dart",
+    "line": 129,
+    "owner": "OAuthModule",
+    "operation": "signInUrl",
+    "callee": "resolveUrl",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "providerPath"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/client/superso_http_client.dart",
+    "line": 48,
+    "owner": "SupersoHttpClient",
+    "operation": "resolveUrl",
+    "callee": "resolveUrl",
+    "target": "config",
+    "typeArguments": null,
+    "arguments": [
+      "path"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/client/superso_http_client.dart",
+    "line": 159,
+    "owner": "SupersoHttpClient",
+    "operation": "postMultipart",
+    "callee": "send",
+    "target": "_http",
+    "typeArguments": null,
+    "arguments": [
+      "request"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/client/superso_http_client.dart",
+    "line": 261,
+    "owner": "SupersoHttpClient",
+    "operation": "_attempt",
+    "callee": "send",
+    "target": "_http",
+    "typeArguments": null,
+    "arguments": [
+      "request"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/client/superso_http_client.dart",
+    "line": 372,
+    "owner": "SupersoHttpClient",
+    "operation": "_buildUrl",
+    "callee": "resolveUrl",
+    "target": null,
+    "typeArguments": null,
+    "arguments": [
+      "path"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/realtime/realtime_socket.dart",
+    "line": 217,
+    "owner": "RealtimeSocket",
+    "operation": "connect",
+    "callee": "connect",
+    "target": "WebSocketChannel",
+    "typeArguments": null,
+    "arguments": [
+      "uri"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/realtime/realtime_socket.dart",
+    "line": 292,
+    "owner": "RealtimeSocket",
+    "operation": "_buildUrl",
+    "callee": "resolveUrl",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "path"
+    ],
+    "named": {}
+  }
+]

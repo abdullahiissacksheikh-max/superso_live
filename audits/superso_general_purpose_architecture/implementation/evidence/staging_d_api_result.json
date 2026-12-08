@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-08T13:50:01.955Z",
+  "results": [
+    {
+      "name": "project created",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "save users.read role policy (picker output shape)",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "save nested any/all policy",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "stored expression round-trips exactly",
+      "pass": true,
+      "detail": "{\"role\":{\"collection\":\"members\",\"field\":\"role\",\"in\":[\"admin\"]}}"
+    },
+    {
+      "name": "reset policy to default",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rule picker shapes accepted by rules API",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "mode switch",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "callback hosts without a WaafiPay gateway → 404",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "role review list",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

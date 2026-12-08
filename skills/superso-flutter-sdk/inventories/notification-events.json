@@ -1,0 +1,40 @@
+{
+  "package": "superso_flutter_sdk@0.5.2",
+  "scope": "NotificationModule and EventsModule",
+  "realtimeSubscriptions": [],
+  "webSocketFrames": [],
+  "pushCallbacks": [],
+  "eventDefinitions": {
+    "kind": "stored REST resource",
+    "model": "NotificationEvent",
+    "mappingModel": "EventTemplateMapping",
+    "facadeOperations": [
+      "listEvents",
+      "getEvent",
+      "createEvent",
+      "updateEvent",
+      "deleteEvent",
+      "mapTemplates",
+      "updateStatus",
+      "getEventHistory"
+    ],
+    "triggerOperation": "trigger",
+    "triggerAlias": "triggerEvent",
+    "triggerMethod": "POST",
+    "triggerPath": "/notifications/trigger",
+    "triggerKey": "event_key",
+    "dryRunField": "dry_run",
+    "source": [
+      "lib/src/notification/notification_module.dart:482-657,1461-1592",
+      "lib/src/notification/notification_types.dart:755-958"
+    ]
+  },
+  "pushRegistration": {
+    "kind": "REST registration of a caller-supplied device token",
+    "operation": "devices.register",
+    "method": "POST",
+    "path": "/notifications/devices",
+    "source": "lib/src/notification/notification_module.dart:955-1049"
+  },
+  "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+}

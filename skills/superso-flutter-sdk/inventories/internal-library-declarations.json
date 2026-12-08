@@ -1,0 +1,241 @@
+[
+  {
+    "name": "decodeAuthSession",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 17,
+    "signature": "AuthSession decodeAuthSession(Object? data)",
+    "returnType": "AuthSession",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeAuthTokens",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 22,
+    "signature": "AuthTokens decodeAuthTokens(Object? data)",
+    "returnType": "AuthTokens",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeAuthUser",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 27,
+    "signature": "AuthUser decodeAuthUser(Object? data)",
+    "returnType": "AuthUser",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeAuthProfile",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 32,
+    "signature": "AuthProfile decodeAuthProfile(Object? data)",
+    "returnType": "AuthProfile",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeDisabledUser",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 37,
+    "signature": "DisabledUserResult decodeDisabledUser(Object? data)",
+    "returnType": "DisabledUserResult",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeUserList",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 43,
+    "signature": "UserListResult decodeUserList(Object? data)",
+    "returnType": "UserListResult",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "decodeVoid",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 51,
+    "signature": "void decodeVoid(Object? data)",
+    "returnType": "void",
+    "parameters": [
+      {
+        "name": "data",
+        "signature": "Object? data",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "sessionTokens",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 55,
+    "signature": "(String?, String?) sessionTokens(AuthSession session)",
+    "returnType": "(String?, String?)",
+    "parameters": [
+      {
+        "name": "session",
+        "signature": "AuthSession session",
+        "type": "AuthSession",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "tokenPairTokens",
+    "kind": "function",
+    "file": "lib/src/auth/auth_decoders.dart",
+    "line": 59,
+    "signature": "(String?, String?) tokenPairTokens(AuthTokens tokens)",
+    "returnType": "(String?, String?)",
+    "parameters": [
+      {
+        "name": "tokens",
+        "signature": "AuthTokens tokens",
+        "type": "AuthTokens",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "captureSession",
+    "kind": "function",
+    "file": "lib/src/auth/session_capture.dart",
+    "line": 33,
+    "signature": "ApiResponse<T> captureSession<T>(\n  SupersoHttpClient client,\n  ApiResponse<T> response,\n  String? accessToken,\n  String? refreshToken,\n)",
+    "returnType": "ApiResponse<T>",
+    "parameters": [
+      {
+        "name": "client",
+        "signature": "SupersoHttpClient client",
+        "type": "SupersoHttpClient",
+        "named": false,
+        "required": true
+      },
+      {
+        "name": "response",
+        "signature": "ApiResponse<T> response",
+        "type": "ApiResponse<T>",
+        "named": false,
+        "required": true
+      },
+      {
+        "name": "accessToken",
+        "signature": "String? accessToken",
+        "type": "String?",
+        "named": false,
+        "required": true
+      },
+      {
+        "name": "refreshToken",
+        "signature": "String? refreshToken",
+        "type": "String?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "withSessionCapture",
+    "kind": "function",
+    "file": "lib/src/auth/session_capture.dart",
+    "line": 52,
+    "signature": "Future<ApiResponse<T>> withSessionCapture<T>(\n  SupersoHttpClient client,\n  Future<ApiResponse<T>> future,\n  (String?, String?) Function(T data) extractTokens,\n)",
+    "returnType": "Future<ApiResponse<T>>",
+    "parameters": [
+      {
+        "name": "client",
+        "signature": "SupersoHttpClient client",
+        "type": "SupersoHttpClient",
+        "named": false,
+        "required": true
+      },
+      {
+        "name": "future",
+        "signature": "Future<ApiResponse<T>> future",
+        "type": "Future<ApiResponse<T>>",
+        "named": false,
+        "required": true
+      },
+      {
+        "name": "extractTokens",
+        "signature": "(String?, String?) Function(T data) extractTokens",
+        "type": "(String?, String?) Function(T data)",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "parseMediaType",
+    "kind": "function",
+    "file": "lib/src/utils/mime.dart",
+    "line": 108,
+    "signature": "MediaType parseMediaType(String value)",
+    "returnType": "MediaType",
+    "parameters": [
+      {
+        "name": "value",
+        "signature": "String value",
+        "type": "String",
+        "named": false,
+        "required": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "name": "baseUrl",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 15,
+    "kind": "PropertySignature",
+    "signature": "baseUrl: string;",
+    "optional": false,
+    "static": false,
+    "parameters": [],
+    "returnType": "string"
+  },
+  {
+    "name": "allowUnversionedBaseUrl",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 22,
+    "kind": "PropertySignature",
+    "signature": "allowUnversionedBaseUrl?: boolean;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "boolean"
+  },
+  {
+    "name": "apiKey",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 24,
+    "kind": "PropertySignature",
+    "signature": "apiKey?: string;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "string"
+  },
+  {
+    "name": "accessToken",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 26,
+    "kind": "PropertySignature",
+    "signature": "accessToken?: string;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "string"
+  },
+  {
+    "name": "refreshToken",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 28,
+    "kind": "PropertySignature",
+    "signature": "refreshToken?: string;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "string"
+  },
+  {
+    "name": "defaultHeaders",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 30,
+    "kind": "PropertySignature",
+    "signature": "defaultHeaders?: Record<string, string>;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "Record<string, string>"
+  },
+  {
+    "name": "timeoutMs",
+    "file": "dist/src/config/SupersoConfig.d.ts",
+    "line": 32,
+    "kind": "PropertySignature",
+    "signature": "timeoutMs?: number;",
+    "optional": true,
+    "static": false,
+    "parameters": [],
+    "returnType": "number"
+  }
+]

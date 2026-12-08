@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-08T18:21:58.906368+00:00",
+  "sdk": "superso_flutter_sdk 0.6.0 (pub.dev)",
+  "target": "local Staging (real HTTP, remote Neon)",
+  "client_timeout_s": 90,
+  "tests": [
+    {
+      "result": "success"
+    }
+  ],
+  "errors": [],
+  "success": true,
+  "note": "An earlier re-run with the default 30 s client timeout failed with NETWORK_ERROR on POST /v1/auth/email/register: Staging registration took ~25-27 s (remote database latency). The first run (default timeout) passed."
+}

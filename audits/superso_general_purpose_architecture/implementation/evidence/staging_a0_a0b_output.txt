@@ -1,0 +1,24 @@
+PASS  deny-all key-only list  — 403 PermissionDeniedError
+PASS  deny-all key-only list — no side effect  — 1 → 1
+PASS  deny-all key-only get  — 403 PermissionDeniedError
+PASS  deny-all key-only get — no side effect  — 1 → 1
+PASS  deny-all key-only create  — 403 PermissionDeniedError
+PASS  deny-all key-only create — no side effect  — 1 → 1
+PASS  deny-all key-only update  — 403 PermissionDeniedError
+PASS  deny-all key-only update — no side effect  — 1 → 1
+PASS  deny-all key-only delete  — 403 PermissionDeniedError
+PASS  deny-all key-only delete — no side effect  — 1 → 1
+PASS  deny-all key-only query  — 403 PermissionDeniedError
+PASS  deny-all key-only query — no side effect  — 1 → 1
+PASS  deny-all signed-in get  — 403 PermissionDeniedError
+PASS  deny-all signed-in get — no side effect  — 1 → 1
+PASS  auth rule key-only get  — 403 PermissionDeniedError
+PASS  auth rule key-only get — no side effect  — 1 → 1
+PASS  auth rule signed-in get allowed
+PASS  key-only collection delete denied  — 403
+PASS  realtime anonymous subscribe denied (auth rule)  — {"type":"error","id":"s1","code":"ACCESS_DENIED","message":"access denied by the collection's security rules","timestamp
+PASS  realtime signed-in subscribe allowed (per-project token now authenticates)  — {"type":"subscribed","channel":"database:secrets","id":"s1","message":"subscribed to database:secrets","timestamp":17967
+PASS  realtime signed-in receives event
+PASS  realtime: no event after read rule revoked
+
+22/22 passed

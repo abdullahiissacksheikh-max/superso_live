@@ -1,0 +1,36 @@
+{
+ "urls": [
+  "GET /v1/payment/gateway",
+  "GET /v1/payment/status",
+  "GET /v1/stripe/payment-intents/pi_unknown",
+  "GET /v1/users"
+ ],
+ "results": [
+  {
+   "name": "payment.gateway.get",
+   "outcome": "404 ERROR",
+   "message": "no payment gateway configured for this project"
+  },
+  {
+   "name": "payment.status",
+   "outcome": "404 ERROR",
+   "message": "payment gateway not found for this project"
+  },
+  {
+   "name": "stripe.paymentIntents.get",
+   "outcome": "404 ERROR",
+   "message": "stripe gateway not configured for this project"
+  },
+  {
+   "name": "auth.users.list (client key)",
+   "outcome": "403 INSUFFICIENT_PERMISSIONS",
+   "message": "API key does not have the required permission"
+  },
+  {
+   "name": "queue.statistics (deprecated)",
+   "outcome": "undefined UNSUPPORTED_OPERATION",
+   "message": "notification.queue.statistics() is dashboard-only; it has no SDK API and is deprecated."
+  }
+ ],
+ "noDoubleV1": true
+}

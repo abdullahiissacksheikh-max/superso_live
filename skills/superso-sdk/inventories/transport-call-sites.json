@@ -1,0 +1,156 @@
+[
+  {
+    "file": "dist/src/auth/facebook.js",
+    "line": 29,
+    "owner": "FacebookModule",
+    "operation": "signIn",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/auth/facebook'"
+    ]
+  },
+  {
+    "file": "dist/src/auth/google.js",
+    "line": 29,
+    "owner": "GoogleModule",
+    "operation": "signIn",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/auth/google'"
+    ]
+  },
+  {
+    "file": "dist/src/client/HttpClient.js",
+    "line": 25,
+    "owner": "HttpClient",
+    "operation": "resolveUrl",
+    "callee": "this.config.resolveUrl",
+    "arguments": [
+      "path"
+    ]
+  },
+  {
+    "file": "dist/src/client/HttpClient.js",
+    "line": 116,
+    "owner": "HttpClient",
+    "operation": "send",
+    "callee": "this.resolveUrl",
+    "arguments": [
+      "path"
+    ]
+  },
+  {
+    "file": "dist/src/client/HttpClient.js",
+    "line": 131,
+    "owner": "HttpClient",
+    "operation": "send",
+    "callee": "fetch",
+    "arguments": [
+      "url",
+      "{\n                method,\n                headers,\n                body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),\n                signal,\n            }"
+    ]
+  },
+  {
+    "file": "dist/src/media/connection.js",
+    "line": 194,
+    "owner": "MediaConnection",
+    "operation": "open",
+    "callee": "createMediaSocket",
+    "arguments": [
+      "this.buildUrl()"
+    ]
+  },
+  {
+    "file": "dist/src/media/connection.js",
+    "line": 410,
+    "owner": "MediaConnection",
+    "operation": "buildUrl",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/media/signal'"
+    ]
+  },
+  {
+    "file": "dist/src/media/events.js",
+    "line": 191,
+    "owner": "MediaRealtimeClient",
+    "operation": "ensureConnected",
+    "callee": "Ctor",
+    "arguments": [
+      "this.buildRealtimeUrl()"
+    ],
+    "resolvedCallee": "globalThis.WebSocket"
+  },
+  {
+    "file": "dist/src/media/events.js",
+    "line": 217,
+    "owner": "MediaRealtimeClient",
+    "operation": "buildRealtimeUrl",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/realtime'"
+    ]
+  },
+  {
+    "file": "dist/src/media/websocket.js",
+    "line": 16,
+    "owner": null,
+    "operation": "createMediaSocket",
+    "callee": "globalWebSocket",
+    "arguments": [
+      "url"
+    ],
+    "resolvedCallee": "globalThis.WebSocket"
+  },
+  {
+    "file": "dist/src/realtime/connection.js",
+    "line": 55,
+    "owner": "RealtimeConnection",
+    "operation": "connect",
+    "callee": "createWebSocket",
+    "arguments": [
+      "this.buildUrl()"
+    ]
+  },
+  {
+    "file": "dist/src/realtime/connection.js",
+    "line": 185,
+    "owner": "RealtimeConnection",
+    "operation": "buildUrl",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/realtime'"
+    ]
+  },
+  {
+    "file": "dist/src/realtime/websocket.js",
+    "line": 25,
+    "owner": null,
+    "operation": "createWebSocket",
+    "callee": "globalWebSocket",
+    "arguments": [
+      "url"
+    ],
+    "resolvedCallee": "globalThis.WebSocket"
+  },
+  {
+    "file": "dist/src/storage/realtime.js",
+    "line": 59,
+    "owner": "StorageRealtimeClient",
+    "operation": "ensureConnected",
+    "callee": "WebSocket",
+    "arguments": [
+      "this.buildRealtimeUrl()"
+    ]
+  },
+  {
+    "file": "dist/src/storage/realtime.js",
+    "line": 85,
+    "owner": "StorageRealtimeClient",
+    "operation": "buildRealtimeUrl",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "'/realtime'"
+    ]
+  }
+]

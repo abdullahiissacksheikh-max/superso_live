@@ -1,0 +1,532 @@
+[
+  {
+    "owner": "IChatModule",
+    "name": "[signature]",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 5,
+    "kind": "CallSignature",
+    "signature": "(request: ChatRequest): Promise<ChatResponse>;",
+    "parameters": [
+      {
+        "name": "request",
+        "type": "ChatRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "request: ChatRequest"
+      }
+    ],
+    "returnType": "Promise<ChatResponse>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IChatModule",
+    "name": "create",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 6,
+    "kind": "MethodSignature",
+    "signature": "create(request: ChatRequest): Promise<ChatResponse>;",
+    "parameters": [
+      {
+        "name": "request",
+        "type": "ChatRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "request: ChatRequest"
+      }
+    ],
+    "returnType": "Promise<ChatResponse>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IChatModule",
+    "name": "complete",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 7,
+    "kind": "MethodSignature",
+    "signature": "complete(messages: ChatMessage[] | string, options?: CompleteOptions): Promise<ChatResponse>;",
+    "parameters": [
+      {
+        "name": "messages",
+        "type": "ChatMessage[] | string",
+        "optional": false,
+        "rest": false,
+        "declaration": "messages: ChatMessage[] | string"
+      },
+      {
+        "name": "options",
+        "type": "CompleteOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: CompleteOptions"
+      }
+    ],
+    "returnType": "Promise<ChatResponse>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IChatModule",
+    "name": "session",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 8,
+    "kind": "MethodSignature",
+    "signature": "session(options?: ConversationOptions): IConversationSession;",
+    "parameters": [
+      {
+        "name": "options",
+        "type": "ConversationOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ConversationOptions"
+      }
+    ],
+    "returnType": "IConversationSession",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IConversationSession",
+    "name": "send",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 12,
+    "kind": "MethodSignature",
+    "signature": "send(content: string, options?: ConversationSendOptions): Promise<string>;",
+    "parameters": [
+      {
+        "name": "content",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "content: string"
+      },
+      {
+        "name": "options",
+        "type": "ConversationSendOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ConversationSendOptions"
+      }
+    ],
+    "returnType": "Promise<string>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IConversationSession",
+    "name": "history",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 13,
+    "kind": "MethodSignature",
+    "signature": "history(): ChatMessage[];",
+    "parameters": [],
+    "returnType": "ChatMessage[]",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IConversationSession",
+    "name": "clear",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 14,
+    "kind": "MethodSignature",
+    "signature": "clear(): void;",
+    "parameters": [],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IConversationSession",
+    "name": "reset",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 15,
+    "kind": "MethodSignature",
+    "signature": "reset(): void;",
+    "parameters": [],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IAIProvidersModule",
+    "name": "list",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 24,
+    "kind": "MethodSignature",
+    "signature": "list(): AIProvider[];",
+    "parameters": [],
+    "returnType": "AIProvider[]",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IAIProvidersModule",
+    "name": "get",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 25,
+    "kind": "MethodSignature",
+    "signature": "get(provider: string): AIProvider;",
+    "parameters": [
+      {
+        "name": "provider",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "provider: string"
+      }
+    ],
+    "returnType": "AIProvider",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IAIProvidersModule",
+    "name": "supports",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 26,
+    "kind": "MethodSignature",
+    "signature": "supports(provider: string): boolean;",
+    "parameters": [
+      {
+        "name": "provider",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "provider: string"
+      }
+    ],
+    "returnType": "boolean",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IAIProvidersModule",
+    "name": "exists",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 27,
+    "kind": "MethodSignature",
+    "signature": "exists(provider: string): boolean;",
+    "parameters": [
+      {
+        "name": "provider",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "provider: string"
+      }
+    ],
+    "returnType": "boolean",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IModelsModule",
+    "name": "list",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 31,
+    "kind": "MethodSignature",
+    "signature": "list(): AIModelNotes[];",
+    "parameters": [],
+    "returnType": "AIModelNotes[]",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "IModelsModule",
+    "name": "byProvider",
+    "file": "dist/src/ai/interfaces.d.ts",
+    "line": 32,
+    "kind": "MethodSignature",
+    "signature": "byProvider(provider: string): AIModelNotes;",
+    "parameters": [
+      {
+        "name": "provider",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "provider: string"
+      }
+    ],
+    "returnType": "AIModelNotes",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannels",
+    "name": "collection",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 57,
+    "kind": "MethodSignature",
+    "signature": "collection(name: string): DatabaseChannelHandle;",
+    "parameters": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "name: string"
+      }
+    ],
+    "returnType": "DatabaseChannelHandle",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannels",
+    "name": "document",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 59,
+    "kind": "MethodSignature",
+    "signature": "document(collection: string, docId: string): DatabaseChannelHandle;",
+    "parameters": [
+      {
+        "name": "collection",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "collection: string"
+      },
+      {
+        "name": "docId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "docId: string"
+      }
+    ],
+    "returnType": "DatabaseChannelHandle",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "subscribe",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 40,
+    "kind": "MethodSignature",
+    "signature": "subscribe(): Promise<void>;",
+    "parameters": [],
+    "returnType": "Promise<void>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "unsubscribe",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 41,
+    "kind": "MethodSignature",
+    "signature": "unsubscribe(): Promise<void>;",
+    "parameters": [],
+    "returnType": "Promise<void>",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "document.created",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 43,
+    "kind": "MethodSignature",
+    "signature": "created(handler: (payload: DatabaseEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "document.updated",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 44,
+    "kind": "MethodSignature",
+    "signature": "updated(handler: (payload: DatabaseEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "document.patched",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 45,
+    "kind": "MethodSignature",
+    "signature": "patched(handler: (payload: DatabaseEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "document.deleted",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 46,
+    "kind": "MethodSignature",
+    "signature": "deleted(handler: (payload: DatabaseEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "document.restored",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 47,
+    "kind": "MethodSignature",
+    "signature": "restored(handler: (payload: DatabaseEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "collection.created",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 50,
+    "kind": "MethodSignature",
+    "signature": "created(handler: (payload: DatabaseCollectionEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseCollectionEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseCollectionEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "DatabaseChannelHandle",
+    "name": "collection.deleted",
+    "file": "dist/src/realtime/channels.d.ts",
+    "line": 51,
+    "kind": "MethodSignature",
+    "signature": "deleted(handler: (payload: DatabaseCollectionEventPayload) => void): void;",
+    "parameters": [
+      {
+        "name": "handler",
+        "type": "(payload: DatabaseCollectionEventPayload) => void",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: (payload: DatabaseCollectionEventPayload) => void"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "WebSocketLike",
+    "name": "send",
+    "file": "dist/src/realtime/websocket.d.ts",
+    "line": 23,
+    "kind": "MethodSignature",
+    "signature": "send(data: string): void;",
+    "parameters": [
+      {
+        "name": "data",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "data: string"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "WebSocketLike",
+    "name": "close",
+    "file": "dist/src/realtime/websocket.d.ts",
+    "line": 24,
+    "kind": "MethodSignature",
+    "signature": "close(code?: number, reason?: string): void;",
+    "parameters": [
+      {
+        "name": "code",
+        "type": "number",
+        "optional": true,
+        "rest": false,
+        "declaration": "code?: number"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "reason?: string"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "MediaSocketLike",
+    "name": "send",
+    "file": "dist/src/media/websocket.d.ts",
+    "line": 29,
+    "kind": "MethodSignature",
+    "signature": "send(data: string): void;",
+    "parameters": [
+      {
+        "name": "data",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "data: string"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  },
+  {
+    "owner": "MediaSocketLike",
+    "name": "close",
+    "file": "dist/src/media/websocket.d.ts",
+    "line": 30,
+    "kind": "MethodSignature",
+    "signature": "close(code?: number, reason?: string): void;",
+    "parameters": [
+      {
+        "name": "code",
+        "type": "number",
+        "optional": true,
+        "rest": false,
+        "declaration": "code?: number"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "reason?: string"
+      }
+    ],
+    "returnType": "void",
+    "verification": "public property/factory-backed interface; shipped implementation inspected"
+  }
+]

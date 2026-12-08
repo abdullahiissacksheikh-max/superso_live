@@ -1,0 +1,1194 @@
+{
+  "package": "superso_flutter_sdk@0.6.0",
+  "counting": {
+    "transports": 4,
+    "distinctUpgradePaths": 2,
+    "generalServerFrames": 9,
+    "generalClientFrameVariants": 7,
+    "databaseEvents": 7,
+    "mediaRoomEvents": 77,
+    "mediaSignalingFrameVariants": 12,
+    "mediaSignalingStreams": 9,
+    "storageEvents": 2
+  },
+  "generalRealtime": {
+    "package": "superso_flutter_sdk@0.5.2",
+    "scope": "RealtimeModule and RealtimeSocket defaults. Media and storage have separate domain inventories.",
+    "handshake": {
+      "transport": "WebSocket upgrade via WebSocketChannel.connect",
+      "path": "/realtime",
+      "base": "resolveUrl(path).replaceFirst(RegExp(\"^http\"), \"ws\")",
+      "query": {
+        "api_key": "nonempty configured API key",
+        "token": "nonempty configured access token",
+        "extra": "RealtimeSocket queryParameters can override defaults"
+      },
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:99-106,215-236,291-319"
+      ]
+    },
+    "states": [
+      {
+        "name": "disconnected",
+        "classification": "local-state",
+        "stream": "onConnectionStateChanged",
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:24-40"
+        ]
+      },
+      {
+        "name": "connecting",
+        "classification": "local-state",
+        "stream": "onConnectionStateChanged",
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:24-40"
+        ]
+      },
+      {
+        "name": "connected",
+        "classification": "local-state",
+        "stream": "onConnectionStateChanged",
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:24-40"
+        ]
+      },
+      {
+        "name": "reconnecting",
+        "classification": "local-state",
+        "stream": "onConnectionStateChanged",
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:24-40"
+        ]
+      },
+      {
+        "name": "closed",
+        "classification": "local-state",
+        "stream": "onConnectionStateChanged",
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:24-40"
+        ]
+      }
+    ],
+    "serverFrames": [
+      {
+        "name": "connected",
+        "direction": "server-to-client",
+        "classification": "handshake",
+        "fields": {
+          "type": "connected",
+          "data": "RealtimeClientInfo JSON map",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames",
+        "notes": "Updates clientInfo. Transport readiness does not await this frame."
+      },
+      {
+        "name": "subscribed",
+        "direction": "server-to-client",
+        "classification": "acknowledgment",
+        "fields": {
+          "type": "subscribed",
+          "id": "String?",
+          "channel": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames"
+      },
+      {
+        "name": "unsubscribed",
+        "direction": "server-to-client",
+        "classification": "acknowledgment",
+        "fields": {
+          "type": "unsubscribed",
+          "id": "String?",
+          "channel": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames"
+      },
+      {
+        "name": "published",
+        "direction": "server-to-client",
+        "classification": "acknowledgment",
+        "fields": {
+          "type": "published",
+          "id": "String?",
+          "channel": "String?",
+          "event": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames"
+      },
+      {
+        "name": "presence_set",
+        "direction": "server-to-client",
+        "classification": "acknowledgment",
+        "fields": {
+          "type": "presence_set",
+          "id": "String?",
+          "channel": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames"
+      },
+      {
+        "name": "event",
+        "direction": "server-to-client",
+        "classification": "application-push",
+        "fields": {
+          "type": "event",
+          "channel": "String?",
+          "event": "String?",
+          "data": "Object?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames",
+        "notes": "The events getter and channel filters select these frames. The seven database bridge names have dedicated typed streams."
+      },
+      {
+        "name": "presence",
+        "direction": "server-to-client",
+        "classification": "presence-push",
+        "fields": {
+          "type": "presence",
+          "channel": "String?",
+          "event": "String?",
+          "data": "Object?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames",
+        "notes": "The presenceEvents getter selects these frames. Payload is left raw."
+      },
+      {
+        "name": "pong",
+        "direction": "server-to-client",
+        "classification": "acknowledgment",
+        "fields": {
+          "type": "pong",
+          "id": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames"
+      },
+      {
+        "name": "error",
+        "direction": "server-to-client",
+        "classification": "server-error",
+        "fields": {
+          "type": "error",
+          "id": "String?",
+          "code": "String?",
+          "message": "String?",
+          "timestamp": "int?"
+        },
+        "source": [
+          "lib/src/realtime/realtime_types.dart:367-441",
+          "lib/src/realtime/realtime_module.dart:332-353,479-485"
+        ],
+        "stream": "frames",
+        "notes": "Null ID maps to the errors stream. A matching non-null ID rejects that operation. Both remain visible on frames."
+      }
+    ],
+    "clientFrames": [
+      {
+        "name": "subscribe",
+        "direction": "client-to-server",
+        "classification": "correlated-operation",
+        "fields": {
+          "type": "subscribe",
+          "channel": "String",
+          "id": "generated String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_module.dart:355-362"
+        ],
+        "expectedAcknowledgment": "subscribed"
+      },
+      {
+        "name": "unsubscribe",
+        "direction": "client-to-server",
+        "classification": "correlated-operation",
+        "fields": {
+          "type": "unsubscribe",
+          "channel": "String",
+          "id": "generated String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_module.dart:364-371"
+        ],
+        "expectedAcknowledgment": "unsubscribed"
+      },
+      {
+        "name": "publish",
+        "direction": "client-to-server",
+        "classification": "correlated-operation",
+        "fields": {
+          "type": "publish",
+          "channel": "String",
+          "event": "String",
+          "data": "optional JSON-compatible Object",
+          "id": "generated String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_module.dart:384-409"
+        ],
+        "expectedAcknowledgment": "published"
+      },
+      {
+        "name": "presence",
+        "direction": "client-to-server",
+        "classification": "correlated-operation",
+        "fields": {
+          "type": "presence",
+          "channel": "String",
+          "status": "PresenceStatus.wireValue",
+          "data": "optional metadata object",
+          "id": "generated String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_module.dart:413-444"
+        ],
+        "expectedAcknowledgment": "presence_set"
+      },
+      {
+        "name": "ping",
+        "direction": "client-to-server",
+        "classification": "correlated-operation",
+        "fields": {
+          "type": "ping",
+          "id": "generated String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_module.dart:321-328"
+        ],
+        "expectedAcknowledgment": "pong"
+      },
+      {
+        "name": "ping",
+        "direction": "client-to-server",
+        "classification": "automatic-heartbeat",
+        "fields": {
+          "type": "ping"
+        },
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:378-389"
+        ],
+        "expectedAcknowledgment": null
+      },
+      {
+        "name": "subscribe",
+        "direction": "client-to-server",
+        "classification": "low-level-auto-subscribe",
+        "fields": {
+          "type": "subscribe",
+          "channel": "String"
+        },
+        "source": [
+          "lib/src/realtime/realtime_socket.dart:232-235"
+        ],
+        "expectedAcknowledgment": null
+      }
+    ],
+    "events": [
+      {
+        "name": "database.document.created",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onDocumentCreated",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.document.updated",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onDocumentUpdated",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.document.patched",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onDocumentPatched",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.document.deleted",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onDocumentDeleted",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.document.restored",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onDocumentRestored",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.collection.created",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onCollectionCreated",
+        "payload": "DatabaseCollectionEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      },
+      {
+        "name": "database.collection.deleted",
+        "classification": "typed-database-push",
+        "wireType": "event",
+        "sdkGetter": "DatabaseChannelHandle.onCollectionDeleted",
+        "payload": "DatabaseCollectionEventPayload",
+        "source": [
+          "lib/src/realtime/realtime_types.dart:255-365",
+          "lib/src/realtime/realtime_module.dart:156-197"
+        ]
+      }
+    ],
+    "correlation": {
+      "field": "id",
+      "defaultTimeoutMs": 10000,
+      "resolution": "Matching non-error frame resolves without checking acknowledgment type. Matching error rejects with mapped error.",
+      "source": [
+        "lib/src/realtime/realtime_module.dart:24-68,263-264,467-477"
+      ]
+    },
+    "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+  },
+  "media": {
+    "package": "superso_flutter_sdk@0.5.2",
+    "realtime": {
+      "path": "/realtime",
+      "channel": "media.<sessionId>",
+      "outboundSubscription": {
+        "type": "subscribe",
+        "channel": "media.<sessionId>"
+      },
+      "eventDecoder": {
+        "type": "MediaEvent",
+        "name": "json['event'] ?? json['type'] ?? ''",
+        "data": "Object?",
+        "raw": "Map<String, dynamic>",
+        "payloadContract": "Generic envelope and public projections only. The package has no per-event payload map.",
+        "typeGuard": "Uses json['event'] as String? ?? json['type'] as String? ?? ''. Invalid casts surface on the stream."
+      },
+      "events": [
+        {
+          "symbol": "MediaSessionEvents.started",
+          "name": "session_started",
+          "source": "lib/src/media/media_events.dart:17",
+          "description": "The session transitioned to live."
+        },
+        {
+          "symbol": "MediaSessionEvents.updated",
+          "name": "session_updated",
+          "source": "lib/src/media/media_events.dart:20",
+          "description": "The session configuration changed (`{session}`)."
+        },
+        {
+          "symbol": "MediaSessionEvents.ended",
+          "name": "session_ended",
+          "source": "lib/src/media/media_events.dart:23",
+          "description": "The session ended (`{ended_reason}`)."
+        },
+        {
+          "symbol": "MediaSessionEvents.archived",
+          "name": "session_archived",
+          "source": "lib/src/media/media_events.dart:26",
+          "description": "The session was archived."
+        },
+        {
+          "symbol": "MediaSessionEvents.roomEmpty",
+          "name": "room_empty",
+          "source": "lib/src/media/media_events.dart:29",
+          "description": "The last participant left."
+        },
+        {
+          "symbol": "MediaSessionEvents.hostLeft",
+          "name": "host_left",
+          "source": "lib/src/media/media_events.dart:32",
+          "description": "The last privileged participant left (`{host_left_at, timeout_sec}`)."
+        },
+        {
+          "symbol": "MediaSessionEvents.hostReturned",
+          "name": "host_returned",
+          "source": "lib/src/media/media_events.dart:35",
+          "description": "A privileged participant came back before the timeout."
+        },
+        {
+          "symbol": "MediaParticipantEvents.joined",
+          "name": "participant_joined",
+          "source": "lib/src/media/media_events.dart:41",
+          "description": "A participant joined."
+        },
+        {
+          "symbol": "MediaParticipantEvents.left",
+          "name": "participant_left",
+          "source": "lib/src/media/media_events.dart:44",
+          "description": "A participant left (`{duration_sec}`)."
+        },
+        {
+          "symbol": "MediaParticipantEvents.reconnected",
+          "name": "participant_reconnected",
+          "source": "lib/src/media/media_events.dart:47",
+          "description": "A participant reconnected within the grace window."
+        },
+        {
+          "symbol": "MediaParticipantEvents.kicked",
+          "name": "participant_kicked",
+          "source": "lib/src/media/media_events.dart:50",
+          "description": "A host kicked a participant."
+        },
+        {
+          "symbol": "MediaParticipantEvents.banned",
+          "name": "participant_banned",
+          "source": "lib/src/media/media_events.dart:53",
+          "description": "A host banned a participant."
+        },
+        {
+          "symbol": "MediaParticipantEvents.mediaStateChanged",
+          "name": "participant_media_state_changed",
+          "source": "lib/src/media/media_events.dart:56",
+          "description": "Camera / microphone / screen state changed."
+        },
+        {
+          "symbol": "MediaParticipantEvents.speakingChanged",
+          "name": "participant_speaking_changed",
+          "source": "lib/src/media/media_events.dart:60",
+          "description": "Speaking state changed (`{participant_id, is_speaking, audio_level, last_spoke_at}`)."
+        },
+        {
+          "symbol": "MediaParticipantEvents.stateChanged",
+          "name": "participant_state_changed",
+          "source": "lib/src/media/media_events.dart:63",
+          "description": "The participant's stage state changed."
+        },
+        {
+          "symbol": "MediaParticipantEvents.roleChanged",
+          "name": "participant_role_changed",
+          "source": "lib/src/media/media_events.dart:66",
+          "description": "The participant's classroom role changed (`{role}`)."
+        },
+        {
+          "symbol": "MediaParticipantEvents.promoted",
+          "name": "participant_promoted",
+          "source": "lib/src/media/media_events.dart:69",
+          "description": "A participant was promoted to publisher."
+        },
+        {
+          "symbol": "MediaParticipantEvents.demoted",
+          "name": "participant_demoted",
+          "source": "lib/src/media/media_events.dart:72",
+          "description": "A participant was demoted to viewer."
+        },
+        {
+          "symbol": "MediaParticipantEvents.muted",
+          "name": "participant_muted",
+          "source": "lib/src/media/media_events.dart:75",
+          "description": "A participant was muted."
+        },
+        {
+          "symbol": "MediaParticipantEvents.unmuted",
+          "name": "participant_unmuted",
+          "source": "lib/src/media/media_events.dart:78",
+          "description": "A participant was unmuted."
+        },
+        {
+          "symbol": "MediaParticipantEvents.forceMuted",
+          "name": "participant_force_muted",
+          "source": "lib/src/media/media_events.dart:81",
+          "description": "A participant was force-muted."
+        },
+        {
+          "symbol": "MediaParticipantEvents.forceMuteCleared",
+          "name": "participant_force_mute_cleared",
+          "source": "lib/src/media/media_events.dart:84",
+          "description": "A force-mute was cleared."
+        },
+        {
+          "symbol": "MediaParticipantEvents.videoHidden",
+          "name": "participant_video_hidden",
+          "source": "lib/src/media/media_events.dart:87",
+          "description": "A participant's video was hidden."
+        },
+        {
+          "symbol": "MediaParticipantEvents.videoVisible",
+          "name": "participant_video_visible",
+          "source": "lib/src/media/media_events.dart:90",
+          "description": "A participant's video was restored."
+        },
+        {
+          "symbol": "MediaParticipantEvents.pinned",
+          "name": "participant_pinned",
+          "source": "lib/src/media/media_events.dart:93",
+          "description": "A participant was pinned."
+        },
+        {
+          "symbol": "MediaParticipantEvents.unpinned",
+          "name": "participant_unpinned",
+          "source": "lib/src/media/media_events.dart:96",
+          "description": "A participant was unpinned."
+        },
+        {
+          "symbol": "MediaParticipantEvents.spotlighted",
+          "name": "participant_spotlighted",
+          "source": "lib/src/media/media_events.dart:99",
+          "description": "A participant was spotlighted."
+        },
+        {
+          "symbol": "MediaParticipantEvents.unspotlighted",
+          "name": "participant_unspotlighted",
+          "source": "lib/src/media/media_events.dart:102",
+          "description": "A participant's spotlight was removed."
+        },
+        {
+          "symbol": "MediaStageEvents.requested",
+          "name": "participant_requested_stage",
+          "source": "lib/src/media/media_events.dart:108",
+          "description": "A participant requested the stage."
+        },
+        {
+          "symbol": "MediaStageEvents.cancelled",
+          "name": "participant_cancelled_request",
+          "source": "lib/src/media/media_events.dart:111",
+          "description": "A participant cancelled a pending request."
+        },
+        {
+          "symbol": "MediaStageEvents.approved",
+          "name": "participant_stage_approved",
+          "source": "lib/src/media/media_events.dart:114",
+          "description": "A stage request was approved."
+        },
+        {
+          "symbol": "MediaStageEvents.rejected",
+          "name": "participant_stage_rejected",
+          "source": "lib/src/media/media_events.dart:117",
+          "description": "A stage request was rejected."
+        },
+        {
+          "symbol": "MediaStageEvents.invited",
+          "name": "participant_invited_to_stage",
+          "source": "lib/src/media/media_events.dart:120",
+          "description": "A host invited a participant onto the stage."
+        },
+        {
+          "symbol": "MediaStageEvents.inviteAccepted",
+          "name": "participant_invite_accepted",
+          "source": "lib/src/media/media_events.dart:123",
+          "description": "A participant accepted a stage invitation."
+        },
+        {
+          "symbol": "MediaStageEvents.inviteDeclined",
+          "name": "participant_invite_declined",
+          "source": "lib/src/media/media_events.dart:126",
+          "description": "A participant declined a stage invitation."
+        },
+        {
+          "symbol": "MediaStageEvents.removed",
+          "name": "participant_removed_stage",
+          "source": "lib/src/media/media_events.dart:129",
+          "description": "A participant was removed from the stage."
+        },
+        {
+          "symbol": "MediaPermissionEvents.cameraRequested",
+          "name": "camera_requested",
+          "source": "lib/src/media/media_events.dart:135",
+          "description": "A participant requested camera access."
+        },
+        {
+          "symbol": "MediaPermissionEvents.microphoneRequested",
+          "name": "microphone_requested",
+          "source": "lib/src/media/media_events.dart:138",
+          "description": "A participant requested microphone access."
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenRequested",
+          "name": "screen_requested",
+          "source": "lib/src/media/media_events.dart:141",
+          "description": "A participant requested screen-share access."
+        },
+        {
+          "symbol": "MediaPermissionEvents.cameraGranted",
+          "name": "camera_permission_granted",
+          "source": "lib/src/media/media_events.dart:144",
+          "description": "Camera access was granted.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.cameraRevoked",
+          "name": "camera_permission_revoked",
+          "source": "lib/src/media/media_events.dart:147",
+          "description": "Camera access was revoked.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.cameraRejected",
+          "name": "camera_permission_rejected",
+          "source": "lib/src/media/media_events.dart:150",
+          "description": "A camera request was rejected.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.microphoneGranted",
+          "name": "microphone_permission_granted",
+          "source": "lib/src/media/media_events.dart:153",
+          "description": "Microphone access was granted.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.microphoneRevoked",
+          "name": "microphone_permission_revoked",
+          "source": "lib/src/media/media_events.dart:156",
+          "description": "Microphone access was revoked.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.microphoneRejected",
+          "name": "microphone_permission_rejected",
+          "source": "lib/src/media/media_events.dart:159",
+          "description": "A microphone request was rejected.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenGranted",
+          "name": "screen_permission_granted",
+          "source": "lib/src/media/media_events.dart:162",
+          "description": "Screen-share access was granted.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenRevoked",
+          "name": "screen_permission_revoked",
+          "source": "lib/src/media/media_events.dart:165",
+          "description": "Screen-share access was revoked.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenRejected",
+          "name": "screen_permission_rejected",
+          "source": "lib/src/media/media_events.dart:168",
+          "description": "A screen-share request was rejected.",
+          "permissionDecision": true
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenShareStarted",
+          "name": "screen_share_started",
+          "source": "lib/src/media/media_events.dart:171",
+          "description": "A screen share started (real labelled track)."
+        },
+        {
+          "symbol": "MediaPermissionEvents.screenShareStopped",
+          "name": "screen_share_stopped",
+          "source": "lib/src/media/media_events.dart:174",
+          "description": "A screen share stopped."
+        },
+        {
+          "symbol": "MediaVoiceEvents.roomStarted",
+          "name": "voice_room.started",
+          "source": "lib/src/media/media_events.dart:180",
+          "description": "The voice room started."
+        },
+        {
+          "symbol": "MediaVoiceEvents.roomUpdated",
+          "name": "voice_room.updated",
+          "source": "lib/src/media/media_events.dart:183",
+          "description": "The voice room configuration changed (`{session}`)."
+        },
+        {
+          "symbol": "MediaVoiceEvents.participantJoined",
+          "name": "voice.participant_joined",
+          "source": "lib/src/media/media_events.dart:186",
+          "description": "A participant joined the voice room."
+        },
+        {
+          "symbol": "MediaVoiceEvents.handRaised",
+          "name": "voice.hand_raised",
+          "source": "lib/src/media/media_events.dart:189",
+          "description": "A hand was raised."
+        },
+        {
+          "symbol": "MediaVoiceEvents.handLowered",
+          "name": "voice.hand_lowered",
+          "source": "lib/src/media/media_events.dart:192",
+          "description": "A hand was lowered."
+        },
+        {
+          "symbol": "MediaVoiceEvents.speakerPromoted",
+          "name": "voice.speaker_promoted",
+          "source": "lib/src/media/media_events.dart:195",
+          "description": "A participant was promoted to speaker."
+        },
+        {
+          "symbol": "MediaVoiceEvents.speakerRemoved",
+          "name": "voice.speaker_removed",
+          "source": "lib/src/media/media_events.dart:198",
+          "description": "A speaker was moved back to listener."
+        },
+        {
+          "symbol": "MediaVoiceEvents.muted",
+          "name": "voice.muted",
+          "source": "lib/src/media/media_events.dart:201",
+          "description": "A participant was muted."
+        },
+        {
+          "symbol": "MediaVoiceEvents.unmuted",
+          "name": "voice.unmuted",
+          "source": "lib/src/media/media_events.dart:204",
+          "description": "A participant was unmuted."
+        },
+        {
+          "symbol": "MediaVoiceEvents.hostChanged",
+          "name": "voice.host_changed",
+          "source": "lib/src/media/media_events.dart:207",
+          "description": "The host changed."
+        },
+        {
+          "symbol": "MediaVoiceEvents.moderatorAdded",
+          "name": "voice.moderator_added",
+          "source": "lib/src/media/media_events.dart:210",
+          "description": "A moderator was added."
+        },
+        {
+          "symbol": "MediaVoiceEvents.moderatorRemoved",
+          "name": "voice.moderator_removed",
+          "source": "lib/src/media/media_events.dart:213",
+          "description": "A moderator was removed."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutCreated",
+          "name": "breakout.created",
+          "source": "lib/src/media/media_events.dart:219",
+          "description": "A breakout room was created (`{room}`)."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutUpdated",
+          "name": "breakout.updated",
+          "source": "lib/src/media/media_events.dart:222",
+          "description": "A breakout room was renamed (`{room}`)."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutClosed",
+          "name": "breakout.closed",
+          "source": "lib/src/media/media_events.dart:225",
+          "description": "A breakout room was closed."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutDeleted",
+          "name": "breakout.deleted",
+          "source": "lib/src/media/media_events.dart:228",
+          "description": "A breakout room was deleted (`{room_id}`)."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutParticipantJoined",
+          "name": "breakout.participant_joined",
+          "source": "lib/src/media/media_events.dart:231",
+          "description": "A participant joined a breakout room (`{room_id}`)."
+        },
+        {
+          "symbol": "MediaRoomEvents.breakoutParticipantLeft",
+          "name": "breakout.participant_left",
+          "source": "lib/src/media/media_events.dart:234",
+          "description": "A participant left a breakout room (`{room_id}`)."
+        },
+        {
+          "symbol": "MediaRoomEvents.waitingJoined",
+          "name": "waiting.participant_joined",
+          "source": "lib/src/media/media_events.dart:237",
+          "description": "A participant entered the waiting room."
+        },
+        {
+          "symbol": "MediaRoomEvents.waitingAdmitted",
+          "name": "waiting.admitted",
+          "source": "lib/src/media/media_events.dart:240",
+          "description": "A waiting participant was admitted."
+        },
+        {
+          "symbol": "MediaRoomEvents.waitingRejected",
+          "name": "waiting.rejected",
+          "source": "lib/src/media/media_events.dart:243",
+          "description": "A waiting participant was rejected."
+        },
+        {
+          "symbol": "MediaRoomEvents.waitingBanned",
+          "name": "waiting.banned",
+          "source": "lib/src/media/media_events.dart:246",
+          "description": "A waiting participant was banned."
+        },
+        {
+          "symbol": "MediaAttendanceEvents.joined",
+          "name": "attendance.joined",
+          "source": "lib/src/media/media_events.dart:252",
+          "description": "Attendance recorded on join."
+        },
+        {
+          "symbol": "MediaAttendanceEvents.left",
+          "name": "attendance.left",
+          "source": "lib/src/media/media_events.dart:255",
+          "description": "Attendance recorded on leave."
+        },
+        {
+          "symbol": "MediaSpeakerQueueEvents.updated",
+          "name": "speaker_queue.updated",
+          "source": "lib/src/media/media_events.dart:261",
+          "description": "The queue changed (`{queue}`)."
+        },
+        {
+          "symbol": "MediaSpeakerQueueEvents.promoted",
+          "name": "speaker_queue.promoted",
+          "source": "lib/src/media/media_events.dart:264",
+          "description": "A speaker was promoted from the queue."
+        },
+        {
+          "symbol": "MediaSpeakerQueueEvents.done",
+          "name": "speaker_queue.done",
+          "source": "lib/src/media/media_events.dart:267",
+          "description": "A speaker's turn ended."
+        }
+      ],
+      "opensOn": "Calling MediaModule.events or on accesses RealtimeSocket.messages before listen."
+    },
+    "signaling": {
+      "path": "/media/signal",
+      "query": {
+        "required": [
+          "session_id",
+          "role"
+        ],
+        "optionalNonEmpty": [
+          "api_key",
+          "token",
+          "participant_token",
+          "breakout_room_id",
+          "display_name",
+          "platform",
+          "sdk_version",
+          "app_version",
+          "network_type"
+        ]
+      },
+      "streams": {
+        "onReady": "MediaSignalingReady",
+        "onOffer": "SessionDescriptionPayload",
+        "onAnswer": "SessionDescriptionPayload",
+        "onIceCandidate": "IceCandidatePayload",
+        "onDisconnect": "MediaSignalingDisconnect",
+        "onSessionEnded": "Map<String, dynamic>?",
+        "onError": "MediaSignalingError",
+        "onAuthMissing": "void",
+        "connectionState": "RealtimeConnectionState"
+      },
+      "frames": [
+        {
+          "direction": "client",
+          "type": "offer",
+          "fields": {
+            "sdp": "String"
+          },
+          "consumer": "sendOffer",
+          "source": "lib/src/media/media_signaling.dart:600\u2013602"
+        },
+        {
+          "direction": "client",
+          "type": "answer",
+          "fields": {
+            "sdp": "String"
+          },
+          "consumer": "sendAnswer",
+          "source": "lib/src/media/media_signaling.dart:604\u2013606"
+        },
+        {
+          "direction": "client",
+          "type": "ice_candidate",
+          "fields": {
+            "candidate": "IceCandidatePayload"
+          },
+          "consumer": "sendIceCandidate",
+          "source": "lib/src/media/media_signaling.dart:608\u2013614"
+        },
+        {
+          "direction": "client",
+          "type": "track_info",
+          "fields": {
+            "track_id": "String",
+            "source": "camera | microphone | screen"
+          },
+          "consumer": "sendTrackInfo",
+          "source": "lib/src/media/media_signaling.dart:616\u2013632"
+        },
+        {
+          "direction": "client",
+          "type": "ping",
+          "fields": {},
+          "consumer": "automatic heartbeat every 15 seconds",
+          "source": "lib/src/media/media_signaling.dart:720\u2013724"
+        },
+        {
+          "direction": "server",
+          "type": "ready",
+          "fields": {
+            "role?": "publisher | subscriber",
+            "ice_servers?": "List<IceServerConfig>",
+            "session_id?": "String",
+            "participant_id?": "String",
+            "participant_token?": "String",
+            "breakout_room_id?": "String",
+            "media_constraints?": "MediaConstraints"
+          },
+          "consumer": "onReady",
+          "source": "lib/src/media/media_signaling.dart:245\u2013301,818\u2013839"
+        },
+        {
+          "direction": "server",
+          "type": "offer",
+          "fields": {
+            "sdp?": "String",
+            "data?": "{sdp?: String}"
+          },
+          "consumer": "onOffer",
+          "source": "lib/src/media/media_signaling.dart:840\u2013844,884\u2013892"
+        },
+        {
+          "direction": "server",
+          "type": "answer",
+          "fields": {
+            "sdp?": "String",
+            "data?": "{sdp?: String}"
+          },
+          "consumer": "onAnswer",
+          "source": "lib/src/media/media_signaling.dart:845\u2013849,884\u2013892"
+        },
+        {
+          "direction": "server",
+          "type": "ice_candidate",
+          "fields": {
+            "candidate?": "IceCandidatePayload",
+            "data?": "IceCandidatePayload"
+          },
+          "consumer": "onIceCandidate",
+          "source": "lib/src/media/media_signaling.dart:850\u2013858"
+        },
+        {
+          "direction": "server",
+          "type": "disconnect",
+          "fields": {
+            "code?": "String",
+            "reason?": "String"
+          },
+          "consumer": "onDisconnect, onSessionEnded when MEDIA_SESSION_ENDED",
+          "source": "lib/src/media/media_signaling.dart:859\u2013869"
+        },
+        {
+          "direction": "server",
+          "type": "error",
+          "fields": {
+            "code?": "String",
+            "error?": "String"
+          },
+          "consumer": "onError",
+          "source": "lib/src/media/media_signaling.dart:870\u2013877"
+        },
+        {
+          "direction": "server",
+          "type": "pong",
+          "fields": {},
+          "consumer": "consumed internally",
+          "source": "lib/src/media/media_signaling.dart:878\u2013880"
+        }
+      ],
+      "iceCandidatePayload": {
+        "candidate": "String",
+        "sdpMid?": "String",
+        "sdpMLineIndex?": "int"
+      },
+      "iceServerConfig": {
+        "urls": "List<String>",
+        "username?": "String",
+        "credential?": "String"
+      },
+      "disconnectCodes": [
+        "MEDIA_KICKED",
+        "MEDIA_BANNED",
+        "MEDIA_SESSION_ENDED",
+        "MEDIA_BREAKOUT_MOVED",
+        "MEDIA_BREAKOUT_CLOSED",
+        "MEDIA_PUBLISH_REVOKED",
+        "MEDIA_LEFT",
+        "MEDIA_SUPERSEDED",
+        "MEDIA_CONNECTION_TIMEOUT"
+      ]
+    },
+    "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+  },
+  "storage": {
+    "package": "superso_flutter_sdk@0.5.2",
+    "connection": {
+      "url": "client.resolveUrl('/realtime').replaceFirst(RegExp('^http'), 'ws')",
+      "query": {
+        "api_key": "nonempty configured project API key",
+        "token": "nonempty current access token"
+      },
+      "queryEncoding": "Uri.encodeQueryComponent",
+      "channel": "storage",
+      "startsOn": "access to StorageModule.events, onUploaded, or onDeleted getter",
+      "onReady": {
+        "type": "subscribe",
+        "channel": "storage"
+      },
+      "awaitsAcknowledgement": false,
+      "heartbeat": {
+        "intervalMs": 30000,
+        "outbound": {
+          "type": "ping"
+        }
+      },
+      "reconnect": {
+        "initialDelayMs": 500,
+        "multiplier": 2,
+        "maxDelayMs": 30000,
+        "maxAttempts": 10,
+        "resubscribes": true,
+        "getterDuringBackoff": "An event getter may initiate a connection immediately."
+      },
+      "cleanup": "Cancel the stream subscription for the listener. disconnectRealtime closes the socket and cancels timers. dispose closes the socket and the controllers permanently.",
+      "evidence": [
+        "lib/src/storage/storage_module.dart:546-550",
+        "lib/src/storage/storage_module.dart:575-601",
+        "lib/src/realtime/realtime_socket.dart:44-82",
+        "lib/src/realtime/realtime_socket.dart:99-106",
+        "lib/src/realtime/realtime_socket.dart:145-181",
+        "lib/src/realtime/realtime_socket.dart:200-241",
+        "lib/src/realtime/realtime_socket.dart:265-395"
+      ],
+      "logger": "Connected URI may include key and token; redact or disable debug logging.",
+      "decoderError": "A non-string event value fails the nullable String cast before the adapter checks for a map-valued data field."
+    },
+    "events": [
+      {
+        "name": "file.uploaded",
+        "direction": "incoming",
+        "payload": {
+          "event": "file.uploaded",
+          "data": "StorageFile JSON map"
+        },
+        "publicStream": "StorageModule.onUploaded",
+        "genericStream": "StorageModule.events",
+        "runtimeGuard": "Text JSON map; event matches and data is a map. No type/channel match.",
+        "evidence": [
+          "lib/src/storage/storage_module.dart:575-601",
+          "lib/src/storage/storage_types.dart:147-165"
+        ]
+      },
+      {
+        "name": "file.deleted",
+        "direction": "incoming",
+        "payload": {
+          "event": "file.deleted",
+          "data": "StorageFile JSON map"
+        },
+        "publicStream": "StorageModule.onDeleted",
+        "genericStream": "StorageModule.events",
+        "runtimeGuard": "Text JSON map; event matches and data is a map. No type/channel match.",
+        "evidence": [
+          "lib/src/storage/storage_module.dart:575-601",
+          "lib/src/storage/storage_types.dart:147-165"
+        ]
+      }
+    ],
+    "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+  },
+  "notificationBoundary": {
+    "package": "superso_flutter_sdk@0.5.2",
+    "scope": "NotificationModule and EventsModule",
+    "realtimeSubscriptions": [],
+    "webSocketFrames": [],
+    "pushCallbacks": [],
+    "eventDefinitions": {
+      "kind": "stored REST resource",
+      "model": "NotificationEvent",
+      "mappingModel": "EventTemplateMapping",
+      "facadeOperations": [
+        "listEvents",
+        "getEvent",
+        "createEvent",
+        "updateEvent",
+        "deleteEvent",
+        "mapTemplates",
+        "updateStatus",
+        "getEventHistory"
+      ],
+      "triggerOperation": "trigger",
+      "triggerAlias": "triggerEvent",
+      "triggerMethod": "POST",
+      "triggerPath": "/notifications/trigger",
+      "triggerKey": "event_key",
+      "dryRunField": "dry_run",
+      "source": [
+        "lib/src/notification/notification_module.dart:482-657,1461-1592",
+        "lib/src/notification/notification_types.dart:755-958"
+      ]
+    },
+    "pushRegistration": {
+      "kind": "REST registration of a caller-supplied device token",
+      "operation": "devices.register",
+      "method": "POST",
+      "path": "/notifications/devices",
+      "source": "lib/src/notification/notification_module.dart:955-1049"
+    },
+    "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+  }
+}

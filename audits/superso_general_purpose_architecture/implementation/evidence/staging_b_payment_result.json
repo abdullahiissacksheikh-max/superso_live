@@ -1,0 +1,121 @@
+{
+  "at": "2026-12-08T13:24:05.074Z",
+  "project": "disposable ARCH-07 B verification",
+  "results": [
+    {
+      "name": "payments:server key can be created",
+      "pass": true,
+      "detail": "201"
+    },
+    {
+      "name": "public key /v1/payment/refund → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/payment/reversal → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/payment/commit → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/payment/cancel → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/stripe/refund → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/stripe/payment-intents/pi_x/capture → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "public key /v1/stripe/payment-intents/pi_x/cancel → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/payment/refund → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/payment/reversal → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/payment/commit → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/payment/cancel → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/stripe/refund → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/stripe/payment-intents/pi_x/capture → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "users:admin key /v1/stripe/payment-intents/pi_x/cancel → 403 TRUSTED_KEY_REQUIRED",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "legacy /v1/v1 refund alias also gated",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "server key passes the scope gate (gateway not configured)",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "invalid token ignored on purchase (no 401)",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "order reference to a missing/unprotected document → 422 ORDER_NOT_PAYABLE",
+      "pass": true,
+      "detail": "422"
+    },
+    {
+      "name": "status of an unrecorded reference → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "Stripe webhook for an unconfigured project → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "Stripe webhook with an invalid project id → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "CORS preflight allows Idempotency-Key",
+      "pass": true,
+      "detail": "origin,content-type,accept,authorization,x-api-key,x-app-version,x-sdk-version,x-device-model,x-platform,idempotency-key,x-media-participant-token"
+    }
+  ]
+}

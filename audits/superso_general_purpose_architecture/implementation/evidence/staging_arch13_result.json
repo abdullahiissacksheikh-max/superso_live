@@ -1,0 +1,120 @@
+{
+  "at": "2026-12-08T13:24:30.161Z",
+  "results": [
+    {
+      "name": "developer login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "second account (super admin) login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "developer creates disposable project",
+      "pass": true,
+      "detail": "201"
+    },
+    {
+      "name": "non-owner GET /payment/gateway → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /payment/gateway not refused",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "non-owner GET /payment/transactions → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /payment/transactions not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /database/rules → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /database/rules not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /database/collections → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /database/collections not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /stripe/gateway → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /stripe/gateway not refused",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "non-owner GET /ai/providers → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /ai/providers not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /storage/buckets → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /storage/buckets not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /notifications/templates → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /notifications/templates not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner GET /api-keys/ → 404",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "owner GET /api-keys/ not refused",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner write refused (404)",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "no session → 401",
+      "pass": true,
+      "detail": "401"
+    }
+  ]
+}

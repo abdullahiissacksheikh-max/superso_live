@@ -1,0 +1,2039 @@
+{
+  "package": "supersosdk@0.6.0",
+  "eventClasses": {
+    "realtimeNamed": 8,
+    "realtimeDatabaseCallbacks": 7,
+    "mediaRoom": 77,
+    "mediaSignaling": 13,
+    "storage": 2
+  },
+  "realtime": {
+    "package": "supersosdk@0.6.0",
+    "scope": "General RealtimeModule transport and database bridge",
+    "handshake": {
+      "method": "WebSocket upgrade",
+      "path": "/realtime",
+      "base": "client.resolveUrl(\"/realtime\").replace(/^http/, \"ws\")",
+      "query": {
+        "api_key": "configured API key, if present",
+        "token": "stored access token, if present"
+      },
+      "source": [
+        "dist/src/realtime/connection.js:183-191",
+        "dist/src/utils/url.js:6-15"
+      ]
+    },
+    "events": [
+      {
+        "name": "connected",
+        "classification": "public-listener",
+        "payload": "ConnectedFrame.data (unknown, declared RealtimeClientInfo separately)",
+        "source": [
+          "dist/src/realtime/connection.js:135-149",
+          "dist/src/realtime/types.d.ts:30-37"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "disconnected",
+        "classification": "public-listener",
+        "payload": "undefined",
+        "source": [
+          "dist/src/realtime/connection.js:171-180"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "event",
+        "classification": "public-listener",
+        "payload": "EventFrame",
+        "source": [
+          "dist/src/realtime/connection.js:160-162",
+          "dist/src/realtime/protocol.d.ts:76-82"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "presence",
+        "classification": "public-listener",
+        "payload": "PresenceFrame",
+        "source": [
+          "dist/src/realtime/connection.js:163-165",
+          "dist/src/realtime/protocol.d.ts:68-74"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "broadcast",
+        "classification": "listed-only",
+        "payload": "none",
+        "source": [
+          "dist/src/realtime/events.js:7-17",
+          "dist/src/realtime/connection.js:134-169"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "Listed by REALTIME_EVENTS, no named dispatch. Use event and filter frame.event."
+      },
+      {
+        "name": "error",
+        "classification": "public-listener",
+        "payload": "SupersoError or ProtocolError",
+        "source": [
+          "dist/src/realtime/connection.js:123-130",
+          "dist/src/realtime/connection.js:151-153",
+          "dist/src/realtime/errors.js:55-79"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "reconnect",
+        "classification": "public-listener",
+        "payload": "{attempt: number}",
+        "source": [
+          "dist/src/realtime/reconnect.js:39-47"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "subscribed",
+        "classification": "public-listener",
+        "payload": "SubscribedFrame",
+        "source": [
+          "dist/src/realtime/connection.js:154-156",
+          "dist/src/realtime/protocol.d.ts:42-47"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "unsubscribed",
+        "classification": "public-listener",
+        "payload": "UnsubscribedFrame",
+        "source": [
+          "dist/src/realtime/connection.js:157-159",
+          "dist/src/realtime/protocol.d.ts:48-53"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "__frame__",
+        "classification": "internal-hook",
+        "payload": "OutboundMessage (runtime also permits unrecognized string type)",
+        "source": [
+          "dist/src/realtime/connection.js:132-133",
+          "dist/src/realtime/messages.js:21-28"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "RAW_FRAME_EVENT constant is exported but the emitter hook is internal."
+      },
+      {
+        "name": "published",
+        "classification": "acknowledgment-only",
+        "payload": "PublishedFrame",
+        "source": [
+          "dist/src/realtime/connection.js:132-168",
+          "dist/src/realtime/protocol.d.ts:54-87",
+          "dist/src/realtime/messages.js:48-62"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "presence_set",
+        "classification": "acknowledgment-only",
+        "payload": "PresenceSetFrame",
+        "source": [
+          "dist/src/realtime/connection.js:132-168",
+          "dist/src/realtime/protocol.d.ts:54-87",
+          "dist/src/realtime/messages.js:48-62"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "pong",
+        "classification": "acknowledgment-only",
+        "payload": "PongFrame",
+        "source": [
+          "dist/src/realtime/connection.js:132-168",
+          "dist/src/realtime/protocol.d.ts:54-87",
+          "dist/src/realtime/messages.js:48-62"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated"
+      },
+      {
+        "name": "database.document.created",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.document.created"
+      },
+      {
+        "name": "database.document.updated",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.document.updated"
+      },
+      {
+        "name": "database.document.patched",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.document.patched"
+      },
+      {
+        "name": "database.document.deleted",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.document.deleted"
+      },
+      {
+        "name": "database.document.restored",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.document.restored"
+      },
+      {
+        "name": "database.collection.created",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseCollectionEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.collection.created"
+      },
+      {
+        "name": "database.collection.deleted",
+        "classification": "filtered-database-callback",
+        "payload": "DatabaseCollectionEventPayload",
+        "source": [
+          "dist/src/realtime/channels.js:43-65",
+          "dist/src/realtime/channels.d.ts:28-56",
+          "dist/src/realtime/types.d.ts:71-94"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "listener": "event",
+        "helper": "handle.collection.deleted"
+      },
+      {
+        "name": "connection.open",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "connection.closed",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "connection.timeout",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "connection.reconnect",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "channel.subscribed",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "channel.unsubscribed",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "presence.join",
+        "classification": "catalogue-literal-only",
+        "payload": "RealtimePresence (declaration comment for presence.join)",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "presence.leave",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "presence.sync",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "broadcast.sent",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "broadcast.received",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "authentication.success",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "authentication.failed",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "heartbeat.ping",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "heartbeat.pong",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      },
+      {
+        "name": "system.shutdown",
+        "classification": "catalogue-literal-only",
+        "payload": "unknown",
+        "source": [
+          "dist/src/realtime/types.d.ts:45-53",
+          "dist/src/realtime/types.d.ts:96"
+        ],
+        "verification": "verified from shipped declarations and/or runtime as indicated",
+        "note": "May be a frame.event value. No dedicated runtime named dispatch."
+      }
+    ],
+    "clientToServerFrames": [
+      {
+        "name": "ping",
+        "type": "PingMessage",
+        "shape": "{type:\"ping\", id}",
+        "expectedAck": "pong",
+        "source": [
+          "dist/src/realtime/realtime.js:57-60",
+          "dist/src/realtime/protocol.d.ts:9-36"
+        ]
+      },
+      {
+        "name": "subscribe",
+        "type": "SubscribeMessage",
+        "shape": "{type:\"subscribe\", channel, id}",
+        "expectedAck": "subscribed",
+        "source": [
+          "dist/src/realtime/channels.js:17-21",
+          "dist/src/realtime/protocol.d.ts:9-36"
+        ]
+      },
+      {
+        "name": "unsubscribe",
+        "type": "UnsubscribeMessage",
+        "shape": "{type:\"unsubscribe\", channel, id}",
+        "expectedAck": "unsubscribed",
+        "source": [
+          "dist/src/realtime/channels.js:22-26",
+          "dist/src/realtime/protocol.d.ts:9-36"
+        ]
+      },
+      {
+        "name": "publish",
+        "type": "PublishMessage",
+        "shape": "{type:\"publish\", channel, event, data?, id}",
+        "expectedAck": "published",
+        "source": [
+          "dist/src/realtime/broadcast.js:17-24",
+          "dist/src/realtime/protocol.d.ts:9-36"
+        ]
+      },
+      {
+        "name": "presence",
+        "type": "PresenceMessage",
+        "shape": "{type:\"presence\", channel, status, data?, id}",
+        "expectedAck": "presence_set",
+        "source": [
+          "dist/src/realtime/presence.js:16-31",
+          "dist/src/realtime/protocol.d.ts:9-36"
+        ]
+      }
+    ],
+    "serverToClientFrames": [
+      {
+        "name": "connected",
+        "type": "ConnectedFrame",
+        "shape": "{type:\"connected\", data: unknown, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "subscribed",
+        "type": "SubscribedFrame",
+        "shape": "{type:\"subscribed\", channel: string, id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "unsubscribed",
+        "type": "UnsubscribedFrame",
+        "shape": "{type:\"unsubscribed\", channel: string, id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "published",
+        "type": "PublishedFrame",
+        "shape": "{type:\"published\", channel: string, event: string, id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "presence_set",
+        "type": "PresenceSetFrame",
+        "shape": "{type:\"presence_set\", channel: string, id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "presence",
+        "type": "PresenceFrame",
+        "shape": "{type:\"presence\", event: string, channel: string, data: unknown, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "event",
+        "type": "EventFrame",
+        "shape": "{type:\"event\", channel: string, event: string, data: unknown, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "pong",
+        "type": "PongFrame",
+        "shape": "{type:\"pong\", id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      },
+      {
+        "name": "error",
+        "type": "ErrorFrame",
+        "shape": "{type:\"error\", code: string, message: string, id?: string, timestamp: number}",
+        "source": [
+          "dist/src/realtime/protocol.d.ts:37-95",
+          "dist/src/realtime/connection.js:123-169"
+        ]
+      }
+    ],
+    "correlation": {
+      "key": "id",
+      "defaultTimeoutMs": 10000,
+      "note": "Any matching non-error frame resolves, any matching error frame rejects. The correlator does not check acknowledgment type.",
+      "source": [
+        "dist/src/realtime/connection.js:9,116-121",
+        "dist/src/realtime/messages.js:35-62"
+      ]
+    },
+    "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+  },
+  "media": {
+    "package": "supersosdk@0.6.0",
+    "realtime": {
+      "channel": "media.<sessionId>",
+      "wire": {
+        "type": "event",
+        "channel": "string",
+        "event": "string",
+        "data": "unknown"
+      },
+      "schemas": {
+        "MediaEventBase": {
+          "extends": [],
+          "fields": {
+            "session_id": {
+              "type": "string",
+              "optional": false
+            }
+          },
+          "source": "dist/src/media/events.d.ts:29"
+        },
+        "ParticipantEventPayload": {
+          "extends": [
+            "MediaEventBase"
+          ],
+          "fields": {
+            "participant_id": {
+              "type": "string",
+              "optional": false
+            },
+            "participant": {
+              "type": "MediaParticipant",
+              "optional": false
+            },
+            "actor_id": {
+              "type": "string | null",
+              "optional": true
+            },
+            "actor_type": {
+              "type": "MediaActorType",
+              "optional": true
+            },
+            "reason": {
+              "type": "string",
+              "optional": true
+            }
+          },
+          "source": "dist/src/media/events.d.ts:38"
+        },
+        "PermissionRequestEventPayload": {
+          "extends": [
+            "ParticipantEventPayload"
+          ],
+          "fields": {
+            "request_id": {
+              "type": "string",
+              "optional": true
+            },
+            "request_type": {
+              "type": "PermissionRequestType",
+              "optional": true
+            }
+          },
+          "source": "dist/src/media/events.d.ts:46"
+        },
+        "VoiceParticipantEventPayload": {
+          "extends": [
+            "ParticipantEventPayload"
+          ],
+          "fields": {
+            "voice_role": {
+              "type": "VoiceRole",
+              "optional": true
+            }
+          },
+          "source": "dist/src/media/events.d.ts:51"
+        },
+        "WaitingDecisionEventPayload": {
+          "extends": [
+            "ParticipantEventPayload"
+          ],
+          "fields": {
+            "entry_id": {
+              "type": "string",
+              "optional": false
+            },
+            "entry": {
+              "type": "WaitingRoomEntry",
+              "optional": false
+            }
+          },
+          "source": "dist/src/media/events.d.ts:55"
+        }
+      },
+      "events": [
+        {
+          "name": "session_started",
+          "payload": "MediaEventBase & { status: MediaSessionStatus; started_at?: string; }",
+          "helpers": [
+            {
+              "method": "onSessionStarted",
+              "source": "dist/src/media/events.js:264"
+            },
+            {
+              "method": "media.onSessionStarted",
+              "source": "dist/src/media/media.js:71"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:60",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "session_updated",
+          "payload": "MediaEventBase & { session: MediaSession; }",
+          "helpers": [
+            {
+              "method": "onSessionUpdated",
+              "source": "dist/src/media/events.js:267"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:64",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "session_ended",
+          "payload": "MediaEventBase & { status: MediaSessionStatus; ended_reason: MediaSessionEndedReason; ended_at?: string; }",
+          "helpers": [
+            {
+              "method": "onSessionEnded",
+              "source": "dist/src/media/events.js:270"
+            },
+            {
+              "method": "media.onSessionEnded",
+              "source": "dist/src/media/media.js:74"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:67",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "session_archived",
+          "payload": "MediaEventBase & { archived_at?: string; }",
+          "helpers": [
+            {
+              "method": "onSessionArchived",
+              "source": "dist/src/media/events.js:273"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:72",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "room_empty",
+          "payload": "MediaEventBase",
+          "helpers": [
+            {
+              "method": "onRoomEmpty",
+              "source": "dist/src/media/events.js:276"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:75",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "host_left",
+          "payload": "MediaEventBase & { host_left_at: string; timeout_sec: number; }",
+          "helpers": [
+            {
+              "method": "onHostLeft",
+              "source": "dist/src/media/events.js:279"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:76",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "host_returned",
+          "payload": "MediaEventBase & { returned_at: string; }",
+          "helpers": [
+            {
+              "method": "onHostReturned",
+              "source": "dist/src/media/events.js:282"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:80",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_joined",
+          "payload": "ParticipantEventPayload & { rejoin: boolean; }",
+          "helpers": [
+            {
+              "method": "onParticipantJoined",
+              "source": "dist/src/media/events.js:286"
+            },
+            {
+              "method": "media.onParticipantJoined",
+              "source": "dist/src/media/media.js:65"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:83",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_left",
+          "payload": "ParticipantEventPayload & { duration_sec: number; reason: string; }",
+          "helpers": [
+            {
+              "method": "onParticipantLeft",
+              "source": "dist/src/media/events.js:289"
+            },
+            {
+              "method": "media.onParticipantLeft",
+              "source": "dist/src/media/media.js:68"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:86",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_reconnected",
+          "payload": "ParticipantEventPayload & { reconnect_count: number; }",
+          "helpers": [
+            {
+              "method": "onParticipantReconnected",
+              "source": "dist/src/media/events.js:292"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:90",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_kicked",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onKicked",
+              "source": "dist/src/media/events.js:295"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:93",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_banned",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onBanned",
+              "source": "dist/src/media/events.js:298"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:94",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_media_state_changed",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMediaStateChanged",
+              "source": "dist/src/media/events.js:301"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:95",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_speaking_changed",
+          "payload": "MediaEventBase & { participant_id: string; is_speaking: boolean; audio_level: number; last_spoke_at?: string | null; }",
+          "helpers": [
+            {
+              "method": "onSpeakingChanged",
+              "source": "dist/src/media/events.js:304"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:96",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_state_changed",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onParticipantStateChanged",
+              "source": "dist/src/media/events.js:307"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:102",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_role_changed",
+          "payload": "ParticipantEventPayload & { role: ClassroomRole; }",
+          "helpers": [
+            {
+              "method": "onRoleChanged",
+              "source": "dist/src/media/events.js:310"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:103",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_requested_stage",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onStageRequested",
+              "source": "dist/src/media/events.js:347"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:106",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_cancelled_request",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onRequestCancelled",
+              "source": "dist/src/media/events.js:350"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:107",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_stage_approved",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onStageApproved",
+              "source": "dist/src/media/events.js:353"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:108",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_stage_rejected",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onStageRejected",
+              "source": "dist/src/media/events.js:356"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:109",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_invited_to_stage",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onInvitedToStage",
+              "source": "dist/src/media/events.js:359"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:110",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_invite_accepted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onStageInviteAccepted",
+              "source": "dist/src/media/events.js:362"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:111",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_invite_declined",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onStageInviteDeclined",
+              "source": "dist/src/media/events.js:365"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:112",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_removed_stage",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onRemovedFromStage",
+              "source": "dist/src/media/events.js:368"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:113",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_promoted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onPromoted",
+              "source": "dist/src/media/events.js:371"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:114",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_demoted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onDemoted",
+              "source": "dist/src/media/events.js:374"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:115",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "camera_requested",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onCameraRequested",
+              "source": "dist/src/media/events.js:377"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:116",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "microphone_requested",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onMicrophoneRequested",
+              "source": "dist/src/media/events.js:380"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:117",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_requested",
+          "payload": "PermissionRequestEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenRequested",
+              "source": "dist/src/media/events.js:383"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:118",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "camera_permission_granted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onCameraPermissionGranted",
+              "source": "dist/src/media/events.js:386"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:120",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "camera_permission_revoked",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onCameraPermissionRevoked",
+              "source": "dist/src/media/events.js:389"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:121",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "camera_permission_rejected",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onCameraPermissionRejected",
+              "source": "dist/src/media/events.js:392"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:122",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "microphone_permission_granted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMicrophonePermissionGranted",
+              "source": "dist/src/media/events.js:395"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:123",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "microphone_permission_revoked",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMicrophonePermissionRevoked",
+              "source": "dist/src/media/events.js:398"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:124",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "microphone_permission_rejected",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMicrophonePermissionRejected",
+              "source": "dist/src/media/events.js:401"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:125",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_permission_granted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenPermissionGranted",
+              "source": "dist/src/media/events.js:404"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:126",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_permission_revoked",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenPermissionRevoked",
+              "source": "dist/src/media/events.js:407"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:127",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_permission_rejected",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenPermissionRejected",
+              "source": "dist/src/media/events.js:410"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:128",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_share_started",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenStarted",
+              "source": "dist/src/media/events.js:413"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:129",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "screen_share_stopped",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onScreenStopped",
+              "source": "dist/src/media/events.js:416"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:130",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_muted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMuted",
+              "source": "dist/src/media/events.js:315"
+            },
+            {
+              "method": "media.onMuted",
+              "source": "dist/src/media/media.js:77"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:131",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_unmuted",
+          "payload": "ParticipantEventPayload & { self?: boolean; }",
+          "helpers": [
+            {
+              "method": "onUnmuted",
+              "source": "dist/src/media/events.js:319"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:133",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_force_muted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onForceMuted",
+              "source": "dist/src/media/events.js:322"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:136",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_force_mute_cleared",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onForceMuteCleared",
+              "source": "dist/src/media/events.js:325"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:137",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_video_hidden",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onVideoHidden",
+              "source": "dist/src/media/events.js:328"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:138",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_video_visible",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onVideoShown",
+              "source": "dist/src/media/events.js:331"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:139",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_pinned",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onPinned",
+              "source": "dist/src/media/events.js:334"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:140",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_unpinned",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onUnpinned",
+              "source": "dist/src/media/events.js:337"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:141",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_spotlighted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onSpotlightOn",
+              "source": "dist/src/media/events.js:340"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:142",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "participant_unspotlighted",
+          "payload": "ParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onSpotlightOff",
+              "source": "dist/src/media/events.js:343"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:143",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice_room.started",
+          "payload": "MediaEventBase & { status: MediaSessionStatus; started_at?: string; }",
+          "helpers": [
+            {
+              "method": "onVoiceRoomStarted",
+              "source": "dist/src/media/events.js:420"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:144",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice_room.updated",
+          "payload": "MediaEventBase & { session: MediaSession; }",
+          "helpers": [
+            {
+              "method": "onVoiceRoomUpdated",
+              "source": "dist/src/media/events.js:423"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:148",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.participant_joined",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onVoiceParticipantJoined",
+              "source": "dist/src/media/events.js:426"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:151",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.hand_raised",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onHandRaised",
+              "source": "dist/src/media/events.js:429"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:152",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.hand_lowered",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onHandLowered",
+              "source": "dist/src/media/events.js:432"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:153",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.speaker_promoted",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onSpeakerPromoted",
+              "source": "dist/src/media/events.js:435"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:154",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.speaker_removed",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onSpeakerRemoved",
+              "source": "dist/src/media/events.js:438"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:155",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.muted",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onMuted",
+              "source": "dist/src/media/events.js:315"
+            },
+            {
+              "method": "media.onMuted",
+              "source": "dist/src/media/media.js:77"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:156",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.unmuted",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onUnmuted",
+              "source": "dist/src/media/events.js:319"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:157",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.host_changed",
+          "payload": "ParticipantEventPayload & { new_host_participant_id: string; }",
+          "helpers": [
+            {
+              "method": "onVoiceHostChanged",
+              "source": "dist/src/media/events.js:441"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:158",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.moderator_added",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onModeratorAdded",
+              "source": "dist/src/media/events.js:444"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:161",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "voice.moderator_removed",
+          "payload": "VoiceParticipantEventPayload",
+          "helpers": [
+            {
+              "method": "onModeratorRemoved",
+              "source": "dist/src/media/events.js:447"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:162",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.created",
+          "payload": "MediaEventBase & { room: BreakoutRoomWithParticipants; }",
+          "helpers": [
+            {
+              "method": "onBreakoutUpdated",
+              "source": "dist/src/media/events.js:457"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:163",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.updated",
+          "payload": "MediaEventBase & { room: BreakoutRoom; }",
+          "helpers": [
+            {
+              "method": "onBreakoutUpdated",
+              "source": "dist/src/media/events.js:457"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:166",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.closed",
+          "payload": "MediaEventBase & { room_id: string; }",
+          "helpers": [
+            {
+              "method": "onBreakoutUpdated",
+              "source": "dist/src/media/events.js:457"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:169",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.deleted",
+          "payload": "MediaEventBase & { room_id: string; }",
+          "helpers": [
+            {
+              "method": "onBreakoutUpdated",
+              "source": "dist/src/media/events.js:457"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:172",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.participant_joined",
+          "payload": "MediaEventBase & { room_id: string; participant_id: string; }",
+          "helpers": [
+            {
+              "method": "onBreakoutParticipantMoved",
+              "source": "dist/src/media/events.js:461"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:175",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "breakout.participant_left",
+          "payload": "MediaEventBase & { room_id?: string; participant_id: string; returned?: boolean; }",
+          "helpers": [
+            {
+              "method": "onBreakoutParticipantMoved",
+              "source": "dist/src/media/events.js:461"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:180",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "waiting.participant_joined",
+          "payload": "ParticipantEventPayload & { entry: WaitingRoomEntry; }",
+          "helpers": [
+            {
+              "method": "onWaitingRoomUpdated",
+              "source": "dist/src/media/events.js:451"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:185",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "waiting.admitted",
+          "payload": "WaitingDecisionEventPayload",
+          "helpers": [
+            {
+              "method": "onWaitingRoomUpdated",
+              "source": "dist/src/media/events.js:451"
+            },
+            {
+              "method": "onAdmitted",
+              "source": "dist/src/media/events.js:454"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:188",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "waiting.rejected",
+          "payload": "WaitingDecisionEventPayload",
+          "helpers": [
+            {
+              "method": "onWaitingRoomUpdated",
+              "source": "dist/src/media/events.js:451"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:189",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "waiting.banned",
+          "payload": "WaitingDecisionEventPayload",
+          "helpers": [
+            {
+              "method": "onWaitingRoomUpdated",
+              "source": "dist/src/media/events.js:451"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:190",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "attendance.joined",
+          "payload": "MediaEventBase & { participant_id: string; event: AttendanceEvent; }",
+          "helpers": [
+            {
+              "method": "onAttendanceUpdated",
+              "source": "dist/src/media/events.js:464"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:191",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "attendance.left",
+          "payload": "MediaEventBase & { participant_id: string; event: AttendanceEvent; duration_sec: number; }",
+          "helpers": [
+            {
+              "method": "onAttendanceUpdated",
+              "source": "dist/src/media/events.js:464"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:195",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "speaker_queue.updated",
+          "payload": "MediaEventBase & { queue: SpeakerQueueEntry[]; }",
+          "helpers": [
+            {
+              "method": "onSpeakerQueueUpdated",
+              "source": "dist/src/media/events.js:467"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:200",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "speaker_queue.promoted",
+          "payload": "MediaEventBase & { entry_id: string; participant_id: string; }",
+          "helpers": [
+            {
+              "method": "onSpeakerQueuePromoted",
+              "source": "dist/src/media/events.js:470"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:203",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        },
+        {
+          "name": "speaker_queue.done",
+          "payload": "MediaEventBase & { entry_id: string; participant_id: string; }",
+          "helpers": [
+            {
+              "method": "onSpeakerQueueDone",
+              "source": "dist/src/media/events.js:473"
+            }
+          ],
+          "declaration": "dist/src/media/events.d.ts:207",
+          "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+        }
+      ]
+    },
+    "signaling": {
+      "path": "/media/signal",
+      "events": [
+        {
+          "name": "open",
+          "payload": "undefined",
+          "helper": "onOpen",
+          "declaration": "dist/src/media/connection.d.ts:102",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "close",
+          "payload": "{ code?: number; reason?: string; disconnectCode?: string; }",
+          "helper": "onClose",
+          "declaration": "dist/src/media/connection.d.ts:104",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "error",
+          "payload": "WebSocketError",
+          "helper": "onError",
+          "declaration": "dist/src/media/connection.d.ts:109",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "disconnect",
+          "payload": "{ code: string; reason: string; }",
+          "helper": "onDisconnect",
+          "declaration": "dist/src/media/connection.d.ts:111",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "terminated",
+          "payload": "{ code: string; reason?: string; }",
+          "helper": "onTerminated",
+          "declaration": "dist/src/media/connection.d.ts:116",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "reconnecting",
+          "payload": "{ attempt: number; delayMs: number; breakoutRoomId?: string; }",
+          "helper": "onReconnecting",
+          "declaration": "dist/src/media/connection.d.ts:120",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "reconnected",
+          "payload": "undefined",
+          "helper": "onReconnected",
+          "declaration": "dist/src/media/connection.d.ts:126",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "reconnect_failed",
+          "payload": "{ attempts: number; }",
+          "helper": "onReconnectFailed",
+          "declaration": "dist/src/media/connection.d.ts:128",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "auth_missing",
+          "payload": "{ sessionId: string; role: SignalingRole; reason: 'no_participant_proof'; }",
+          "helper": "onAuthMissing",
+          "declaration": "dist/src/media/connection.d.ts:132",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "ready",
+          "payload": "MediaReadyInfo",
+          "helper": "onReady",
+          "declaration": "dist/src/media/connection.d.ts:137",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "offer",
+          "payload": "SessionDescriptionPayload",
+          "helper": "onOffer",
+          "declaration": "dist/src/media/connection.d.ts:138",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "answer",
+          "payload": "SessionDescriptionPayload",
+          "helper": "onAnswer",
+          "declaration": "dist/src/media/connection.d.ts:139",
+          "verification": "published declaration and runtime routing"
+        },
+        {
+          "name": "ice_candidate",
+          "payload": "IceCandidatePayload",
+          "helper": "onIceCandidate",
+          "declaration": "dist/src/media/connection.d.ts:140",
+          "verification": "published declaration and runtime routing"
+        }
+      ],
+      "frames": [
+        {
+          "name": "offer",
+          "fields": {
+            "type": {
+              "type": "'offer'",
+              "optional": false
+            },
+            "data": {
+              "type": "SessionDescriptionPayload",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:14",
+          "use": "sendOffer(sdp)",
+          "direction": "client-to-server"
+        },
+        {
+          "name": "answer",
+          "fields": {
+            "type": {
+              "type": "'answer'",
+              "optional": false
+            },
+            "data": {
+              "type": "SessionDescriptionPayload",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:17",
+          "use": "sendAnswer(sdp)",
+          "direction": "client-to-server"
+        },
+        {
+          "name": "ice_candidate",
+          "fields": {
+            "type": {
+              "type": "'ice_candidate'",
+              "optional": false
+            },
+            "data": {
+              "type": "IceCandidatePayload",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:20",
+          "use": "sendIceCandidate(candidate)",
+          "direction": "client-to-server"
+        },
+        {
+          "name": "ping",
+          "fields": {
+            "type": {
+              "type": "'ping'",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:23",
+          "use": "automatic every 15000 ms while open",
+          "direction": "client-to-server"
+        },
+        {
+          "name": "track_info",
+          "fields": {
+            "type": {
+              "type": "'track_info'",
+              "optional": false
+            },
+            "track_id": {
+              "type": "string",
+              "optional": false
+            },
+            "source": {
+              "type": "TrackLabelSource",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:25",
+          "use": "sendTrackInfo(trackId, source)",
+          "direction": "client-to-server"
+        },
+        {
+          "name": "ready",
+          "fields": {
+            "type": {
+              "type": "'ready'",
+              "optional": false
+            },
+            "role": {
+              "type": "SignalingRole",
+              "optional": false
+            },
+            "ice_servers": {
+              "type": "IceServerConfig[]",
+              "optional": true
+            },
+            "session_id": {
+              "type": "string",
+              "optional": false
+            },
+            "participant_id": {
+              "type": "string",
+              "optional": false
+            },
+            "participant_token": {
+              "type": "string",
+              "optional": false
+            },
+            "breakout_room_id": {
+              "type": "string",
+              "optional": true
+            },
+            "media_constraints": {
+              "type": "MediaConstraints",
+              "optional": true
+            },
+            "timestamp": {
+              "type": "number",
+              "optional": true
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:31",
+          "use": "onReady",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "offer",
+          "fields": {
+            "type": {
+              "type": "'offer' | 'answer'",
+              "optional": false
+            },
+            "sdp": {
+              "type": "string",
+              "optional": true
+            },
+            "sdp_type": {
+              "type": "string",
+              "optional": true
+            },
+            "data": {
+              "type": "{ type?: string; sdp?: string; }",
+              "optional": true
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:44",
+          "use": "onOffer",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "answer",
+          "fields": {
+            "type": {
+              "type": "'offer' | 'answer'",
+              "optional": false
+            },
+            "sdp": {
+              "type": "string",
+              "optional": true
+            },
+            "sdp_type": {
+              "type": "string",
+              "optional": true
+            },
+            "data": {
+              "type": "{ type?: string; sdp?: string; }",
+              "optional": true
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:44",
+          "use": "onAnswer",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "ice_candidate",
+          "fields": {
+            "type": {
+              "type": "'ice_candidate'",
+              "optional": false
+            },
+            "candidate": {
+              "type": "IceCandidatePayload",
+              "optional": true
+            },
+            "data": {
+              "type": "{ candidate?: string; sdpMid?: string | null; sdpMLineIndex?: number | null; }",
+              "optional": true
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:54",
+          "use": "onIceCandidate (only if candidateOf succeeds)",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "error",
+          "fields": {
+            "type": {
+              "type": "'error'",
+              "optional": false
+            },
+            "code": {
+              "type": "string",
+              "optional": false
+            },
+            "error": {
+              "type": "string",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:64",
+          "use": "onError",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "disconnect",
+          "fields": {
+            "type": {
+              "type": "'disconnect'",
+              "optional": false
+            },
+            "code": {
+              "type": "string",
+              "optional": false
+            },
+            "reason": {
+              "type": "string",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:74",
+          "use": "onDisconnect",
+          "direction": "server-to-client"
+        },
+        {
+          "name": "pong",
+          "fields": {
+            "type": {
+              "type": "'pong'",
+              "optional": false
+            }
+          },
+          "declaration": "dist/src/media/signaling.d.ts:80",
+          "use": "consumed internally",
+          "direction": "server-to-client"
+        }
+      ]
+    },
+    "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+  },
+  "storage": {
+    "package": "supersosdk@0.6.0",
+    "connection": {
+      "urlExpression": "client.resolveUrl('/realtime').replace(/^http/, 'ws')",
+      "query": {
+        "api_key": "encodeURIComponent(configuredApiKey), only when truthy"
+      },
+      "accessTokenUsed": false,
+      "opensOn": "first onUploaded, onDeleted, or subscribe registration",
+      "global": "WebSocket",
+      "channel": "storage",
+      "openSends": {
+        "type": "subscribe",
+        "channel": "storage"
+      },
+      "waitsForAcknowledgement": false,
+      "automaticReconnect": false,
+      "heartbeat": false,
+      "cleanup": "Per-listener unsubscribe removes only that callback. StorageModule.disconnectRealtime() clears listeners and closes the socket.",
+      "evidence": "dist/src/storage/realtime.js:39-88"
+    },
+    "events": [
+      {
+        "name": "file.uploaded",
+        "direction": "incoming",
+        "publicCallbacks": [
+          "StorageModule.onUploaded",
+          "StorageModule.subscribe",
+          "StorageRealtimeClient.onUploaded",
+          "StorageRealtimeClient.subscribe"
+        ],
+        "payload": {
+          "event": "file.uploaded",
+          "data": "StorageFile"
+        },
+        "runtimeGuard": "Valid JSON string, exact event literal, truthy data; no channel or data-field validation",
+        "evidence": [
+          "dist/src/storage/realtime.js:23-28",
+          "dist/src/storage/realtime.js:64-70",
+          "dist/src/storage/realtime.js:90-102",
+          "dist/src/storage/realtime.d.ts:3-11",
+          "dist/src/storage/types.d.ts:68-93"
+        ],
+        "verification": "runtime source and declarations"
+      },
+      {
+        "name": "file.deleted",
+        "direction": "incoming",
+        "publicCallbacks": [
+          "StorageModule.onDeleted",
+          "StorageModule.subscribe",
+          "StorageRealtimeClient.onDeleted",
+          "StorageRealtimeClient.subscribe"
+        ],
+        "payload": {
+          "event": "file.deleted",
+          "data": "StorageFile"
+        },
+        "runtimeGuard": "Valid JSON string, exact event literal, truthy data; no channel or data-field validation",
+        "evidence": [
+          "dist/src/storage/realtime.js:31-36",
+          "dist/src/storage/realtime.js:64-70",
+          "dist/src/storage/realtime.js:90-102",
+          "dist/src/storage/realtime.d.ts:3-11",
+          "dist/src/storage/types.d.ts:68-93"
+        ],
+        "verification": "runtime source and declarations"
+      }
+    ],
+    "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+  }
+}

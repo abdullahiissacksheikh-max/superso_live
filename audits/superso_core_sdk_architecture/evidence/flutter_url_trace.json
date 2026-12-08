@@ -1,0 +1,910 @@
+[
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST api.superso.live/v1/stripe/refund"
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/auth/login"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/users"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/users/..%2Fauth%2Fme"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/payment/gateway"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/payment/status?reference_id=ref+1%2F%26x"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/purchase"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/reversal"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/preauthorize"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/commit"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/cancel"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/payment/transaction/t%2F1"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/hpp/purchase"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/payment/refund"
+  ]
+ },
+ {
+  "label": "payment.stripe.createPaymentIntent",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/stripe/payment-intents"
+  ]
+ },
+ {
+  "label": "payment.stripe.getPaymentIntent",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/stripe/payment-intents/pi_1"
+  ]
+ },
+ {
+  "label": "payment.stripe.createRefund",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "POST https://evil.example/v1?x=/stripe/refund"
+  ]
+ },
+ {
+  "label": "init",
+  "baseUrl": "",
+  "err": "ValidationError: Superso: `baseUrl` is required to initialize the SDK. (code: VALIDATION_ERROR) [HTTP 400]",
+  "urls": []
+ },
+ {
+  "label": "init",
+  "baseUrl": "   ",
+  "err": null,
+  "urls": []
+ }
+]

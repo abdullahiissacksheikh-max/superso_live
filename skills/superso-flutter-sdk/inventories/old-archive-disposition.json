@@ -1,0 +1,1622 @@
+[
+  {
+    "path": "SKILL.md",
+    "oldSha256": "85ba1d9f6cbe603fd7fca46a8fb012df30942072796bfe1e4e702e2ff088b011",
+    "bytesRead": 2541,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/01-auth.md",
+    "oldSha256": "525d0dd87ba63f549c7fe02afad2e9dd0de9398e0faa9ee8449d1935fdcce862",
+    "bytesRead": 1708,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/auth/auth.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart"
+    ]
+  },
+  {
+    "path": "evaluations/02-database.md",
+    "oldSha256": "dcaf3e097054992557a95a0fa03e8cac68d84a3d00324d3cbcb03cfb5b1f1baa",
+    "bytesRead": 1465,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/database/database_module.dart"
+    ]
+  },
+  {
+    "path": "evaluations/03-realtime.md",
+    "oldSha256": "fd60415eb10796d2ddba1b3eb3119b001dd436a88fcae779d17099fb15a2bbf8",
+    "bytesRead": 2067,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/04-media.md",
+    "oldSha256": "7f9b8ed8b9e9b6205983b10a56f4e5a7f2752a59d7ebf1b9ce7b13c86f2c6457",
+    "bytesRead": 2055,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/media/media.dart",
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "evaluations/05-storage.md",
+    "oldSha256": "9195dc34037dcf483135bd1cac448adbc9a1df87539e42acf54ecab4a1aa95eb",
+    "bytesRead": 1259,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/06-notification.md",
+    "oldSha256": "e76d69dc003e3dd6c0931ef0eea47c034e02b5f7ecefb1f72251b43c65a2f529",
+    "bytesRead": 1666,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/07-payments.md",
+    "oldSha256": "18b1c6574d3dd8bf6f57fb0967e3cdf4e1daa7993779beba91f11b6f7f5d4e3b",
+    "bytesRead": 1169,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart"
+    ]
+  },
+  {
+    "path": "evaluations/08-ai.md",
+    "oldSha256": "77510edd2df1db4edd173341632933a067a9ff6cc3fcce91e0547559f9ef2366",
+    "bytesRead": 1473,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart"
+    ]
+  },
+  {
+    "path": "evaluations/09-core.md",
+    "oldSha256": "ef83b5e46d3eb3fe6cc3349cd19af9b4c471c042ffaed255be299899087e0301",
+    "bytesRead": 3511,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/types/common.dart"
+    ]
+  },
+  {
+    "path": "evaluations/10-independent-qa.md",
+    "oldSha256": "7b89d001ff5518482404dceca14282319fdf52fb615d6bc25ce2eeede91aa997",
+    "bytesRead": 4067,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/FINAL_AUDIT.md",
+    "oldSha256": "6272beabb9d9dce9b1aa9d150e416790960159b5c0fa00894e787e0a783e722b",
+    "bytesRead": 3711,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/UPSTREAM-LICENSE.txt",
+    "oldSha256": "214a41266fb31156a77d20b36dd1395e129b1f4685ce18f20ba1d93869cb3820",
+    "bytesRead": 1064,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-fixture/analysis_options.yaml",
+    "oldSha256": "4db495df50b8c561da267a8ff484df4d756a6ec6275a9870c5b075e157bb71e9",
+    "bytesRead": 99,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-fixture/lib/recipes.dart",
+    "oldSha256": "7d4bd1d5ea0af1348cb3ac3457a6c2c459901fce87cf8525996e849118fc8ae4",
+    "bytesRead": 2773,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-fixture/pubspec.lock",
+    "oldSha256": "597ba377ae88e0fe765617050e3ba4503fe81041cf9a5ffccc8b80fbb56a0aaa",
+    "bytesRead": 7213,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-fixture/pubspec.yaml",
+    "oldSha256": "bcc0c32b5b33c612cb5b5a085c3cfe734983cf6696b2d3de070690b29b881041",
+    "bytesRead": 226,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-fixture/test/acceptance_test.dart",
+    "oldSha256": "8a639156c95f9ffdb86aea0946c76241065c6ae3dad869dd4bf634eb0e887c83",
+    "bytesRead": 8154,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/acceptance-matrix.md",
+    "oldSha256": "4be8a0d190f9937b842074f77d95989e3a43af412208fd8081d8885d365e0467",
+    "bytesRead": 1081,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/coverage-report.md",
+    "oldSha256": "0063dfb1137259ac3845bf5852afa52cd4302809aeb51e9eb43e30da48886148",
+    "bytesRead": 3821,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/fresh-acceptance.md",
+    "oldSha256": "f42ebee4f828017e7b988f36dda816c2a7b80668ed8aec380b35dd0e4b12c234",
+    "bytesRead": 2747,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/limitations.md",
+    "oldSha256": "3057d6e20392ece4757338b3b104f6afb287c565d2f49ec6baf18bde68e8f70c",
+    "bytesRead": 719,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/specialist-reviews.md",
+    "oldSha256": "37bea5d2a19af7ac66c7ab0c839c05679c37599a1b5b9fc72e1a06fb6a94ff4d",
+    "bytesRead": 2835,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/task-board.md",
+    "oldSha256": "c862e0ac7eefce3cc58f83c6521e10be8c7738da595d9d692804d1e191411cbd",
+    "bytesRead": 3382,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "evaluations/update-guide.md",
+    "oldSha256": "e45ebd172a9ece39d67c80d2151269f607610955809aea76bb54e3e475f32a74",
+    "bytesRead": 1060,
+    "classification": "historical 0.5.1 evidence",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/README.md",
+    "oldSha256": "b9c4b76719d514beb5a18245502a6dedd24c32ac463af1693926ebdf77f31ff5",
+    "bytesRead": 1557,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/analysis_options.yaml",
+    "oldSha256": "4db495df50b8c561da267a8ff484df4d756a6ec6275a9870c5b075e157bb71e9",
+    "bytesRead": 99,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/ai_gateways.dart",
+    "oldSha256": "49040a89c29aa457794a0ac92b7491a5c902770380eb8512161883b269b29f0d",
+    "bytesRead": 1406,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/authentication.dart",
+    "oldSha256": "421ad62adce88c4f8acbf6d2217f46fa7e2535d373daa39f0bc09b409a754b3f",
+    "bytesRead": 5395,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/database.dart",
+    "oldSha256": "25a8048d67a0c6a8ce194ae8acb3a12995a9fb23ef19dc89c7e194256a726ce9",
+    "bytesRead": 4781,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/integration.dart",
+    "oldSha256": "7332da820cbc27a8c2a22c2775ec8008b334188b50b374a5d0bc1b58094ab608",
+    "bytesRead": 907,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/media.dart",
+    "oldSha256": "0335bb6e0380a2ae71e39be0556c019964aa4ba935396912586b9921c9e95d61",
+    "bytesRead": 9004,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/notifications.dart",
+    "oldSha256": "9cd5e384adf130dba06d13853da82dc4d76215ce8effa731fa9aa3789e75f144",
+    "bytesRead": 4109,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/payments.dart",
+    "oldSha256": "b65073153ecf00fc08f56754a12ef9351a15edd61f1f1e667a5ab1ddc269e504",
+    "bytesRead": 5729,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/realtime.dart",
+    "oldSha256": "0dfd8f07c70e5fd28fa20aadc0351b8d05d5d5fd2874098106ef9a5fa84237c9",
+    "bytesRead": 2898,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/ai.dart",
+    "oldSha256": "9e0dab27add6f224407380deed55cb48b6a125e266533af36d4682afb50115cf",
+    "bytesRead": 583,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/auth.dart",
+    "oldSha256": "54d58d4f0c3eb9b7150f7ed2aa23f06786e5038406d5e9a4d00ae02fe85e404d",
+    "bytesRead": 6121,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/database.dart",
+    "oldSha256": "5af3f222cc07aa71012ef89dad9ce8ab2deb2f6e2a119b420342ade9a9d1f600",
+    "bytesRead": 4319,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/media.dart",
+    "oldSha256": "42df07328f968a2b948b1df72c78c053482b46b507adb3a271f289aec0e623cf",
+    "bytesRead": 36466,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/notification.dart",
+    "oldSha256": "0dae66b2aebabe13de02588cf5c100ea55178cb6dddd81731b6a79ba9b464727",
+    "bytesRead": 18661,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/payment.dart",
+    "oldSha256": "5ae42af2b0b2ae7f4148fc7f5b45323c8b44b165a21fd159515d0dc84b2f7a12",
+    "bytesRead": 6356,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/realtime.dart",
+    "oldSha256": "3e4cd21e9a05d9994a5baffbbf17f8e82b78caf7c5b3eb7f6aaac14eca29fac3",
+    "bytesRead": 875,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/routes/storage.dart",
+    "oldSha256": "913d26c4dd302d067c35f4c05cfd81a806881b2b946217440c519f7df3a8fa6f",
+    "bytesRead": 2706,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/sdk_scope.dart",
+    "oldSha256": "a4c6b22754f0ebd5c6f022716a32955c46230c35665898da469f006d45206951",
+    "bytesRead": 1289,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/lib/storage.dart",
+    "oldSha256": "78ebd173d7b7a0cc07963da42bf04452b8e48f1b19c9e8e0b53077ab6a6e3a87",
+    "bytesRead": 2998,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/pubspec.lock",
+    "oldSha256": "597ba377ae88e0fe765617050e3ba4503fe81041cf9a5ffccc8b80fbb56a0aaa",
+    "bytesRead": 7213,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/pubspec.yaml",
+    "oldSha256": "285a2951918706a22311789650455c75f72711c61cd4ea83dcd35e14963f3fb7",
+    "bytesRead": 228,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/ai_gateways_test.dart",
+    "oldSha256": "4023318cfe1198f8b8473a8dfe34c21e7d0f2a171edbba34ba5f6ad31bcab521",
+    "bytesRead": 8402,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/authentication_test.dart",
+    "oldSha256": "17dd7fc76c089d9d4480d3c023e74f49627aa07c933fb0723d9010aaa660a4c0",
+    "bytesRead": 11751,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/core_test.dart",
+    "oldSha256": "d48c8abe49d99326ef954ef11fb95a5b915903bd1d94168429f83157e393d4b7",
+    "bytesRead": 7356,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/database_test.dart",
+    "oldSha256": "5ab24a8e85d781cf9209a78ddfcabe506dfcfa72d23dd17c10f6d82cac9704f5",
+    "bytesRead": 9863,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/media_test.dart",
+    "oldSha256": "239186a69781d8f4933f6397ccc607c6bcd0dc71f645da46bbdefada177ae3cf",
+    "bytesRead": 11508,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/notifications_test.dart",
+    "oldSha256": "f6b3ac65e5fe96a6eb782f9738a2e490a096034f42e8daec40860e0a783721b6",
+    "bytesRead": 9129,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/payments_test.dart",
+    "oldSha256": "eacb35cf75b077f9b8e8855fe132c7959bac453658b83f5bb8bd559243ffb767",
+    "bytesRead": 12549,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/realtime_test.dart",
+    "oldSha256": "790e854bad7831ace7686b34e2fe985c350c986a5bfe6736140c6897e02b6809",
+    "bytesRead": 10883,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "examples/test/storage_test.dart",
+    "oldSha256": "8fe0199b89a7ec7b91abb2b6f04d270131e945d9282788c59f7acbe8a4e590c2",
+    "bytesRead": 11327,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "inventories/coverage.json",
+    "oldSha256": "343db93445b6896cadce02662039a2eedef5af12020525f6d7f52adebbfeb6bd",
+    "bytesRead": 1826,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "inventories/dispatch-helper-calls.json",
+    "oldSha256": "abe60f492b2712e8cce2660c3cd8406ac830b1042aae1fe59c13b9b3aca5aed4",
+    "bytesRead": 61266,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_module.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/payment/payment_module.dart"
+    ]
+  },
+  {
+    "path": "inventories/http-dispatches.json",
+    "oldSha256": "836aa80e82b664f603d9231bb1899d13ac610a8824f9ccabc369c12bb38eea80",
+    "bytesRead": 162361,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/storage/storage_module.dart"
+    ]
+  },
+  {
+    "path": "inventories/http-routes.json",
+    "oldSha256": "090cd492504e5b4246d9565627155453b141afd9bddbbfc7e9c07a3c70b190af",
+    "bytesRead": 145565,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/storage/storage_module.dart"
+    ]
+  },
+  {
+    "path": "inventories/internal-library-declarations.json",
+    "oldSha256": "0e21bb2b92af0cdeebb44cb984122e6778b420c4a1c7202a5ca44aa74b34375e",
+    "bytesRead": 5550,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/auth_decoders.dart",
+      "lib/src/auth/session_capture.dart",
+      "lib/src/utils/mime.dart"
+    ]
+  },
+  {
+    "path": "inventories/libraries.json",
+    "oldSha256": "124deda7f5b184337f5aeea32faa464cb675f653ebd2ccd17131e382df3ecd10",
+    "bytesRead": 49142,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai.dart",
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/auth.dart",
+      "lib/src/auth/auth_decoders.dart",
+      "lib/src/auth/auth_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/auth/otp.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_capture.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/tokens_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/database/database.dart",
+      "lib/src/database/database_errors.dart",
+      "lib/src/database/database_filters.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/database/database_types.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/interfaces/sdk_module.dart",
+      "lib/src/media/media.dart",
+      "lib/src/media/media_errors.dart",
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/media/media_state_control.dart",
+      "lib/src/media/media_tokens.dart",
+      "lib/src/media/media_types.dart",
+      "lib/src/notification/notification.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/payment/payment.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart",
+      "lib/src/realtime/realtime.dart",
+      "lib/src/realtime/realtime_errors.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage.dart",
+      "lib/src/storage/storage_errors.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart",
+      "lib/src/types/common.dart",
+      "lib/src/utils/mime.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "inventories/media-contracts.json",
+    "oldSha256": "c18ac5b133f39ab702a9292100c5e80edb32ed76a68a6dba33e097881cb78ef9",
+    "bytesRead": 23423,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_signaling.dart"
+    ]
+  },
+  {
+    "path": "inventories/models-and-types.json",
+    "oldSha256": "8b9615475be1984bea046720e045054d33fe21a6a870277007572eab4eddb485",
+    "bytesRead": 1191035,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/auth_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/auth/otp.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/tokens_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/database/database_errors.dart",
+      "lib/src/database/database_filters.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/database/database_types.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/interfaces/sdk_module.dart",
+      "lib/src/media/media_errors.dart",
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/media/media_state_control.dart",
+      "lib/src/media/media_tokens.dart",
+      "lib/src/media/media_types.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart",
+      "lib/src/realtime/realtime_errors.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage_errors.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart",
+      "lib/src/types/common.dart"
+    ]
+  },
+  {
+    "path": "inventories/notification-events.json",
+    "oldSha256": "c8f93f7dc8fe64ec114efd7d3a7859ec9b692d96ef1577b71200e52e9ad459b9",
+    "bytesRead": 1145,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart"
+    ]
+  },
+  {
+    "path": "inventories/provenance.json",
+    "oldSha256": "44de3ab7c7bdba04b5f0403f56e25d6d94c7b6a655cc505b62fbbf43a8c2a45c",
+    "bytesRead": 11919,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai.dart",
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/auth.dart",
+      "lib/src/auth/auth_decoders.dart",
+      "lib/src/auth/auth_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/auth/otp.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_capture.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/tokens_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/database/database.dart",
+      "lib/src/database/database_errors.dart",
+      "lib/src/database/database_filters.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/database/database_types.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/interfaces/sdk_module.dart",
+      "lib/src/media/media.dart",
+      "lib/src/media/media_errors.dart",
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/media/media_state_control.dart",
+      "lib/src/media/media_tokens.dart",
+      "lib/src/media/media_types.dart",
+      "lib/src/notification/notification.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/payment/payment.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart",
+      "lib/src/realtime/realtime.dart",
+      "lib/src/realtime/realtime_errors.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage.dart",
+      "lib/src/storage/storage_errors.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart",
+      "lib/src/types/common.dart",
+      "lib/src/utils/mime.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "inventories/public-api.json",
+    "oldSha256": "4d1b9e540536c885a96596e3982ccde635cadaa171180822537b137bd8ff67ac",
+    "bytesRead": 1204590,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/auth_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/auth/otp.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/tokens_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/database/database_errors.dart",
+      "lib/src/database/database_filters.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/database/database_types.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/interfaces/sdk_module.dart",
+      "lib/src/media/media_errors.dart",
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/media/media_state_control.dart",
+      "lib/src/media/media_tokens.dart",
+      "lib/src/media/media_types.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart",
+      "lib/src/realtime/realtime_errors.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage_errors.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart",
+      "lib/src/types/common.dart",
+      "lib/src/utils/mime.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "inventories/realtime-events.json",
+    "oldSha256": "d1f3cb215ad81c6e68d627bf13a7f7135378e735dff9d9baab40825d462faed8",
+    "bytesRead": 11654,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart"
+    ]
+  },
+  {
+    "path": "inventories/serialization.json",
+    "oldSha256": "3de780202b4fb1027ead7152084b5dceb3fdb9b43861e707fbfcaa5f366f3f08",
+    "bytesRead": 68691,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/database/database_filters.dart",
+      "lib/src/database/database_types.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/media/media_types.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/payment/payment_types.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart",
+      "lib/src/types/common.dart"
+    ]
+  },
+  {
+    "path": "inventories/storage-events.json",
+    "oldSha256": "0e47c1bf20f9c3d1b4df4576001aeef84fbf9b1fa71dbcac50dc557d791fe335",
+    "bytesRead": 2728,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart"
+    ]
+  },
+  {
+    "path": "inventories/transport-sites.json",
+    "oldSha256": "46b766abd35a98457e46979c89e27397190aa5765f25e79047ca40af16995105",
+    "bytesRead": 1935,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "inventories/websocket-events.json",
+    "oldSha256": "a4ff68f71f41e945885e23d759436d6ef9286382ab71c5077571f87321fa7dad",
+    "bytesRead": 41745,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_signaling.dart",
+      "lib/src/notification/notification_module.dart",
+      "lib/src/notification/notification_types.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/realtime/realtime_types.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/storage/storage_types.dart"
+    ]
+  },
+  {
+    "path": "references/ai-gateways.md",
+    "oldSha256": "128fb70a2907dcc4e0d504b63b41383fe8dee675c76a0802e0bf698eb7c4074e",
+    "bytesRead": 8524,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/types/common.dart"
+    ]
+  },
+  {
+    "path": "references/api/ai/ai_module.md",
+    "oldSha256": "3d589192fc21a7a5d9ea1759c625e3d72c189c8c0dff815ab190a36698d4ef05",
+    "bytesRead": 7723,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/ai/index.md",
+    "oldSha256": "4b70c0dbb5a31c7201dbeeb356edb1917caa95cfbe333eb8652f968bcb30cf2e",
+    "bytesRead": 311,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/auth/auth_module.md",
+    "oldSha256": "d1cbccc1b489465643af918a3921ef28726a474d003ad85c16eb53bbd95a05bb",
+    "bytesRead": 2355,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/auth_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/auth_types.md",
+    "oldSha256": "4709add65eac9615fa0682b4900a8e22d4d2090b35fdf5390d548a7c34861e68",
+    "bytesRead": 8602,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/auth_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/email_module.md",
+    "oldSha256": "4a850721db5fd18be0f034a73e425f3e8c5228e22b5f006732f0a38caa781eed",
+    "bytesRead": 1434,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/email_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/index.md",
+    "oldSha256": "e2de49933162c59b02b7d7b348136228c35322e85c2ef06aaccc24ee9f82f310",
+    "bytesRead": 876,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/auth/oauth_module.md",
+    "oldSha256": "de2ff77380d7d7ac1198d2aafaccb4723e648b02d203900552d87daf28501218",
+    "bytesRead": 1007,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/oauth_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/otp.md",
+    "oldSha256": "95d0ef7d235094595285b4ae898d8b5800d1fbde09ec6f0051962539e917bab9",
+    "bytesRead": 690,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/otp.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/password_module.md",
+    "oldSha256": "8978001a2f37ac1f0193e4edc3a8f3895975023d32df3d0da800c86e93359cd1",
+    "bytesRead": 679,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/password_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/phone_module.md",
+    "oldSha256": "6ba1bf1977ee85c07d7e0decb85cdc4662ffab76b38244829234e23c6b79aa9f",
+    "bytesRead": 1044,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/phone_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/profile_module.md",
+    "oldSha256": "6a5c52d0dd62a409972cac57af15e7e391d78a82b5d806a3bcfc3fee54fc0740",
+    "bytesRead": 517,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/profile_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/session_module.md",
+    "oldSha256": "7e34f8846f154ed85be5806ff772cc0074cbae7640364f425f825978cca68ea8",
+    "bytesRead": 1156,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/session_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/tokens_module.md",
+    "oldSha256": "2dfb707cd49979a7f16628dfee7bd70008226c2a60c04404da0d42ed069898b3",
+    "bytesRead": 926,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/tokens_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/auth/user_module.md",
+    "oldSha256": "d79ca4d83f72dc02e4625314d58ecccf2e98488c2f5469ec95e7e0afecee7d79",
+    "bytesRead": 941,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/user_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/client/index.md",
+    "oldSha256": "0e7bdaeb08d9b380fe2743159ce1a9faddc322e4201923ac2499f9abc1b4d79b",
+    "bytesRead": 118,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/client/superso_http_client.md",
+    "oldSha256": "08cea7c847b8d0d5122c3e8afdf79e65ea0cf0fe9b1f0e2c399f90898c674824",
+    "bytesRead": 2295,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart"
+    ]
+  },
+  {
+    "path": "references/api/config/index.md",
+    "oldSha256": "fd4db2c3d4d98ab259a7966fd3e761d6c3dc6ece61cbfd260f0bb76b26ab5e47",
+    "bytesRead": 245,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/config/superso_config.md",
+    "oldSha256": "748a53994525258079c00790e12ac55808fa9a1a3a751a29af21cfd7825afe7d",
+    "bytesRead": 5022,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/config/superso_config.dart"
+    ]
+  },
+  {
+    "path": "references/api/core/index.md",
+    "oldSha256": "8b587b092bcf6603d8c72504aedc2950b10322285a95c51f75a24635ed394ee0",
+    "bytesRead": 106,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/core/superso_flutter_sdk.md",
+    "oldSha256": "1ee025a415951c6b2b03e8c6940037aad2d1c253f95c8d2e89018809970c9c07",
+    "bytesRead": 1856,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/database/database_errors.md",
+    "oldSha256": "729719bc7cb48a783f12951fcfb369142327cbb1698a793f2a8adb8d1dad6365",
+    "bytesRead": 2974,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/database/database_errors.dart"
+    ]
+  },
+  {
+    "path": "references/api/database/database_filters.md",
+    "oldSha256": "fa42cd041083bcd47d1144981696b33d902d5cfcb85e6a6b26a436ea0f21d1d8",
+    "bytesRead": 3153,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/database/database_filters.dart"
+    ]
+  },
+  {
+    "path": "references/api/database/database_module.md",
+    "oldSha256": "6b0020ad28bf14e7e69164ab7eea50e12a5ebf19f3123f7f68778f83554227bb",
+    "bytesRead": 5239,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/database/database_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/database/database_types.md",
+    "oldSha256": "7e84fe3f366fbc81abc4637eec96e3a1401900a672d76769d25cd5d1f5d7a07c",
+    "bytesRead": 9661,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/database/database_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/database/index.md",
+    "oldSha256": "21d3cd8435f33b42af1a622c152f51e328d0dbfb9f1e4e5aabd9f85f3ec6d822",
+    "bytesRead": 1009,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/errors/index.md",
+    "oldSha256": "fef0c5541f16d5d031ac9d9b5e0ed94c0eddf0603c53a78998afc5a10b608d26",
+    "bytesRead": 284,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/errors/superso_error.md",
+    "oldSha256": "c2252a7e9068ac324a9ccb5c207db423d6a275d1c8a2a2a0c1a1d58a7be82384",
+    "bytesRead": 3372,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/errors/superso_error.dart"
+    ]
+  },
+  {
+    "path": "references/api/index.md",
+    "oldSha256": "f457ee9b12530500b7450a7e126f3866689b1194637666c31d65e2c36dbf167e",
+    "bytesRead": 1163,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/interfaces/index.md",
+    "oldSha256": "31da38a024b2b367f8fd13d843d4591938a867ab099cb3c3e50dc49b2fbd9b27",
+    "bytesRead": 110,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/interfaces/sdk_module.md",
+    "oldSha256": "88bbc739a6a09d8115b12783db0ab11702aeba12f21d02b68a2acd4f9432e37c",
+    "bytesRead": 585,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/interfaces/sdk_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/index.md",
+    "oldSha256": "ec517f08dc79c09d0beaef279a7d2ef3d6793b28514f07edf362e5614b664ea0",
+    "bytesRead": 2087,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/media/media_errors.md",
+    "oldSha256": "424c4c47799c52c03931e2fce8530b180b172f13d5d7d05c6090020aa83ac9ae",
+    "bytesRead": 4872,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_errors.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_events.md",
+    "oldSha256": "30e167ed1d4e394d6dc9a6396b0ef0ccb7f2e4d113fb400cd593bfcac597fa59",
+    "bytesRead": 11795,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_events.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_module.md",
+    "oldSha256": "2703fdbbf7bae0d5e8d3a570735a9b0fb2e63ad50c772f8450def239eef86bb4",
+    "bytesRead": 22054,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_signaling.md",
+    "oldSha256": "23c13950026efd05c5a347033a74aaa38bad0c40d2cfeb352c12d28f98ced9fa",
+    "bytesRead": 9522,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_signaling.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_state_control.md",
+    "oldSha256": "26f35f53cc4e7a384181b0cc39201503061c47dde7e98a9b20397de23dd5ef41",
+    "bytesRead": 5591,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_state_control.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_tokens.md",
+    "oldSha256": "dce5732c14dbd85278cf912bfe22236c5437913f7baa77575fdf8ac4e46e88e9",
+    "bytesRead": 1680,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_tokens.dart"
+    ]
+  },
+  {
+    "path": "references/api/media/media_types.md",
+    "oldSha256": "af5ff23a63c877cd6087c95348d4ef26de5f5ff6f022aa372016daac37628966",
+    "bytesRead": 30891,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/notification/index.md",
+    "oldSha256": "930407162d831d973636dcbc80f46b8d964fafac8cf3b9bca760d21e30c87000",
+    "bytesRead": 1082,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/notification/notification_module.md",
+    "oldSha256": "9c4cc0adc582e63423539a24cf64702c9ea8590c313046a0aaaeed98f1e4a369",
+    "bytesRead": 14593,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/notification/notification_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/notification/notification_types.md",
+    "oldSha256": "4c33dc8fc69695e7c262225d5a7ed99d2b98f177aaa02ef55937253369e3acb8",
+    "bytesRead": 26959,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/notification/notification_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/payment/index.md",
+    "oldSha256": "99bfe5cceaa6ea171e47fb4d3a2ebed999afcba72dfdd189d9f0beeca7300e1e",
+    "bytesRead": 688,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/payment/payment_module.md",
+    "oldSha256": "214be56959a4725090e808d3ca8630e8ca19368b29937ef62bb0b6a7b58257ba",
+    "bytesRead": 6193,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/payment/payment_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/payment/payment_types.md",
+    "oldSha256": "3ec5ebfe684fe7c12f1f453ca19b1030fa5f765d8c8c6b58ccb1d12ce4c7810a",
+    "bytesRead": 13133,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/payment/payment_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/realtime/index.md",
+    "oldSha256": "9fcc5c6f08b1ff1afc777bd62976d71a754bf793e89eb79e107338031f3ec4f7",
+    "bytesRead": 791,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/realtime/realtime_errors.md",
+    "oldSha256": "9418fff11f9ef8af4766b04ed860e4f9ed799f53d7cbf153b94525867432218e",
+    "bytesRead": 2204,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_errors.dart"
+    ]
+  },
+  {
+    "path": "references/api/realtime/realtime_module.md",
+    "oldSha256": "f0f86fde97fc7e3cf9e31e7754480ab7943fe65e6f293325cfed40fce355b265",
+    "bytesRead": 5013,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/realtime/realtime_socket.md",
+    "oldSha256": "0dab818a2531249a2456f12f483cb6823f2635e54f91c931f8ec4dd588f3c1fe",
+    "bytesRead": 2717,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "references/api/realtime/realtime_types.md",
+    "oldSha256": "4a7ed58f308b7ce8aceabd9ba7277b98488bc354d828048ca46ea8be365a9500",
+    "bytesRead": 8288,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/storage/index.md",
+    "oldSha256": "360756ea201bd2042b49fb74cdcd3815ba65fe8303187b90288a611a2f62c37c",
+    "bytesRead": 919,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/storage/storage_errors.md",
+    "oldSha256": "d120c6687cef451f06b2a5efcbf79c295127a16e4ebdd9e5a8d4283007db6340",
+    "bytesRead": 2809,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/storage/storage_errors.dart"
+    ]
+  },
+  {
+    "path": "references/api/storage/storage_module.md",
+    "oldSha256": "4b33b0cdb6394a73106139efbc8afce32630aafd7c2a44f9ccb38af15b7e6828",
+    "bytesRead": 6100,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/storage/storage_module.dart"
+    ]
+  },
+  {
+    "path": "references/api/storage/storage_types.md",
+    "oldSha256": "c2fe8b390959a9897e39561ddc1e0256e43b2c03dfc4626dfabc354425f46f48",
+    "bytesRead": 18044,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/storage/storage_types.dart"
+    ]
+  },
+  {
+    "path": "references/api/types/common.md",
+    "oldSha256": "fffe7e007dadbaacd07891f05a460b253f6d0a6112cc53ebd982b7ec21525d1e",
+    "bytesRead": 3545,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/types/common.dart"
+    ]
+  },
+  {
+    "path": "references/api/types/index.md",
+    "oldSha256": "e9879ce1aa993ffad7a94cb30cc4070c4aab46b620d063b77b4cd2063cc1d2a2",
+    "bytesRead": 165,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/utils/index.md",
+    "oldSha256": "e7443351d7381c2250088fc38320d62dbcf361dc1830712f0a3c0bdd21c2a7d8",
+    "bytesRead": 169,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/api/utils/mime.md",
+    "oldSha256": "06074f40b453c9ee824bfd5a16703918e3b0ef9a8b39119dd6509f7209edc452",
+    "bytesRead": 472,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/utils/mime.dart"
+    ]
+  },
+  {
+    "path": "references/api/utils/url.md",
+    "oldSha256": "a106feb3c239f2db8dfae207b93d6ffe31927bba7ff6ba0fa8b7e3d1d87b1bb4",
+    "bytesRead": 572,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "references/authentication.md",
+    "oldSha256": "ef4e09fe16cb228d5e9bac09ba2a11fc9959f46bad686e2a83f749bd3a70b055",
+    "bytesRead": 15223,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/auth/auth_decoders.dart",
+      "lib/src/auth/auth_module.dart",
+      "lib/src/auth/auth_types.dart",
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/oauth_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/user_module.dart",
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/types/common.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "references/configuration.md",
+    "oldSha256": "2fbe8a0563a5a116d54cdd7b41d0b2a70cb6ee0ea74be17f09c07d60d4033aea",
+    "bytesRead": 1947,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "references/database.md",
+    "oldSha256": "f009b74ff70ab3c911cb08a75d5e258930c5b1c5af9090c7a4962f6e74f90709",
+    "bytesRead": 12717,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/database/database_module.dart",
+      "lib/src/realtime/realtime_module.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "references/http/ai.md",
+    "oldSha256": "e3f62b10f455858ebf26289db27e98e43fc08ea4a2ba5e0ea9b7619ce80f6fc4",
+    "bytesRead": 659,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/ai/ai_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/auth.md",
+    "oldSha256": "c1e18077b5c735b0cd81b250e3ee01ae38d2fab1eb778d6894877f6cd05873af",
+    "bytesRead": 3515,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/auth/email_module.dart",
+      "lib/src/auth/password_module.dart",
+      "lib/src/auth/phone_module.dart",
+      "lib/src/auth/profile_module.dart",
+      "lib/src/auth/session_module.dart",
+      "lib/src/auth/user_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/database.md",
+    "oldSha256": "f809c9ce50b567ee655032430437c65c6873a1fa17152b5add6d471fa025b046",
+    "bytesRead": 3375,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/database/database_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/index.md",
+    "oldSha256": "2118b698736ac942cdd6106fbf5beaaffad2d27670b1fd7d716b7a7308701e5d",
+    "bytesRead": 970,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/http/media.md",
+    "oldSha256": "9f88fe74f047e186dd37e104342873266ccd9d1848728b7ff04d698b289917b2",
+    "bytesRead": 19479,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/media/media_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/notification.md",
+    "oldSha256": "aad152332ff73a676cf5d1384d1aba67061f4a5f86f8f25ae828c0a6052a9d83",
+    "bytesRead": 9839,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/notification/notification_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/payment.md",
+    "oldSha256": "18c9350ed40a05dea5885b4f81f2d67917cbe1adc0146234583d1eccd120108c",
+    "bytesRead": 3010,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/payment/payment_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/realtime.md",
+    "oldSha256": "bfe943fe7e892ab04936582e121cb426f2e0df33dfed6f8f75944ed1f24b4796",
+    "bytesRead": 993,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/realtime/realtime_module.dart"
+    ]
+  },
+  {
+    "path": "references/http/storage.md",
+    "oldSha256": "f5d497063e575c87ef86130df4cd8c98c0a3b8438c9a79c0dc00f4039c1f8472",
+    "bytesRead": 2030,
+    "classification": "regenerated from 0.5.2",
+    "sourcePathMentions": [
+      "lib/src/storage/storage_module.dart"
+    ]
+  },
+  {
+    "path": "references/initialization.md",
+    "oldSha256": "399ff75431cffdf366c8855dca444797bc1d67e461666f47ce0aec0f074d8af8",
+    "bytesRead": 1653,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart"
+    ]
+  },
+  {
+    "path": "references/installation.md",
+    "oldSha256": "ce8cb60ea10f61fc6e9cb35544b639b36174a6b11bd200c5139e7b591307978b",
+    "bytesRead": 910,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/media-controls.md",
+    "oldSha256": "901c2efdf7540decff4017bee8ed3e984d48ec2851eb70156b45f73c4cfe9ce1",
+    "bytesRead": 2734,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/media/media_state_control.dart"
+    ]
+  },
+  {
+    "path": "references/media-events.md",
+    "oldSha256": "cbbfb0a0fb4d27edf5d1357f827cebd344c9d920d0cba74da987cf8a26e3cdea",
+    "bytesRead": 9468,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/media/media_events.dart",
+      "lib/src/media/media_module.dart"
+    ]
+  },
+  {
+    "path": "references/media-signaling.md",
+    "oldSha256": "afd26d7841bc450bd5ab33f11fab84ea5e5c3e251dfcba1b01961c522120c670",
+    "bytesRead": 6943,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/media/media_signaling.dart",
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "references/media.md",
+    "oldSha256": "dab36c7f4fd57030f482c33b370ca250f4bf780095b77efc44271085b532903f",
+    "bytesRead": 8426,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/media/media_module.dart",
+      "lib/src/realtime/realtime_socket.dart"
+    ]
+  },
+  {
+    "path": "references/notifications.md",
+    "oldSha256": "88b8ba2db0f689ce2907c94dea4ff48de4f9beeb99ce2d9801e8693584a64433",
+    "bytesRead": 10624,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/notification/notification_module.dart"
+    ]
+  },
+  {
+    "path": "references/payments.md",
+    "oldSha256": "9f93ccff538138c0eaff35cb953af637839c24119c5141474a513697f410e7b4",
+    "bytesRead": 12451,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/payment/payment_module.dart",
+      "lib/src/payment/payment_types.dart"
+    ]
+  },
+  {
+    "path": "references/platform-compatibility.md",
+    "oldSha256": "f7c4570809854445b0b6ae04c6512fdefe35511278eb4dfd8293f47a93c35249",
+    "bytesRead": 1086,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "references/realtime.md",
+    "oldSha256": "4a4abe8dccd28309432d97219c511e6bf244f6d1cfb43ed567efe2d845146238",
+    "bytesRead": 14439,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/realtime/realtime.dart",
+      "lib/src/realtime/realtime_module.dart"
+    ]
+  },
+  {
+    "path": "references/storage.md",
+    "oldSha256": "59af4715c65431e86a3e113479614e3505d55f57ac66d43808d4526191184322",
+    "bytesRead": 11438,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/realtime/realtime_socket.dart",
+      "lib/src/storage/storage.dart",
+      "lib/src/storage/storage_errors.dart",
+      "lib/src/storage/storage_module.dart",
+      "lib/src/utils/mime.dart"
+    ]
+  },
+  {
+    "path": "references/transport-and-errors.md",
+    "oldSha256": "6ba085f0dbda7aa906fcf0dfbd887ea28887e044717670fd05262ac95d284bd6",
+    "bytesRead": 3506,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": [
+      "lib/src/client/superso_http_client.dart",
+      "lib/src/config/superso_config.dart",
+      "lib/src/errors/superso_error.dart",
+      "lib/src/types/common.dart",
+      "lib/src/utils/url.dart"
+    ]
+  },
+  {
+    "path": "references/websocket-events.md",
+    "oldSha256": "9e456cf87ab39438810f571c2c000ef20742cfa8b1369e8cfc14f9ae582cfb85",
+    "bytesRead": 1524,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/acquire.py",
+    "oldSha256": "592cf787c805d3a38c8927f919321c2fee61dbcf878d72e9db18ddefade4ec34",
+    "bytesRead": 2837,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/aggregate-events.py",
+    "oldSha256": "5c5690a69dfcfeee6bf63726d0f0a9e085ae3cd4185ce2bdbbf499fbf2e14b8b",
+    "bytesRead": 1189,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/audit.py",
+    "oldSha256": "f3abc03e911b7f42e3b3178f170fc570d1035cec60c994eec852bc65a2806e95",
+    "bytesRead": 2560,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/discover-skill.py",
+    "oldSha256": "27902cfe0024a415b447229efe9cbcdf7dd29e0349f31dcbfb9d89f7b2eae8ee",
+    "bytesRead": 2424,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/inventory_tool/bin/extract.dart",
+    "oldSha256": "d2af39003a330ca057e0cbf5ce2868b45c14e62644156d27f1259d09f87bdd0c",
+    "bytesRead": 13604,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/inventory_tool/pubspec.lock",
+    "oldSha256": "d819cd3d511ce85068faf6ac6a7094b84b3bef46b66717143b7e69a53e4c9c94",
+    "bytesRead": 4205,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/inventory_tool/pubspec.yaml",
+    "oldSha256": "4f61ee5e9da0dd58ed49594da63c44b664043445df10131c80c9bc9d0f80ff22",
+    "bytesRead": 134,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/render.py",
+    "oldSha256": "ad51956dcfb38cab9857b241eff0fc7b50e14a3277792ce76c83f4a603e4687c",
+    "bytesRead": 12164,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/report-coverage.py",
+    "oldSha256": "86f6ce52104fc05d608b129a88cc65ddaba928e2444e88d3818a9b6277f4b8c6",
+    "bytesRead": 3882,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  },
+  {
+    "path": "scripts/verify.sh",
+    "oldSha256": "11d00ae99436c5ac9a82b74860a5ce5b2295a5367a91b9bda3c486e5f4d6877d",
+    "bytesRead": 2031,
+    "classification": "retained; changed-contract references synchronized; current validation required",
+    "sourcePathMentions": []
+  }
+]

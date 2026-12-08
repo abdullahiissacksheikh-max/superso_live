@@ -1,0 +1,32 @@
+# Skill changelog
+
+## SDK 0.6.0 / skill revision 1 — 2026-12-08
+
+- Synchronized to the exact published `supersosdk@0.6.0` (archive SHA-256 `0c516364…5510b2db6`, registry integrity `sha512-BqHsHNe/…`, gitHead `03c3b2d`); regenerated declaration, HTTP, coverage and callable-recipe inventories (789 root names, 861 callables, 253 dispatch rows, 248 unique HTTP templates, 8 deep-only) and the package/version-diff inventories (713 files; 67 changed paths).
+- Breaking guidance: strict versioned base URL (`ConfigurationError`; `allowUnversionedBaseUrl` only for version-adding proxies), removed queue/logs methods, typed policy errors and `err.name` change.
+- New: `auth.users.create`, `auth.devices`, `PolicyDeniedError`/`TrustedKeyRequiredError`/`UserTokenRequiredError`, `AuthorizationErrorCodes`, `isAuthorizationPolicyError`, token-bound inbox (`FORBIDDEN_USER`, `USER_ID_REQUIRED`).
+- New references: [authorization model](references/authorization.md) (application-owned role collections, owner/owner_field/role/any/all, dashboard locations, trusted server keys with Allowed IPs, report-only vs enforced, role-only ≠ admin-only) and [migration to 0.6.0](references/migration-0.6.0.md). All `users:admin`-only guidance (including the coverage generator) replaced by "a signed-in app admin allowed by users.* policies, or a trusted server key; legacy users:admin keys keep working".
+- Examples/mocks: `createUserAsAdmin`, `trustCurrentDevice`, inbox batch calls without `userId`, typed-error and strict-base assertions.
+
+## SDK 0.5.4 / skill revision 1 — 2026-12-08
+
+- Synchronized to the exact published `supersosdk@0.5.4` (archive SHA-256 `789d6fd3…10fb7fca`, registry integrity `sha512-c5eJM+xY…`, gitHead `01c3c63`); regenerated declaration, HTTP, coverage and callable-recipe inventories (781 root names, 858 callables, 249 dispatch rows, 244 unique HTTP templates, 8 deep-only) and the package/version-diff inventories (713 files; 56 changed paths, payment only).
+- Payments: trusted `order: { collection, docId }` amounts (amount optional with an order; write-protected collection or `422 ORDER_NOT_PAYABLE`), `options.idempotencyKey` → `Idempotency-Key`, automatic per-call Stripe refund key, `PaymentResult.idempotentReplay`, `referenceId` de-duplication, `PaymentErrorCodes` via `backendCode`, `PurchaseError` real status.
+- Security: refunds, reversals, commit, cancel and Stripe capture/cancel/refund are server-only (`payments:server`, `403 TRUSTED_KEY_REQUIRED`); example shows purchase-on-client / refund-on-server; ownership-scoped reads and deprecated key-only reads; Stripe webhook endpoint is merchant-configured, not an SDK call.
+- Payments mock extended (order wire, idempotency headers, replay flag, backend codes, validation).
+
+## SDK 0.5.3 / skill revision 1 — 2026-12-08
+
+- Synchronized to the exact published `supersosdk@0.5.3` (archive SHA-256 `5539caa1…25fe0e2`, gitHead `7bcd397`); regenerated declaration, HTTP, coverage and callable-recipe inventories (858 callables, 249 dispatch rows, 244 unique HTTP templates).
+- One client for every module with `SUPERSO_BASE_URL=https://api.superso.live/v1` and `SUPERSO_API_KEY`; removed the origin-only/separate payment client guidance. Payment and Stripe paths are relative to the versioned base; the payment mock asserts `/v1/payment/gateway`.
+- Documented base URL validation (`ConfigurationError`, unversioned deprecation warning), id percent-encoding/rejection, payment `referenceId`/`invoiceId` requirements, caller signal plus timeout, and the real error envelope (`backendCode`, `retryAfterSeconds`, new `requiredPermission`).
+- Marked `notification.queue.get/statistics/worker/history` and `notification.logs()` as deprecated dashboard-only methods that reject with `UnsupportedOperationError`; removed them from recipes and added a no-request mock.
+- Extractor recognizes `encodeSegment(...)` path parameters. `users:admin` guidance is unchanged for 0.5.3.
+
+## SDK 0.5.2 / skill revision 1 — 2026-12-07
+
+- Rebuilt exact published declaration, runtime export and HTTP inventories; retained useful 0.5.1 service guides and local mock suites after reviewing the distribution delta.
+- Added OAuth redirect start/complete with PKCE S256; deprecated unusable signIn navigation guidance.
+- Updated metadata, role label, phone-only email change, users:admin and backend error policy guidance.
+- Added per-callable coverage/usage recipes, exact denominators, portable offline verification and distribution checksum metadata.
+- Preserved prior reports as labeled historical evidence; no global installation or live provider verification performed.

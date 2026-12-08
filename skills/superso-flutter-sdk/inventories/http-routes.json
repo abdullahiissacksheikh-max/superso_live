@@ -1,0 +1,4186 @@
+[
+  {
+    "domain": "ai",
+    "site": "lib/src/ai/ai_module.dart:593",
+    "method": "POST",
+    "operation": "AIModule.chat",
+    "pathExpression": "'/ai/chat'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'messages': messages.map((m) => m.toJson()).toList(growable: false),\n          if (provider != null) 'provider': provider,\n          if (model != null) 'model': model,\n          if (temperature != null) 'temperature': temperature,\n          if (maxTokens != null) 'max_tokens': maxTokens,\n          if (stream != null) 'stream': stream,\n          if (userId != null) 'user_id': userId,\n        }",
+      "decoder": "(data) => ChatResponse.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "ChatResponse"
+    ],
+    "path": "/ai/chat"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/device_module.dart:130",
+    "method": "GET",
+    "operation": "DeviceModule.list",
+    "pathExpression": "'/auth/devices'",
+    "wire": {
+      "decoder": "(data) => data is List<dynamic>\n          ? data\n              .whereType<Map<String, dynamic>>()\n              .map(AuthDevice.fromJson)\n              .toList(growable: false)\n          : const <AuthDevice>[]"
+    },
+    "typeArguments": [
+      "List<AuthDevice>"
+    ],
+    "path": "/auth/devices"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/device_module.dart:143",
+    "method": "POST",
+    "operation": "DeviceModule.trust",
+    "pathExpression": "'/auth/devices/${encodeSegment(id)}/trust'",
+    "wire": {
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/devices/:id/trust"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/device_module.dart:151",
+    "method": "DELETE",
+    "operation": "DeviceModule.untrust",
+    "pathExpression": "'/auth/devices/${encodeSegment(id)}/trust'",
+    "wire": {
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/devices/:id/trust"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:35",
+    "method": "POST",
+    "operation": "EmailModule.register",
+    "pathExpression": "'/auth/email/register'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/email/register"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:58",
+    "method": "POST",
+    "operation": "EmailModule.login",
+    "pathExpression": "'/auth/email/login'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/email/login"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:76",
+    "method": "POST",
+    "operation": "EmailModule.sendVerification",
+    "pathExpression": "'/auth/email/send-verification'",
+    "wire": {
+      "body": "<String, dynamic>{'email': email}",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/send-verification"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:90",
+    "method": "POST",
+    "operation": "EmailModule.verify",
+    "pathExpression": "'/auth/email/verify'",
+    "wire": {
+      "body": "<String, dynamic>{'email': email, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/verify"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:106",
+    "method": "POST",
+    "operation": "EmailModule.change",
+    "pathExpression": "'/auth/email/change'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'new_email': newEmail,\n        if (password != null) 'password': password,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/change"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:122",
+    "method": "POST",
+    "operation": "EmailModule.confirmChange",
+    "pathExpression": "'/auth/email/confirm-change'",
+    "wire": {
+      "body": "<String, dynamic>{'new_email': newEmail, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/confirm-change"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:137",
+    "method": "POST",
+    "operation": "EmailModule.sendOtp",
+    "pathExpression": "'/auth/email/send-otp'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'email': email,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/send-otp"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/email_module.dart:153",
+    "method": "POST",
+    "operation": "EmailModule.verifyOtp",
+    "pathExpression": "'/auth/email/verify-otp'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'email': email,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/verify-otp"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/oauth_module.dart:94",
+    "method": "POST",
+    "operation": "OAuthModule.start",
+    "pathExpression": "'$providerPath/start'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'redirect_uri': redirectUri,\n        'code_challenge': codeChallenge,\n      }",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "(data) => OAuthStartResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{})"
+    },
+    "typeArguments": [
+      "OAuthStartResult"
+    ],
+    "path": "/auth/google/start"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/oauth_module.dart:94",
+    "method": "POST",
+    "operation": "OAuthModule.start",
+    "pathExpression": "'$providerPath/start'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'redirect_uri': redirectUri,\n        'code_challenge': codeChallenge,\n      }",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "(data) => OAuthStartResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{})"
+    },
+    "typeArguments": [
+      "OAuthStartResult"
+    ],
+    "path": "/auth/facebook/start"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/oauth_module.dart:114",
+    "method": "POST",
+    "operation": "OAuthModule.complete",
+    "pathExpression": "'$providerPath/complete'",
+    "wire": {
+      "body": "<String, dynamic>{'code': code, 'code_verifier': codeVerifier}",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/google/complete"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/oauth_module.dart:114",
+    "method": "POST",
+    "operation": "OAuthModule.complete",
+    "pathExpression": "'$providerPath/complete'",
+    "wire": {
+      "body": "<String, dynamic>{'code': code, 'code_verifier': codeVerifier}",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/facebook/complete"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/password_module.dart:32",
+    "method": "POST",
+    "operation": "PasswordModule.forgot",
+    "pathExpression": "'/auth/email/forgot-password'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'email': email,\n        if (options != null) 'options': options.toJson(),\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/forgot-password"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/password_module.dart:51",
+    "method": "POST",
+    "operation": "PasswordModule.reset",
+    "pathExpression": "'/auth/email/reset-password'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'email': email,\n        'code': code,\n        'new_password': newPassword,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/email/reset-password"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/phone_module.dart:30",
+    "method": "POST",
+    "operation": "PhoneModule.sendOtp",
+    "pathExpression": "'/auth/phone/send-otp'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'phone': phone,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/phone/send-otp"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/phone_module.dart:47",
+    "method": "POST",
+    "operation": "PhoneModule.verifyOtp",
+    "pathExpression": "'/auth/phone/verify-otp'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'phone': phone,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/phone/verify-otp"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/phone_module.dart:70",
+    "method": "POST",
+    "operation": "PhoneModule.login",
+    "pathExpression": "'/auth/phone/login'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'phone': phone,\n          'code': code,\n          if (options != null) 'options': options.toJson(),\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/phone/login"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/phone_module.dart:91",
+    "method": "POST",
+    "operation": "PhoneModule.change",
+    "pathExpression": "'/auth/phone/change'",
+    "wire": {
+      "body": "<String, dynamic>{\n        'new_phone': newPhone,\n        if (password != null) 'password': password,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/phone/change"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/phone_module.dart:107",
+    "method": "POST",
+    "operation": "PhoneModule.confirmChange",
+    "pathExpression": "'/auth/phone/confirm-change'",
+    "wire": {
+      "body": "<String, dynamic>{'new_phone': newPhone, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/phone/confirm-change"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/profile_module.dart:26",
+    "method": "PATCH",
+    "operation": "ProfileModule.update",
+    "pathExpression": "'/auth/profile'",
+    "wire": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthProfile"
+    },
+    "typeArguments": [
+      "AuthProfile"
+    ],
+    "path": "/auth/profile"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:38",
+    "method": "POST",
+    "operation": "SessionModule.register",
+    "pathExpression": "'/auth/register'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options": "requestOptions",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/register"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:63",
+    "method": "POST",
+    "operation": "SessionModule.login",
+    "pathExpression": "'/auth/login'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options": "requestOptions",
+      "decoder": "decodeAuthSession"
+    },
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "path": "/auth/login"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:98",
+    "method": "POST",
+    "operation": "SessionModule.logout",
+    "pathExpression": "'/auth/logout'",
+    "wire": {
+      "body": "<String, dynamic>{'refresh_token': token}",
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/logout"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:122",
+    "method": "POST",
+    "operation": "SessionModule.refresh",
+    "pathExpression": "'/auth/refresh'",
+    "wire": {
+      "body": "<String, dynamic>{'refresh_token': token}",
+      "decoder": "decodeAuthTokens"
+    },
+    "typeArguments": [
+      "AuthTokens"
+    ],
+    "path": "/auth/refresh"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:135",
+    "method": "GET",
+    "operation": "SessionModule.me",
+    "pathExpression": "'/auth/me'",
+    "wire": {
+      "options": "requestOptions",
+      "decoder": "decodeAuthUser"
+    },
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "path": "/auth/me"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/session_module.dart:146",
+    "method": "DELETE",
+    "operation": "SessionModule.deleteAccount",
+    "pathExpression": "'/auth/account'",
+    "wire": {
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/auth/account"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:39",
+    "method": "GET",
+    "operation": "UserModule.list",
+    "pathExpression": "'/users'",
+    "wire": {
+      "options": "query == null ? null : RequestOptions(query: query.toQuery())",
+      "decoder": "decodeUserList"
+    },
+    "typeArguments": [
+      "UserListResult"
+    ],
+    "path": "/users"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:62",
+    "method": "POST",
+    "operation": "UserModule.create",
+    "pathExpression": "'/users'",
+    "wire": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthUser"
+    },
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "path": "/users"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:71",
+    "method": "GET",
+    "operation": "UserModule.get",
+    "pathExpression": "'/users/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "decodeAuthUser"
+    },
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "path": "/users/:id"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:82",
+    "method": "PATCH",
+    "operation": "UserModule.update",
+    "pathExpression": "'/users/${encodeSegment(id)}'",
+    "wire": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthUser"
+    },
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "path": "/users/:id"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:91",
+    "method": "DELETE",
+    "operation": "UserModule.delete",
+    "pathExpression": "'/users/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "decodeVoid"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/users/:id"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:99",
+    "method": "POST",
+    "operation": "UserModule.disable",
+    "pathExpression": "'/users/disable'",
+    "wire": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "decodeDisabledUser"
+    },
+    "typeArguments": [
+      "DisabledUserResult"
+    ],
+    "path": "/users/disable"
+  },
+  {
+    "domain": "auth",
+    "site": "lib/src/auth/user_module.dart:108",
+    "method": "POST",
+    "operation": "UserModule.enable",
+    "pathExpression": "'/users/enable'",
+    "wire": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "decodeDisabledUser"
+    },
+    "typeArguments": [
+      "DisabledUserResult"
+    ],
+    "path": "/users/enable"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:80",
+    "method": "GET",
+    "operation": "CollectionsModule.list",
+    "pathExpression": "'/database/collections'",
+    "wire": {
+      "options": "parentPath == null\n            ? null\n            : RequestOptions(\n                query: <String, Object?>{'parent_path': parentPath})",
+      "decoder": "(data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(DatabaseCollection.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<DatabaseCollection>"
+    ],
+    "path": "/database/collections"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:103",
+    "method": "POST",
+    "operation": "CollectionsModule.create",
+    "pathExpression": "'/database/collections'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'path': path,\n          if (name != null) 'name': name,\n          if (parentPath != null) 'parent_path': parentPath,\n        }",
+      "decoder": "_collectionDecoder"
+    },
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "path": "/database/collections"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:118",
+    "method": "GET",
+    "operation": "CollectionsModule.get",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'",
+    "wire": {
+      "decoder": "_collectionDecoder"
+    },
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "path": "/database/collections/:path"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:132",
+    "method": "PATCH",
+    "operation": "CollectionsModule.rename",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'",
+    "wire": {
+      "body": "<String, dynamic>{'new_name': newName}",
+      "decoder": "_collectionDecoder"
+    },
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "path": "/database/collections/:path"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:144",
+    "method": "DELETE",
+    "operation": "CollectionsModule.delete",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/database/collections/:path"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:191",
+    "method": "POST",
+    "operation": "DocumentsModule.create",
+    "pathExpression": "'/database/collections/${encodeSegment(collection)}/documents'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (docId != null) 'doc_id': docId,\n          'data': data,\n        }",
+      "decoder": "_documentDecoder"
+    },
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "path": "/database/collections/:collection/documents"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:209",
+    "method": "PUT",
+    "operation": "DocumentsModule.set",
+    "pathExpression": "_docPath(collection, docId)",
+    "wire": {
+      "body": "<String, dynamic>{'data': data}",
+      "decoder": "_documentDecoder"
+    },
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "path": "/database/collections/:collection/documents/:docId"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:225",
+    "method": "PATCH",
+    "operation": "DocumentsModule.update",
+    "pathExpression": "_docPath(collection, docId)",
+    "wire": {
+      "body": "<String, dynamic>{'data': data}",
+      "decoder": "_documentDecoder"
+    },
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "path": "/database/collections/:collection/documents/:docId"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:245",
+    "method": "DELETE",
+    "operation": "DocumentsModule.delete",
+    "pathExpression": "_docPath(collection, docId)",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/database/collections/:collection/documents/:docId"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:256",
+    "method": "POST",
+    "operation": "DocumentsModule.restore",
+    "pathExpression": "'${_docPath(collection, docId)}/restore'",
+    "wire": {
+      "decoder": "_documentDecoder"
+    },
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "path": "/database/collections/:collection/documents/:docId/restore"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:269",
+    "method": "GET",
+    "operation": "DocumentsModule.get",
+    "pathExpression": "_docPath(collection, docId)",
+    "wire": {
+      "decoder": "_documentDecoder"
+    },
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "path": "/database/collections/:collection/documents/:docId"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:283",
+    "method": "POST",
+    "operation": "DocumentsModule.exists",
+    "pathExpression": "'/database/exists'",
+    "wire": {
+      "body": "<String, dynamic>{'collection': collection, 'doc_id': docId}",
+      "decoder": "(data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    },
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "path": "/database/exists"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:301",
+    "method": "GET",
+    "operation": "DocumentsModule.list",
+    "pathExpression": "'/database/collections/${encodeSegment(collection)}/documents'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "path": "/database/collections/:collection/documents"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:463",
+    "method": "POST",
+    "operation": "QueryBuilder.get",
+    "pathExpression": "'/database/query'",
+    "wire": {
+      "body": "toQuery().toJson()",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "path": "/database/query"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:477",
+    "method": "POST",
+    "operation": "QueryBuilder.count",
+    "pathExpression": "'/database/count'",
+    "wire": {
+      "body": "toQuery().toJson()",
+      "decoder": "(data) => DatabaseCountResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabaseCountResult"
+    ],
+    "path": "/database/count"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:494",
+    "method": "POST",
+    "operation": "QueryBuilder.exists",
+    "pathExpression": "'/database/exists'",
+    "wire": {
+      "body": "body",
+      "decoder": "(data) => DatabaseExistsResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabaseExistsResult"
+    ],
+    "path": "/database/exists"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:548",
+    "method": "POST",
+    "operation": "DatabaseModule.query",
+    "pathExpression": "'/database/query'",
+    "wire": {
+      "body": "query.toJson()",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "path": "/database/query"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:577",
+    "method": "POST",
+    "operation": "DatabaseModule.batch",
+    "pathExpression": "'/database/batch'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'operations':\n              operations.map((o) => o.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabaseBatchResult"
+    ],
+    "path": "/database/batch"
+  },
+  {
+    "domain": "database",
+    "site": "lib/src/database/database_module.dart:596",
+    "method": "POST",
+    "operation": "DatabaseModule.bulkUpsert",
+    "pathExpression": "'/database/bulk'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'collection': collection,\n          'documents': items.map((i) => i.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "DatabaseBatchResult"
+    ],
+    "path": "/database/bulk"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:134",
+    "method": "POST",
+    "operation": "MediaSessionsModule.join",
+    "pathExpression": "path",
+    "wire": {
+      "body": "<String, dynamic>{\n        if (displayName != null) 'display_name': displayName,\n        if (password != null) 'password': password,\n        if (joinToken != null) 'join_token': joinToken,\n        if (resumeToken != null && resumeToken.isNotEmpty)\n          'participant_token': resumeToken,\n        if (platform != null) 'platform': platform,\n        if (sdkVersion != null) 'sdk_version': sdkVersion,\n        if (appVersion != null) 'app_version': appVersion,\n        if (networkType != null) 'network_type': networkType,\n      }",
+      "decoder": "(data) => MediaJoinResult.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaJoinResult"
+    ],
+    "path": "/media/sessions/:sessionId/join",
+    "dispatch": "lib/src/media/media_module.dart:375",
+    "dispatchArguments": [
+      "_client",
+      "_tokens",
+      "_sessionPath(sessionId, '/join')",
+      "sessionId",
+      "displayName: displayName",
+      "password: password",
+      "joinToken: joinToken",
+      "participantToken: participantToken",
+      "resume: resume",
+      "platform: platform",
+      "sdkVersion: sdkVersion",
+      "appVersion: appVersion",
+      "networkType: networkType"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:134",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.join",
+    "pathExpression": "path",
+    "wire": {
+      "body": "<String, dynamic>{\n        if (displayName != null) 'display_name': displayName,\n        if (password != null) 'password': password,\n        if (joinToken != null) 'join_token': joinToken,\n        if (resumeToken != null && resumeToken.isNotEmpty)\n          'participant_token': resumeToken,\n        if (platform != null) 'platform': platform,\n        if (sdkVersion != null) 'sdk_version': sdkVersion,\n        if (appVersion != null) 'app_version': appVersion,\n        if (networkType != null) 'network_type': networkType,\n      }",
+      "decoder": "(data) => MediaJoinResult.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaJoinResult"
+    ],
+    "path": "/media/voice-rooms/:roomId/join",
+    "dispatch": "lib/src/media/media_module.dart:1145",
+    "dispatchArguments": [
+      "_client",
+      "_tokens",
+      "_voicePath(roomId, '/join')",
+      "roomId",
+      "displayName: displayName",
+      "password: password",
+      "joinToken: joinToken",
+      "participantToken: participantToken",
+      "resume: resume",
+      "platform: platform",
+      "sdkVersion: sdkVersion",
+      "appVersion: appVersion",
+      "networkType: networkType"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:206",
+    "method": "POST",
+    "operation": "MediaSessionsModule.create",
+    "pathExpression": "'/media/sessions'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:245",
+    "method": "GET",
+    "operation": "MediaSessionsModule.list",
+    "pathExpression": "'/media/sessions'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'voice_room': voiceRoom,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => MediaSessionList.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaSessionList"
+    ],
+    "path": "/media/sessions"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:263",
+    "method": "GET",
+    "operation": "MediaSessionsModule.byJoinToken",
+    "pathExpression": "'/media/sessions/by-join-token'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'join_token': joinToken},\n        )",
+      "decoder": "(data) => MediaJoinTokenResolution.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaJoinTokenResolution"
+    ],
+    "path": "/media/sessions/by-join-token"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:276",
+    "method": "GET",
+    "operation": "MediaSessionsModule.get",
+    "pathExpression": "_sessionPath(sessionId)",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions/:sessionId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:300",
+    "method": "PATCH",
+    "operation": "MediaSessionsModule.update",
+    "pathExpression": "_sessionPath(sessionId)",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomLocked != null) 'room_locked': roomLocked,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n        }",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions/:sessionId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:326",
+    "method": "POST",
+    "operation": "MediaSessionsModule.start",
+    "pathExpression": "_sessionPath(sessionId, '/start')",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions/:sessionId/start"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:336",
+    "method": "POST",
+    "operation": "MediaSessionsModule.end",
+    "pathExpression": "_sessionPath(sessionId, '/end')",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions/:sessionId/end"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:347",
+    "method": "DELETE",
+    "operation": "MediaSessionsModule.cancel",
+    "pathExpression": "_sessionPath(sessionId)",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/sessions/:sessionId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:403",
+    "method": "GET",
+    "operation": "MediaSessionsModule.participants",
+    "pathExpression": "_sessionPath(sessionId, '/participants')",
+    "wire": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "path": "/media/sessions/:sessionId/participants"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:426",
+    "method": "GET",
+    "operation": "MediaSessionsModule.getParticipant",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId)",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:442",
+    "method": "POST",
+    "operation": "MediaSessionsModule.leave",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/leave')",
+    "wire": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/leave"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:465",
+    "method": "PATCH",
+    "operation": "MediaSessionsModule.updateMediaState",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/media-state')",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (cameraEnabled != null) 'camera_enabled': cameraEnabled,\n          if (microphoneEnabled != null)\n            'microphone_enabled': microphoneEnabled,\n          if (screenShareActive != null)\n            'screen_share_active': screenShareActive,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/media-state"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:486",
+    "method": "GET",
+    "operation": "MediaSessionsModule.speakers",
+    "pathExpression": "_sessionPath(sessionId, '/speakers')",
+    "wire": {
+      "decoder": "(data) => _jsonList(_json(data)['speakers'])\n            .map(MediaParticipant.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<MediaParticipant>"
+    ],
+    "path": "/media/sessions/:sessionId/speakers"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:503",
+    "method": "GET",
+    "operation": "MediaSessionsModule.timeline",
+    "pathExpression": "_sessionPath(sessionId, '/timeline')",
+    "wire": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "path": "/media/sessions/:sessionId/timeline"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:519",
+    "method": "GET",
+    "operation": "MediaSessionsModule.tracks",
+    "pathExpression": "_sessionPath(sessionId, '/tracks')",
+    "wire": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "path": "/media/sessions/:sessionId/tracks"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:552",
+    "method": "GET",
+    "operation": "MediaParticipantsModule.list",
+    "pathExpression": "'/media/participants'",
+    "wire": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "path": "/media/participants"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:572",
+    "method": "GET",
+    "operation": "MediaParticipantsModule.get",
+    "pathExpression": "'/media/participants/${encodeSegment(participantId)}'",
+    "wire": {
+      "decoder": "(data) => MediaParticipantDetail.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaParticipantDetail"
+    ],
+    "path": "/media/participants/:participantId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:597",
+    "method": "PATCH",
+    "operation": "MediaParticipantsModule.pushTelemetry",
+    "pathExpression": "'/media/participants/${encodeSegment(participantId)}/telemetry'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (bitrateKbps != null) 'bitrate_kbps': bitrateKbps,\n          if (packetLossPct != null) 'packet_loss_pct': packetLossPct,\n          if (rttMs != null) 'rtt_ms': rttMs,\n          if (jitterMs != null) 'jitter_ms': jitterMs,\n          if (networkType != null) 'network_type': networkType,\n          if (iceState != null) 'ice_state': iceState,\n          if (dtlsState != null) 'dtls_state': dtlsState,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "(data) =>\n            (data is Map<String, dynamic>) ? MediaParticipant.fromJson(data) : null"
+    },
+    "typeArguments": [
+      "MediaParticipant?"
+    ],
+    "path": "/media/participants/:participantId/telemetry"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:736",
+    "method": "GET",
+    "operation": "MediaPermissionsModule.listRequests",
+    "pathExpression": "_sessionPath(sessionId, '/permission-requests')",
+    "wire": {
+      "decoder": "(data) => _jsonList(_json(data)['requests'])\n            .map(PermissionRequest.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<PermissionRequest>"
+    ],
+    "path": "/media/sessions/:sessionId/permission-requests"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:753",
+    "method": "GET",
+    "operation": "MediaPermissionsModule.audit",
+    "pathExpression": "_sessionPath(sessionId, '/permission-audit')",
+    "wire": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "path": "/media/sessions/:sessionId/permission-audit"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.requestStage",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/request-stage",
+    "dispatch": "lib/src/media/media_module.dart:641",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'request-stage'",
+      "_reasonBody(reason)",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.cancelStageRequest",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/cancel-stage-request",
+    "dispatch": "lib/src/media/media_module.dart:650",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'cancel-stage-request'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.acceptStageInvite",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/accept-stage-invite",
+    "dispatch": "lib/src/media/media_module.dart:659",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'accept-stage-invite'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.declineStageInvite",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/decline-stage-invite",
+    "dispatch": "lib/src/media/media_module.dart:668",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'decline-stage-invite'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.requestCamera",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/request-camera",
+    "dispatch": "lib/src/media/media_module.dart:678",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'request-camera'",
+      "_reasonBody(reason)",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.requestMicrophone",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/request-microphone",
+    "dispatch": "lib/src/media/media_module.dart:688",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'request-microphone'",
+      "_reasonBody(reason)",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.requestScreen",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/request-screen",
+    "dispatch": "lib/src/media/media_module.dart:698",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'request-screen'",
+      "_reasonBody(reason)",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.cancelRequest",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/cancel-request",
+    "dispatch": "lib/src/media/media_module.dart:714",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'cancel-request'",
+      "<String, dynamic>{'request_type': requestType.wireValue}",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:769",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.stopScreenShare",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/stop-screen-share",
+    "dispatch": "lib/src/media/media_module.dart:729",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'stop-screen-share'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:952",
+    "method": "POST",
+    "operation": "MediaModerationModule.assignRole",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/assign-role')",
+    "wire": {
+      "body": "<String, dynamic>{\n          'role': role.wireValue,\n          if (reason != null) 'reason': reason,\n        }",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/assign-role"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.approveCamera",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/approve-camera",
+    "dispatch": "lib/src/media/media_module.dart:801",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'approve-camera'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.rejectCamera",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/reject-camera",
+    "dispatch": "lib/src/media/media_module.dart:806",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'reject-camera'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.revokeCamera",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/revoke-camera",
+    "dispatch": "lib/src/media/media_module.dart:811",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'revoke-camera'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.approveMicrophone",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/approve-microphone",
+    "dispatch": "lib/src/media/media_module.dart:816",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'approve-microphone'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.rejectMicrophone",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/reject-microphone",
+    "dispatch": "lib/src/media/media_module.dart:821",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'reject-microphone'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.revokeMicrophone",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/revoke-microphone",
+    "dispatch": "lib/src/media/media_module.dart:826",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'revoke-microphone'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.approveScreen",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/approve-screen",
+    "dispatch": "lib/src/media/media_module.dart:831",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'approve-screen'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.rejectScreen",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/reject-screen",
+    "dispatch": "lib/src/media/media_module.dart:836",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'reject-screen'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.revokeScreen",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/revoke-screen",
+    "dispatch": "lib/src/media/media_module.dart:841",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'revoke-screen'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.mute",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/mute",
+    "dispatch": "lib/src/media/media_module.dart:846",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'mute'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.unmute",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/unmute",
+    "dispatch": "lib/src/media/media_module.dart:851",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'unmute'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.forceMute",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/force-mute",
+    "dispatch": "lib/src/media/media_module.dart:857",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'force-mute'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.clearForceMute",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/clear-force-mute",
+    "dispatch": "lib/src/media/media_module.dart:862",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'clear-force-mute'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.hideVideo",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/hide-video",
+    "dispatch": "lib/src/media/media_module.dart:867",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'hide-video'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.showVideo",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/show-video",
+    "dispatch": "lib/src/media/media_module.dart:872",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'show-video'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.pin",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/pin",
+    "dispatch": "lib/src/media/media_module.dart:877",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'pin'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.unpin",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/unpin",
+    "dispatch": "lib/src/media/media_module.dart:882",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'unpin'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.spotlight",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/spotlight",
+    "dispatch": "lib/src/media/media_module.dart:887",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'spotlight'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.unspotlight",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/unspotlight",
+    "dispatch": "lib/src/media/media_module.dart:892",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'unspotlight'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.approveStageRequest",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/approve-stage",
+    "dispatch": "lib/src/media/media_module.dart:897",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'approve-stage'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.rejectStageRequest",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/reject-stage",
+    "dispatch": "lib/src/media/media_module.dart:902",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'reject-stage'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.inviteToStage",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/invite-to-stage",
+    "dispatch": "lib/src/media/media_module.dart:907",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'invite-to-stage'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.removeFromStage",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/remove-from-stage",
+    "dispatch": "lib/src/media/media_module.dart:912",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'remove-from-stage'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.promote",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/promote",
+    "dispatch": "lib/src/media/media_module.dart:917",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'promote'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.demote",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/demote",
+    "dispatch": "lib/src/media/media_module.dart:923",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'demote'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.kick",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/kick",
+    "dispatch": "lib/src/media/media_module.dart:928",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'kick'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:970",
+    "method": "POST",
+    "operation": "MediaModerationModule.ban",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/ban",
+    "dispatch": "lib/src/media/media_module.dart:933",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'ban'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1000",
+    "method": "GET",
+    "operation": "MediaVoiceRoomsModule.list",
+    "pathExpression": "'/media/voice-rooms'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => MediaSessionList.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaSessionList"
+    ],
+    "path": "/media/voice-rooms"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1035",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.create",
+    "pathExpression": "'/media/voice-rooms'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/voice-rooms"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1062",
+    "method": "GET",
+    "operation": "MediaVoiceRoomsModule.get",
+    "pathExpression": "_voicePath(roomId)",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/voice-rooms/:roomId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1079",
+    "method": "PATCH",
+    "operation": "MediaVoiceRoomsModule.update",
+    "pathExpression": "_voicePath(roomId)",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (roomLocked != null) 'room_locked': roomLocked,\n        }",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/voice-rooms/:roomId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1099",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.start",
+    "pathExpression": "_voicePath(roomId, '/start')",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/voice-rooms/:roomId/start"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1109",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.end",
+    "pathExpression": "_voicePath(roomId, '/end')",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "path": "/media/voice-rooms/:roomId/end"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1123",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.transferHost",
+    "pathExpression": "_voicePath(roomId, '/transfer-host')",
+    "wire": {
+      "body": "<String, dynamic>{'participant_id': participantId}",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/transfer-host"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1173",
+    "method": "GET",
+    "operation": "MediaVoiceRoomsModule.participants",
+    "pathExpression": "_voicePath(roomId, '/participants')",
+    "wire": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1253",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.raiseHand",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/raise-hand",
+    "dispatch": "lib/src/media/media_module.dart:1196",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'raise-hand'",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1253",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.lowerHand",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/lower-hand",
+    "dispatch": "lib/src/media/media_module.dart:1204",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'lower-hand'",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.promote",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/promote",
+    "dispatch": "lib/src/media/media_module.dart:1209",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'promote'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.demote",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/demote",
+    "dispatch": "lib/src/media/media_module.dart:1214",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'demote'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.mute",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/mute",
+    "dispatch": "lib/src/media/media_module.dart:1219",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'mute'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.unmute",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/unmute",
+    "dispatch": "lib/src/media/media_module.dart:1224",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'unmute'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.acceptHand",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/accept-hand",
+    "dispatch": "lib/src/media/media_module.dart:1229",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'accept-hand'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.rejectHand",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/reject-hand",
+    "dispatch": "lib/src/media/media_module.dart:1234",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'reject-hand'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.addModerator",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/add-moderator",
+    "dispatch": "lib/src/media/media_module.dart:1239",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'add-moderator'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1269",
+    "method": "POST",
+    "operation": "MediaVoiceRoomsModule.removeModerator",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+    "wire": {
+      "decoder": "_participant"
+    },
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "path": "/media/voice-rooms/:roomId/participants/:participantId/remove-moderator",
+    "dispatch": "lib/src/media/media_module.dart:1244",
+    "dispatchArguments": [
+      "roomId",
+      "participantId",
+      "'remove-moderator'"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1295",
+    "method": "GET",
+    "operation": "MediaBreakoutRoomsModule.list",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')",
+    "wire": {
+      "decoder": "(data) => _jsonList(_json(data)['rooms'])\n            .map(MediaBreakoutRoom.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<MediaBreakoutRoom>"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1307",
+    "method": "GET",
+    "operation": "MediaBreakoutRoomsModule.get",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+    "wire": {
+      "decoder": "_breakoutRoom"
+    },
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/:roomId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1320",
+    "method": "POST",
+    "operation": "MediaBreakoutRoomsModule.create",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')",
+    "wire": {
+      "body": "<String, dynamic>{'title': title}",
+      "decoder": "_breakoutRoom"
+    },
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1336",
+    "method": "PATCH",
+    "operation": "MediaBreakoutRoomsModule.update",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+    "wire": {
+      "body": "<String, dynamic>{'title': title}",
+      "decoder": "_breakoutRoom"
+    },
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/:roomId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1348",
+    "method": "POST",
+    "operation": "MediaBreakoutRoomsModule.close",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}/close',\n        )",
+    "wire": {
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/:roomId/close"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1362",
+    "method": "POST",
+    "operation": "MediaBreakoutRoomsModule.closeAll",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/close-all')",
+    "wire": {
+      "decoder": "(data) => (_json(data)['closed'] as num?)?.toInt() ?? 0"
+    },
+    "typeArguments": [
+      "int"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/close-all"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1372",
+    "method": "DELETE",
+    "operation": "MediaBreakoutRoomsModule.delete",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+    "wire": {
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/:roomId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1387",
+    "method": "POST",
+    "operation": "MediaBreakoutRoomsModule.move",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}'\n          '/participants/${encodeSegment(participantId)}/move',\n        )",
+    "wire": {
+      "decoder": "_resource"
+    },
+    "typeArguments": [
+      "MediaResource"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/:roomId/participants/:participantId/move"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1405",
+    "method": "POST",
+    "operation": "MediaBreakoutRoomsModule.returnToMain",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/participants/${encodeSegment(participantId)}/return',\n        )",
+    "wire": {
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/breakout-rooms/participants/:participantId/return"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1434",
+    "method": "GET",
+    "operation": "MediaWaitingRoomModule.queue",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/queue')",
+    "wire": {
+      "decoder": "(data) => _jsonList(_json(data)['entries'])\n            .map(MediaWaitingEntry.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<MediaWaitingEntry>"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/queue"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1453",
+    "method": "GET",
+    "operation": "MediaWaitingRoomModule.status",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/${encodeSegment(entryId)}')",
+    "wire": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forSession(sessionId),\n        )",
+      "decoder": "_waitingEntry"
+    },
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/:entryId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1493",
+    "method": "POST",
+    "operation": "MediaWaitingRoomModule.admitAll",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/admit-all')",
+    "wire": {
+      "decoder": "(data) => (_json(data)['admitted'] as num?)?.toInt() ?? 0"
+    },
+    "typeArguments": [
+      "int"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/admit-all"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1507",
+    "method": "POST",
+    "operation": "MediaWaitingRoomModule.admit",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_waitingEntry"
+    },
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/:entryId/admit",
+    "dispatch": "lib/src/media/media_module.dart:1469",
+    "dispatchArguments": [
+      "sessionId",
+      "entryId",
+      "'admit'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1507",
+    "method": "POST",
+    "operation": "MediaWaitingRoomModule.reject",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_waitingEntry"
+    },
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/:entryId/reject",
+    "dispatch": "lib/src/media/media_module.dart:1478",
+    "dispatchArguments": [
+      "sessionId",
+      "entryId",
+      "'reject'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1507",
+    "method": "POST",
+    "operation": "MediaWaitingRoomModule.ban",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
+    "wire": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_waitingEntry"
+    },
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "path": "/media/sessions/:sessionId/waiting-room/:entryId/ban",
+    "dispatch": "lib/src/media/media_module.dart:1487",
+    "dispatchArguments": [
+      "sessionId",
+      "entryId",
+      "'ban'",
+      "reason"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1535",
+    "method": "GET",
+    "operation": "MediaSpeakerQueueModule.list",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue')",
+    "wire": {
+      "decoder": "(data) => MediaSpeakerQueue.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaSpeakerQueue"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1551",
+    "method": "POST",
+    "operation": "MediaSpeakerQueueModule.join",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue')",
+    "wire": {
+      "body": "<String, dynamic>{\n          'participant_id': participantId,\n          if (reason != null) 'reason': reason,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_speakerEntry"
+    },
+    "typeArguments": [
+      "MediaSpeakerQueueEntry"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1573",
+    "method": "DELETE",
+    "operation": "MediaSpeakerQueueModule.leave",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/${encodeSegment(participantId)}',\n        )",
+    "wire": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue/:participantId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1593",
+    "method": "POST",
+    "operation": "MediaSpeakerQueueModule.promote",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue/promote')",
+    "wire": {
+      "body": "<String, dynamic>{if (entryId != null) 'entry_id': entryId}",
+      "decoder": "_speakerEntry"
+    },
+    "typeArguments": [
+      "MediaSpeakerQueueEntry"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue/promote"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1605",
+    "method": "POST",
+    "operation": "MediaSpeakerQueueModule.endTurn",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/end',\n        )",
+    "wire": {
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue/entries/:entryId/end"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1619",
+    "method": "DELETE",
+    "operation": "MediaSpeakerQueueModule.remove",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}',\n        )",
+    "wire": {
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue/entries/:entryId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1637",
+    "method": "PATCH",
+    "operation": "MediaSpeakerQueueModule.setPriority",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/priority',\n        )",
+    "wire": {
+      "body": "<String, dynamic>{'priority': priority}",
+      "decoder": "_ack"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/speaker-queue/entries/:entryId/priority"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1664",
+    "method": "GET",
+    "operation": "MediaAttendanceModule.summary",
+    "pathExpression": "_sessionPath(sessionId, '/attendance')",
+    "wire": {
+      "decoder": "(data) => _jsonList(_json(data)['summary'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<MediaResource>"
+    ],
+    "path": "/media/sessions/:sessionId/attendance"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1681",
+    "method": "GET",
+    "operation": "MediaAttendanceModule.events",
+    "pathExpression": "_sessionPath(sessionId, '/attendance/events')",
+    "wire": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "path": "/media/sessions/:sessionId/attendance/events"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1877",
+    "method": "GET",
+    "operation": "MediaModule.overview",
+    "pathExpression": "'/media/overview'",
+    "wire": {
+      "decoder": "_resource"
+    },
+    "typeArguments": [
+      "MediaResource"
+    ],
+    "path": "/media/overview"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1885",
+    "method": "GET",
+    "operation": "MediaModule.usage",
+    "pathExpression": "'/media/usage'",
+    "wire": {
+      "options": "RequestOptions(query: <String, Object?>{'days': days})",
+      "decoder": "(data) => _jsonList(_json(data)['usage'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<MediaResource>"
+    ],
+    "path": "/media/usage"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1898",
+    "method": "GET",
+    "operation": "MediaModule.getSettings",
+    "pathExpression": "'/media/settings'",
+    "wire": {
+      "decoder": "(data) => MediaSettings.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaSettings"
+    ],
+    "path": "/media/settings"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1935",
+    "method": "PUT",
+    "operation": "MediaModule.updateSettings",
+    "pathExpression": "'/media/settings'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (enabled != null) 'enabled': enabled,\n          if (maxSessions != null) 'max_sessions': maxSessions,\n          if (maxPublishersPerSession != null)\n            'max_publishers_per_session': maxPublishersPerSession,\n          if (maxParticipantsPerSession != null)\n            'max_participants_per_session': maxParticipantsPerSession,\n          if (maxSessionDurationSec != null)\n            'max_session_duration_sec': maxSessionDurationSec,\n          if (connectionTimeoutSec != null)\n            'connection_timeout_sec': connectionTimeoutSec,\n          if (voiceRoomsEnabled != null) 'voice_rooms_enabled': voiceRoomsEnabled,\n          if (webrtcEnabled != null) 'webrtc_enabled': webrtcEnabled,\n          if (stunUrls != null) 'stun_urls': stunUrls,\n          if (turnEnabled != null) 'turn_enabled': turnEnabled,\n          if (turnUrl != null) 'turn_url': turnUrl,\n          if (turnUsername != null) 'turn_username': turnUsername,\n          if (turnCredential != null) 'turn_credential': turnCredential,\n          if (maxVideoBitrateKbps != null)\n            'max_video_bitrate_kbps': maxVideoBitrateKbps,\n          if (maxAudioBitrateKbps != null)\n            'max_audio_bitrate_kbps': maxAudioBitrateKbps,\n          if (defaultResolution != null) 'default_resolution': defaultResolution,\n          if (defaultFps != null) 'default_fps': defaultFps,\n          if (noiseSuppression != null) 'noise_suppression': noiseSuppression,\n          if (echoCancellation != null) 'echo_cancellation': echoCancellation,\n          if (waitingRoomDefault != null)\n            'waiting_room_default': waitingRoomDefault,\n          if (screenShareDefault != null)\n            'screen_share_default': screenShareDefault,\n          if (moderationEnabled != null) 'moderation_enabled': moderationEnabled,\n          if (analyticsEnabled != null) 'analytics_enabled': analyticsEnabled,\n          if (auditEnabled != null) 'audit_enabled': auditEnabled,\n        }",
+      "decoder": "(data) => MediaSettings.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaSettings"
+    ],
+    "path": "/media/settings"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:129",
+    "method": "GET",
+    "operation": "InboxModule.list",
+    "pathExpression": "'/notifications/inbox'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n            'created_after': createdAfter,\n            'created_before': createdBefore,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "typeArguments": [
+      "InboxList"
+    ],
+    "path": "/notifications/inbox"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:164",
+    "method": "GET",
+    "operation": "InboxModule.listAll",
+    "pathExpression": "'/notifications/inbox/all'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "typeArguments": [
+      "InboxList"
+    ],
+    "path": "/notifications/inbox/all"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:217",
+    "method": "PATCH",
+    "operation": "InboxModule.readAll",
+    "pathExpression": "'/notifications/inbox/read-all'",
+    "wire": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/inbox/read-all"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:230",
+    "method": "PATCH",
+    "operation": "InboxModule.archiveAll",
+    "pathExpression": "'/notifications/inbox/archive-all'",
+    "wire": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/inbox/archive-all"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:241",
+    "method": "DELETE",
+    "operation": "InboxModule.delete",
+    "pathExpression": "'/notifications/inbox/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/inbox/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:251",
+    "method": "DELETE",
+    "operation": "InboxModule.deletePermanent",
+    "pathExpression": "'/notifications/inbox/${encodeSegment(id)}/permanent'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/inbox/:id/permanent"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:263",
+    "method": "DELETE",
+    "operation": "InboxModule.deleteAll",
+    "pathExpression": "'/notifications/inbox/delete-all'",
+    "wire": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/inbox/delete-all"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:274",
+    "method": "GET",
+    "operation": "InboxModule.count",
+    "pathExpression": "'/notifications/inbox/count'",
+    "wire": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) => InboxCounts.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "InboxCounts"
+    ],
+    "path": "/notifications/inbox/count"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:285",
+    "method": "GET",
+    "operation": "InboxModule.categories",
+    "pathExpression": "'/notifications/inbox/categories'",
+    "wire": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) {\n          if (data is List<dynamic>) {\n            return data.whereType<String>().toList(growable: false);\n          }\n          if (data is Map<String, dynamic>) {\n            return (data['categories'] as List<dynamic>? ?? const <dynamic>[])\n                .whereType<String>()\n                .toList(growable: false);\n          }\n          return const <String>[];\n        }"
+    },
+    "typeArguments": [
+      "List<String>"
+    ],
+    "path": "/notifications/inbox/categories"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:310",
+    "method": "GET",
+    "operation": "InboxModule.history",
+    "pathExpression": "'/notifications/inbox/history'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "typeArguments": [
+      "InboxList"
+    ],
+    "path": "/notifications/inbox/history"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:337",
+    "method": "GET",
+    "operation": "InboxModule.search",
+    "pathExpression": "'/notifications/inbox/search'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'q': query,\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "typeArguments": [
+      "InboxList"
+    ],
+    "path": "/notifications/inbox/search"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:360",
+    "method": "GET",
+    "operation": "InboxModule.get",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id",
+    "dispatch": "lib/src/notification/notification_module.dart:184",
+    "dispatchArguments": [
+      "'GET'",
+      "id",
+      "''"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:361",
+    "method": "POST",
+    "operation": "InboxModule.click",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/click",
+    "dispatch": "lib/src/notification/notification_module.dart:210",
+    "dispatchArguments": [
+      "'POST'",
+      "id",
+      "'/click'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.read",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/read",
+    "dispatch": "lib/src/notification/notification_module.dart:187",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/read'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.unread",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/unread",
+    "dispatch": "lib/src/notification/notification_module.dart:191",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/unread'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.archive",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/archive",
+    "dispatch": "lib/src/notification/notification_module.dart:195",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/archive'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.restore",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/restore",
+    "dispatch": "lib/src/notification/notification_module.dart:199",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/restore'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.star",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/star",
+    "dispatch": "lib/src/notification/notification_module.dart:202",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/star'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:362",
+    "method": "PATCH",
+    "operation": "InboxModule.unstar",
+    "pathExpression": "path",
+    "wire": {
+      "decoder": "_inboxItem"
+    },
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "path": "/notifications/inbox/:id/unstar",
+    "dispatch": "lib/src/notification/notification_module.dart:206",
+    "dispatchArguments": [
+      "'PATCH'",
+      "id",
+      "'/unstar'"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:390",
+    "method": "GET",
+    "operation": "TemplatesModule.list",
+    "pathExpression": "'/notifications/templates'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'channel': channel?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationTemplate>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationTemplate.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<NotificationTemplate>"
+    ],
+    "path": "/notifications/templates"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:410",
+    "method": "GET",
+    "operation": "TemplatesModule.get",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "_template"
+    },
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "path": "/notifications/templates/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:428",
+    "method": "POST",
+    "operation": "TemplatesModule.create",
+    "pathExpression": "'/notifications/templates'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'name': name,\n          'slug': slug,\n          'channel': channel.wireValue,\n          'body': body,\n          if (subject != null) 'subject': subject,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder": "_template"
+    },
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "path": "/notifications/templates"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:458",
+    "method": "PUT",
+    "operation": "TemplatesModule.update",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (slug != null) 'slug': slug,\n          if (channel != null) 'channel': channel.wireValue,\n          if (subject != null) 'subject': subject,\n          if (body != null) 'body': body,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder": "_template"
+    },
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "path": "/notifications/templates/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:479",
+    "method": "DELETE",
+    "operation": "TemplatesModule.delete",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/templates/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:524",
+    "method": "GET",
+    "operation": "EventsModule.list",
+    "pathExpression": "'/notifications/events'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'is_active': isActive,\n            'category': category,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationEventPage.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationEvent.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationEventPage"
+    ],
+    "path": "/notifications/events"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:545",
+    "method": "GET",
+    "operation": "EventsModule.get",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "_event"
+    },
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "path": "/notifications/events/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:565",
+    "method": "POST",
+    "operation": "EventsModule.create",
+    "pathExpression": "'/notifications/events'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'event_key': eventKey,\n          'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "_event"
+    },
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "path": "/notifications/events"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:596",
+    "method": "PATCH",
+    "operation": "EventsModule.update",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "_event"
+    },
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "path": "/notifications/events/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:615",
+    "method": "DELETE",
+    "operation": "EventsModule.delete",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/events/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:630",
+    "method": "PATCH",
+    "operation": "EventsModule.mapTemplates",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/templates'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'templates': templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) {\n          final map =\n              data as Map<String, dynamic>? ?? const <String, dynamic>{};\n          final items = map['items'] as List<dynamic>? ?? const <dynamic>[];\n          return items\n              .whereType<Map<String, dynamic>>()\n              .map(EventTemplateMapping.fromJson)\n              .toList(growable: false);\n        }"
+    },
+    "typeArguments": [
+      "List<EventTemplateMapping>"
+    ],
+    "path": "/notifications/events/:id/templates"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:654",
+    "method": "PATCH",
+    "operation": "EventsModule.updateStatus",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/status'",
+    "wire": {
+      "body": "<String, dynamic>{'active': active}",
+      "decoder": "_event"
+    },
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "path": "/notifications/events/:id/status"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:672",
+    "method": "GET",
+    "operation": "EventsModule.getHistory",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/history'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => EventHistoryResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "EventHistoryResult"
+    ],
+    "path": "/notifications/events/:id/history"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:704",
+    "method": "GET",
+    "operation": "SchedulesModule.list",
+    "pathExpression": "'/notifications/schedules'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationSchedule>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationSchedule.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<NotificationSchedule>"
+    ],
+    "path": "/notifications/schedules"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:724",
+    "method": "GET",
+    "operation": "SchedulesModule.get",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "_schedule"
+    },
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "path": "/notifications/schedules/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:747",
+    "method": "POST",
+    "operation": "SchedulesModule.create",
+    "pathExpression": "'/notifications/schedules'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'name': name,\n          'channel': channel.wireValue,\n          'recipient_type': recipientType.wireValue,\n          'schedule_type': scheduleType.wireValue,\n          if (templateId != null) 'template_id': templateId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (runAt != null) 'run_at': runAt,\n          if (timezone != null) 'timezone': timezone,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n        }",
+      "decoder": "_schedule"
+    },
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "path": "/notifications/schedules"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:789",
+    "method": "PATCH",
+    "operation": "SchedulesModule.update",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (status != null) 'status': status.wireValue,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n        }",
+      "decoder": "_schedule"
+    },
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "path": "/notifications/schedules/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:814",
+    "method": "DELETE",
+    "operation": "SchedulesModule.delete",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/schedules/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:867",
+    "method": "DELETE",
+    "operation": "QueueModule.cancel",
+    "pathExpression": "'/notifications/queue/${encodeSegment(id)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/queue/:id"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:890",
+    "method": "GET",
+    "operation": "QueueModule.list",
+    "pathExpression": "path",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'channel': channel?.wireValue,\n            'source': source?.wireValue,\n            'provider': provider?.wireValue,\n            'template_id': templateId,\n            'search': search,\n            'date_from': dateFrom,\n            'date_to': dateTo,\n            'sort_by': sortBy?.wireValue,\n            'sort_dir': sortDir?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<QueueItem>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          QueueItem.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<QueueItem>"
+    ],
+    "path": "/notifications/queue",
+    "dispatch": "lib/src/notification/notification_module.dart:850",
+    "dispatchArguments": [
+      "'/notifications/queue'",
+      "status: status",
+      "channel: channel",
+      "source: source",
+      "provider: provider",
+      "templateId: templateId",
+      "search: search",
+      "dateFrom: dateFrom",
+      "dateTo: dateTo",
+      "sortBy: sortBy",
+      "sortDir: sortDir",
+      "limit: limit",
+      "offset: offset"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:944",
+    "method": "POST",
+    "operation": "DevicesModule.register",
+    "pathExpression": "'/notifications/devices'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder": "_device"
+    },
+    "typeArguments": [
+      "NotificationDevice"
+    ],
+    "path": "/notifications/devices"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:966",
+    "method": "GET",
+    "operation": "DevicesModule.list",
+    "pathExpression": "'/notifications/devices'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<NotificationDevice>"
+    ],
+    "path": "/notifications/devices"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:991",
+    "method": "PATCH",
+    "operation": "DevicesModule.update",
+    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (deviceToken != null) 'device_token': deviceToken,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder": "_device"
+    },
+    "typeArguments": [
+      "NotificationDevice"
+    ],
+    "path": "/notifications/devices/:deviceId"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1006",
+    "method": "DELETE",
+    "operation": "DevicesModule.unregister",
+    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/devices/:deviceId"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1060",
+    "method": "GET",
+    "operation": "PreferencesModule.get",
+    "pathExpression": "'/notifications/preferences'",
+    "wire": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "_preference"
+    },
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "path": "/notifications/preferences"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1085",
+    "method": "PATCH",
+    "operation": "PreferencesModule.update",
+    "pathExpression": "'/notifications/preferences'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "decoder": "_preference"
+    },
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "path": "/notifications/preferences"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1113",
+    "method": "POST",
+    "operation": "PreferencesModule.reset",
+    "pathExpression": "'/notifications/preferences/reset'",
+    "wire": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "_preference"
+    },
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "path": "/notifications/preferences/reset"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1124",
+    "method": "GET",
+    "operation": "PreferencesModule.defaults",
+    "pathExpression": "'/notifications/preferences/defaults'",
+    "wire": {
+      "decoder": "_map"
+    },
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "path": "/notifications/preferences/defaults"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1134",
+    "method": "GET",
+    "operation": "PreferencesModule.timezones",
+    "pathExpression": "'/notifications/preferences/timezones'",
+    "wire": {
+      "decoder": "_stringList"
+    },
+    "typeArguments": [
+      "List<String>"
+    ],
+    "path": "/notifications/preferences/timezones"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1144",
+    "method": "GET",
+    "operation": "PreferencesModule.frequencies",
+    "pathExpression": "'/notifications/preferences/frequencies'",
+    "wire": {
+      "decoder": "_stringList"
+    },
+    "typeArguments": [
+      "List<String>"
+    ],
+    "path": "/notifications/preferences/frequencies"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1160",
+    "method": "GET",
+    "operation": "PreferencesModule.listAll",
+    "pathExpression": "path",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'search': search,\n            'channel': channel?.wireValue,\n            'enabled': enabled,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationPreference>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationPreference.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<NotificationPreference>"
+    ],
+    "path": "/notifications/preferences/all",
+    "dispatch": "lib/src/notification/notification_module.dart:1035",
+    "dispatchArguments": [
+      "'/notifications/preferences/all'",
+      "search: search",
+      "channel: channel",
+      "enabled: enabled",
+      "limit: limit",
+      "offset: offset"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1160",
+    "method": "GET",
+    "operation": "PreferencesModule.list",
+    "pathExpression": "path",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'search': search,\n            'channel': channel?.wireValue,\n            'enabled': enabled,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationPreference>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationPreference.fromJson,\n        )"
+    },
+    "typeArguments": [
+      "NotificationPage<NotificationPreference>"
+    ],
+    "path": "/notifications/preferences",
+    "dispatch": "lib/src/notification/notification_module.dart:1050",
+    "dispatchArguments": [
+      "'/notifications/preferences'",
+      "search: search",
+      "channel: channel",
+      "enabled: enabled",
+      "limit: limit",
+      "offset: offset"
+    ]
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1227",
+    "method": "GET",
+    "operation": "ProvidersModule.list",
+    "pathExpression": "'/notifications/providers'",
+    "wire": {
+      "decoder": "(data) {\n          final list = data is List<dynamic>\n              ? data\n              : (data as Map<String, dynamic>?)?['providers']\n                      as List<dynamic>? ??\n                  const <dynamic>[];\n          return list\n              .whereType<Map<String, dynamic>>()\n              .map(NotificationProvider.fromJson)\n              .toList(growable: false);\n        }"
+    },
+    "typeArguments": [
+      "List<NotificationProvider>"
+    ],
+    "path": "/notifications/providers"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1247",
+    "method": "GET",
+    "operation": "ProvidersModule.status",
+    "pathExpression": "'/notifications/providers/status'",
+    "wire": {
+      "decoder": "(data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    },
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "path": "/notifications/providers/status"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1355",
+    "method": "POST",
+    "operation": "NotificationModule.send",
+    "pathExpression": "'/notifications/send'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'channel': channel.wireValue,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n          if (actionUrl != null) 'action_url': actionUrl,\n          if (imageUrl != null) 'image_url': imageUrl,\n          if (icon != null) 'icon': icon,\n          if (category != null) 'category': category,\n          if (scheduledFor != null) 'scheduled_for': scheduledFor,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_sendResult"
+    },
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "path": "/notifications/send"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1405",
+    "method": "POST",
+    "operation": "NotificationModule.broadcast",
+    "pathExpression": "'/notifications/broadcast'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'channel': channel.wireValue,\n          if (targetMode != null) 'target_mode': targetMode.wireValue,\n          if (recipientIds != null) 'recipient_ids': recipientIds,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_sendResult"
+    },
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "path": "/notifications/broadcast"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1435",
+    "method": "POST",
+    "operation": "NotificationModule.trigger",
+    "pathExpression": "'/notifications/trigger'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'event_key': eventKey,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (dryRun != null) 'dry_run': dryRun,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n        }",
+      "decoder": "_sendResult"
+    },
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "path": "/notifications/trigger"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1565",
+    "method": "GET",
+    "operation": "NotificationModule.analytics",
+    "pathExpression": "'/notifications/analytics'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'days': days,\n            'channel': channel?.wireValue ?? 'all',\n          },\n        )",
+      "decoder": "(data) => NotificationAnalytics.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "NotificationAnalytics"
+    ],
+    "path": "/notifications/analytics"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:178",
+    "method": "GET",
+    "operation": "GatewayModule.get",
+    "pathExpression": "'/payment/gateway'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'gateway': gateway?.wireValue},\n        )",
+      "decoder": "(data) => PaymentGateway.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "PaymentGateway"
+    ],
+    "path": "/payment/gateway"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:226",
+    "method": "POST",
+    "operation": "HppModule.purchase",
+    "pathExpression": "'/payment/hpp/purchase'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n          if (successCallbackUrl != null)\n            'success_callback_url': successCallbackUrl,\n          if (failureCallbackUrl != null)\n            'failure_callback_url': failureCallbackUrl,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/hpp/purchase"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:261",
+    "method": "POST",
+    "operation": "HppModule.refund",
+    "pathExpression": "'/payment/refund'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (amount != null) 'amount': amount,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/refund"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:297",
+    "method": "GET",
+    "operation": "PaymentTransactionsModule.get",
+    "pathExpression": "'/payment/transaction/${encodeSegment(transactionId)}'",
+    "wire": {
+      "decoder": "(data) => PaymentTransaction.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "PaymentTransaction"
+    ],
+    "path": "/payment/transaction/:transactionId"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:339",
+    "method": "POST",
+    "operation": "StripeModule.createPaymentIntent",
+    "pathExpression": "'/stripe/payment-intents'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (order != null) 'order': order.toJson(),\n          'order_id': orderId,\n          if (currency != null) 'currency': currency,\n          if (customerId != null) 'customer_id': customerId,\n          if (captureMethod != null) 'capture_method': captureMethod.wireValue,\n          if (description != null) 'description': description,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_paymentIntent"
+    },
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "path": "/stripe/payment-intents"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:361",
+    "method": "GET",
+    "operation": "StripeModule.getPaymentIntent",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}'",
+    "wire": {
+      "decoder": "_paymentIntent"
+    },
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "path": "/stripe/payment-intents/:piId"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:378",
+    "method": "POST",
+    "operation": "StripeModule.capturePaymentIntent",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/capture'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (amountToCapture != null) 'amount_to_capture': amountToCapture,\n        }",
+      "decoder": "_paymentIntent"
+    },
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "path": "/stripe/payment-intents/:piId/capture"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:393",
+    "method": "POST",
+    "operation": "StripeModule.cancelPaymentIntent",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/cancel'",
+    "wire": {
+      "decoder": "_paymentIntent"
+    },
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "path": "/stripe/payment-intents/:piId/cancel"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:408",
+    "method": "POST",
+    "operation": "StripeModule.createCustomer",
+    "pathExpression": "'/stripe/customers'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (email != null) 'email': email,\n          if (name != null) 'name': name,\n          if (internalUserId != null) 'internal_user_id': internalUserId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_customer"
+    },
+    "typeArguments": [
+      "StripeCustomer"
+    ],
+    "path": "/stripe/customers"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:425",
+    "method": "GET",
+    "operation": "StripeModule.getCustomer",
+    "pathExpression": "'/stripe/customers/${encodeSegment(customerId)}'",
+    "wire": {
+      "decoder": "_customer"
+    },
+    "typeArguments": [
+      "StripeCustomer"
+    ],
+    "path": "/stripe/customers/:customerId"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:438",
+    "method": "POST",
+    "operation": "StripeModule.createSetupIntent",
+    "pathExpression": "'/stripe/setup-intents'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (stripeCustomerId != null) 'stripe_customer_id': stripeCustomerId,\n          if (usage != null) 'usage': usage.wireValue,\n        }",
+      "decoder": "(data) => StripeSetupIntent.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "StripeSetupIntent"
+    ],
+    "path": "/stripe/setup-intents"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:468",
+    "method": "POST",
+    "operation": "StripeModule.createCheckoutSession",
+    "pathExpression": "'/stripe/checkout-sessions'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'mode': mode.wireValue,\n          'line_items':\n              lineItems.map((i) => i.toJson()).toList(growable: false),\n          'success_url': successUrl,\n          'cancel_url': cancelUrl,\n          if (customerId != null) 'customer_id': customerId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "(data) => StripeCheckoutSession.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "StripeCheckoutSession"
+    ],
+    "path": "/stripe/checkout-sessions"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:501",
+    "method": "POST",
+    "operation": "StripeModule.createRefund",
+    "pathExpression": "'/stripe/refund'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey, generate: true)",
+      "body": "<String, dynamic>{\n          'stripe_payment_intent_id': stripePaymentIntentId,\n          'order_id': orderId,\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (reason != null) 'reason': reason.wireValue,\n        }",
+      "decoder": "(data) => StripeRefund.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "StripeRefund"
+    ],
+    "path": "/stripe/refund"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:601",
+    "method": "POST",
+    "operation": "PaymentModule.purchase",
+    "pathExpression": "'/payment/purchase'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/purchase"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:628",
+    "method": "POST",
+    "operation": "PaymentModule.reversal",
+    "pathExpression": "'/payment/reversal'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/reversal"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:656",
+    "method": "POST",
+    "operation": "PaymentModule.preauthorize",
+    "pathExpression": "'/payment/preauthorize'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/preauthorize"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:682",
+    "method": "POST",
+    "operation": "PaymentModule.commit",
+    "pathExpression": "'/payment/commit'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/commit"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:704",
+    "method": "POST",
+    "operation": "PaymentModule.cancel",
+    "pathExpression": "'/payment/cancel'",
+    "wire": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/cancel"
+  },
+  {
+    "domain": "payment",
+    "site": "lib/src/payment/payment_module.dart:737",
+    "method": "GET",
+    "operation": "PaymentModule.status",
+    "pathExpression": "'/payment/status'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'reference_id': referenceId,\n            'transaction_id': transactionId,\n          },\n        )",
+      "decoder": "_result"
+    },
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "path": "/payment/status"
+  },
+  {
+    "domain": "realtime",
+    "site": "lib/src/realtime/realtime_module.dart:87",
+    "method": "POST",
+    "operation": "RealtimeRestClient.publish",
+    "pathExpression": "'/realtime/publish'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder": "_publishResult"
+    },
+    "typeArguments": [
+      "RealtimePublishResult"
+    ],
+    "path": "/realtime/publish"
+  },
+  {
+    "domain": "realtime",
+    "site": "lib/src/realtime/realtime_module.dart:107",
+    "method": "POST",
+    "operation": "RealtimeRestClient.broadcast",
+    "pathExpression": "'/realtime/broadcast'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder": "_publishResult"
+    },
+    "typeArguments": [
+      "RealtimePublishResult"
+    ],
+    "path": "/realtime/broadcast"
+  },
+  {
+    "domain": "realtime",
+    "site": "lib/src/realtime/realtime_module.dart:122",
+    "method": "GET",
+    "operation": "RealtimeRestClient.presence",
+    "pathExpression": "'/realtime/presence/${encodeSegment(channel)}'",
+    "wire": {
+      "decoder": "(data) => RealtimePresenceListResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "RealtimePresenceListResult"
+    ],
+    "path": "/realtime/presence/:channel"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:203",
+    "method": "POST",
+    "operation": "BucketModule.create",
+    "pathExpression": "'/storage/buckets'",
+    "wire": {
+      "body": "request.toJson()",
+      "decoder": "_bucket"
+    },
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "path": "/storage/buckets"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:215",
+    "method": "GET",
+    "operation": "BucketModule.list",
+    "pathExpression": "'/storage/buckets'",
+    "wire": {
+      "decoder": "(data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(StorageBucket.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<StorageBucket>"
+    ],
+    "path": "/storage/buckets"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:229",
+    "method": "GET",
+    "operation": "BucketModule.get",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
+    "wire": {
+      "decoder": "_bucket"
+    },
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "path": "/storage/buckets/:bucketId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:243",
+    "method": "PATCH",
+    "operation": "BucketModule.update",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
+    "wire": {
+      "body": "request.toJson()",
+      "decoder": "_bucket"
+    },
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "path": "/storage/buckets/:bucketId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:255",
+    "method": "DELETE",
+    "operation": "BucketModule.delete",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
+    "wire": {
+      "decoder": "(data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "StorageActionResult"
+    ],
+    "path": "/storage/buckets/:bucketId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:331",
+    "method": "POST",
+    "operation": "FileModule.upload",
+    "pathExpression": "'/storage/files/upload'",
+    "wire": {
+      "files": "<http.MultipartFile>[file]",
+      "fields": "options.toFields()",
+      "decoder": "_file"
+    },
+    "typeArguments": [
+      "StorageFile"
+    ],
+    "path": "/storage/files/upload"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:349",
+    "method": "GET",
+    "operation": "FileModule.list",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}/files'",
+    "wire": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => ListFilesResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "ListFilesResult"
+    ],
+    "path": "/storage/buckets/:bucketId/files"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:365",
+    "method": "GET",
+    "operation": "FileModule.get",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}'",
+    "wire": {
+      "decoder": "_file"
+    },
+    "typeArguments": [
+      "StorageFile"
+    ],
+    "path": "/storage/files/:fileId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:379",
+    "method": "DELETE",
+    "operation": "FileModule.delete",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}'",
+    "wire": {
+      "decoder": "(data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "StorageActionResult"
+    ],
+    "path": "/storage/files/:fileId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:398",
+    "method": "GET",
+    "operation": "FileModule.download",
+    "pathExpression": "Uri.parse(file.cdnUrl)",
+    "wire": {},
+    "typeArguments": null,
+    "path": null,
+    "dynamicUrl": "Uri.parse(file.cdnUrl)",
+    "transport": "absolute URL through package:http"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:450",
+    "method": "POST",
+    "operation": "ChunkedUploadModule.create",
+    "pathExpression": "'/storage/uploads'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "path": "/storage/uploads"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:469",
+    "method": "GET",
+    "operation": "ChunkedUploadModule.status",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "path": "/storage/uploads/:uploadId"
+  }
+]

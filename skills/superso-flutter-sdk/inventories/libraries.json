@@ -1,0 +1,2121 @@
+[
+  {
+    "file": "lib/src/ai/ai.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/ai/ai_module.dart",
+        "line": 4,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "AIError",
+      "AIModelError",
+      "AIModelsModule",
+      "AIModule",
+      "AIProvider",
+      "AIProviderError",
+      "AIProviderName",
+      "AIProvidersModule",
+      "ChatMessage",
+      "ChatResponse",
+      "Choice",
+      "ConversationSession",
+      "MessageRole",
+      "TokenUsage",
+      "withAIErrors"
+    ]
+  },
+  {
+    "file": "lib/src/ai/ai_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MessageRole",
+      "AIProviderName",
+      "ChatMessage",
+      "TokenUsage",
+      "Choice",
+      "ChatResponse",
+      "AIProvider",
+      "AIError",
+      "AIProviderError",
+      "AIModelError",
+      "withAIErrors",
+      "AIProvidersModule",
+      "AIModelsModule",
+      "ConversationSession",
+      "AIModule"
+    ],
+    "exportNamespace": [
+      "AIError",
+      "AIModelError",
+      "AIModelsModule",
+      "AIModule",
+      "AIProvider",
+      "AIProviderError",
+      "AIProviderName",
+      "AIProvidersModule",
+      "ChatMessage",
+      "ChatResponse",
+      "Choice",
+      "ConversationSession",
+      "MessageRole",
+      "TokenUsage",
+      "withAIErrors"
+    ]
+  },
+  {
+    "file": "lib/src/auth/auth.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/auth/auth_module.dart",
+        "line": 12,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/auth_types.dart",
+        "line": 13,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/device_module.dart",
+        "line": 14,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/email_module.dart",
+        "line": 15,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/oauth_module.dart",
+        "line": 16,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/otp.dart",
+        "line": 17,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/password_module.dart",
+        "line": 18,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/phone_module.dart",
+        "line": 19,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/profile_module.dart",
+        "line": 20,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/session_module.dart",
+        "line": 21,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/tokens_module.dart",
+        "line": 22,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/user_module.dart",
+        "line": 23,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "AuthDevice",
+      "AuthModule",
+      "AuthProfile",
+      "AuthProvider",
+      "AuthSession",
+      "AuthState",
+      "AuthTokens",
+      "AuthUser",
+      "CreateUserRequest",
+      "DeviceModule",
+      "DisabledUserResult",
+      "EmailModule",
+      "FacebookAuthModule",
+      "ForgotPasswordOptions",
+      "GoogleAuthModule",
+      "ListUsersQuery",
+      "LoginOptions",
+      "OAuthModule",
+      "OAuthStartResult",
+      "OtpPurpose",
+      "PasswordModule",
+      "PhoneLoginOptions",
+      "PhoneModule",
+      "Pkce",
+      "ProfileModule",
+      "RegisterOptions",
+      "SessionModule",
+      "TokensModule",
+      "UpdateProfileRequest",
+      "UserListResult",
+      "UserModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/auth_decoders.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "decodeAuthSession",
+      "decodeAuthTokens",
+      "decodeAuthUser",
+      "decodeAuthProfile",
+      "decodeDisabledUser",
+      "decodeUserList",
+      "decodeVoid",
+      "sessionTokens",
+      "tokenPairTokens"
+    ],
+    "exportNamespace": [
+      "decodeAuthProfile",
+      "decodeAuthSession",
+      "decodeAuthTokens",
+      "decodeAuthUser",
+      "decodeDisabledUser",
+      "decodeUserList",
+      "decodeVoid",
+      "sessionTokens",
+      "tokenPairTokens"
+    ]
+  },
+  {
+    "file": "lib/src/auth/auth_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "AuthState",
+      "AuthModule"
+    ],
+    "exportNamespace": [
+      "AuthModule",
+      "AuthState"
+    ]
+  },
+  {
+    "file": "lib/src/auth/auth_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "AuthProvider",
+      "AuthUser",
+      "AuthTokens",
+      "AuthSession",
+      "AuthProfile",
+      "DisabledUserResult",
+      "UserListResult",
+      "RegisterOptions",
+      "LoginOptions",
+      "ForgotPasswordOptions",
+      "PhoneLoginOptions",
+      "UpdateProfileRequest",
+      "ListUsersQuery",
+      "CreateUserRequest"
+    ],
+    "exportNamespace": [
+      "AuthProfile",
+      "AuthProvider",
+      "AuthSession",
+      "AuthTokens",
+      "AuthUser",
+      "CreateUserRequest",
+      "DisabledUserResult",
+      "ForgotPasswordOptions",
+      "ListUsersQuery",
+      "LoginOptions",
+      "PhoneLoginOptions",
+      "RegisterOptions",
+      "UpdateProfileRequest",
+      "UserListResult"
+    ]
+  },
+  {
+    "file": "lib/src/auth/device_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "AuthDevice",
+      "DeviceModule"
+    ],
+    "exportNamespace": [
+      "AuthDevice",
+      "DeviceModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "EmailModule"
+    ],
+    "exportNamespace": [
+      "EmailModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/oauth_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "OAuthStartResult",
+      "Pkce",
+      "OAuthModule",
+      "GoogleAuthModule",
+      "FacebookAuthModule"
+    ],
+    "exportNamespace": [
+      "FacebookAuthModule",
+      "GoogleAuthModule",
+      "OAuthModule",
+      "OAuthStartResult",
+      "Pkce"
+    ]
+  },
+  {
+    "file": "lib/src/auth/otp.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "OtpPurpose"
+    ],
+    "exportNamespace": [
+      "OtpPurpose"
+    ]
+  },
+  {
+    "file": "lib/src/auth/password_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "PasswordModule"
+    ],
+    "exportNamespace": [
+      "PasswordModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "PhoneModule"
+    ],
+    "exportNamespace": [
+      "PhoneModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/profile_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ProfileModule"
+    ],
+    "exportNamespace": [
+      "ProfileModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/session_capture.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "captureSession",
+      "withSessionCapture"
+    ],
+    "exportNamespace": [
+      "captureSession",
+      "withSessionCapture"
+    ]
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "SessionModule"
+    ],
+    "exportNamespace": [
+      "SessionModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/tokens_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "TokensModule"
+    ],
+    "exportNamespace": [
+      "TokensModule"
+    ]
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "UserModule"
+    ],
+    "exportNamespace": [
+      "UserModule"
+    ]
+  },
+  {
+    "file": "lib/src/client/superso_http_client.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "SupersoHttpClient"
+    ],
+    "exportNamespace": [
+      "SupersoHttpClient"
+    ]
+  },
+  {
+    "file": "lib/src/config/superso_config.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "SupersoLogger",
+      "SupersoLogLevel",
+      "RequestInterceptor",
+      "ResponseInterceptor",
+      "InterceptedRequest",
+      "InterceptedResponse",
+      "RetryPolicy",
+      "SupersoConfig",
+      "NormalizedBaseUrl",
+      "normalizeBaseUrl"
+    ],
+    "exportNamespace": [
+      "InterceptedRequest",
+      "InterceptedResponse",
+      "NormalizedBaseUrl",
+      "RequestInterceptor",
+      "ResponseInterceptor",
+      "RetryPolicy",
+      "SupersoConfig",
+      "SupersoLogLevel",
+      "SupersoLogger",
+      "normalizeBaseUrl"
+    ]
+  },
+  {
+    "file": "lib/src/database/database.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/database/database_errors.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/database/database_filters.dart",
+        "line": 5,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/database/database_module.dart",
+        "line": 6,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/database/database_types.dart",
+        "line": 7,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "CollectionLimitReachedError",
+      "CollectionNotFoundError",
+      "CollectionsModule",
+      "DatabaseBatchOperation",
+      "DatabaseBatchOperationType",
+      "DatabaseBatchResult",
+      "DatabaseBulkUpsertItem",
+      "DatabaseCollection",
+      "DatabaseCountResult",
+      "DatabaseDocument",
+      "DatabaseDocumentReference",
+      "DatabaseError",
+      "DatabaseExistsResult",
+      "DatabaseModule",
+      "DatabasePage",
+      "DatabaseQuery",
+      "DatabaseQueryExplain",
+      "DocumentNotFoundError",
+      "DocumentsModule",
+      "IndexRequiredError",
+      "OrderBy",
+      "OrderByDirection",
+      "PermissionDeniedError",
+      "QueryBuilder",
+      "QueryPatternInvalidError",
+      "ReservedFieldConflictError",
+      "WhereFilter",
+      "WhereOperator",
+      "increment",
+      "mapDatabaseError",
+      "maxBatchOperations",
+      "parseDocumentReference",
+      "rawData",
+      "serverTimestamp",
+      "serverTimestampSentinel",
+      "toPage",
+      "withDatabaseErrors"
+    ]
+  },
+  {
+    "file": "lib/src/database/database_errors.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "DatabaseError",
+      "CollectionNotFoundError",
+      "DocumentNotFoundError",
+      "PermissionDeniedError",
+      "ReservedFieldConflictError",
+      "QueryPatternInvalidError",
+      "CollectionLimitReachedError",
+      "IndexRequiredError",
+      "mapDatabaseError",
+      "withDatabaseErrors"
+    ],
+    "exportNamespace": [
+      "CollectionLimitReachedError",
+      "CollectionNotFoundError",
+      "DatabaseError",
+      "DocumentNotFoundError",
+      "IndexRequiredError",
+      "PermissionDeniedError",
+      "QueryPatternInvalidError",
+      "ReservedFieldConflictError",
+      "mapDatabaseError",
+      "withDatabaseErrors"
+    ]
+  },
+  {
+    "file": "lib/src/database/database_filters.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "WhereOperator",
+      "WhereFilter",
+      "OrderByDirection",
+      "OrderBy"
+    ],
+    "exportNamespace": [
+      "OrderBy",
+      "OrderByDirection",
+      "WhereFilter",
+      "WhereOperator"
+    ]
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "rawData",
+      "serverTimestamp",
+      "increment",
+      "parseDocumentReference",
+      "CollectionsModule",
+      "DocumentsModule",
+      "toPage",
+      "QueryBuilder",
+      "DatabaseModule"
+    ],
+    "exportNamespace": [
+      "CollectionsModule",
+      "DatabaseModule",
+      "DocumentsModule",
+      "QueryBuilder",
+      "increment",
+      "parseDocumentReference",
+      "rawData",
+      "serverTimestamp",
+      "toPage"
+    ]
+  },
+  {
+    "file": "lib/src/database/database_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "maxBatchOperations",
+      "serverTimestampSentinel",
+      "DatabaseCollection",
+      "DatabaseDocument",
+      "DatabasePage",
+      "DatabaseQueryExplain",
+      "DatabaseCountResult",
+      "DatabaseExistsResult",
+      "DatabaseBatchResult",
+      "DatabaseBatchOperationType",
+      "DatabaseBatchOperation",
+      "DatabaseBulkUpsertItem",
+      "DatabaseQuery",
+      "DatabaseDocumentReference"
+    ],
+    "exportNamespace": [
+      "DatabaseBatchOperation",
+      "DatabaseBatchOperationType",
+      "DatabaseBatchResult",
+      "DatabaseBulkUpsertItem",
+      "DatabaseCollection",
+      "DatabaseCountResult",
+      "DatabaseDocument",
+      "DatabaseDocumentReference",
+      "DatabaseExistsResult",
+      "DatabasePage",
+      "DatabaseQuery",
+      "DatabaseQueryExplain",
+      "maxBatchOperations",
+      "serverTimestampSentinel"
+    ]
+  },
+  {
+    "file": "lib/src/errors/superso_error.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "attachErrorEnvelope",
+      "copyErrorEnvelope",
+      "SupersoError",
+      "ValidationError",
+      "AuthenticationError",
+      "PermissionError",
+      "NotFoundError",
+      "ConflictError",
+      "RateLimitError",
+      "NetworkError",
+      "CancelledError",
+      "ServerError",
+      "errorFromResponse",
+      "backendCodeOf",
+      "AuthorizationErrorCodes",
+      "isAuthorizationPolicyError",
+      "PolicyDeniedError",
+      "TrustedKeyRequiredError",
+      "UserTokenRequiredError",
+      "ConfigurationError",
+      "UnsupportedOperationError"
+    ],
+    "exportNamespace": [
+      "AuthenticationError",
+      "AuthorizationErrorCodes",
+      "CancelledError",
+      "ConfigurationError",
+      "ConflictError",
+      "NetworkError",
+      "NotFoundError",
+      "PermissionError",
+      "PolicyDeniedError",
+      "RateLimitError",
+      "ServerError",
+      "SupersoError",
+      "TrustedKeyRequiredError",
+      "UnsupportedOperationError",
+      "UserTokenRequiredError",
+      "ValidationError",
+      "attachErrorEnvelope",
+      "backendCodeOf",
+      "copyErrorEnvelope",
+      "errorFromResponse",
+      "isAuthorizationPolicyError"
+    ]
+  },
+  {
+    "file": "lib/src/interfaces/sdk_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "SdkModule",
+      "Disposable"
+    ],
+    "exportNamespace": [
+      "Disposable",
+      "SdkModule"
+    ]
+  },
+  {
+    "file": "lib/src/media/media.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/media/media_errors.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_events.dart",
+        "line": 5,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_module.dart",
+        "line": 6,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_signaling.dart",
+        "line": 7,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_state_control.dart",
+        "line": 8,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_tokens.dart",
+        "line": 9,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_types.dart",
+        "line": 10,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "ClassroomRole",
+      "HostAuthorizationError",
+      "IceCandidatePayload",
+      "IceServerConfig",
+      "MediaAttendanceEvents",
+      "MediaAttendanceModule",
+      "MediaBreakoutRoom",
+      "MediaBreakoutRoomsModule",
+      "MediaConstraints",
+      "MediaControlSnapshot",
+      "MediaDisconnectCodes",
+      "MediaError",
+      "MediaErrorCodes",
+      "MediaEvent",
+      "MediaEvents",
+      "MediaJoinAdmission",
+      "MediaJoinResult",
+      "MediaJoinTokenResolution",
+      "MediaModerationModule",
+      "MediaModule",
+      "MediaPage",
+      "MediaParticipant",
+      "MediaParticipantCredential",
+      "MediaParticipantDetail",
+      "MediaParticipantEvents",
+      "MediaParticipantList",
+      "MediaParticipantRole",
+      "MediaParticipantTokens",
+      "MediaParticipantsModule",
+      "MediaPermissionEvents",
+      "MediaPermissionsModule",
+      "MediaPublishersModule",
+      "MediaRequestType",
+      "MediaResource",
+      "MediaRoomEvents",
+      "MediaSelfServiceResult",
+      "MediaServerState",
+      "MediaSession",
+      "MediaSessionEndedReason",
+      "MediaSessionEvents",
+      "MediaSessionList",
+      "MediaSessionStatus",
+      "MediaSessionsModule",
+      "MediaSettings",
+      "MediaSignalingConnection",
+      "MediaSignalingDisconnect",
+      "MediaSignalingError",
+      "MediaSignalingInfo",
+      "MediaSignalingReady",
+      "MediaSpeakerQueue",
+      "MediaSpeakerQueueEntry",
+      "MediaSpeakerQueueEvents",
+      "MediaSpeakerQueueModule",
+      "MediaStageEvents",
+      "MediaStateControl",
+      "MediaSubscribersModule",
+      "MediaTrackSource",
+      "MediaVoiceEvents",
+      "MediaVoiceRoomsModule",
+      "MediaWaitingEntry",
+      "MediaWaitingRoomModule",
+      "PermissionRequest",
+      "RemoteStreamIdentity",
+      "RemoteStreamKind",
+      "ScreenShareLifecycle",
+      "ScreenShareLifecycleDeps",
+      "SerialTask",
+      "ServerConfirmation",
+      "SessionDescriptionPayload",
+      "SignalingReconnectAction",
+      "SignalingReconnectDecision",
+      "SignalingRole",
+      "decideSignalingReconnect",
+      "mediaErrorCode",
+      "mediaParticipantTokenHeader",
+      "mediaScreenStreamSuffix",
+      "parseRemoteStreamId",
+      "withMediaErrors"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_errors.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaErrorCodes",
+      "MediaError",
+      "HostAuthorizationError",
+      "mediaErrorCode",
+      "withMediaErrors"
+    ],
+    "exportNamespace": [
+      "HostAuthorizationError",
+      "MediaError",
+      "MediaErrorCodes",
+      "mediaErrorCode",
+      "withMediaErrors"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_events.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaSessionEvents",
+      "MediaParticipantEvents",
+      "MediaStageEvents",
+      "MediaPermissionEvents",
+      "MediaVoiceEvents",
+      "MediaRoomEvents",
+      "MediaAttendanceEvents",
+      "MediaSpeakerQueueEvents",
+      "MediaEvents"
+    ],
+    "exportNamespace": [
+      "MediaAttendanceEvents",
+      "MediaEvents",
+      "MediaParticipantEvents",
+      "MediaPermissionEvents",
+      "MediaRoomEvents",
+      "MediaSessionEvents",
+      "MediaSpeakerQueueEvents",
+      "MediaStageEvents",
+      "MediaVoiceEvents"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaSessionsModule",
+      "MediaParticipantsModule",
+      "MediaPermissionsModule",
+      "MediaModerationModule",
+      "MediaVoiceRoomsModule",
+      "MediaBreakoutRoomsModule",
+      "MediaWaitingRoomModule",
+      "MediaSpeakerQueueModule",
+      "MediaAttendanceModule",
+      "MediaPublishersModule",
+      "MediaSubscribersModule",
+      "MediaModule",
+      "MediaEvent"
+    ],
+    "exportNamespace": [
+      "MediaAttendanceModule",
+      "MediaBreakoutRoomsModule",
+      "MediaEvent",
+      "MediaModerationModule",
+      "MediaModule",
+      "MediaParticipantsModule",
+      "MediaPermissionsModule",
+      "MediaPublishersModule",
+      "MediaSessionsModule",
+      "MediaSpeakerQueueModule",
+      "MediaSubscribersModule",
+      "MediaVoiceRoomsModule",
+      "MediaWaitingRoomModule"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_signaling.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "SignalingRole",
+      "MediaDisconnectCodes",
+      "SignalingReconnectAction",
+      "SignalingReconnectDecision",
+      "decideSignalingReconnect",
+      "mediaScreenStreamSuffix",
+      "RemoteStreamKind",
+      "RemoteStreamIdentity",
+      "parseRemoteStreamId",
+      "MediaSignalingReady",
+      "IceCandidatePayload",
+      "SessionDescriptionPayload",
+      "MediaSignalingError",
+      "MediaSignalingDisconnect",
+      "MediaSignalingInfo",
+      "MediaSignalingConnection"
+    ],
+    "exportNamespace": [
+      "IceCandidatePayload",
+      "MediaDisconnectCodes",
+      "MediaSignalingConnection",
+      "MediaSignalingDisconnect",
+      "MediaSignalingError",
+      "MediaSignalingInfo",
+      "MediaSignalingReady",
+      "RemoteStreamIdentity",
+      "RemoteStreamKind",
+      "SessionDescriptionPayload",
+      "SignalingReconnectAction",
+      "SignalingReconnectDecision",
+      "SignalingRole",
+      "decideSignalingReconnect",
+      "mediaScreenStreamSuffix",
+      "parseRemoteStreamId"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_state_control.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaServerState",
+      "MediaControlSnapshot",
+      "MediaStateControl",
+      "ServerConfirmation",
+      "SerialTask",
+      "ScreenShareLifecycleDeps",
+      "ScreenShareLifecycle"
+    ],
+    "exportNamespace": [
+      "MediaControlSnapshot",
+      "MediaServerState",
+      "MediaStateControl",
+      "ScreenShareLifecycle",
+      "ScreenShareLifecycleDeps",
+      "SerialTask",
+      "ServerConfirmation"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_tokens.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "mediaParticipantTokenHeader",
+      "MediaParticipantCredential",
+      "MediaParticipantTokens"
+    ],
+    "exportNamespace": [
+      "MediaParticipantCredential",
+      "MediaParticipantTokens",
+      "mediaParticipantTokenHeader"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaSessionStatus",
+      "MediaSessionEndedReason",
+      "MediaParticipantRole",
+      "ClassroomRole",
+      "MediaRequestType",
+      "MediaTrackSource",
+      "MediaJoinAdmission",
+      "MediaSession",
+      "MediaParticipant",
+      "MediaPage",
+      "MediaSessionList",
+      "MediaParticipantList",
+      "MediaResource",
+      "MediaParticipantDetail",
+      "MediaJoinTokenResolution",
+      "IceServerConfig",
+      "MediaConstraints",
+      "MediaWaitingEntry",
+      "MediaJoinResult",
+      "PermissionRequest",
+      "MediaSelfServiceResult",
+      "MediaBreakoutRoom",
+      "MediaSpeakerQueueEntry",
+      "MediaSpeakerQueue",
+      "MediaSettings"
+    ],
+    "exportNamespace": [
+      "ClassroomRole",
+      "IceServerConfig",
+      "MediaBreakoutRoom",
+      "MediaConstraints",
+      "MediaJoinAdmission",
+      "MediaJoinResult",
+      "MediaJoinTokenResolution",
+      "MediaPage",
+      "MediaParticipant",
+      "MediaParticipantDetail",
+      "MediaParticipantList",
+      "MediaParticipantRole",
+      "MediaRequestType",
+      "MediaResource",
+      "MediaSelfServiceResult",
+      "MediaSession",
+      "MediaSessionEndedReason",
+      "MediaSessionList",
+      "MediaSessionStatus",
+      "MediaSettings",
+      "MediaSpeakerQueue",
+      "MediaSpeakerQueueEntry",
+      "MediaTrackSource",
+      "MediaWaitingEntry",
+      "PermissionRequest"
+    ]
+  },
+  {
+    "file": "lib/src/notification/notification.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/notification/notification_module.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/notification/notification_types.dart",
+        "line": 5,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "BroadcastTargetMode",
+      "DeliveryFrequency",
+      "DevicePlatform",
+      "DeviceProviderName",
+      "DevicesModule",
+      "EventError",
+      "EventHistoryResult",
+      "EventTemplateMapping",
+      "EventsModule",
+      "InboxCounts",
+      "InboxItem",
+      "InboxList",
+      "InboxModule",
+      "InboxSort",
+      "NotificationAnalytics",
+      "NotificationChannel",
+      "NotificationDevice",
+      "NotificationError",
+      "NotificationEvent",
+      "NotificationEventPage",
+      "NotificationModule",
+      "NotificationPage",
+      "NotificationPreference",
+      "NotificationPriority",
+      "NotificationProvider",
+      "NotificationProviderName",
+      "NotificationSchedule",
+      "NotificationSendResult",
+      "NotificationSource",
+      "NotificationTemplate",
+      "PreferencesModule",
+      "ProviderError",
+      "ProvidersModule",
+      "QueueItem",
+      "QueueModule",
+      "QueueSortBy",
+      "QueueStatus",
+      "ScheduleRecipientType",
+      "ScheduleStatus",
+      "ScheduleType",
+      "SchedulesModule",
+      "SortDirection",
+      "SoundSetting",
+      "TemplateError",
+      "TemplateVariable",
+      "TemplatesModule",
+      "withNotificationErrors"
+    ]
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "NotificationError",
+      "ProviderError",
+      "TemplateError",
+      "EventError",
+      "withNotificationErrors",
+      "InboxModule",
+      "TemplatesModule",
+      "EventsModule",
+      "SchedulesModule",
+      "QueueModule",
+      "DevicesModule",
+      "PreferencesModule",
+      "ProvidersModule",
+      "NotificationModule"
+    ],
+    "exportNamespace": [
+      "DevicesModule",
+      "EventError",
+      "EventsModule",
+      "InboxModule",
+      "NotificationError",
+      "NotificationModule",
+      "PreferencesModule",
+      "ProviderError",
+      "ProvidersModule",
+      "QueueModule",
+      "SchedulesModule",
+      "TemplateError",
+      "TemplatesModule",
+      "withNotificationErrors"
+    ]
+  },
+  {
+    "file": "lib/src/notification/notification_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "NotificationChannel",
+      "NotificationPriority",
+      "NotificationSource",
+      "QueueStatus",
+      "NotificationProviderName",
+      "BroadcastTargetMode",
+      "ScheduleRecipientType",
+      "ScheduleType",
+      "ScheduleStatus",
+      "DeliveryFrequency",
+      "SoundSetting",
+      "DevicePlatform",
+      "DeviceProviderName",
+      "InboxSort",
+      "QueueSortBy",
+      "SortDirection",
+      "NotificationPage",
+      "InboxItem",
+      "InboxList",
+      "TemplateVariable",
+      "NotificationTemplate",
+      "EventTemplateMapping",
+      "NotificationEvent",
+      "NotificationEventPage",
+      "EventHistoryResult",
+      "NotificationSchedule",
+      "QueueItem",
+      "NotificationDevice",
+      "NotificationPreference",
+      "NotificationProvider",
+      "NotificationAnalytics",
+      "NotificationSendResult",
+      "InboxCounts"
+    ],
+    "exportNamespace": [
+      "BroadcastTargetMode",
+      "DeliveryFrequency",
+      "DevicePlatform",
+      "DeviceProviderName",
+      "EventHistoryResult",
+      "EventTemplateMapping",
+      "InboxCounts",
+      "InboxItem",
+      "InboxList",
+      "InboxSort",
+      "NotificationAnalytics",
+      "NotificationChannel",
+      "NotificationDevice",
+      "NotificationEvent",
+      "NotificationEventPage",
+      "NotificationPage",
+      "NotificationPreference",
+      "NotificationPriority",
+      "NotificationProvider",
+      "NotificationProviderName",
+      "NotificationSchedule",
+      "NotificationSendResult",
+      "NotificationSource",
+      "NotificationTemplate",
+      "QueueItem",
+      "QueueSortBy",
+      "QueueStatus",
+      "ScheduleRecipientType",
+      "ScheduleStatus",
+      "ScheduleType",
+      "SortDirection",
+      "SoundSetting",
+      "TemplateVariable"
+    ]
+  },
+  {
+    "file": "lib/src/payment/payment.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/payment/payment_module.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/payment/payment_types.dart",
+        "line": 5,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "GatewayModule",
+      "GatewayNotConfiguredError",
+      "HppModule",
+      "LineItemInput",
+      "PaymentDeclinedError",
+      "PaymentEnvironment",
+      "PaymentError",
+      "PaymentErrorCodes",
+      "PaymentGateway",
+      "PaymentGatewayName",
+      "PaymentModule",
+      "PaymentOperation",
+      "PaymentOrderRef",
+      "PaymentResult",
+      "PaymentStatus",
+      "PaymentTransaction",
+      "PaymentTransactionsModule",
+      "StripeCaptureMethod",
+      "StripeCheckoutMode",
+      "StripeCheckoutSession",
+      "StripeCustomer",
+      "StripeModule",
+      "StripePaymentIntent",
+      "StripePaymentIntentStatus",
+      "StripeRefund",
+      "StripeRefundReason",
+      "StripeSetupIntent",
+      "StripeSetupIntentUsage",
+      "withPaymentErrors"
+    ]
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "PaymentError",
+      "PaymentDeclinedError",
+      "GatewayNotConfiguredError",
+      "withPaymentErrors",
+      "GatewayModule",
+      "HppModule",
+      "PaymentTransactionsModule",
+      "StripeModule",
+      "PaymentModule"
+    ],
+    "exportNamespace": [
+      "GatewayModule",
+      "GatewayNotConfiguredError",
+      "HppModule",
+      "PaymentDeclinedError",
+      "PaymentError",
+      "PaymentModule",
+      "PaymentTransactionsModule",
+      "StripeModule",
+      "withPaymentErrors"
+    ]
+  },
+  {
+    "file": "lib/src/payment/payment_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "PaymentGatewayName",
+      "PaymentEnvironment",
+      "PaymentOperation",
+      "PaymentStatus",
+      "StripePaymentIntentStatus",
+      "StripeCaptureMethod",
+      "StripeSetupIntentUsage",
+      "StripeCheckoutMode",
+      "StripeRefundReason",
+      "PaymentResult",
+      "PaymentTransaction",
+      "PaymentGateway",
+      "StripePaymentIntent",
+      "StripeCustomer",
+      "StripeSetupIntent",
+      "StripeCheckoutSession",
+      "StripeRefund",
+      "LineItemInput",
+      "PaymentOrderRef",
+      "PaymentErrorCodes"
+    ],
+    "exportNamespace": [
+      "LineItemInput",
+      "PaymentEnvironment",
+      "PaymentErrorCodes",
+      "PaymentGateway",
+      "PaymentGatewayName",
+      "PaymentOperation",
+      "PaymentOrderRef",
+      "PaymentResult",
+      "PaymentStatus",
+      "PaymentTransaction",
+      "StripeCaptureMethod",
+      "StripeCheckoutMode",
+      "StripeCheckoutSession",
+      "StripeCustomer",
+      "StripePaymentIntent",
+      "StripePaymentIntentStatus",
+      "StripeRefund",
+      "StripeRefundReason",
+      "StripeSetupIntent",
+      "StripeSetupIntentUsage"
+    ]
+  },
+  {
+    "file": "lib/src/realtime/realtime.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/realtime/realtime_errors.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/realtime/realtime_module.dart",
+        "line": 5,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/realtime/realtime_socket.dart",
+        "line": 6,
+        "combinators": [
+          {
+            "kind": "show",
+            "names": [
+              "RealtimeConnectionState",
+              "ReconnectPolicy",
+              "RealtimeSocket"
+            ]
+          }
+        ]
+      },
+      {
+        "target": "lib/src/realtime/realtime_types.dart",
+        "line": 8,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "ConnectionError",
+      "DatabaseChannelHandle",
+      "DatabaseCollectionEventPayload",
+      "DatabaseEventName",
+      "DatabaseEventPayload",
+      "PresenceStatus",
+      "ProtocolError",
+      "RealtimeChannelType",
+      "RealtimeClientInfo",
+      "RealtimeConnectionState",
+      "RealtimeError",
+      "RealtimeFrame",
+      "RealtimeModule",
+      "RealtimePresence",
+      "RealtimePresenceListResult",
+      "RealtimePublishResult",
+      "RealtimeRestClient",
+      "RealtimeSettings",
+      "RealtimeSocket",
+      "RealtimeTimeoutError",
+      "ReconnectPolicy",
+      "SubscriptionError",
+      "inferChannelType",
+      "mapRealtimeErrorFrame",
+      "mapRealtimeRestError",
+      "withRealtimeRestErrors"
+    ]
+  },
+  {
+    "file": "lib/src/realtime/realtime_errors.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "RealtimeError",
+      "ConnectionError",
+      "SubscriptionError",
+      "RealtimeTimeoutError",
+      "ProtocolError",
+      "mapRealtimeErrorFrame",
+      "mapRealtimeRestError",
+      "withRealtimeRestErrors"
+    ],
+    "exportNamespace": [
+      "ConnectionError",
+      "ProtocolError",
+      "RealtimeError",
+      "RealtimeTimeoutError",
+      "SubscriptionError",
+      "mapRealtimeErrorFrame",
+      "mapRealtimeRestError",
+      "withRealtimeRestErrors"
+    ]
+  },
+  {
+    "file": "lib/src/realtime/realtime_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "RealtimeRestClient",
+      "DatabaseChannelHandle",
+      "RealtimeModule"
+    ],
+    "exportNamespace": [
+      "DatabaseChannelHandle",
+      "RealtimeModule",
+      "RealtimeRestClient"
+    ]
+  },
+  {
+    "file": "lib/src/realtime/realtime_socket.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "RealtimeConnectionState",
+      "ReconnectPolicy",
+      "RealtimeSocket"
+    ],
+    "exportNamespace": [
+      "RealtimeConnectionState",
+      "RealtimeSocket",
+      "ReconnectPolicy"
+    ]
+  },
+  {
+    "file": "lib/src/realtime/realtime_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "PresenceStatus",
+      "RealtimeChannelType",
+      "inferChannelType",
+      "RealtimeSettings",
+      "RealtimeClientInfo",
+      "RealtimePresence",
+      "RealtimePresenceListResult",
+      "RealtimePublishResult",
+      "DatabaseEventName",
+      "DatabaseEventPayload",
+      "DatabaseCollectionEventPayload",
+      "RealtimeFrame"
+    ],
+    "exportNamespace": [
+      "DatabaseCollectionEventPayload",
+      "DatabaseEventName",
+      "DatabaseEventPayload",
+      "PresenceStatus",
+      "RealtimeChannelType",
+      "RealtimeClientInfo",
+      "RealtimeFrame",
+      "RealtimePresence",
+      "RealtimePresenceListResult",
+      "RealtimePublishResult",
+      "RealtimeSettings",
+      "inferChannelType"
+    ]
+  },
+  {
+    "file": "lib/src/storage/storage.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/storage/storage_errors.dart",
+        "line": 4,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/storage/storage_module.dart",
+        "line": 5,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/storage/storage_types.dart",
+        "line": 6,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "BucketError",
+      "BucketModule",
+      "ChunkedUploadModule",
+      "CloudinaryConfig",
+      "CreateBucketRequest",
+      "FileModule",
+      "ListFilesResult",
+      "MultipartError",
+      "QuotaExceededError",
+      "StorageActionResult",
+      "StorageActivityLog",
+      "StorageActorType",
+      "StorageBucket",
+      "StorageDailyUsage",
+      "StorageError",
+      "StorageErrorFactory",
+      "StorageFile",
+      "StorageLogAction",
+      "StorageModule",
+      "StorageProviderConfig",
+      "StorageProviderError",
+      "StorageProviderName",
+      "StorageRealtimeEvent",
+      "StorageRealtimeMessage",
+      "StorageSignedToken",
+      "StorageUsage",
+      "StorageVisibility",
+      "StorageWebhook",
+      "StorageWebhookEvent",
+      "UpdateBucketRequest",
+      "UploadError",
+      "UploadFileOptions",
+      "UploadSession",
+      "UploadSessionStatus",
+      "bucketError",
+      "providerError",
+      "uploadError",
+      "withStorageErrors"
+    ]
+  },
+  {
+    "file": "lib/src/storage/storage_errors.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "StorageError",
+      "BucketError",
+      "UploadError",
+      "StorageProviderError",
+      "QuotaExceededError",
+      "MultipartError",
+      "StorageErrorFactory",
+      "withStorageErrors",
+      "bucketError",
+      "uploadError",
+      "providerError"
+    ],
+    "exportNamespace": [
+      "BucketError",
+      "MultipartError",
+      "QuotaExceededError",
+      "StorageError",
+      "StorageErrorFactory",
+      "StorageProviderError",
+      "UploadError",
+      "bucketError",
+      "providerError",
+      "uploadError",
+      "withStorageErrors"
+    ]
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "CreateBucketRequest",
+      "UpdateBucketRequest",
+      "UploadFileOptions",
+      "BucketModule",
+      "FileModule",
+      "ChunkedUploadModule",
+      "StorageRealtimeMessage",
+      "StorageModule"
+    ],
+    "exportNamespace": [
+      "BucketModule",
+      "ChunkedUploadModule",
+      "CreateBucketRequest",
+      "FileModule",
+      "StorageModule",
+      "StorageRealtimeMessage",
+      "UpdateBucketRequest",
+      "UploadFileOptions"
+    ]
+  },
+  {
+    "file": "lib/src/storage/storage_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "StorageVisibility",
+      "StorageProviderName",
+      "UploadSessionStatus",
+      "StorageActorType",
+      "StorageLogAction",
+      "StorageRealtimeEvent",
+      "StorageWebhookEvent",
+      "StorageBucket",
+      "StorageFile",
+      "UploadSession",
+      "ListFilesResult",
+      "StorageActionResult",
+      "CloudinaryConfig",
+      "StorageSignedToken",
+      "StorageProviderConfig",
+      "StorageDailyUsage",
+      "StorageUsage",
+      "StorageActivityLog",
+      "StorageWebhook"
+    ],
+    "exportNamespace": [
+      "CloudinaryConfig",
+      "ListFilesResult",
+      "StorageActionResult",
+      "StorageActivityLog",
+      "StorageActorType",
+      "StorageBucket",
+      "StorageDailyUsage",
+      "StorageFile",
+      "StorageLogAction",
+      "StorageProviderConfig",
+      "StorageProviderName",
+      "StorageRealtimeEvent",
+      "StorageSignedToken",
+      "StorageUsage",
+      "StorageVisibility",
+      "StorageWebhook",
+      "StorageWebhookEvent",
+      "UploadSession",
+      "UploadSessionStatus"
+    ]
+  },
+  {
+    "file": "lib/src/types/common.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ApiResponse",
+      "Pagination",
+      "PaginatedResult",
+      "HttpMethod",
+      "RequestOptions",
+      "CancelToken"
+    ],
+    "exportNamespace": [
+      "ApiResponse",
+      "CancelToken",
+      "HttpMethod",
+      "PaginatedResult",
+      "Pagination",
+      "RequestOptions"
+    ]
+  },
+  {
+    "file": "lib/src/utils/mime.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "defaultMimeType",
+      "inferMimeType",
+      "parseMediaType"
+    ],
+    "exportNamespace": [
+      "defaultMimeType",
+      "inferMimeType",
+      "parseMediaType"
+    ]
+  },
+  {
+    "file": "lib/src/utils/url.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "buildQueryString",
+      "joinPath",
+      "encodeSegment"
+    ],
+    "exportNamespace": [
+      "buildQueryString",
+      "encodeSegment",
+      "joinPath"
+    ]
+  },
+  {
+    "file": "lib/superso_flutter_sdk.dart",
+    "entrypoint": true,
+    "exports": [
+      {
+        "target": "lib/src/ai/ai.dart",
+        "line": 49,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/auth/auth.dart",
+        "line": 50,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/client/superso_http_client.dart",
+        "line": 51,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/config/superso_config.dart",
+        "line": 52,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/database/database.dart",
+        "line": 53,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/errors/superso_error.dart",
+        "line": 54,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/interfaces/sdk_module.dart",
+        "line": 55,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media.dart",
+        "line": 56,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/notification/notification.dart",
+        "line": 57,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/payment/payment.dart",
+        "line": 58,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/realtime/realtime.dart",
+        "line": 59,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/storage/storage.dart",
+        "line": 60,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/types/common.dart",
+        "line": 61,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/utils/mime.dart",
+        "line": 62,
+        "combinators": [
+          {
+            "kind": "show",
+            "names": [
+              "defaultMimeType",
+              "inferMimeType"
+            ]
+          }
+        ]
+      },
+      {
+        "target": "lib/src/utils/url.dart",
+        "line": 63,
+        "combinators": [
+          {
+            "kind": "show",
+            "names": [
+              "buildQueryString",
+              "encodeSegment",
+              "joinPath"
+            ]
+          }
+        ]
+      }
+    ],
+    "publicDeclarations": [
+      "Superso"
+    ],
+    "exportNamespace": [
+      "AIError",
+      "AIModelError",
+      "AIModelsModule",
+      "AIModule",
+      "AIProvider",
+      "AIProviderError",
+      "AIProviderName",
+      "AIProvidersModule",
+      "ApiResponse",
+      "AuthDevice",
+      "AuthModule",
+      "AuthProfile",
+      "AuthProvider",
+      "AuthSession",
+      "AuthState",
+      "AuthTokens",
+      "AuthUser",
+      "AuthenticationError",
+      "AuthorizationErrorCodes",
+      "BroadcastTargetMode",
+      "BucketError",
+      "BucketModule",
+      "CancelToken",
+      "CancelledError",
+      "ChatMessage",
+      "ChatResponse",
+      "Choice",
+      "ChunkedUploadModule",
+      "ClassroomRole",
+      "CloudinaryConfig",
+      "CollectionLimitReachedError",
+      "CollectionNotFoundError",
+      "CollectionsModule",
+      "ConfigurationError",
+      "ConflictError",
+      "ConnectionError",
+      "ConversationSession",
+      "CreateBucketRequest",
+      "CreateUserRequest",
+      "DatabaseBatchOperation",
+      "DatabaseBatchOperationType",
+      "DatabaseBatchResult",
+      "DatabaseBulkUpsertItem",
+      "DatabaseChannelHandle",
+      "DatabaseCollection",
+      "DatabaseCollectionEventPayload",
+      "DatabaseCountResult",
+      "DatabaseDocument",
+      "DatabaseDocumentReference",
+      "DatabaseError",
+      "DatabaseEventName",
+      "DatabaseEventPayload",
+      "DatabaseExistsResult",
+      "DatabaseModule",
+      "DatabasePage",
+      "DatabaseQuery",
+      "DatabaseQueryExplain",
+      "DeliveryFrequency",
+      "DeviceModule",
+      "DevicePlatform",
+      "DeviceProviderName",
+      "DevicesModule",
+      "DisabledUserResult",
+      "Disposable",
+      "DocumentNotFoundError",
+      "DocumentsModule",
+      "EmailModule",
+      "EventError",
+      "EventHistoryResult",
+      "EventTemplateMapping",
+      "EventsModule",
+      "FacebookAuthModule",
+      "FileModule",
+      "ForgotPasswordOptions",
+      "GatewayModule",
+      "GatewayNotConfiguredError",
+      "GoogleAuthModule",
+      "HostAuthorizationError",
+      "HppModule",
+      "HttpMethod",
+      "IceCandidatePayload",
+      "IceServerConfig",
+      "InboxCounts",
+      "InboxItem",
+      "InboxList",
+      "InboxModule",
+      "InboxSort",
+      "IndexRequiredError",
+      "InterceptedRequest",
+      "InterceptedResponse",
+      "LineItemInput",
+      "ListFilesResult",
+      "ListUsersQuery",
+      "LoginOptions",
+      "MediaAttendanceEvents",
+      "MediaAttendanceModule",
+      "MediaBreakoutRoom",
+      "MediaBreakoutRoomsModule",
+      "MediaConstraints",
+      "MediaControlSnapshot",
+      "MediaDisconnectCodes",
+      "MediaError",
+      "MediaErrorCodes",
+      "MediaEvent",
+      "MediaEvents",
+      "MediaJoinAdmission",
+      "MediaJoinResult",
+      "MediaJoinTokenResolution",
+      "MediaModerationModule",
+      "MediaModule",
+      "MediaPage",
+      "MediaParticipant",
+      "MediaParticipantCredential",
+      "MediaParticipantDetail",
+      "MediaParticipantEvents",
+      "MediaParticipantList",
+      "MediaParticipantRole",
+      "MediaParticipantTokens",
+      "MediaParticipantsModule",
+      "MediaPermissionEvents",
+      "MediaPermissionsModule",
+      "MediaPublishersModule",
+      "MediaRequestType",
+      "MediaResource",
+      "MediaRoomEvents",
+      "MediaSelfServiceResult",
+      "MediaServerState",
+      "MediaSession",
+      "MediaSessionEndedReason",
+      "MediaSessionEvents",
+      "MediaSessionList",
+      "MediaSessionStatus",
+      "MediaSessionsModule",
+      "MediaSettings",
+      "MediaSignalingConnection",
+      "MediaSignalingDisconnect",
+      "MediaSignalingError",
+      "MediaSignalingInfo",
+      "MediaSignalingReady",
+      "MediaSpeakerQueue",
+      "MediaSpeakerQueueEntry",
+      "MediaSpeakerQueueEvents",
+      "MediaSpeakerQueueModule",
+      "MediaStageEvents",
+      "MediaStateControl",
+      "MediaSubscribersModule",
+      "MediaTrackSource",
+      "MediaVoiceEvents",
+      "MediaVoiceRoomsModule",
+      "MediaWaitingEntry",
+      "MediaWaitingRoomModule",
+      "MessageRole",
+      "MultipartError",
+      "NetworkError",
+      "NormalizedBaseUrl",
+      "NotFoundError",
+      "NotificationAnalytics",
+      "NotificationChannel",
+      "NotificationDevice",
+      "NotificationError",
+      "NotificationEvent",
+      "NotificationEventPage",
+      "NotificationModule",
+      "NotificationPage",
+      "NotificationPreference",
+      "NotificationPriority",
+      "NotificationProvider",
+      "NotificationProviderName",
+      "NotificationSchedule",
+      "NotificationSendResult",
+      "NotificationSource",
+      "NotificationTemplate",
+      "OAuthModule",
+      "OAuthStartResult",
+      "OrderBy",
+      "OrderByDirection",
+      "OtpPurpose",
+      "PaginatedResult",
+      "Pagination",
+      "PasswordModule",
+      "PaymentDeclinedError",
+      "PaymentEnvironment",
+      "PaymentError",
+      "PaymentErrorCodes",
+      "PaymentGateway",
+      "PaymentGatewayName",
+      "PaymentModule",
+      "PaymentOperation",
+      "PaymentOrderRef",
+      "PaymentResult",
+      "PaymentStatus",
+      "PaymentTransaction",
+      "PaymentTransactionsModule",
+      "PermissionDeniedError",
+      "PermissionError",
+      "PermissionRequest",
+      "PhoneLoginOptions",
+      "PhoneModule",
+      "Pkce",
+      "PolicyDeniedError",
+      "PreferencesModule",
+      "PresenceStatus",
+      "ProfileModule",
+      "ProtocolError",
+      "ProviderError",
+      "ProvidersModule",
+      "QueryBuilder",
+      "QueryPatternInvalidError",
+      "QueueItem",
+      "QueueModule",
+      "QueueSortBy",
+      "QueueStatus",
+      "QuotaExceededError",
+      "RateLimitError",
+      "RealtimeChannelType",
+      "RealtimeClientInfo",
+      "RealtimeConnectionState",
+      "RealtimeError",
+      "RealtimeFrame",
+      "RealtimeModule",
+      "RealtimePresence",
+      "RealtimePresenceListResult",
+      "RealtimePublishResult",
+      "RealtimeRestClient",
+      "RealtimeSettings",
+      "RealtimeSocket",
+      "RealtimeTimeoutError",
+      "ReconnectPolicy",
+      "RegisterOptions",
+      "RemoteStreamIdentity",
+      "RemoteStreamKind",
+      "RequestInterceptor",
+      "RequestOptions",
+      "ReservedFieldConflictError",
+      "ResponseInterceptor",
+      "RetryPolicy",
+      "ScheduleRecipientType",
+      "ScheduleStatus",
+      "ScheduleType",
+      "SchedulesModule",
+      "ScreenShareLifecycle",
+      "ScreenShareLifecycleDeps",
+      "SdkModule",
+      "SerialTask",
+      "ServerConfirmation",
+      "ServerError",
+      "SessionDescriptionPayload",
+      "SessionModule",
+      "SignalingReconnectAction",
+      "SignalingReconnectDecision",
+      "SignalingRole",
+      "SortDirection",
+      "SoundSetting",
+      "StorageActionResult",
+      "StorageActivityLog",
+      "StorageActorType",
+      "StorageBucket",
+      "StorageDailyUsage",
+      "StorageError",
+      "StorageErrorFactory",
+      "StorageFile",
+      "StorageLogAction",
+      "StorageModule",
+      "StorageProviderConfig",
+      "StorageProviderError",
+      "StorageProviderName",
+      "StorageRealtimeEvent",
+      "StorageRealtimeMessage",
+      "StorageSignedToken",
+      "StorageUsage",
+      "StorageVisibility",
+      "StorageWebhook",
+      "StorageWebhookEvent",
+      "StripeCaptureMethod",
+      "StripeCheckoutMode",
+      "StripeCheckoutSession",
+      "StripeCustomer",
+      "StripeModule",
+      "StripePaymentIntent",
+      "StripePaymentIntentStatus",
+      "StripeRefund",
+      "StripeRefundReason",
+      "StripeSetupIntent",
+      "StripeSetupIntentUsage",
+      "SubscriptionError",
+      "Superso",
+      "SupersoConfig",
+      "SupersoError",
+      "SupersoHttpClient",
+      "SupersoLogLevel",
+      "SupersoLogger",
+      "TemplateError",
+      "TemplateVariable",
+      "TemplatesModule",
+      "TokenUsage",
+      "TokensModule",
+      "TrustedKeyRequiredError",
+      "UnsupportedOperationError",
+      "UpdateBucketRequest",
+      "UpdateProfileRequest",
+      "UploadError",
+      "UploadFileOptions",
+      "UploadSession",
+      "UploadSessionStatus",
+      "UserListResult",
+      "UserModule",
+      "UserTokenRequiredError",
+      "ValidationError",
+      "WhereFilter",
+      "WhereOperator",
+      "attachErrorEnvelope",
+      "backendCodeOf",
+      "bucketError",
+      "buildQueryString",
+      "copyErrorEnvelope",
+      "decideSignalingReconnect",
+      "defaultMimeType",
+      "encodeSegment",
+      "errorFromResponse",
+      "increment",
+      "inferChannelType",
+      "inferMimeType",
+      "isAuthorizationPolicyError",
+      "joinPath",
+      "mapDatabaseError",
+      "mapRealtimeErrorFrame",
+      "mapRealtimeRestError",
+      "maxBatchOperations",
+      "mediaErrorCode",
+      "mediaParticipantTokenHeader",
+      "mediaScreenStreamSuffix",
+      "normalizeBaseUrl",
+      "parseDocumentReference",
+      "parseRemoteStreamId",
+      "providerError",
+      "rawData",
+      "serverTimestamp",
+      "serverTimestampSentinel",
+      "toPage",
+      "uploadError",
+      "withAIErrors",
+      "withDatabaseErrors",
+      "withMediaErrors",
+      "withNotificationErrors",
+      "withPaymentErrors",
+      "withRealtimeRestErrors",
+      "withStorageErrors"
+    ]
+  }
+]

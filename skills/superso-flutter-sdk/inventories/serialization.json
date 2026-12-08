@@ -1,0 +1,744 @@
+[
+  {
+    "owner": "ChatMessage",
+    "file": "lib/src/ai/ai_module.dart",
+    "line": 112,
+    "name": "fromJson",
+    "implementation": "=> ChatMessage(\n        role: MessageRole.fromWire(json['role'] as String?),\n        content: json['content'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "ChatMessage",
+    "file": "lib/src/ai/ai_module.dart",
+    "line": 124,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'role': role.wireValue,\n        'content': content,\n      };"
+  },
+  {
+    "owner": "ChatResponse",
+    "file": "lib/src/ai/ai_module.dart",
+    "line": 206,
+    "name": "fromJson",
+    "implementation": "{\n    final message = ChatMessage.fromJson(\n      json['message'] as Map<String, dynamic>? ?? const <String, dynamic>{},\n    );\n    final tokensIn = (json['tokens_in'] as num?)?.toInt() ?? 0;\n    final tokensOut = (json['tokens_out'] as num?)?.toInt() ?? 0;\n    final total = (json['total_tokens'] as num?)?.toInt() ?? 0;\n    return ChatResponse(\n      provider: json['provider'] as String? ?? '',\n      model: json['model'] as String? ?? '',\n      message: message,\n      tokensIn: tokensIn,\n      tokensOut: tokensOut,\n      totalTokens: total,\n      latencyMs: (json['latency_ms'] as num?)?.toInt() ?? 0,\n      choices: <Choice>[Choice(index: 0, message: message)],\n      usage: TokenUsage(\n        promptTokens: tokensIn,\n        completionTokens: tokensOut,\n        totalTokens: total,\n      ),\n    );\n  }"
+  },
+  {
+    "owner": "AuthUser",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 60,
+    "name": "fromJson",
+    "implementation": "=> AuthUser(\n        id: json['id'] as String? ?? '',\n        provider: json['provider'] as String? ?? '',\n        publicId: json['public_id'] as String?,\n        projectId: json['project_id'] as String?,\n        email: json['email'] as String?,\n        phone: json['phone'] as String?,\n        fullName: json['full_name'] as String?,\n        username: json['username'] as String?,\n        avatarUrl: json['avatar_url'] as String?,\n        country: json['country'] as String?,\n        timezone: json['timezone'] as String?,\n        role: json['role'] as String?,\n        metadata: json['metadata'] as Map<String, dynamic>?,\n        verified: json['verified'] as bool?,\n        phoneVerified: json['phone_verified'] as bool?,\n        disabled: json['disabled'] as bool?,\n        lastLoginAt: json['last_login_at'] as String?,\n        createdAt: json['created_at'] as String?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "AuthUser",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 140,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'id': id,\n        'provider': provider,\n        if (publicId != null) 'public_id': publicId,\n        if (projectId != null) 'project_id': projectId,\n        if (email != null) 'email': email,\n        if (phone != null) 'phone': phone,\n        if (fullName != null) 'full_name': fullName,\n        if (username != null) 'username': username,\n        if (avatarUrl != null) 'avatar_url': avatarUrl,\n        if (country != null) 'country': country,\n        if (timezone != null) 'timezone': timezone,\n        if (role != null) 'role': role,\n        if (metadata != null) 'metadata': metadata,\n        if (verified != null) 'verified': verified,\n        if (phoneVerified != null) 'phone_verified': phoneVerified,\n        if (disabled != null) 'disabled': disabled,\n        if (lastLoginAt != null) 'last_login_at': lastLoginAt,\n        if (createdAt != null) 'created_at': createdAt,\n        if (updatedAt != null) 'updated_at': updatedAt,\n      };"
+  },
+  {
+    "owner": "AuthTokens",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 186,
+    "name": "fromJson",
+    "implementation": "=> AuthTokens(\n        accessToken: json['access_token'] as String? ?? '',\n        refreshToken: json['refresh_token'] as String? ?? '',\n        tokenType: json['token_type'] as String? ?? 'Bearer',\n        expiresIn: (json['expires_in'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "AuthSession",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 225,
+    "name": "fromJson",
+    "implementation": "=> AuthSession(\n        user: AuthUser.fromJson(\n          json['user'] as Map<String, dynamic>? ?? const <String, dynamic>{},\n        ),\n        tokens: AuthTokens.fromJson(json),\n      );"
+  },
+  {
+    "owner": "AuthProfile",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 264,
+    "name": "fromJson",
+    "implementation": "=> AuthProfile(\n        id: json['id'] as String? ?? '',\n        fullName: json['full_name'] as String?,\n        username: json['username'] as String?,\n        avatarUrl: json['avatar_url'] as String?,\n        country: json['country'] as String?,\n        timezone: json['timezone'] as String?,\n        metadata: json['metadata'] as Map<String, dynamic>?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "DisabledUserResult",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 310,
+    "name": "fromJson",
+    "implementation": "=>\n      DisabledUserResult(\n        id: json['id'] as String? ?? '',\n        disabled: json['disabled'] as bool? ?? false,\n      );"
+  },
+  {
+    "owner": "UserListResult",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 339,
+    "name": "fromJson",
+    "implementation": "=> UserListResult(\n        users: (json['users'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(AuthUser.fromJson)\n            .toList(growable: false),\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        page: (json['page'] as num?)?.toInt() ?? 0,\n        limit: (json['limit'] as num?)?.toInt() ?? 0,\n        totalPages: (json['total_pages'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "RegisterOptions",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 392,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (sendWelcomeEmail != null) 'sendWelcomeEmail': sendWelcomeEmail,\n        if (sendVerificationEmail != null)\n          'sendVerificationEmail': sendVerificationEmail,\n        if (sendWelcomeSms != null) 'sendWelcomeSMS': sendWelcomeSms,\n      };"
+  },
+  {
+    "owner": "LoginOptions",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 413,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (sendLoginAlertEmail != null)\n          'sendLoginAlertEmail': sendLoginAlertEmail,\n        if (sendLoginAlertSms != null) 'sendLoginAlertSMS': sendLoginAlertSms,\n      };"
+  },
+  {
+    "owner": "ForgotPasswordOptions",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 436,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (sendPasswordResetEmail != null)\n          'sendPasswordResetEmail': sendPasswordResetEmail,\n        if (sendPasswordResetSms != null)\n          'sendPasswordResetSMS': sendPasswordResetSms,\n      };"
+  },
+  {
+    "owner": "PhoneLoginOptions",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 454,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (sendLoginAlertSms != null) 'sendLoginAlertSMS': sendLoginAlertSms,\n      };"
+  },
+  {
+    "owner": "UpdateProfileRequest",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 494,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (fullName != null) 'full_name': fullName,\n        if (username != null) 'username': username,\n        if (avatarUrl != null) 'avatar_url': avatarUrl,\n        if (country != null) 'country': country,\n        if (timezone != null) 'timezone': timezone,\n        if (metadata != null) 'metadata': metadata,\n      };"
+  },
+  {
+    "owner": "CreateUserRequest",
+    "file": "lib/src/auth/auth_types.dart",
+    "line": 575,
+    "name": "toJson",
+    "implementation": "{\n    final e = email?.trim();\n    final p = phone?.trim();\n    return <String, dynamic>{\n      if (e != null && e.isNotEmpty) 'email': e,\n      if (p != null && p.isNotEmpty) 'phone': p,\n      if (fullName != null) 'full_name': fullName,\n      if (password != null) 'password': password,\n      if (metadata != null) 'metadata': metadata,\n    };\n  }"
+  },
+  {
+    "owner": "AuthDevice",
+    "file": "lib/src/auth/device_module.dart",
+    "line": 38,
+    "name": "fromJson",
+    "implementation": "=> AuthDevice(\n        id: json['id']?.toString() ?? '',\n        deviceName: json['device_name'] as String?,\n        deviceType: json['device_type'] as String?,\n        browser: json['browser'] as String?,\n        browserVersion: json['browser_version'] as String?,\n        os: json['os'] as String?,\n        osVersion: json['os_version'] as String?,\n        platform: json['platform'] as String?,\n        appVersion: json['app_version'] as String?,\n        sdkVersion: json['sdk_version'] as String?,\n        lastIp: json['last_ip'] as String?,\n        country: json['country'] as String?,\n        city: json['city'] as String?,\n        isEmulator: json['is_emulator'] == true,\n        trusted: json['trusted'] == true,\n        trustedAt: json['trusted_at'] is String\n            ? DateTime.tryParse(json['trusted_at'] as String)\n            : null,\n        isCurrent: json['is_current'] == true,\n        raw: Map<String, dynamic>.unmodifiable(json),\n      );"
+  },
+  {
+    "owner": "OAuthStartResult",
+    "file": "lib/src/auth/oauth_module.dart",
+    "line": 23,
+    "name": "fromJson",
+    "implementation": "=>\n      OAuthStartResult(\n        authorizationUrl: json['authorization_url'] as String? ?? '',\n        expiresIn: (json['expires_in'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "WhereFilter",
+    "file": "lib/src/database/database_filters.dart",
+    "line": 123,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'field': field,\n        'op': op.wireValue,\n        if (value != null) 'value': value,\n        if (value2 != null) 'value2': value2,\n      };"
+  },
+  {
+    "owner": "OrderBy",
+    "file": "lib/src/database/database_filters.dart",
+    "line": 161,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'field': field,\n        'direction': direction.wireValue,\n      };"
+  },
+  {
+    "owner": "DatabaseCollection",
+    "file": "lib/src/database/database_types.dart",
+    "line": 37,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseCollection(\n        id: json['id'] as String? ?? '',\n        path: json['path'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        documentCount: (json['document_count'] as num?)?.toInt() ?? 0,\n        sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        parentPath: json['parent_path'] as String?,\n      );"
+  },
+  {
+    "owner": "DatabaseDocument",
+    "file": "lib/src/database/database_types.dart",
+    "line": 119,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseDocument<T>(\n        id: json['id'] as String? ?? '',\n        docId: json['doc_id'] as String? ?? '',\n        collection: json['collection'] as String? ?? '',\n        path: json['path'] as String? ?? '',\n        data: fromData(\n          json['data'] as Map<String, dynamic>? ?? const <String, dynamic>{},\n        ),\n        version: (json['version'] as num?)?.toInt() ?? 0,\n        sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        createdBy: json['created_by'] as String?,\n        updatedBy: json['updated_by'] as String?,\n      );"
+  },
+  {
+    "owner": "DatabaseQueryExplain",
+    "file": "lib/src/database/database_types.dart",
+    "line": 230,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseQueryExplain(\n        scanType: json['scan_type'] as String? ?? '',\n        estimatedCost: (json['estimated_cost'] as num?)?.toDouble() ?? 0,\n        documentsScanned: (json['documents_scanned'] as num?)?.toInt() ?? 0,\n        documentsReturned: (json['documents_returned'] as num?)?.toInt() ?? 0,\n        planningMs: (json['planning_ms'] as num?)?.toDouble() ?? 0,\n        executionMs: (json['execution_ms'] as num?)?.toDouble() ?? 0,\n        rawPlan: json['raw_plan'] as String? ?? '',\n        indexUsed: json['index_used'] as String?,\n        recommendedIndex: json['recommended_index'] as String?,\n        warnings: (json['warnings'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<String>()\n            .toList(growable: false),\n      );"
+  },
+  {
+    "owner": "DatabaseCountResult",
+    "file": "lib/src/database/database_types.dart",
+    "line": 294,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseCountResult(\n        count: (json['count'] as num?)?.toInt() ?? 0,\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        collection: json['collection'] as String? ?? '',\n        executionMs: (json['execution_ms'] as num?)?.toDouble() ?? 0,\n      );"
+  },
+  {
+    "owner": "DatabaseExistsResult",
+    "file": "lib/src/database/database_types.dart",
+    "line": 333,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseExistsResult(\n        exists: json['exists'] as bool? ?? false,\n        collection: json['collection'] as String? ?? '',\n        executionMs: (json['execution_ms'] as num?)?.toDouble(),\n      );"
+  },
+  {
+    "owner": "DatabaseBatchResult",
+    "file": "lib/src/database/database_types.dart",
+    "line": 364,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseBatchResult(\n        succeeded: (json['succeeded'] as num?)?.toInt() ?? 0,\n        failed: (json['failed'] as num?)?.toInt() ?? 0,\n        errors: (json['errors'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<String>()\n            .toList(growable: false),\n      );"
+  },
+  {
+    "owner": "DatabaseBatchOperation",
+    "file": "lib/src/database/database_types.dart",
+    "line": 432,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'operation': operation.wireValue,\n        'collection': collection,\n        if (docId != null) 'doc_id': docId,\n        if (data != null) 'data': data,\n      };"
+  },
+  {
+    "owner": "DatabaseBulkUpsertItem",
+    "file": "lib/src/database/database_types.dart",
+    "line": 453,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'data': data,\n        if (docId != null) 'doc_id': docId,\n      };"
+  },
+  {
+    "owner": "DatabaseQuery",
+    "file": "lib/src/database/database_types.dart",
+    "line": 518,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'collection': collection,\n        if (where.isNotEmpty)\n          'where': where.map((f) => f.toJson()).toList(growable: false),\n        if (orderBy.isNotEmpty)\n          'order_by': orderBy.map((o) => o.toJson()).toList(growable: false),\n        if (limit != null) 'limit': limit,\n        if (offset != null) 'offset': offset,\n        if (select != null) 'select': select,\n        if (startAfter != null) 'start_after': startAfter,\n        if (startAt != null) 'start_at': startAt,\n        if (count != null) 'count': count,\n        if (distinct != null) 'distinct': distinct,\n        if (explain != null) 'explain': explain,\n      };"
+  },
+  {
+    "owner": "MediaEvent",
+    "file": "lib/src/media/media_module.dart",
+    "line": 2021,
+    "name": "fromJson",
+    "implementation": "=> MediaEvent(\n        event: json['event'] as String? ?? json['type'] as String? ?? '',\n        raw: json,\n        data: json['data'],\n      );"
+  },
+  {
+    "owner": "MediaSignalingReady",
+    "file": "lib/src/media/media_signaling.dart",
+    "line": 266,
+    "name": "fromFrame",
+    "implementation": "{\n    final role = frame['role'];\n    final constraints = frame['media_constraints'];\n    String? str(String key) {\n      final value = frame[key];\n      return value is String && value.isNotEmpty ? value : null;\n    }\n\n    return MediaSignalingReady(\n      role: role == 'publisher'\n          ? SignalingRole.publisher\n          : role == 'subscriber'\n              ? SignalingRole.subscriber\n              : null,\n      iceServers: IceServerConfig.listFromJson(frame['ice_servers']),\n      sessionId: str('session_id'),\n      participantId: str('participant_id'),\n      participantToken: str('participant_token'),\n      breakoutRoomId: str('breakout_room_id'),\n      mediaConstraints: (constraints is Map<String, dynamic>)\n          ? MediaConstraints.fromJson(constraints)\n          : null,\n    );\n  }"
+  },
+  {
+    "owner": "IceCandidatePayload",
+    "file": "lib/src/media/media_signaling.dart",
+    "line": 324,
+    "name": "fromJson",
+    "implementation": "=>\n      IceCandidatePayload(\n        candidate: json['candidate'] as String? ?? '',\n        sdpMid: json['sdpMid'] as String?,\n        sdpMLineIndex: (json['sdpMLineIndex'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "IceCandidatePayload",
+    "file": "lib/src/media/media_signaling.dart",
+    "line": 332,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'candidate': candidate,\n        if (sdpMid != null) 'sdpMid': sdpMid,\n        if (sdpMLineIndex != null) 'sdpMLineIndex': sdpMLineIndex,\n      };"
+  },
+  {
+    "owner": "MediaSession",
+    "file": "lib/src/media/media_types.dart",
+    "line": 335,
+    "name": "fromJson",
+    "implementation": "=> MediaSession(\n        id: _str(json, 'id') ?? '',\n        projectId: _str(json, 'project_id') ?? '',\n        title: _str(json, 'title') ?? '',\n        status: MediaSessionStatus.fromWire(_str(json, 'status')),\n        raw: json,\n        description: _str(json, 'description'),\n        topic: _str(json, 'topic'),\n        type: _str(json, 'type'),\n        visibility: _str(json, 'visibility'),\n        sessionMode: _str(json, 'session_mode'),\n        voiceRoom: _bool(json, 'voice_room'),\n        roomType: _str(json, 'room_type'),\n        allowListenersToSpeak: _bool(json, 'allow_listeners_to_speak'),\n        requireHandRaise: _bool(json, 'require_hand_raise'),\n        hostParticipantId: _str(json, 'host_participant_id'),\n        maxPublishers: _int(json, 'max_publishers'),\n        maxParticipants: _int(json, 'max_participants'),\n        waitingRoom: _bool(json, 'waiting_room'),\n        roomLocked: _bool(json, 'room_locked'),\n        screenShareEnabled: _bool(json, 'screen_share_enabled'),\n        guestAllowed: _bool(json, 'guest_allowed'),\n        attendanceEnabled: _bool(json, 'attendance_enabled'),\n        allowSelfUnmute: _bool(json, 'allow_self_unmute'),\n        joinToken: _str(json, 'join_token'),\n        metadata: (json['metadata'] is Map<String, dynamic>)\n            ? json['metadata'] as Map<String, dynamic>\n            : null,\n        peakPublishers: _int(json, 'peak_publishers'),\n        peakParticipants: _int(json, 'peak_participants'),\n        totalParticipants: _int(json, 'total_participants'),\n        durationSec: _int(json, 'duration_sec'),\n        scheduledAt: _str(json, 'scheduled_at'),\n        startedAt: _str(json, 'started_at'),\n        endedAt: _str(json, 'ended_at'),\n        expiresAt: _str(json, 'expires_at'),\n        endedReason:\n            MediaSessionEndedReason.fromWire(_str(json, 'ended_reason')),\n        archivedAt: _str(json, 'archived_at'),\n        hostLeftAt: _str(json, 'host_left_at'),\n        hostLeaveTimeoutSec: _int(json, 'host_leave_timeout_sec'),\n        lastActivityAt: _str(json, 'last_activity_at'),\n        createdBy: _str(json, 'created_by'),\n        createdAt: _str(json, 'created_at'),\n        updatedAt: _str(json, 'updated_at'),\n      );"
+  },
+  {
+    "owner": "MediaParticipant",
+    "file": "lib/src/media/media_types.dart",
+    "line": 591,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaParticipant(\n        id: _str(json, 'id') ?? '',\n        sessionId: _str(json, 'session_id') ?? '',\n        role: MediaParticipantRole.fromWire(_str(json, 'role')),\n        raw: json,\n        userId: _str(json, 'user_id'),\n        status: _str(json, 'status'),\n        isPublisher: _bool(json, 'is_publisher'),\n        connectionState: _str(json, 'connection_state'),\n        networkQuality: _str(json, 'network_quality'),\n        displayName: _str(json, 'display_name'),\n        username: _str(json, 'username'),\n        avatarUrl: _str(json, 'avatar_url'),\n        guestId: _str(json, 'guest_id'),\n        isGuest: _bool(json, 'is_guest'),\n        country: _str(json, 'country'),\n        browser: _str(json, 'browser'),\n        browserVersion: _str(json, 'browser_version'),\n        os: _str(json, 'os'),\n        deviceType: _str(json, 'device_type'),\n        platform: _str(json, 'platform'),\n        networkType: _str(json, 'network_type'),\n        sdkVersion: _str(json, 'sdk_version'),\n        appVersion: _str(json, 'app_version'),\n        cameraEnabled: _bool(json, 'camera_enabled'),\n        microphoneEnabled: _bool(json, 'microphone_enabled'),\n        screenShareActive: _bool(json, 'screen_share_active'),\n        hadCamera: _bool(json, 'had_camera'),\n        hadMicrophone: _bool(json, 'had_microphone'),\n        hadScreen: _bool(json, 'had_screen'),\n        isSpeaking: _bool(json, 'is_speaking'),\n        audioLevel: _double(json, 'audio_level'),\n        lastSpokeAt: _str(json, 'last_spoke_at'),\n        totalSpokeSec: _int(json, 'total_spoke_sec'),\n        participantState: _str(json, 'participant_state'),\n        classroomRole: _str(json, 'classroom_role') == null\n            ? null\n            : ClassroomRole.fromWire(_str(json, 'classroom_role')),\n        voiceRole: _str(json, 'voice_role'),\n        isHost: _bool(json, 'is_host'),\n        cameraPermission: _bool(json, 'camera_permission'),\n        microphonePermission: _bool(json, 'microphone_permission'),\n        screenPermission: _bool(json, 'screen_permission'),\n        publishPermission: _bool(json, 'publish_permission'),\n        canUnmute: _bool(json, 'can_unmute'),\n        isMuted: _bool(json, 'is_muted'),\n        forceMuted: _bool(json, 'force_muted'),\n        videoHidden: _bool(json, 'video_hidden'),\n        isPinned: _bool(json, 'is_pinned'),\n        isSpotlighted: _bool(json, 'is_spotlighted'),\n        handRaisedAt: _str(json, 'hand_raised_at'),\n        requestType: _str(json, 'request_type'),\n        requestReason: _str(json, 'request_reason'),\n        stageRequestedAt: _str(json, 'stage_requested_at'),\n        invitedAt: _str(json, 'invited_at'),\n        bitrateKbps: _int(json, 'bitrate_kbps'),\n        packetLossPct: _double(json, 'packet_loss_pct'),\n        rttMs: _int(json, 'rtt_ms'),\n        jitterMs: _double(json, 'jitter_ms'),\n        connectionScore: _int(json, 'connection_score'),\n        iceState: _str(json, 'ice_state'),\n        dtlsState: _str(json, 'dtls_state'),\n        disconnectReason: _str(json, 'disconnect_reason'),\n        reconnectCount: _int(json, 'reconnect_count'),\n        joinedAt: _str(json, 'joined_at'),\n        leftAt: _str(json, 'left_at'),\n        lastSeenAt: _str(json, 'last_seen_at'),\n        durationSec: _int(json, 'duration_sec'),\n      );"
+  },
+  {
+    "owner": "MediaPage",
+    "file": "lib/src/media/media_types.dart",
+    "line": 902,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaPage<T>(\n        items: _objects(json['items']).map(decodeItem).toList(growable: false),\n        total: _int(json, 'total') ?? 0,\n        limit: _int(json, 'limit') ?? 0,\n        offset: _int(json, 'offset') ?? 0,\n        hasMore: _bool(json, 'has_more'),\n      );"
+  },
+  {
+    "owner": "MediaSessionList",
+    "file": "lib/src/media/media_types.dart",
+    "line": 943,
+    "name": "fromJson",
+    "implementation": "{\n    final page = MediaPage<MediaSession>.fromJson(json, MediaSession.fromJson);\n    return MediaSessionList(\n      sessions: page.items,\n      total: page.total,\n      limit: page.limit,\n      offset: page.offset,\n      hasMore: page.hasMore,\n    );\n  }"
+  },
+  {
+    "owner": "MediaParticipantList",
+    "file": "lib/src/media/media_types.dart",
+    "line": 986,
+    "name": "fromJson",
+    "implementation": "{\n    final page =\n        MediaPage<MediaParticipant>.fromJson(json, MediaParticipant.fromJson);\n    return MediaParticipantList(\n      participants: page.items,\n      total: page.total,\n      limit: page.limit,\n      offset: page.offset,\n      hasMore: page.hasMore,\n    );\n  }"
+  },
+  {
+    "owner": "MediaResource",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1026,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaResource(json);"
+  },
+  {
+    "owner": "MediaParticipantDetail",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1070,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaParticipantDetail(\n        participant: MediaParticipant.fromJson(_map(json['participant'])),\n        tracks: _objects(json['tracks'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false),\n      );"
+  },
+  {
+    "owner": "MediaJoinTokenResolution",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1092,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaJoinTokenResolution(\n        session: MediaSession.fromJson(_map(json['session'])),\n        valid: _bool(json, 'valid'),\n      );"
+  },
+  {
+    "owner": "IceServerConfig",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1115,
+    "name": "fromJson",
+    "implementation": "=>\n      IceServerConfig(\n        urls: _strings(json['urls']),\n        username: _str(json, 'username'),\n        credential: _str(json, 'credential'),\n      );"
+  },
+  {
+    "owner": "MediaConstraints",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1155,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaConstraints(\n        raw: json,\n        maxVideoBitrateKbps: _int(json, 'max_video_bitrate_kbps'),\n        maxAudioBitrateKbps: _int(json, 'max_audio_bitrate_kbps'),\n        resolution: _str(json, 'resolution'),\n        fps: _int(json, 'fps'),\n        noiseSuppression: _bool(json, 'noise_suppression'),\n        echoCancellation: _bool(json, 'echo_cancellation'),\n      );"
+  },
+  {
+    "owner": "MediaWaitingEntry",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1208,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaWaitingEntry(\n        id: _str(json, 'id') ?? '',\n        sessionId: _str(json, 'session_id') ?? '',\n        participantId: _str(json, 'participant_id') ?? '',\n        status: _str(json, 'status') ?? '',\n        raw: json,\n        position: _int(json, 'position'),\n        reviewedAt: _str(json, 'reviewed_at'),\n        banReason: _str(json, 'ban_reason'),\n        banExpiresAt: _str(json, 'ban_expires_at'),\n        createdAt: _str(json, 'created_at'),\n        updatedAt: _str(json, 'updated_at'),\n        participant: (json['participant'] is Map<String, dynamic>)\n            ? MediaParticipant.fromJson(\n                json['participant'] as Map<String, dynamic>,\n              )\n            : null,\n      );"
+  },
+  {
+    "owner": "MediaJoinResult",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1290,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaJoinResult(\n        participant: MediaParticipant.fromJson(_map(json['participant'])),\n        participantToken: _str(json, 'participant_token') ?? '',\n        participantTokenExpiresAt: _str(json, 'participant_token_expires_at'),\n        admission: MediaJoinAdmission.fromWire(_str(json, 'admission')),\n        waitingEntry: (json['waiting_entry'] is Map<String, dynamic>)\n            ? MediaWaitingEntry.fromJson(\n                json['waiting_entry'] as Map<String, dynamic>,\n              )\n            : null,\n        breakoutRoomId: _str(json, 'breakout_room_id'),\n        iceServers: IceServerConfig.listFromJson(json['ice_servers']),\n        mediaConstraints:\n            MediaConstraints.fromJson(_map(json['media_constraints'])),\n        signalPath: _str(json, 'signal_path'),\n        raw: json,\n      );"
+  },
+  {
+    "owner": "PermissionRequest",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1367,
+    "name": "fromJson",
+    "implementation": "=>\n      PermissionRequest(\n        id: _str(json, 'id') ?? '',\n        sessionId: _str(json, 'session_id') ?? '',\n        participantId: _str(json, 'participant_id') ?? '',\n        projectId: _str(json, 'project_id') ?? '',\n        requestType: _str(json, 'request_type') ?? '',\n        status: _str(json, 'status') ?? '',\n        reason: _str(json, 'reason'),\n        reviewedBy: _str(json, 'reviewed_by'),\n        reviewedAt: _str(json, 'reviewed_at'),\n        expiresAt: _str(json, 'expires_at'),\n        createdAt: _str(json, 'created_at') ?? '',\n        updatedAt: _str(json, 'updated_at') ?? '',\n      );"
+  },
+  {
+    "owner": "MediaSelfServiceResult",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1431,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaSelfServiceResult(\n        participant: MediaParticipant.fromJson(_map(json['participant'])),\n        request: (json['request'] is Map<String, dynamic>)\n            ? PermissionRequest.fromJson(\n                json['request'] as Map<String, dynamic>,\n              )\n            : null,\n      );"
+  },
+  {
+    "owner": "MediaBreakoutRoom",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1471,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaBreakoutRoom(\n        id: _str(json, 'id') ?? '',\n        sessionId: _str(json, 'session_id') ?? '',\n        projectId: _str(json, 'project_id'),\n        title: _str(json, 'title') ?? '',\n        status: _str(json, 'status') ?? '',\n        createdBy: _str(json, 'created_by'),\n        participantCount: _int(json, 'participant_count'),\n        participantIds: _strings(json['participant_ids']),\n        createdAt: _str(json, 'created_at'),\n        endedAt: _str(json, 'ended_at'),\n        updatedAt: _str(json, 'updated_at'),\n        raw: json,\n      );"
+  },
+  {
+    "owner": "MediaSpeakerQueueEntry",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1549,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaSpeakerQueueEntry(\n        id: _str(json, 'id') ?? '',\n        sessionId: _str(json, 'session_id') ?? '',\n        participantId: _str(json, 'participant_id') ?? '',\n        projectId: _str(json, 'project_id'),\n        position: _int(json, 'position'),\n        status: _str(json, 'status') ?? '',\n        reason: _str(json, 'reason'),\n        priority: _int(json, 'priority'),\n        startedAt: _str(json, 'started_at'),\n        endedAt: _str(json, 'ended_at'),\n        durationSec: _int(json, 'duration_sec'),\n        createdAt: _str(json, 'created_at'),\n        updatedAt: _str(json, 'updated_at'),\n        raw: json,\n      );"
+  },
+  {
+    "owner": "MediaSpeakerQueue",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1621,
+    "name": "fromJson",
+    "implementation": "=>\n      MediaSpeakerQueue(\n        sessionId: _str(json, 'session_id') ?? '',\n        entries: _objects(json['entries'])\n            .map(MediaSpeakerQueueEntry.fromJson)\n            .toList(growable: false),\n        total: _int(json, 'total') ?? 0,\n      );"
+  },
+  {
+    "owner": "MediaSettings",
+    "file": "lib/src/media/media_types.dart",
+    "line": 1682,
+    "name": "fromJson",
+    "implementation": "=> MediaSettings(\n        raw: json,\n        id: _str(json, 'id'),\n        projectId: _str(json, 'project_id'),\n        enabled: _bool(json, 'enabled'),\n        maxSessions: _int(json, 'max_sessions'),\n        maxPublishersPerSession: _int(json, 'max_publishers_per_session'),\n        maxParticipantsPerSession: _int(json, 'max_participants_per_session'),\n        maxSessionDurationSec: _int(json, 'max_session_duration_sec'),\n        connectionTimeoutSec: _int(json, 'connection_timeout_sec'),\n        voiceRoomsEnabled: _bool(json, 'voice_rooms_enabled'),\n        webrtcEnabled: _bool(json, 'webrtc_enabled'),\n        stunUrls: _strings(json['stun_urls']),\n        turnEnabled: _bool(json, 'turn_enabled'),\n        turnUrl: _str(json, 'turn_url'),\n        turnUsername: _str(json, 'turn_username'),\n        turnCredential: _str(json, 'turn_credential'),\n        maxVideoBitrateKbps: _int(json, 'max_video_bitrate_kbps'),\n        maxAudioBitrateKbps: _int(json, 'max_audio_bitrate_kbps'),\n        defaultResolution: _str(json, 'default_resolution'),\n        defaultFps: _int(json, 'default_fps'),\n        noiseSuppression: _bool(json, 'noise_suppression'),\n        echoCancellation: _bool(json, 'echo_cancellation'),\n        waitingRoomDefault: _bool(json, 'waiting_room_default'),\n        screenShareDefault: _bool(json, 'screen_share_default'),\n        moderationEnabled: _bool(json, 'moderation_enabled'),\n        analyticsEnabled: _bool(json, 'analytics_enabled'),\n        auditEnabled: _bool(json, 'audit_enabled'),\n        createdAt: _str(json, 'created_at'),\n        updatedAt: _str(json, 'updated_at'),\n      );"
+  },
+  {
+    "owner": "NotificationPage",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 417,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationPage<T>(\n        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(fromItem)\n            .toList(growable: false),\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        limit: (json['limit'] as num?)?.toInt() ?? 0,\n        offset: (json['offset'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "InboxItem",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 488,
+    "name": "fromJson",
+    "implementation": "=> InboxItem(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        userId: json['user_id'] as String? ?? '',\n        title: json['title'] as String? ?? '',\n        body: json['body'] as String? ?? '',\n        priority: NotificationPriority.fromWire(json['priority'] as String?),\n        isRead: json['is_read'] as bool? ?? false,\n        isArchived: json['is_archived'] as bool? ?? false,\n        isStarred: json['is_starred'] as bool? ?? false,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        logId: json['log_id'] as String?,\n        batchId: json['batch_id'] as String?,\n        source: json['source'] == null\n            ? null\n            : NotificationSource.fromWire(json['source'] as String?),\n        category: json['category'] as String?,\n        icon: json['icon'] as String?,\n        iconUrl: json['icon_url'] as String?,\n        imageUrl: json['image_url'] as String?,\n        actionUrl: json['action_url'] as String?,\n        metadata: json['metadata'] as Map<String, dynamic>?,\n        isDeleted: json['is_deleted'] as bool?,\n        clickCount: (json['click_count'] as num?)?.toInt(),\n        clicked: json['clicked'] as bool?,\n        clickedAt: json['clicked_at'] as String?,\n        readAt: json['read_at'] as String?,\n        archivedAt: json['archived_at'] as String?,\n        starredAt: json['starred_at'] as String?,\n        deletedAt: json['deleted_at'] as String?,\n        expiresAt: json['expires_at'] as String?,\n      );"
+  },
+  {
+    "owner": "InboxList",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 620,
+    "name": "fromJson",
+    "implementation": "=> InboxList(\n        page: NotificationPage<InboxItem>.fromJson(json, InboxItem.fromJson),\n        unreadCount: (json['unread_count'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "TemplateVariable",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 654,
+    "name": "fromJson",
+    "implementation": "=>\n      TemplateVariable(\n        key: json['key'] as String? ?? '',\n        description: json['description'] as String?,\n        required: json['required'] as bool?,\n        defaultValue: json['default'] as String?,\n      );"
+  },
+  {
+    "owner": "TemplateVariable",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 675,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'key': key,\n        if (description != null) 'description': description,\n        if (required != null) 'required': required,\n        if (defaultValue != null) 'default': defaultValue,\n      };"
+  },
+  {
+    "owner": "NotificationTemplate",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 701,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationTemplate(\n        id: json['id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        slug: json['slug'] as String? ?? '',\n        channel: NotificationChannel.fromWire(json['channel'] as String?),\n        body: json['body'] as String? ?? '',\n        isActive: json['is_active'] as bool? ?? false,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        subject: json['subject'] as String?,\n        variables: (json['variables'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(TemplateVariable.fromJson)\n            .toList(growable: false),\n      );"
+  },
+  {
+    "owner": "EventTemplateMapping",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 766,
+    "name": "fromJson",
+    "implementation": "=>\n      EventTemplateMapping(\n        channel: NotificationChannel.fromWire(json['channel'] as String?),\n        templateSlug: json['template_slug'] as String? ?? '',\n        templateId: json['template_id'] as String?,\n        templateName: json['template_name'] as String?,\n        isTemplateActive: json['is_template_active'] as bool? ?? false,\n      );"
+  },
+  {
+    "owner": "EventTemplateMapping",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 792,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'channel': channel.wireValue,\n        'template_slug': templateSlug,\n      };"
+  },
+  {
+    "owner": "NotificationEvent",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 832,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationEvent(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        eventKey: json['event_key'] as String? ?? '',\n        description: json['description'] as String?,\n        category: json['category'] as String?,\n        isActive: json['is_active'] as bool? ?? false,\n        // `active` is an alias of `is_active` returned by the backend —\n        // both are always present and always equal. Falling back to\n        // `is_active` keeps this resilient if an older backend response\n        // (pre-v0.3.1) is ever decoded, since `active` did not exist before.\n        active: json['active'] as bool? ?? json['is_active'] as bool? ?? false,\n        mappedChannels:\n            (json['mapped_channels'] as List<dynamic>? ?? const <dynamic>[])\n                .map((c) => NotificationChannel.fromWire(c as String?))\n                .toList(growable: false),\n        templates: (json['templates'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(EventTemplateMapping.fromJson)\n            .toList(growable: false),\n        metadata: json['metadata'] as Map<String, dynamic>?,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "EventHistoryResult",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 926,
+    "name": "fromJson",
+    "implementation": "=>\n      EventHistoryResult(\n        event: NotificationEvent.fromJson(\n          json['event'] as Map<String, dynamic>? ?? const <String, dynamic>{},\n        ),\n        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(QueueItem.fromJson)\n            .toList(growable: false),\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        limit: (json['limit'] as num?)?.toInt() ?? 0,\n        offset: (json['offset'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "NotificationSchedule",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 989,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationSchedule(\n        id: json['id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        channel: NotificationChannel.fromWire(json['channel'] as String?),\n        recipientType:\n            ScheduleRecipientType.fromWire(json['recipient_type'] as String?),\n        scheduleType: ScheduleType.fromWire(json['schedule_type'] as String?),\n        status: ScheduleStatus.fromWire(json['status'] as String?),\n        runCount: (json['run_count'] as num?)?.toInt() ?? 0,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        templateId: json['template_id'] as String?,\n        recipientRef: json['recipient_ref'] as String?,\n        cronExpression: json['cron_expression'] as String?,\n        runAt: json['run_at'] as String?,\n        timezone: json['timezone'] as String?,\n        maxRuns: (json['max_runs'] as num?)?.toInt(),\n        nextRunAt: json['next_run_at'] as String?,\n        lastRunAt: json['last_run_at'] as String?,\n        completedAt: json['completed_at'] as String?,\n        failedAt: json['failed_at'] as String?,\n        variables: json['variables'] as Map<String, dynamic>?,\n        context: json['context'] as Map<String, dynamic>?,\n      );"
+  },
+  {
+    "owner": "QueueItem",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1113,
+    "name": "fromJson",
+    "implementation": "=> QueueItem(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        channel: NotificationChannel.fromWire(json['channel'] as String?),\n        provider:\n            NotificationProviderName.fromWire(json['provider'] as String?),\n        recipientId: json['recipient_id'] as String? ?? '',\n        recipientRef: json['recipient_ref'] as String? ?? '',\n        subject: json['subject'] as String? ?? '',\n        body: json['body'] as String? ?? '',\n        status: QueueStatus.fromWire(json['status'] as String?),\n        raw: json,\n        logId: json['log_id'] as String?,\n        templateId: json['template_id'] as String?,\n        eventId: json['event_id'] as String?,\n        scheduleId: json['schedule_id'] as String?,\n        broadcastId: json['broadcast_id'] as String?,\n        attempts: (json['attempts'] as num?)?.toInt(),\n        createdAt: json['created_at'] as String?,\n      );"
+  },
+  {
+    "owner": "NotificationDevice",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1209,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationDevice(\n        id: json['id'] as String? ?? '',\n        userId: json['user_id'] as String? ?? '',\n        deviceToken: json['device_token'] as String? ?? '',\n        platform: DevicePlatform.fromWire(json['platform'] as String?),\n        raw: json,\n        provider: json['provider'] == null\n            ? null\n            : DeviceProviderName.fromWire(json['provider'] as String?),\n        appVersion: json['app_version'] as String?,\n        deviceModel: json['device_model'] as String?,\n        isActive: json['is_active'] as bool?,\n        createdAt: json['created_at'] as String?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "NotificationPreference",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1285,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationPreference(\n        userId: json['user_id'] as String? ?? '',\n        raw: json,\n        receiveNotifications: json['receive_notifications'] as bool?,\n        inappEnabled: json['inapp_enabled'] as bool?,\n        pushEnabled: json['push_enabled'] as bool?,\n        emailEnabled: json['email_enabled'] as bool?,\n        smsEnabled: json['sms_enabled'] as bool?,\n        quietHoursEnabled: json['quiet_hours_enabled'] as bool?,\n        quietHoursStart: json['quiet_hours_start'] as String?,\n        quietHoursEnd: json['quiet_hours_end'] as String?,\n        timezone: json['timezone'] as String?,\n        deliveryFrequency: json['delivery_frequency'] == null\n            ? null\n            : DeliveryFrequency.fromWire(json['delivery_frequency'] as String?),\n        soundSettings: json['sound_settings'] == null\n            ? null\n            : SoundSetting.fromWire(json['sound_settings'] as String?),\n        badgeEnabled: json['badge_enabled'] as bool?,\n      );"
+  },
+  {
+    "owner": "NotificationProvider",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1366,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationProvider(\n        name: json['name'] as String? ?? json['provider'] as String? ?? '',\n        raw: json,\n        channel: json['channel'] == null\n            ? null\n            : NotificationChannel.fromWire(json['channel'] as String?),\n        isEnabled: json['is_enabled'] as bool? ?? json['enabled'] as bool?,\n        isConfigured:\n            json['is_configured'] as bool? ?? json['configured'] as bool?,\n      );"
+  },
+  {
+    "owner": "NotificationAnalytics",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1408,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationAnalytics(raw: json);"
+  },
+  {
+    "owner": "NotificationSendResult",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1428,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationSendResult(\n        raw: json ?? const <String, dynamic>{},\n        id: json?['id'] as String? ?? json?['log_id'] as String?,\n        queued: (json?['queued'] as num?)?.toInt() ??\n            (json?['count'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "InboxCounts",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1462,
+    "name": "fromJson",
+    "implementation": "=> InboxCounts(\n        total: (json?['total'] as num?)?.toInt() ?? 0,\n        unread: (json?['unread'] as num?)?.toInt() ??\n            (json?['unread_count'] as num?)?.toInt() ??\n            0,\n        raw: json ?? const <String, dynamic>{},\n        archived: (json?['archived'] as num?)?.toInt(),\n        starred: (json?['starred'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "PaymentResult",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 243,
+    "name": "fromJson",
+    "implementation": "=> PaymentResult(\n        status: PaymentStatus.fromWire(json['status'] as String?),\n        raw: json,\n        transactionId: json['transaction_id'] as String?,\n        referenceId: json['reference_id'] as String?,\n        orderId: json['order_id'] as String?,\n        amount: (json['amount'] as num?)?.toDouble(),\n        currency: json['currency'] as String?,\n        accountNo: json['phone'] as String?,\n        hppUrl: json['hpp_url'] as String?,\n        directPaymentLink: json['direct_payment_link'] as String?,\n        description: json['description'] as String?,\n        providerResponseCode: json['provider_response_code'] as String?,\n        providerErrorCode: json['provider_error_code'] as String?,\n        httpStatus: (json['http_status'] as num?)?.toInt(),\n        idempotentReplay: json['idempotent_replay'] == true,\n      );"
+  },
+  {
+    "owner": "PaymentTransaction",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 345,
+    "name": "fromJson",
+    "implementation": "=>\n      PaymentTransaction(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        gateway: json['gateway'] as String? ?? '',\n        operation: PaymentOperation.fromWire(json['operation'] as String?),\n        referenceId: json['reference_id'] as String? ?? '',\n        transactionId: json['transaction_id'] as String? ?? '',\n        orderId: json['order_id'] as String? ?? '',\n        currency: json['currency'] as String? ?? '',\n        raw: json,\n        gatewayId: json['gateway_id'] as String?,\n        amount: (json['amount'] as num?)?.toDouble(),\n        status: json['status'] == null\n            ? null\n            : PaymentStatus.fromWire(json['status'] as String?),\n        createdAt: json['created_at'] as String?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "PaymentGateway",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 426,
+    "name": "fromJson",
+    "implementation": "=> PaymentGateway(\n        gateway: json['gateway'] as String? ?? '',\n        raw: json,\n        environment: json['environment'] == null\n            ? null\n            : PaymentEnvironment.fromWire(json['environment'] as String?),\n        isActive: json['is_active'] as bool? ?? json['active'] as bool?,\n        currency: json['currency'] as String?,\n        merchantUid: json['merchant_uid'] as String?,\n      );"
+  },
+  {
+    "owner": "StripePaymentIntent",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 479,
+    "name": "fromJson",
+    "implementation": "=>\n      StripePaymentIntent(\n        id: json['id'] as String? ??\n            json['stripe_payment_intent_id'] as String? ??\n            '',\n        status: StripePaymentIntentStatus.fromWire(json['status'] as String?),\n        raw: json,\n        clientSecret: json['client_secret'] as String?,\n        amountMinor: (json['amount_minor'] as num?)?.toInt() ??\n            (json['amount'] as num?)?.toInt(),\n        currency: json['currency'] as String?,\n        orderId: json['order_id'] as String?,\n        customerId: json['customer_id'] as String? ??\n            json['stripe_customer_id'] as String?,\n      );"
+  },
+  {
+    "owner": "StripeCustomer",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 540,
+    "name": "fromJson",
+    "implementation": "=> StripeCustomer(\n        id: json['id'] as String? ??\n            json['stripe_customer_id'] as String? ??\n            '',\n        raw: json,\n        email: json['email'] as String?,\n        name: json['name'] as String?,\n        internalUserId: json['internal_user_id'] as String?,\n      );"
+  },
+  {
+    "owner": "StripeSetupIntent",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 582,
+    "name": "fromJson",
+    "implementation": "=>\n      StripeSetupIntent(\n        id: json['id'] as String? ??\n            json['stripe_setup_intent_id'] as String? ??\n            '',\n        raw: json,\n        clientSecret: json['client_secret'] as String?,\n        status: json['status'] as String?,\n        customerId: json['stripe_customer_id'] as String? ??\n            json['customer_id'] as String?,\n      );"
+  },
+  {
+    "owner": "StripeCheckoutSession",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 626,
+    "name": "fromJson",
+    "implementation": "=>\n      StripeCheckoutSession(\n        id: json['id'] as String? ?? json['stripe_session_id'] as String? ?? '',\n        raw: json,\n        url: json['url'] as String? ?? json['checkout_url'] as String?,\n        status: json['status'] as String?,\n        mode: json['mode'] as String?,\n      );"
+  },
+  {
+    "owner": "StripeRefund",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 668,
+    "name": "fromJson",
+    "implementation": "=> StripeRefund(\n        id: json['id'] as String? ?? json['stripe_refund_id'] as String? ?? '',\n        raw: json,\n        status: json['status'] as String?,\n        amountMinor: (json['amount_minor'] as num?)?.toInt() ??\n            (json['amount'] as num?)?.toInt(),\n        currency: json['currency'] as String?,\n        paymentIntentId: json['stripe_payment_intent_id'] as String?,\n      );"
+  },
+  {
+    "owner": "LineItemInput",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 713,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'price_id': priceId,\n        'quantity': quantity,\n      };"
+  },
+  {
+    "owner": "PaymentOrderRef",
+    "file": "lib/src/payment/payment_types.dart",
+    "line": 739,
+    "name": "toJson",
+    "implementation": "=>\n      <String, dynamic>{'collection': collection, 'doc_id': docId};"
+  },
+  {
+    "owner": "RealtimeSettings",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 79,
+    "name": "fromJson",
+    "implementation": "=>\n      RealtimeSettings(\n        heartbeatIntervalSec:\n            (json['heartbeat_interval_sec'] as num?)?.toInt() ?? 30,\n        reconnectEnabled: json['reconnect_enabled'] as bool? ?? true,\n        reconnectIntervalSec:\n            (json['reconnect_interval_sec'] as num?)?.toInt() ?? 1,\n        reconnectMaxAttempts:\n            (json['reconnect_max_attempts'] as num?)?.toInt() ?? 10,\n        maxMessageSizeKb: (json['max_message_size_kb'] as num?)?.toInt() ?? 64,\n        offlineQueueEnabled: json['offline_queue_enabled'] as bool? ?? false,\n      );"
+  },
+  {
+    "owner": "RealtimeClientInfo",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 124,
+    "name": "fromJson",
+    "implementation": "=>\n      RealtimeClientInfo(\n        clientId: json['client_id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        authenticated: json['authenticated'] as bool? ?? false,\n        settings: RealtimeSettings.fromJson(\n          json['settings'] as Map<String, dynamic>? ??\n              const <String, dynamic>{},\n        ),\n        userId: json['user_id'] as String?,\n      );"
+  },
+  {
+    "owner": "RealtimePresence",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 173,
+    "name": "fromJson",
+    "implementation": "=>\n      RealtimePresence(\n        userId: json['user_id'] as String? ?? '',\n        status: PresenceStatus.fromWire(json['status'] as String?),\n        channel: json['channel'] as String?,\n        metadata: json['metadata'] as Map<String, dynamic>?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "RealtimePresenceListResult",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 212,
+    "name": "fromJson",
+    "implementation": "=>\n      RealtimePresenceListResult(\n        channel: json['channel'] as String? ?? '',\n        presence: (json['presence'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(RealtimePresence.fromJson)\n            .toList(growable: false),\n        total: (json['total'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "RealtimePublishResult",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 242,
+    "name": "fromJson",
+    "implementation": "=>\n      RealtimePublishResult(\n        channel: json['channel'] as String? ?? '',\n        event: json['event'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "DatabaseEventPayload",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 293,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseEventPayload(\n        docId: json['doc_id'] as String? ?? '',\n        collection: json['collection'] as String? ?? '',\n        data:\n            json['data'] as Map<String, dynamic>? ?? const <String, dynamic>{},\n        version: (json['version'] as num?)?.toInt() ?? 0,\n        createdAt: json['created_at'] as String?,\n        updatedAt: json['updated_at'] as String?,\n      );"
+  },
+  {
+    "owner": "DatabaseCollectionEventPayload",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 343,
+    "name": "fromJson",
+    "implementation": "=>\n      DatabaseCollectionEventPayload(\n        path: json['path'] as String? ?? '',\n        name: json['name'] as String?,\n        parentPath: json['parent_path'] as String?,\n        documentCount: (json['document_count'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "RealtimeFrame",
+    "file": "lib/src/realtime/realtime_types.dart",
+    "line": 387,
+    "name": "fromJson",
+    "implementation": "=> RealtimeFrame(\n        type: json['type'] as String? ?? '',\n        raw: json,\n        channel: json['channel'] as String?,\n        event: json['event'] as String?,\n        data: json['data'],\n        id: json['id'] as String?,\n        code: json['code'] as String?,\n        message: json['message'] as String?,\n        timestamp: (json['timestamp'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "CreateBucketRequest",
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 67,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'name': name,\n        'provider': provider.wireValue,\n        if (description != null) 'description': description,\n        if (visibility != null) 'visibility': visibility!.wireValue,\n        if (maxFileSize != null) 'max_file_size': maxFileSize,\n        if (allowedTypes != null) 'allowed_types': allowedTypes,\n        if (quotaBytes != null) 'quota_bytes': quotaBytes,\n        if (retentionDays != null) 'retention_days': retentionDays,\n      };"
+  },
+  {
+    "owner": "UpdateBucketRequest",
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 131,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        if (name != null) 'name': name,\n        if (description != null) 'description': description,\n        if (visibility != null) 'visibility': visibility!.wireValue,\n        if (maxFileSize != null) 'max_file_size': maxFileSize,\n        if (allowedTypes != null) 'allowed_types': allowedTypes,\n        if (makeUnlimited) 'quota_bytes': null,\n        if (!makeUnlimited && quotaBytes != null) 'quota_bytes': quotaBytes,\n        if (retentionDays != null) 'retention_days': retentionDays,\n        if (provider != null) 'provider': provider!.wireValue,\n        if (isActive != null) 'is_active': isActive,\n      };"
+  },
+  {
+    "owner": "StorageBucket",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 230,
+    "name": "fromJson",
+    "implementation": "=> StorageBucket(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        visibility: StorageVisibility.fromWire(json['visibility'] as String?),\n        maxFileSize: (json['max_file_size'] as num?)?.toInt() ?? 0,\n        allowedTypes:\n            (json['allowed_types'] as List<dynamic>? ?? const <dynamic>[])\n                .whereType<String>()\n                .toList(growable: false),\n        isUnlimited: json['is_unlimited'] as bool? ?? false,\n        usedBytes: (json['used_bytes'] as num?)?.toInt() ?? 0,\n        usedPercent: (json['used_percent'] as num?)?.toDouble() ?? 0,\n        fileCount: (json['file_count'] as num?)?.toInt() ?? 0,\n        provider: StorageProviderName.fromWire(json['provider'] as String?),\n        isActive: json['is_active'] as bool? ?? false,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        description: json['description'] as String?,\n        quotaBytes: (json['quota_bytes'] as num?)?.toInt(),\n        retentionDays: (json['retention_days'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "StorageFile",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 341,
+    "name": "fromJson",
+    "implementation": "=> StorageFile(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        bucketId: json['bucket_id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        path: json['path'] as String? ?? '',\n        mimeType: json['mime_type'] as String? ?? '',\n        sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,\n        provider: StorageProviderName.fromWire(json['provider'] as String?),\n        cdnUrl: json['cdn_url'] as String? ?? '',\n        tags: (json['tags'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<String>()\n            .toList(growable: false),\n        metadata: json['metadata'] as Map<String, dynamic>? ??\n            const <String, dynamic>{},\n        isPublic: json['is_public'] as bool? ?? false,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        sizeHuman: json['size_human'] as String?,\n        checksum: json['checksum'] as String?,\n        providerId: json['provider_id'] as String?,\n        providerUrl: json['provider_url'] as String?,\n        thumbnailUrl: json['thumbnail_url'] as String?,\n        width: (json['width'] as num?)?.toInt(),\n        height: (json['height'] as num?)?.toInt(),\n        durationSecs: (json['duration_secs'] as num?)?.toDouble(),\n        format: json['format'] as String?,\n        uploadedBy: json['uploaded_by'] as String?,\n      );"
+  },
+  {
+    "owner": "UploadSession",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 472,
+    "name": "fromJson",
+    "implementation": "=> UploadSession(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        bucketId: json['bucket_id'] as String? ?? '',\n        fileName: json['file_name'] as String? ?? '',\n        mimeType: json['mime_type'] as String? ?? '',\n        totalSize: (json['total_size'] as num?)?.toInt() ?? 0,\n        chunkSize: (json['chunk_size'] as num?)?.toInt() ?? 0,\n        totalChunks: (json['total_chunks'] as num?)?.toInt() ?? 0,\n        uploadedChunks: (json['uploaded_chunks'] as num?)?.toInt() ?? 0,\n        receivedBytes: (json['received_bytes'] as num?)?.toInt() ?? 0,\n        progress: (json['progress'] as num?)?.toDouble() ?? 0,\n        status: UploadSessionStatus.fromWire(json['status'] as String?),\n        expiresAt: json['expires_at'] as String? ?? '',\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        fileId: json['file_id'] as String?,\n      );"
+  },
+  {
+    "owner": "ListFilesResult",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 558,
+    "name": "fromJson",
+    "implementation": "=>\n      ListFilesResult(\n        files: (json['files'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(StorageFile.fromJson)\n            .toList(growable: false),\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        limit: (json['limit'] as num?)?.toInt() ?? 0,\n        offset: (json['offset'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "StorageActionResult",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 593,
+    "name": "fromJson",
+    "implementation": "=>\n      StorageActionResult(\n        success: json?['success'] as bool? ?? true,\n        message: json?['message'] as String?,\n      );"
+  },
+  {
+    "owner": "CloudinaryConfig",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 620,
+    "name": "fromJson",
+    "implementation": "=>\n      CloudinaryConfig(\n        cloudName: json['cloud_name'] as String? ?? '',\n        uploadPreset: json['upload_preset'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "CloudinaryConfig",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 633,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'cloud_name': cloudName,\n        'upload_preset': uploadPreset,\n      };"
+  },
+  {
+    "owner": "StorageSignedToken",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 661,
+    "name": "fromJson",
+    "implementation": "=>\n      StorageSignedToken(\n        id: json['id'] as String? ?? '',\n        fileId: json['file_id'] as String? ?? '',\n        token: json['token'] as String? ?? '',\n        signedUrl: json['signed_url'] as String? ?? '',\n        downloadCount: (json['download_count'] as num?)?.toInt() ?? 0,\n        ipWhitelist:\n            (json['ip_whitelist'] as List<dynamic>? ?? const <dynamic>[])\n                .whereType<String>()\n                .toList(growable: false),\n        expiresAt: json['expires_at'] as String? ?? '',\n        isRevoked: json['is_revoked'] as bool? ?? false,\n        createdAt: json['created_at'] as String? ?? '',\n        maxDownloads: (json['max_downloads'] as num?)?.toInt(),\n      );"
+  },
+  {
+    "owner": "StorageProviderConfig",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 727,
+    "name": "fromJson",
+    "implementation": "=>\n      StorageProviderConfig(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        provider: StorageProviderName.fromWire(json['provider'] as String?),\n        isEnabled: json['is_enabled'] as bool? ?? false,\n        isDefault: json['is_default'] as bool? ?? false,\n        config: json['config'] as Map<String, dynamic>? ??\n            const <String, dynamic>{},\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "StorageDailyUsage",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 781,
+    "name": "fromJson",
+    "implementation": "=>\n      StorageDailyUsage(\n        date: json['date'] as String? ?? '',\n        uploadsCount: (json['uploads_count'] as num?)?.toInt() ?? 0,\n        deletesCount: (json['deletes_count'] as num?)?.toInt() ?? 0,\n        bytesUploaded: (json['bytes_uploaded'] as num?)?.toInt() ?? 0,\n        bytesDeleted: (json['bytes_deleted'] as num?)?.toInt() ?? 0,\n        bandwidthBytes: (json['bandwidth_bytes'] as num?)?.toInt() ?? 0,\n        transformations: (json['transformations'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "StorageUsage",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 834,
+    "name": "fromJson",
+    "implementation": "=> StorageUsage(\n        totalFiles: (json['total_files'] as num?)?.toInt() ?? 0,\n        totalBytes: (json['total_bytes'] as num?)?.toInt() ?? 0,\n        totalBuckets: (json['total_buckets'] as num?)?.toInt() ?? 0,\n        totalBandwidth: (json['total_bandwidth'] as num?)?.toInt() ?? 0,\n        uploadsToday: (json['uploads_today'] as num?)?.toInt() ?? 0,\n        bytesUploadedToday:\n            (json['bytes_uploaded_today'] as num?)?.toInt() ?? 0,\n        quotaUsedPercent: (json['quota_used_percent'] as num?)?.toDouble() ?? 0,\n        hasUnlimitedBucket: json['has_unlimited_bucket'] as bool? ?? false,\n        daily: (json['daily'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(StorageDailyUsage.fromJson)\n            .toList(growable: false),\n        totalBytesHuman: json['total_bytes_human'] as String?,\n      );"
+  },
+  {
+    "owner": "StorageActivityLog",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 906,
+    "name": "fromJson",
+    "implementation": "=>\n      StorageActivityLog(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        actorType: StorageActorType.fromWire(json['actor_type'] as String?),\n        action: StorageLogAction.fromWire(json['action'] as String?),\n        resourceType: json['resource_type'] as String? ?? '',\n        resourceId: json['resource_id'] as String? ?? '',\n        status: json['status'] as String? ?? 'success',\n        createdAt: json['created_at'] as String? ?? '',\n        bucketId: json['bucket_id'] as String?,\n        fileId: json['file_id'] as String?,\n        actorId: json['actor_id'] as String?,\n        ipAddress: json['ip_address'] as String?,\n        errorMessage: json['error_message'] as String?,\n      );"
+  },
+  {
+    "owner": "StorageWebhook",
+    "file": "lib/src/storage/storage_types.dart",
+    "line": 985,
+    "name": "fromJson",
+    "implementation": "=> StorageWebhook(\n        id: json['id'] as String? ?? '',\n        projectId: json['project_id'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        url: json['url'] as String? ?? '',\n        events: (json['events'] as List<dynamic>? ?? const <dynamic>[])\n            .whereType<String>()\n            .map(StorageWebhookEvent.fromWire)\n            .whereType<StorageWebhookEvent>()\n            .toList(growable: false),\n        isActive: json['is_active'] as bool? ?? false,\n        failureCount: (json['failure_count'] as num?)?.toInt() ?? 0,\n        createdAt: json['created_at'] as String? ?? '',\n        updatedAt: json['updated_at'] as String? ?? '',\n        lastFiredAt: json['last_fired_at'] as String?,\n        lastStatus: json['last_status'] as String?,\n      );"
+  },
+  {
+    "owner": "ApiResponse",
+    "file": "lib/src/types/common.dart",
+    "line": 36,
+    "name": "fromJson",
+    "implementation": "{\n    return ApiResponse<T>(\n      success: json['success'] as bool? ?? false,\n      message: json['message'] as String? ?? '',\n      data: fromData(json['data']),\n      meta: json['meta'] as Map<String, dynamic>?,\n    );\n  }"
+  },
+  {
+    "owner": "Pagination",
+    "file": "lib/src/types/common.dart",
+    "line": 74,
+    "name": "fromJson",
+    "implementation": "=> Pagination(\n        total: (json['total'] as num?)?.toInt() ?? 0,\n        page: (json['page'] as num?)?.toInt() ?? 0,\n        limit: (json['limit'] as num?)?.toInt() ?? 0,\n        totalPages: (json['total_pages'] as num?)?.toInt() ?? 0,\n      );"
+  },
+  {
+    "owner": "Pagination",
+    "file": "lib/src/types/common.dart",
+    "line": 94,
+    "name": "toJson",
+    "implementation": "=> <String, dynamic>{\n        'total': total,\n        'page': page,\n        'limit': limit,\n        'total_pages': totalPages,\n      };"
+  },
+  {
+    "owner": "PaginatedResult",
+    "file": "lib/src/types/common.dart",
+    "line": 116,
+    "name": "fromJson",
+    "implementation": "{\n    final rawItems = json['items'] as List<dynamic>? ?? const <dynamic>[];\n    return PaginatedResult<T>(\n      items: rawItems\n          .whereType<Map<String, dynamic>>()\n          .map(fromItem)\n          .toList(growable: false),\n      pagination: Pagination.fromJson(\n        json['pagination'] as Map<String, dynamic>? ??\n            const <String, dynamic>{},\n      ),\n    );\n  }"
+  }
+]

@@ -1,0 +1,38 @@
+# Media signaling and WebRTC
+
+`media.websocket`, `media.publishers.join(sessionId, options?)` and `media.subscribers.join(sessionId, options?)` expose `WebSocketModule`. Publisher/subscriber wrappers choose the corresponding `role`, open an independent socket and return their wrapper after open. When you must observe the first `ready` deterministically, register callbacks before calling `connect()` on a wrapper you own. Use `media.websocket` for one role, or construct `new WebSocketModule(media.client, media.participantTokens)` per role to subscribe before connecting both. Use at most one active connection of each role per participant. A newer connection of the same role can supersede the old one. Use one publisher peer for camera, microphone and screen. The SDK supplies signaling only. The application owns the browser capture APIs and `RTCPeerConnection`.
+
+`connect(sessionId: string, roleOrOptions: SignalingRole | MediaConnectOptions): Promise<void>` resolves on socket open. Wait for `onReady` for participant ID, token, ICE servers and media hints. `SignalingRole` is `"publisher" | "subscriber"`. `MediaConnectOptions` requires `role` and accepts `participantToken`, `breakoutRoomId`, `displayName`, `platform`, `sdkVersion`, `appVersion`, `networkType` and `autoReconnect`. The last is boolean and the others are strings. Use a global WHATWG `WebSocket`. The package ships no implementation. The handshake URL is `client.resolveUrl("/media/signal").replace(/^http/, "ws")` plus query keys `session_id`, `role`, `participant_token`, `token`, `breakout_room_id`, `display_name`, `platform`, `sdk_version`, `app_version`, `network_type`, `api_key`. The access token and API key are read from the shared client on each opening. A provided participant token overrides the current unexpired stored token at connect time. The active connection then reuses that token or one learned in a `ready` frame. A supplied breakout ID overrides stored routing. Without participant proof or an end-user token, the SDK emits `auth_missing` and continues to try the handshake. Explicit admission via REST is preferred, especially for waiting rooms. Avoid recording the full signaling URL because it contains credentials.
+
+## SDP, ICE and tracks
+
+- Publisher. After `ready`, make a peer with its `iceServers` and apply capture and sender limits from `mediaConstraints` where appropriate. Add each captured track to that peer. Call `sendTrackInfo(track.id, "camera" | "microphone" | "screen")` before the offer which adds that track. Set the local offer and send its SDP with `sendOffer`. Apply `onAnswer` to the peer's remote description.
+- Subscriber. Listen for `onOffer`, set the remote description, generate and set a local answer, then call `sendAnswer`. Use `pc.ontrack` to render incoming tracks. `parseRemoteStreamId(streamId)` returns `{ participantId, stream: "main" | "screen" }` for a UUID stream ID or the UUID plus the `-screen` suffix, and `null` otherwise. The helper lowercases participant IDs.
+- Both. Call `sendIceCandidate({ candidate, sdpMid, sdpMLineIndex })` for local trickle ICE, and queue incoming candidates until the remote description is set. Capture device permission is a browser concern. The declared `MediaConstraints` include bitrate limits, resolution, FPS, noise suppression and echo cancellation. `simulcast` is always `false`.
+- `sendOffer(sdp)` and `sendAnswer(sdp)` send `{type, data: {type, sdp}}`. Incoming SDP may use a top-level `sdp` or `data.sdp`. ICE sends `{type: "ice_candidate", data: candidate}` and accepts a top-level candidate object or `data`. `sendTrackInfo` sends top-level `{type:"track_info", track_id, source}`. Sending while the socket is closed throws the media signaling `WebSocketError`. The SDK sends `{type:"ping"}` every 15 seconds while open and consumes `pong` internally. It has no public ping/pong event. Malformed frames raise a signaling error callback. A typed but unknown frame is ignored by the switch. See the [wire frame inventory](../inventories/media-events.json) for all fields.
+
+## Signaling callbacks and state
+
+Each callback returns `MediaUnsubscribe`. With the lower-level `MediaConnection`, the generic equivalent is `on(event, handler)`. `media.onWebSocketClosed` aliases only `media.websocket.onClose`.
+
+| Callback | Event | Payload / timing |
+|---|---|---|
+| `onOpen` | `open` | No payload. Socket open |
+| `onReady` | `ready` | `MediaReadyInfo`: `role`, `iceServers`, `sessionId`, `participantId`, `participantToken`, optional `breakoutRoomId` and `mediaConstraints`. Captures the participant token into the shared store when supplied |
+| `onOffer` | `offer` | `{type, sdp}` |
+| `onAnswer` | `answer` | `{type, sdp}` |
+| `onIceCandidate` | `ice_candidate` | `{candidate, sdpMid?, sdpMLineIndex?}` |
+| `onError` | `error` | Signaling `WebSocketError`. A wire error's code and message are preserved |
+| `onDisconnect` | `disconnect` | `{code, reason}` from the server frame preceding close |
+| `onClose` | `close` | `{code?, reason?, disconnectCode?}` on transport close |
+| `onTerminated` | `terminated` | `{code, reason?}` when policy stops reconnecting after an announced code |
+| `onReconnecting` | `reconnecting` | `{attempt, delayMs, breakoutRoomId?}` immediately before a retry after the delay |
+| `onReconnected` | `reconnected` | No payload. Socket reopened. Wait for fresh `ready` before renegotiating |
+| `onReconnectFailed` | `reconnect_failed` | `{attempts}` when the retry budget is exhausted |
+| `onAuthMissing` | `auth_missing` | `{sessionId, role, reason:"no_participant_proof"}` during URL construction |
+
+`info()` returns state, optional session/participant/role/breakout IDs, reconnect attempt count and optional last disconnect code. `isConnected()` is true when state is `open`. `mediaConstraints()` returns last ready hints or undefined. State values are `idle`, `connecting`, `open`, `reconnecting` and `closed`. `disconnect()` stops retries and heartbeat, closes with 1000 and preserves stored participant proof. `restartIce()` rejects before the first connect, otherwise reopens signaling. The application must recreate the peer or renegotiate with `iceRestart: true`.
+
+Reconnect policy defaults to 10 attempts, base 100 ms, max 30 s. Delays are capped exponential backoff without jitter. Tuning can be supplied to `new WebSocketModule(client, tokens?, tuning?)` or `MediaConnection`. An initial handshake failure rejects the connect promise. Retry begins after a successfully opened socket drops, unless `autoReconnect: false` or a terminal code applies. Server close code 4000 can supply the media code as its reason if a disconnect frame is absent. `MEDIA_KICKED`, `MEDIA_BANNED`, `MEDIA_SESSION_ENDED`, `MEDIA_LEFT` and `MEDIA_SUPERSEDED` are terminal. `MEDIA_PUBLISH_REVOKED` terminates the publisher and permits subscriber retry. `MEDIA_BREAKOUT_MOVED` retries immediately with the room ID from the disconnect frame reason if available. `MEDIA_BREAKOUT_CLOSED` retries immediately in the main room. The breakout route is persisted in the store. `MEDIA_CONNECTION_TIMEOUT`, uncoded network drops and other codes back off on the same route. Explicit close also stops retries. Dispose peer and capture resources on terminal outcomes and remove all callbacks your app registered.
+
+Evidence: `dist/src/media/connection.{js,d.ts}`, `signaling.{js,d.ts}`, `websocket.{js,d.ts}`, `publishers.js`, `subscribers.js`, `types.d.ts:152–176,411–430`. The [browser integration example](../examples/media.ts) uses actual package imports. A mock transport can verify signaling and tokens without performing WebRTC media exchange.

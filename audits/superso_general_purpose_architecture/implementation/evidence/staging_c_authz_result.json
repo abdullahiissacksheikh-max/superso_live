@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-08T13:23:32.707Z",
+  "results": [
+    {
+      "name": "project created",
+      "pass": true,
+      "detail": "201"
+    },
+    {
+      "name": "ordinary key created",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "trusted key without allowed IPs refused (422)",
+      "pass": true,
+      "detail": "422 TRUSTED_KEY_IPS_REQUIRED"
+    },
+    {
+      "name": "trusted key with a private IP refused (422)",
+      "pass": true,
+      "detail": "422"
+    },
+    {
+      "name": "two end users signed in",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "owner rule saved and deployed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "alice creates her note",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "bob creates his note",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "alice lists only her own notes",
+      "pass": true,
+      "detail": "[\"a1\"]"
+    },
+    {
+      "name": "alice cannot read bob's note (403)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "key-only list under owner rule (403)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "count is filtered to alice",
+      "pass": true,
+      "detail": "{\"collection\":\"notes\",\"count\":1,\"execution_ms\":744,\"total\":1}"
+    },
+    {
+      "name": "explain withheld from end users",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "role rule over a writable collection refused (422)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown rule expression refused (400 INVALID_RULES)",
+      "pass": true,
+      "detail": "400"
+    },
+    {
+      "name": "owner lists policies",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "non-owner refused on security API (404)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "new project is enforced for notifications/storage/ai",
+      "pass": true,
+      "detail": "{\"ai\":\"enforced\",\"notifications\":\"enforced\",\"storage\":\"enforced\"}"
+    },
+    {
+      "name": "review list available",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "notifications send by a public key (403 POLICY_DENIED)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    },
+    {
+      "name": "notifications broadcast by a signed-in user (403)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    },
+    {
+      "name": "storage bucket create by a public key (403)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    },
+    {
+      "name": "AI chat without a signed-in user (403)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    },
+    {
+      "name": "collection delete without database.manage (403)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    },
+    {
+      "name": "inbox of another user refused (403 FORBIDDEN_USER)",
+      "pass": true,
+      "detail": "403 FORBIDDEN_USER"
+    },
+    {
+      "name": "/v1/users with an ordinary key refused (403)",
+      "pass": true,
+      "detail": "403 INSUFFICIENT_PERMISSIONS"
+    },
+    {
+      "name": "POST /v1/users by a user without policy refused (403 POLICY_DENIED)",
+      "pass": true,
+      "detail": "403 POLICY_DENIED"
+    }
+  ]
+}

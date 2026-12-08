@@ -1,0 +1,120 @@
+package tests
+
+// AUDIT-01 authorization matrix (scratch copy only; not part of the repository).
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/google/uuid"
+)
+
+func auditKey(t *testing.T, e *env, tn *tenant, perms string) string {
+	t.Helper()
+	plain := "sk_test_" + strings.ReplaceAll(uuid.NewString(), "-", "")
+	sum := sha256.Sum256([]byte(plain))
+	mustExec(t, e, `INSERT INTO api_keys (project_id, name, created_by, key_prefix, key_hash, permissions)
+		VALUES ($1,'audit',$2,$3,$4,$5::jsonb)`, tn.ProjectID, tn.AdminID, plain[:12], hex.EncodeToString(sum[:]), perms)
+	return plain
+}
+
+func TestAudit01AuthorizationMatrix(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	b := newTenant(t, e)
+	student := newUser(t, e, a)
+	teacher := newUser(t, e, a)
+	appAdmin := newUser(t, e, a)
+	mustExec(t, e, `UPDATE auth_users SET role='teacher' WHERE id=$1`, teacher.ID)
+	mustExec(t, e, `UPDATE auth_users SET role='admin' WHERE id=$1`, appAdmin.ID)
+	disabled := newUser(t, e, a)
+	otherUser := newUser(t, e, b)
+
+	readK := auditKey(t, e, a, `["read"]`)
+	writeK := auditKey(t, e, a, `["write"]`)
+	deleteK := a.Key // read+write+delete
+	adminOnly := auditKey(t, e, a, `["users:admin"]`)
+	server := auditKey(t, e, a, `["read","write","delete","users:admin"]`)
+	serverB := auditKey(t, e, b, `["read","write","delete","users:admin"]`)
+
+	tStudent := login(t, e, a, student).Access
+	tTeacher := login(t, e, a, teacher).Access
+	tAdmin := login(t, e, a, appAdmin).Access
+	tDisabled := login(t, e, a, disabled)
+	revoked := login(t, e, a, student)
+	if r := call(t, e, http.MethodPost, "/v1/auth/logout", map[string]string{"refresh_token": revoked.Refresh},
+		map[string]string{"X-API-Key": a.Key, "Authorization": "Bearer " + revoked.Access}); r.Status != 200 {
+		t.Fatalf("logout %d %s", r.Status, r.Raw)
+	}
+	// disable through the privileged route itself
+	if r := call(t, e, http.MethodPost, "/v1/users/disable", map[string]string{"user_id": disabled.ID.String()},
+		map[string]string{"X-API-Key": server}); r.Status != 200 {
+		t.Fatalf("disable %d %s", r.Status, r.Raw)
+	}
+	tB := login(t, e, b, otherUser).Access
+
+	type actor struct{ name, key, bearer string }
+	actors := []actor{
+		{"anonymous (no key, no token)", "", ""},
+		{"invalid key", "sk_test_invalid", ""},
+		{"read client key", readK, ""},
+		{"write client key", writeK, ""},
+		{"read/write/delete client key", deleteK, ""},
+		{"client key + student JWT", deleteK, tStudent},
+		{"client key + teacher-role JWT", deleteK, tTeacher},
+		{"client key + admin-role JWT", deleteK, tAdmin},
+		{"owner dashboard JWT, no key", "", a.AdminJWT},
+		{"owner dashboard JWT + client key", deleteK, a.AdminJWT},
+		{"users:admin only (no action perm)", adminOnly, ""},
+		{"trusted server key (rwd+users:admin)", server, ""},
+		{"cross-project server key B", serverB, ""},
+		{"client key + other-project user JWT", deleteK, tB},
+		{"client key + disabled user's JWT", deleteK, tDisabled.Access},
+		{"client key + revoked-session JWT", deleteK, revoked.Access},
+	}
+	sid := student.ID.String()
+	routes := []struct{ m, p string; body interface{} }{
+		{http.MethodGet, "/v1/users/", nil},
+		{http.MethodGet, "/v1/users/" + sid, nil},
+		{http.MethodPatch, "/v1/users/" + sid, map[string]string{"full_name": "Audit"}},
+		{http.MethodPost, "/v1/users/disable", map[string]string{"user_id": teacher.ID.String()}},
+		{http.MethodPost, "/v1/users/enable", map[string]string{"user_id": teacher.ID.String()}},
+		{http.MethodGet, "/v1/auth/me", nil},
+	}
+	fmt.Println("AUDIT_MATRIX_START")
+	for _, ac := range actors {
+		row := []string{ac.name}
+		for _, rt := range routes {
+			h := map[string]string{}
+			if ac.key != "" {
+				h["X-API-Key"] = ac.key
+			}
+			if ac.bearer != "" {
+				h["Authorization"] = "Bearer " + ac.bearer
+			}
+			r := call(t, e, rt.m, rt.p, rt.body, h)
+			row = append(row, fmt.Sprintf("%d %s", r.Status, r.errCode()))
+			// keep teacher enabled for following actors
+			if rt.p == "/v1/users/disable" && r.Status == 200 {
+				call(t, e, http.MethodPost, "/v1/users/enable", map[string]string{"user_id": teacher.ID.String()}, map[string]string{"X-API-Key": server})
+			}
+		}
+		fmt.Println("| " + strings.Join(row, " | ") + " |")
+	}
+	// cross project direct object reference
+	r := call(t, e, http.MethodGet, "/v1/users/"+otherUser.ID.String(), nil, map[string]string{"X-API-Key": server})
+	fmt.Printf("CROSS_PROJECT_GET_OTHER_USER %d %s\n", r.Status, r.errCode())
+	r = call(t, e, http.MethodDelete, "/v1/users/"+otherUser.ID.String(), nil, map[string]string{"X-API-Key": server})
+	fmt.Printf("CROSS_PROJECT_DELETE_OTHER_USER %d %s\n", r.Status, r.errCode())
+	// disabled user login and refresh
+	r = call(t, e, http.MethodPost, "/v1/auth/login", map[string]string{"email": disabled.Email, "password": disabled.Password}, map[string]string{"X-API-Key": a.Key})
+	fmt.Printf("DISABLED_LOGIN %d %s\n", r.Status, r.errCode())
+	r = refresh(t, e, a, tDisabled.Refresh)
+	fmt.Printf("DISABLED_REFRESH %d %s\n", r.Status, r.errCode())
+	r = refresh(t, e, a, revoked.Refresh)
+	fmt.Printf("REVOKED_REFRESH %d %s\n", r.Status, r.errCode())
+	fmt.Println("AUDIT_MATRIX_END")
+}

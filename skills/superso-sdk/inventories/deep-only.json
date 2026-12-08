@@ -1,0 +1,582 @@
+[
+  {
+    "name": "captureSession",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/auth/capture.d.ts",
+        "line": 11
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/auth/capture.d.ts",
+        "line": 11,
+        "signature": "export declare function captureSession<T>(client: HttpClient, response: ApiResponse<T>): ApiResponse<T>;",
+        "parameters": [
+          {
+            "name": "client",
+            "type": "HttpClient",
+            "optional": false,
+            "rest": false,
+            "declaration": "client: HttpClient"
+          },
+          {
+            "name": "response",
+            "type": "ApiResponse<T>",
+            "optional": false,
+            "rest": false,
+            "declaration": "response: ApiResponse<T>"
+          }
+        ],
+        "returnType": "ApiResponse<T>"
+      }
+    ],
+    "subpaths": [
+      "dist/src/auth/capture.js"
+    ]
+  },
+  {
+    "name": "withSessionCapture",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/auth/capture.d.ts",
+        "line": 13
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/auth/capture.d.ts",
+        "line": 13,
+        "signature": "export declare function withSessionCapture<T>(client: HttpClient, promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>>;",
+        "parameters": [
+          {
+            "name": "client",
+            "type": "HttpClient",
+            "optional": false,
+            "rest": false,
+            "declaration": "client: HttpClient"
+          },
+          {
+            "name": "promise",
+            "type": "Promise<ApiResponse<T>>",
+            "optional": false,
+            "rest": false,
+            "declaration": "promise: Promise<ApiResponse<T>>"
+          }
+        ],
+        "returnType": "Promise<ApiResponse<T>>"
+      }
+    ],
+    "subpaths": [
+      "dist/src/auth/capture.js"
+    ]
+  },
+  {
+    "name": "HttpClient",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/client/HttpClient.d.ts",
+        "line": 19
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/client/HttpClient.d.ts",
+        "line": 19,
+        "signature": "export declare class HttpClient {\n    private readonly config;\n    constructor(config: SupersoConfig);\n    /** Resolves a resource path against the configured base URL. */\n    resolveUrl(path: string): string;\n    /** Returns the configured project/application API key, if any. Used by modules\n     *  (e.g. Realtime) that need to attach it somewhere other than the `x-api-key`\n     *  header — for example a WebSocket handshake query parameter. */\n    getApiKey(): string | undefined;\n    /** Stores the access token (JWT) sent as `Authorization: Bearer <token>`. */\n    setAccessToken(accessToken: string): void;\n    /** Returns the currently stored access token, if any. */\n    getAccessToken(): string | undefined;\n    /** Clears the stored access token, e.g. on logout. */\n    clearAccessToken(): void;\n    /** Stores the refresh token used to obtain new access tokens. */\n    setRefreshToken(refreshToken: string): void;\n    /** Returns the currently stored refresh token, if any. */\n    getRefreshToken(): string | undefined;\n    /** Clears the stored refresh token, e.g. on logout. */\n    clearRefreshToken(): void;\n    get<T = unknown>(path: string, options?: RequestOptions): Promise<ApiResponse<T>>;\n    post<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;\n    /**\n     * Like `post()`, but for a `FormData` body (multipart/form-data uploads —\n     * e.g. Storage's `POST /files/upload`). The body is passed to `fetch`\n     * untouched (never JSON-stringified) and no `Content-Type` header is set,\n     * so the runtime (browser `fetch`, Node's `undici`, etc.) generates\n     * `multipart/form-data; boundary=...` itself — required for the server to\n     * parse the body at all. This is the ONLY other body-encoding path the\n     * shared client supports, alongside the default JSON encoding used by\n     * every other method; no module should ever call `fetch` directly to work\n     * around this.\n     */\n    postFormData<T = unknown>(path: string, formData: FormData, options?: RequestOptions): Promise<ApiResponse<T>>;\n    put<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;\n    patch<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;\n    delete<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;\n    /** Generic escape hatch — prefer the verb-specific methods above. */\n    request<T = unknown>(method: HttpMethod, path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;\n    private buildHeaders;\n    private send;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 21,
+            "signature": "constructor(config: SupersoConfig);",
+            "parameters": [
+              {
+                "name": "config",
+                "type": "SupersoConfig",
+                "optional": false,
+                "rest": false,
+                "declaration": "config: SupersoConfig"
+              }
+            ],
+            "returnType": "HttpClient"
+          },
+          {
+            "name": "resolveUrl",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 23,
+            "signature": "resolveUrl(path: string): string;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              }
+            ],
+            "returnType": "string"
+          },
+          {
+            "name": "getApiKey",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 27,
+            "signature": "getApiKey(): string | undefined;",
+            "parameters": [],
+            "returnType": "string | undefined"
+          },
+          {
+            "name": "setAccessToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 29,
+            "signature": "setAccessToken(accessToken: string): void;",
+            "parameters": [
+              {
+                "name": "accessToken",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "accessToken: string"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "name": "getAccessToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 31,
+            "signature": "getAccessToken(): string | undefined;",
+            "parameters": [],
+            "returnType": "string | undefined"
+          },
+          {
+            "name": "clearAccessToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 33,
+            "signature": "clearAccessToken(): void;",
+            "parameters": [],
+            "returnType": "void"
+          },
+          {
+            "name": "setRefreshToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 35,
+            "signature": "setRefreshToken(refreshToken: string): void;",
+            "parameters": [
+              {
+                "name": "refreshToken",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "refreshToken: string"
+              }
+            ],
+            "returnType": "void"
+          },
+          {
+            "name": "getRefreshToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 37,
+            "signature": "getRefreshToken(): string | undefined;",
+            "parameters": [],
+            "returnType": "string | undefined"
+          },
+          {
+            "name": "clearRefreshToken",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 39,
+            "signature": "clearRefreshToken(): void;",
+            "parameters": [],
+            "returnType": "void"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 40,
+            "signature": "get<T = unknown>(path: string, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "post",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 41,
+            "signature": "post<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "postFormData",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 53,
+            "signature": "postFormData<T = unknown>(path: string, formData: FormData, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "formData",
+                "type": "FormData",
+                "optional": false,
+                "rest": false,
+                "declaration": "formData: FormData"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "put",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 54,
+            "signature": "put<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "patch",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 55,
+            "signature": "patch<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "delete",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 56,
+            "signature": "delete<T = unknown>(path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          },
+          {
+            "name": "request",
+            "file": "dist/src/client/HttpClient.d.ts",
+            "line": 58,
+            "signature": "request<T = unknown>(method: HttpMethod, path: string, body?: unknown, options?: RequestOptions): Promise<ApiResponse<T>>;",
+            "parameters": [
+              {
+                "name": "method",
+                "type": "HttpMethod",
+                "optional": false,
+                "rest": false,
+                "declaration": "method: HttpMethod"
+              },
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "options",
+                "type": "RequestOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: RequestOptions"
+              }
+            ],
+            "returnType": "Promise<ApiResponse<T>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/src/client/HttpClient.js",
+      "dist/src/client/index.js"
+    ]
+  },
+  {
+    "name": "orderWire",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/payment/options.d.ts",
+        "line": 13
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/payment/options.d.ts",
+        "line": 13,
+        "signature": "export declare function orderWire(order?: OrderReference): {\n    collection: string;\n    doc_id: string;\n} | undefined;",
+        "parameters": [
+          {
+            "name": "order",
+            "type": "OrderReference",
+            "optional": true,
+            "rest": false,
+            "declaration": "order?: OrderReference"
+          }
+        ],
+        "returnType": "{\n    collection: string;\n    doc_id: string;\n} | undefined"
+      }
+    ],
+    "subpaths": [
+      "dist/src/payment/options.js"
+    ]
+  },
+  {
+    "name": "paymentRequestOptions",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/payment/options.d.ts",
+        "line": 8
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/payment/options.d.ts",
+        "line": 8,
+        "signature": "export declare function paymentRequestOptions(options?: CallOptions, autoKey?: boolean): {\n    signal?: AbortSignal;\n    headers?: Record<string, string>;\n};",
+        "parameters": [
+          {
+            "name": "options",
+            "type": "CallOptions",
+            "optional": true,
+            "rest": false,
+            "declaration": "options?: CallOptions"
+          },
+          {
+            "name": "autoKey",
+            "type": "boolean",
+            "optional": true,
+            "rest": false,
+            "declaration": "autoKey?: boolean"
+          }
+        ],
+        "returnType": "{\n    signal?: AbortSignal;\n    headers?: Record<string, string>;\n}"
+      }
+    ],
+    "subpaths": [
+      "dist/src/payment/options.js"
+    ]
+  },
+  {
+    "name": "buildQueryString",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 6
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 6,
+        "signature": "export declare function buildQueryString(query: Record<string, string | number | boolean | undefined>): string;",
+        "parameters": [
+          {
+            "name": "query",
+            "type": "Record<string, string | number | boolean | undefined>",
+            "optional": false,
+            "rest": false,
+            "declaration": "query: Record<string, string | number | boolean | undefined>"
+          }
+        ],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/src/utils/index.js",
+      "dist/src/utils/url.js"
+    ]
+  },
+  {
+    "name": "encodeSegment",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 14
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 14,
+        "signature": "export declare function encodeSegment(value: string): string;",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "value: string"
+          }
+        ],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/src/utils/index.js",
+      "dist/src/utils/url.js"
+    ]
+  },
+  {
+    "name": "joinPath",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 8
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/utils/url.d.ts",
+        "line": 8,
+        "signature": "export declare function joinPath(...segments: string[]): string;",
+        "parameters": [
+          {
+            "name": "segments",
+            "type": "string[]",
+            "optional": false,
+            "rest": true,
+            "declaration": "...segments: string[]"
+          }
+        ],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/src/utils/index.js",
+      "dist/src/utils/url.js"
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "package": "superso_flutter_sdk@0.5.2",
+  "connection": {
+    "url": "client.resolveUrl('/realtime').replaceFirst(RegExp('^http'), 'ws')",
+    "query": {
+      "api_key": "nonempty configured project API key",
+      "token": "nonempty current access token"
+    },
+    "queryEncoding": "Uri.encodeQueryComponent",
+    "channel": "storage",
+    "startsOn": "access to StorageModule.events, onUploaded, or onDeleted getter",
+    "onReady": {
+      "type": "subscribe",
+      "channel": "storage"
+    },
+    "awaitsAcknowledgement": false,
+    "heartbeat": {
+      "intervalMs": 30000,
+      "outbound": {
+        "type": "ping"
+      }
+    },
+    "reconnect": {
+      "initialDelayMs": 500,
+      "multiplier": 2,
+      "maxDelayMs": 30000,
+      "maxAttempts": 10,
+      "resubscribes": true,
+      "getterDuringBackoff": "An event getter may initiate a connection immediately."
+    },
+    "cleanup": "Cancel the stream subscription for the listener. disconnectRealtime closes the socket and cancels timers. dispose closes the socket and the controllers permanently.",
+    "evidence": [
+      "lib/src/storage/storage_module.dart:546-550",
+      "lib/src/storage/storage_module.dart:575-601",
+      "lib/src/realtime/realtime_socket.dart:44-82",
+      "lib/src/realtime/realtime_socket.dart:99-106",
+      "lib/src/realtime/realtime_socket.dart:145-181",
+      "lib/src/realtime/realtime_socket.dart:200-241",
+      "lib/src/realtime/realtime_socket.dart:265-395"
+    ],
+    "logger": "Connected URI may include key and token; redact or disable debug logging.",
+    "decoderError": "A non-string event value fails the nullable String cast before the adapter checks for a map-valued data field."
+  },
+  "events": [
+    {
+      "name": "file.uploaded",
+      "direction": "incoming",
+      "payload": {
+        "event": "file.uploaded",
+        "data": "StorageFile JSON map"
+      },
+      "publicStream": "StorageModule.onUploaded",
+      "genericStream": "StorageModule.events",
+      "runtimeGuard": "Text JSON map; event matches and data is a map. No type/channel match.",
+      "evidence": [
+        "lib/src/storage/storage_module.dart:575-601",
+        "lib/src/storage/storage_types.dart:147-165"
+      ]
+    },
+    {
+      "name": "file.deleted",
+      "direction": "incoming",
+      "payload": {
+        "event": "file.deleted",
+        "data": "StorageFile JSON map"
+      },
+      "publicStream": "StorageModule.onDeleted",
+      "genericStream": "StorageModule.events",
+      "runtimeGuard": "Text JSON map; event matches and data is a map. No type/channel match.",
+      "evidence": [
+        "lib/src/storage/storage_module.dart:575-601",
+        "lib/src/storage/storage_types.dart:147-165"
+      ]
+    }
+  ],
+  "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+}

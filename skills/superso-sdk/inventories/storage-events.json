@@ -1,0 +1,71 @@
+{
+  "package": "supersosdk@0.6.0",
+  "connection": {
+    "urlExpression": "client.resolveUrl('/realtime').replace(/^http/, 'ws')",
+    "query": {
+      "api_key": "encodeURIComponent(configuredApiKey), only when truthy"
+    },
+    "accessTokenUsed": false,
+    "opensOn": "first onUploaded, onDeleted, or subscribe registration",
+    "global": "WebSocket",
+    "channel": "storage",
+    "openSends": {
+      "type": "subscribe",
+      "channel": "storage"
+    },
+    "waitsForAcknowledgement": false,
+    "automaticReconnect": false,
+    "heartbeat": false,
+    "cleanup": "Per-listener unsubscribe removes only that callback. StorageModule.disconnectRealtime() clears listeners and closes the socket.",
+    "evidence": "dist/src/storage/realtime.js:39-88"
+  },
+  "events": [
+    {
+      "name": "file.uploaded",
+      "direction": "incoming",
+      "publicCallbacks": [
+        "StorageModule.onUploaded",
+        "StorageModule.subscribe",
+        "StorageRealtimeClient.onUploaded",
+        "StorageRealtimeClient.subscribe"
+      ],
+      "payload": {
+        "event": "file.uploaded",
+        "data": "StorageFile"
+      },
+      "runtimeGuard": "Valid JSON string, exact event literal, truthy data; no channel or data-field validation",
+      "evidence": [
+        "dist/src/storage/realtime.js:23-28",
+        "dist/src/storage/realtime.js:64-70",
+        "dist/src/storage/realtime.js:90-102",
+        "dist/src/storage/realtime.d.ts:3-11",
+        "dist/src/storage/types.d.ts:68-93"
+      ],
+      "verification": "runtime source and declarations"
+    },
+    {
+      "name": "file.deleted",
+      "direction": "incoming",
+      "publicCallbacks": [
+        "StorageModule.onDeleted",
+        "StorageModule.subscribe",
+        "StorageRealtimeClient.onDeleted",
+        "StorageRealtimeClient.subscribe"
+      ],
+      "payload": {
+        "event": "file.deleted",
+        "data": "StorageFile"
+      },
+      "runtimeGuard": "Valid JSON string, exact event literal, truthy data; no channel or data-field validation",
+      "evidence": [
+        "dist/src/storage/realtime.js:31-36",
+        "dist/src/storage/realtime.js:64-70",
+        "dist/src/storage/realtime.js:90-102",
+        "dist/src/storage/realtime.d.ts:3-11",
+        "dist/src/storage/types.d.ts:68-93"
+      ],
+      "verification": "runtime source and declarations"
+    }
+  ],
+  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+}

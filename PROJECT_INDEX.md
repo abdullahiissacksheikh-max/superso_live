@@ -22,7 +22,7 @@
 | Initiatives | [INIT-ENG-GOV-001](work/initiatives/INIT-ENG-GOV-001/STATUS.md) ([verification procedure](work/initiatives/INIT-ENG-GOV-001/verification.md)), [AUTH VNEXT](AUTH_VNEXT_STATUS.md) |
 | Releases | [registry](releases/RELEASE_REGISTRY.md), [template](releases/RELEASE_TEMPLATE.md), [illustrative manifest](releases/reports/EXAMPLE-release-manifest.md) |
 | Examples | [illustrative task](work/tasks/EXAMPLE-task.md) |
-| Audit | [engineering system audit](SUPERSO_ENGINEERING_SYSTEM_AUDIT.md) |
+| Audit | [engineering system audit](SUPERSO_ENGINEERING_SYSTEM_AUDIT.md), [core architecture, security and dual SDK audit (AUDIT-01)](audits/superso_core_sdk_architecture/README.md), [general-purpose architecture plan (ARCH-01)](audits/superso_general_purpose_architecture/README.md), [ARCH-01 implementation status and final reports](audits/superso_general_purpose_architecture/implementation/MASTER_EXECUTION_STATUS.md), [external-API parity gate](local/engineering-tools/parity/parity_gate.py) |
 
 ## Existing documentation (kept in place)
 - API references: [auth](docs/auth.md), [database](docs/database.md), [realtime](docs/realtime.md), [storage](docs/storage.md), [notification](docs/notification.md), [media](docs/media.md), [AI](docs/ai.md), [WaafiPay](docs/payment-gateways/waafipay.md), [Stripe](docs/payment-gateways/stripe.md)

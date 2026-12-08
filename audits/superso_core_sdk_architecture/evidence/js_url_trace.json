@@ -1,0 +1,1811 @@
+[
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/auth/login"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/../auth/me"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(a?b#c)",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/a?b#c"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "database.list",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/database/collections"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "storage.buckets.list",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/storage/buckets"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "notification.inbox.count",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/notifications/inbox/count"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "ai.chat",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/ai/chat"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/status?reference_id=ref+1%2F%26x"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/reversal"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/preauthorize"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/commit"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/transaction/t%2F1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/hpp/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.gateway.get",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/gateway?gateway=stripe"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.create",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.get",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/stripe/payment-intents/pi_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.capture",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents/pi_1/capture"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.cancel",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents/pi_1/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.create",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/customers"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.get",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/stripe/customers/cus_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.setupIntents.create",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/setup-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.checkout.create",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/checkout-sessions"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.refunds.create",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase(no referenceId)",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.google.url",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "storage.realtime",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "media.events",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "realtime.connect",
+  "baseUrl": "https://api.superso.live/v1",
+  "err": "ConnectionError: Realtime: the WebSocket connection failed.",
+  "urls": [
+   "WS wss://api.superso.live/v1/realtime?api_key=sk_test_HARNESS&token=jwt_HARNESS"
+  ],
+  "apiKeyOnWire": [
+   null
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/auth/login"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/../auth/me"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(a?b#c)",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/users/a?b#c"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "database.list",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/database/collections"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "storage.buckets.list",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/storage/buckets"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "notification.inbox.count",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/notifications/inbox/count"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "ai.chat",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/ai/chat"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/status?reference_id=ref+1%2F%26x"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/reversal"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/preauthorize"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/commit"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/transaction/t%2F1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/hpp/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.gateway.get",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/payment/gateway?gateway=stripe"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.create",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.get",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/stripe/payment-intents/pi_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.capture",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents/pi_1/capture"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.cancel",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/payment-intents/pi_1/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.create",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/customers"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.get",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/v1/stripe/customers/cus_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.setupIntents.create",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/setup-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.checkout.create",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/checkout-sessions"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.refunds.create",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/stripe/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase(no referenceId)",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.google.url",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "storage.realtime",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "media.events",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "realtime.connect",
+  "baseUrl": "https://api.superso.live/v1/",
+  "err": "ConnectionError: Realtime: the WebSocket connection failed.",
+  "urls": [
+   "WS wss://api.superso.live/v1/realtime?api_key=sk_test_HARNESS&token=jwt_HARNESS"
+  ],
+  "apiKeyOnWire": [
+   null
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/auth/login"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/users"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/users/../auth/me"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(a?b#c)",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/users/a?b#c"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "database.list",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/database/collections"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "storage.buckets.list",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/storage/buckets"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "notification.inbox.count",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/notifications/inbox/count"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "ai.chat",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/ai/chat"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/status?reference_id=ref+1%2F%26x"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/reversal"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/preauthorize"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/commit"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/transaction/t%2F1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/hpp/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.gateway.get",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/payment/gateway?gateway=stripe"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.create",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/payment-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.get",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/stripe/payment-intents/pi_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.capture",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/payment-intents/pi_1/capture"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.cancel",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/payment-intents/pi_1/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.create",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/customers"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.get",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1/stripe/customers/cus_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.setupIntents.create",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/setup-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.checkout.create",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/checkout-sessions"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.refunds.create",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/stripe/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase(no referenceId)",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.google.url",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "storage.realtime",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "media.events",
+  "baseUrl": "https://api.superso.live",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "realtime.connect",
+  "baseUrl": "https://api.superso.live",
+  "err": "ConnectionError: Realtime: the WebSocket connection failed.",
+  "urls": [
+   "WS wss://api.superso.live/realtime?api_key=sk_test_HARNESS&token=jwt_HARNESS"
+  ],
+  "apiKeyOnWire": [
+   null
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//auth/login"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//users"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//users/../auth/me"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(a?b#c)",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//users/a?b#c"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "database.list",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//database/collections"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "storage.buckets.list",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//storage/buckets"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "notification.inbox.count",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//notifications/inbox/count"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "ai.chat",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//ai/chat"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/payment/status?reference_id=ref+1%2F%26x"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/reversal"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/preauthorize"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/commit"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/payment/transaction/t%2F1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/hpp/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.gateway.get",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/payment/gateway?gateway=stripe"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.create",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/payment-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.get",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/stripe/payment-intents/pi_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.capture",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/payment-intents/pi_1/capture"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.cancel",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/payment-intents/pi_1/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.create",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/customers"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.get",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "GET https://api.superso.live/v1//v1/stripe/customers/cus_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.setupIntents.create",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/setup-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.checkout.create",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/checkout-sessions"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.refunds.create",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/stripe/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase(no referenceId)",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [
+   "POST https://api.superso.live/v1//v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.google.url",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "storage.realtime",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "media.events",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "realtime.connect",
+  "baseUrl": "https://api.superso.live/v1//",
+  "err": "ConnectionError: Realtime: the WebSocket connection failed.",
+  "urls": [
+   "WS wss://api.superso.live/v1//realtime?api_key=sk_test_HARNESS&token=jwt_HARNESS"
+  ],
+  "apiKeyOnWire": [
+   null
+  ]
+ },
+ {
+  "label": "auth.login",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/auth/login"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.list",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/users"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(../auth/me)",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/users/../auth/me"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.users.get(a?b#c)",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/users/a?b#c"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "database.list",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/database/collections"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "storage.buckets.list",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/storage/buckets"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "notification.inbox.count",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/notifications/inbox/count"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "ai.chat",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/ai/chat"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.status",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/payment/status?reference_id=ref+1%2F%26x"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.reversal",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/reversal"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.preauthorize",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/preauthorize"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.commit",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/commit"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.cancel",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.transaction",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/payment/transaction/t%2F1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.purchase",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/hpp/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.hpp.refund",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.gateway.get",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/payment/gateway?gateway=stripe"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.create",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/payment-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.get",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/stripe/payment-intents/pi_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.capture",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/payment-intents/pi_1/capture"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.paymentIntents.cancel",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/payment-intents/pi_1/cancel"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.create",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/customers"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.customers.get",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "GET http://localhost:8081/v1/v1/stripe/customers/cus_1"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.setupIntents.create",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/setup-intents"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.checkout.create",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/checkout-sessions"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.stripe.refunds.create",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/stripe/refund"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.purchase(no referenceId)",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [
+   "POST http://localhost:8081/v1/v1/payment/purchase"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "auth.google.url",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "storage.realtime",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "media.events",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": null,
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "realtime.connect",
+  "baseUrl": "http://localhost:8081/v1",
+  "err": "ConnectionError: Realtime: the WebSocket connection failed.",
+  "urls": [
+   "WS ws://localhost:8081/v1/realtime?api_key=sk_test_HARNESS&token=jwt_HARNESS"
+  ],
+  "apiKeyOnWire": [
+   null
+  ]
+ },
+ {
+  "label": "init",
+  "baseUrl": "",
+  "err": "Error: Superso: `baseUrl` is required to initialize the SDK.",
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "init",
+  "baseUrl": "undefined",
+  "err": "Error: Superso: `baseUrl` is required to initialize the SDK.",
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "init",
+  "baseUrl": "null",
+  "err": "Error: Superso: `baseUrl` is required to initialize the SDK.",
+  "urls": [],
+  "apiKeyOnWire": []
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "api.superso.live/v1",
+  "err": null,
+  "urls": [
+   "GET api.superso.live/v1/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "ftp://x/v1",
+  "err": null,
+  "urls": [
+   "GET ftp://x/v1/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ },
+ {
+  "label": "payment.gateway.get",
+  "baseUrl": "https://evil.example/v1?x=",
+  "err": null,
+  "urls": [
+   "GET https://evil.example/v1?x=/v1/payment/gateway"
+  ],
+  "apiKeyOnWire": [
+   "sk_test_HARNESS"
+  ]
+ }
+]

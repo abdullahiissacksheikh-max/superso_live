@@ -1,0 +1,565 @@
+{
+  "package": "supersosdk@0.6.0",
+  "scope": "General RealtimeModule transport and database bridge",
+  "handshake": {
+    "method": "WebSocket upgrade",
+    "path": "/realtime",
+    "base": "client.resolveUrl(\"/realtime\").replace(/^http/, \"ws\")",
+    "query": {
+      "api_key": "configured API key, if present",
+      "token": "stored access token, if present"
+    },
+    "source": [
+      "dist/src/realtime/connection.js:183-191",
+      "dist/src/utils/url.js:6-15"
+    ]
+  },
+  "events": [
+    {
+      "name": "connected",
+      "classification": "public-listener",
+      "payload": "ConnectedFrame.data (unknown, declared RealtimeClientInfo separately)",
+      "source": [
+        "dist/src/realtime/connection.js:135-149",
+        "dist/src/realtime/types.d.ts:30-37"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "disconnected",
+      "classification": "public-listener",
+      "payload": "undefined",
+      "source": [
+        "dist/src/realtime/connection.js:171-180"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "event",
+      "classification": "public-listener",
+      "payload": "EventFrame",
+      "source": [
+        "dist/src/realtime/connection.js:160-162",
+        "dist/src/realtime/protocol.d.ts:76-82"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "presence",
+      "classification": "public-listener",
+      "payload": "PresenceFrame",
+      "source": [
+        "dist/src/realtime/connection.js:163-165",
+        "dist/src/realtime/protocol.d.ts:68-74"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "broadcast",
+      "classification": "listed-only",
+      "payload": "none",
+      "source": [
+        "dist/src/realtime/events.js:7-17",
+        "dist/src/realtime/connection.js:134-169"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "Listed by REALTIME_EVENTS, no named dispatch. Use event and filter frame.event."
+    },
+    {
+      "name": "error",
+      "classification": "public-listener",
+      "payload": "SupersoError or ProtocolError",
+      "source": [
+        "dist/src/realtime/connection.js:123-130",
+        "dist/src/realtime/connection.js:151-153",
+        "dist/src/realtime/errors.js:55-79"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "reconnect",
+      "classification": "public-listener",
+      "payload": "{attempt: number}",
+      "source": [
+        "dist/src/realtime/reconnect.js:39-47"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "subscribed",
+      "classification": "public-listener",
+      "payload": "SubscribedFrame",
+      "source": [
+        "dist/src/realtime/connection.js:154-156",
+        "dist/src/realtime/protocol.d.ts:42-47"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "unsubscribed",
+      "classification": "public-listener",
+      "payload": "UnsubscribedFrame",
+      "source": [
+        "dist/src/realtime/connection.js:157-159",
+        "dist/src/realtime/protocol.d.ts:48-53"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "__frame__",
+      "classification": "internal-hook",
+      "payload": "OutboundMessage (runtime also permits unrecognized string type)",
+      "source": [
+        "dist/src/realtime/connection.js:132-133",
+        "dist/src/realtime/messages.js:21-28"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "RAW_FRAME_EVENT constant is exported but the emitter hook is internal."
+    },
+    {
+      "name": "published",
+      "classification": "acknowledgment-only",
+      "payload": "PublishedFrame",
+      "source": [
+        "dist/src/realtime/connection.js:132-168",
+        "dist/src/realtime/protocol.d.ts:54-87",
+        "dist/src/realtime/messages.js:48-62"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "presence_set",
+      "classification": "acknowledgment-only",
+      "payload": "PresenceSetFrame",
+      "source": [
+        "dist/src/realtime/connection.js:132-168",
+        "dist/src/realtime/protocol.d.ts:54-87",
+        "dist/src/realtime/messages.js:48-62"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "pong",
+      "classification": "acknowledgment-only",
+      "payload": "PongFrame",
+      "source": [
+        "dist/src/realtime/connection.js:132-168",
+        "dist/src/realtime/protocol.d.ts:54-87",
+        "dist/src/realtime/messages.js:48-62"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated"
+    },
+    {
+      "name": "database.document.created",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.document.created"
+    },
+    {
+      "name": "database.document.updated",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.document.updated"
+    },
+    {
+      "name": "database.document.patched",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.document.patched"
+    },
+    {
+      "name": "database.document.deleted",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.document.deleted"
+    },
+    {
+      "name": "database.document.restored",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.document.restored"
+    },
+    {
+      "name": "database.collection.created",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseCollectionEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.collection.created"
+    },
+    {
+      "name": "database.collection.deleted",
+      "classification": "filtered-database-callback",
+      "payload": "DatabaseCollectionEventPayload",
+      "source": [
+        "dist/src/realtime/channels.js:43-65",
+        "dist/src/realtime/channels.d.ts:28-56",
+        "dist/src/realtime/types.d.ts:71-94"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "listener": "event",
+      "helper": "handle.collection.deleted"
+    },
+    {
+      "name": "connection.open",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "connection.closed",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "connection.timeout",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "connection.reconnect",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "channel.subscribed",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "channel.unsubscribed",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "presence.join",
+      "classification": "catalogue-literal-only",
+      "payload": "RealtimePresence (declaration comment for presence.join)",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "presence.leave",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "presence.sync",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "broadcast.sent",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "broadcast.received",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "authentication.success",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "authentication.failed",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "heartbeat.ping",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "heartbeat.pong",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    },
+    {
+      "name": "system.shutdown",
+      "classification": "catalogue-literal-only",
+      "payload": "unknown",
+      "source": [
+        "dist/src/realtime/types.d.ts:45-53",
+        "dist/src/realtime/types.d.ts:96"
+      ],
+      "verification": "verified from shipped declarations and/or runtime as indicated",
+      "note": "May be a frame.event value. No dedicated runtime named dispatch."
+    }
+  ],
+  "clientToServerFrames": [
+    {
+      "name": "ping",
+      "type": "PingMessage",
+      "shape": "{type:\"ping\", id}",
+      "expectedAck": "pong",
+      "source": [
+        "dist/src/realtime/realtime.js:57-60",
+        "dist/src/realtime/protocol.d.ts:9-36"
+      ]
+    },
+    {
+      "name": "subscribe",
+      "type": "SubscribeMessage",
+      "shape": "{type:\"subscribe\", channel, id}",
+      "expectedAck": "subscribed",
+      "source": [
+        "dist/src/realtime/channels.js:17-21",
+        "dist/src/realtime/protocol.d.ts:9-36"
+      ]
+    },
+    {
+      "name": "unsubscribe",
+      "type": "UnsubscribeMessage",
+      "shape": "{type:\"unsubscribe\", channel, id}",
+      "expectedAck": "unsubscribed",
+      "source": [
+        "dist/src/realtime/channels.js:22-26",
+        "dist/src/realtime/protocol.d.ts:9-36"
+      ]
+    },
+    {
+      "name": "publish",
+      "type": "PublishMessage",
+      "shape": "{type:\"publish\", channel, event, data?, id}",
+      "expectedAck": "published",
+      "source": [
+        "dist/src/realtime/broadcast.js:17-24",
+        "dist/src/realtime/protocol.d.ts:9-36"
+      ]
+    },
+    {
+      "name": "presence",
+      "type": "PresenceMessage",
+      "shape": "{type:\"presence\", channel, status, data?, id}",
+      "expectedAck": "presence_set",
+      "source": [
+        "dist/src/realtime/presence.js:16-31",
+        "dist/src/realtime/protocol.d.ts:9-36"
+      ]
+    }
+  ],
+  "serverToClientFrames": [
+    {
+      "name": "connected",
+      "type": "ConnectedFrame",
+      "shape": "{type:\"connected\", data: unknown, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "subscribed",
+      "type": "SubscribedFrame",
+      "shape": "{type:\"subscribed\", channel: string, id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "unsubscribed",
+      "type": "UnsubscribedFrame",
+      "shape": "{type:\"unsubscribed\", channel: string, id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "published",
+      "type": "PublishedFrame",
+      "shape": "{type:\"published\", channel: string, event: string, id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "presence_set",
+      "type": "PresenceSetFrame",
+      "shape": "{type:\"presence_set\", channel: string, id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "presence",
+      "type": "PresenceFrame",
+      "shape": "{type:\"presence\", event: string, channel: string, data: unknown, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "event",
+      "type": "EventFrame",
+      "shape": "{type:\"event\", channel: string, event: string, data: unknown, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "pong",
+      "type": "PongFrame",
+      "shape": "{type:\"pong\", id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    },
+    {
+      "name": "error",
+      "type": "ErrorFrame",
+      "shape": "{type:\"error\", code: string, message: string, id?: string, timestamp: number}",
+      "source": [
+        "dist/src/realtime/protocol.d.ts:37-95",
+        "dist/src/realtime/connection.js:123-169"
+      ]
+    }
+  ],
+  "correlation": {
+    "key": "id",
+    "defaultTimeoutMs": 10000,
+    "note": "Any matching non-error frame resolves, any matching error frame rejects. The correlator does not check acknowledgment type.",
+    "source": [
+      "dist/src/realtime/connection.js:9,116-121",
+      "dist/src/realtime/messages.js:35-62"
+    ]
+  },
+  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+}

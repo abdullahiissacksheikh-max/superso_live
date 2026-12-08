@@ -23,3 +23,6 @@ Historical results: local authentication30/30 and later dashboard116/116, JS180,
 The accepted Development JWT risk remains unchanged. Production isolation, backups, live provider billing/delivery, CI/branch protection and release readiness remain separate owner/implementation gates. Neither tool installation nor completed governance documents passes these gates. Superso remains its own BaaS with official JS/Flutter SDKs; Functions documentation is not an implemented service.
 
 OPS7December:114backend test/subtest passes over7packages, JS187, Flutter237; synthetic testmail5cases and clipboard5policy groups; disposable Beads/jj and RTK output/error tests passed. These qualify synthetic/local scopes only. Development → Staging → Owner Release Approval → Production is mandatory, with implementation/verification/deployment separately tracked.
+
+## ARCH-01 implementation — 8 December 2026
+Production `a62c4f7` (backend + dashboard) since 13:55 UTC; SDKs 0.6.0 (npm, pub.dev); skills 0.6.0. Authorization model: project policies (owner/owner_field/role/any/all) with roles in the application's own collections, trusted server keys, report-only transition for existing projects. Status and open owner items: [MASTER_EXECUTION_STATUS](audits/superso_general_purpose_architecture/implementation/MASTER_EXECUTION_STATUS.md).

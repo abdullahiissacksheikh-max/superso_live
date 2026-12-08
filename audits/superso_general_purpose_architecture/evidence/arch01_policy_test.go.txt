@@ -1,0 +1,64 @@
+package tests
+
+// ARCH-01 evidence (scratch copy only): current database-policy boundary.
+import (
+	"fmt"
+	"net/http"
+	"testing"
+)
+
+func TestArch01DatabasePolicyBoundary(t *testing.T) {
+	e := getEnv(t)
+	tn := newTenant(t, e)
+	alice, bob := newUser(t, e, tn), newUser(t, e, tn)
+	ta, tb := login(t, e, tn, alice).Access, login(t, e, tn, bob).Access
+	h := func(tok string) map[string]string {
+		m := map[string]string{"X-API-Key": tn.Key}
+		if tok != "" {
+			m["Authorization"] = "Bearer " + tok
+		}
+		return m
+	}
+	show := func(label string, r resp) { b := r.Raw; if len(b) > 160 { b = b[:160] }; fmt.Printf("ARCH01 %-62s %d %s %s\n", label, r.Status, r.errCode(), b) }
+	for _, c := range []string{"app_roles", "notes"} {
+		show("create collection "+c+" (alice)", call(t, e, http.MethodPost, "/v1/database/collections", map[string]interface{}{"name": c}, h(ta)))
+	}
+	dump := func(label string) {
+		rows, _ := e.db.Query(`SELECT COALESCE(collection,'<default>'), rules::text, version, is_deployed FROM db_rules WHERE project_id=$1 ORDER BY 1`, tn.ProjectID)
+		for rows.Next() {
+			var c, r string; var v int; var d bool
+			_ = rows.Scan(&c, &r, &v, &d)
+			fmt.Printf("ARCH01 RULES[%s] %s %s v%d deployed=%v\n", label, c, r, v, d)
+		}
+		rows.Close()
+	}
+	dump("after collection create")
+	base := "/v1/database/collections/"
+	// 1. self-assigned administrator role in an application-owned role collection
+	show("alice writes app_roles/<alice> {role:admin} (default rules)", call(t, e, http.MethodPost, base+"app_roles/documents", map[string]interface{}{"doc_id": alice.ID.String(), "data": map[string]interface{}{"role": "super_admin"}}, h(ta)))
+	show("bob overwrites app_roles/<alice> {role:student}", call(t, e, http.MethodPut, base+"app_roles/documents/"+alice.ID.String(), map[string]interface{}{"data": map[string]interface{}{"role": "student"}}, h(tb)))
+	// 2. cross-user access within a project
+	show("alice creates notes/a1", call(t, e, http.MethodPost, base+"notes/documents", map[string]interface{}{"doc_id": "a1", "data": map[string]interface{}{"text": "private", "owner_id": alice.ID.String()}}, h(ta)))
+	show("bob reads notes/a1 (alice's)", call(t, e, http.MethodGet, base+"notes/documents/a1", nil, h(tb)))
+	show("bob lists notes", call(t, e, http.MethodGet, base+"notes/documents", nil, h(tb)))
+	show("bob deletes notes/a1", call(t, e, http.MethodDelete, base+"notes/documents/a1", nil, h(tb)))
+	show("key only (no user) reads notes", call(t, e, http.MethodGet, base+"notes/documents", nil, h("")))
+	dump("before custom rules")
+	// 3. documented-but-unimplemented expressions
+	for _, expr := range []string{"owner", "admin"} {
+		mustExec(t, e, `INSERT INTO db_rules(project_id,collection,rules,version,is_deployed) VALUES($1,'notes',$2::jsonb,2,TRUE)
+			ON CONFLICT (project_id,collection) DO UPDATE SET rules=EXCLUDED.rules, version=db_rules.version+1, is_deployed=TRUE`, tn.ProjectID, fmt.Sprintf(`{"read":%q,"write":%q}`, expr, expr))
+		dump("set "+expr)
+		show("rule \""+expr+"\": alice creates notes/a2 (her own)", call(t, e, http.MethodPost, base+"notes/documents", map[string]interface{}{"doc_id": "a2-" + expr, "data": map[string]interface{}{"x": 1}}, h(ta)))
+	}
+	// 3b. explicit deny-all rules, project key only, no user token
+	mustExec(t, e, `UPDATE db_rules SET rules='{"read":false,"write":false}'::jsonb WHERE project_id=$1 AND collection='notes'`, tn.ProjectID)
+	show("deny-all: key only creates notes/d1", call(t, e, http.MethodPost, base+"notes/documents", map[string]interface{}{"doc_id": "d1", "data": map[string]interface{}{"secret": "x"}}, h("")))
+	show("deny-all: key only reads notes/a2-owner", call(t, e, http.MethodGet, base+"notes/documents/a2-owner", nil, h("")))
+	show("deny-all: key only queries notes", call(t, e, http.MethodPost, "/v1/database/query", map[string]interface{}{"collection": "notes"}, h("")))
+	show("deny-all: key only deletes notes/a2-owner", call(t, e, http.MethodDelete, base+"notes/documents/a2-owner", nil, h("")))
+	show("deny-all: key only batch-creates notes", call(t, e, http.MethodPost, "/v1/database/batch", map[string]interface{}{"operations": []map[string]interface{}{{"operation": "create", "collection": "notes", "doc_id": "b1", "data": map[string]interface{}{"x": 1}}}}, h("")))
+	// 4. public rule: project key alone has full access
+	mustExec(t, e, `UPDATE db_rules SET rules='{"read":"public","write":"public"}'::jsonb WHERE project_id=$1 AND collection='notes'`, tn.ProjectID)
+	show("rule public: key only creates notes/k1", call(t, e, http.MethodPost, base+"notes/documents", map[string]interface{}{"doc_id": "k1", "data": map[string]interface{}{"x": 1}}, h("")))
+}

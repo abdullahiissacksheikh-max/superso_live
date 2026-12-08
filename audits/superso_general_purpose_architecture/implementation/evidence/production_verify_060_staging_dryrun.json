@@ -1,0 +1,79 @@
+{
+  "at": "2026-12-08T18:07:21.742Z",
+  "sdk": "supersosdk@0.6.0",
+  "target": "http://localhost:8081/v1",
+  "passed": 14,
+  "total": 14,
+  "results": [
+    {
+      "name": "unversioned base rejected (ConfigurationError)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "key accepted by Production (GET /v1/database/collections)",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "refund with a public key → TrustedKeyRequiredError",
+      "pass": true,
+      "detail": "TrustedKeyRequiredError 403 TRUSTED_KEY_REQUIRED"
+    },
+    {
+      "name": "Stripe refund with a public key → TrustedKeyRequiredError",
+      "pass": true,
+      "detail": "TrustedKeyRequiredError 403 TRUSTED_KEY_REQUIRED"
+    },
+    {
+      "name": "users.create with a public key → 403",
+      "pass": true,
+      "detail": "PermissionError 403 INSUFFICIENT_PERMISSIONS"
+    },
+    {
+      "name": "users list with a public key → 403",
+      "pass": true,
+      "detail": "PermissionError 403 INSUFFICIENT_PERMISSIONS"
+    },
+    {
+      "name": "notification send by a public key → POLICY_DENIED (new project enforced)",
+      "pass": true,
+      "detail": "PolicyDeniedError 403 POLICY_DENIED"
+    },
+    {
+      "name": "storage bucket create by a public key → POLICY_DENIED",
+      "pass": true,
+      "detail": "HTTP 403 POLICY_DENIED"
+    },
+    {
+      "name": "AI chat without a signed-in user → POLICY_DENIED",
+      "pass": true,
+      "detail": "HTTP 403 POLICY_DENIED"
+    },
+    {
+      "name": "project-wide inbox with a public key refused (enforced: 401 MISSING_ACCESS_TOKEN; with a token: TRUSTED_KEY_REQUIRED)",
+      "pass": true,
+      "detail": "HTTP 401 MISSING_ACCESS_TOKEN"
+    },
+    {
+      "name": "collection delete without database.manage → POLICY_DENIED",
+      "pass": true,
+      "detail": "HTTP 403 POLICY_DENIED"
+    },
+    {
+      "name": "document create key-only in a never-configured collection → denied",
+      "pass": true,
+      "detail": "PermissionDeniedError 403 ACCESS_DENIED"
+    },
+    {
+      "name": "payment gateway discovery reachable (no gateway → 404)",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "legacy /v1/v1 payment alias answered with Deprecation header",
+      "pass": true,
+      "detail": "404 deprecation=true"
+    }
+  ]
+}

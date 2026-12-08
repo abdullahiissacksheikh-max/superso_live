@@ -1,0 +1,4276 @@
+[
+  {
+    "file": "lib/src/ai/ai_module.dart",
+    "line": 593,
+    "owner": "AIModule",
+    "operation": "chat",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "ChatResponse"
+    ],
+    "arguments": [
+      "'/ai/chat'",
+      "body: <String, dynamic>{\n          'messages': messages.map((m) => m.toJson()).toList(growable: false),\n          if (provider != null) 'provider': provider,\n          if (model != null) 'model': model,\n          if (temperature != null) 'temperature': temperature,\n          if (maxTokens != null) 'max_tokens': maxTokens,\n          if (stream != null) 'stream': stream,\n          if (userId != null) 'user_id': userId,\n        }",
+      "decoder: (data) => ChatResponse.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'messages': messages.map((m) => m.toJson()).toList(growable: false),\n          if (provider != null) 'provider': provider,\n          if (model != null) 'model': model,\n          if (temperature != null) 'temperature': temperature,\n          if (maxTokens != null) 'max_tokens': maxTokens,\n          if (stream != null) 'stream': stream,\n          if (userId != null) 'user_id': userId,\n        }",
+      "decoder": "(data) => ChatResponse.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/ai/chat'"
+  },
+  {
+    "file": "lib/src/auth/device_module.dart",
+    "line": 130,
+    "owner": "DeviceModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<AuthDevice>"
+    ],
+    "arguments": [
+      "'/auth/devices'",
+      "decoder: (data) => data is List<dynamic>\n          ? data\n              .whereType<Map<String, dynamic>>()\n              .map(AuthDevice.fromJson)\n              .toList(growable: false)\n          : const <AuthDevice>[]"
+    ],
+    "named": {
+      "decoder": "(data) => data is List<dynamic>\n          ? data\n              .whereType<Map<String, dynamic>>()\n              .map(AuthDevice.fromJson)\n              .toList(growable: false)\n          : const <AuthDevice>[]"
+    },
+    "method": "GET",
+    "pathExpression": "'/auth/devices'"
+  },
+  {
+    "file": "lib/src/auth/device_module.dart",
+    "line": 143,
+    "owner": "DeviceModule",
+    "operation": "trust",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/devices/${encodeSegment(id)}/trust'",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/devices/${encodeSegment(id)}/trust'"
+  },
+  {
+    "file": "lib/src/auth/device_module.dart",
+    "line": 151,
+    "owner": "DeviceModule",
+    "operation": "untrust",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/devices/${encodeSegment(id)}/trust'",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "decoder": "decodeVoid"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/auth/devices/${encodeSegment(id)}/trust'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 35,
+    "owner": "EmailModule",
+    "operation": "register",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'/auth/email/register'",
+      "body: <String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/register'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 58,
+    "owner": "EmailModule",
+    "operation": "login",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'/auth/email/login'",
+      "body: <String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/login'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 76,
+    "owner": "EmailModule",
+    "operation": "sendVerification",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/send-verification'",
+      "body: <String, dynamic>{'email': email}",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'email': email}",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/send-verification'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 90,
+    "owner": "EmailModule",
+    "operation": "verify",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/verify'",
+      "body: <String, dynamic>{'email': email, 'code': code}",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'email': email, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/verify'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 106,
+    "owner": "EmailModule",
+    "operation": "change",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/change'",
+      "body: <String, dynamic>{\n        'new_email': newEmail,\n        if (password != null) 'password': password,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'new_email': newEmail,\n        if (password != null) 'password': password,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/change'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 122,
+    "owner": "EmailModule",
+    "operation": "confirmChange",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/confirm-change'",
+      "body: <String, dynamic>{'new_email': newEmail, 'code': code}",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'new_email': newEmail, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/confirm-change'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 137,
+    "owner": "EmailModule",
+    "operation": "sendOtp",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/send-otp'",
+      "body: <String, dynamic>{\n        'email': email,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'email': email,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/send-otp'"
+  },
+  {
+    "file": "lib/src/auth/email_module.dart",
+    "line": 153,
+    "owner": "EmailModule",
+    "operation": "verifyOtp",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/verify-otp'",
+      "body: <String, dynamic>{\n        'email': email,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'email': email,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/verify-otp'"
+  },
+  {
+    "file": "lib/src/auth/oauth_module.dart",
+    "line": 94,
+    "owner": "OAuthModule",
+    "operation": "start",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "OAuthStartResult"
+    ],
+    "arguments": [
+      "'$providerPath/start'",
+      "body: <String, dynamic>{\n        'redirect_uri': redirectUri,\n        'code_challenge': codeChallenge,\n      }",
+      "options: const RequestOptions(disableRetry: true)",
+      "decoder: (data) => OAuthStartResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{})"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'redirect_uri': redirectUri,\n        'code_challenge': codeChallenge,\n      }",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "(data) => OAuthStartResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{})"
+    },
+    "method": "POST",
+    "pathExpression": "'$providerPath/start'"
+  },
+  {
+    "file": "lib/src/auth/oauth_module.dart",
+    "line": 114,
+    "owner": "OAuthModule",
+    "operation": "complete",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'$providerPath/complete'",
+      "body: <String, dynamic>{'code': code, 'code_verifier': codeVerifier}",
+      "options: const RequestOptions(disableRetry: true)",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'code': code, 'code_verifier': codeVerifier}",
+      "options": "const RequestOptions(disableRetry: true)",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'$providerPath/complete'"
+  },
+  {
+    "file": "lib/src/auth/password_module.dart",
+    "line": 32,
+    "owner": "PasswordModule",
+    "operation": "forgot",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/forgot-password'",
+      "body: <String, dynamic>{\n        'email': email,\n        if (options != null) 'options': options.toJson(),\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'email': email,\n        if (options != null) 'options': options.toJson(),\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/forgot-password'"
+  },
+  {
+    "file": "lib/src/auth/password_module.dart",
+    "line": 51,
+    "owner": "PasswordModule",
+    "operation": "reset",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/email/reset-password'",
+      "body: <String, dynamic>{\n        'email': email,\n        'code': code,\n        'new_password': newPassword,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'email': email,\n        'code': code,\n        'new_password': newPassword,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/email/reset-password'"
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "line": 30,
+    "owner": "PhoneModule",
+    "operation": "sendOtp",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/phone/send-otp'",
+      "body: <String, dynamic>{\n        'phone': phone,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'phone': phone,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/phone/send-otp'"
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "line": 47,
+    "owner": "PhoneModule",
+    "operation": "verifyOtp",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/phone/verify-otp'",
+      "body: <String, dynamic>{\n        'phone': phone,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'phone': phone,\n        'code': code,\n        if (purpose != null) 'purpose': purpose,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/phone/verify-otp'"
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "line": 70,
+    "owner": "PhoneModule",
+    "operation": "login",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'/auth/phone/login'",
+      "body: <String, dynamic>{\n          'phone': phone,\n          'code': code,\n          if (options != null) 'options': options.toJson(),\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'phone': phone,\n          'code': code,\n          if (options != null) 'options': options.toJson(),\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/phone/login'"
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "line": 91,
+    "owner": "PhoneModule",
+    "operation": "change",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/phone/change'",
+      "body: <String, dynamic>{\n        'new_phone': newPhone,\n        if (password != null) 'password': password,\n      }",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        'new_phone': newPhone,\n        if (password != null) 'password': password,\n      }",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/phone/change'"
+  },
+  {
+    "file": "lib/src/auth/phone_module.dart",
+    "line": 107,
+    "owner": "PhoneModule",
+    "operation": "confirmChange",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/phone/confirm-change'",
+      "body: <String, dynamic>{'new_phone': newPhone, 'code': code}",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'new_phone': newPhone, 'code': code}",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/phone/confirm-change'"
+  },
+  {
+    "file": "lib/src/auth/profile_module.dart",
+    "line": 26,
+    "owner": "ProfileModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "AuthProfile"
+    ],
+    "arguments": [
+      "'/auth/profile'",
+      "body: request.toJson()",
+      "decoder: decodeAuthProfile"
+    ],
+    "named": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthProfile"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/auth/profile'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 38,
+    "owner": "SessionModule",
+    "operation": "register",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'/auth/register'",
+      "body: <String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options: requestOptions",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (name != null) 'name': name,\n          if (metadata != null) 'metadata': metadata,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options": "requestOptions",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/register'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 63,
+    "owner": "SessionModule",
+    "operation": "login",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthSession"
+    ],
+    "arguments": [
+      "'/auth/login'",
+      "body: <String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options: requestOptions",
+      "decoder: decodeAuthSession"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'email': email,\n          'password': password,\n          if (options != null) 'options': options.toJson(),\n        }",
+      "options": "requestOptions",
+      "decoder": "decodeAuthSession"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/login'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 98,
+    "owner": "SessionModule",
+    "operation": "logout",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/logout'",
+      "body: <String, dynamic>{'refresh_token': token}",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'refresh_token': token}",
+      "decoder": "decodeVoid"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/logout'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 122,
+    "owner": "SessionModule",
+    "operation": "refresh",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthTokens"
+    ],
+    "arguments": [
+      "'/auth/refresh'",
+      "body: <String, dynamic>{'refresh_token': token}",
+      "decoder: decodeAuthTokens"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'refresh_token': token}",
+      "decoder": "decodeAuthTokens"
+    },
+    "method": "POST",
+    "pathExpression": "'/auth/refresh'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 135,
+    "owner": "SessionModule",
+    "operation": "me",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "arguments": [
+      "'/auth/me'",
+      "options: requestOptions",
+      "decoder: decodeAuthUser"
+    ],
+    "named": {
+      "options": "requestOptions",
+      "decoder": "decodeAuthUser"
+    },
+    "method": "GET",
+    "pathExpression": "'/auth/me'"
+  },
+  {
+    "file": "lib/src/auth/session_module.dart",
+    "line": 146,
+    "owner": "SessionModule",
+    "operation": "deleteAccount",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/auth/account'",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "decoder": "decodeVoid"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/auth/account'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 39,
+    "owner": "UserModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "UserListResult"
+    ],
+    "arguments": [
+      "'/users'",
+      "options: query == null ? null : RequestOptions(query: query.toQuery())",
+      "decoder: decodeUserList"
+    ],
+    "named": {
+      "options": "query == null ? null : RequestOptions(query: query.toQuery())",
+      "decoder": "decodeUserList"
+    },
+    "method": "GET",
+    "pathExpression": "'/users'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 62,
+    "owner": "UserModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "arguments": [
+      "'/users'",
+      "body: request.toJson()",
+      "decoder: decodeAuthUser"
+    ],
+    "named": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthUser"
+    },
+    "method": "POST",
+    "pathExpression": "'/users'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 71,
+    "owner": "UserModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "arguments": [
+      "'/users/${encodeSegment(id)}'",
+      "decoder: decodeAuthUser"
+    ],
+    "named": {
+      "decoder": "decodeAuthUser"
+    },
+    "method": "GET",
+    "pathExpression": "'/users/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 82,
+    "owner": "UserModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "AuthUser"
+    ],
+    "arguments": [
+      "'/users/${encodeSegment(id)}'",
+      "body: request.toJson()",
+      "decoder: decodeAuthUser"
+    ],
+    "named": {
+      "body": "request.toJson()",
+      "decoder": "decodeAuthUser"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/users/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 91,
+    "owner": "UserModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/users/${encodeSegment(id)}'",
+      "decoder: decodeVoid"
+    ],
+    "named": {
+      "decoder": "decodeVoid"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/users/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 99,
+    "owner": "UserModule",
+    "operation": "disable",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DisabledUserResult"
+    ],
+    "arguments": [
+      "'/users/disable'",
+      "body: <String, dynamic>{'user_id': userId}",
+      "decoder: decodeDisabledUser"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "decodeDisabledUser"
+    },
+    "method": "POST",
+    "pathExpression": "'/users/disable'"
+  },
+  {
+    "file": "lib/src/auth/user_module.dart",
+    "line": 108,
+    "owner": "UserModule",
+    "operation": "enable",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DisabledUserResult"
+    ],
+    "arguments": [
+      "'/users/enable'",
+      "body: <String, dynamic>{'user_id': userId}",
+      "decoder: decodeDisabledUser"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "decodeDisabledUser"
+    },
+    "method": "POST",
+    "pathExpression": "'/users/enable'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 80,
+    "owner": "CollectionsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<DatabaseCollection>"
+    ],
+    "arguments": [
+      "'/database/collections'",
+      "options: parentPath == null\n            ? null\n            : RequestOptions(\n                query: <String, Object?>{'parent_path': parentPath})",
+      "decoder: (data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(DatabaseCollection.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "options": "parentPath == null\n            ? null\n            : RequestOptions(\n                query: <String, Object?>{'parent_path': parentPath})",
+      "decoder": "(data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(DatabaseCollection.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/database/collections'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 103,
+    "owner": "CollectionsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "arguments": [
+      "'/database/collections'",
+      "body: <String, dynamic>{\n          'path': path,\n          if (name != null) 'name': name,\n          if (parentPath != null) 'parent_path': parentPath,\n        }",
+      "decoder: _collectionDecoder"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'path': path,\n          if (name != null) 'name': name,\n          if (parentPath != null) 'parent_path': parentPath,\n        }",
+      "decoder": "_collectionDecoder"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/collections'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 118,
+    "owner": "CollectionsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "arguments": [
+      "'/database/collections/${encodeSegment(path)}'",
+      "decoder: _collectionDecoder"
+    ],
+    "named": {
+      "decoder": "_collectionDecoder"
+    },
+    "method": "GET",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 132,
+    "owner": "CollectionsModule",
+    "operation": "rename",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseCollection"
+    ],
+    "arguments": [
+      "'/database/collections/${encodeSegment(path)}'",
+      "body: <String, dynamic>{'new_name': newName}",
+      "decoder: _collectionDecoder"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'new_name': newName}",
+      "decoder": "_collectionDecoder"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 144,
+    "owner": "CollectionsModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/database/collections/${encodeSegment(path)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/database/collections/${encodeSegment(path)}'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 191,
+    "owner": "DocumentsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "arguments": [
+      "'/database/collections/${encodeSegment(collection)}/documents'",
+      "body: <String, dynamic>{\n          if (docId != null) 'doc_id': docId,\n          'data': data,\n        }",
+      "decoder: _documentDecoder"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (docId != null) 'doc_id': docId,\n          'data': data,\n        }",
+      "decoder": "_documentDecoder"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/collections/${encodeSegment(collection)}/documents'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 209,
+    "owner": "DocumentsModule",
+    "operation": "set",
+    "callee": "put",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "arguments": [
+      "_docPath(collection, docId)",
+      "body: <String, dynamic>{'data': data}",
+      "decoder: _documentDecoder"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'data': data}",
+      "decoder": "_documentDecoder"
+    },
+    "method": "PUT",
+    "pathExpression": "_docPath(collection, docId)"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 225,
+    "owner": "DocumentsModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "arguments": [
+      "_docPath(collection, docId)",
+      "body: <String, dynamic>{'data': data}",
+      "decoder: _documentDecoder"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'data': data}",
+      "decoder": "_documentDecoder"
+    },
+    "method": "PATCH",
+    "pathExpression": "_docPath(collection, docId)"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 245,
+    "owner": "DocumentsModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_docPath(collection, docId)",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "_docPath(collection, docId)"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 256,
+    "owner": "DocumentsModule",
+    "operation": "restore",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "arguments": [
+      "'${_docPath(collection, docId)}/restore'",
+      "decoder: _documentDecoder"
+    ],
+    "named": {
+      "decoder": "_documentDecoder"
+    },
+    "method": "POST",
+    "pathExpression": "'${_docPath(collection, docId)}/restore'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 269,
+    "owner": "DocumentsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseDocument<Map<String, dynamic>>"
+    ],
+    "arguments": [
+      "_docPath(collection, docId)",
+      "decoder: _documentDecoder"
+    ],
+    "named": {
+      "decoder": "_documentDecoder"
+    },
+    "method": "GET",
+    "pathExpression": "_docPath(collection, docId)"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 283,
+    "owner": "DocumentsModule",
+    "operation": "exists",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "arguments": [
+      "'/database/exists'",
+      "body: <String, dynamic>{'collection': collection, 'doc_id': docId}",
+      "decoder: (data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'collection': collection, 'doc_id': docId}",
+      "decoder": "(data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/exists'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 301,
+    "owner": "DocumentsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "arguments": [
+      "'/database/collections/${encodeSegment(collection)}/documents'",
+      "options: RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder: (data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/database/collections/${encodeSegment(collection)}/documents'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 463,
+    "owner": "QueryBuilder",
+    "operation": "get",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "arguments": [
+      "'/database/query'",
+      "body: toQuery().toJson()",
+      "decoder: (data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "toQuery().toJson()",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/query'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 477,
+    "owner": "QueryBuilder",
+    "operation": "count",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseCountResult"
+    ],
+    "arguments": [
+      "'/database/count'",
+      "body: toQuery().toJson()",
+      "decoder: (data) => DatabaseCountResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "toQuery().toJson()",
+      "decoder": "(data) => DatabaseCountResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/count'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 494,
+    "owner": "QueryBuilder",
+    "operation": "exists",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "DatabaseExistsResult"
+    ],
+    "arguments": [
+      "'/database/exists'",
+      "body: body",
+      "decoder: (data) => DatabaseExistsResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "body",
+      "decoder": "(data) => DatabaseExistsResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/exists'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 548,
+    "owner": "DatabaseModule",
+    "operation": "query",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "DatabasePage<DatabaseDocument<Map<String, dynamic>>>"
+    ],
+    "arguments": [
+      "'/database/query'",
+      "body: query.toJson()",
+      "decoder: (data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "query.toJson()",
+      "decoder": "(data) => toPage(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/query'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 577,
+    "owner": "DatabaseModule",
+    "operation": "batch",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "DatabaseBatchResult"
+    ],
+    "arguments": [
+      "'/database/batch'",
+      "body: <String, dynamic>{\n          'operations':\n              operations.map((o) => o.toJson()).toList(growable: false),\n        }",
+      "decoder: (data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'operations':\n              operations.map((o) => o.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/batch'"
+  },
+  {
+    "file": "lib/src/database/database_module.dart",
+    "line": 596,
+    "owner": "DatabaseModule",
+    "operation": "bulkUpsert",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "DatabaseBatchResult"
+    ],
+    "arguments": [
+      "'/database/bulk'",
+      "body: <String, dynamic>{\n          'collection': collection,\n          'documents': items.map((i) => i.toJson()).toList(growable: false),\n        }",
+      "decoder: (data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'collection': collection,\n          'documents': items.map((i) => i.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) => DatabaseBatchResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/database/bulk'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 134,
+    "owner": null,
+    "operation": "_join",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "MediaJoinResult"
+    ],
+    "arguments": [
+      "path",
+      "body: <String, dynamic>{\n        if (displayName != null) 'display_name': displayName,\n        if (password != null) 'password': password,\n        if (joinToken != null) 'join_token': joinToken,\n        if (resumeToken != null && resumeToken.isNotEmpty)\n          'participant_token': resumeToken,\n        if (platform != null) 'platform': platform,\n        if (sdkVersion != null) 'sdk_version': sdkVersion,\n        if (appVersion != null) 'app_version': appVersion,\n        if (networkType != null) 'network_type': networkType,\n      }",
+      "decoder: (data) => MediaJoinResult.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n        if (displayName != null) 'display_name': displayName,\n        if (password != null) 'password': password,\n        if (joinToken != null) 'join_token': joinToken,\n        if (resumeToken != null && resumeToken.isNotEmpty)\n          'participant_token': resumeToken,\n        if (platform != null) 'platform': platform,\n        if (sdkVersion != null) 'sdk_version': sdkVersion,\n        if (appVersion != null) 'app_version': appVersion,\n        if (networkType != null) 'network_type': networkType,\n      }",
+      "decoder": "(data) => MediaJoinResult.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 206,
+    "owner": "MediaSessionsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "'/media/sessions'",
+      "body: <String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 245,
+    "owner": "MediaSessionsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSessionList"
+    ],
+    "arguments": [
+      "'/media/sessions'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'voice_room': voiceRoom,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => MediaSessionList.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'voice_room': voiceRoom,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => MediaSessionList.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 263,
+    "owner": "MediaSessionsModule",
+    "operation": "byJoinToken",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaJoinTokenResolution"
+    ],
+    "arguments": [
+      "'/media/sessions/by-join-token'",
+      "options: RequestOptions(\n          query: <String, Object?>{'join_token': joinToken},\n        )",
+      "decoder: (data) => MediaJoinTokenResolution.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'join_token': joinToken},\n        )",
+      "decoder": "(data) => MediaJoinTokenResolution.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/by-join-token'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 276,
+    "owner": "MediaSessionsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId)",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 300,
+    "owner": "MediaSessionsModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId)",
+      "body: <String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomLocked != null) 'room_locked': roomLocked,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n        }",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomLocked != null) 'room_locked': roomLocked,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n        }",
+      "decoder": "_session"
+    },
+    "method": "PATCH",
+    "pathExpression": "_sessionPath(sessionId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 326,
+    "owner": "MediaSessionsModule",
+    "operation": "start",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/start')",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/start')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 336,
+    "owner": "MediaSessionsModule",
+    "operation": "end",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/end')",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/end')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 347,
+    "owner": "MediaSessionsModule",
+    "operation": "cancel",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId)",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "DELETE",
+    "pathExpression": "_sessionPath(sessionId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 403,
+    "owner": "MediaSessionsModule",
+    "operation": "participants",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/participants')",
+      "options: RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder: _participantList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/participants')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 426,
+    "owner": "MediaSessionsModule",
+    "operation": "getParticipant",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId)",
+      "decoder: _participant"
+    ],
+    "named": {
+      "decoder": "_participant"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 442,
+    "owner": "MediaSessionsModule",
+    "operation": "leave",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId, '/leave')",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_ack"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/leave')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 465,
+    "owner": "MediaSessionsModule",
+    "operation": "updateMediaState",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId, '/media-state')",
+      "body: <String, dynamic>{\n          if (cameraEnabled != null) 'camera_enabled': cameraEnabled,\n          if (microphoneEnabled != null)\n            'microphone_enabled': microphoneEnabled,\n          if (screenShareActive != null)\n            'screen_share_active': screenShareActive,\n        }",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _participant"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (cameraEnabled != null) 'camera_enabled': cameraEnabled,\n          if (microphoneEnabled != null)\n            'microphone_enabled': microphoneEnabled,\n          if (screenShareActive != null)\n            'screen_share_active': screenShareActive,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_participant"
+    },
+    "method": "PATCH",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/media-state')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 486,
+    "owner": "MediaSessionsModule",
+    "operation": "speakers",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<MediaParticipant>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/speakers')",
+      "decoder: (data) => _jsonList(_json(data)['speakers'])\n            .map(MediaParticipant.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _jsonList(_json(data)['speakers'])\n            .map(MediaParticipant.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/speakers')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 503,
+    "owner": "MediaSessionsModule",
+    "operation": "timeline",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/timeline')",
+      "options: RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder: _resourcePage"
+    ],
+    "named": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/timeline')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 519,
+    "owner": "MediaSessionsModule",
+    "operation": "tracks",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/tracks')",
+      "options: RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder: _resourcePage"
+    ],
+    "named": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/tracks')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 552,
+    "owner": "MediaParticipantsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "arguments": [
+      "'/media/participants'",
+      "options: RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder: _participantList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/participants'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 572,
+    "owner": "MediaParticipantsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipantDetail"
+    ],
+    "arguments": [
+      "'/media/participants/${encodeSegment(participantId)}'",
+      "decoder: (data) => MediaParticipantDetail.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => MediaParticipantDetail.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/participants/${encodeSegment(participantId)}'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 597,
+    "owner": "MediaParticipantsModule",
+    "operation": "pushTelemetry",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant?"
+    ],
+    "arguments": [
+      "'/media/participants/${encodeSegment(participantId)}/telemetry'",
+      "body: <String, dynamic>{\n          if (bitrateKbps != null) 'bitrate_kbps': bitrateKbps,\n          if (packetLossPct != null) 'packet_loss_pct': packetLossPct,\n          if (rttMs != null) 'rtt_ms': rttMs,\n          if (jitterMs != null) 'jitter_ms': jitterMs,\n          if (networkType != null) 'network_type': networkType,\n          if (iceState != null) 'ice_state': iceState,\n          if (dtlsState != null) 'dtls_state': dtlsState,\n        }",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: (data) =>\n            (data is Map<String, dynamic>) ? MediaParticipant.fromJson(data) : null"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (bitrateKbps != null) 'bitrate_kbps': bitrateKbps,\n          if (packetLossPct != null) 'packet_loss_pct': packetLossPct,\n          if (rttMs != null) 'rtt_ms': rttMs,\n          if (jitterMs != null) 'jitter_ms': jitterMs,\n          if (networkType != null) 'network_type': networkType,\n          if (iceState != null) 'ice_state': iceState,\n          if (dtlsState != null) 'dtls_state': dtlsState,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "(data) =>\n            (data is Map<String, dynamic>) ? MediaParticipant.fromJson(data) : null"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/media/participants/${encodeSegment(participantId)}/telemetry'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 736,
+    "owner": "MediaPermissionsModule",
+    "operation": "listRequests",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<PermissionRequest>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/permission-requests')",
+      "decoder: (data) => _jsonList(_json(data)['requests'])\n            .map(PermissionRequest.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _jsonList(_json(data)['requests'])\n            .map(PermissionRequest.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/permission-requests')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 753,
+    "owner": "MediaPermissionsModule",
+    "operation": "audit",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/permission-audit')",
+      "options: RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder: _resourcePage"
+    ],
+    "named": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/permission-audit')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 769,
+    "owner": "MediaPermissionsModule",
+    "operation": "_self",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId, '/$action')",
+      "body: body",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _selfResult"
+    ],
+    "named": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 952,
+    "owner": "MediaModerationModule",
+    "operation": "assignRole",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId, '/assign-role')",
+      "body: <String, dynamic>{\n          'role': role.wireValue,\n          if (reason != null) 'reason': reason,\n        }",
+      "decoder: _participant"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'role': role.wireValue,\n          if (reason != null) 'reason': reason,\n        }",
+      "decoder": "_participant"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/assign-role')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 970,
+    "owner": "MediaModerationModule",
+    "operation": "_act",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_sessionParticipantPath(sessionId, participantId, '/$action')",
+      "body: _reasonBody(reason)",
+      "decoder: _participant"
+    ],
+    "named": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_participant"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1000,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSessionList"
+    ],
+    "arguments": [
+      "'/media/voice-rooms'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => MediaSessionList.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => MediaSessionList.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/voice-rooms'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1035,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "'/media/voice-rooms'",
+      "body: <String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/voice-rooms'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1062,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_voicePath(roomId)",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "GET",
+    "pathExpression": "_voicePath(roomId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1079,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_voicePath(roomId)",
+      "body: <String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (roomLocked != null) 'room_locked': roomLocked,\n        }",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (title != null) 'title': title,\n          if (description != null) 'description': description,\n          if (topic != null) 'topic': topic,\n          if (roomType != null) 'room_type': roomType,\n          if (allowListenersToSpeak != null)\n            'allow_listeners_to_speak': allowListenersToSpeak,\n          if (requireHandRaise != null) 'require_hand_raise': requireHandRaise,\n          if (roomLocked != null) 'room_locked': roomLocked,\n        }",
+      "decoder": "_session"
+    },
+    "method": "PATCH",
+    "pathExpression": "_voicePath(roomId)"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1099,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "start",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/start')",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "_voicePath(roomId, '/start')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1109,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "end",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSession"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/end')",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "_voicePath(roomId, '/end')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1123,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "transferHost",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/transfer-host')",
+      "body: <String, dynamic>{'participant_id': participantId}",
+      "decoder: _participant"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'participant_id': participantId}",
+      "decoder": "_participant"
+    },
+    "method": "POST",
+    "pathExpression": "_voicePath(roomId, '/transfer-host')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1173,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "participants",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipantList"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/participants')",
+      "options: RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder: _participantList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: _participantQuery(\n            status: status,\n            publishersOnly: publishersOnly,\n            isPublisher: isPublisher,\n            voiceRole: voiceRole,\n            limit: limit,\n            offset: offset,\n          ),\n        )",
+      "decoder": "_participantList"
+    },
+    "method": "GET",
+    "pathExpression": "_voicePath(roomId, '/participants')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1253,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "_self",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _participant"
+    ],
+    "named": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_participant"
+    },
+    "method": "POST",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1269,
+    "owner": "MediaVoiceRoomsModule",
+    "operation": "_host",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaParticipant"
+    ],
+    "arguments": [
+      "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
+      "decoder: _participant"
+    ],
+    "named": {
+      "decoder": "_participant"
+    },
+    "method": "POST",
+    "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1295,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<MediaBreakoutRoom>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms')",
+      "decoder: (data) => _jsonList(_json(data)['rooms'])\n            .map(MediaBreakoutRoom.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _jsonList(_json(data)['rooms'])\n            .map(MediaBreakoutRoom.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1307,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+      "decoder: _breakoutRoom"
+    ],
+    "named": {
+      "decoder": "_breakoutRoom"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1320,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms')",
+      "body: <String, dynamic>{'title': title}",
+      "decoder: _breakoutRoom"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'title': title}",
+      "decoder": "_breakoutRoom"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1336,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "MediaBreakoutRoom"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+      "body: <String, dynamic>{'title': title}",
+      "decoder: _breakoutRoom"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'title': title}",
+      "decoder": "_breakoutRoom"
+    },
+    "method": "PATCH",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1348,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "close",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}/close',\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "decoder": "_ack"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}/close',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1362,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "closeAll",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "int"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms/close-all')",
+      "decoder: (data) => (_json(data)['closed'] as num?)?.toInt() ?? 0"
+    ],
+    "named": {
+      "decoder": "(data) => (_json(data)['closed'] as num?)?.toInt() ?? 0"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/close-all')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1372,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
+      "decoder: _ack"
+    ],
+    "named": {
+      "decoder": "_ack"
+    },
+    "method": "DELETE",
+    "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1387,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "move",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaResource"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}'\n          '/participants/${encodeSegment(participantId)}/move',\n        )",
+      "decoder: _resource"
+    ],
+    "named": {
+      "decoder": "_resource"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}'\n          '/participants/${encodeSegment(participantId)}/move',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1405,
+    "owner": "MediaBreakoutRoomsModule",
+    "operation": "returnToMain",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/breakout-rooms/participants/${encodeSegment(participantId)}/return',\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "decoder": "_ack"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/participants/${encodeSegment(participantId)}/return',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1434,
+    "owner": "MediaWaitingRoomModule",
+    "operation": "queue",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<MediaWaitingEntry>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/waiting-room/queue')",
+      "decoder: (data) => _jsonList(_json(data)['entries'])\n            .map(MediaWaitingEntry.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _jsonList(_json(data)['entries'])\n            .map(MediaWaitingEntry.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/queue')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1453,
+    "owner": "MediaWaitingRoomModule",
+    "operation": "status",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/waiting-room/${encodeSegment(entryId)}')",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forSession(sessionId),\n        )",
+      "decoder: _waitingEntry"
+    ],
+    "named": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forSession(sessionId),\n        )",
+      "decoder": "_waitingEntry"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/${encodeSegment(entryId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1493,
+    "owner": "MediaWaitingRoomModule",
+    "operation": "admitAll",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "int"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/waiting-room/admit-all')",
+      "decoder: (data) => (_json(data)['admitted'] as num?)?.toInt() ?? 0"
+    ],
+    "named": {
+      "decoder": "(data) => (_json(data)['admitted'] as num?)?.toInt() ?? 0"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/waiting-room/admit-all')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1507,
+    "owner": "MediaWaitingRoomModule",
+    "operation": "_decide",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaWaitingEntry"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
+      "body: _reasonBody(reason)",
+      "decoder: _waitingEntry"
+    ],
+    "named": {
+      "body": "_reasonBody(reason)",
+      "decoder": "_waitingEntry"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1535,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSpeakerQueue"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/speaker-queue')",
+      "decoder: (data) => MediaSpeakerQueue.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => MediaSpeakerQueue.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1551,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "join",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSpeakerQueueEntry"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/speaker-queue')",
+      "body: <String, dynamic>{\n          'participant_id': participantId,\n          if (reason != null) 'reason': reason,\n        }",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _speakerEntry"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'participant_id': participantId,\n          if (reason != null) 'reason': reason,\n        }",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_speakerEntry"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1573,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "leave",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/speaker-queue/${encodeSegment(participantId)}',\n        )",
+      "options: _asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_ack"
+    },
+    "method": "DELETE",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/${encodeSegment(participantId)}',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1593,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "promote",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "MediaSpeakerQueueEntry"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/speaker-queue/promote')",
+      "body: <String, dynamic>{if (entryId != null) 'entry_id': entryId}",
+      "decoder: _speakerEntry"
+    ],
+    "named": {
+      "body": "<String, dynamic>{if (entryId != null) 'entry_id': entryId}",
+      "decoder": "_speakerEntry"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/speaker-queue/promote')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1605,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "endTurn",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/end',\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "decoder": "_ack"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/end',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1619,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "remove",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}',\n        )",
+      "decoder: _ack"
+    ],
+    "named": {
+      "decoder": "_ack"
+    },
+    "method": "DELETE",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1637,
+    "owner": "MediaSpeakerQueueModule",
+    "operation": "setPriority",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/priority',\n        )",
+      "body: <String, dynamic>{'priority': priority}",
+      "decoder: _ack"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'priority': priority}",
+      "decoder": "_ack"
+    },
+    "method": "PATCH",
+    "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/priority',\n        )"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1664,
+    "owner": "MediaAttendanceModule",
+    "operation": "summary",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<MediaResource>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/attendance')",
+      "decoder: (data) => _jsonList(_json(data)['summary'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _jsonList(_json(data)['summary'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/attendance')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1681,
+    "owner": "MediaAttendanceModule",
+    "operation": "events",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "MediaPage<MediaResource>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/attendance/events')",
+      "options: RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder: _resourcePage"
+    ],
+    "named": {
+      "options": "RequestOptions(query: _pageQuery(limit, offset))",
+      "decoder": "_resourcePage"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/attendance/events')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1877,
+    "owner": "MediaModule",
+    "operation": "overview",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "MediaResource"
+    ],
+    "arguments": [
+      "'/media/overview'",
+      "decoder: _resource"
+    ],
+    "named": {
+      "decoder": "_resource"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/overview'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1885,
+    "owner": "MediaModule",
+    "operation": "usage",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<MediaResource>"
+    ],
+    "arguments": [
+      "'/media/usage'",
+      "options: RequestOptions(query: <String, Object?>{'days': days})",
+      "decoder: (data) => _jsonList(_json(data)['usage'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "options": "RequestOptions(query: <String, Object?>{'days': days})",
+      "decoder": "(data) => _jsonList(_json(data)['usage'])\n            .map(MediaResource.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/usage'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1898,
+    "owner": "MediaModule",
+    "operation": "getSettings",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "MediaSettings"
+    ],
+    "arguments": [
+      "'/media/settings'",
+      "decoder: (data) => MediaSettings.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => MediaSettings.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/settings'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 1935,
+    "owner": "MediaModule",
+    "operation": "updateSettings",
+    "callee": "put",
+    "target": "client",
+    "typeArguments": [
+      "MediaSettings"
+    ],
+    "arguments": [
+      "'/media/settings'",
+      "body: <String, dynamic>{\n          if (enabled != null) 'enabled': enabled,\n          if (maxSessions != null) 'max_sessions': maxSessions,\n          if (maxPublishersPerSession != null)\n            'max_publishers_per_session': maxPublishersPerSession,\n          if (maxParticipantsPerSession != null)\n            'max_participants_per_session': maxParticipantsPerSession,\n          if (maxSessionDurationSec != null)\n            'max_session_duration_sec': maxSessionDurationSec,\n          if (connectionTimeoutSec != null)\n            'connection_timeout_sec': connectionTimeoutSec,\n          if (voiceRoomsEnabled != null) 'voice_rooms_enabled': voiceRoomsEnabled,\n          if (webrtcEnabled != null) 'webrtc_enabled': webrtcEnabled,\n          if (stunUrls != null) 'stun_urls': stunUrls,\n          if (turnEnabled != null) 'turn_enabled': turnEnabled,\n          if (turnUrl != null) 'turn_url': turnUrl,\n          if (turnUsername != null) 'turn_username': turnUsername,\n          if (turnCredential != null) 'turn_credential': turnCredential,\n          if (maxVideoBitrateKbps != null)\n            'max_video_bitrate_kbps': maxVideoBitrateKbps,\n          if (maxAudioBitrateKbps != null)\n            'max_audio_bitrate_kbps': maxAudioBitrateKbps,\n          if (defaultResolution != null) 'default_resolution': defaultResolution,\n          if (defaultFps != null) 'default_fps': defaultFps,\n          if (noiseSuppression != null) 'noise_suppression': noiseSuppression,\n          if (echoCancellation != null) 'echo_cancellation': echoCancellation,\n          if (waitingRoomDefault != null)\n            'waiting_room_default': waitingRoomDefault,\n          if (screenShareDefault != null)\n            'screen_share_default': screenShareDefault,\n          if (moderationEnabled != null) 'moderation_enabled': moderationEnabled,\n          if (analyticsEnabled != null) 'analytics_enabled': analyticsEnabled,\n          if (auditEnabled != null) 'audit_enabled': auditEnabled,\n        }",
+      "decoder: (data) => MediaSettings.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (enabled != null) 'enabled': enabled,\n          if (maxSessions != null) 'max_sessions': maxSessions,\n          if (maxPublishersPerSession != null)\n            'max_publishers_per_session': maxPublishersPerSession,\n          if (maxParticipantsPerSession != null)\n            'max_participants_per_session': maxParticipantsPerSession,\n          if (maxSessionDurationSec != null)\n            'max_session_duration_sec': maxSessionDurationSec,\n          if (connectionTimeoutSec != null)\n            'connection_timeout_sec': connectionTimeoutSec,\n          if (voiceRoomsEnabled != null) 'voice_rooms_enabled': voiceRoomsEnabled,\n          if (webrtcEnabled != null) 'webrtc_enabled': webrtcEnabled,\n          if (stunUrls != null) 'stun_urls': stunUrls,\n          if (turnEnabled != null) 'turn_enabled': turnEnabled,\n          if (turnUrl != null) 'turn_url': turnUrl,\n          if (turnUsername != null) 'turn_username': turnUsername,\n          if (turnCredential != null) 'turn_credential': turnCredential,\n          if (maxVideoBitrateKbps != null)\n            'max_video_bitrate_kbps': maxVideoBitrateKbps,\n          if (maxAudioBitrateKbps != null)\n            'max_audio_bitrate_kbps': maxAudioBitrateKbps,\n          if (defaultResolution != null) 'default_resolution': defaultResolution,\n          if (defaultFps != null) 'default_fps': defaultFps,\n          if (noiseSuppression != null) 'noise_suppression': noiseSuppression,\n          if (echoCancellation != null) 'echo_cancellation': echoCancellation,\n          if (waitingRoomDefault != null)\n            'waiting_room_default': waitingRoomDefault,\n          if (screenShareDefault != null)\n            'screen_share_default': screenShareDefault,\n          if (moderationEnabled != null) 'moderation_enabled': moderationEnabled,\n          if (analyticsEnabled != null) 'analytics_enabled': analyticsEnabled,\n          if (auditEnabled != null) 'audit_enabled': auditEnabled,\n        }",
+      "decoder": "(data) => MediaSettings.fromJson(_json(data))"
+    },
+    "method": "PUT",
+    "pathExpression": "'/media/settings'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 129,
+    "owner": "InboxModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxList"
+    ],
+    "arguments": [
+      "'/notifications/inbox'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n            'created_after': createdAfter,\n            'created_before': createdBefore,\n          },\n        )",
+      "decoder: _inboxList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n            'created_after': createdAfter,\n            'created_before': createdBefore,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 164,
+    "owner": "InboxModule",
+    "operation": "listAll",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxList"
+    ],
+    "arguments": [
+      "'/notifications/inbox/all'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n          },\n        )",
+      "decoder: _inboxList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'limit': limit,\n            'offset': offset,\n            'unread': unread,\n            'archived': archived,\n            'starred': starred,\n            'category': category,\n            'search': search,\n            'sort': sort?.wireValue,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox/all'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 217,
+    "owner": "InboxModule",
+    "operation": "readAll",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/inbox/read-all'",
+      "body: <String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/inbox/read-all'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 230,
+    "owner": "InboxModule",
+    "operation": "archiveAll",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/inbox/archive-all'",
+      "body: <String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/inbox/archive-all'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 241,
+    "owner": "InboxModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/inbox/${encodeSegment(id)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/inbox/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 251,
+    "owner": "InboxModule",
+    "operation": "deletePermanent",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/inbox/${encodeSegment(id)}/permanent'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/inbox/${encodeSegment(id)}/permanent'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 263,
+    "owner": "InboxModule",
+    "operation": "deleteAll",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/inbox/delete-all'",
+      "body: <String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "body": "<String, dynamic>{if (userId != null) 'user_id': userId}",
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/inbox/delete-all'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 274,
+    "owner": "InboxModule",
+    "operation": "count",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxCounts"
+    ],
+    "arguments": [
+      "'/notifications/inbox/count'",
+      "options: RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder: (data) => InboxCounts.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) => InboxCounts.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox/count'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 285,
+    "owner": "InboxModule",
+    "operation": "categories",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<String>"
+    ],
+    "arguments": [
+      "'/notifications/inbox/categories'",
+      "options: RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder: (data) {\n          if (data is List<dynamic>) {\n            return data.whereType<String>().toList(growable: false);\n          }\n          if (data is Map<String, dynamic>) {\n            return (data['categories'] as List<dynamic>? ?? const <dynamic>[])\n                .whereType<String>()\n                .toList(growable: false);\n          }\n          return const <String>[];\n        }"
+    ],
+    "named": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) {\n          if (data is List<dynamic>) {\n            return data.whereType<String>().toList(growable: false);\n          }\n          if (data is Map<String, dynamic>) {\n            return (data['categories'] as List<dynamic>? ?? const <dynamic>[])\n                .whereType<String>()\n                .toList(growable: false);\n          }\n          return const <String>[];\n        }"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox/categories'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 310,
+    "owner": "InboxModule",
+    "operation": "history",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxList"
+    ],
+    "arguments": [
+      "'/notifications/inbox/history'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: _inboxList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox/history'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 337,
+    "owner": "InboxModule",
+    "operation": "search",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxList"
+    ],
+    "arguments": [
+      "'/notifications/inbox/search'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'q': query,\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: _inboxList"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'q': query,\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "_inboxList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/inbox/search'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 360,
+    "owner": "InboxModule",
+    "operation": "_item",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "arguments": [
+      "path",
+      "decoder: _inboxItem"
+    ],
+    "named": {
+      "decoder": "_inboxItem"
+    },
+    "method": "GET",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 361,
+    "owner": "InboxModule",
+    "operation": "_item",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "arguments": [
+      "path",
+      "decoder: _inboxItem"
+    ],
+    "named": {
+      "decoder": "_inboxItem"
+    },
+    "method": "POST",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 362,
+    "owner": "InboxModule",
+    "operation": "_item",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "InboxItem"
+    ],
+    "arguments": [
+      "path",
+      "decoder: _inboxItem"
+    ],
+    "named": {
+      "decoder": "_inboxItem"
+    },
+    "method": "PATCH",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 390,
+    "owner": "TemplatesModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPage<NotificationTemplate>"
+    ],
+    "arguments": [
+      "'/notifications/templates'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'channel': channel?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationPage<NotificationTemplate>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationTemplate.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'channel': channel?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationTemplate>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationTemplate.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/templates'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 410,
+    "owner": "TemplatesModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "arguments": [
+      "'/notifications/templates/${encodeSegment(id)}'",
+      "decoder: _template"
+    ],
+    "named": {
+      "decoder": "_template"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 428,
+    "owner": "TemplatesModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "arguments": [
+      "'/notifications/templates'",
+      "body: <String, dynamic>{\n          'name': name,\n          'slug': slug,\n          'channel': channel.wireValue,\n          'body': body,\n          if (subject != null) 'subject': subject,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder: _template"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'name': name,\n          'slug': slug,\n          'channel': channel.wireValue,\n          'body': body,\n          if (subject != null) 'subject': subject,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder": "_template"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/templates'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 458,
+    "owner": "TemplatesModule",
+    "operation": "update",
+    "callee": "put",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationTemplate"
+    ],
+    "arguments": [
+      "'/notifications/templates/${encodeSegment(id)}'",
+      "body: <String, dynamic>{\n          if (name != null) 'name': name,\n          if (slug != null) 'slug': slug,\n          if (channel != null) 'channel': channel.wireValue,\n          if (subject != null) 'subject': subject,\n          if (body != null) 'body': body,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder: _template"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (slug != null) 'slug': slug,\n          if (channel != null) 'channel': channel.wireValue,\n          if (subject != null) 'subject': subject,\n          if (body != null) 'body': body,\n          if (variables != null)\n            'variables':\n                variables.map((v) => v.toJson()).toList(growable: false),\n          if (isActive != null) 'is_active': isActive,\n        }",
+      "decoder": "_template"
+    },
+    "method": "PUT",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 479,
+    "owner": "TemplatesModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/templates/${encodeSegment(id)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/templates/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 524,
+    "owner": "EventsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationEventPage"
+    ],
+    "arguments": [
+      "'/notifications/events'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'is_active': isActive,\n            'category': category,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationEventPage.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationEvent.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'is_active': isActive,\n            'category': category,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationEventPage.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationEvent.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/events'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 545,
+    "owner": "EventsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}'",
+      "decoder: _event"
+    ],
+    "named": {
+      "decoder": "_event"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 565,
+    "owner": "EventsModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "arguments": [
+      "'/notifications/events'",
+      "body: <String, dynamic>{\n          'event_key': eventKey,\n          'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder: _event"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'event_key': eventKey,\n          'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "_event"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/events'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 596,
+    "owner": "EventsModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}'",
+      "body: <String, dynamic>{\n          if (name != null) 'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder: _event"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (description != null) 'description': description,\n          if (category != null) 'category': category,\n          if (isActive != null) 'is_active': isActive,\n          if (templates != null)\n            'templates':\n                templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "_event"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 615,
+    "owner": "EventsModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 630,
+    "owner": "EventsModule",
+    "operation": "mapTemplates",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "List<EventTemplateMapping>"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}/templates'",
+      "body: <String, dynamic>{\n          'templates': templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder: (data) {\n          final map =\n              data as Map<String, dynamic>? ?? const <String, dynamic>{};\n          final items = map['items'] as List<dynamic>? ?? const <dynamic>[];\n          return items\n              .whereType<Map<String, dynamic>>()\n              .map(EventTemplateMapping.fromJson)\n              .toList(growable: false);\n        }"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'templates': templates.map((t) => t.toJson()).toList(growable: false),\n        }",
+      "decoder": "(data) {\n          final map =\n              data as Map<String, dynamic>? ?? const <String, dynamic>{};\n          final items = map['items'] as List<dynamic>? ?? const <dynamic>[];\n          return items\n              .whereType<Map<String, dynamic>>()\n              .map(EventTemplateMapping.fromJson)\n              .toList(growable: false);\n        }"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/templates'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 654,
+    "owner": "EventsModule",
+    "operation": "updateStatus",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationEvent"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}/status'",
+      "body: <String, dynamic>{'active': active}",
+      "decoder: _event"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'active': active}",
+      "decoder": "_event"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/status'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 672,
+    "owner": "EventsModule",
+    "operation": "getHistory",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "EventHistoryResult"
+    ],
+    "arguments": [
+      "'/notifications/events/${encodeSegment(id)}/history'",
+      "options: RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder: (data) => EventHistoryResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => EventHistoryResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/events/${encodeSegment(id)}/history'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 704,
+    "owner": "SchedulesModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPage<NotificationSchedule>"
+    ],
+    "arguments": [
+      "'/notifications/schedules'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationPage<NotificationSchedule>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationSchedule.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationSchedule>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationSchedule.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/schedules'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 724,
+    "owner": "SchedulesModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "arguments": [
+      "'/notifications/schedules/${encodeSegment(id)}'",
+      "decoder: _schedule"
+    ],
+    "named": {
+      "decoder": "_schedule"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 747,
+    "owner": "SchedulesModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "arguments": [
+      "'/notifications/schedules'",
+      "body: <String, dynamic>{\n          'name': name,\n          'channel': channel.wireValue,\n          'recipient_type': recipientType.wireValue,\n          'schedule_type': scheduleType.wireValue,\n          if (templateId != null) 'template_id': templateId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (runAt != null) 'run_at': runAt,\n          if (timezone != null) 'timezone': timezone,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n        }",
+      "decoder: _schedule"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'name': name,\n          'channel': channel.wireValue,\n          'recipient_type': recipientType.wireValue,\n          'schedule_type': scheduleType.wireValue,\n          if (templateId != null) 'template_id': templateId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (runAt != null) 'run_at': runAt,\n          if (timezone != null) 'timezone': timezone,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n        }",
+      "decoder": "_schedule"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/schedules'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 789,
+    "owner": "SchedulesModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationSchedule"
+    ],
+    "arguments": [
+      "'/notifications/schedules/${encodeSegment(id)}'",
+      "body: <String, dynamic>{\n          if (name != null) 'name': name,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (status != null) 'status': status.wireValue,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n        }",
+      "decoder: _schedule"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (name != null) 'name': name,\n          if (cronExpression != null) 'cron_expression': cronExpression,\n          if (status != null) 'status': status.wireValue,\n          if (maxRuns != null) 'max_runs': maxRuns,\n          if (variables != null) 'variables': variables,\n        }",
+      "decoder": "_schedule"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 814,
+    "owner": "SchedulesModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/schedules/${encodeSegment(id)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 867,
+    "owner": "QueueModule",
+    "operation": "cancel",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/queue/${encodeSegment(id)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/queue/${encodeSegment(id)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 890,
+    "owner": "QueueModule",
+    "operation": "_list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPage<QueueItem>"
+    ],
+    "arguments": [
+      "path",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'channel': channel?.wireValue,\n            'source': source?.wireValue,\n            'provider': provider?.wireValue,\n            'template_id': templateId,\n            'search': search,\n            'date_from': dateFrom,\n            'date_to': dateTo,\n            'sort_by': sortBy?.wireValue,\n            'sort_dir': sortDir?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationPage<QueueItem>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          QueueItem.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'status': status?.wireValue,\n            'channel': channel?.wireValue,\n            'source': source?.wireValue,\n            'provider': provider?.wireValue,\n            'template_id': templateId,\n            'search': search,\n            'date_from': dateFrom,\n            'date_to': dateTo,\n            'sort_by': sortBy?.wireValue,\n            'sort_dir': sortDir?.wireValue,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<QueueItem>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          QueueItem.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 944,
+    "owner": "DevicesModule",
+    "operation": "register",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationDevice"
+    ],
+    "arguments": [
+      "'/notifications/devices'",
+      "body: <String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder: _device"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder": "_device"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/devices'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 966,
+    "owner": "DevicesModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPage<NotificationDevice>"
+    ],
+    "arguments": [
+      "'/notifications/devices'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/devices'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 991,
+    "owner": "DevicesModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationDevice"
+    ],
+    "arguments": [
+      "'/notifications/devices/${encodeSegment(deviceId)}'",
+      "body: <String, dynamic>{\n          if (deviceToken != null) 'device_token': deviceToken,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder: _device"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (deviceToken != null) 'device_token': deviceToken,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "decoder": "_device"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1006,
+    "owner": "DevicesModule",
+    "operation": "unregister",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/notifications/devices/${encodeSegment(deviceId)}'",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1060,
+    "owner": "PreferencesModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "arguments": [
+      "'/notifications/preferences'",
+      "options: RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder: _preference"
+    ],
+    "named": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "_preference"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1085,
+    "owner": "PreferencesModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "arguments": [
+      "'/notifications/preferences'",
+      "body: <String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "decoder: _preference"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "decoder": "_preference"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/notifications/preferences'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1113,
+    "owner": "PreferencesModule",
+    "operation": "reset",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPreference"
+    ],
+    "arguments": [
+      "'/notifications/preferences/reset'",
+      "body: <String, dynamic>{'user_id': userId}",
+      "decoder: _preference"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'user_id': userId}",
+      "decoder": "_preference"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/preferences/reset'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1124,
+    "owner": "PreferencesModule",
+    "operation": "defaults",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "arguments": [
+      "'/notifications/preferences/defaults'",
+      "decoder: _map"
+    ],
+    "named": {
+      "decoder": "_map"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences/defaults'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1134,
+    "owner": "PreferencesModule",
+    "operation": "timezones",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<String>"
+    ],
+    "arguments": [
+      "'/notifications/preferences/timezones'",
+      "decoder: _stringList"
+    ],
+    "named": {
+      "decoder": "_stringList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences/timezones'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1144,
+    "owner": "PreferencesModule",
+    "operation": "frequencies",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<String>"
+    ],
+    "arguments": [
+      "'/notifications/preferences/frequencies'",
+      "decoder: _stringList"
+    ],
+    "named": {
+      "decoder": "_stringList"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences/frequencies'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1160,
+    "owner": "PreferencesModule",
+    "operation": "_list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPage<NotificationPreference>"
+    ],
+    "arguments": [
+      "path",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'search': search,\n            'channel': channel?.wireValue,\n            'enabled': enabled,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder: (data) => NotificationPage<NotificationPreference>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationPreference.fromJson,\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'search': search,\n            'channel': channel?.wireValue,\n            'enabled': enabled,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "decoder": "(data) => NotificationPage<NotificationPreference>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationPreference.fromJson,\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1227,
+    "owner": "ProvidersModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<NotificationProvider>"
+    ],
+    "arguments": [
+      "'/notifications/providers'",
+      "decoder: (data) {\n          final list = data is List<dynamic>\n              ? data\n              : (data as Map<String, dynamic>?)?['providers']\n                      as List<dynamic>? ??\n                  const <dynamic>[];\n          return list\n              .whereType<Map<String, dynamic>>()\n              .map(NotificationProvider.fromJson)\n              .toList(growable: false);\n        }"
+    ],
+    "named": {
+      "decoder": "(data) {\n          final list = data is List<dynamic>\n              ? data\n              : (data as Map<String, dynamic>?)?['providers']\n                      as List<dynamic>? ??\n                  const <dynamic>[];\n          return list\n              .whereType<Map<String, dynamic>>()\n              .map(NotificationProvider.fromJson)\n              .toList(growable: false);\n        }"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/providers'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1247,
+    "owner": "ProvidersModule",
+    "operation": "status",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "Map<String, dynamic>"
+    ],
+    "arguments": [
+      "'/notifications/providers/status'",
+      "decoder: (data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            data as Map<String, dynamic>? ?? const <String, dynamic>{}"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/providers/status'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1355,
+    "owner": "NotificationModule",
+    "operation": "send",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "arguments": [
+      "'/notifications/send'",
+      "body: <String, dynamic>{\n          'channel': channel.wireValue,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n          if (actionUrl != null) 'action_url': actionUrl,\n          if (imageUrl != null) 'image_url': imageUrl,\n          if (icon != null) 'icon': icon,\n          if (category != null) 'category': category,\n          if (scheduledFor != null) 'scheduled_for': scheduledFor,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: _sendResult"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'channel': channel.wireValue,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (context != null) 'context': context,\n          if (actionUrl != null) 'action_url': actionUrl,\n          if (imageUrl != null) 'image_url': imageUrl,\n          if (icon != null) 'icon': icon,\n          if (category != null) 'category': category,\n          if (scheduledFor != null) 'scheduled_for': scheduledFor,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_sendResult"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/send'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1405,
+    "owner": "NotificationModule",
+    "operation": "broadcast",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "arguments": [
+      "'/notifications/broadcast'",
+      "body: <String, dynamic>{\n          'channel': channel.wireValue,\n          if (targetMode != null) 'target_mode': targetMode.wireValue,\n          if (recipientIds != null) 'recipient_ids': recipientIds,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: _sendResult"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'channel': channel.wireValue,\n          if (targetMode != null) 'target_mode': targetMode.wireValue,\n          if (recipientIds != null) 'recipient_ids': recipientIds,\n          if (templateId != null) 'template_id': templateId,\n          if (title != null) 'subject': title,\n          if (body != null) 'body': body,\n          if (variables != null) 'variables': variables,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_sendResult"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/broadcast'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1435,
+    "owner": "NotificationModule",
+    "operation": "trigger",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "arguments": [
+      "'/notifications/trigger'",
+      "body: <String, dynamic>{\n          'event_key': eventKey,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (dryRun != null) 'dry_run': dryRun,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n        }",
+      "decoder: _sendResult"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'event_key': eventKey,\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (dryRun != null) 'dry_run': dryRun,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n        }",
+      "decoder": "_sendResult"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/trigger'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1565,
+    "owner": "NotificationModule",
+    "operation": "analytics",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "NotificationAnalytics"
+    ],
+    "arguments": [
+      "'/notifications/analytics'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'days': days,\n            'channel': channel?.wireValue ?? 'all',\n          },\n        )",
+      "decoder: (data) => NotificationAnalytics.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'days': days,\n            'channel': channel?.wireValue ?? 'all',\n          },\n        )",
+      "decoder": "(data) => NotificationAnalytics.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/analytics'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 178,
+    "owner": "GatewayModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "PaymentGateway"
+    ],
+    "arguments": [
+      "'/payment/gateway'",
+      "options: RequestOptions(\n          query: <String, Object?>{'gateway': gateway?.wireValue},\n        )",
+      "decoder: (data) => PaymentGateway.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'gateway': gateway?.wireValue},\n        )",
+      "decoder": "(data) => PaymentGateway.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/payment/gateway'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 226,
+    "owner": "HppModule",
+    "operation": "purchase",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/hpp/purchase'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n          if (successCallbackUrl != null)\n            'success_callback_url': successCallbackUrl,\n          if (failureCallbackUrl != null)\n            'failure_callback_url': failureCallbackUrl,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n          if (successCallbackUrl != null)\n            'success_callback_url': successCallbackUrl,\n          if (failureCallbackUrl != null)\n            'failure_callback_url': failureCallbackUrl,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/hpp/purchase'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 261,
+    "owner": "HppModule",
+    "operation": "refund",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/refund'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'transaction_id': transactionId,\n          if (amount != null) 'amount': amount,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (amount != null) 'amount': amount,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/refund'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 297,
+    "owner": "PaymentTransactionsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "PaymentTransaction"
+    ],
+    "arguments": [
+      "'/payment/transaction/${encodeSegment(transactionId)}'",
+      "decoder: (data) => PaymentTransaction.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "decoder": "(data) => PaymentTransaction.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/payment/transaction/${encodeSegment(transactionId)}'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 339,
+    "owner": "StripeModule",
+    "operation": "createPaymentIntent",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "arguments": [
+      "'/stripe/payment-intents'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (order != null) 'order': order.toJson(),\n          'order_id': orderId,\n          if (currency != null) 'currency': currency,\n          if (customerId != null) 'customer_id': customerId,\n          if (captureMethod != null) 'capture_method': captureMethod.wireValue,\n          if (description != null) 'description': description,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: _paymentIntent"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (order != null) 'order': order.toJson(),\n          'order_id': orderId,\n          if (currency != null) 'currency': currency,\n          if (customerId != null) 'customer_id': customerId,\n          if (captureMethod != null) 'capture_method': captureMethod.wireValue,\n          if (description != null) 'description': description,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_paymentIntent"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/payment-intents'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 361,
+    "owner": "StripeModule",
+    "operation": "getPaymentIntent",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "arguments": [
+      "'/stripe/payment-intents/${encodeSegment(piId)}'",
+      "decoder: _paymentIntent"
+    ],
+    "named": {
+      "decoder": "_paymentIntent"
+    },
+    "method": "GET",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 378,
+    "owner": "StripeModule",
+    "operation": "capturePaymentIntent",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "arguments": [
+      "'/stripe/payment-intents/${encodeSegment(piId)}/capture'",
+      "body: <String, dynamic>{\n          if (amountToCapture != null) 'amount_to_capture': amountToCapture,\n        }",
+      "decoder: _paymentIntent"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (amountToCapture != null) 'amount_to_capture': amountToCapture,\n        }",
+      "decoder": "_paymentIntent"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/capture'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 393,
+    "owner": "StripeModule",
+    "operation": "cancelPaymentIntent",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripePaymentIntent"
+    ],
+    "arguments": [
+      "'/stripe/payment-intents/${encodeSegment(piId)}/cancel'",
+      "decoder: _paymentIntent"
+    ],
+    "named": {
+      "decoder": "_paymentIntent"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/cancel'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 408,
+    "owner": "StripeModule",
+    "operation": "createCustomer",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripeCustomer"
+    ],
+    "arguments": [
+      "'/stripe/customers'",
+      "body: <String, dynamic>{\n          if (email != null) 'email': email,\n          if (name != null) 'name': name,\n          if (internalUserId != null) 'internal_user_id': internalUserId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: _customer"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (email != null) 'email': email,\n          if (name != null) 'name': name,\n          if (internalUserId != null) 'internal_user_id': internalUserId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "_customer"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/customers'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 425,
+    "owner": "StripeModule",
+    "operation": "getCustomer",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "StripeCustomer"
+    ],
+    "arguments": [
+      "'/stripe/customers/${encodeSegment(customerId)}'",
+      "decoder: _customer"
+    ],
+    "named": {
+      "decoder": "_customer"
+    },
+    "method": "GET",
+    "pathExpression": "'/stripe/customers/${encodeSegment(customerId)}'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 438,
+    "owner": "StripeModule",
+    "operation": "createSetupIntent",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripeSetupIntent"
+    ],
+    "arguments": [
+      "'/stripe/setup-intents'",
+      "body: <String, dynamic>{\n          if (stripeCustomerId != null) 'stripe_customer_id': stripeCustomerId,\n          if (usage != null) 'usage': usage.wireValue,\n        }",
+      "decoder: (data) => StripeSetupIntent.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (stripeCustomerId != null) 'stripe_customer_id': stripeCustomerId,\n          if (usage != null) 'usage': usage.wireValue,\n        }",
+      "decoder": "(data) => StripeSetupIntent.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/setup-intents'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 468,
+    "owner": "StripeModule",
+    "operation": "createCheckoutSession",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripeCheckoutSession"
+    ],
+    "arguments": [
+      "'/stripe/checkout-sessions'",
+      "body: <String, dynamic>{\n          'mode': mode.wireValue,\n          'line_items':\n              lineItems.map((i) => i.toJson()).toList(growable: false),\n          'success_url': successUrl,\n          'cancel_url': cancelUrl,\n          if (customerId != null) 'customer_id': customerId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder: (data) => StripeCheckoutSession.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'mode': mode.wireValue,\n          'line_items':\n              lineItems.map((i) => i.toJson()).toList(growable: false),\n          'success_url': successUrl,\n          'cancel_url': cancelUrl,\n          if (customerId != null) 'customer_id': customerId,\n          if (metadata != null) 'metadata': metadata,\n        }",
+      "decoder": "(data) => StripeCheckoutSession.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/checkout-sessions'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 501,
+    "owner": "StripeModule",
+    "operation": "createRefund",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StripeRefund"
+    ],
+    "arguments": [
+      "'/stripe/refund'",
+      "options: _idempotency(idempotencyKey, generate: true)",
+      "body: <String, dynamic>{\n          'stripe_payment_intent_id': stripePaymentIntentId,\n          'order_id': orderId,\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (reason != null) 'reason': reason.wireValue,\n        }",
+      "decoder: (data) => StripeRefund.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey, generate: true)",
+      "body": "<String, dynamic>{\n          'stripe_payment_intent_id': stripePaymentIntentId,\n          'order_id': orderId,\n          if (amountMinor != null) 'amount_minor': amountMinor,\n          if (reason != null) 'reason': reason.wireValue,\n        }",
+      "decoder": "(data) => StripeRefund.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/stripe/refund'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 601,
+    "owner": "PaymentModule",
+    "operation": "purchase",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/purchase'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (invoiceId != null) 'invoice_id': invoiceId,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/purchase'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 628,
+    "owner": "PaymentModule",
+    "operation": "reversal",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/reversal'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/reversal'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 656,
+    "owner": "PaymentModule",
+    "operation": "preauthorize",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/preauthorize'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'account_no': accountNo,\n          if (amount != null) 'amount': amount,\n          if (order != null) 'order': order.toJson(),\n          if (currency != null) 'currency': currency,\n          if (referenceId != null) 'reference_id': referenceId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/preauthorize'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 682,
+    "owner": "PaymentModule",
+    "operation": "commit",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/commit'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/commit'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 704,
+    "owner": "PaymentModule",
+    "operation": "cancel",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/cancel'",
+      "options: _idempotency(idempotencyKey)",
+      "body: <String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "_idempotency(idempotencyKey)",
+      "body": "<String, dynamic>{\n          'transaction_id': transactionId,\n          if (description != null) 'description': description,\n        }",
+      "decoder": "_result"
+    },
+    "method": "POST",
+    "pathExpression": "'/payment/cancel'"
+  },
+  {
+    "file": "lib/src/payment/payment_module.dart",
+    "line": 737,
+    "owner": "PaymentModule",
+    "operation": "status",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "PaymentResult"
+    ],
+    "arguments": [
+      "'/payment/status'",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            'reference_id': referenceId,\n            'transaction_id': transactionId,\n          },\n        )",
+      "decoder: _result"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            'reference_id': referenceId,\n            'transaction_id': transactionId,\n          },\n        )",
+      "decoder": "_result"
+    },
+    "method": "GET",
+    "pathExpression": "'/payment/status'"
+  },
+  {
+    "file": "lib/src/realtime/realtime_module.dart",
+    "line": 87,
+    "owner": "RealtimeRestClient",
+    "operation": "publish",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "RealtimePublishResult"
+    ],
+    "arguments": [
+      "'/realtime/publish'",
+      "body: <String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder: _publishResult"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder": "_publishResult"
+    },
+    "method": "POST",
+    "pathExpression": "'/realtime/publish'"
+  },
+  {
+    "file": "lib/src/realtime/realtime_module.dart",
+    "line": 107,
+    "owner": "RealtimeRestClient",
+    "operation": "broadcast",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "RealtimePublishResult"
+    ],
+    "arguments": [
+      "'/realtime/broadcast'",
+      "body: <String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder: _publishResult"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'channel': channel,\n          'event': event,\n          if (data != null) 'data': data,\n        }",
+      "decoder": "_publishResult"
+    },
+    "method": "POST",
+    "pathExpression": "'/realtime/broadcast'"
+  },
+  {
+    "file": "lib/src/realtime/realtime_module.dart",
+    "line": 122,
+    "owner": "RealtimeRestClient",
+    "operation": "presence",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "RealtimePresenceListResult"
+    ],
+    "arguments": [
+      "'/realtime/presence/${encodeSegment(channel)}'",
+      "decoder: (data) => RealtimePresenceListResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "decoder": "(data) => RealtimePresenceListResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/realtime/presence/${encodeSegment(channel)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 203,
+    "owner": "BucketModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "arguments": [
+      "'/storage/buckets'",
+      "body: request.toJson()",
+      "decoder: _bucket"
+    ],
+    "named": {
+      "body": "request.toJson()",
+      "decoder": "_bucket"
+    },
+    "method": "POST",
+    "pathExpression": "'/storage/buckets'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 215,
+    "owner": "BucketModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<StorageBucket>"
+    ],
+    "arguments": [
+      "'/storage/buckets'",
+      "decoder: (data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(StorageBucket.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => (data as List<dynamic>? ?? const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(StorageBucket.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/storage/buckets'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 229,
+    "owner": "BucketModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "arguments": [
+      "'/storage/buckets/${encodeSegment(bucketId)}'",
+      "decoder: _bucket"
+    ],
+    "named": {
+      "decoder": "_bucket"
+    },
+    "method": "GET",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 243,
+    "owner": "BucketModule",
+    "operation": "update",
+    "callee": "patch",
+    "target": "_client",
+    "typeArguments": [
+      "StorageBucket"
+    ],
+    "arguments": [
+      "'/storage/buckets/${encodeSegment(bucketId)}'",
+      "body: request.toJson()",
+      "decoder: _bucket"
+    ],
+    "named": {
+      "body": "request.toJson()",
+      "decoder": "_bucket"
+    },
+    "method": "PATCH",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 255,
+    "owner": "BucketModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "StorageActionResult"
+    ],
+    "arguments": [
+      "'/storage/buckets/${encodeSegment(bucketId)}'",
+      "decoder: (data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 331,
+    "owner": "FileModule",
+    "operation": "upload",
+    "callee": "postMultipart",
+    "target": "_client",
+    "typeArguments": [
+      "StorageFile"
+    ],
+    "arguments": [
+      "'/storage/files/upload'",
+      "files: <http.MultipartFile>[file]",
+      "fields: options.toFields()",
+      "decoder: _file"
+    ],
+    "named": {
+      "files": "<http.MultipartFile>[file]",
+      "fields": "options.toFields()",
+      "decoder": "_file"
+    },
+    "method": "POST",
+    "pathExpression": "'/storage/files/upload'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 349,
+    "owner": "FileModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "ListFilesResult"
+    ],
+    "arguments": [
+      "'/storage/buckets/${encodeSegment(bucketId)}/files'",
+      "options: RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder: (data) => ListFilesResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          query: <String, Object?>{'limit': limit, 'offset': offset},\n        )",
+      "decoder": "(data) => ListFilesResult.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "GET",
+    "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}/files'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 365,
+    "owner": "FileModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "StorageFile"
+    ],
+    "arguments": [
+      "'/storage/files/${encodeSegment(fileId)}'",
+      "decoder: _file"
+    ],
+    "named": {
+      "decoder": "_file"
+    },
+    "method": "GET",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 379,
+    "owner": "FileModule",
+    "operation": "delete",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "StorageActionResult"
+    ],
+    "arguments": [
+      "'/storage/files/${encodeSegment(fileId)}'",
+      "decoder: (data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            StorageActionResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 398,
+    "owner": "FileModule",
+    "operation": "download",
+    "callee": "get",
+    "target": "http",
+    "typeArguments": null,
+    "arguments": [
+      "Uri.parse(file.cdnUrl)"
+    ],
+    "named": {},
+    "method": "GET",
+    "pathExpression": "Uri.parse(file.cdnUrl)",
+    "transport": "absolute URL through package:http"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 450,
+    "owner": "ChunkedUploadModule",
+    "operation": "create",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "arguments": [
+      "'/storage/uploads'",
+      "body: <String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "'/storage/uploads'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 469,
+    "owner": "ChunkedUploadModule",
+    "operation": "status",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "arguments": [
+      "'/storage/uploads/${encodeSegment(uploadId)}'",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "GET",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'"
+  }
+]

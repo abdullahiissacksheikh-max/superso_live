@@ -1,0 +1,83 @@
+{
+  "exportedNames": 347,
+  "publicEntrypoints": 1,
+  "shippedLibraries": 53,
+  "rootByKind": {
+    "class": 253,
+    "enum": 52,
+    "typedef": 5,
+    "function": 32,
+    "variable": 5
+  },
+  "explicitMembers": {
+    "constructor": 366,
+    "method": 561,
+    "field": 1191,
+    "enumValue": 227,
+    "getter": 91,
+    "operator": 5
+  },
+  "serializerImplementations": 106,
+  "directSdkHttpSites": 199,
+  "concreteHttpRows": 251,
+  "dynamicAbsoluteHttpRows": 1,
+  "normalizedVerbAndPathShapes": 248,
+  "domains": {
+    "ai": {
+      "rootExports": 15,
+      "directSites": 1,
+      "concreteHttpRows": 1,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 1
+    },
+    "auth": {
+      "rootExports": 31,
+      "directSites": 34,
+      "concreteHttpRows": 36,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 36
+    },
+    "database": {
+      "rootExports": 37,
+      "directSites": 19,
+      "concreteHttpRows": 19,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 17
+    },
+    "media": {
+      "rootExports": 78,
+      "directSites": 60,
+      "concreteHttpRows": 105,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 105
+    },
+    "notification": {
+      "rootExports": 47,
+      "directSites": 51,
+      "concreteHttpRows": 57,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 56
+    },
+    "payment": {
+      "rootExports": 29,
+      "directSites": 19,
+      "concreteHttpRows": 19,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 19
+    },
+    "realtime": {
+      "rootExports": 26,
+      "directSites": 3,
+      "concreteHttpRows": 3,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 3
+    },
+    "storage": {
+      "rootExports": 38,
+      "directSites": 12,
+      "concreteHttpRows": 11,
+      "dynamicAbsoluteHttpRows": 1,
+      "routeShapes": 11
+    }
+  }
+}

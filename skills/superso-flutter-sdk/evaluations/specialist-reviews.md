@@ -1,0 +1,14 @@
+> Historical 0.5.1 evaluation, preserved 2026-12-07. These results do not verify 0.5.2, 0.5.3, 0.5.4 or 0.6.0. See [current verification](verification-0.6.0.md).
+
+# Additional specialist review evidence
+
+| Specialist | Scope and finding | Resolution |
+|---|---|---|
+| flutter04 | All 77 event names, Dart symbols and source lines match the ordered `MediaEvents.all` set. Room stream getters connect before listening and invalid event/type casts surface on the stream. Waiting entry is nullable independently of admission. Evidence in `media_events.dart:273–351`, `media_module.dart:1979–2025` and `media_types.dart:1295–1342`. | Updated [media](../references/media.md) and [wire inventory](../inventories/media-contracts.json). |
+| flutter05 | Multipart parts, direct CDN download and status polling match source. Watch uses decoded data and ends on thrown error. The socket getter can connect during backoff and debug logging can include the full upgrade URI. Evidence in `storage_module.dart:149–181,308–338,396–410,465–501,594–600` and `realtime_socket.dart:149–180,216–230,291–318`. | Updated [storage](../references/storage.md) and [wire inventory](../inventories/storage-events.json). |
+| flutter06 | Inbox, template test send, trigger dry run, device registration and wire keys match source. The decoder preserves raw extra fields without guaranteeing specific server-provided fields. Evidence in `notification_module.dart:95–343,349–461,961–1050,1368–1504` and `notification_types.dart:1423–1443`. | Source review passed. The [notification guide](../references/notifications.md) identifies raw fields as examples. |
+| flutter07 | Nineteen relative routes, versioned base, Stripe Checkout and checked example envelopes match source. The wallet pollers inspect only `response.data`. Evidence in `payment_module.dart:369–400,649–654,676–682` and `payment_types.dart:619–626,694–711`. | Updated [payment polling and citations](../references/payments.md). |
+| flutter08 | Role DTOs, static providers, model notes, error routing and single chat dispatch match source. A pending send can append a reply after clear/reset. Evidence in `ai_module.dart:57–127,205–227,327–349,363–456,472–536,573–653`. | Updated [conversation guidance](../references/ai-gateways.md). |
+| flutter09 | Injection, ownership, retry, interceptors and platform claims match source. Nullable raw decode mismatches return null and pre-cancelled sends may dispatch. The disposal guard covers shared HTTP. Evidence in `superso_flutter_sdk.dart:90–120,190–197`, `superso_http_client.dart:146–170,239–265,323–334,370–420` and `storage_module.dart:396–410`. | Updated [transport reference](../references/transport-and-errors.md) and verified both behaviors in the [core mock](../examples/test/core_test.dart). |
+
+These are targeted source reviews. The [independent QA](10-independent-qa.md) and [fresh fixture](fresh-acceptance.md) record separate test results.

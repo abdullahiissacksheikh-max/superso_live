@@ -1,0 +1,43 @@
+ARCH01 create collection app_roles (alice)                            201  {"success":true,"message":"collection created","data":{"id":"<uuid>","path":"app_roles","name":"app_roles","document_count":0,"siz
+ARCH01 create collection notes (alice)                                201  {"success":true,"message":"collection created","data":{"id":"<uuid>","path":"notes","name":"notes","document_count":0,"size_bytes"
+ARCH01 RULES[after collection create] app_roles {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01 RULES[after collection create] notes {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01DEBUG evaluate coll=app_roles op=create expr="auth" uid=true -> true
+ARCH01 alice writes app_roles/<alice> {role:admin} (default rules)    201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"dba1aa13-d541-4e51-9543-e8fe0d5f9e36","collection":"a
+ARCH01DEBUG evaluate coll=app_roles op=update expr="auth" uid=true -> true
+ARCH01 bob overwrites app_roles/<alice> {role:student}                200  {"success":true,"message":"document updated","data":{"id":"<uuid>","doc_id":"dba1aa13-d541-4e51-9543-e8fe0d5f9e36","collection":"a
+ARCH01DEBUG evaluate coll=notes op=create expr="auth" uid=true -> true
+ARCH01 alice creates notes/a1                                         201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"a1","collection":"notes","path":"notes/a1","data":{"o
+ARCH01DEBUG evaluate coll=notes op=read expr="auth" uid=true -> true
+ARCH01 bob reads notes/a1 (alice's)                                   200  {"success":true,"message":"document loaded","data":{"id":"<uuid>","doc_id":"a1","collection":"notes","path":"notes/a1","data":{"ow
+ARCH01DEBUG evaluate coll=notes op=list expr="auth" uid=true -> true
+ARCH01 bob lists notes                                                200  {"success":true,"message":"documents loaded","data":{"documents":[{"id":"<uuid>","doc_id":"a1","collection":"notes","path":"notes/
+ARCH01DEBUG evaluate coll=notes op=delete expr="auth" uid=true -> true
+ARCH01 bob deletes notes/a1                                           200  {"success":true,"message":"document deleted"}
+ARCH01DEBUG evaluate coll=notes op=list expr="auth" uid=false -> false
+ARCH01 key only (no user) reads notes                                 200  {"success":true,"message":"documents loaded","data":{"documents":[],"total":0,"has_more":false}}
+ARCH01 RULES[before custom rules] app_roles {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01 RULES[before custom rules] notes {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01 RULES[set owner] app_roles {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01 RULES[set owner] notes {"read": "owner", "write": "owner"} v2 deployed=true
+ARCH01DEBUG evaluate coll=notes op=create expr="owner" uid=true -> false
+ARCH01 rule "owner": alice creates notes/a2 (her own)                 201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"a2-owner","collection":"notes","path":"notes/a2-owner
+ARCH01 RULES[set admin] app_roles {"read": "auth", "write": "auth"} v1 deployed=true
+ARCH01 RULES[set admin] notes {"read": "admin", "write": "admin"} v3 deployed=true
+ARCH01DEBUG evaluate coll=notes op=create expr="admin" uid=true -> false
+ARCH01 rule "admin": alice creates notes/a2 (her own)                 201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"a2-admin","collection":"notes","path":"notes/a2-admin
+ARCH01DEBUG evaluate coll=notes op=create expr=false uid=false -> false
+ARCH01 deny-all: key only creates notes/d1                            201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"d1","collection":"notes","path":"notes/d1","data":{"s
+ARCH01DEBUG evaluate coll=notes op=read expr=false uid=false -> false
+ARCH01 deny-all: key only reads notes/a2-owner                        200  {"success":true,"message":"document loaded","data":{"id":"<uuid>","doc_id":"a2-owner","collection":"notes","path":"notes/a2-owner"
+ARCH01DEBUG evaluate coll=notes op=list expr=false uid=false -> false
+ARCH01 deny-all: key only queries notes                               200  {"success":true,"message":"query executed","data":{"documents":[{"id":"<uuid>","doc_id":"d1","collection":"notes","path":"notes/d1
+ARCH01DEBUG evaluate coll=notes op=delete expr=false uid=false -> false
+ARCH01 deny-all: key only deletes notes/a2-owner                      200  {"success":true,"message":"document deleted"}
+ARCH01DEBUG evaluate coll=notes op=create expr=false uid=false -> false
+ARCH01 deny-all: key only batch-creates notes                         200  {"success":true,"message":"batch complete","data":{"succeeded":0,"failed":1,"errors":["op[0]: create on \"notes\" denied by security rules"]}}
+ARCH01DEBUG evaluate coll=notes op=create expr="public" uid=false -> true
+ARCH01 rule public: key only creates notes/k1                         201  {"success":true,"message":"document created","data":{"id":"<uuid>","doc_id":"k1","collection":"notes","path":"notes/k1","data":{"x
+--- PASS: TestArch01DatabasePolicyBoundary (0.26s)
+PASS
+ok  	superso.io/core/internal/modules/extauth/tests	1.779s

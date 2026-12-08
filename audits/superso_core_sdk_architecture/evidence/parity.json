@@ -1,0 +1,4181 @@
+{
+ "rows": [
+  {
+   "src": "internal/modules/ai/sdk/routes/sdk_routes.go:27",
+   "method": "POST",
+   "path": "/v1/ai/chat",
+   "n": "/ai/chat",
+   "auth": "write",
+   "js": [
+    "IChatModule.[signature]",
+    "IChatModule.complete",
+    "IChatModule.create",
+    "IConversationSession.send"
+   ],
+   "fl": [
+    "AIModule.chat"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:99",
+   "method": "POST",
+   "path": "/v1/database/query",
+   "n": "/database/query",
+   "auth": "read+optional JWT",
+   "js": [
+    "executeQuery"
+   ],
+   "fl": [
+    "DatabaseModule.query",
+    "QueryBuilder.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:101",
+   "method": "POST",
+   "path": "/v1/database/count",
+   "n": "/database/count",
+   "auth": "read+optional JWT",
+   "js": [
+    "executeCount"
+   ],
+   "fl": [
+    "QueryBuilder.count"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:103",
+   "method": "POST",
+   "path": "/v1/database/exists",
+   "n": "/database/exists",
+   "auth": "read+optional JWT",
+   "js": [
+    "DocumentsModule.exists",
+    "executeExists"
+   ],
+   "fl": [
+    "DocumentsModule.exists",
+    "QueryBuilder.exists"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:105",
+   "method": "POST",
+   "path": "/v1/database/batch",
+   "n": "/database/batch",
+   "auth": "write+optional JWT",
+   "js": [
+    "BatchBuilder.commit"
+   ],
+   "fl": [
+    "DatabaseModule.batch"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:107",
+   "method": "POST",
+   "path": "/v1/database/bulk",
+   "n": "/database/bulk",
+   "auth": "write+optional JWT",
+   "js": [
+    "bulkUpsert"
+   ],
+   "fl": [
+    "DatabaseModule.bulkUpsert"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:115",
+   "method": "GET",
+   "path": "/v1/database/collections",
+   "n": "/database/collections",
+   "auth": "read+optional JWT",
+   "js": [
+    "CollectionsModule.list"
+   ],
+   "fl": [
+    "CollectionsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:116",
+   "method": "POST",
+   "path": "/v1/database/collections",
+   "n": "/database/collections",
+   "auth": "write+optional JWT",
+   "js": [
+    "CollectionsModule.create"
+   ],
+   "fl": [
+    "CollectionsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:125",
+   "method": "GET",
+   "path": "/v1/database/collections/:collection/documents/",
+   "n": "/database/collections/{p}/documents",
+   "auth": "read+optional JWT",
+   "js": [
+    "DocumentsModule.list"
+   ],
+   "fl": [
+    "DocumentsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:126",
+   "method": "POST",
+   "path": "/v1/database/collections/:collection/documents/",
+   "n": "/database/collections/{p}/documents",
+   "auth": "write+optional JWT",
+   "js": [
+    "DocumentsModule.create"
+   ],
+   "fl": [
+    "DocumentsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:127",
+   "method": "GET",
+   "path": "/v1/database/collections/:collection/documents/:docId",
+   "n": "/database/collections/{p}/documents/{p}",
+   "auth": "read+optional JWT",
+   "js": [
+    "DocumentsModule.get"
+   ],
+   "fl": [
+    "DocumentsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:128",
+   "method": "PUT",
+   "path": "/v1/database/collections/:collection/documents/:docId",
+   "n": "/database/collections/{p}/documents/{p}",
+   "auth": "write+optional JWT",
+   "js": [
+    "DocumentsModule.set"
+   ],
+   "fl": [
+    "DocumentsModule.set"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:129",
+   "method": "PATCH",
+   "path": "/v1/database/collections/:collection/documents/:docId",
+   "n": "/database/collections/{p}/documents/{p}",
+   "auth": "write+optional JWT",
+   "js": [
+    "DocumentsModule.update"
+   ],
+   "fl": [
+    "DocumentsModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:130",
+   "method": "DELETE",
+   "path": "/v1/database/collections/:collection/documents/:docId",
+   "n": "/database/collections/{p}/documents/{p}",
+   "auth": "delete+optional JWT",
+   "js": [
+    "DocumentsModule.delete"
+   ],
+   "fl": [
+    "DocumentsModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:131",
+   "method": "POST",
+   "path": "/v1/database/collections/:collection/documents/:docId/restore",
+   "n": "/database/collections/{p}/documents/{p}/restore",
+   "auth": "write+optional JWT",
+   "js": [
+    "DocumentsModule.restore"
+   ],
+   "fl": [
+    "DocumentsModule.restore"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:135",
+   "method": "GET",
+   "path": "/v1/database/collections/:collection",
+   "n": "/database/collections/{p}",
+   "auth": "read+optional JWT",
+   "js": [
+    "CollectionsModule.get"
+   ],
+   "fl": [
+    "CollectionsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:136",
+   "method": "PATCH",
+   "path": "/v1/database/collections/:collection",
+   "n": "/database/collections/{p}",
+   "auth": "write+optional JWT",
+   "js": [
+    "CollectionsModule.rename"
+   ],
+   "fl": [
+    "CollectionsModule.rename"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:137",
+   "method": "DELETE",
+   "path": "/v1/database/collections/:collection",
+   "n": "/database/collections/{p}",
+   "auth": "delete+optional JWT",
+   "js": [
+    "CollectionsModule.delete"
+   ],
+   "fl": [
+    "CollectionsModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:150",
+   "method": "GET",
+   "path": "/v1/database/:collection",
+   "n": "/database/{p}",
+   "auth": "read+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:151",
+   "method": "POST",
+   "path": "/v1/database/:collection",
+   "n": "/database/{p}",
+   "auth": "write+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:154",
+   "method": "GET",
+   "path": "/v1/database/:collection/:docId",
+   "n": "/database/{p}/{p}",
+   "auth": "read+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:155",
+   "method": "POST",
+   "path": "/v1/database/:collection/:docId",
+   "n": "/database/{p}/{p}",
+   "auth": "write+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:156",
+   "method": "PUT",
+   "path": "/v1/database/:collection/:docId",
+   "n": "/database/{p}/{p}",
+   "auth": "write+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:157",
+   "method": "PATCH",
+   "path": "/v1/database/:collection/:docId",
+   "n": "/database/{p}/{p}",
+   "auth": "write+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:158",
+   "method": "DELETE",
+   "path": "/v1/database/:collection/:docId",
+   "n": "/database/{p}/{p}",
+   "auth": "delete+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/database/sdk/routes/sdk_routes.go:161",
+   "method": "POST",
+   "path": "/v1/database/:collection/:docId/restore",
+   "n": "/database/{p}/{p}/restore",
+   "auth": "write+optional JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:93",
+   "method": "POST",
+   "path": "/v1/auth/register",
+   "n": "/auth/register",
+   "auth": "write",
+   "js": [
+    "AuthModule.register",
+    "SessionModule.register"
+   ],
+   "fl": [
+    "AuthModule.register",
+    "SessionModule.register"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:94",
+   "method": "POST",
+   "path": "/v1/auth/login",
+   "n": "/auth/login",
+   "auth": "write",
+   "js": [
+    "AuthModule.login",
+    "SessionModule.login"
+   ],
+   "fl": [
+    "AuthModule.login",
+    "SessionModule.login"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:95",
+   "method": "POST",
+   "path": "/v1/auth/logout",
+   "n": "/auth/logout",
+   "auth": "write",
+   "js": [
+    "AuthModule.logout",
+    "SessionModule.logout"
+   ],
+   "fl": [
+    "AuthModule.logout",
+    "SessionModule.logout"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:96",
+   "method": "POST",
+   "path": "/v1/auth/refresh",
+   "n": "/auth/refresh",
+   "auth": "read",
+   "js": [
+    "AuthModule.refresh",
+    "SessionModule.refresh"
+   ],
+   "fl": [
+    "AuthModule.refresh",
+    "SessionModule.refresh"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:99",
+   "method": "GET",
+   "path": "/v1/auth/me",
+   "n": "/auth/me",
+   "auth": "read+user JWT",
+   "js": [
+    "AuthModule.me",
+    "SessionModule.me"
+   ],
+   "fl": [
+    "AuthModule.me",
+    "SessionModule.me"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:100",
+   "method": "PATCH",
+   "path": "/v1/auth/profile",
+   "n": "/auth/profile",
+   "auth": "write+user JWT",
+   "js": [
+    "ProfileModule.update"
+   ],
+   "fl": [
+    "ProfileModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:101",
+   "method": "DELETE",
+   "path": "/v1/auth/account",
+   "n": "/auth/account",
+   "auth": "delete+user JWT",
+   "js": [
+    "AuthModule.deleteAccount",
+    "SessionModule.deleteAccount"
+   ],
+   "fl": [
+    "AuthModule.deleteAccount",
+    "SessionModule.deleteAccount"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:105",
+   "method": "POST",
+   "path": "/v1/auth/email/register",
+   "n": "/auth/email/register",
+   "auth": "write",
+   "js": [
+    "EmailModule.register"
+   ],
+   "fl": [
+    "EmailModule.register"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:106",
+   "method": "POST",
+   "path": "/v1/auth/email/login",
+   "n": "/auth/email/login",
+   "auth": "write",
+   "js": [
+    "EmailModule.login"
+   ],
+   "fl": [
+    "EmailModule.login"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:107",
+   "method": "POST",
+   "path": "/v1/auth/email/send-verification",
+   "n": "/auth/email/send-verification",
+   "auth": "write",
+   "js": [
+    "EmailModule.sendVerification"
+   ],
+   "fl": [
+    "EmailModule.sendVerification"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:108",
+   "method": "POST",
+   "path": "/v1/auth/email/verify",
+   "n": "/auth/email/verify",
+   "auth": "write",
+   "js": [
+    "EmailModule.verify"
+   ],
+   "fl": [
+    "EmailModule.verify"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:109",
+   "method": "POST",
+   "path": "/v1/auth/email/change",
+   "n": "/auth/email/change",
+   "auth": "write+user JWT",
+   "js": [
+    "EmailModule.change"
+   ],
+   "fl": [
+    "EmailModule.change"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:110",
+   "method": "POST",
+   "path": "/v1/auth/email/confirm-change",
+   "n": "/auth/email/confirm-change",
+   "auth": "write+user JWT",
+   "js": [
+    "EmailModule.confirmChange"
+   ],
+   "fl": [
+    "EmailModule.confirmChange"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:111",
+   "method": "POST",
+   "path": "/v1/auth/email/forgot-password",
+   "n": "/auth/email/forgot-password",
+   "auth": "write",
+   "js": [
+    "PasswordModule.forgot"
+   ],
+   "fl": [
+    "PasswordModule.forgot"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:112",
+   "method": "POST",
+   "path": "/v1/auth/email/reset-password",
+   "n": "/auth/email/reset-password",
+   "auth": "write",
+   "js": [
+    "PasswordModule.reset"
+   ],
+   "fl": [
+    "PasswordModule.reset"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:113",
+   "method": "POST",
+   "path": "/v1/auth/email/send-otp",
+   "n": "/auth/email/send-otp",
+   "auth": "write",
+   "js": [
+    "EmailModule.sendOTP"
+   ],
+   "fl": [
+    "EmailModule.sendOtp"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:114",
+   "method": "POST",
+   "path": "/v1/auth/email/verify-otp",
+   "n": "/auth/email/verify-otp",
+   "auth": "write",
+   "js": [
+    "EmailModule.verifyOTP"
+   ],
+   "fl": [
+    "EmailModule.verifyOtp"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:118",
+   "method": "POST",
+   "path": "/v1/auth/phone/send-otp",
+   "n": "/auth/phone/send-otp",
+   "auth": "write",
+   "js": [
+    "PhoneModule.sendOTP"
+   ],
+   "fl": [
+    "PhoneModule.sendOtp"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:119",
+   "method": "POST",
+   "path": "/v1/auth/phone/verify-otp",
+   "n": "/auth/phone/verify-otp",
+   "auth": "write",
+   "js": [
+    "PhoneModule.verifyOTP"
+   ],
+   "fl": [
+    "PhoneModule.verifyOtp"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:120",
+   "method": "POST",
+   "path": "/v1/auth/phone/login",
+   "n": "/auth/phone/login",
+   "auth": "write",
+   "js": [
+    "PhoneModule.login"
+   ],
+   "fl": [
+    "PhoneModule.login"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:121",
+   "method": "POST",
+   "path": "/v1/auth/phone/change",
+   "n": "/auth/phone/change",
+   "auth": "write+user JWT",
+   "js": [
+    "PhoneModule.change"
+   ],
+   "fl": [
+    "PhoneModule.change"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:122",
+   "method": "POST",
+   "path": "/v1/auth/phone/confirm-change",
+   "n": "/auth/phone/confirm-change",
+   "auth": "write+user JWT",
+   "js": [
+    "PhoneModule.confirmChange"
+   ],
+   "fl": [
+    "PhoneModule.confirmChange"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:142",
+   "method": "GET",
+   "path": "/v1/auth/devices",
+   "n": "/auth/devices",
+   "auth": "read+user JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:143",
+   "method": "POST",
+   "path": "/v1/auth/devices/:id/trust",
+   "n": "/auth/devices/{p}/trust",
+   "auth": "write+user JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:144",
+   "method": "DELETE",
+   "path": "/v1/auth/devices/:id/trust",
+   "n": "/auth/devices/{p}/trust",
+   "auth": "delete+user JWT",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:150",
+   "method": "GET",
+   "path": "/v1/users/",
+   "n": "/users",
+   "auth": "read+users:admin",
+   "js": [
+    "UserModule.list"
+   ],
+   "fl": [
+    "UserModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:151",
+   "method": "POST",
+   "path": "/v1/users/disable",
+   "n": "/users/disable",
+   "auth": "write+users:admin",
+   "js": [
+    "UserModule.disable"
+   ],
+   "fl": [
+    "UserModule.disable"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:152",
+   "method": "POST",
+   "path": "/v1/users/enable",
+   "n": "/users/enable",
+   "auth": "write+users:admin",
+   "js": [
+    "UserModule.enable"
+   ],
+   "fl": [
+    "UserModule.enable"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:153",
+   "method": "GET",
+   "path": "/v1/users/:id",
+   "n": "/users/{p}",
+   "auth": "read+users:admin",
+   "js": [
+    "UserModule.get"
+   ],
+   "fl": [
+    "UserModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:154",
+   "method": "PATCH",
+   "path": "/v1/users/:id",
+   "n": "/users/{p}",
+   "auth": "write+users:admin",
+   "js": [
+    "UserModule.update"
+   ],
+   "fl": [
+    "UserModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:155",
+   "method": "DELETE",
+   "path": "/v1/users/:id",
+   "n": "/users/{p}",
+   "auth": "delete+users:admin",
+   "js": [
+    "UserModule.delete"
+   ],
+   "fl": [
+    "UserModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:27",
+   "method": "GET",
+   "path": "/v1/media/signal",
+   "n": "/media/signal",
+   "auth": "read, h.SignalUpgrade, websocket.New(h.S",
+   "js": [
+    "MediaConnection.buildUrl",
+    "MediaConnection.connect",
+    "MediaConnection.connectionState",
+    "MediaConnection.disconnect",
+    "MediaConnection.info",
+    "MediaConnection.isConnected",
+    "MediaConnection.mediaConstraints",
+    "MediaConnection.on",
+    "MediaConnection.restartIce",
+    "MediaConnection.sendAnswer",
+    "MediaConnection.sendIceCandidate",
+    "MediaConnection.sendOffer",
+    "MediaConnection.sendTrackInfo",
+    "MediaSocketLike.close",
+    "MediaSocketLike.send",
+    "WebSocketModule.connect",
+    "WebSocketModule.disconnect",
+    "WebSocketModule.info",
+    "WebSocketModule.isConnected",
+    "WebSocketModule.mediaConstraints",
+    "WebSocketModule.onAnswer",
+    "WebSocketModule.onAuthMissing",
+    "WebSocketModule.onClose",
+    "WebSocketModule.onDisconnect",
+    "WebSocketModule.onError",
+    "WebSocketModule.onIceCandidate",
+    "WebSocketModule.onOffer",
+    "WebSocketModule.onOpen",
+    "WebSocketModule.onReady",
+    "WebSocketModule.onReconnectFailed",
+    "WebSocketModule.onReconnected",
+    "WebSocketModule.onReconnecting",
+    "WebSocketModule.onTerminated",
+    "WebSocketModule.restartIce",
+    "WebSocketModule.sendAnswer",
+    "WebSocketModule.sendIceCandidate",
+    "WebSocketModule.sendOffer",
+    "WebSocketModule.sendTrackInfo"
+   ],
+   "fl": [],
+   "status": "JS only",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:71",
+   "method": "GET",
+   "path": "/v1/media/overview",
+   "n": "/media/overview",
+   "auth": "R(h.Overview)...",
+   "js": [
+    "MediaAnalyticsModule.overview"
+   ],
+   "fl": [
+    "MediaModule.overview"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:72",
+   "method": "GET",
+   "path": "/v1/media/usage",
+   "n": "/media/usage",
+   "auth": "R(h.Usage)...",
+   "js": [
+    "UsageModule.get"
+   ],
+   "fl": [
+    "MediaModule.usage"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:73",
+   "method": "GET",
+   "path": "/v1/media/settings",
+   "n": "/media/settings",
+   "auth": "R(h.GetSettings)...",
+   "js": [
+    "SettingsModule.get"
+   ],
+   "fl": [
+    "MediaModule.getSettings"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:74",
+   "method": "PUT",
+   "path": "/v1/media/settings",
+   "n": "/media/settings",
+   "auth": "D(h.UpdateSettings)...",
+   "js": [
+    "SettingsModule.update"
+   ],
+   "fl": [
+    "MediaModule.updateSettings"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:80",
+   "method": "GET",
+   "path": "/v1/media/participants",
+   "n": "/media/participants",
+   "auth": "R(h.ListProjectParticipants)...",
+   "js": [
+    "ParticipantsModule.list"
+   ],
+   "fl": [
+    "MediaParticipantsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:81",
+   "method": "GET",
+   "path": "/v1/media/participants/:participantId",
+   "n": "/media/participants/{p}",
+   "auth": "R(h.ParticipantDetail)...",
+   "js": [
+    "ParticipantsModule.get"
+   ],
+   "fl": [
+    "MediaParticipantsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:82",
+   "method": "PATCH",
+   "path": "/v1/media/participants/:participantId/telemetry",
+   "n": "/media/participants/{p}/telemetry",
+   "auth": "W(h.Telemetry)...",
+   "js": [
+    "TelemetryModule.push"
+   ],
+   "fl": [
+    "MediaParticipantsModule.pushTelemetry"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:85",
+   "method": "GET",
+   "path": "/v1/media/sessions",
+   "n": "/media/sessions",
+   "auth": "R(h.ListSessions)...",
+   "js": [
+    "SessionsModule.list"
+   ],
+   "fl": [
+    "MediaSessionsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:86",
+   "method": "POST",
+   "path": "/v1/media/sessions",
+   "n": "/media/sessions",
+   "auth": "W(h.CreateSession)...",
+   "js": [
+    "SessionsModule.create"
+   ],
+   "fl": [
+    "MediaSessionsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:87",
+   "method": "GET",
+   "path": "/v1/media/sessions/by-join-token",
+   "n": "/media/sessions/by-join-token",
+   "auth": "R(h.SessionByJoinToken)...",
+   "js": [
+    "SessionsModule.resolveJoinToken"
+   ],
+   "fl": [
+    "MediaSessionsModule.byJoinToken"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:88",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId",
+   "n": "/media/sessions/{p}",
+   "auth": "R(S, h.GetSession)...",
+   "js": [
+    "SessionsModule.get"
+   ],
+   "fl": [
+    "MediaSessionsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:89",
+   "method": "PATCH",
+   "path": "/v1/media/sessions/:sessionId",
+   "n": "/media/sessions/{p}",
+   "auth": "W(S, U, H, h.UpdateSession)...",
+   "js": [
+    "SessionsModule.update"
+   ],
+   "fl": [
+    "MediaSessionsModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:90",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/start",
+   "n": "/media/sessions/{p}/start",
+   "auth": "W(S, h.StartSession)...",
+   "js": [
+    "SessionsModule.start"
+   ],
+   "fl": [
+    "MediaSessionsModule.start"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:91",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/end",
+   "n": "/media/sessions/{p}/end",
+   "auth": "W(S, U, H, h.EndSession)...",
+   "js": [
+    "SessionsModule.end"
+   ],
+   "fl": [
+    "MediaSessionsModule.end"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:92",
+   "method": "DELETE",
+   "path": "/v1/media/sessions/:sessionId",
+   "n": "/media/sessions/{p}",
+   "auth": "W(S, U, H, h.CancelSession)...",
+   "js": [
+    "SessionsModule.delete"
+   ],
+   "fl": [
+    "MediaSessionsModule.cancel"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:97",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/join",
+   "n": "/media/sessions/{p}/join",
+   "auth": "W(S, h.Join)...",
+   "js": [
+    "SessionsModule.join"
+   ],
+   "fl": [
+    "MediaSessionsModule.join"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:98",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/participants",
+   "n": "/media/sessions/{p}/participants",
+   "auth": "R(S, h.ListSessionParticipants)...",
+   "js": [
+    "SessionsModule.participants"
+   ],
+   "fl": [
+    "MediaSessionsModule.participants"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:99",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/speakers",
+   "n": "/media/sessions/{p}/speakers",
+   "auth": "R(S, h.ActiveSpeakers)...",
+   "js": [
+    "SpeakersModule.list"
+   ],
+   "fl": [
+    "MediaSessionsModule.speakers"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:100",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/timeline",
+   "n": "/media/sessions/{p}/timeline",
+   "auth": "R(S, h.Timeline)...",
+   "js": [
+    "SessionsModule.timeline"
+   ],
+   "fl": [
+    "MediaSessionsModule.timeline"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:101",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/tracks",
+   "n": "/media/sessions/{p}/tracks",
+   "auth": "R(S, h.Tracks)...",
+   "js": [
+    "SessionsModule.tracks"
+   ],
+   "fl": [
+    "MediaSessionsModule.tracks"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:102",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/permission-requests",
+   "n": "/media/sessions/{p}/permission-requests",
+   "auth": "R(S, U, H, h.PendingRequests)...",
+   "js": [
+    "PermissionsModule.listRequests"
+   ],
+   "fl": [
+    "MediaPermissionsModule.listRequests"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:103",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/permission-audit",
+   "n": "/media/sessions/{p}/permission-audit",
+   "auth": "R(S, U, H, h.PermissionAudit)...",
+   "js": [
+    "PermissionsModule.audit"
+   ],
+   "fl": [
+    "MediaPermissionsModule.audit"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:106",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/queue",
+   "n": "/media/sessions/{p}/waiting-room/queue",
+   "auth": "R(S, U, H, h.WaitingQueue)...",
+   "js": [
+    "WaitingRoomModule.queue"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.queue"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:107",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/admit-all",
+   "n": "/media/sessions/{p}/waiting-room/admit-all",
+   "auth": "W(S, U, H, h.AdmitAll)...",
+   "js": [
+    "WaitingRoomModule.admitAll"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.admitAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:108",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/:entryId",
+   "n": "/media/sessions/{p}/waiting-room/{p}",
+   "auth": "R(S, h.WaitingEntry)...",
+   "js": [
+    "WaitingRoomModule.status"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.status"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:109",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/:entryId/admit",
+   "n": "/media/sessions/{p}/waiting-room/{p}/admit",
+   "auth": "W(S, U, H, h.DecideWaiting(service.Waiti",
+   "js": [
+    "WaitingRoomModule.admit"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.admit"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:110",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/:entryId/reject",
+   "n": "/media/sessions/{p}/waiting-room/{p}/reject",
+   "auth": "W(S, U, H, h.DecideWaiting(service.Waiti",
+   "js": [
+    "WaitingRoomModule.reject"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.reject"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:111",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/waiting-room/:entryId/ban",
+   "n": "/media/sessions/{p}/waiting-room/{p}/ban",
+   "auth": "W(S, U, H, h.DecideWaiting(service.Waiti",
+   "js": [
+    "WaitingRoomModule.ban"
+   ],
+   "fl": [
+    "MediaWaitingRoomModule.ban"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:114",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms",
+   "n": "/media/sessions/{p}/breakout-rooms",
+   "auth": "R(S, h.ListBreakoutRooms)...",
+   "js": [
+    "BreakoutRoomsModule.list"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:115",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms",
+   "n": "/media/sessions/{p}/breakout-rooms",
+   "auth": "W(S, U, H, h.CreateBreakoutRoom)...",
+   "js": [
+    "BreakoutRoomsModule.create"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:116",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/close-all",
+   "n": "/media/sessions/{p}/breakout-rooms/close-all",
+   "auth": "W(S, U, H, h.CloseAllBreakoutRooms)...",
+   "js": [
+    "BreakoutRoomsModule.closeAll"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.closeAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:117",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/participants/:participantId/return",
+   "n": "/media/sessions/{p}/breakout-rooms/participants/{p}/return",
+   "auth": "W(S, U, H, P, h.ReturnFromBreakout)...",
+   "js": [
+    "BreakoutRoomsModule.returnToMain"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.returnToMain"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:118",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/:roomId",
+   "n": "/media/sessions/{p}/breakout-rooms/{p}",
+   "auth": "R(S, h.GetBreakoutRoom)...",
+   "js": [
+    "BreakoutRoomsModule.get"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:119",
+   "method": "PATCH",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/:roomId",
+   "n": "/media/sessions/{p}/breakout-rooms/{p}",
+   "auth": "W(S, U, H, h.RenameBreakoutRoom)...",
+   "js": [
+    "BreakoutRoomsModule.update"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:120",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/:roomId/close",
+   "n": "/media/sessions/{p}/breakout-rooms/{p}/close",
+   "auth": "W(S, U, H, h.CloseBreakoutRoom)...",
+   "js": [
+    "BreakoutRoomsModule.close"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.close"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:121",
+   "method": "DELETE",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/:roomId",
+   "n": "/media/sessions/{p}/breakout-rooms/{p}",
+   "auth": "W(S, U, H, h.DeleteBreakoutRoom)...",
+   "js": [
+    "BreakoutRoomsModule.remove"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:122",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/breakout-rooms/:roomId/participants/:participantId/move",
+   "n": "/media/sessions/{p}/breakout-rooms/{p}/participants/{p}/move",
+   "auth": "W(S, U, H, P, h.MoveToBreakout)...",
+   "js": [
+    "BreakoutRoomsModule.move"
+   ],
+   "fl": [
+    "MediaBreakoutRoomsModule.move"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:125",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/attendance",
+   "n": "/media/sessions/{p}/attendance",
+   "auth": "R(S, U, H, h.AttendanceSummary)...",
+   "js": [
+    "AttendanceModule.summary"
+   ],
+   "fl": [
+    "MediaAttendanceModule.summary"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:126",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/attendance/events",
+   "n": "/media/sessions/{p}/attendance/events",
+   "auth": "R(S, U, H, h.AttendanceEvents)...",
+   "js": [
+    "AttendanceModule.events"
+   ],
+   "fl": [
+    "MediaAttendanceModule.events"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:127",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue",
+   "n": "/media/sessions/{p}/speaker-queue",
+   "auth": "R(S, h.SpeakerQueue)...",
+   "js": [
+    "SpeakerQueueModule.list"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:128",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue",
+   "n": "/media/sessions/{p}/speaker-queue",
+   "auth": "W(S, h.JoinSpeakerQueue)...",
+   "js": [
+    "SpeakerQueueModule.join"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.join"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:129",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue/promote",
+   "n": "/media/sessions/{p}/speaker-queue/promote",
+   "auth": "W(S, U, H, h.PromoteSpeaker)...",
+   "js": [
+    "SpeakerQueueModule.promote"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.promote"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:130",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue/entries/:entryId/end",
+   "n": "/media/sessions/{p}/speaker-queue/entries/{p}/end",
+   "auth": "W(S, U, H, h.EndSpeakerTurn(false))...",
+   "js": [
+    "SpeakerQueueModule.endTurn"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.endTurn"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:131",
+   "method": "DELETE",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue/entries/:entryId",
+   "n": "/media/sessions/{p}/speaker-queue/entries/{p}",
+   "auth": "W(S, U, H, h.EndSpeakerTurn(true))...",
+   "js": [
+    "SpeakerQueueModule.remove"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.remove"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:132",
+   "method": "PATCH",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue/entries/:entryId/priority",
+   "n": "/media/sessions/{p}/speaker-queue/entries/{p}/priority",
+   "auth": "W(S, U, H, h.SpeakerPriority)...",
+   "js": [
+    "SpeakerQueueModule.setPriority"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.setPriority"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:133",
+   "method": "DELETE",
+   "path": "/v1/media/sessions/:sessionId/speaker-queue/:participantId",
+   "n": "/media/sessions/{p}/speaker-queue/{p}",
+   "auth": "W(S, P, SOH, h.LeaveSpeakerQueue)...",
+   "js": [
+    "SpeakerQueueModule.leave"
+   ],
+   "fl": [
+    "MediaSpeakerQueueModule.leave"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:148",
+   "method": "GET",
+   "path": "/v1/media/voice-rooms",
+   "n": "/media/voice-rooms",
+   "auth": "R(h.ListVoiceRooms)...",
+   "js": [
+    "VoiceRoomsModule.list"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:149",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms",
+   "n": "/media/voice-rooms",
+   "auth": "W(h.CreateVoiceRoom)...",
+   "js": [
+    "VoiceRoomsModule.create"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:150",
+   "method": "GET",
+   "path": "/v1/media/voice-rooms/:roomId",
+   "n": "/media/voice-rooms/{p}",
+   "auth": "R(V, h.GetSession)...",
+   "js": [
+    "VoiceRoomsModule.get"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:151",
+   "method": "PATCH",
+   "path": "/v1/media/voice-rooms/:roomId",
+   "n": "/media/voice-rooms/{p}",
+   "auth": "W(V, U, H, h.UpdateVoiceRoom)...",
+   "js": [
+    "VoiceRoomsModule.update"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:152",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/start",
+   "n": "/media/voice-rooms/{p}/start",
+   "auth": "W(V, h.StartSession)...",
+   "js": [
+    "VoiceRoomsModule.start"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.start"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:153",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/end",
+   "n": "/media/voice-rooms/{p}/end",
+   "auth": "W(V, U, H, h.EndSession)...",
+   "js": [
+    "VoiceRoomsModule.end"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.end"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:154",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/transfer-host",
+   "n": "/media/voice-rooms/{p}/transfer-host",
+   "auth": "W(V, U, H, h.TransferHost)...",
+   "js": [
+    "VoiceRoomsModule.transferHost"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.transferHost"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:155",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/join",
+   "n": "/media/voice-rooms/{p}/join",
+   "auth": "W(V, h.Join)...",
+   "js": [
+    "VoiceRoomsModule.join"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.join"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:156",
+   "method": "GET",
+   "path": "/v1/media/voice-rooms/:roomId/participants",
+   "n": "/media/voice-rooms/{p}/participants",
+   "auth": "R(V, h.ListSessionParticipants)...",
+   "js": [
+    "VoiceRoomsModule.participants"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.participants"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:102",
+   "method": "POST",
+   "path": "/v1/notifications/send",
+   "n": "/notifications/send",
+   "auth": "write",
+   "js": [
+    "SendModule.send",
+    "TemplatesModule.preview"
+   ],
+   "fl": [
+    "NotificationModule.send"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:103",
+   "method": "POST",
+   "path": "/v1/notifications/broadcast",
+   "n": "/notifications/broadcast",
+   "auth": "write",
+   "js": [
+    "NotificationBroadcastModule.broadcast"
+   ],
+   "fl": [
+    "NotificationModule.broadcast"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:104",
+   "method": "POST",
+   "path": "/v1/notifications/trigger",
+   "n": "/notifications/trigger",
+   "auth": "write",
+   "js": [
+    "TriggerModule.trigger"
+   ],
+   "fl": [
+    "NotificationModule.trigger"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:108",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/all",
+   "n": "/notifications/inbox/all",
+   "auth": "read",
+   "js": [
+    "InboxModule.listAll"
+   ],
+   "fl": [
+    "InboxModule.listAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:110",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/count",
+   "n": "/notifications/inbox/count",
+   "auth": "read",
+   "js": [
+    "InboxModule.count"
+   ],
+   "fl": [
+    "InboxModule.count"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:111",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/categories",
+   "n": "/notifications/inbox/categories",
+   "auth": "read",
+   "js": [
+    "InboxModule.categories"
+   ],
+   "fl": [
+    "InboxModule.categories"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:112",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/history",
+   "n": "/notifications/inbox/history",
+   "auth": "read",
+   "js": [
+    "InboxModule.history"
+   ],
+   "fl": [
+    "InboxModule.history"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:113",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/search",
+   "n": "/notifications/inbox/search",
+   "auth": "read",
+   "js": [
+    "InboxModule.search"
+   ],
+   "fl": [
+    "InboxModule.search"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:114",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/read-all",
+   "n": "/notifications/inbox/read-all",
+   "auth": "write",
+   "js": [
+    "InboxModule.readAll"
+   ],
+   "fl": [
+    "InboxModule.readAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:115",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/archive-all",
+   "n": "/notifications/inbox/archive-all",
+   "auth": "write",
+   "js": [
+    "InboxModule.archiveAll"
+   ],
+   "fl": [
+    "InboxModule.archiveAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:116",
+   "method": "DELETE",
+   "path": "/v1/notifications/inbox/delete-all",
+   "n": "/notifications/inbox/delete-all",
+   "auth": "write",
+   "js": [
+    "InboxModule.deleteAll"
+   ],
+   "fl": [
+    "InboxModule.deleteAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:118",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/users/:userId",
+   "n": "/notifications/inbox/users/{p}",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:120",
+   "method": "GET",
+   "path": "/v1/notifications/inbox",
+   "n": "/notifications/inbox",
+   "auth": "read",
+   "js": [
+    "InboxModule.list"
+   ],
+   "fl": [
+    "InboxModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:121",
+   "method": "GET",
+   "path": "/v1/notifications/inbox/:id",
+   "n": "/notifications/inbox/{p}",
+   "auth": "read",
+   "js": [
+    "InboxModule.get"
+   ],
+   "fl": [
+    "InboxModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:123",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/read",
+   "n": "/notifications/inbox/{p}/read",
+   "auth": "write",
+   "js": [
+    "InboxModule.read"
+   ],
+   "fl": [
+    "InboxModule.read"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:124",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/unread",
+   "n": "/notifications/inbox/{p}/unread",
+   "auth": "write",
+   "js": [
+    "InboxModule.unread"
+   ],
+   "fl": [
+    "InboxModule.unread"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:125",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/star",
+   "n": "/notifications/inbox/{p}/star",
+   "auth": "write",
+   "js": [
+    "InboxModule.star"
+   ],
+   "fl": [
+    "InboxModule.star"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:126",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/unstar",
+   "n": "/notifications/inbox/{p}/unstar",
+   "auth": "write",
+   "js": [
+    "InboxModule.unstar"
+   ],
+   "fl": [
+    "InboxModule.unstar"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:127",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/archive",
+   "n": "/notifications/inbox/{p}/archive",
+   "auth": "write",
+   "js": [
+    "InboxModule.archive"
+   ],
+   "fl": [
+    "InboxModule.archive"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:128",
+   "method": "PATCH",
+   "path": "/v1/notifications/inbox/:id/restore",
+   "n": "/notifications/inbox/{p}/restore",
+   "auth": "write",
+   "js": [
+    "InboxModule.restore"
+   ],
+   "fl": [
+    "InboxModule.restore"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:129",
+   "method": "POST",
+   "path": "/v1/notifications/inbox/:id/click",
+   "n": "/notifications/inbox/{p}/click",
+   "auth": "write",
+   "js": [
+    "InboxModule.click"
+   ],
+   "fl": [],
+   "status": "JS only",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:131",
+   "method": "DELETE",
+   "path": "/v1/notifications/inbox/:id/permanent",
+   "n": "/notifications/inbox/{p}/permanent",
+   "auth": "write",
+   "js": [
+    "InboxModule.deletePermanent"
+   ],
+   "fl": [
+    "InboxModule.deletePermanent"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:132",
+   "method": "DELETE",
+   "path": "/v1/notifications/inbox/:id",
+   "n": "/notifications/inbox/{p}",
+   "auth": "write",
+   "js": [
+    "InboxModule.delete"
+   ],
+   "fl": [
+    "InboxModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:135",
+   "method": "GET",
+   "path": "/v1/notifications/templates",
+   "n": "/notifications/templates",
+   "auth": "read",
+   "js": [
+    "TemplatesModule.list"
+   ],
+   "fl": [
+    "TemplatesModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:136",
+   "method": "POST",
+   "path": "/v1/notifications/templates",
+   "n": "/notifications/templates",
+   "auth": "write",
+   "js": [
+    "TemplatesModule.create"
+   ],
+   "fl": [
+    "TemplatesModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:137",
+   "method": "GET",
+   "path": "/v1/notifications/templates/:id",
+   "n": "/notifications/templates/{p}",
+   "auth": "read",
+   "js": [
+    "TemplatesModule.get",
+    "TemplatesModule.preview"
+   ],
+   "fl": [
+    "TemplatesModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:138",
+   "method": "PUT",
+   "path": "/v1/notifications/templates/:id",
+   "n": "/notifications/templates/{p}",
+   "auth": "write",
+   "js": [
+    "TemplatesModule.update"
+   ],
+   "fl": [
+    "TemplatesModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:139",
+   "method": "DELETE",
+   "path": "/v1/notifications/templates/:id",
+   "n": "/notifications/templates/{p}",
+   "auth": "write",
+   "js": [
+    "TemplatesModule.delete"
+   ],
+   "fl": [
+    "TemplatesModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:142",
+   "method": "GET",
+   "path": "/v1/notifications/schedules",
+   "n": "/notifications/schedules",
+   "auth": "read",
+   "js": [
+    "SchedulesModule.list"
+   ],
+   "fl": [
+    "SchedulesModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:143",
+   "method": "POST",
+   "path": "/v1/notifications/schedules",
+   "n": "/notifications/schedules",
+   "auth": "write",
+   "js": [
+    "SchedulesModule.create"
+   ],
+   "fl": [
+    "SchedulesModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:144",
+   "method": "GET",
+   "path": "/v1/notifications/schedules/:id",
+   "n": "/notifications/schedules/{p}",
+   "auth": "read",
+   "js": [
+    "SchedulesModule.get"
+   ],
+   "fl": [
+    "SchedulesModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:145",
+   "method": "PATCH",
+   "path": "/v1/notifications/schedules/:id",
+   "n": "/notifications/schedules/{p}",
+   "auth": "write",
+   "js": [
+    "SchedulesModule.update"
+   ],
+   "fl": [
+    "SchedulesModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:146",
+   "method": "DELETE",
+   "path": "/v1/notifications/schedules/:id",
+   "n": "/notifications/schedules/{p}",
+   "auth": "write",
+   "js": [
+    "SchedulesModule.delete"
+   ],
+   "fl": [
+    "SchedulesModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:149",
+   "method": "GET",
+   "path": "/v1/notifications/queue",
+   "n": "/notifications/queue",
+   "auth": "read",
+   "js": [
+    "QueueModule.list"
+   ],
+   "fl": [
+    "QueueModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:150",
+   "method": "POST",
+   "path": "/v1/notifications/queue/:id/retry",
+   "n": "/notifications/queue/{p}/retry",
+   "auth": "write",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:151",
+   "method": "DELETE",
+   "path": "/v1/notifications/queue/:id",
+   "n": "/notifications/queue/{p}",
+   "auth": "write",
+   "js": [
+    "QueueModule.cancel"
+   ],
+   "fl": [
+    "QueueModule.cancel"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:154",
+   "method": "POST",
+   "path": "/v1/notifications/devices",
+   "n": "/notifications/devices",
+   "auth": "write",
+   "js": [
+    "DevicesModule.register"
+   ],
+   "fl": [
+    "DevicesModule.register"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:155",
+   "method": "GET",
+   "path": "/v1/notifications/devices",
+   "n": "/notifications/devices",
+   "auth": "read",
+   "js": [
+    "DevicesModule.list"
+   ],
+   "fl": [
+    "DevicesModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:156",
+   "method": "PATCH",
+   "path": "/v1/notifications/devices/:deviceId",
+   "n": "/notifications/devices/{p}",
+   "auth": "write",
+   "js": [
+    "DevicesModule.update"
+   ],
+   "fl": [
+    "DevicesModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:157",
+   "method": "DELETE",
+   "path": "/v1/notifications/devices/:deviceId",
+   "n": "/notifications/devices/{p}",
+   "auth": "write",
+   "js": [
+    "DevicesModule.unregister"
+   ],
+   "fl": [
+    "DevicesModule.unregister"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:161",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/all",
+   "n": "/notifications/preferences/all",
+   "auth": "read",
+   "js": [
+    "PreferencesModule.listAll"
+   ],
+   "fl": [
+    "PreferencesModule.listAll"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:162",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/defaults",
+   "n": "/notifications/preferences/defaults",
+   "auth": "read",
+   "js": [
+    "PreferencesModule.defaults"
+   ],
+   "fl": [
+    "PreferencesModule.defaults"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:163",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/categories",
+   "n": "/notifications/preferences/categories",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:164",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/timezones",
+   "n": "/notifications/preferences/timezones",
+   "auth": "read",
+   "js": [
+    "PreferencesModule.timezones"
+   ],
+   "fl": [
+    "PreferencesModule.timezones"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:165",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/languages",
+   "n": "/notifications/preferences/languages",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:166",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/frequencies",
+   "n": "/notifications/preferences/frequencies",
+   "auth": "read",
+   "js": [
+    "PreferencesModule.frequencies"
+   ],
+   "fl": [
+    "PreferencesModule.frequencies"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:167",
+   "method": "POST",
+   "path": "/v1/notifications/preferences/reset",
+   "n": "/notifications/preferences/reset",
+   "auth": "write",
+   "js": [
+    "PreferencesModule.reset"
+   ],
+   "fl": [
+    "PreferencesModule.reset"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:168",
+   "method": "POST",
+   "path": "/v1/notifications/preferences/preview",
+   "n": "/notifications/preferences/preview",
+   "auth": "write",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:170",
+   "method": "GET",
+   "path": "/v1/notifications/preferences/users/:userId",
+   "n": "/notifications/preferences/users/{p}",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:172",
+   "method": "GET",
+   "path": "/v1/notifications/preferences",
+   "n": "/notifications/preferences",
+   "auth": "read",
+   "js": [
+    "PreferencesModule.get",
+    "PreferencesModule.list"
+   ],
+   "fl": [
+    "PreferencesModule.get",
+    "PreferencesModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:173",
+   "method": "PATCH",
+   "path": "/v1/notifications/preferences",
+   "n": "/notifications/preferences",
+   "auth": "write",
+   "js": [
+    "PreferencesModule.update"
+   ],
+   "fl": [
+    "PreferencesModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:179",
+   "method": "GET",
+   "path": "/v1/notifications/events",
+   "n": "/notifications/events",
+   "auth": "read",
+   "js": [
+    "NotificationEventsModule.list"
+   ],
+   "fl": [
+    "EventsModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:180",
+   "method": "POST",
+   "path": "/v1/notifications/events",
+   "n": "/notifications/events",
+   "auth": "write",
+   "js": [
+    "NotificationEventsModule.create"
+   ],
+   "fl": [
+    "EventsModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:181",
+   "method": "GET",
+   "path": "/v1/notifications/events/:id",
+   "n": "/notifications/events/{p}",
+   "auth": "read",
+   "js": [
+    "NotificationEventsModule.get"
+   ],
+   "fl": [
+    "EventsModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:182",
+   "method": "PATCH",
+   "path": "/v1/notifications/events/:id",
+   "n": "/notifications/events/{p}",
+   "auth": "write",
+   "js": [
+    "NotificationEventsModule.update"
+   ],
+   "fl": [
+    "EventsModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:183",
+   "method": "PUT",
+   "path": "/v1/notifications/events/:id",
+   "n": "/notifications/events/{p}",
+   "auth": "write",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:184",
+   "method": "DELETE",
+   "path": "/v1/notifications/events/:id",
+   "n": "/notifications/events/{p}",
+   "auth": "write",
+   "js": [
+    "NotificationEventsModule.delete"
+   ],
+   "fl": [
+    "EventsModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:185",
+   "method": "GET",
+   "path": "/v1/notifications/events/:id/templates",
+   "n": "/notifications/events/{p}/templates",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:186",
+   "method": "PUT",
+   "path": "/v1/notifications/events/:id/templates",
+   "n": "/notifications/events/{p}/templates",
+   "auth": "write",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:187",
+   "method": "PATCH",
+   "path": "/v1/notifications/events/:id/templates",
+   "n": "/notifications/events/{p}/templates",
+   "auth": "write",
+   "js": [
+    "NotificationEventsModule.mapTemplates"
+   ],
+   "fl": [
+    "EventsModule.mapTemplates"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:188",
+   "method": "PATCH",
+   "path": "/v1/notifications/events/:id/status",
+   "n": "/notifications/events/{p}/status",
+   "auth": "write",
+   "js": [
+    "NotificationEventsModule.updateStatus"
+   ],
+   "fl": [
+    "EventsModule.updateStatus"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:189",
+   "method": "GET",
+   "path": "/v1/notifications/events/:id/history",
+   "n": "/notifications/events/{p}/history",
+   "auth": "read",
+   "js": [
+    "NotificationEventsModule.getHistory"
+   ],
+   "fl": [
+    "EventsModule.getHistory"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:190",
+   "method": "POST",
+   "path": "/v1/notifications/events/:id/test",
+   "n": "/notifications/events/{p}/test",
+   "auth": "write",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:193",
+   "method": "GET",
+   "path": "/v1/notifications/channels",
+   "n": "/notifications/channels",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:194",
+   "method": "GET",
+   "path": "/v1/notifications/channels/:channel",
+   "n": "/notifications/channels/{p}",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:197",
+   "method": "GET",
+   "path": "/v1/notifications/providers/status",
+   "n": "/notifications/providers/status",
+   "auth": "read",
+   "js": [
+    "ProvidersModule.status"
+   ],
+   "fl": [
+    "ProvidersModule.status"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:198",
+   "method": "GET",
+   "path": "/v1/notifications/providers",
+   "n": "/notifications/providers",
+   "auth": "read",
+   "js": [
+    "ProvidersModule.list"
+   ],
+   "fl": [
+    "ProvidersModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/notification/sdk/routes/sdk_notification_routes.go:201",
+   "method": "GET",
+   "path": "/v1/notifications/analytics",
+   "n": "/notifications/analytics",
+   "auth": "read",
+   "js": [
+    "AnalyticsModule.get"
+   ],
+   "fl": [
+    "NotificationModule.analytics"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:48",
+   "method": "GET",
+   "path": "/v1/payment/gateway",
+   "n": "/payment/gateway",
+   "auth": "read",
+   "js": [
+    "GatewayModule.get"
+   ],
+   "fl": [
+    "GatewayModule.get"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:51",
+   "method": "POST",
+   "path": "/v1/payment/purchase",
+   "n": "/payment/purchase",
+   "auth": "write",
+   "js": [
+    "purchase"
+   ],
+   "fl": [
+    "PaymentModule.purchase"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:52",
+   "method": "POST",
+   "path": "/v1/payment/reversal",
+   "n": "/payment/reversal",
+   "auth": "write",
+   "js": [
+    "reversal"
+   ],
+   "fl": [
+    "PaymentModule.reversal"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:53",
+   "method": "POST",
+   "path": "/v1/payment/refund",
+   "n": "/payment/refund",
+   "auth": "write",
+   "js": [
+    "HPPModule.refund"
+   ],
+   "fl": [
+    "HppModule.refund"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:54",
+   "method": "POST",
+   "path": "/v1/payment/preauthorize",
+   "n": "/payment/preauthorize",
+   "auth": "write",
+   "js": [
+    "preauthorize"
+   ],
+   "fl": [
+    "PaymentModule.preauthorize"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:55",
+   "method": "POST",
+   "path": "/v1/payment/commit",
+   "n": "/payment/commit",
+   "auth": "write",
+   "js": [
+    "commit"
+   ],
+   "fl": [
+    "PaymentModule.commit"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:56",
+   "method": "POST",
+   "path": "/v1/payment/cancel",
+   "n": "/payment/cancel",
+   "auth": "write",
+   "js": [
+    "cancel"
+   ],
+   "fl": [
+    "PaymentModule.cancel"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:59",
+   "method": "POST",
+   "path": "/v1/payment/hpp/purchase",
+   "n": "/payment/hpp/purchase",
+   "auth": "write",
+   "js": [
+    "HPPModule.purchase"
+   ],
+   "fl": [
+    "HppModule.purchase"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:62",
+   "method": "GET",
+   "path": "/v1/payment/transaction/:id",
+   "n": "/payment/transaction/{p}",
+   "auth": "read",
+   "js": [
+    "PaymentTransactionsModule.get"
+   ],
+   "fl": [
+    "PaymentTransactionsModule.get"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/payment/sdk/routes/sdk_payment_routes.go:63",
+   "method": "GET",
+   "path": "/v1/payment/status",
+   "n": "/payment/status",
+   "auth": "read",
+   "js": [
+    "status"
+   ],
+   "fl": [
+    "PaymentModule.status"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/realtime/sdk/routes/sdk_realtime_routes.go:50",
+   "method": "GET",
+   "path": "/v1/realtime",
+   "n": "/realtime",
+   "auth": "wsH.CheckUpgrade, websocket.New(wsH.Hand",
+   "js": [
+    "BroadcastModule.broadcast",
+    "BroadcastModule.publish",
+    "BroadcastModule.send",
+    "ChannelsModule.channelType",
+    "ChannelsModule.isSubscribed",
+    "ChannelsModule.reset",
+    "ChannelsModule.subscribe",
+    "ChannelsModule.subscriptions",
+    "ChannelsModule.unsubscribe",
+    "DatabaseChannelHandle.collection.created",
+    "DatabaseChannelHandle.collection.deleted",
+    "DatabaseChannelHandle.document.created",
+    "DatabaseChannelHandle.document.deleted",
+    "DatabaseChannelHandle.document.patched",
+    "DatabaseChannelHandle.document.restored",
+    "DatabaseChannelHandle.document.updated",
+    "DatabaseChannelHandle.subscribe",
+    "DatabaseChannelHandle.unsubscribe",
+    "DatabaseChannels.collection",
+    "DatabaseChannels.document",
+    "MediaRealtimeClient.disconnect",
+    "MediaRealtimeClient.dispatch",
+    "MediaRealtimeClient.on",
+    "MediaRealtimeClient.subscribe",
+    "PresenceModule.away",
+    "PresenceModule.busy",
+    "PresenceModule.getPresence",
+    "PresenceModule.invisible",
+    "PresenceModule.online",
+    "PresenceModule.setPresence",
+    "RealtimeConnection.connect",
+    "RealtimeConnection.connectionState",
+    "RealtimeConnection.disconnect",
+    "RealtimeConnection.isConnected",
+    "RealtimeConnection.reconnect",
+    "RealtimeConnection.send",
+    "RealtimeConnection.sendAndAwait",
+    "RealtimeConnection.waitUntilConnected",
+    "RealtimeModule.away",
+    "RealtimeModule.broadcast",
+    "RealtimeModule.busy",
+    "RealtimeModule.channelType",
+    "RealtimeModule.connect",
+    "RealtimeModule.connectionState",
+    "RealtimeModule.disconnect",
+    "RealtimeModule.invisible",
+    "RealtimeModule.isConnected",
+    "RealtimeModule.isSubscribed",
+    "RealtimeModule.off",
+    "RealtimeModule.on",
+    "RealtimeModule.once",
+    "RealtimeModule.online",
+    "RealtimeModule.ping",
+    "RealtimeModule.publish",
+    "RealtimeModule.reconnect",
+    "RealtimeModule.send",
+    "RealtimeModule.setPresence",
+    "RealtimeModule.subscribe",
+    "RealtimeModule.subscriptions",
+    "RealtimeModule.unsubscribe",
+    "RealtimeModule.waitUntilConnected",
+    "StorageRealtimeClient.disconnect",
+    "StorageRealtimeClient.onDeleted",
+    "StorageRealtimeClient.onUploaded",
+    "StorageRealtimeClient.subscribe",
+    "WebSocketLike.close",
+    "WebSocketLike.send"
+   ],
+   "fl": [],
+   "status": "JS only",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/realtime/sdk/routes/sdk_realtime_routes.go:54",
+   "method": "POST",
+   "path": "/v1/realtime/publish",
+   "n": "/realtime/publish",
+   "auth": "write+optional JWT",
+   "js": [
+    "RealtimeRestClient.publish"
+   ],
+   "fl": [
+    "RealtimeRestClient.publish"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/realtime/sdk/routes/sdk_realtime_routes.go:55",
+   "method": "POST",
+   "path": "/v1/realtime/broadcast",
+   "n": "/realtime/broadcast",
+   "auth": "write+optional JWT",
+   "js": [
+    "RealtimeRestClient.broadcast"
+   ],
+   "fl": [
+    "RealtimeRestClient.broadcast"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/realtime/sdk/routes/sdk_realtime_routes.go:56",
+   "method": "GET",
+   "path": "/v1/realtime/presence/:channel",
+   "n": "/realtime/presence/{p}",
+   "auth": "read+optional JWT",
+   "js": [
+    "RealtimeModule.getPresence",
+    "RealtimeRestClient.presence"
+   ],
+   "fl": [
+    "RealtimeRestClient.presence"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:42",
+   "method": "POST",
+   "path": "/v1/storage/buckets",
+   "n": "/storage/buckets",
+   "auth": "write",
+   "js": [
+    "BucketModule.create"
+   ],
+   "fl": [
+    "BucketModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:43",
+   "method": "GET",
+   "path": "/v1/storage/buckets",
+   "n": "/storage/buckets",
+   "auth": "read",
+   "js": [
+    "BucketModule.list"
+   ],
+   "fl": [
+    "BucketModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:44",
+   "method": "GET",
+   "path": "/v1/storage/buckets/:bucketId",
+   "n": "/storage/buckets/{p}",
+   "auth": "read",
+   "js": [
+    "BucketModule.get"
+   ],
+   "fl": [
+    "BucketModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:45",
+   "method": "PATCH",
+   "path": "/v1/storage/buckets/:bucketId",
+   "n": "/storage/buckets/{p}",
+   "auth": "write",
+   "js": [
+    "BucketModule.update"
+   ],
+   "fl": [
+    "BucketModule.update"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:46",
+   "method": "DELETE",
+   "path": "/v1/storage/buckets/:bucketId",
+   "n": "/storage/buckets/{p}",
+   "auth": "delete",
+   "js": [
+    "BucketModule.delete"
+   ],
+   "fl": [
+    "BucketModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:47",
+   "method": "GET",
+   "path": "/v1/storage/buckets/:bucketId/files",
+   "n": "/storage/buckets/{p}/files",
+   "auth": "read",
+   "js": [
+    "FileModule.list"
+   ],
+   "fl": [
+    "FileModule.list"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:50",
+   "method": "POST",
+   "path": "/v1/storage/files/upload",
+   "n": "/storage/files/upload",
+   "auth": "write",
+   "js": [
+    "UploadService.upload"
+   ],
+   "fl": [
+    "FileModule.upload"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:51",
+   "method": "GET",
+   "path": "/v1/storage/files/:fileId",
+   "n": "/storage/files/{p}",
+   "auth": "read",
+   "js": [
+    "FileModule.get"
+   ],
+   "fl": [
+    "FileModule.get"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:52",
+   "method": "DELETE",
+   "path": "/v1/storage/files/:fileId",
+   "n": "/storage/files/{p}",
+   "auth": "write",
+   "js": [
+    "FileModule.delete"
+   ],
+   "fl": [
+    "FileModule.delete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:55",
+   "method": "POST",
+   "path": "/v1/storage/uploads",
+   "n": "/storage/uploads",
+   "auth": "write",
+   "js": [
+    "ChunkedUploadModule.create"
+   ],
+   "fl": [
+    "ChunkedUploadModule.create"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/storage/sdk/routes/sdk_storage_routes.go:56",
+   "method": "GET",
+   "path": "/v1/storage/uploads/:uploadId",
+   "n": "/storage/uploads/{p}",
+   "auth": "read",
+   "js": [
+    "ChunkedUploadModule.status"
+   ],
+   "fl": [
+    "ChunkedUploadModule.status"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:45",
+   "method": "POST",
+   "path": "/v1/stripe/payment-intents",
+   "n": "/stripe/payment-intents",
+   "auth": "write",
+   "js": [
+    "PaymentIntentsModule.create"
+   ],
+   "fl": [
+    "StripeModule.createPaymentIntent"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:46",
+   "method": "GET",
+   "path": "/v1/stripe/payment-intents/:piId",
+   "n": "/stripe/payment-intents/{p}",
+   "auth": "read",
+   "js": [
+    "PaymentIntentsModule.get"
+   ],
+   "fl": [
+    "StripeModule.getPaymentIntent"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:47",
+   "method": "POST",
+   "path": "/v1/stripe/payment-intents/:piId/capture",
+   "n": "/stripe/payment-intents/{p}/capture",
+   "auth": "write",
+   "js": [
+    "PaymentIntentsModule.capture"
+   ],
+   "fl": [
+    "StripeModule.capturePaymentIntent"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:48",
+   "method": "POST",
+   "path": "/v1/stripe/payment-intents/:piId/cancel",
+   "n": "/stripe/payment-intents/{p}/cancel",
+   "auth": "write",
+   "js": [
+    "PaymentIntentsModule.cancel"
+   ],
+   "fl": [
+    "StripeModule.cancelPaymentIntent"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:51",
+   "method": "POST",
+   "path": "/v1/stripe/customers",
+   "n": "/stripe/customers",
+   "auth": "write",
+   "js": [
+    "CustomersModule.create"
+   ],
+   "fl": [
+    "StripeModule.createCustomer"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:52",
+   "method": "GET",
+   "path": "/v1/stripe/customers/:customerId",
+   "n": "/stripe/customers/{p}",
+   "auth": "read",
+   "js": [
+    "CustomersModule.get"
+   ],
+   "fl": [
+    "StripeModule.getCustomer"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:55",
+   "method": "POST",
+   "path": "/v1/stripe/setup-intents",
+   "n": "/stripe/setup-intents",
+   "auth": "write",
+   "js": [
+    "SetupIntentsModule.create"
+   ],
+   "fl": [
+    "StripeModule.createSetupIntent"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:58",
+   "method": "POST",
+   "path": "/v1/stripe/checkout-sessions",
+   "n": "/stripe/checkout-sessions",
+   "auth": "write",
+   "js": [
+    "CheckoutModule.create"
+   ],
+   "fl": [
+    "StripeModule.createCheckoutSession"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/stripe/sdk/routes/sdk_routes.go:61",
+   "method": "POST",
+   "path": "/v1/stripe/refund",
+   "n": "/stripe/refund",
+   "auth": "write",
+   "js": [
+    "RefundsModule.create"
+   ],
+   "fl": [
+    "StripeModule.createRefund"
+   ],
+   "status": "parity \u2014 JS URL defect (/v1/v1)",
+   "jsdup": true
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/request-stage",
+   "n": "/media/sessions/{p}/participants/{p}/request-stage",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.requestStage"
+   ],
+   "fl": [
+    "MediaPermissionsModule.requestStage"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/cancel-stage-request",
+   "n": "/media/sessions/{p}/participants/{p}/cancel-stage-request",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.cancelStageRequest"
+   ],
+   "fl": [
+    "MediaPermissionsModule.cancelStageRequest"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/accept-stage-invite",
+   "n": "/media/sessions/{p}/participants/{p}/accept-stage-invite",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.acceptStageInvite"
+   ],
+   "fl": [
+    "MediaPermissionsModule.acceptStageInvite"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/decline-stage-invite",
+   "n": "/media/sessions/{p}/participants/{p}/decline-stage-invite",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.declineStageInvite"
+   ],
+   "fl": [
+    "MediaPermissionsModule.declineStageInvite"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/request-camera",
+   "n": "/media/sessions/{p}/participants/{p}/request-camera",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.requestCamera"
+   ],
+   "fl": [
+    "MediaPermissionsModule.requestCamera"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/request-microphone",
+   "n": "/media/sessions/{p}/participants/{p}/request-microphone",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.requestMicrophone"
+   ],
+   "fl": [
+    "MediaPermissionsModule.requestMicrophone"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/request-screen",
+   "n": "/media/sessions/{p}/participants/{p}/request-screen",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.requestScreen"
+   ],
+   "fl": [
+    "MediaPermissionsModule.requestScreen"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/cancel-request",
+   "n": "/media/sessions/{p}/participants/{p}/cancel-request",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.cancelRequest"
+   ],
+   "fl": [
+    "MediaPermissionsModule.cancelRequest"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:140",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/stop-screen-share",
+   "n": "/media/sessions/{p}/participants/{p}/stop-screen-share",
+   "auth": "W(S, P, ...)  [loop]",
+   "js": [
+    "PermissionsModule.stopScreenShare"
+   ],
+   "fl": [
+    "MediaPermissionsModule.stopScreenShare"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/approve-camera",
+   "n": "/media/sessions/{p}/participants/{p}/approve-camera",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.approveCamera"
+   ],
+   "fl": [
+    "MediaModerationModule.approveCamera"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/reject-camera",
+   "n": "/media/sessions/{p}/participants/{p}/reject-camera",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.rejectCamera"
+   ],
+   "fl": [
+    "MediaModerationModule.rejectCamera"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/revoke-camera",
+   "n": "/media/sessions/{p}/participants/{p}/revoke-camera",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.revokeCamera"
+   ],
+   "fl": [
+    "MediaModerationModule.revokeCamera"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/approve-microphone",
+   "n": "/media/sessions/{p}/participants/{p}/approve-microphone",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.approveMicrophone"
+   ],
+   "fl": [
+    "MediaModerationModule.approveMicrophone"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/reject-microphone",
+   "n": "/media/sessions/{p}/participants/{p}/reject-microphone",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.rejectMicrophone"
+   ],
+   "fl": [
+    "MediaModerationModule.rejectMicrophone"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/revoke-microphone",
+   "n": "/media/sessions/{p}/participants/{p}/revoke-microphone",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.revokeMicrophone"
+   ],
+   "fl": [
+    "MediaModerationModule.revokeMicrophone"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/approve-screen",
+   "n": "/media/sessions/{p}/participants/{p}/approve-screen",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.approveScreen"
+   ],
+   "fl": [
+    "MediaModerationModule.approveScreen"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/reject-screen",
+   "n": "/media/sessions/{p}/participants/{p}/reject-screen",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.rejectScreen"
+   ],
+   "fl": [
+    "MediaModerationModule.rejectScreen"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/revoke-screen",
+   "n": "/media/sessions/{p}/participants/{p}/revoke-screen",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.revokeScreen"
+   ],
+   "fl": [
+    "MediaModerationModule.revokeScreen"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/mute",
+   "n": "/media/sessions/{p}/participants/{p}/mute",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.mute"
+   ],
+   "fl": [
+    "MediaModerationModule.mute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/unmute",
+   "n": "/media/sessions/{p}/participants/{p}/unmute",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.unmute"
+   ],
+   "fl": [
+    "MediaModerationModule.unmute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/force-mute",
+   "n": "/media/sessions/{p}/participants/{p}/force-mute",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.forceMute"
+   ],
+   "fl": [
+    "MediaModerationModule.forceMute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/clear-force-mute",
+   "n": "/media/sessions/{p}/participants/{p}/clear-force-mute",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.clearForceMute"
+   ],
+   "fl": [
+    "MediaModerationModule.clearForceMute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/hide-video",
+   "n": "/media/sessions/{p}/participants/{p}/hide-video",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.hideVideo"
+   ],
+   "fl": [
+    "MediaModerationModule.hideVideo"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/show-video",
+   "n": "/media/sessions/{p}/participants/{p}/show-video",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.showVideo"
+   ],
+   "fl": [
+    "MediaModerationModule.showVideo"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/pin",
+   "n": "/media/sessions/{p}/participants/{p}/pin",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.pin"
+   ],
+   "fl": [
+    "MediaModerationModule.pin"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/unpin",
+   "n": "/media/sessions/{p}/participants/{p}/unpin",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.unpin"
+   ],
+   "fl": [
+    "MediaModerationModule.unpin"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/spotlight",
+   "n": "/media/sessions/{p}/participants/{p}/spotlight",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.spotlight"
+   ],
+   "fl": [
+    "MediaModerationModule.spotlight"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/unspotlight",
+   "n": "/media/sessions/{p}/participants/{p}/unspotlight",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.unspotlight"
+   ],
+   "fl": [
+    "MediaModerationModule.unspotlight"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/approve-stage",
+   "n": "/media/sessions/{p}/participants/{p}/approve-stage",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.approveStageRequest"
+   ],
+   "fl": [
+    "MediaModerationModule.approveStageRequest"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/reject-stage",
+   "n": "/media/sessions/{p}/participants/{p}/reject-stage",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.rejectStageRequest"
+   ],
+   "fl": [
+    "MediaModerationModule.rejectStageRequest"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/invite-to-stage",
+   "n": "/media/sessions/{p}/participants/{p}/invite-to-stage",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.inviteToStage"
+   ],
+   "fl": [
+    "MediaModerationModule.inviteToStage"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/remove-from-stage",
+   "n": "/media/sessions/{p}/participants/{p}/remove-from-stage",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.removeFromStage"
+   ],
+   "fl": [
+    "MediaModerationModule.removeFromStage"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/promote",
+   "n": "/media/sessions/{p}/participants/{p}/promote",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.promote"
+   ],
+   "fl": [
+    "MediaModerationModule.promote"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/demote",
+   "n": "/media/sessions/{p}/participants/{p}/demote",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.demote"
+   ],
+   "fl": [
+    "MediaModerationModule.demote"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/assign-role",
+   "n": "/media/sessions/{p}/participants/{p}/assign-role",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.assignRole"
+   ],
+   "fl": [
+    "MediaModerationModule.assignRole"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/kick",
+   "n": "/media/sessions/{p}/participants/{p}/kick",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.kick"
+   ],
+   "fl": [
+    "MediaModerationModule.kick"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:143",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/ban",
+   "n": "/media/sessions/{p}/participants/{p}/ban",
+   "auth": "W(S, U, H, P) [loop]",
+   "js": [
+    "ModerationModule.ban"
+   ],
+   "fl": [
+    "MediaModerationModule.ban"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:158",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/raise-hand",
+   "n": "/media/voice-rooms/{p}/participants/{p}/raise-hand",
+   "auth": "W(V, P, SELF) [loop]",
+   "js": [
+    "VoiceRoomsModule.raiseHand"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.raiseHand"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:158",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/lower-hand",
+   "n": "/media/voice-rooms/{p}/participants/{p}/lower-hand",
+   "auth": "W(V, P, SELF) [loop]",
+   "js": [
+    "VoiceRoomsModule.lowerHand"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.lowerHand"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:136",
+   "method": "GET",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId",
+   "n": "/media/sessions/{p}/participants/{p}",
+   "auth": "R(S, P)",
+   "js": [
+    "SessionsModule.getParticipant"
+   ],
+   "fl": [
+    "MediaSessionsModule.getParticipant"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:137",
+   "method": "POST",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/leave",
+   "n": "/media/sessions/{p}/participants/{p}/leave",
+   "auth": "W(S, P, SELF)",
+   "js": [
+    "ParticipantsModule.leave"
+   ],
+   "fl": [
+    "MediaSessionsModule.leave"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:138",
+   "method": "PATCH",
+   "path": "/v1/media/sessions/:sessionId/participants/:participantId/media-state",
+   "n": "/media/sessions/{p}/participants/{p}/media-state",
+   "auth": "W(S, P, SELF)",
+   "js": [
+    "ParticipantsModule.updateMediaState"
+   ],
+   "fl": [
+    "MediaSessionsModule.updateMediaState"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:129",
+   "method": "POST",
+   "path": "/v1/auth/google/start",
+   "n": "/auth/google/start",
+   "auth": "write",
+   "js": [
+    "GoogleModule.start"
+   ],
+   "fl": [
+    "OAuthModule.start"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:130",
+   "method": "POST",
+   "path": "/v1/auth/google/complete",
+   "n": "/auth/google/complete",
+   "auth": "write",
+   "js": [
+    "GoogleModule.complete"
+   ],
+   "fl": [
+    "OAuthModule.complete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:131",
+   "method": "GET",
+   "path": "/v1/auth/google",
+   "n": "/auth/google",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:131",
+   "method": "GET",
+   "path": "/v1/auth/google/callback",
+   "n": "/auth/google/callback",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:129",
+   "method": "POST",
+   "path": "/v1/auth/facebook/start",
+   "n": "/auth/facebook/start",
+   "auth": "write",
+   "js": [
+    "FacebookModule.start"
+   ],
+   "fl": [
+    "OAuthModule.start"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:130",
+   "method": "POST",
+   "path": "/v1/auth/facebook/complete",
+   "n": "/auth/facebook/complete",
+   "auth": "write",
+   "js": [
+    "FacebookModule.complete"
+   ],
+   "fl": [
+    "OAuthModule.complete"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:131",
+   "method": "GET",
+   "path": "/v1/auth/facebook",
+   "n": "/auth/facebook",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/extauth/routes/extauth_routes.go:131",
+   "method": "GET",
+   "path": "/v1/auth/facebook/callback",
+   "n": "/auth/facebook/callback",
+   "auth": "read",
+   "js": [],
+   "fl": [],
+   "status": "no SDK method (backend only)",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/promote",
+   "n": "/media/voice-rooms/{p}/participants/{p}/promote",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.promote"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.promote"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/demote",
+   "n": "/media/voice-rooms/{p}/participants/{p}/demote",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.demote"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.demote"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/mute",
+   "n": "/media/voice-rooms/{p}/participants/{p}/mute",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.mute"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.mute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/unmute",
+   "n": "/media/voice-rooms/{p}/participants/{p}/unmute",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.unmute"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.unmute"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/accept-hand",
+   "n": "/media/voice-rooms/{p}/participants/{p}/accept-hand",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.acceptHand"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.acceptHand"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/reject-hand",
+   "n": "/media/voice-rooms/{p}/participants/{p}/reject-hand",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.rejectHand"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.rejectHand"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/add-moderator",
+   "n": "/media/voice-rooms/{p}/participants/{p}/add-moderator",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.addModerator"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.addModerator"
+   ],
+   "status": "parity",
+   "jsdup": false
+  },
+  {
+   "src": "internal/modules/media/api/routes.go:162",
+   "method": "POST",
+   "path": "/v1/media/voice-rooms/:roomId/participants/:participantId/remove-moderator",
+   "n": "/media/voice-rooms/{p}/participants/{p}/remove-moderator",
+   "auth": "W(V, U, H, P) [loop]",
+   "js": [
+    "VoiceRoomsModule.removeModerator"
+   ],
+   "fl": [
+    "MediaVoiceRoomsModule.removeModerator"
+   ],
+   "status": "parity",
+   "jsdup": false
+  }
+ ],
+ "extra_js": [
+  [
+   "GET",
+   "/notifications/queue/history",
+   "/notifications/queue/history",
+   "HTTP relative path template"
+  ],
+  [
+   "GET",
+   "/notifications/queue/statistics",
+   "/notifications/queue/statistics",
+   "HTTP relative path template"
+  ],
+  [
+   "GET",
+   "/notifications/queue/worker",
+   "/notifications/queue/worker",
+   "HTTP relative path template"
+  ],
+  [
+   "GET",
+   "/notifications/queue/{p}",
+   "/notifications/queue/:id",
+   "HTTP relative path template"
+  ],
+  [
+   "POST",
+   "path",
+   "path",
+   "caller-supplied HTTP helper path"
+  ]
+ ],
+ "extra_fl": [
+  [
+   "GET",
+   "/notifications/queue/history",
+   "/notifications/queue/history",
+   "SDK-supported HTTP"
+  ],
+  [
+   "GET",
+   "/notifications/queue/statistics",
+   "/notifications/queue/statistics",
+   "SDK-supported HTTP"
+  ],
+  [
+   "GET",
+   "/notifications/queue/worker",
+   "/notifications/queue/worker",
+   "SDK-supported HTTP"
+  ],
+  [
+   "GET",
+   "/notifications/queue/{p}",
+   "/notifications/queue/:id",
+   "SDK-supported HTTP"
+  ],
+  [
+   "GET",
+   "Uri.parse(file.cdnUrl)",
+   "Uri.parse(file.cdnUrl)",
+   "dynamic CDN"
+  ],
+  [
+   "PATCH",
+   "/notifications/inbox/{p}/click",
+   "/notifications/inbox/:id/click",
+   "SDK-supported HTTP"
+  ]
+ ]
+}

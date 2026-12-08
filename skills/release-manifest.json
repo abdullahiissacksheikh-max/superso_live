@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 1,
+  "sdkReleaseStatus": "existing published packages supersosdk 0.6.0 and superso_flutter_sdk 0.6.0; no SDK publication in this task",
+  "skillReleaseStatus": "verified locally; independent review (AI) PASS-WITH-CORRECTIONS, corrections applied",
+  "inspectionDate": "2026-12-08",
+  "canonicalSourcePolicy": "docs/engineering/sdk-skills.md",
+  "skills": {
+    "superso-sdk": {
+      "sdkPackage": "supersosdk",
+      "sdkVersion": "0.6.0",
+      "skillRevision": 1,
+      "packageSha256": "0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6",
+      "packageArchiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.6.0.tgz",
+      "canonicalSdkFingerprint": {
+        "files": 177,
+        "sha256": "11b887a081115a44f3e1baff634732b1ddd6cd44f31a0bb9d0815b687e2bdd3c"
+      },
+      "inventoryMethods": 861,
+      "inventoryEndpoints": 257,
+      "countingMetrics": {
+        "rootExports": 789,
+        "runtimeRootExports": 289,
+        "typeExports": 501,
+        "deepOnlyExports": 8,
+        "ownClassCallableAccessorDeclarations": 730,
+        "rootFunctions": 102,
+        "reachableInterfaceCallables": 29,
+        "publicCallableEntries": 861,
+        "classMethods": 557,
+        "constructors": 160,
+        "accessors": 13,
+        "httpCallSites": 205,
+        "httpDispatchRows": 253,
+        "uniqueHttpVerbPathTemplates": 248,
+        "exampleFiles": 10,
+        "exactDeclarationInventoryCoverage": {
+          "numerator": 861,
+          "denominator": 861
+        },
+        "runtimeMethodCoverage": "No aggregate percentage: local mocks cover representative flows and enumerated route/event fixtures; they do not execute every constructor/helper/accessor.",
+        "websocketTransportInterfaces": 4,
+        "websocketPathTemplates": 2,
+        "localOrDelegatedEntries": 494
+      },
+      "inspectionDate": "2026-12-08",
+      "releaseCommit": "03c3b2d",
+      "releaseCommitEvidence": "npm gitHead 03c3b2d16c2a93a439f0f173002162dbcde602ff (registry metadata 2026-12-08)",
+      "referenceDocuments": 200,
+      "exampleSourceFiles": 10,
+      "serviceInventoryLabels": [
+        "ai",
+        "auth",
+        "config",
+        "database",
+        "errors",
+        "media",
+        "notification",
+        "payment",
+        "realtime",
+        "root",
+        "storage"
+      ]
+    },
+    "superso-flutter-sdk": {
+      "sdkPackage": "superso_flutter_sdk",
+      "sdkVersion": "0.6.0",
+      "skillRevision": 1,
+      "packageSha256": "36af7da0bf78cdf47338676331847522d08ecbf4a035485222874c3d4c8bd2c0",
+      "packageArchiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.6.0.tar.gz",
+      "canonicalSdkFingerprint": {
+        "files": 54,
+        "sha256": "ad59b0faed2721ee61bf0a6f097f6f32f222ee17a1e9994f7b863f211566d80b"
+      },
+      "inventoryMethods": 1055,
+      "inventoryEndpoints": 252,
+      "countingMetrics": {
+        "callablesByKind": {
+          "constructor": 366,
+          "method": 561,
+          "getter": 91,
+          "operator": 5,
+          "function": 32
+        },
+        "callablesWithDocumentation": 1055,
+        "callablesWithUsageShape": 1055,
+        "httpDispatchRows": 252,
+        "uniqueFixedHttpEndpoints": 248,
+        "dynamicCdn": 1,
+        "fullSourceInventory": {
+          "exportedNames": 347,
+          "publicEntrypoints": 1,
+          "shippedLibraries": 53,
+          "rootByKind": {
+            "class": 253,
+            "enum": 52,
+            "typedef": 5,
+            "function": 32,
+            "variable": 5
+          },
+          "explicitMembers": {
+            "constructor": 366,
+            "method": 561,
+            "field": 1191,
+            "enumValue": 227,
+            "getter": 91,
+            "operator": 5
+          },
+          "serializerImplementations": 106,
+          "directSdkHttpSites": 199,
+          "concreteHttpRows": 251,
+          "dynamicAbsoluteHttpRows": 1,
+          "normalizedVerbAndPathShapes": 248,
+          "domains": {
+            "ai": {
+              "rootExports": 15,
+              "directSites": 1,
+              "concreteHttpRows": 1,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 1
+            },
+            "auth": {
+              "rootExports": 31,
+              "directSites": 34,
+              "concreteHttpRows": 36,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 36
+            },
+            "database": {
+              "rootExports": 37,
+              "directSites": 19,
+              "concreteHttpRows": 19,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 17
+            },
+            "media": {
+              "rootExports": 78,
+              "directSites": 60,
+              "concreteHttpRows": 105,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 105
+            },
+            "notification": {
+              "rootExports": 47,
+              "directSites": 51,
+              "concreteHttpRows": 57,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 56
+            },
+            "payment": {
+              "rootExports": 29,
+              "directSites": 19,
+              "concreteHttpRows": 19,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 19
+            },
+            "realtime": {
+              "rootExports": 26,
+              "directSites": 3,
+              "concreteHttpRows": 3,
+              "dynamicAbsoluteHttpRows": 0,
+              "routeShapes": 3
+            },
+            "storage": {
+              "rootExports": 38,
+              "directSites": 12,
+              "concreteHttpRows": 11,
+              "dynamicAbsoluteHttpRows": 1,
+              "routeShapes": 11
+            }
+          }
+        },
+        "runtimeRouteCoverage": "evaluations/coverage-report.md; explicit selected mocks only"
+      },
+      "inspectionDate": "2026-12-08",
+      "releaseCommit": "a2f236e",
+      "releaseCommitEvidence": "release repository commit supplied with the 0.6.0 publication record + published lib exact canonical comparison (53/53); not pub.dev gitHead",
+      "referenceDocuments": 107,
+      "exampleSourceFiles": 29,
+      "serviceInventoryLabels": [
+        "ai",
+        "auth",
+        "client",
+        "config",
+        "core",
+        "database",
+        "errors",
+        "interfaces",
+        "media",
+        "notification",
+        "payment",
+        "realtime",
+        "storage",
+        "types",
+        "utils"
+      ]
+    }
+  },
+  "packageInputs": [
+    {
+      "kind": "js",
+      "package": "supersosdk",
+      "version": "0.5.1",
+      "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.1",
+      "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.1.tgz",
+      "archiveSha256": "ad015f4c41d5014ac287992209ffe06eb2dabfd997814f104f37a8fc25157df3",
+      "archiveBytes": 337045,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": "d7320bb82947e404422b098b20e1a9ad769e4665",
+      "repository": null
+    },
+    {
+      "kind": "js",
+      "package": "supersosdk",
+      "version": "0.5.2",
+      "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.2",
+      "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.2.tgz",
+      "archiveSha256": "c453bf53155158a6b5d5f2144746481845e5aa65bee931ac51c0f5b7901e2574",
+      "archiveBytes": 341550,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": "d2ef19d816ddab63184ab5bbf057daf19c50c47f",
+      "repository": {
+        "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
+        "type": "git"
+      },
+      "canonicalSourceComparison": {
+        "scope": "dist/**/*.d.ts",
+        "publishedFiles": 176,
+        "exactMatches": 176,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared, no SDK source modified"
+      }
+    },
+    {
+      "kind": "js",
+      "package": "supersosdk",
+      "version": "0.5.3",
+      "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.3",
+      "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.3.tgz",
+      "archiveSha256": "5539caa106d859beb374c7fef9de59c1c64cc3c0aa19bc94f34678b1725fe0e2",
+      "archiveBytes": 346616,
+      "verifiedRegistryDigest": true,
+      "registryIntegrity": "sha512-tbdCEdhMeUwHukrZi8qo4rJq6QzW58+G+5ioVTb7C7Qd64fAZH6a9p9h1DW+K/3ZkEUzh1vVbMsJ3M2PF/yJgA==",
+      "publishedGitHead": "7bcd397",
+      "repository": {
+        "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
+        "type": "git"
+      },
+      "canonicalSourceComparison": {
+        "scope": "dist/**/*.d.ts",
+        "publishedFiles": 176,
+        "exactMatches": 176,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    },
+    {
+      "kind": "js",
+      "package": "supersosdk",
+      "version": "0.5.4",
+      "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.4",
+      "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.4.tgz",
+      "archiveSha256": "789d6fd3453b43562c35c6bba60cc4cf6c131cce26244227a969b65510fb7fca",
+      "archiveBytes": 351359,
+      "verifiedRegistryDigest": true,
+      "registryIntegrity": "sha512-c5eJM+xYAN+vT7QBWTFa1XUWaRryj0ABIjNQZtMe+bRzMWV25MglmsqlxB5jSLIXuvTrWRu4CvAb27dHWHUMkQ==",
+      "publishedGitHead": "01c3c63a7671442f829a4bde2e3e6859327465d3",
+      "repository": {
+        "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
+        "type": "git"
+      },
+      "canonicalSourceComparison": {
+        "scope": "dist/**/*.d.ts",
+        "publishedFiles": 177,
+        "exactMatches": 177,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    },
+    {
+      "kind": "js",
+      "package": "supersosdk",
+      "version": "0.6.0",
+      "metadataUrl": "https://registry.npmjs.org/supersosdk/0.6.0",
+      "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.6.0.tgz",
+      "archiveSha256": "0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6",
+      "archiveBytes": 359539,
+      "verifiedRegistryDigest": true,
+      "registryIntegrity": "sha512-BqHsHNe/WuAJuB52WP6Ihcq5t2P4XeMJxdar3H0weepBpdxgO+sITQ6u0cnuXK/AJqMIw2DvJSMamEe027TKIw==",
+      "publishedGitHead": "03c3b2d16c2a93a439f0f173002162dbcde602ff",
+      "repository": {
+        "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
+        "type": "git"
+      },
+      "canonicalSourceComparison": {
+        "scope": "dist/**/*.d.ts",
+        "publishedFiles": 177,
+        "exactMatches": 177,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    },
+    {
+      "kind": "flutter",
+      "package": "superso_flutter_sdk",
+      "version": "0.5.1",
+      "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.1",
+      "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.1.tar.gz",
+      "archiveSha256": "371e78e4b65ad3d012bd5745caf2190a1f2e4d249b61c3f72e30f9a733bb94d3",
+      "archiveBytes": 182797,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": null,
+      "repository": null
+    },
+    {
+      "kind": "flutter",
+      "package": "superso_flutter_sdk",
+      "version": "0.5.2",
+      "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.2",
+      "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.2.tar.gz",
+      "archiveSha256": "e51c86f4320bb56c7046ec370f3e31d8c8eb6f89e1a10cd890bf9e194582c59d",
+      "archiveBytes": 186835,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": null,
+      "repository": null,
+      "canonicalSourceComparison": {
+        "scope": "lib/**/*.dart",
+        "publishedFiles": 52,
+        "exactMatches": 52,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared, no SDK source modified"
+      }
+    },
+    {
+      "kind": "flutter",
+      "package": "superso_flutter_sdk",
+      "version": "0.5.3",
+      "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.3",
+      "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.3.tar.gz",
+      "archiveSha256": "92f835f2ab8473ec85f99af18886692dba0b63ee83e0fd43c852c9983acba43d",
+      "archiveBytes": 191359,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": null,
+      "releaseRepositoryCommit": "97b0174",
+      "repository": null,
+      "canonicalSourceComparison": {
+        "scope": "lib/**/*.dart",
+        "publishedFiles": 52,
+        "exactMatches": 52,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    },
+    {
+      "kind": "flutter",
+      "package": "superso_flutter_sdk",
+      "version": "0.5.4",
+      "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.4",
+      "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.4.tar.gz",
+      "archiveSha256": "150513e073375cc1d32d79d9812decf9be26ea718f174089032e7a4d55b6f272",
+      "archiveBytes": 195011,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": null,
+      "releaseRepositoryCommit": "d807fc4",
+      "repository": null,
+      "canonicalSourceComparison": {
+        "scope": "lib/**/*.dart",
+        "publishedFiles": 52,
+        "exactMatches": 52,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    },
+    {
+      "kind": "flutter",
+      "package": "superso_flutter_sdk",
+      "version": "0.6.0",
+      "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.6.0",
+      "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.6.0.tar.gz",
+      "archiveSha256": "36af7da0bf78cdf47338676331847522d08ecbf4a035485222874c3d4c8bd2c0",
+      "archiveBytes": 204186,
+      "verifiedRegistryDigest": true,
+      "publishedGitHead": null,
+      "releaseRepositoryCommit": "a2f236e",
+      "repository": null,
+      "canonicalSourceComparison": {
+        "scope": "lib/**/*.dart",
+        "publishedFiles": 53,
+        "exactMatches": 53,
+        "different": [],
+        "missingLocally": [],
+        "basis": "bytes compared 2026-12-08, no SDK source modified"
+      }
+    }
+  ],
+  "previousSkillArchives": {
+    "superso-flutter-sdk-v0.5.1.zip": {
+      "sha256": "ef8fb602b5bf3f95085e9905b4e74d3f0bdb88ef2b35b943d368b831fb60e737",
+      "files": 166,
+      "uncompressedBytes": 3743823,
+      "groups": {
+        "evaluations": 24,
+        "references": 84,
+        "examples": 31,
+        "scripts": 10,
+        "SKILL.md": 1,
+        "inventories": 16
+      }
+    },
+    "superso-sdk-v0.5.1.zip": {
+      "sha256": "d54914f1fb2dc931ca8fbf07e95d4dfa10dd441b55e3525b764d85b49cac35e0",
+      "files": 252,
+      "uncompressedBytes": 5479450,
+      "groups": {
+        "evaluations": 4,
+        "references": 193,
+        "build-reports": 8,
+        "examples": 10,
+        "scripts": 21,
+        "SKILL.md": 1,
+        "inventories": 15
+      }
+    }
+  },
+  "verificationScope": "Exact published artifacts, complete static callable/endpoint inventories, selected offline mocks, independent external-context simulation and exact ZIP extraction; no live provider/device/Production or actual-client discovery claims",
+  "independentReview": "work/initiatives/SDK-SKILLS/independent-review.md",
+  "reviewedCandidateHashes": {
+    "superso-sdk": "2a9d62512df54793cff1c45772e22af15f6bfe9c04a9d5a66a1a92b4cadc341b",
+    "superso-flutter-sdk": "bdbc0caf3d5def746d4068810a02b387062c26365553acc2c4f979590e9c3d5c"
+  },
+  "distributions": {
+    "superso-sdk": {
+      "path": "skills/dist/superso-sdk-v0.6.0.zip",
+      "sha256": "93bd499604fe6f2b2eac331f0ae5f038a05c394dd447418c170eb71f5c6eaac3",
+      "bytes": 726747,
+      "files": 265,
+      "sourceTreeSha256": "fd58ea98cb6bd1ae74208d377d8113660b4a18df0c0f0e24864981a671ae426b"
+    },
+    "superso-flutter-sdk": {
+      "path": "skills/dist/superso-flutter-sdk-v0.6.0.zip",
+      "sha256": "c7e899539b164bba0ea4e801f82603aa8980b8830f945aa80feee76fd6b7f0e5",
+      "bytes": 709210,
+      "files": 201,
+      "sourceTreeSha256": "db69f1b2c4ccb23c122cdfc731f720dae0e5259accc86d20948377a6173668d5"
+    }
+  },
+  "releaseHistory": [
+    {
+      "skillId": "superso-sdk",
+      "sdkVersion": "0.5.2",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-sdk-v0.5.2.zip",
+      "sha256": "2a9d62512df54793cff1c45772e22af15f6bfe9c04a9d5a66a1a92b4cadc341b",
+      "bytes": 692323,
+      "files": 263,
+      "sourceTreeSha256": "581d07cfc6ad56d37d76012e6bd0fa38a10b9ca7ff792b6906487fb9d772b9d6"
+    },
+    {
+      "skillId": "superso-flutter-sdk",
+      "sdkVersion": "0.5.2",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-flutter-sdk-v0.5.2.zip",
+      "sha256": "bdbc0caf3d5def746d4068810a02b387062c26365553acc2c4f979590e9c3d5c",
+      "bytes": 666644,
+      "files": 193,
+      "sourceTreeSha256": "8a4fd93e33ff53906973ca521287cdbd88dcc7935e1fe7d9a64af45f84390bdb"
+    },
+    {
+      "skillId": "superso-sdk",
+      "sdkVersion": "0.5.3",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-sdk-v0.5.3.zip",
+      "sha256": "de83fb91476d8b387259549ded07b0819647999eff4a79186b6b8b2d1bde3808",
+      "bytes": 705899,
+      "files": 263,
+      "sourceTreeSha256": "b368b2223dce11f0381ffb9622579698bc2e3650bc74dba43c1035954d880c5b"
+    },
+    {
+      "skillId": "superso-flutter-sdk",
+      "sdkVersion": "0.5.3",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-flutter-sdk-v0.5.3.zip",
+      "sha256": "a30aa685fadc72d2791420b60d7ce415a658e8aca95eee0d0a0870b8bf4e5585",
+      "bytes": 675718,
+      "files": 195,
+      "sourceTreeSha256": "f8729b8a899d6d1c32340fc2ade4993ab59658ac72105fecb11e8649b4eb30df"
+    },
+    {
+      "skillId": "superso-sdk",
+      "sdkVersion": "0.5.4",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-sdk-v0.5.4.zip",
+      "sha256": "a250d50eba520ea2973bb7fa10e5906742c23acbdebc55b38bd53be9a5125b65",
+      "bytes": 710554,
+      "files": 263,
+      "sourceTreeSha256": "d0b58130cc0b3b3bd1c5c4f0aedb9811497a2d508622cf1d39a8708e316d5670"
+    },
+    {
+      "skillId": "superso-flutter-sdk",
+      "sdkVersion": "0.5.4",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-flutter-sdk-v0.5.4.zip",
+      "sha256": "f645c7b3a3a2d217a32bbecc2c8663fce94b193f921debb0c95766ed992b63fa",
+      "bytes": 688933,
+      "files": 197,
+      "sourceTreeSha256": "c0ecf8eaa8512058b9fa9bfaaee8ddf8cf3e169bd127923274d7ad5bfd2cd96d"
+    },
+    {
+      "skillId": "superso-sdk",
+      "sdkVersion": "0.6.0",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-sdk-v0.6.0.zip",
+      "sha256": "93bd499604fe6f2b2eac331f0ae5f038a05c394dd447418c170eb71f5c6eaac3",
+      "bytes": 726747,
+      "files": 265,
+      "sourceTreeSha256": "fd58ea98cb6bd1ae74208d377d8113660b4a18df0c0f0e24864981a671ae426b"
+    },
+    {
+      "skillId": "superso-flutter-sdk",
+      "sdkVersion": "0.6.0",
+      "skillRevision": 1,
+      "path": "skills/dist/superso-flutter-sdk-v0.6.0.zip",
+      "sha256": "c7e899539b164bba0ea4e801f82603aa8980b8830f945aa80feee76fd6b7f0e5",
+      "bytes": 709210,
+      "files": 201,
+      "sourceTreeSha256": "db69f1b2c4ccb23c122cdfc731f720dae0e5259accc86d20948377a6173668d5"
+    }
+  ],
+  "independentReviews": [
+    {
+      "sdkVersion": "0.5.4",
+      "skillRevision": 1,
+      "reviewer": "independent reviewer (AI), separate from the skills engineer",
+      "date": "2026-12-08",
+      "verdict": "PASS-WITH-CORRECTIONS",
+      "correctionsApplied": true,
+      "corrections": [
+        "Flutter installation links \u2192 0.5.4",
+        "unversioned base described as working until 0.6.0",
+        "invoiceId-only purchases de-duplicate by Idempotency-Key"
+      ],
+      "reviewedCandidateHashes": {
+        "superso-sdk": "2ae79ca5513c6a8e6ceec2cc40d84fa1f426aef6a7fe48ef432397ea089a9373",
+        "superso-flutter-sdk": "5024928c54e471b5440ce0a4b58917f47c54669dc05830726960c853235d99d8"
+      },
+      "finalArchiveHashes": {
+        "superso-sdk": "a250d50eba520ea2973bb7fa10e5906742c23acbdebc55b38bd53be9a5125b65",
+        "superso-flutter-sdk": "f645c7b3a3a2d217a32bbecc2c8663fce94b193f921debb0c95766ed992b63fa"
+      },
+      "evidence": "audits/superso_general_purpose_architecture/implementation/SKILLS_UPDATE_REPORT.md"
+    },
+    {
+      "sdkVersion": "0.6.0",
+      "skillRevision": 1,
+      "reviewer": "independent reviewer (AI), separate from the skills engineer",
+      "date": "2026-12-08",
+      "verdict": "PASS-WITH-CORRECTIONS",
+      "correctionsApplied": true,
+      "corrections": [
+        "authorization.md dashboard locations per service (Authentication/Notifications/Storage/Payments settings, API key Trusted server key toggle, Project Settings \u2192 Security)",
+        "Flutter initialization.md stale unversioned-base sentences removed",
+        "neutral role example; auth/public/owner/owner_field not allowed in role-source write rules",
+        "expression limits (depth 3, 8 conditions, 4 role lookups) and trusted-key conditions (public Allowed IPs, no Allowed Domains, trusted proxies)",
+        "known limitation: app admins with users.update/disable/delete can act on other app admins"
+      ],
+      "reviewedCandidateHashes": {
+        "superso-sdk": "3de5ddd8488f8649bdcd363cfc9453d91d3ba3b8a41174c44aa615283572052c",
+        "superso-flutter-sdk": "b6eaf7c40693bf6613e2fc9a4d391a31d616f3bb5b09e089f9aaf6b616cac798"
+      },
+      "finalArchiveHashes": {
+        "superso-sdk": "93bd499604fe6f2b2eac331f0ae5f038a05c394dd447418c170eb71f5c6eaac3",
+        "superso-flutter-sdk": "c7e899539b164bba0ea4e801f82603aa8980b8830f945aa80feee76fd6b7f0e5"
+      },
+      "evidence": "audits/superso_general_purpose_architecture/implementation/SKILLS_UPDATE_REPORT.md (to be recorded by the coordinator)"
+    }
+  ]
+}

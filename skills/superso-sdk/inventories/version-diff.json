@@ -1,0 +1,408 @@
+{
+  "from": "0.5.4",
+  "to": "0.6.0",
+  "changedFiles": [
+    {
+      "file": "CHANGELOG.md",
+      "status": "modified",
+      "beforeSha256": "1f6e8fac4a4de89d2d08fc90d59398b97aab819e35ae6944103eee74eec19ffe",
+      "afterSha256": "55703cde1a13e658390aa43f21f5c31b9d5371ab05aaed76904425f1b48de9f2"
+    },
+    {
+      "file": "README.md",
+      "status": "modified",
+      "beforeSha256": "843a7c67b31460268efd548f135a13a5cafb65db7e562918e44c681c666926f9",
+      "afterSha256": "b19408f5a9d42c3125069f0920cbb83c7129dc44e2f9a000a6d33bd5a6cf5289"
+    },
+    {
+      "file": "dist/src/ai/errors.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "b2888fdc399a3ca21e091e6538ac3a5c1fedaa9f755739679c6948f4e11e3af8",
+      "afterSha256": "c9e9ad8a9153754783b023045494c8eecb638152719e7e2954c7dfba47f37551"
+    },
+    {
+      "file": "dist/src/ai/errors.js",
+      "status": "modified",
+      "beforeSha256": "7240fecac7b6e5e83d3667f42198fb30d48c0a631344e1102d0516a7b9c0392e",
+      "afterSha256": "6ad2b983f6e06c735a9c87c8f4b8cdb107846981499335f990256af09d76c2fc"
+    },
+    {
+      "file": "dist/src/ai/errors.js.map",
+      "status": "modified",
+      "beforeSha256": "bbdf2a6ab9576355e6c4da63ad683479af143cc1c960b2b995d60d9b7be4d289",
+      "afterSha256": "52d8fd97f49240a884bac1776e382df0a5522958f987f9d9d3e312cb4659d0a8"
+    },
+    {
+      "file": "dist/src/auth/auth.d.ts",
+      "status": "modified",
+      "beforeSha256": "7342b15bb289cf4c790967bd9c7862fa67d7af78dab26ac4c37161bbe6fb3a9c",
+      "afterSha256": "b25c5c5c2ea49dbc0938d32c4512ab14dee46c604eae37530f2bee8fb4806383"
+    },
+    {
+      "file": "dist/src/auth/auth.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "a92a29bd2f72b0ff266c7f4d3dbecb23d06ee6441c8b99f77b0053ccf106f685",
+      "afterSha256": "e7460618c19bc684cbb238ce59781eb40010a38287bab0ba29b3bd47b4506452"
+    },
+    {
+      "file": "dist/src/auth/auth.js",
+      "status": "modified",
+      "beforeSha256": "81f8c39b48a1c9df3f5a8742393dc31f74d6503b6c7e5619687a5841630bc630",
+      "afterSha256": "a4b2b90c9f9cc2402cb5f3e5c9ec637497093acb0c9c528be5f71f57a99c7845"
+    },
+    {
+      "file": "dist/src/auth/auth.js.map",
+      "status": "modified",
+      "beforeSha256": "960b8e8a98b6234ced09acbc2a0390412b55a2a206e83f8b9a56975537359a33",
+      "afterSha256": "83c7fd755e9553256143d6800fec7d1e5770f77d53ccb988652e2d2e050960ed"
+    },
+    {
+      "file": "dist/src/auth/devices.d.ts",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "a257b620807bf93b388875d1dfc8ffc4ff619de629f7dbf4f90fb910f507e239"
+    },
+    {
+      "file": "dist/src/auth/devices.d.ts.map",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "e116a0ba1b35335725f8aff1fac71ef72242e3a92b5c189e88d9d3d1f35d5e71"
+    },
+    {
+      "file": "dist/src/auth/devices.js",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "44541210b091ea3db07046e7c5477471ccae7f9cc6cac3fe42343fd690f86470"
+    },
+    {
+      "file": "dist/src/auth/devices.js.map",
+      "status": "added",
+      "beforeSha256": null,
+      "afterSha256": "77e94cbcb5b8b284d43a4534e0963e30e55bddf24ab51d946d7b4163918bab99"
+    },
+    {
+      "file": "dist/src/auth/index.d.ts",
+      "status": "modified",
+      "beforeSha256": "2ba28878b8566ef6563fb491b0a66075f445280e37f8290dd74a18891dfba619",
+      "afterSha256": "6c66d868f6b4c21854258986c430eab654ffc69efa47bb5dc40bb93929c9cb76"
+    },
+    {
+      "file": "dist/src/auth/index.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "258b993ac77b25a1b99600811eb55d9538dee726b73b145579d7d9f776b9acd7",
+      "afterSha256": "4c043a692ecd3521843854e4fa5e73d9d0be7d3508b36c39fdf616f279a38038"
+    },
+    {
+      "file": "dist/src/auth/index.js",
+      "status": "modified",
+      "beforeSha256": "4e87e79d36689b818c70226d432b8b2ec3ea1ef7d02c61159331d205f84a0ca9",
+      "afterSha256": "561521b67668ec435fcd3efd05de45f5e32b58815096f3590316e8ca364fd640"
+    },
+    {
+      "file": "dist/src/auth/index.js.map",
+      "status": "modified",
+      "beforeSha256": "4832601e889d83062bc65c29cda0ad3dc897c321f65f6f4fc80f58d4350f0717",
+      "afterSha256": "7614c6db669f8b579f55c688d8f77e5a8ef0d40deedc729e6aeaac4ea78f7b42"
+    },
+    {
+      "file": "dist/src/auth/interfaces.d.ts",
+      "status": "modified",
+      "beforeSha256": "bdc9ef5c67f490e38ef30ab31d0f575ff227de224db2cbd3e2512125975555c2",
+      "afterSha256": "ece756984aa8f4fe59799222de9ce6c4264903926938e2708ecc3d4d554a01a3"
+    },
+    {
+      "file": "dist/src/auth/interfaces.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "abcb0f229e3261420c156d1bce42111609f849efaabc08c31f241dec10204e0c",
+      "afterSha256": "75b26dda2cd35e29d06affeca5659af504211fc75fada7973d6d5557cb60524f"
+    },
+    {
+      "file": "dist/src/auth/types.d.ts",
+      "status": "modified",
+      "beforeSha256": "e1e252c9d1f0477b428d6de61f54a894fdf84fe79d5ab6574eb57aa8f2e128ce",
+      "afterSha256": "ed483f094ec0fd4b778808bf651bd7047657070224d2e31ed616cad22ac45cb6"
+    },
+    {
+      "file": "dist/src/auth/types.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "a1b5b2013cd1cca5ec9cdfc0715ec971fbb04a001168987cdfdbe9d7ff814e92",
+      "afterSha256": "cefafaec6c41398e3145ee1931dccb7b3c347c7373331fe24744cf97a27dadd7"
+    },
+    {
+      "file": "dist/src/auth/user.d.ts",
+      "status": "modified",
+      "beforeSha256": "df005d94217b56969cdd66fe444a93987951b876bad7ea5a7e33f0bb88048f5e",
+      "afterSha256": "49f722cde68cbb769e96e8f76c50387c5e4ed3528e52618752547cf7c77685ce"
+    },
+    {
+      "file": "dist/src/auth/user.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "4e621920e16c0711ed40d36bc1d4c19ef1621826534d8e059fdd00a2201da96a",
+      "afterSha256": "34be2ffa979e449caf02dba39d182a69829bd61171df2895a372f61d19b6ce80"
+    },
+    {
+      "file": "dist/src/auth/user.js",
+      "status": "modified",
+      "beforeSha256": "e9985bb7fc5039544b2f655e98320e248a5c9f3c7cb4d8436a6ea0073e048b5a",
+      "afterSha256": "8c9ebfc4ec6487b91373a9f6be5bdcab8308d1f20db98e6ec34da005aca149e3"
+    },
+    {
+      "file": "dist/src/auth/user.js.map",
+      "status": "modified",
+      "beforeSha256": "a4a75a8638ec18971c13f8549db6cbd314810702deedad8268221b09aa6e305a",
+      "afterSha256": "ab21a1aaaef20afb4592d800d1cd4b557d5cb4a87ef16aa56d92fe9ccac16ccc"
+    },
+    {
+      "file": "dist/src/config/SupersoConfig.d.ts",
+      "status": "modified",
+      "beforeSha256": "4634ae852a002ab3ada61b5deed89642ffad556e9a8e3c90d0b61af4b22c4920",
+      "afterSha256": "c5c4fd9b8393248141de6d09deb331f0d0ec41e646361355f99fcda9165a4132"
+    },
+    {
+      "file": "dist/src/config/SupersoConfig.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "99716622635e1ee39285e576e148da094bbf6bc9057384f75f44334c70923b75",
+      "afterSha256": "4145ac9da39488c69b9a81691c82e945cddea6297218dc8289985ff01044a92f"
+    },
+    {
+      "file": "dist/src/config/SupersoConfig.js",
+      "status": "modified",
+      "beforeSha256": "c16fea7f3e341e855fe36ed59975c0cbff1cd4bd2d3ff0e5d03db139a9b22a50",
+      "afterSha256": "534f49f3973093045f8db70439ec0912dee3137bbd2f6dd5034bcb60392c6c64"
+    },
+    {
+      "file": "dist/src/config/SupersoConfig.js.map",
+      "status": "modified",
+      "beforeSha256": "2323a0aceb319cf221e83d433294dd4e3624df14f7d75ae4e33c0bab9d9a8b3f",
+      "afterSha256": "be9d255918a3644c15caa4e39e415e1b09ce4a3d428dbd8a44d30b3591ba4bf8"
+    },
+    {
+      "file": "dist/src/errors/SupersoError.d.ts",
+      "status": "modified",
+      "beforeSha256": "69f921674d4f49ca0cdf255c62ebab84e275653993583fce27bdf58efde330d4",
+      "afterSha256": "ae6f855c743c8ac51faa606d97cefbb08a483aed466a142a7c9f232b47271fb8"
+    },
+    {
+      "file": "dist/src/errors/SupersoError.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "ce4e495cf831dd8c9b044d61cd92f016255d31b682528a1a5a794666c2f6c8b3",
+      "afterSha256": "60683bb5fea34def2b1260e9dc5aa5722c322ffbc8efe530ef465de32dc015a0"
+    },
+    {
+      "file": "dist/src/errors/SupersoError.js",
+      "status": "modified",
+      "beforeSha256": "c1e247f1524fff0a25dc077d227e50c164e98b17e15391a4ca557fbcbe7c5469",
+      "afterSha256": "d8077c91d0fc6867e2c7a37d1788ffa28ad29b6ce09a10c76a027c52d25feb0c"
+    },
+    {
+      "file": "dist/src/errors/SupersoError.js.map",
+      "status": "modified",
+      "beforeSha256": "053860ab92ac76c1fb0e6cbd44962406f5d1918de5d62d28f8b900ff2ab782cf",
+      "afterSha256": "ccdfb3589802b928e53397bdb2e29ff1cc1d017c7601fea6368123fbd43554b3"
+    },
+    {
+      "file": "dist/src/notification/errors.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "e5e4a2e6f943430c8b256cca429e3197d800fa1afd50ce0f3631c9362db3c6e2",
+      "afterSha256": "bd039ab71ee69944cd4f948d6f0d8ac27e378e349eae4c0ca5c51def7cea3863"
+    },
+    {
+      "file": "dist/src/notification/errors.js",
+      "status": "modified",
+      "beforeSha256": "fce548bc2ae7b4f0e6417f2bf666ccd8c5f6ff4eed67911f77c72a3579f1ad01",
+      "afterSha256": "536dc7330ce2ed9a005418aaf51f994bf2b4e909aea98fb4a6679e790cf762a9"
+    },
+    {
+      "file": "dist/src/notification/errors.js.map",
+      "status": "modified",
+      "beforeSha256": "3e86f8a7643e1fa3bb312fc3d3e9387e728f5c66f7a7559c331f5681d15e76bb",
+      "afterSha256": "31acb6454fd6d89bbbd93c42ff6b77929145c50dc38c95bfddc54bbbd5f2297b"
+    },
+    {
+      "file": "dist/src/notification/inbox.d.ts",
+      "status": "modified",
+      "beforeSha256": "4f50f695959d1d293a5f8364c58fc8511957ef2397d0e7515c3004752d6c8176",
+      "afterSha256": "774cfd7a82bcff9c3f0d3e8de155854f733fe9dde39e350cd80aaba4f98bf3c7"
+    },
+    {
+      "file": "dist/src/notification/inbox.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "830df227dd259dc3c301f8658a9aa7b97504575eb63d3ba52737c891c4a089bf",
+      "afterSha256": "cb0c89747799ec89e21e08bdf10d3a0852e9f42b645f39263f48f8f44f02508f"
+    },
+    {
+      "file": "dist/src/notification/inbox.js",
+      "status": "modified",
+      "beforeSha256": "72debe814c41db00d2149e09596c7c054a680e99f746025477a28202a5ac9115",
+      "afterSha256": "1f0e27f50a5bb6437e7821259ce6b2d88f364c9dcb1a9ec7e8247bbb78b9e6bf"
+    },
+    {
+      "file": "dist/src/notification/inbox.js.map",
+      "status": "modified",
+      "beforeSha256": "c4257bb9c77df42001deb3685981b5c4edd3e2dd1d0aa1aecf902aff56a0fa35",
+      "afterSha256": "dc56c0a274e936ee32941aa3251c6b24da60626bb51815ad1a989177298d1852"
+    },
+    {
+      "file": "dist/src/notification/index.d.ts",
+      "status": "modified",
+      "beforeSha256": "64d5eb161743346cccef300b3235f1e39a98d2609c16dc289499cf362a268ea9",
+      "afterSha256": "03992ffc989e01a9d9d64b4b79698182a8b905ea8c61d544249d3d2bd074be37"
+    },
+    {
+      "file": "dist/src/notification/index.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "217f1ac150019e77d9d35ba0fc2a5e722ecfd3df0712b1b16d6a3c06e8eaf22f",
+      "afterSha256": "a2042fafbde7f0cb2435f9996979693000b2fcada1f951488f7612e2a73e0f08"
+    },
+    {
+      "file": "dist/src/notification/index.js",
+      "status": "modified",
+      "beforeSha256": "2e5c60cf6c28a4f2bec7870aeb4ed9dcc0064defc8fc32633fa3772da2210758",
+      "afterSha256": "1c314e75544c22d49769673d779327d9924d7f5b12dc0e06884a7d3db0e22f16"
+    },
+    {
+      "file": "dist/src/notification/index.js.map",
+      "status": "modified",
+      "beforeSha256": "635663f3bd3e91cf84261c4338f4391f68ab35ebdb821aa98db2f4db96027208",
+      "afterSha256": "116f683463e1541d0e54091c1a985ed5aff879e38737706379a84124e561c7e4"
+    },
+    {
+      "file": "dist/src/notification/interfaces.d.ts",
+      "status": "modified",
+      "beforeSha256": "230480f52418592d2727e0863f5f0ce09f517d3d7dacfecb3b2df7236035086c",
+      "afterSha256": "a5467c4f21bb9b530565091ee01af3c70aa74b938f9db58bc22501c91557c6d2"
+    },
+    {
+      "file": "dist/src/notification/interfaces.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "3767ed7410fccda0e65e3e6af93f640cc84904dd87f9ea7b427d90c4a5cf02e6",
+      "afterSha256": "46d8475839e028a28d3b6b30e16fbb89552d1dd3619ae1c97f635a7ca67768af"
+    },
+    {
+      "file": "dist/src/notification/logs.d.ts",
+      "status": "removed",
+      "beforeSha256": "781ff3a676465ec2d636b185b44bdacc70ed161b5dafda1e736822d99a40ca15",
+      "afterSha256": null
+    },
+    {
+      "file": "dist/src/notification/logs.d.ts.map",
+      "status": "removed",
+      "beforeSha256": "e97e93fe830321f49ccca18363879a0d66ddb255d59fc84547cc2d11734426e6",
+      "afterSha256": null
+    },
+    {
+      "file": "dist/src/notification/logs.js",
+      "status": "removed",
+      "beforeSha256": "605dd5b975fa361cea3aee5403fbbdd5fbc7c5c61aa78dabcb36ab0120ca6a7b",
+      "afterSha256": null
+    },
+    {
+      "file": "dist/src/notification/logs.js.map",
+      "status": "removed",
+      "beforeSha256": "fbb7e5f76c44ef1a05e382b72b8590bb396899e04961e1ee77d18ad82f458103",
+      "afterSha256": null
+    },
+    {
+      "file": "dist/src/notification/notification.d.ts",
+      "status": "modified",
+      "beforeSha256": "a2e4d1fc106caca0f70e040d5aa0da9ec4a53c639010fb310f3323fb35349a00",
+      "afterSha256": "7117af0e64b069057eb7ed4468e93e63c9ef83b6960142d38e22149e2849f6ea"
+    },
+    {
+      "file": "dist/src/notification/notification.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "81c234ddbe849f89f69b15fb869c1bb82aed9a67c2bbb5164bf247a4368efaca",
+      "afterSha256": "4c7ee899685a3e2fc931bb408e490a7db6cfa548d70a1f63d010c832399a1506"
+    },
+    {
+      "file": "dist/src/notification/notification.js",
+      "status": "modified",
+      "beforeSha256": "55f083f80208bd84db90ae64fd3f3c36abef34bde08c90fcbc36041fcf1d4a88",
+      "afterSha256": "42ce25b6d57829dc8bc0ae744c742a128b9746050f05f77ff70775e14a64e977"
+    },
+    {
+      "file": "dist/src/notification/notification.js.map",
+      "status": "modified",
+      "beforeSha256": "006ee48904a0d013b4afb7c91278104d79eb10d3a2af206f4e1f844e99101e7d",
+      "afterSha256": "054582ee380eb18d5b5ac168ce72343e66b394b3036f2eb49537144c92d10008"
+    },
+    {
+      "file": "dist/src/notification/queue.d.ts",
+      "status": "modified",
+      "beforeSha256": "2e09807b17c1d96b5cdff734d022658711688216c1459f45c4a5af13320b05b7",
+      "afterSha256": "95e550d50cde9d9f8216e72fafa0ec996343470c9eeebd4fd1405ba0ab2c04d6"
+    },
+    {
+      "file": "dist/src/notification/queue.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "8f1eea830c0ac01cc4036e00961c5b7783274d35e1b578e8046ef50ee0c124ab",
+      "afterSha256": "513392f810183a018f69e2a7919fb821b893deba889800d93fbd11704fac985d"
+    },
+    {
+      "file": "dist/src/notification/queue.js",
+      "status": "modified",
+      "beforeSha256": "7551e3d6f16d5ed505b262c75ba2238aba82ab8d7db36e2c379a92e2fb8802c4",
+      "afterSha256": "fac2e356732ce578c15c22428da2c315a31634889308cce49f6231775a1c4d2d"
+    },
+    {
+      "file": "dist/src/notification/queue.js.map",
+      "status": "modified",
+      "beforeSha256": "b69ddce345cf87ca973f0f7d524b82521f0ecaf966c1408b07d841456bf31a27",
+      "afterSha256": "f47683b65aa1d2aae93ea2f51db0cdc3ba23276add2f691af100a123a52d9abb"
+    },
+    {
+      "file": "dist/src/notification/requests.d.ts",
+      "status": "modified",
+      "beforeSha256": "fc58ee1d461e9a8357baf128047648d7f9df3d3e8046e0ff1c8740b051ba185e",
+      "afterSha256": "bdf11cf132f4df08bb574a97ce7a4d037870d496ef38024f6f4fd118340eb9c2"
+    },
+    {
+      "file": "dist/src/notification/requests.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "6f4834a8a8d222d94f4aaa7b3ba32ee7325b8590a226502f6577f128bbfb4394",
+      "afterSha256": "859b3d85678625873bd90f4772b0b2a4e651a02cd6d913d39af5bad5e4072bb2"
+    },
+    {
+      "file": "dist/src/payment/errors.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "56aa969fadae63d2e7563753d75593d9abd14cbcb363f519ae975daf73ef15a9",
+      "afterSha256": "fc3b1c90129f5874034e3a0f3893eb97369f60e45a85c21bacc884dd64cfcba4"
+    },
+    {
+      "file": "dist/src/payment/errors.js",
+      "status": "modified",
+      "beforeSha256": "1b47996782dbf4ae9264d10ab9cf23e70ee7eabab85c3668ce97f88d0d0d2595",
+      "afterSha256": "d4b338434d714d24488f72e00c30a0d4af8196601d8cc86d80dafbf58d18ddba"
+    },
+    {
+      "file": "dist/src/payment/errors.js.map",
+      "status": "modified",
+      "beforeSha256": "2f2f08182799175804b5ec0023d19be5e2914ab1a4042255fce4ba0933277a50",
+      "afterSha256": "6b39348a319cc1bf4a2e1611d287fe5bdd16d8b3b30084e90b75227eb1ab9215"
+    },
+    {
+      "file": "dist/src/storage/errors.d.ts.map",
+      "status": "modified",
+      "beforeSha256": "661316ac01f51f7487b3db974963e21093cecfa04a2f75ddc20942a4998c7888",
+      "afterSha256": "b4b8a9531cfcac35526cd556b414be0e230149232bfd35e9d4224bf2c21b044e"
+    },
+    {
+      "file": "dist/src/storage/errors.js",
+      "status": "modified",
+      "beforeSha256": "93507a42b78aefb2d0609c93bb97a10daa9b7e0e864081e72833be90e6c93432",
+      "afterSha256": "57a965a16e2957e3b0495dd1e88e26e51a23eb7d586e1fdd78079da062c6a185"
+    },
+    {
+      "file": "dist/src/storage/errors.js.map",
+      "status": "modified",
+      "beforeSha256": "3fcb060db90e4b0e14dc828a612cd00dc1aeb958129526b98d7f8abf19400cb9",
+      "afterSha256": "0258ac7baa214b245297e9d4a5384d6c78f1ea533276a02b83548ffcb90544a1"
+    },
+    {
+      "file": "package.json",
+      "status": "modified",
+      "beforeSha256": "22d525b1fbabae7c91c575b31bf71213b364dcadb3fefea8e12c94ca3538baf9",
+      "afterSha256": "94d6fd4775007ecb8db138ad2c2883477bc95030f8ef711ea40726add18521a1"
+    }
+  ]
+}

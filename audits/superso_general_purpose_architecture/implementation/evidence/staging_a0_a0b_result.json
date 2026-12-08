@@ -1,0 +1,116 @@
+{
+ "date": "2026-12-08T04:16:40.403Z",
+ "project": "disposable ARCH-03 project (id redacted)",
+ "results": [
+  {
+   "name": "deny-all key-only list",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only list — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all key-only get",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only get — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all key-only create",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only create — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all key-only update",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only update — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all key-only delete",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only delete — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all key-only query",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all key-only query — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "deny-all signed-in get",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "deny-all signed-in get — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "auth rule key-only get",
+   "pass": true,
+   "detail": "403 PermissionDeniedError"
+  },
+  {
+   "name": "auth rule key-only get — no side effect",
+   "pass": true,
+   "detail": "1 → 1"
+  },
+  {
+   "name": "auth rule signed-in get allowed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "key-only collection delete denied",
+   "pass": true,
+   "detail": "403"
+  },
+  {
+   "name": "realtime anonymous subscribe denied (auth rule)",
+   "pass": true,
+   "detail": "{\"type\":\"error\",\"id\":\"s1\",\"code\":\"ACCESS_DENIED\",\"message\":\"access denied by the collection's security rules\",\"timestamp"
+  },
+  {
+   "name": "realtime signed-in subscribe allowed (per-project token now authenticates)",
+   "pass": true,
+   "detail": "{\"type\":\"subscribed\",\"channel\":\"database:secrets\",\"id\":\"s1\",\"message\":\"subscribed to database:secrets\",\"timestamp\":17967"
+  },
+  {
+   "name": "realtime signed-in receives event",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "realtime: no event after read rule revoked",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

@@ -1,0 +1,399 @@
+{
+  "package": "superso_flutter_sdk@0.5.2",
+  "scope": "RealtimeModule and RealtimeSocket defaults. Media and storage have separate domain inventories.",
+  "handshake": {
+    "transport": "WebSocket upgrade via WebSocketChannel.connect",
+    "path": "/realtime",
+    "base": "resolveUrl(path).replaceFirst(RegExp(\"^http\"), \"ws\")",
+    "query": {
+      "api_key": "nonempty configured API key",
+      "token": "nonempty configured access token",
+      "extra": "RealtimeSocket queryParameters can override defaults"
+    },
+    "source": [
+      "lib/src/realtime/realtime_socket.dart:99-106,215-236,291-319"
+    ]
+  },
+  "states": [
+    {
+      "name": "disconnected",
+      "classification": "local-state",
+      "stream": "onConnectionStateChanged",
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:24-40"
+      ]
+    },
+    {
+      "name": "connecting",
+      "classification": "local-state",
+      "stream": "onConnectionStateChanged",
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:24-40"
+      ]
+    },
+    {
+      "name": "connected",
+      "classification": "local-state",
+      "stream": "onConnectionStateChanged",
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:24-40"
+      ]
+    },
+    {
+      "name": "reconnecting",
+      "classification": "local-state",
+      "stream": "onConnectionStateChanged",
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:24-40"
+      ]
+    },
+    {
+      "name": "closed",
+      "classification": "local-state",
+      "stream": "onConnectionStateChanged",
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:24-40"
+      ]
+    }
+  ],
+  "serverFrames": [
+    {
+      "name": "connected",
+      "direction": "server-to-client",
+      "classification": "handshake",
+      "fields": {
+        "type": "connected",
+        "data": "RealtimeClientInfo JSON map",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames",
+      "notes": "Updates clientInfo. Transport readiness does not await this frame."
+    },
+    {
+      "name": "subscribed",
+      "direction": "server-to-client",
+      "classification": "acknowledgment",
+      "fields": {
+        "type": "subscribed",
+        "id": "String?",
+        "channel": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames"
+    },
+    {
+      "name": "unsubscribed",
+      "direction": "server-to-client",
+      "classification": "acknowledgment",
+      "fields": {
+        "type": "unsubscribed",
+        "id": "String?",
+        "channel": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames"
+    },
+    {
+      "name": "published",
+      "direction": "server-to-client",
+      "classification": "acknowledgment",
+      "fields": {
+        "type": "published",
+        "id": "String?",
+        "channel": "String?",
+        "event": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames"
+    },
+    {
+      "name": "presence_set",
+      "direction": "server-to-client",
+      "classification": "acknowledgment",
+      "fields": {
+        "type": "presence_set",
+        "id": "String?",
+        "channel": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames"
+    },
+    {
+      "name": "event",
+      "direction": "server-to-client",
+      "classification": "application-push",
+      "fields": {
+        "type": "event",
+        "channel": "String?",
+        "event": "String?",
+        "data": "Object?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames",
+      "notes": "The events getter and channel filters select these frames. The seven database bridge names have dedicated typed streams."
+    },
+    {
+      "name": "presence",
+      "direction": "server-to-client",
+      "classification": "presence-push",
+      "fields": {
+        "type": "presence",
+        "channel": "String?",
+        "event": "String?",
+        "data": "Object?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames",
+      "notes": "The presenceEvents getter selects these frames. Payload is left raw."
+    },
+    {
+      "name": "pong",
+      "direction": "server-to-client",
+      "classification": "acknowledgment",
+      "fields": {
+        "type": "pong",
+        "id": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames"
+    },
+    {
+      "name": "error",
+      "direction": "server-to-client",
+      "classification": "server-error",
+      "fields": {
+        "type": "error",
+        "id": "String?",
+        "code": "String?",
+        "message": "String?",
+        "timestamp": "int?"
+      },
+      "source": [
+        "lib/src/realtime/realtime_types.dart:367-441",
+        "lib/src/realtime/realtime_module.dart:332-353,479-485"
+      ],
+      "stream": "frames",
+      "notes": "Null ID maps to the errors stream. A matching non-null ID rejects that operation. Both remain visible on frames."
+    }
+  ],
+  "clientFrames": [
+    {
+      "name": "subscribe",
+      "direction": "client-to-server",
+      "classification": "correlated-operation",
+      "fields": {
+        "type": "subscribe",
+        "channel": "String",
+        "id": "generated String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_module.dart:355-362"
+      ],
+      "expectedAcknowledgment": "subscribed"
+    },
+    {
+      "name": "unsubscribe",
+      "direction": "client-to-server",
+      "classification": "correlated-operation",
+      "fields": {
+        "type": "unsubscribe",
+        "channel": "String",
+        "id": "generated String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_module.dart:364-371"
+      ],
+      "expectedAcknowledgment": "unsubscribed"
+    },
+    {
+      "name": "publish",
+      "direction": "client-to-server",
+      "classification": "correlated-operation",
+      "fields": {
+        "type": "publish",
+        "channel": "String",
+        "event": "String",
+        "data": "optional JSON-compatible Object",
+        "id": "generated String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_module.dart:384-409"
+      ],
+      "expectedAcknowledgment": "published"
+    },
+    {
+      "name": "presence",
+      "direction": "client-to-server",
+      "classification": "correlated-operation",
+      "fields": {
+        "type": "presence",
+        "channel": "String",
+        "status": "PresenceStatus.wireValue",
+        "data": "optional metadata object",
+        "id": "generated String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_module.dart:413-444"
+      ],
+      "expectedAcknowledgment": "presence_set"
+    },
+    {
+      "name": "ping",
+      "direction": "client-to-server",
+      "classification": "correlated-operation",
+      "fields": {
+        "type": "ping",
+        "id": "generated String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_module.dart:321-328"
+      ],
+      "expectedAcknowledgment": "pong"
+    },
+    {
+      "name": "ping",
+      "direction": "client-to-server",
+      "classification": "automatic-heartbeat",
+      "fields": {
+        "type": "ping"
+      },
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:378-389"
+      ],
+      "expectedAcknowledgment": null
+    },
+    {
+      "name": "subscribe",
+      "direction": "client-to-server",
+      "classification": "low-level-auto-subscribe",
+      "fields": {
+        "type": "subscribe",
+        "channel": "String"
+      },
+      "source": [
+        "lib/src/realtime/realtime_socket.dart:232-235"
+      ],
+      "expectedAcknowledgment": null
+    }
+  ],
+  "events": [
+    {
+      "name": "database.document.created",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onDocumentCreated",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.document.updated",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onDocumentUpdated",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.document.patched",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onDocumentPatched",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.document.deleted",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onDocumentDeleted",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.document.restored",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onDocumentRestored",
+      "payload": "DatabaseEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.collection.created",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onCollectionCreated",
+      "payload": "DatabaseCollectionEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    },
+    {
+      "name": "database.collection.deleted",
+      "classification": "typed-database-push",
+      "wireType": "event",
+      "sdkGetter": "DatabaseChannelHandle.onCollectionDeleted",
+      "payload": "DatabaseCollectionEventPayload",
+      "source": [
+        "lib/src/realtime/realtime_types.dart:255-365",
+        "lib/src/realtime/realtime_module.dart:156-197"
+      ]
+    }
+  ],
+  "correlation": {
+    "field": "id",
+    "defaultTimeoutMs": 10000,
+    "resolution": "Matching non-error frame resolves without checking acknowledgment type. Matching error rejects with mapped error.",
+    "source": [
+      "lib/src/realtime/realtime_module.dart:24-68,263-264,467-477"
+    ]
+  },
+  "versionEvidence": "Corresponding published service files byte-identical to 0.5.1; requalified 2026-12-07"
+}
