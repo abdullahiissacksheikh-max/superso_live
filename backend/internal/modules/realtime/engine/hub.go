@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"log/slog"
 	"strings"
 	"sync"
@@ -16,14 +17,14 @@ import (
 // database I/O in the callback never blocks the event loop.
 type AuditEvent struct {
 	ProjectID    uuid.UUID
-	EventType    string                 // CONNECTED | DISCONNECTED | SUBSCRIBED | UNSUBSCRIBED | PUBLISHED | MESSAGE_DELIVERED | ERROR
-	ConnectionID string                 // client.ID
-	Channel      string                 // empty for project-level events (CONNECTED/DISCONNECTED)
-	UserID       *string               // nil for anonymous connections
-	ActorType    string                 // "sdk_client" | "server" | "system"
+	EventType    string  // CONNECTED | DISCONNECTED | SUBSCRIBED | UNSUBSCRIBED | PUBLISHED | MESSAGE_DELIVERED | ERROR
+	ConnectionID string  // client.ID
+	Channel      string  // empty for project-level events (CONNECTED/DISCONNECTED)
+	UserID       *string // nil for anonymous connections
+	ActorType    string  // "sdk_client" | "server" | "system"
 	IPAddress    string
 	UserAgent    string
-	Result       string                 // "success" | "failure"
+	Result       string // "success" | "failure"
 	Message      string
 	Metadata     map[string]interface{}
 }
@@ -53,11 +54,11 @@ type clientMsg struct {
 
 // BroadcastRequest is a request to deliver an event to all channel subscribers.
 type BroadcastRequest struct {
-	ProjectID   uuid.UUID
-	Channel     string
-	Event       string
-	Data        interface{}
-	ExcludeID   string  // client ID to exclude (the SDK client that published)
+	ProjectID uuid.UUID
+	Channel   string
+	Event     string
+	Data      interface{}
+	ExcludeID string // client ID to exclude (the SDK client that published)
 
 	// Audit context — optional. Set by Dispatcher for client-originated publishes,
 	// and by the service layer for server-originated broadcasts.
@@ -110,7 +111,182 @@ type ChannelInfo struct {
 //   - admin HTTP handlers acquire read locks when reading those fields
 //
 // Presence and stats have always used their own RWMutex (presenceMu, statsMu).
+// DatabaseReadAuthorizer reports whether a caller may read a database
+// collection (operation "list") or a single document (operation "read"),
+// using the same rules as the database REST API. userID is nil for an
+// anonymous (API-key-only) caller. ARCH-04 (A0b).
+type DatabaseReadAuthorizer func(ctx context.Context, projectID uuid.UUID, collection, operation string, userID *string) bool
+
+// databaseChannelTarget splits "database:<collection>[/<docId>]" into the
+// collection and the read operation it needs. ok=false for other channels
+// or a malformed database channel.
+func databaseChannelTarget(channel string) (collection, operation string, isDatabase, ok bool) {
+	if !strings.HasPrefix(channel, "database:") {
+		return "", "", false, false
+	}
+	// Collection paths may contain subcollections ("users/abc/posts"), so the
+	// segment count decides: odd = collection (list), even = document (read,
+	// last segment is the document id). Empty segments are malformed.
+	segs := strings.Split(strings.TrimPrefix(channel, "database:"), "/")
+	for _, s := range segs {
+		if strings.TrimSpace(s) == "" {
+			return "", "", true, false
+		}
+	}
+	if len(segs)%2 == 1 {
+		return strings.Join(segs, "/"), "list", true, true
+	}
+	return strings.Join(segs[:len(segs)-1], "/"), "read", true, true
+}
+
+// SetDatabaseReadAuthorizer installs the database read check. Without one,
+// every database:* subscription and delivery is refused (fail closed).
+func (h *Hub) SetDatabaseReadAuthorizer(fn DatabaseReadAuthorizer) {
+	h.dbAuthzMu.Lock()
+	h.dbAuthz = fn
+	h.dbAuthzMu.Unlock()
+}
+
+// Decisions are cached briefly so a burst of subscribes or events costs at
+// most one rule evaluation per (project, collection, operation, identity)
+// per databaseAuthTTL; rule changes and revocations therefore take effect
+// within that bound. Rule evaluation never runs on the hub's event loop
+// (see onSubscribe and runDatabaseDelivery), so a slow database cannot
+// stall unrelated channels (ARCH-04 review finding F2).
+const (
+	databaseAuthTTL           = 2 * time.Second
+	databaseAuthTimeout       = 3 * time.Second // off the event loop; generous so a slow (remote) database does not fail closed and drop events
+	databaseAuthMaxConcurrent = 64              // background lookups across the hub
+	databaseDeliveryShards    = 8
+)
+
+// projectShard maps a project to a delivery worker, so one slow project
+// cannot delay database events of every other project (review R2).
+func projectShard(pid uuid.UUID, n int) int {
+	return int(pid[0]) % n
+}
+
+// TryAcquireAuthSlot reserves a background rule-lookup slot; false when the
+// hub is saturated (the caller answers BUSY instead of spawning work).
+func (h *Hub) tryAcquireAuthSlot() bool {
+	select {
+	case h.dbAuthSlots <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
+func (h *Hub) releaseAuthSlot() { <-h.dbAuthSlots }
+
+type databaseAuthEntry struct {
+	allowed bool
+	expires time.Time
+}
+
+func databaseAuthKey(c *Client, channel string, now time.Time) (string, bool) {
+	collection, op, _, ok := databaseChannelTarget(channel)
+	if !ok {
+		return "", false
+	}
+	who := "anon"
+	if uid := c.EffectiveUserID(now); uid != nil {
+		who = "user:" + *uid
+	}
+	return c.ProjectID.String() + "|" + collection + "|" + op + "|" + who, true
+}
+
+// cachedDatabaseDecision returns a cached decision without evaluating.
+func (h *Hub) cachedDatabaseDecision(c *Client, channel string) (allowed, known bool) {
+	now := time.Now()
+	key, ok := databaseAuthKey(c, channel, now)
+	if !ok {
+		return false, true // malformed: always denied
+	}
+	h.dbAuthCacheMu.Lock()
+	defer h.dbAuthCacheMu.Unlock()
+	e, hit := h.dbAuthCache[key]
+	if !hit || now.After(e.expires) {
+		return false, false
+	}
+	return e.allowed, true
+}
+
+// databaseReadAllowed evaluates (or reuses a fresh cached decision for) the
+// database read rule for one client and channel. Fail closed on a malformed
+// channel, a missing authorizer or an evaluation timeout. Must not be called
+// on the hub's event loop.
+func (h *Hub) databaseReadAllowed(c *Client, channel string) bool {
+	if allowed, known := h.cachedDatabaseDecision(c, channel); known {
+		return allowed
+	}
+	now := time.Now()
+	key, ok := databaseAuthKey(c, channel, now)
+	if !ok {
+		return false
+	}
+	// Singleflight: concurrent callers for the same decision wait for the
+	// first evaluation instead of issuing their own (review R1).
+	h.dbAuthCacheMu.Lock()
+	if wait, busy := h.dbInflight[key]; busy {
+		h.dbAuthCacheMu.Unlock()
+		<-wait
+		allowed, known := h.cachedDatabaseDecision(c, channel)
+		return known && allowed
+	}
+	done := make(chan struct{})
+	h.dbInflight[key] = done
+	h.dbAuthCacheMu.Unlock()
+	defer func() {
+		h.dbAuthCacheMu.Lock()
+		delete(h.dbInflight, key)
+		h.dbAuthCacheMu.Unlock()
+		close(done)
+	}()
+	collection, op, _, _ := databaseChannelTarget(channel)
+	h.dbAuthzMu.RLock()
+	fn := h.dbAuthz
+	h.dbAuthzMu.RUnlock()
+	allowed := false
+	if fn != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), databaseAuthTimeout)
+		allowed = fn(ctx, c.ProjectID, collection, op, c.EffectiveUserID(now))
+		cancel()
+	}
+	h.dbAuthCacheMu.Lock()
+	if len(h.dbAuthCache) > 10000 { // bound memory; entries are cheap to recompute
+		h.dbAuthCache = map[string]databaseAuthEntry{}
+	}
+	h.dbAuthCache[key] = databaseAuthEntry{allowed: allowed, expires: now.Add(databaseAuthTTL)}
+	h.dbAuthCacheMu.Unlock()
+	return allowed
+}
+
+// databaseReadAllowedCached reads the decision cached by databaseReadAllowed
+// (safe on the event loop; unknown counts as denied).
+func (h *Hub) databaseReadAllowedCached(c *Client, channel string) bool {
+	allowed, known := h.cachedDatabaseDecision(c, channel)
+	return known && allowed
+}
+
+// runDatabaseDelivery delivers database:* events in order on their own
+// goroutine, so per-subscriber rule checks never block the event loop.
+func (h *Hub) runDatabaseDelivery(ch chan BroadcastRequest) {
+	for req := range ch {
+		h.deliver(req)
+	}
+}
+
 type Hub struct {
+	// Database read authorization for database:* channels (ARCH-04).
+	dbAuthz       DatabaseReadAuthorizer
+	dbAuthzMu     sync.RWMutex
+	dbAuthCache   map[string]databaseAuthEntry
+	dbAuthCacheMu sync.Mutex
+	dbInflight    map[string]chan struct{} // singleflight per decision key (guarded by dbAuthCacheMu)
+	dbAuthSlots   chan struct{}            // bounds concurrent background rule lookups
+	dbDeliver     []chan BroadcastRequest  // per-project shards, ordered within a project
+
 	// Connection registry — protected by clientsMu.
 	clients   map[*Client]struct{}
 	clientsMu sync.RWMutex
@@ -151,15 +327,23 @@ func NewHub(onAudit AuditFunc) *Hub {
 		onAudit = func(*AuditEvent) {} // no-op
 	}
 	h := &Hub{
-		clients:    make(map[*Client]struct{}),
-		channels:   make(map[string]map[*Client]struct{}),
-		presence:   make(map[string]*PresenceEntry),
-		stats:      make(map[string]*channelStat),
-		register:   make(chan *Client, 64),
-		unregister: make(chan *Client, 64),
-		inbound:    make(chan clientMsg, 2048),
-		broadcast:  make(chan BroadcastRequest, 2048),
-		onAudit:    onAudit,
+		clients:     make(map[*Client]struct{}),
+		channels:    make(map[string]map[*Client]struct{}),
+		presence:    make(map[string]*PresenceEntry),
+		stats:       make(map[string]*channelStat),
+		register:    make(chan *Client, 64),
+		unregister:  make(chan *Client, 64),
+		inbound:     make(chan clientMsg, 2048),
+		broadcast:   make(chan BroadcastRequest, 2048),
+		onAudit:     onAudit,
+		dbAuthCache: map[string]databaseAuthEntry{},
+		dbInflight:  map[string]chan struct{}{},
+		dbAuthSlots: make(chan struct{}, databaseAuthMaxConcurrent),
+	}
+	for i := 0; i < databaseDeliveryShards; i++ {
+		ch := make(chan BroadcastRequest, 512)
+		h.dbDeliver = append(h.dbDeliver, ch)
+		go h.runDatabaseDelivery(ch)
 	}
 	h.dispatcher = NewDispatcher(h)
 	go h.run()
@@ -206,12 +390,12 @@ func (h *Hub) run() {
 			if c.Settings != nil {
 				s := c.Settings
 				connectedData["settings"] = map[string]interface{}{
-					"heartbeat_interval_sec":  s.HeartbeatIntervalSec,
-					"reconnect_enabled":       s.ReconnectEnabled,
-					"reconnect_interval_sec":  s.ReconnectIntervalSec,
-					"reconnect_max_attempts":  s.ReconnectMaxAttempts,
-					"max_message_size_kb":     s.MaxMessageSizeKB,
-					"offline_queue_enabled":   s.OfflineQueueEnabled,
+					"heartbeat_interval_sec": s.HeartbeatIntervalSec,
+					"reconnect_enabled":      s.ReconnectEnabled,
+					"reconnect_interval_sec": s.ReconnectIntervalSec,
+					"reconnect_max_attempts": s.ReconnectMaxAttempts,
+					"max_message_size_kb":    s.MaxMessageSizeKB,
+					"offline_queue_enabled":  s.OfflineQueueEnabled,
 				}
 			}
 			c.Send(OutboundMessage{
@@ -305,6 +489,16 @@ func (h *Hub) run() {
 			}
 
 		case req := <-h.broadcast:
+			if _, _, isDatabase, _ := databaseChannelTarget(req.Channel); isDatabase {
+				shard := h.dbDeliver[projectShard(req.ProjectID, len(h.dbDeliver))]
+				select {
+				case shard <- req:
+				default:
+					slog.Warn("realtime: database delivery queue full; event dropped",
+						"channel", req.Channel, "event", req.Event)
+				}
+				continue
+			}
 			h.deliver(req)
 		}
 	}
@@ -471,11 +665,11 @@ func (h *Hub) ListChannels(projectID uuid.UUID) []ChannelInfo {
 			LastActivity: now,
 		}
 		if stat, ok := statsCopy[key]; ok {
-			info.Publishers   = len(stat.publishers)
+			info.Publishers = len(stat.publishers)
 			info.MessagesSent = stat.msgSent
 			info.MessagesRecv = stat.msgReceived
 			info.LastActivity = stat.lastActivity
-			info.CreatedAt    = stat.createdAt
+			info.CreatedAt = stat.createdAt
 		}
 		out = append(out, info)
 	}
@@ -566,12 +760,33 @@ func (h *Hub) deliver(req BroadcastRequest) {
 		Data:    req.Data,
 	}
 
+	// database:* events are re-authorized per subscriber at delivery time, so
+	// a rule change, a role revocation or an expired access token takes
+	// effect on the next event, not only at subscribe time (ARCH-04).
+	_, _, isDatabase, _ := databaseChannelTarget(req.Channel)
+	decided := map[string]bool{}
+
 	var delivered int64
 	for _, c := range subsCopy {
-		if c.ID != req.ExcludeID {
-			c.Send(msg)
-			delivered++
+		if c.ID == req.ExcludeID {
+			continue
 		}
+		if isDatabase {
+			identity := ""
+			if uid := c.EffectiveUserID(time.Now()); uid != nil {
+				identity = *uid
+			}
+			allowed, seen := decided[identity]
+			if !seen {
+				allowed = h.databaseReadAllowed(c, req.Channel)
+				decided[identity] = allowed
+			}
+			if !allowed {
+				continue
+			}
+		}
+		c.Send(msg)
+		delivered++
 	}
 
 	// Update channel stats.

@@ -5,6 +5,8 @@ import (
 	"context"
 	"log/slog"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
@@ -102,7 +104,7 @@ func (h *WebSocketHandler) Handle(c *websocket.Conn) {
 		return
 	}
 
-	userID := extractUserID(c, h.jwtSecret)
+	userID, tokenExpiry, rawToken := extractUserID(c, h.jwtSecret, pid)
 
 	// Client IP — captured in CheckUpgrade (fiber.Ctx) since *websocket.Conn has no IP().
 	// Prefer X-Forwarded-For when behind a proxy.
@@ -124,11 +126,44 @@ func (h *WebSocketHandler) Handle(c *websocket.Conn) {
 	}
 
 	client := engine.NewClient(c, h.svcs.Hub(), pid, userID, ip, ua, settings)
+	client.TokenExpiresAt = tokenExpiry
 
 	// Track connection in a goroutine so we never block the WebSocket pump.
 	go h.svcs.TrackConnection(pid)
 
 	slog.Info("realtime: ws connected", "client", client.ID, "project", pid, "user", userID)
+	// connMu/finished make sure the session recheck never closes a socket
+	// after this handler returned it to the pool (review R3).
+	done := make(chan struct{})
+	var connMu sync.Mutex
+	finished := false
+	if userID != nil {
+		go func() {
+			t := time.NewTicker(realtimeSessionRecheck)
+			defer t.Stop()
+			for {
+				select {
+				case <-done:
+					return
+				case <-t.C:
+					if _, _, ok := validateRealtimeToken(h.jwtSecret, pid, rawToken); !ok {
+						client.EndSession("your session has ended; reconnect with a new access token")
+						time.Sleep(200 * time.Millisecond) // let the frame flush
+						connMu.Lock()
+						if !finished {
+							client.CloseConn()
+						}
+						connMu.Unlock()
+						return
+					}
+				}
+			}
+		}()
+	}
 	client.Run() // blocks until disconnect
+	connMu.Lock()
+	finished = true
+	connMu.Unlock()
+	close(done)
 	slog.Info("realtime: ws disconnected", "client", client.ID, "project", pid)
 }

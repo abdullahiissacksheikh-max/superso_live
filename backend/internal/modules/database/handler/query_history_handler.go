@@ -50,8 +50,8 @@ func (h *QueryHistoryHandler) ListQueryHistory(c *fiber.Ctx) error {
 // GetQueryHistoryEntry returns a single recorded query.
 // GET /api/v1/projects/:projectId/database/query-history/:id
 func (h *QueryHistoryHandler) GetQueryHistoryEntry(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	e, err := h.svc.Get(c.Context(), projectID, id)

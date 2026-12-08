@@ -256,6 +256,12 @@ func main() {
 	// "Realtime timeout" symptoms (subscribers waited forever for events that
 	// were never published).
 	dbSvcs.SetRealtimeNotifier(rtSvcs)
+	// database:* realtime channels use the collection's read rules, the same
+	// check as the database REST API (ARCH-04 / A0b). Fail closed on error.
+	rtSvcs.Hub().SetDatabaseReadAuthorizer(func(ctx context.Context, projectID uuid.UUID, collection, operation string, userID *string) bool {
+		ok, err := dbSvcs.Rules.Evaluate(ctx, projectID, collection, operation, userID)
+		return err == nil && ok
+	})
 
 	// Media Engine — Pion SFU + sessions/participants/voice/breakout/waiting room.
 	// Participant tokens are signed with a key derived from the JWT secret.

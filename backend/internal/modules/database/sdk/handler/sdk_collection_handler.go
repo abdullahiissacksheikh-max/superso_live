@@ -105,6 +105,14 @@ func (h *SDKCollectionHandler) UpdateCollection(c *fiber.Ctx) error {
 	if req.NewName == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "new_name is required")
 	}
+	// ARCH-04 (A0b): renaming changes how the collection is addressed, so it
+	// needs the collection's update AND delete rules (until the generic
+	// database.manage policy of workstream C exists).
+	for _, op := range []string{"update", "delete"} {
+		if ok, err := checkRule(c, h.svcs, path, op); !ok {
+			return err
+		}
+	}
 
 	// Upsert with updated name — this updates the existing row.
 	col, err := h.svcs.Collection.Create(c.Context(), projectID, path, req.NewName, nil)
@@ -121,6 +129,11 @@ func (h *SDKCollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 	path := strings.TrimSpace(c.Params("collection"))
 	if path == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "collection path is required")
+	}
+
+	// ARCH-04 (A0b): deleting a collection needs its delete rule.
+	if ok, err := checkRule(c, h.svcs, path, "delete"); !ok {
+		return err
 	}
 
 	if err := h.svcs.Collection.Delete(c.Context(), projectID, path); err != nil {
@@ -205,7 +218,15 @@ func getUserID(c *fiber.Ctx) *string {
 // the single most frequently hit error path in normal SDK usage (every
 // mutating and read call goes through it before touching the document
 // service), so it gets the same structured details as sdkDBError.
-func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation string) error {
+//
+// It returns ok=false when the request must stop: the 403 body has already
+// been written and the caller must return the returned error (nil after a
+// successful write) without doing any further work. Returning a non-nil
+// sentinel instead would let the global ErrorHandler rewrite the structured
+// ACCESS_DENIED body as a generic error, so callers test ok, never err.
+// (ARCH-03: before this, callers tested err, which is nil after a written
+// response, so every denial was ignored and the operation ran.)
+func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation string) (bool, error) {
 	projectID := extMiddleware.GetProjectID(c)
 	userID := getUserID(c)
 
@@ -219,7 +240,9 @@ func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation
 	// Scoped to mutating operations only ("create"/"update"/"delete") — never
 	// on "read"/"list" — so a plain GET can never have the side effect of
 	// provisioning rules for a collection name nobody has actually written to.
-	if operation == "create" || operation == "update" || operation == "delete" {
+	// ARCH-03: only a create provisions (it materializes the collection), so
+	// a denied update/delete never writes a rule row as a side effect.
+	if operation == "create" {
 		_ = svcs.Rules.EnsureDefault(c.Context(), projectID, collection, "system:write-init")
 	}
 
@@ -231,7 +254,7 @@ func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation
 		}
 		details := errcontext.Build(c, c.Method()+" "+c.Route().Path, projectID.String(), userIDStr)
 		details["rule_operation"] = operation
-		return response.CodedErrorWithDetails(c, fiber.StatusForbidden, dbErrors.ErrAccessDenied.Code, dbErrors.ErrAccessDenied.Message, details)
+		return false, response.CodedErrorWithDetails(c, fiber.StatusForbidden, dbErrors.ErrAccessDenied.Code, dbErrors.ErrAccessDenied.Message, details)
 	}
-	return nil
+	return true, nil
 }

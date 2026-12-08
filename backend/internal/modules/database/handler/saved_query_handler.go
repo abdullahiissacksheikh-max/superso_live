@@ -77,8 +77,8 @@ func (h *SavedQueryHandler) ListSavedQueries(c *fiber.Ctx) error {
 // GetSavedQuery returns a single saved query.
 // GET /api/v1/projects/:projectId/database/saved-queries/:id
 func (h *SavedQueryHandler) GetSavedQuery(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	sq, err := h.svc.Get(c.Context(), projectID, id)
@@ -94,8 +94,8 @@ func (h *SavedQueryHandler) GetSavedQuery(c *fiber.Ctx) error {
 // RenameSavedQuery renames an existing saved query.
 // PATCH /api/v1/projects/:projectId/database/saved-queries/:id
 func (h *SavedQueryHandler) RenameSavedQuery(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	var req dto.RenameSavedQueryRequest
@@ -120,8 +120,8 @@ func (h *SavedQueryHandler) RenameSavedQuery(c *fiber.Ctx) error {
 // SetFavoriteSavedQuery marks/unmarks a saved query as a favorite.
 // PATCH /api/v1/projects/:projectId/database/saved-queries/:id/favorite
 func (h *SavedQueryHandler) SetFavoriteSavedQuery(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	var req dto.SetFavoriteRequest
@@ -142,8 +142,8 @@ func (h *SavedQueryHandler) SetFavoriteSavedQuery(c *fiber.Ctx) error {
 // DuplicateSavedQuery clones an existing saved query under a new name.
 // POST /api/v1/projects/:projectId/database/saved-queries/:id/duplicate
 func (h *SavedQueryHandler) DuplicateSavedQuery(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	var req dto.DuplicateSavedQueryRequest
@@ -171,8 +171,8 @@ func (h *SavedQueryHandler) DuplicateSavedQuery(c *fiber.Ctx) error {
 // DeleteSavedQuery removes a saved query.
 // DELETE /api/v1/projects/:projectId/database/saved-queries/:id
 func (h *SavedQueryHandler) DeleteSavedQuery(c *fiber.Ctx) error {
-	projectID, id, err := parseProjectAndID(c)
-	if err != nil {
+	projectID, id, ok, err := parseProjectAndID(c)
+	if !ok {
 		return err
 	}
 	if err := h.svc.Delete(c.Context(), projectID, id); err != nil {
@@ -189,16 +189,20 @@ func (h *SavedQueryHandler) DeleteSavedQuery(c *fiber.Ctx) error {
 // parseProjectAndID parses the two path params ("projectId" and "id") shared
 // by every saved-query and query-history detail route, returning a ready-to-
 // return error response on failure so callers can `return err` directly.
-func parseProjectAndID(c *fiber.Ctx) (uuid.UUID, uuid.UUID, error) {
+// parseProjectAndID parses both path ids. ok=false means the 400 response has
+// already been written and the caller must return err immediately (ARCH-03:
+// callers previously tested only err, which is nil after a written response,
+// and continued with uuid.Nil).
+func parseProjectAndID(c *fiber.Ctx) (uuid.UUID, uuid.UUID, bool, error) {
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
-		return uuid.Nil, uuid.Nil, response.Error(c, fiber.StatusBadRequest, "invalid project ID")
+		return uuid.Nil, uuid.Nil, false, response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
 	id, err := uuid.Parse(c.Params("id"))
 	if err != nil {
-		return uuid.Nil, uuid.Nil, response.Error(c, fiber.StatusBadRequest, "invalid ID")
+		return uuid.Nil, uuid.Nil, false, response.Error(c, fiber.StatusBadRequest, "invalid ID")
 	}
-	return projectID, id, nil
+	return projectID, id, true, nil
 }
 
 func savedQueryToResponse(sq *model.SavedQuery) dto.SavedQueryResponse {

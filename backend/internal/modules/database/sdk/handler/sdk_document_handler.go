@@ -27,7 +27,7 @@ func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
 	collection := c.Params("collection")
 
-	if err := checkRule(c, h.svcs, collection, "list"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "list"); !ok {
 		return err
 	}
 
@@ -60,7 +60,7 @@ func (h *SDKDocumentHandler) GetDocument(c *fiber.Ctx) error {
 	collection := c.Params("collection")
 	docID := c.Params("docId")
 
-	if err := checkRule(c, h.svcs, collection, "read"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "read"); !ok {
 		return err
 	}
 
@@ -78,7 +78,7 @@ func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	collection := c.Params("collection")
 	userID := getUserID(c)
 
-	if err := checkRule(c, h.svcs, collection, "create"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "create"); !ok {
 		return err
 	}
 
@@ -111,7 +111,7 @@ func (h *SDKDocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if err := checkRule(c, h.svcs, collection, "update"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
 		return err
 	}
 
@@ -135,7 +135,7 @@ func (h *SDKDocumentHandler) PatchDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if err := checkRule(c, h.svcs, collection, "update"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
 		return err
 	}
 
@@ -159,7 +159,7 @@ func (h *SDKDocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if err := checkRule(c, h.svcs, collection, "delete"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "delete"); !ok {
 		return err
 	}
 
@@ -178,7 +178,7 @@ func (h *SDKDocumentHandler) RestoreDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 
 	// Restoring requires write permission.
-	if err := checkRule(c, h.svcs, collection, "update"); err != nil {
+	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
 		return err
 	}
 

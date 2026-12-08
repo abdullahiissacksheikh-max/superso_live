@@ -2,6 +2,7 @@ package engine
 
 import (
 	"strings"
+	"time"
 )
 
 // Dispatcher routes inbound client messages to the appropriate Hub action.
@@ -63,7 +64,7 @@ func (d *Dispatcher) onSubscribe(c *Client, msg InboundMessage) {
 	}
 
 	// Presence channels require an authenticated user.
-	if strings.HasPrefix(channel, "presence/") && c.UserID == nil {
+	if strings.HasPrefix(channel, "presence/") && c.EffectiveUserID(time.Now()) == nil {
 		c.Send(OutboundMessage{
 			Type:    "error",
 			Code:    "AUTH_REQUIRED",
@@ -81,6 +82,53 @@ func (d *Dispatcher) onSubscribe(c *Client, msg InboundMessage) {
 			UserAgent:    c.UserAgent,
 			Result:       "failure",
 			Message:      "presence channel requires authentication",
+		})
+		return
+	}
+
+	// database:* channels follow the collection's read rules, exactly like
+	// the database REST API (ARCH-04): a subscription must never expose
+	// documents the same caller cannot read.
+	if _, _, isDatabase, _ := databaseChannelTarget(channel); isDatabase {
+		// Never evaluate rules on the event loop: on a cache miss, decide in
+		// the background and re-enqueue this subscribe; the loop handles it
+		// again with the cached decision (and drops it if the client has
+		// disconnected meanwhile).
+		if _, known := d.hub.cachedDatabaseDecision(c, channel); !known {
+			if !d.hub.tryAcquireAuthSlot() {
+				c.Send(OutboundMessage{Type: "error", Code: "BUSY", Message: "server busy, retry subscribe", ID: msg.ID})
+				return
+			}
+			go func() {
+				defer d.hub.releaseAuthSlot()
+				d.hub.databaseReadAllowed(c, channel)
+				select {
+				case d.hub.inbound <- clientMsg{client: c, msg: msg}:
+				default:
+					c.Send(OutboundMessage{Type: "error", Code: "BUSY", Message: "server busy, retry subscribe", ID: msg.ID})
+				}
+			}()
+			return
+		}
+	}
+	if _, _, isDatabase, _ := databaseChannelTarget(channel); isDatabase && !d.hub.databaseReadAllowedCached(c, channel) {
+		c.Send(OutboundMessage{
+			Type:    "error",
+			Code:    "ACCESS_DENIED",
+			Message: "access denied by the collection's security rules",
+			ID:      msg.ID,
+		})
+		d.hub.Audit(&AuditEvent{
+			ProjectID:    c.ProjectID,
+			EventType:    "SUBSCRIBED",
+			ConnectionID: c.ID,
+			Channel:      channel,
+			UserID:       c.UserID,
+			ActorType:    "sdk_client",
+			IPAddress:    c.IPAddress,
+			UserAgent:    c.UserAgent,
+			Result:       "failure",
+			Message:      "database channel denied by security rules",
 		})
 		return
 	}

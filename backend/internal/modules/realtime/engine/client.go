@@ -17,9 +17,9 @@ import (
 
 // InboundMessage is a message received from the WebSocket client.
 type InboundMessage struct {
-	Type    string          `json:"type"`             // subscribe|unsubscribe|publish|presence|ping
+	Type    string          `json:"type"` // subscribe|unsubscribe|publish|presence|ping
 	Channel string          `json:"channel,omitempty"`
-	Event   string          `json:"event,omitempty"`  // for publish
+	Event   string          `json:"event,omitempty"` // for publish
 	Data    json.RawMessage `json:"data,omitempty"`
 	Status  string          `json:"status,omitempty"` // for presence: online|away|busy|invisible
 	ID      string          `json:"id,omitempty"`     // client request ID — echoed in response
@@ -27,26 +27,30 @@ type InboundMessage struct {
 
 // OutboundMessage is a message sent to the WebSocket client.
 type OutboundMessage struct {
-	Type      string      `json:"type"`                  // event|subscribed|unsubscribed|pong|error|connected|presence|published|presence_set
+	Type      string      `json:"type"` // event|subscribed|unsubscribed|pong|error|connected|presence|published|presence_set
 	Channel   string      `json:"channel,omitempty"`
 	Event     string      `json:"event,omitempty"`
 	Data      interface{} `json:"data,omitempty"`
-	ID        string      `json:"id,omitempty"`          // echoes the client's request ID
-	Code      string      `json:"code,omitempty"`        // machine-readable error code
-	Message   string      `json:"message,omitempty"`     // human-readable
-	Timestamp int64       `json:"timestamp"`             // unix milliseconds
+	ID        string      `json:"id,omitempty"`      // echoes the client's request ID
+	Code      string      `json:"code,omitempty"`    // machine-readable error code
+	Message   string      `json:"message,omitempty"` // human-readable
+	Timestamp int64       `json:"timestamp"`         // unix milliseconds
 }
 
 // Client represents a single active WebSocket connection.
 // It is created per connection and discarded when the socket closes.
 type Client struct {
 	// Identity
-	ID          string
-	ProjectID   uuid.UUID
-	UserID      *string // nil for anonymous (API-key-only) connections
-	IPAddress   string
-	UserAgent   string
-	ConnectedAt time.Time
+	ID        string
+	ProjectID uuid.UUID
+	UserID    *string // nil for anonymous (API-key-only) connections
+	// TokenExpiresAt is the access token's expiry (nil: no token, or a
+	// non-expiring token). After it passes, the connection is treated as
+	// anonymous for authorization (ARCH-04).
+	TokenExpiresAt *time.Time
+	IPAddress      string
+	UserAgent      string
+	ConnectedAt    time.Time
 	// Settings is the project's realtime configuration, fetched once before
 	// registration (see websocket_handler.go's Handle) so the Hub's
 	// single-threaded event loop never needs to block on a DB call just to
@@ -109,6 +113,21 @@ func (c *Client) Run() {
 	c.readPump() // blocks until disconnect
 	c.cancel()
 	c.hub.unregister <- c
+}
+
+// EndSession tells the client its authenticated session is no longer valid
+// (ARCH-04: logout, revocation and disabled users end realtime access within
+// the revalidation interval). The connection handler closes the socket.
+func (c *Client) EndSession(reason string) {
+	c.Send(OutboundMessage{Type: "error", Code: "SESSION_ENDED", Message: reason})
+}
+
+// CloseConn closes the underlying socket. Only the connection handler calls
+// it, while it still owns the connection.
+func (c *Client) CloseConn() {
+	if c.conn != nil {
+		_ = c.conn.Close()
+	}
 }
 
 // Send queues a message for delivery. It is safe to call from any goroutine.
@@ -254,4 +273,16 @@ func (c *Client) writePump() {
 			return
 		}
 	}
+}
+
+// EffectiveUserID returns the authenticated user id, or nil when the
+// connection is anonymous or its access token has expired (ARCH-04).
+func (c *Client) EffectiveUserID(now time.Time) *string {
+	if c.UserID == nil {
+		return nil
+	}
+	if c.TokenExpiresAt != nil && !now.Before(*c.TokenExpiresAt) {
+		return nil
+	}
+	return c.UserID
 }

@@ -143,6 +143,12 @@ func (s *rulesService) EnsureDefault(ctx context.Context, projectID uuid.UUID, c
 		// This collection already has its own rule row — respect it as-is.
 		return nil
 	}
+	// ARCH-03: a deployed project-level default governs collections without
+	// their own row. Provisioning an auth-only row here would silently
+	// override a stricter default (e.g. deny-all), so leave it in force.
+	if def, err := s.repo.Get(ctx, projectID, nil); err == nil && def.Version > 0 && def.IsDeployed {
+		return nil
+	}
 	if _, err := s.repo.Upsert(ctx, projectID, &collection, model.AuthRuleSet); err != nil {
 		return err
 	}

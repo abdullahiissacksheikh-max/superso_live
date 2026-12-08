@@ -91,7 +91,7 @@ func (h *SDKBatchHandler) Bulk(c *fiber.Ctx) error {
 	}
 
 	// Single rule check for the entire collection.
-	if err := checkRule(c, h.svcs, req.Collection, "create"); err != nil {
+	if ok, err := checkRule(c, h.svcs, req.Collection, "create"); !ok {
 		return err
 	}
 
@@ -148,7 +148,10 @@ func executeBatchOp(
 
 	// Self-heals a collection that was registered without ever receiving its
 	// own db_rules row. No-op once a collection has any rule row of its own.
-	_ = svcs.Rules.EnsureDefault(c.Context(), projectID, op.Collection, "system:write-init")
+	// ARCH-03 (review R4): only a create provisions, as in checkRule.
+	if ruleOp == "create" {
+		_ = svcs.Rules.EnsureDefault(c.Context(), projectID, op.Collection, "system:write-init")
+	}
 
 	allowed, err := svcs.Rules.Evaluate(c.Context(), projectID, op.Collection, ruleOp, userID)
 	if err != nil || !allowed {

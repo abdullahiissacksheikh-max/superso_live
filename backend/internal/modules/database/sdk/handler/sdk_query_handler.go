@@ -34,7 +34,7 @@ func (h *SDKQueryHandler) ExecuteQuery(c *fiber.Ctx) error {
 	}
 
 	// Enforce collection-level read rule.
-	if err := checkRule(c, h.svcs, req.Collection, "list"); err != nil {
+	if ok, err := checkRule(c, h.svcs, req.Collection, "list"); !ok {
 		return err
 	}
 
@@ -98,7 +98,7 @@ func (h *SDKQueryHandler) Count(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "collection is required")
 	}
 
-	if err := checkRule(c, h.svcs, req.Collection, "list"); err != nil {
+	if ok, err := checkRule(c, h.svcs, req.Collection, "list"); !ok {
 		return err
 	}
 
@@ -141,7 +141,13 @@ func (h *SDKQueryHandler) Exists(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "collection is required")
 	}
 
-	if err := checkRule(c, h.svcs, body.Collection, "read"); err != nil {
+	// A doc_id lookup is a read; a filtered existence probe is a list query
+	// (same rule as query/count, ARCH-03).
+	existsOp := "list"
+	if body.DocID != "" {
+		existsOp = "read"
+	}
+	if ok, err := checkRule(c, h.svcs, body.Collection, existsOp); !ok {
 		return err
 	}
 
