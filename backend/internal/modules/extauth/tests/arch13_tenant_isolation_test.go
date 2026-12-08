@@ -78,6 +78,16 @@ func TestARCH13DashboardTenantIsolation(t *testing.T) {
 	if gw == nil || gw.MerchantUID != "MA" {
 		t.Errorf("A's gateway changed: %+v", gw)
 	}
+	// Review finding: routing is case-insensitive, so a mixed-case prefix with
+	// a trailing "/projects/<own id>" must not make the guard check the
+	// caller's own project while the handler serves the victim's.
+	dbs.Collection.Create(context.Background(), a.ProjectID, "victim", "victim", nil)
+	for _, m := range []string{http.MethodGet, http.MethodDelete} {
+		p := "/api/v1/PROJECTS/" + a.ProjectID.String() + "/database/collections/x/projects/" + b.ProjectID.String()
+		if r := call(t, se, m, p, nil, hB); r.Status != http.StatusNotFound || r.errCode() != "PROJECT_NOT_FOUND" {
+			t.Errorf("mixed-case bypass %s: want 404 PROJECT_NOT_FOUND, got %d %.120s", m, r.Status, r.Raw)
+		}
+	}
 	// Unknown project and no session.
 	if r := call(t, se, http.MethodGet, "/api/v1/projects/"+uuid.NewString()+"/payment/gateway", nil, hA); r.Status != http.StatusNotFound {
 		t.Errorf("unknown project: %d", r.Status)
