@@ -36,16 +36,22 @@
 //	POST   /v1/auth/devices/:id/trust        (write, requires access token)
 //	DELETE /v1/auth/devices/:id/trust        (delete,requires access token)
 //
-//	GET    /v1/users                         (read)
-//	GET    /v1/users/:id                     (read)
-//	PATCH  /v1/users/:id                     (write)
-//	DELETE /v1/users/:id                     (delete)
-//	POST   /v1/users/disable                 (write)
-//	POST   /v1/users/enable                  (write)
+//	GET    /v1/users                         (read)   users.read
+//	POST   /v1/users                         (write)  users.create
+//	GET    /v1/users/:id                     (read)   users.read
+//	PATCH  /v1/users/:id                     (write)  users.update
+//	DELETE /v1/users/:id                     (delete) users.delete
+//	POST   /v1/users/disable                 (write)  users.disable
+//	POST   /v1/users/enable                  (write)  users.disable
+//
+// /v1/users/* is admitted for a trusted server key, a legacy users:admin key
+// or a user token whose project policy (users.*) allows the operation
+// (ARCH-08, see middleware.PrivilegedUserAccess).
 package routes
 
 import (
 	"github.com/gofiber/fiber/v2"
+	"superso.io/core/internal/authz"
 	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
 	authModel "superso.io/core/internal/modules/auth/model"
 	authRepo "superso.io/core/internal/modules/auth/repository"
@@ -61,7 +67,10 @@ func RegisterExtAuthRoutes(app *fiber.App, svcs *extSvc.ExtAuthServices, apiKeyR
 	emailH := extHandler.NewEmailHandler(svcs.Email)
 	phoneH := extHandler.NewPhoneHandler(svcs.Phone)
 	commonH := extHandler.NewCommonHandler(svcs.Session, svcs.User)
-	userH := extHandler.NewUserHandler(svcs.User, svcs.Session)
+	userH := extHandler.NewUserHandler(svcs.User, svcs.Session).WithAudit(svcs.Tracking)
+	if creator, ok := svcs.Email.(extSvc.UserCreator); ok {
+		userH.WithCreator(creator)
+	}
 	// Without configured dependencies the OAuth handler fails closed (503).
 	oauthH := extHandler.NewOAuthHandler(extHandler.OAuthDeps{Providers: providerRepo, Sessions: svcs.Session, MasterSecret: masterSecret})
 	if len(oauth) > 0 && oauth[0] != nil {
@@ -145,12 +154,20 @@ func RegisterExtAuthRoutes(app *fiber.App, svcs *extSvc.ExtAuthServices, apiKeyR
 
 	// ── /v1/users ─────────────────────────────────────────────────────────────
 	users := app.Group("/v1/users")
-	privilegedUsers := extMiddleware.PrivilegedUserKey()
+	// Each operation names its project policy; the key alone suffices for a
+	// trusted server key or a legacy users:admin key.
+	usersOp := func(policy string) []fiber.Handler {
+		return []fiber.Handler{extMiddleware.PrivilegedUserAccess(masterSecret, policy), userH.ActiveActor}
+	}
+	route := func(key fiber.Handler, policy string, h fiber.Handler) []fiber.Handler {
+		return append(append([]fiber.Handler{key}, usersOp(policy)...), h)
+	}
 
-	users.Get("/", readKey(), privilegedUsers, userH.List)
-	users.Post("/disable", writeKey(), privilegedUsers, userH.Disable)
-	users.Post("/enable", writeKey(), privilegedUsers, userH.Enable)
-	users.Get("/:id", readKey(), privilegedUsers, userH.GetByID)
-	users.Patch("/:id", writeKey(), privilegedUsers, userH.Update)
-	users.Delete("/:id", deleteKey(), privilegedUsers, userH.Delete)
+	users.Get("/", route(readKey(), authz.PolicyUsersRead, userH.List)...)
+	users.Post("/", route(writeKey(), authz.PolicyUsersCreate, userH.Create)...)
+	users.Post("/disable", route(writeKey(), authz.PolicyUsersDisable, userH.Disable)...)
+	users.Post("/enable", route(writeKey(), authz.PolicyUsersDisable, userH.Enable)...)
+	users.Get("/:id", route(readKey(), authz.PolicyUsersRead, userH.GetByID)...)
+	users.Patch("/:id", route(writeKey(), authz.PolicyUsersUpdate, userH.Update)...)
+	users.Delete("/:id", route(deleteKey(), authz.PolicyUsersDelete, userH.Delete)...)
 }

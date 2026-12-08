@@ -5,6 +5,20 @@
 // The API key identifies the project; downstream handlers call extMiddleware.GetProjectID(c).
 // This mirrors how Resend, OneSignal, Firebase, and Clerk expose their SDKs publicly.
 //
+// ARCH-08 (workstream C, ARCH-F04/F05):
+//   - send, broadcast, trigger, schedule create/update/delete, event
+//     test-fire and queue retry need the project's "notifications.send"
+//     policy (default false) or a trusted server key. A valid end-user
+//     access token, when present, is the policy subject (e.g. an app admin
+//     role).
+//   - every /inbox route takes the user from the access token; a supplied
+//     user_id that differs is rejected (403 FORBIDDEN_USER). Without a token
+//     a trusted server key keeps the key + user_id behaviour; otherwise the
+//     project's notifications enforcement mode decides: report_only logs
+//     and continues (X-Superso-Policy: would-deny notifications.inbox),
+//     enforced answers 401 MISSING_ACCESS_TOKEN. Non-trusted callers never
+//     get a project-wide listing.
+//
 // Route table (all at /v1/notifications/*):
 //
 //	POST   /send                         — send notification            (write)
@@ -77,59 +91,74 @@
 package sdknotificationroutes
 
 import (
+	"log/slog"
+	"os"
+
 	"github.com/gofiber/fiber/v2"
+	"superso.io/core/internal/authz"
 	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
 	sdkNotificationHandler "superso.io/core/internal/modules/notification/sdk/handler"
 	notificationservice "superso.io/core/internal/modules/notification/service"
+	"superso.io/core/pkg/response"
 )
 
 // RegisterSDKNotificationRoutes mounts all SDK notification endpoints at /v1/notifications/*.
 // Every route is protected by APIKeyMiddleware — Admin JWT is never required here.
+// jwtSecret is the end-user token master secret (cfg.JWTSecret); when omitted
+// the JWT_SECRET environment variable (the same source) is used.
 func RegisterSDKNotificationRoutes(
 	app *fiber.App,
 	svc *notificationservice.NotificationServices,
 	akRepo apiKeyRepo.APIKeyRepository,
+	jwtSecret ...string,
 ) {
 	h := sdkNotificationHandler.NewSDKNotificationHandler(svc)
 
+	user := optionalUser(jwtSecret)
+	sendPolicy := extMiddleware.RequirePolicy(authz.PolicyNotificationsSend)
 	readKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
 	writeKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
+	// send: write key → optional user token → notifications.send policy.
+	send := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{writeKey(), user, sendPolicy, hd} }
+	// inbox: key → optional user token → inbox user binding.
+	inboxRead := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{readKey(), user, h.InboxGuard, hd} }
+	inboxWrite := func(hd fiber.Handler) []fiber.Handler { return []fiber.Handler{writeKey(), user, h.InboxGuard, hd} }
 
 	n := app.Group("/v1/notifications")
 
 	// ── Send ─────────────────────────────────────────────────────────────────
-	n.Post("/send", writeKey(), h.Send)
-	n.Post("/broadcast", writeKey(), h.Broadcast)
-	n.Post("/trigger", writeKey(), h.TriggerEvent)
+	n.Post("/send", send(h.Send)...)
+	n.Post("/broadcast", send(h.Broadcast)...)
+	n.Post("/trigger", send(h.TriggerEvent)...)
 
 	// ── In-App inbox — literal paths MUST be before param paths ────────────
 	// Dedicated project-wide listing (no user_id ever required)
-	n.Get("/inbox/all", readKey(), h.ListAllInbox)
+	n.Get("/inbox/all", inboxRead(h.ListAllInbox)...)
 	// Bulk / collection operations (no :id)
-	n.Get("/inbox/count", readKey(), h.GetInboxCount)
-	n.Get("/inbox/categories", readKey(), h.GetInboxCategories)
-	n.Get("/inbox/history", readKey(), h.GetInboxHistory)
-	n.Get("/inbox/search", readKey(), h.SearchInbox)
-	n.Patch("/inbox/read-all", writeKey(), h.MarkAllRead)
-	n.Patch("/inbox/archive-all", writeKey(), h.ArchiveAll)
-	n.Delete("/inbox/delete-all", writeKey(), h.DeleteAllInbox)
+	n.Get("/inbox/count", inboxRead(h.GetInboxCount)...)
+	n.Get("/inbox/categories", inboxRead(h.GetInboxCategories)...)
+	n.Get("/inbox/history", inboxRead(h.GetInboxHistory)...)
+	n.Get("/inbox/search", inboxRead(h.SearchInbox)...)
+	n.Patch("/inbox/read-all", inboxWrite(h.MarkAllRead)...)
+	n.Patch("/inbox/archive-all", inboxWrite(h.ArchiveAll)...)
+	n.Delete("/inbox/delete-all", inboxWrite(h.DeleteAllInbox)...)
 	// User-scoped alias via URL param (must be before /:id to avoid conflict)
-	n.Get("/inbox/users/:userId", readKey(), h.ListInboxByUser)
+	n.Get("/inbox/users/:userId", inboxRead(h.ListInboxByUser)...)
 	// List (project-wide or user-scoped via ?user_id=) + single item
-	n.Get("/inbox", readKey(), h.ListInbox)
-	n.Get("/inbox/:id", readKey(), h.GetInboxItem)
+	n.Get("/inbox", inboxRead(h.ListInbox)...)
+	n.Get("/inbox/:id", inboxRead(h.GetInboxItem)...)
 	// Per-item state mutations
-	n.Patch("/inbox/:id/read", writeKey(), h.MarkRead)
-	n.Patch("/inbox/:id/unread", writeKey(), h.MarkUnread)
-	n.Patch("/inbox/:id/star", writeKey(), h.Star)
-	n.Patch("/inbox/:id/unstar", writeKey(), h.Unstar)
-	n.Patch("/inbox/:id/archive", writeKey(), h.Archive)
-	n.Patch("/inbox/:id/restore", writeKey(), h.Restore)
-	n.Post("/inbox/:id/click", writeKey(), h.TrackClick)
+	n.Patch("/inbox/:id/read", inboxWrite(h.MarkRead)...)
+	n.Patch("/inbox/:id/unread", inboxWrite(h.MarkUnread)...)
+	n.Patch("/inbox/:id/star", inboxWrite(h.Star)...)
+	n.Patch("/inbox/:id/unstar", inboxWrite(h.Unstar)...)
+	n.Patch("/inbox/:id/archive", inboxWrite(h.Archive)...)
+	n.Patch("/inbox/:id/restore", inboxWrite(h.Restore)...)
+	n.Post("/inbox/:id/click", inboxWrite(h.TrackClick)...)
 	// Delete variants
-	n.Delete("/inbox/:id/permanent", writeKey(), h.PermanentDeleteInboxItem)
-	n.Delete("/inbox/:id", writeKey(), h.DeleteInboxItem)
+	n.Delete("/inbox/:id/permanent", inboxWrite(h.PermanentDeleteInboxItem)...)
+	n.Delete("/inbox/:id", inboxWrite(h.DeleteInboxItem)...)
 
 	// ── Templates ────────────────────────────────────────────────────────────
 	n.Get("/templates", readKey(), h.ListTemplates)
@@ -140,14 +169,14 @@ func RegisterSDKNotificationRoutes(
 
 	// ── Schedules ────────────────────────────────────────────────────────────
 	n.Get("/schedules", readKey(), h.ListSchedules)
-	n.Post("/schedules", writeKey(), h.CreateSchedule)
+	n.Post("/schedules", send(h.CreateSchedule)...)
 	n.Get("/schedules/:id", readKey(), h.GetSchedule)
-	n.Patch("/schedules/:id", writeKey(), h.UpdateSchedule)
-	n.Delete("/schedules/:id", writeKey(), h.DeleteSchedule)
+	n.Patch("/schedules/:id", send(h.UpdateSchedule)...)
+	n.Delete("/schedules/:id", send(h.DeleteSchedule)...)
 
 	// ── Queue ─────────────────────────────────────────────────────────────────
 	n.Get("/queue", readKey(), h.ListQueue)
-	n.Post("/queue/:id/retry", writeKey(), h.RetryQueueItem)
+	n.Post("/queue/:id/retry", send(h.RetryQueueItem)...)
 	n.Delete("/queue/:id", writeKey(), h.CancelQueueItem)
 
 	// ── Devices ───────────────────────────────────────────────────────────────
@@ -158,19 +187,19 @@ func RegisterSDKNotificationRoutes(
 
 	// ── Preferences — literal sub-paths MUST be before parameterised paths ────
 	// Dedicated project-wide listing (no user_id ever required)
-	n.Get("/preferences/all",         readKey(),  h.ListAllPreferences)
-	n.Get("/preferences/defaults",    readKey(),  h.GetPreferenceDefaults)
-	n.Get("/preferences/categories",  readKey(),  h.GetPreferenceCategories)
-	n.Get("/preferences/timezones",   readKey(),  h.GetPreferenceTimezones)
-	n.Get("/preferences/languages",   readKey(),  h.GetPreferenceLanguages)
-	n.Get("/preferences/frequencies", readKey(),  h.GetPreferenceFrequencies)
-	n.Post("/preferences/reset",      writeKey(), h.ResetPreferences)
-	n.Post("/preferences/preview",    writeKey(), h.PreviewPreferences)
+	n.Get("/preferences/all", readKey(), h.ListAllPreferences)
+	n.Get("/preferences/defaults", readKey(), h.GetPreferenceDefaults)
+	n.Get("/preferences/categories", readKey(), h.GetPreferenceCategories)
+	n.Get("/preferences/timezones", readKey(), h.GetPreferenceTimezones)
+	n.Get("/preferences/languages", readKey(), h.GetPreferenceLanguages)
+	n.Get("/preferences/frequencies", readKey(), h.GetPreferenceFrequencies)
+	n.Post("/preferences/reset", writeKey(), h.ResetPreferences)
+	n.Post("/preferences/preview", writeKey(), h.PreviewPreferences)
 	// User-scoped alias via URL param
 	n.Get("/preferences/users/:userId", readKey(), h.GetPreferencesByUser)
 	// Project-wide listing when no user_id; single-user when ?user_id= is supplied
-	n.Get("/preferences",             readKey(),  h.GetPreferences)
-	n.Patch("/preferences",           writeKey(), h.UpdatePreferences)
+	n.Get("/preferences", readKey(), h.GetPreferences)
+	n.Patch("/preferences", writeKey(), h.UpdatePreferences)
 
 	// ── Events — full CRUD + template mappings + status + history + testing ───
 	// Literal sub-paths before param paths to avoid Fiber routing conflicts.
@@ -187,16 +216,39 @@ func RegisterSDKNotificationRoutes(
 	n.Patch("/events/:id/templates", writeKey(), h.UpdateEventTemplates)
 	n.Patch("/events/:id/status", writeKey(), h.UpdateEventStatus)
 	n.Get("/events/:id/history", readKey(), h.GetEventHistory)
-	n.Post("/events/:id/test", writeKey(), h.TestEvent)
+	n.Post("/events/:id/test", send(h.TestEvent)...)
 
 	// ── Channels ──────────────────────────────────────────────────────────────
-	n.Get("/channels",          readKey(), h.GetChannels)
+	n.Get("/channels", readKey(), h.GetChannels)
 	n.Get("/channels/:channel", readKey(), h.GetChannelDetail)
 
 	// ── Providers — /status must be before the bare /providers route ──────────
 	n.Get("/providers/status", readKey(), h.GetProviderStatus)
-	n.Get("/providers",        readKey(), h.GetProviders)
+	n.Get("/providers", readKey(), h.GetProviders)
 
 	// ── Analytics ─────────────────────────────────────────────────────────────
 	n.Get("/analytics", readKey(), h.GetAnalytics)
+}
+
+// optionalUser validates an end-user access token when one is sent (401 on
+// an invalid token). Without a usable master secret every bearer token is
+// refused rather than validated against an empty key.
+func optionalUser(secret []string) fiber.Handler {
+	s := ""
+	if len(secret) > 0 {
+		s = secret[0]
+	}
+	if s == "" {
+		s = os.Getenv("JWT_SECRET")
+	}
+	if s == "" {
+		slog.Error("notification sdk routes: no JWT secret; end-user tokens are refused")
+		return func(c *fiber.Ctx) error {
+			if c.Get("Authorization") != "" {
+				return response.CodedError(c, fiber.StatusUnauthorized, "INVALID_ACCESS_TOKEN", "invalid or expired access token")
+			}
+			return c.Next()
+		}
+	}
+	return extMiddleware.OptionalUserAuthMiddleware(s)
 }

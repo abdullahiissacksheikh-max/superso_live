@@ -86,6 +86,17 @@ type Query struct {
 	// Adds one extra round trip to Postgres; only set this when actually
 	// diagnosing a query, not on every request.
 	Explain    bool           `json:"explain,omitempty"`
+	// Owner (ARCH-08) is the server-side ownership filter derived from the
+	// collection's list rule: matching documents satisfy at least one
+	// predicate. Never read from client JSON.
+	Owner []OwnerPred `json:"-"`
+}
+
+// OwnerPred is one ownership condition: Field "" means created_by,
+// otherwise data->>Field (top level), compared with Value.
+type OwnerPred struct {
+	Field string
+	Value string
 }
 
 // QueryResult is the standardised response from the query engine.

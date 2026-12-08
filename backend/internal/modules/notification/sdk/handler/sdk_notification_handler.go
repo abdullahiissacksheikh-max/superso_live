@@ -121,6 +121,12 @@ func (h *SDKNotificationHandler) TriggerEvent(c *fiber.Ctx) error {
 // user_id is optional — omitting it returns inbox items for ALL users in the project.
 func (h *SDKNotificationHandler) ListInbox(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
+	// ARCH-F04: never project-wide for non-trusted callers.
+	userID := inboxUser(c, c.Query("user_id"))
+	if userID == "" && !extMiddleware.IsTrustedServer(c) {
+		_, err := requireInboxUser(c, userID)
+		return err
+	}
 
 	var createdAfter, createdBefore *time.Time
 	if v := c.Query("created_after"); v != "" {
@@ -135,7 +141,7 @@ func (h *SDKNotificationHandler) ListInbox(c *fiber.Ctx) error {
 	}
 
 	filter := notificationdto.InboxFilter{
-		UserID:        c.Query("user_id"), // empty = project-wide
+		UserID:        userID, // empty = project-wide (trusted server keys only)
 		UnreadOnly:    c.QueryBool("unread", false),
 		Archived:      c.QueryBool("archived", false),
 		Starred:       c.QueryBool("starred", false),
@@ -164,7 +170,7 @@ func (h *SDKNotificationHandler) ListInbox(c *fiber.Ctx) error {
 // Alias that scopes the inbox list to a specific user via a URL parameter.
 func (h *SDKNotificationHandler) ListInboxByUser(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Params("userId")
+	userID := inboxUser(c, c.Params("userId"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "userId is required")
 	}
@@ -212,6 +218,13 @@ func (h *SDKNotificationHandler) ListInboxByUser(c *fiber.Ctx) error {
 // Supports: limit, offset, unread, archived, starred, category, search, sort, created_after, created_before.
 func (h *SDKNotificationHandler) ListAllInbox(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
+	// ARCH-F04: project-wide only for trusted server keys; a signed-in user
+	// gets their own inbox.
+	scoped := inboxUser(c, "")
+	if scoped == "" && !extMiddleware.IsTrustedServer(c) {
+		return response.CodedError(c, fiber.StatusForbidden, "TRUSTED_KEY_REQUIRED",
+			"listing every user's inbox requires a trusted server key")
+	}
 
 	var createdAfter, createdBefore *time.Time
 	if v := c.Query("created_after"); v != "" {
@@ -226,7 +239,7 @@ func (h *SDKNotificationHandler) ListAllInbox(c *fiber.Ctx) error {
 	}
 
 	filter := notificationdto.InboxFilter{
-		// UserID intentionally empty — always project-wide
+		UserID:        scoped, // empty = project-wide (trusted server keys only)
 		UnreadOnly:    c.QueryBool("unread", false),
 		Archived:      c.QueryBool("archived", false),
 		Starred:       c.QueryBool("starred", false),
@@ -254,7 +267,7 @@ func (h *SDKNotificationHandler) ListAllInbox(c *fiber.Ctx) error {
 // GET /v1/notifications/inbox/count
 func (h *SDKNotificationHandler) GetInboxCount(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -271,7 +284,7 @@ func (h *SDKNotificationHandler) GetInboxCount(c *fiber.Ctx) error {
 // GET /v1/notifications/inbox/categories
 func (h *SDKNotificationHandler) GetInboxCategories(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -288,7 +301,7 @@ func (h *SDKNotificationHandler) GetInboxCategories(c *fiber.Ctx) error {
 // GET /v1/notifications/inbox/history
 func (h *SDKNotificationHandler) GetInboxHistory(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
@@ -309,7 +322,7 @@ func (h *SDKNotificationHandler) GetInboxHistory(c *fiber.Ctx) error {
 // GET /v1/notifications/inbox/search
 func (h *SDKNotificationHandler) SearchInbox(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	userID := c.Query("user_id")
+	userID := inboxUser(c, c.Query("user_id"))
 	q := c.Query("q")
 	if userID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
@@ -338,6 +351,9 @@ func (h *SDKNotificationHandler) GetInboxItem(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	item, err := h.svc.GetInAppByID(c.UserContext(), pid, nid)
 	if err != nil {
 		return sdkMapErr(c, err)
@@ -351,7 +367,9 @@ func (h *SDKNotificationHandler) MarkAllRead(c *fiber.Ctx) error {
 	var body struct {
 		UserID string `json:"user_id"`
 	}
-	if err := c.BodyParser(&body); err != nil || body.UserID == "" {
+	_ = c.BodyParser(&body)
+	body.UserID = inboxUser(c, body.UserID)
+	if body.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
 	if err := h.svc.MarkAllInAppRead(c.UserContext(), pid, body.UserID); err != nil {
@@ -366,7 +384,9 @@ func (h *SDKNotificationHandler) ArchiveAll(c *fiber.Ctx) error {
 	var body struct {
 		UserID string `json:"user_id"`
 	}
-	if err := c.BodyParser(&body); err != nil || body.UserID == "" {
+	_ = c.BodyParser(&body)
+	body.UserID = inboxUser(c, body.UserID)
+	if body.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
 	if err := h.svc.ArchiveAllInApp(c.UserContext(), pid, body.UserID); err != nil {
@@ -381,7 +401,9 @@ func (h *SDKNotificationHandler) DeleteAllInbox(c *fiber.Ctx) error {
 	var body struct {
 		UserID string `json:"user_id"`
 	}
-	if err := c.BodyParser(&body); err != nil || body.UserID == "" {
+	_ = c.BodyParser(&body)
+	body.UserID = inboxUser(c, body.UserID)
+	if body.UserID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "user_id is required")
 	}
 	if err := h.svc.DeleteAllInApp(c.UserContext(), pid, body.UserID); err != nil {
@@ -397,6 +419,9 @@ func (h *SDKNotificationHandler) MarkRead(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	n, err := h.svc.MarkInAppRead(c.UserContext(), pid, nid)
 	if err != nil {
 		return sdkMapErr(c, err)
@@ -411,6 +436,9 @@ func (h *SDKNotificationHandler) MarkUnread(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	if err := h.svc.MarkInAppUnread(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
 	}
@@ -423,6 +451,9 @@ func (h *SDKNotificationHandler) Star(c *fiber.Ctx) error {
 	nid, err := uuid.Parse(c.Params("id"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
+	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
 	}
 	if err := h.svc.StarInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
@@ -437,6 +468,9 @@ func (h *SDKNotificationHandler) Unstar(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	if err := h.svc.UnstarInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
 	}
@@ -450,6 +484,9 @@ func (h *SDKNotificationHandler) Archive(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	if err := h.svc.ArchiveInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
 	}
@@ -462,6 +499,9 @@ func (h *SDKNotificationHandler) Restore(c *fiber.Ctx) error {
 	nid, err := uuid.Parse(c.Params("id"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
+	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
 	}
 	if err := h.svc.RestoreInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
@@ -477,6 +517,9 @@ func (h *SDKNotificationHandler) DeleteInboxItem(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	if err := h.svc.SoftDeleteInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
 	}
@@ -491,6 +534,9 @@ func (h *SDKNotificationHandler) PermanentDeleteInboxItem(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
 	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
+	}
 	if err := h.svc.PermanentDeleteInApp(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)
 	}
@@ -503,6 +549,9 @@ func (h *SDKNotificationHandler) TrackClick(c *fiber.Ctx) error {
 	nid, err := uuid.Parse(c.Params("id"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid notification ID")
+	}
+	if ok, err := h.ownsItem(c, pid, nid); !ok {
+		return err
 	}
 	if err := h.svc.TrackInAppClick(c.UserContext(), pid, nid); err != nil {
 		return sdkMapErr(c, err)

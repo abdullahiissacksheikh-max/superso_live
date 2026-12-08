@@ -90,16 +90,37 @@ func (h *SDKBatchHandler) Bulk(c *fiber.Ctx) error {
 			fmt.Sprintf("bulk cannot exceed %d documents", maxBatchOperations))
 	}
 
-	// Single rule check for the entire collection.
-	if ok, err := checkRule(c, h.svcs, req.Collection, "create"); !ok {
-		return err
+	// One rule check for the collection; with an ownership rule (owner_field)
+	// every document is also checked with its own data (ARCH-08).
+	_ = h.svcs.Rules.EnsureDefault(c.Context(), projectID, req.Collection, "system:write-init")
+	if e, eerr := h.svcs.Rules.Expr(c.Context(), projectID, req.Collection, "create"); eerr != nil || !e.UsesOwnership() {
+		if ok, err := checkRule(c, h.svcs, req.Collection, "create"); !ok {
+			return err
+		}
 	}
 
 	result := dto.BulkWriteResult{}
 
+	// Evaluate every document before writing any: when none is allowed the
+	// request is denied as a whole (403), like a single create.
+	allowed := make([]bool, len(req.Documents))
+	anyAllowed := false
+	for i := range req.Documents {
+		if req.Documents[i].Data == nil {
+			req.Documents[i].Data = map[string]interface{}{}
+		}
+		allowed[i] = allowCreate(c, h.svcs, req.Collection, req.Documents[i].DocID, req.Documents[i].Data)
+		anyAllowed = anyAllowed || allowed[i]
+	}
+	if !anyAllowed {
+		return denyRule(c, "create")
+	}
+
 	for i, item := range req.Documents {
-		if item.Data == nil {
-			item.Data = map[string]interface{}{}
+		if !allowed[i] {
+			result.Failed++
+			result.Errors = append(result.Errors, fmt.Sprintf("doc[%d] %s: denied by security rules", i, item.DocID))
+			continue
 		}
 		_, err := h.svcs.Document.Create(c.Context(), projectID, req.Collection, item.DocID, item.Data, userID)
 		if err != nil {
@@ -153,8 +174,26 @@ func executeBatchOp(
 		_ = svcs.Rules.EnsureDefault(c.Context(), projectID, op.Collection, "system:write-init")
 	}
 
-	allowed, err := svcs.Rules.Evaluate(c.Context(), projectID, op.Collection, ruleOp, userID)
-	if err != nil || !allowed {
+	var allowed bool
+	switch ruleOp {
+	case "create":
+		data := op.Data
+		if data == nil {
+			data = map[string]interface{}{}
+		}
+		allowed = allowCreate(c, svcs, op.Collection, op.DocID, data)
+	case "update":
+		a := docAccess{collection: op.Collection, docID: op.DocID, operation: "update"}
+		if op.Operation == "patch" {
+			a.patch = op.Data
+		} else {
+			a.newData = op.Data
+		}
+		allowed = allowDoc(c, svcs, a)
+	default:
+		allowed = allowDoc(c, svcs, docAccess{collection: op.Collection, docID: op.DocID, operation: ruleOp})
+	}
+	if !allowed {
 		result.Failed++
 		result.Errors = append(result.Errors,
 			fmt.Sprintf("op[%d]: %s on %q denied by security rules", i, op.Operation, op.Collection))

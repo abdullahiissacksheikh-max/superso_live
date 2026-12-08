@@ -13,10 +13,18 @@
 //	DELETE /v1/storage/files/:fileId                    — delete file (write key)
 //	POST   /v1/storage/uploads                          — initiate chunked upload (write key)
 //	GET    /v1/storage/uploads/:uploadId                — get upload session status (read key)
+//
+// ARCH-08 (workstream C, ARCH-F06): bucket create/update/delete need the
+// project's "storage.manage" policy (default false); file upload, chunked
+// upload initiation and file delete need "storage.write" (default "auth":
+// a signed-in user). Trusted server keys pass both. A valid end-user access
+// token, when sent, is validated for the key's project and is the policy
+// subject; an invalid token is 401. Read routes are unchanged.
 package sdkstorageroutes
 
 import (
 	"github.com/gofiber/fiber/v2"
+	"superso.io/core/internal/authz"
 	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
 	sdkStorageHandler "superso.io/core/internal/modules/storage/sdk/handler"
@@ -32,26 +40,29 @@ func RegisterSDKStorageRoutes(
 ) {
 	h := sdkStorageHandler.NewSDKStorageHandler(svcs)
 
-	readKey   := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
-	writeKey  := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
+	readKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "read") }
+	writeKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "write") }
 	deleteKey := func() fiber.Handler { return extMiddleware.APIKeyMiddleware(akRepo, "delete") }
+	user := extMiddleware.OptionalUserAuthMiddleware(jwtSecret)
+	manage := extMiddleware.RequirePolicy(authz.PolicyStorageManage)
+	write := extMiddleware.RequirePolicy(authz.PolicyStorageWrite)
 
 	s := app.Group("/v1/storage")
 
 	// Buckets — management (write/delete) + read
-	s.Post("/buckets", writeKey(), h.CreateBucket)
+	s.Post("/buckets", writeKey(), user, manage, h.CreateBucket)
 	s.Get("/buckets", readKey(), h.ListBuckets)
 	s.Get("/buckets/:bucketId", readKey(), h.GetBucket)
-	s.Patch("/buckets/:bucketId", writeKey(), h.UpdateBucket)
-	s.Delete("/buckets/:bucketId", deleteKey(), h.DeleteBucket)
+	s.Patch("/buckets/:bucketId", writeKey(), user, manage, h.UpdateBucket)
+	s.Delete("/buckets/:bucketId", deleteKey(), user, manage, h.DeleteBucket)
 	s.Get("/buckets/:bucketId/files", readKey(), h.ListFiles)
 
 	// Files — literal routes must come before :fileId param routes
-	s.Post("/files/upload", writeKey(), h.UploadFile)
+	s.Post("/files/upload", writeKey(), user, write, h.UploadFile)
 	s.Get("/files/:fileId", readKey(), h.GetFile)
-	s.Delete("/files/:fileId", writeKey(), h.DeleteFile)
+	s.Delete("/files/:fileId", writeKey(), user, write, h.DeleteFile)
 
 	// Chunked uploads
-	s.Post("/uploads", writeKey(), h.InitiateUpload)
+	s.Post("/uploads", writeKey(), user, write, h.InitiateUpload)
 	s.Get("/uploads/:uploadId", readKey(), h.GetUpload)
 }

@@ -67,6 +67,16 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 	if len(whereParts) > 0 {
 		whereSQL += " AND " + strings.Join(whereParts, " AND ")
 	}
+	// ARCH-08: ownership filter from the list rule (OR of predicates). The
+	// same clause restricts the cursor document below.
+	ownerClause := ""
+	if len(q.Owner) > 0 {
+		clause, ownerArgs := ownerSQL(q.Owner, argIdx)
+		argIdx += len(ownerArgs)
+		args = append(args, ownerArgs...)
+		ownerClause = clause
+		whereSQL += " AND " + clause
+	}
 
 	// ── ORDER BY ──────────────────────────────────────────────────────────
 	// Computed before the cursor predicate below so the cursor can be
@@ -91,14 +101,14 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 		return nil, dbErrors.ErrQueryInvalid
 	}
 	if q.StartAfter != nil && q.StartAfter.DocumentID != "" {
-		predicate, extraArgs, err := r.buildCursorPredicate(ctx, projectID, q.Collection, q.StartAfter.DocumentID, false, orderCols, &argIdx)
+		predicate, extraArgs, err := r.buildCursorPredicate(ctx, projectID, q.Collection, q.StartAfter.DocumentID, false, orderCols, &argIdx, q.Owner, ownerClause)
 		if err != nil {
 			return nil, err
 		}
 		whereSQL += " AND " + predicate
 		args = append(args, extraArgs...)
 	} else if q.StartAt != nil && q.StartAt.DocumentID != "" {
-		predicate, extraArgs, err := r.buildCursorPredicate(ctx, projectID, q.Collection, q.StartAt.DocumentID, true, orderCols, &argIdx)
+		predicate, extraArgs, err := r.buildCursorPredicate(ctx, projectID, q.Collection, q.StartAt.DocumentID, true, orderCols, &argIdx, q.Owner, ownerClause)
 		if err != nil {
 			return nil, err
 		}
@@ -369,12 +379,20 @@ func (r *queryRepository) buildCursorPredicate(
 	inclusive bool,
 	cols []orderColumn,
 	argIdx *int,
+	owner []model.OwnerPred,
+	ownerClause string,
 ) (string, []interface{}, error) {
+	// ARCH-08: a cursor document outside the caller's ownership scope is
+	// treated exactly like a missing one (no oracle on other users' data).
+	existsSQL := `SELECT EXISTS(SELECT 1 FROM db_documents WHERE project_id = $1 AND collection = $2 AND doc_id = $3 AND is_deleted = FALSE`
+	existsArgs := []interface{}{projectID, collection, cursorDocID}
+	if len(owner) > 0 {
+		clause, oa := ownerSQL(owner, 4)
+		existsSQL += " AND " + clause
+		existsArgs = append(existsArgs, oa...)
+	}
 	var exists bool
-	err := r.db.QueryRowContext(ctx,
-		`SELECT EXISTS(SELECT 1 FROM db_documents WHERE project_id = $1 AND collection = $2 AND doc_id = $3 AND is_deleted = FALSE)`,
-		projectID, collection, cursorDocID,
-	).Scan(&exists)
+	err := r.db.QueryRowContext(ctx, existsSQL+")", existsArgs...).Scan(&exists)
 	if err != nil {
 		return "", nil, fmt.Errorf("queryRepository.buildCursorPredicate: %w", err)
 	}
@@ -389,10 +407,14 @@ func (r *queryRepository) buildCursorPredicate(
 	args := []interface{}{cursorDocID}
 	*argIdx++
 
+	ownerAnd := ""
+	if ownerClause != "" {
+		ownerAnd = " AND " + ownerClause
+	}
 	cursorExpr := func(col orderColumn) string {
 		return fmt.Sprintf(
-			"(SELECT %s FROM db_documents WHERE project_id = $1 AND collection = $2 AND doc_id = %s AND is_deleted = FALSE)",
-			col.expr, cursorParam,
+			"(SELECT %s FROM db_documents WHERE project_id = $1 AND collection = $2 AND doc_id = %s AND is_deleted = FALSE%s)",
+			col.expr, cursorParam, ownerAnd,
 		)
 	}
 
@@ -791,4 +813,24 @@ func scanQueryRow(rows interface{ Scan(...interface{}) error }, _ []string) (*mo
 	}
 
 	return d, nil
+}
+
+// ownerSQL renders ownership predicates as one OR clause with parameters
+// numbered from start: created_by = $n, or (data->>$n) = $n+1.
+func ownerSQL(preds []model.OwnerPred, start int) (string, []interface{}) {
+	var ors []string
+	var args []interface{}
+	i := start
+	for _, p := range preds {
+		if p.Field == "" {
+			ors = append(ors, fmt.Sprintf("created_by = $%d", i))
+			args = append(args, p.Value)
+			i++
+			continue
+		}
+		ors = append(ors, fmt.Sprintf("(data->>$%d) = $%d", i, i+1))
+		args = append(args, p.Field, p.Value)
+		i += 2
+	}
+	return "(" + strings.Join(ors, " OR ") + ")", args
 }

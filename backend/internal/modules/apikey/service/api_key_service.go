@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -132,6 +133,10 @@ func (s *apiKeyService) Create(ctx context.Context, projectID, developerID uuid.
 		return nil, err
 	}
 
+	if terr := apiKeyValidator.ValidateTrustedServer(req.TrustedServer, req.AllowedDomains, req.AllowedIPs); terr != nil {
+		return nil, terr
+	}
+
 	prefix := keyPrefix(proj.Environment)
 
 	// Generate key — never log or store the plaintext
@@ -160,6 +165,7 @@ func (s *apiKeyService) Create(ctx context.Context, projectID, developerID uuid.
 		AllowedIPs:     req.AllowedIPs,
 		ExpiresAt:      expiresAt,
 		IsActive:       true,
+		TrustedServer:  req.TrustedServer,
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
@@ -172,6 +178,10 @@ func (s *apiKeyService) Create(ctx context.Context, projectID, developerID uuid.
 	created, err := s.repo.Create(ctx, k)
 	if err != nil {
 		return nil, fmt.Errorf("service.Create: %w", err)
+	}
+
+	if created.TrustedServer {
+		slog.Info("apikey: trusted_server enabled", "key_id", created.ID, "project_id", projectID, "actor_admin_id", developerID, "operation", "create")
 	}
 
 	resp := apiKeyDTO.ToAPIKeyResponse(created)
@@ -215,33 +225,53 @@ func (s *apiKeyService) Update(ctx context.Context, id, projectID, developerID u
 		return nil, err
 	}
 
+	current, err := s.repo.FindByID(ctx, id, projectID)
+	if err != nil {
+		return nil, err
+	}
+
 	// "keep" (or an omitted expires_in) preserves the current expiry, so a
 	// metadata edit can never extend, clear or revive an expired key.
 	var expiresAt *time.Time
 	if req.ExpiresIn == apiKeyValidator.ExpiresInKeep || req.ExpiresIn == "" {
-		current, err := s.repo.FindByID(ctx, id, projectID)
-		if err != nil {
-			return nil, err
-		}
 		expiresAt = current.ExpiresAt
 	} else {
-		var err error
 		expiresAt, err = resolveExpiration(req.ExpiresIn, req.ExpiresAt)
 		if err != nil {
 			return nil, err
 		}
 	}
 
-	k, err := s.repo.Update(ctx, id, projectID,
-		strings.TrimSpace(req.Name),
-		strings.TrimSpace(req.Description),
-		req.Permissions,
-		req.AllowedDomains,
-		req.AllowedIPs,
-		expiresAt,
-	)
+	// ARCH-08: an omitted trusted_server keeps the current value; the
+	// effective configuration is re-validated on every edit of a trusted
+	// key, so its IP/domain restrictions cannot be loosened later.
+	trusted := current.TrustedServer
+	if req.TrustedServer != nil {
+		trusted = *req.TrustedServer
+	}
+	if terr := apiKeyValidator.ValidateTrustedServer(trusted, req.AllowedDomains, req.AllowedIPs); terr != nil {
+		return nil, terr
+	}
+
+	name, desc := strings.TrimSpace(req.Name), strings.TrimSpace(req.Description)
+	var k *model.APIKey
+	if trusted != current.TrustedServer {
+		updater, ok := s.repo.(apiKeyRepo.TrustedServerUpdater)
+		if !ok {
+			return nil, fmt.Errorf("service.Update: repository cannot store trusted_server")
+		}
+		k, err = updater.UpdateWithTrusted(ctx, id, projectID, name, desc,
+			req.Permissions, req.AllowedDomains, req.AllowedIPs, expiresAt, trusted)
+	} else {
+		k, err = s.repo.Update(ctx, id, projectID, name, desc,
+			req.Permissions, req.AllowedDomains, req.AllowedIPs, expiresAt)
+	}
 	if err != nil {
 		return nil, err
+	}
+	if trusted != current.TrustedServer {
+		slog.Info("apikey: trusted_server toggled", "key_id", id, "project_id", projectID,
+			"actor_admin_id", developerID, "trusted_server", trusted, "operation", "update")
 	}
 
 	resp := apiKeyDTO.ToAPIKeyResponse(k)

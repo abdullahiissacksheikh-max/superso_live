@@ -60,6 +60,8 @@ type DocumentService interface {
 	Patch(ctx context.Context, projectID uuid.UUID, collection, docID string, patch map[string]interface{}, updatedBy *string) (*model.Document, error)
 	Delete(ctx context.Context, projectID uuid.UUID, collection, docID string, deletedBy *string) error
 	Restore(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error)
+	// GetAny returns a document including a soft-deleted one (ARCH-08).
+	GetAny(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error)
 	HardDelete(ctx context.Context, projectID uuid.UUID, collection, docID string) error
 	List(ctx context.Context, projectID uuid.UUID, collection string, limit, offset int) ([]*model.Document, int64, error)
 	History(ctx context.Context, projectID uuid.UUID, collection, docID string, limit int) ([]*model.DocumentHistory, error)
@@ -372,6 +374,16 @@ func (s *documentService) Delete(ctx context.Context, projectID uuid.UUID, colle
 		}
 	}()
 	return nil
+}
+
+func (s *documentService) GetAny(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {
+	if err := validator.ValidateCollectionPath(collection); err != nil {
+		return nil, err
+	}
+	if err := validator.ValidateDocID(docID); err != nil {
+		return nil, err
+	}
+	return s.docRepo.GetAny(ctx, projectID, collection+"/"+docID)
 }
 
 func (s *documentService) Restore(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {

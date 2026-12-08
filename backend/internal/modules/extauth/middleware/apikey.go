@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -14,6 +15,7 @@ import (
 	"superso.io/core/internal/modules/apikey/policy"
 	apiKeyRepo "superso.io/core/internal/modules/apikey/repository"
 	extErrors "superso.io/core/internal/modules/extauth/errors"
+	extSvc "superso.io/core/internal/modules/extauth/service"
 	"superso.io/core/pkg/response"
 )
 
@@ -104,23 +106,89 @@ func GetProjectID(c *fiber.Ctx) uuid.UUID {
 	return v
 }
 
+// LocalUserAdminActor records who is authorised on a /v1/users/* request:
+// "key:<api key id>" (trusted server key or legacy users:admin key) or
+// "user:<user id>" (a user token whose project policy allowed the operation).
+const LocalUserAdminActor = "users_admin_actor"
+
+// PermissionUsersAdmin is the legacy server-only user administration scope.
+const PermissionUsersAdmin = "users:admin"
+
+// UserAdminActor returns the actor of a /v1/users/* request as set by
+// PrivilegedUserAccess: kind is "key" or "user", id the key or user id.
+func UserAdminActor(c *fiber.Ctx) (kind, id string) {
+	v, _ := c.Locals(LocalUserAdminActor).(string)
+	if i := strings.IndexByte(v, ':'); i > 0 {
+		return v[:i], v[i+1:]
+	}
+	return "", ""
+}
+
 // PrivilegedUserKey requires an explicitly owner-issued, server-only user
-// administration scope. The ordinary read/write/delete hierarchy does not
-// imply this capability; otherwise a public registration key could disable
-// or delete arbitrary users in its project.
-func PrivilegedUserKey() fiber.Handler {
+// administration credential: a trusted server key or a legacy users:admin
+// key. The ordinary read/write/delete hierarchy does not imply this
+// capability; otherwise a public registration key could disable or delete
+// arbitrary users in its project. It never consults a user token.
+func PrivilegedUserKey() fiber.Handler { return PrivilegedUserAccess("", "") }
+
+// PrivilegedUserAccess gates one /v1/users/* operation (ARCH-08). It runs
+// after APIKeyMiddleware (which already enforced read/write/delete, expiry,
+// allowed IPs and domains) and admits the request when:
+//
+//  1. the key is a trusted server key, or
+//  2. the key holds the legacy users:admin scope (unchanged authority:
+//     these routes only), or
+//  3. a valid access token for the key's project is present (same checks as
+//     UserAuthMiddleware, including session revocation) and the project's
+//     policy named policyName evaluates true for that user.
+//
+// A key-only caller without (1) or (2) gets the existing 403
+// INSUFFICIENT_PERMISSIONS (required_permission "users:admin"). With a user
+// token, a denial is 403 POLICY_DENIED (details.policy) and an evaluation
+// failure 503 POLICY_UNAVAILABLE. An empty policyName or masterSecret
+// disables (3). The token is ignored when the key alone is sufficient.
+func PrivilegedUserAccess(masterSecret, policyName string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		key := GetAPIKey(c)
 		if key == nil {
 			return respondUnauthorized(c, extErrors.ErrInvalidAPIKey)
 		}
-		for _, permission := range key.Permissions {
-			if permission == "users:admin" {
-				return c.Next()
-			}
+		if key.TrustedServer || hasPermission(key.Permissions, PermissionUsersAdmin) {
+			c.Locals(LocalUserAdminActor, "key:"+key.ID.String())
+			return c.Next()
 		}
-		return respondForbiddenInsufficientPerms(c, "users:admin", key.Permissions)
+		raw := extractBearerToken(c)
+		if raw == "" || policyName == "" || masterSecret == "" {
+			return respondForbiddenInsufficientPerms(c, PermissionUsersAdmin, key.Permissions)
+		}
+		projectID := GetProjectID(c)
+		claims, err := extSvc.NewJWTService(masterSecret, projectID).ValidateAccessTokenContext(c.UserContext(), raw)
+		if err != nil {
+			return respondInvalidAccessToken(c, err)
+		}
+		if claims.ProjectID != projectID.String() {
+			return respondUnauthorized(c, extErrors.ErrTokenProjectMismatch)
+		}
+		c.Locals(LocalUserID, claims.UserID)
+		c.Locals(LocalSessionID, claims.SessionID)
+		if ok, err := CheckPolicy(c, policyName); !ok {
+			slog.Warn("users admin: policy denied",
+				"path", c.Path(), "method", c.Method(), "policy", policyName,
+				"project_id", projectID, "actor_user_id", claims.UserID)
+			return err
+		}
+		c.Locals(LocalUserAdminActor, "user:"+claims.UserID)
+		return c.Next()
 	}
+}
+
+func hasPermission(granted []string, want string) bool {
+	for _, p := range granted {
+		if p == want {
+			return true
+		}
+	}
+	return false
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────

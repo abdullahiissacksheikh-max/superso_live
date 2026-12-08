@@ -56,11 +56,11 @@ func RegisterPaymentSDKRoutes(
 
 	// Direct API operations (write — deduct / mutate funds)
 	p.Post("/purchase", writeKey(), optUser, h.Purchase)
-	p.Post("/reversal", writeKey(), server, h.Reversal)
-	p.Post("/refund", writeKey(), server, h.Refund)
+	p.Post("/reversal", writeKey(), optUser, server, h.Reversal)
+	p.Post("/refund", writeKey(), optUser, server, h.Refund)
 	p.Post("/preauthorize", writeKey(), optUser, h.Preauthorize)
-	p.Post("/commit", writeKey(), server, h.Commit)
-	p.Post("/cancel", writeKey(), server, h.CancelHold)
+	p.Post("/commit", writeKey(), optUser, server, h.Commit)
+	p.Post("/cancel", writeKey(), optUser, server, h.CancelHold)
 
 	// HPP
 	p.Post("/hpp/purchase", writeKey(), optUser, h.HPPPurchase)

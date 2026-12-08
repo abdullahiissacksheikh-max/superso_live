@@ -9,12 +9,18 @@ package tests
 // and prove that a denied request leaves the database unchanged.
 
 import (
+	"context"
 	"net/http"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
+
+	"superso.io/core/internal/authz"
+	"superso.io/core/internal/migrations"
+	dbService "superso.io/core/internal/modules/database/service"
 )
 
 type arch03Env struct {
@@ -27,6 +33,7 @@ type arch03Env struct {
 func arch03Setup(t *testing.T) *arch03Env {
 	t.Helper()
 	e := getEnv(t)
+	ensureAuthz(t, e)
 	tn := newTenant(t, e)
 	u := newUser(t, e, tn)
 	a := &arch03Env{e: e, tn: tn, user: u, access: login(t, e, tn, u).Access}
@@ -105,7 +112,7 @@ func TestARCH03DeniedRequestsStopWithoutSideEffects(t *testing.T) {
 		{"deny-all, key only", `{"read":false,"write":false}`, func() string { return "" }},
 		{"deny-all, signed-in user", `{"read":false,"write":false}`, func() string { return a.access }},
 		{"auth rule, no user token", `{"read":"auth","write":"auth"}`, func() string { return "" }},
-		{"owner expression (not yet implemented, fails closed)", `{"read":"owner","write":"owner"}`, func() string { return a.access }},
+		{"owner expression, key only (no user)", `{"read":"owner","write":"owner"}`, func() string { return "" }},
 	} {
 		a.setRules(t, tc.rules)
 		for _, c := range arch03Calls() {
@@ -209,9 +216,9 @@ func TestARCH03TokenStatesOnDatabaseRoutes(t *testing.T) {
 	}
 }
 
-// ARCH-04 (A0b): collection rename and delete follow the collection's rules
-// (update+delete for rename, delete for delete) until workstream C adds the
-// generic database.manage policy.
+// ARCH-04 (A0b) → ARCH-08 (C): collection rename and delete need a trusted
+// server key or the project's database.manage policy (default deny),
+// whatever the collection's document rules say.
 func TestARCH04CollectionManagementFollowsRules(t *testing.T) {
 	a := arch03Setup(t)
 	rename := map[string]string{"new_name": "renamed"}
@@ -222,6 +229,7 @@ func TestARCH04CollectionManagementFollowsRules(t *testing.T) {
 		{"deny-all, key only", `{"read":false,"write":false}`, "", http.StatusForbidden},
 		{"auth, key only", `{"read":"auth","write":"auth"}`, "", http.StatusForbidden},
 		{"auth, signed-in user", `{"read":"auth","write":"auth","delete":false}`, "user", http.StatusForbidden},
+		{"public rules, signed-in user (rules no longer suffice)", `{"read":"public","write":"public"}`, "user", http.StatusForbidden},
 	} {
 		a.setRules(t, tc.rules)
 		tok := ""
@@ -239,8 +247,9 @@ func TestARCH04CollectionManagementFollowsRules(t *testing.T) {
 			t.Errorf("%s: collection changed after denied management call", tc.label)
 		}
 	}
-	// Allowed when the rules allow the signed-in user.
+	// Allowed for a signed-in user when database.manage allows them.
 	a.setRules(t, `{"read":"auth","write":"auth"}`)
+	mustExec(t, a.e, `INSERT INTO project_policies(project_id,name,expression) VALUES($1,'database.manage','"auth"'::jsonb)`, a.tn.ProjectID)
 	if r := call(t, a.e, http.MethodDelete, "/v1/database/collections/secrets", nil, a.h(a.access)); r.Status != http.StatusOK {
 		t.Errorf("allowed delete: %d %s", r.Status, r.Raw)
 	}
@@ -251,6 +260,7 @@ func TestARCH04CollectionManagementFollowsRules(t *testing.T) {
 // that overrides it, and denied requests write no rule rows.
 func TestARCH03ProjectDefaultIsNotOverridden(t *testing.T) {
 	e := getEnv(t)
+	ensureAuthz(t, e)
 	tn := newTenant(t, e)
 	u := newUser(t, e, tn)
 	tok := login(t, e, tn, u).Access
@@ -275,5 +285,21 @@ func TestARCH03ProjectDefaultIsNotOverridden(t *testing.T) {
 	}
 	if n := rows(); n != 0 {
 		t.Errorf("denied requests provisioned %d collection rule rows", n)
+	}
+}
+
+var authzOnce sync.Once
+
+// ensureAuthz applies the ARCH-08 policy migrations and installs the policy
+// checker for the shared test environment (cmd/api does both at startup).
+func ensureAuthz(t *testing.T, e *env) {
+	t.Helper()
+	var err error
+	authzOnce.Do(func() {
+		err = migrations.NewRunner(e.db).Run(context.Background(), authz.Migrations)
+		authz.SetDefault(&authz.Checker{Store: authz.NewStore(e.db), Roles: dbService.NewDatabaseServices(e.db).Roles})
+	})
+	if err != nil {
+		t.Fatalf("authz migrations: %v", err)
 	}
 }

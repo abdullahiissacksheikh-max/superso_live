@@ -105,13 +105,10 @@ func (h *SDKCollectionHandler) UpdateCollection(c *fiber.Ctx) error {
 	if req.NewName == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "new_name is required")
 	}
-	// ARCH-04 (A0b): renaming changes how the collection is addressed, so it
-	// needs the collection's update AND delete rules (until the generic
-	// database.manage policy of workstream C exists).
-	for _, op := range []string{"update", "delete"} {
-		if ok, err := checkRule(c, h.svcs, path, op); !ok {
-			return err
-		}
+	// ARCH-08: collection management needs a trusted server key or the
+	// project's database.manage policy (replaces the A0b rule check).
+	if ok, err := checkManage(c, h.svcs, path); !ok {
+		return err
 	}
 
 	// Upsert with updated name — this updates the existing row.
@@ -131,8 +128,8 @@ func (h *SDKCollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "collection path is required")
 	}
 
-	// ARCH-04 (A0b): deleting a collection needs its delete rule.
-	if ok, err := checkRule(c, h.svcs, path, "delete"); !ok {
+	// ARCH-08: trusted server key or database.manage policy.
+	if ok, err := checkManage(c, h.svcs, path); !ok {
 		return err
 	}
 

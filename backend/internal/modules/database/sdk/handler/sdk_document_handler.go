@@ -5,6 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"superso.io/core/internal/modules/database/dto"
+	"superso.io/core/internal/modules/database/model"
 	dbSvc "superso.io/core/internal/modules/database/service"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
 	"superso.io/core/pkg/response"
@@ -27,7 +28,8 @@ func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
 	collection := c.Params("collection")
 
-	if ok, err := checkRule(c, h.svcs, collection, "list"); !ok {
+	owner, ok, err := listScope(c, h.svcs, collection)
+	if !ok {
 		return err
 	}
 
@@ -37,9 +39,20 @@ func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 		limit = 50
 	}
 
-	docs, total, err := h.svcs.Document.List(c.Context(), projectID, collection, limit, offset)
-	if err != nil {
-		return sdkDBError(c, err)
+	var docs []*model.Document
+	var total int64
+	if len(owner) > 0 {
+		// ARCH-08: ownership rule → server-side filter (same order as List).
+		res, qerr := h.svcs.Query.Execute(c.Context(), projectID, &dto.QueryRequest{Collection: collection, Limit: limit, Offset: offset, Owner: owner})
+		if qerr != nil {
+			return sdkDBError(c, qerr)
+		}
+		docs, total = res.Documents, res.Total
+	} else {
+		docs, total, err = h.svcs.Document.List(c.Context(), projectID, collection, limit, offset)
+		if err != nil {
+			return sdkDBError(c, err)
+		}
 	}
 
 	items := make([]dto.DocumentResponse, 0, len(docs))
@@ -60,7 +73,7 @@ func (h *SDKDocumentHandler) GetDocument(c *fiber.Ctx) error {
 	collection := c.Params("collection")
 	docID := c.Params("docId")
 
-	if ok, err := checkRule(c, h.svcs, collection, "read"); !ok {
+	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "read"}); !ok {
 		return err
 	}
 
@@ -78,10 +91,6 @@ func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	collection := c.Params("collection")
 	userID := getUserID(c)
 
-	if ok, err := checkRule(c, h.svcs, collection, "create"); !ok {
-		return err
-	}
-
 	var req dto.CreateDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "invalid request body")
@@ -89,11 +98,16 @@ func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	if req.Data == nil {
 		req.Data = map[string]interface{}{}
 	}
-
 	// If doc_id is provided in the URL (short-form: POST /v1/database/:collection/:docId),
 	// use it — URL param takes precedence over body field.
 	if urlDocID := c.Params("docId"); urlDocID != "" {
 		req.DocID = urlDocID
+	}
+	// A create provisions default rules for a new collection (ARCH-03
+	// self-heal), then the create rule is evaluated with the new data.
+	_ = h.svcs.Rules.EnsureDefault(c.Context(), projectID, collection, "system:write-init")
+	if ok, err := checkCreateRule(c, h.svcs, collection, req.DocID, req.Data); !ok {
+		return err
 	}
 
 	doc, err := h.svcs.Document.Create(c.Context(), projectID, collection, req.DocID, req.Data, userID)
@@ -111,13 +125,15 @@ func (h *SDKDocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
-		return err
-	}
-
 	var req dto.UpdateDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "invalid request body")
+	}
+	if req.Data == nil {
+		req.Data = map[string]interface{}{}
+	}
+	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "update", newData: req.Data}); !ok {
+		return err
 	}
 
 	doc, err := h.svcs.Document.Update(c.Context(), projectID, collection, docID, req.Data, userID)
@@ -135,13 +151,15 @@ func (h *SDKDocumentHandler) PatchDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
-		return err
-	}
-
 	var req dto.PatchDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "invalid request body")
+	}
+	if req.Data == nil {
+		req.Data = map[string]interface{}{}
+	}
+	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "update", patch: req.Data}); !ok {
+		return err
 	}
 
 	doc, err := h.svcs.Document.Patch(c.Context(), projectID, collection, docID, req.Data, userID)
@@ -159,7 +177,7 @@ func (h *SDKDocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 	userID := getUserID(c)
 
-	if ok, err := checkRule(c, h.svcs, collection, "delete"); !ok {
+	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "delete"}); !ok {
 		return err
 	}
 
@@ -178,7 +196,7 @@ func (h *SDKDocumentHandler) RestoreDocument(c *fiber.Ctx) error {
 	docID := c.Params("docId")
 
 	// Restoring requires write permission.
-	if ok, err := checkRule(c, h.svcs, collection, "update"); !ok {
+	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "restore"}); !ok {
 		return err
 	}
 

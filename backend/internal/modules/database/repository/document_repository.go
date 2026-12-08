@@ -20,6 +20,8 @@ type DocumentRepository interface {
 	Create(ctx context.Context, doc *model.Document) (*model.Document, error)
 	// Get returns a single document by path.
 	Get(ctx context.Context, projectID uuid.UUID, path string) (*model.Document, error)
+	// GetAny returns a document by path, including a soft-deleted one.
+	GetAny(ctx context.Context, projectID uuid.UUID, path string) (*model.Document, error)
 	// GetByID returns a document by its internal UUID.
 	GetByID(ctx context.Context, projectID uuid.UUID, id uuid.UUID) (*model.Document, error)
 	// Update performs a full data replacement, bumping the version counter.
@@ -92,6 +94,19 @@ func (r *documentRepository) Get(ctx context.Context, projectID uuid.UUID, path 
 		       is_deleted, deleted_at, created_by, updated_by, created_at, updated_at
 		FROM db_documents
 		WHERE project_id = $1 AND path = $2 AND is_deleted = FALSE`,
+		projectID, path,
+	)
+	return r.scan(row)
+}
+
+// GetAny returns a document by path, including a soft-deleted one
+// (authorization of restore, ARCH-08).
+func (r *documentRepository) GetAny(ctx context.Context, projectID uuid.UUID, path string) (*model.Document, error) {
+	row := r.db.QueryRowContext(ctx, `
+		SELECT id, project_id, collection, doc_id, path, data, version, size_bytes,
+		       is_deleted, deleted_at, created_by, updated_by, created_at, updated_at
+		FROM db_documents
+		WHERE project_id = $1 AND path = $2`,
 		projectID, path,
 	)
 	return r.scan(row)

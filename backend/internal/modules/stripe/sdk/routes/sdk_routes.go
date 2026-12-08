@@ -54,8 +54,8 @@ func RegisterStripeSDKRoutes(
 	// PaymentIntents
 	s.Post("/payment-intents", writeKey(), optUser, h.CreatePaymentIntent)
 	s.Get("/payment-intents/:piId", readKey(), optUser, h.GetPaymentIntent)
-	s.Post("/payment-intents/:piId/capture", writeKey(), server, h.CapturePaymentIntent)
-	s.Post("/payment-intents/:piId/cancel", writeKey(), server, h.CancelPaymentIntent)
+	s.Post("/payment-intents/:piId/capture", writeKey(), optUser, server, h.CapturePaymentIntent)
+	s.Post("/payment-intents/:piId/cancel", writeKey(), optUser, server, h.CancelPaymentIntent)
 
 	// Customers
 	s.Post("/customers", writeKey(), optUser, h.CreateCustomer)
@@ -68,5 +68,5 @@ func RegisterStripeSDKRoutes(
 	s.Post("/checkout-sessions", writeKey(), h.CreateCheckoutSession)
 
 	// Refunds
-	s.Post("/refund", writeKey(), server, h.Refund)
+	s.Post("/refund", writeKey(), optUser, server, h.Refund)
 }

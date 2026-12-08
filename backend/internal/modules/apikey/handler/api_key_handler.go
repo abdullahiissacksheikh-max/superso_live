@@ -269,7 +269,11 @@ func (h *APIKeyHandler) mustDeveloperID(c *fiber.Ctx) uuid.UUID {
 }
 
 func (h *APIKeyHandler) mapServiceError(c *fiber.Ctx, err error) error {
+	var trustedErr *apiKeyValidator.TrustedKeyError
 	switch {
+	case errors.As(err, &trustedErr):
+		return response.CodedErrorWithDetails(c, fiber.StatusUnprocessableEntity, trustedErr.Code, trustedErr.Message,
+			map[string]interface{}{"field": trustedErr.Field})
 	case errors.Is(err, apiKeyErrors.ErrLegacySecret):
 		return response.Error(c, fiber.StatusConflict, apiKeyErrors.ErrLegacySecret.Error())
 	case errors.Is(err, apiKeyErrors.ErrSecretUnavailable):

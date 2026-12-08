@@ -23,8 +23,12 @@ type APIKey struct {
 	LastUsedAt      *time.Time `json:"last_used_at"`
 	ExpiresAt       *time.Time `json:"expires_at"`
 	IsActive        bool       `json:"is_active"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	// TrustedServer (ARCH-08): a machine credential that acts without a user
+	// token inside its project (bypasses project policies; still bound by
+	// read/write/delete, expiry and allowed IPs). Opt-in, never automatic.
+	TrustedServer bool      `json:"trusted_server"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 
 	// CreatedByName is populated from a JOIN with the admins table.
 	// It is not stored in this table and is never serialised directly.

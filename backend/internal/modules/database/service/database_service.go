@@ -3,6 +3,7 @@
 package service
 
 import (
+	"superso.io/core/internal/authz"
 	"superso.io/core/internal/database"
 	"superso.io/core/internal/modules/database/repository"
 )
@@ -21,6 +22,8 @@ type DatabaseServices struct {
 	Audit        AuditService
 	SavedQuery   SavedQueryService
 	QueryHistory QueryHistoryService
+	// Roles reads role documents for the policy evaluator (ARCH-08).
+	Roles *RoleSource
 }
 
 // NewDatabaseServices wires all database services together.
@@ -39,6 +42,14 @@ func NewDatabaseServices(db *database.DB) *DatabaseServices {
 	auditSvc    := NewAuditService(auditRepo)
 	usageSvc    := NewUsageService(usageRepo, settingsRepo)
 	rulesSvc    := NewRulesService(rulesRepo)
+	// ARCH-08: role lookups and service policies for rule evaluation and
+	// role-source protection.
+	roleSource := NewRoleSource(docRepo)
+	if rs, ok := rulesSvc.(*rulesService); ok {
+		rs.SetRoleSource(roleSource)
+		rs.SetDocuments(docRepo)
+		rs.SetPolicyLister(authz.NewStore(db).Expressions)
+	}
 	// rulesSvc must exist before collSvc: CollectionService.Create calls
 	// RulesService.EnsureDefault to auto-provision a collection's default
 	// security rules as part of the collection-initialization lifecycle.
@@ -63,6 +74,7 @@ func NewDatabaseServices(db *database.DB) *DatabaseServices {
 		Audit:        auditSvc,
 		SavedQuery:   savedQuerySvc,
 		QueryHistory: queryHistorySvc,
+		Roles:        roleSource,
 	}
 }
 

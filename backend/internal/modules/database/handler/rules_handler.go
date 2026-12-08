@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/database/dto"
+	dbErrors "superso.io/core/internal/modules/database/errors"
 	"superso.io/core/internal/modules/database/model"
 	dbSvc "superso.io/core/internal/modules/database/service"
 	"superso.io/core/pkg/response"
@@ -83,7 +84,7 @@ func (h *RulesHandler) UpsertRules(c *fiber.Ctx) error {
 
 	rules, err := h.svc.Upsert(c.Context(), projectID, req.Collection, ruleSet)
 	if err != nil {
-		return response.Error(c, fiber.StatusInternalServerError, "failed to save rules")
+		return rulesError(c, err, "failed to save rules")
 	}
 	return response.Success(c, fiber.StatusOK, "rules saved", rulesToResponse(rules))
 }
@@ -100,7 +101,7 @@ func (h *RulesHandler) DeleteRules(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "collection is required")
 	}
 	if err := h.svc.Delete(c.Context(), projectID, collection); err != nil {
-		return response.Error(c, fiber.StatusInternalServerError, "failed to delete rules")
+		return rulesError(c, err, "failed to delete rules")
 	}
 	return response.Success(c, fiber.StatusOK, "rules deleted", nil)
 }
@@ -124,7 +125,7 @@ func (h *RulesHandler) DeployRules(c *fiber.Ctx) error {
 	}
 
 	if err := h.svc.Deploy(c.Context(), projectID, req.Collection, deployedBy); err != nil {
-		return response.Error(c, fiber.StatusInternalServerError, "failed to deploy rules")
+		return rulesError(c, err, "failed to deploy rules")
 	}
 	return response.Success(c, fiber.StatusOK, "rules deployed", nil)
 }
@@ -149,4 +150,14 @@ func rulesToResponse(r *model.Rules) dto.RulesResponse {
 	}
 	res.DeployedAt = model.FormatTimestampPtr(r.DeployedAt)
 	return res
+}
+
+// rulesError maps validation errors (INVALID_RULES 400,
+// ROLE_SOURCE_NOT_PROTECTED 422; ARCH-08) to coded responses.
+func rulesError(c *fiber.Ctx, err error, fallback string) error {
+	var de *dbErrors.DatabaseError
+	if dbErrors.As(err, &de) {
+		return response.CodedError(c, de.StatusCode, de.Code, de.Message)
+	}
+	return response.Error(c, fiber.StatusInternalServerError, fallback)
 }

@@ -1,6 +1,8 @@
 package validator
 
 import (
+	"net/netip"
+	"os"
 	"strings"
 	"time"
 
@@ -148,4 +150,119 @@ func ValidateUpdate(req *dto.UpdateAPIKeyRequest) ValidationErrors {
 		return nil
 	}
 	return errs
+}
+
+// ── Trusted server keys (ARCH-08) ────────────────────────────────────────────
+
+// Error codes returned (422) when a trusted server key is not acceptable.
+const (
+	CodeTrustedIPsRequired          = "TRUSTED_KEY_IPS_REQUIRED"
+	CodeTrustedDomainsNotAllowed    = "TRUSTED_KEY_DOMAINS_NOT_ALLOWED"
+	CodeTrustedIPNotPublic          = "TRUSTED_KEY_IP_NOT_PUBLIC"
+	CodeTrustedProxiesNotConfigured = "TRUSTED_PROXIES_NOT_CONFIGURED"
+)
+
+// TrustedKeyError is a rejected trusted-server-key configuration. Field
+// names the request field; no allowlist values are echoed.
+type TrustedKeyError struct {
+	Code    string
+	Field   string
+	Message string
+}
+
+func (e *TrustedKeyError) Error() string { return e.Code + ": " + e.Message }
+
+// TrustedProxiesConfigured reports whether the server honours a trusted
+// reverse-proxy header (TRUSTED_PROXIES, validated by internal/config at
+// startup). Without it every client behind the proxy appears as the proxy's
+// loopback address, so an IP allowlist would not identify the caller.
+// Replaceable for tests.
+var TrustedProxiesConfigured = func() bool {
+	for _, v := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
+		if strings.TrimSpace(v) != "" {
+			return true
+		}
+	}
+	return false
+}
+
+// nonPublicRanges are loopback, private, link-local and unspecified ranges.
+var nonPublicRanges = func() []netip.Prefix {
+	var out []netip.Prefix
+	for _, s := range []string{
+		"0.0.0.0/8", "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16",
+		"100.64.0.0/10", // carrier-grade NAT (shared by many subscribers)
+		"::/128", "::1/128", "fc00::/7", "fe80::/10",
+	} {
+		out = append(out, netip.MustParsePrefix(s))
+	}
+	return out
+}()
+
+// publicEntry reports whether a normalized Allowed IPs entry (address or
+// CIDR) identifies public addresses only.
+func publicEntry(entry string) bool {
+	var p netip.Prefix
+	if strings.Contains(entry, "/") {
+		var err error
+		if p, err = netip.ParsePrefix(entry); err != nil {
+			return false
+		}
+	} else {
+		a, err := netip.ParseAddr(entry)
+		if err != nil {
+			return false
+		}
+		p = netip.PrefixFrom(a, a.BitLen())
+	}
+	if p.Bits() == 0 {
+		return false // 0.0.0.0/0 or ::/0 — anyone
+	}
+	// A server allowlist names specific hosts or small networks: very broad
+	// ranges defeat its purpose.
+	if (p.Addr().Unmap().Is4() && p.Bits() < 16) || (!p.Addr().Unmap().Is4() && p.Bits() < 32) {
+		return false
+	}
+	addr := p.Masked().Addr().Unmap()
+	for _, r := range nonPublicRanges {
+		if r.Addr().Is4() != addr.Is4() {
+			continue
+		}
+		// The entry overlaps a non-public range: it lies inside it, or it
+		// contains it.
+		if r.Contains(addr) || (p.Bits() <= r.Bits() && p.Contains(r.Addr())) {
+			return false
+		}
+	}
+	return true
+}
+
+// ValidateTrustedServer checks the effective configuration of a key that
+// is (or becomes) a trusted server key: Allowed IPs required and public,
+// no Allowed Domains (a trusted key never runs in a browser), and the server
+// must resolve client IPs through TRUSTED_PROXIES. domains and ips must be
+// normalized. Returns nil when acceptable or when trusted is false.
+func ValidateTrustedServer(trusted bool, domains, ips []string) *TrustedKeyError {
+	if !trusted {
+		return nil
+	}
+	if len(ips) == 0 {
+		return &TrustedKeyError{Code: CodeTrustedIPsRequired, Field: "allowed_ips",
+			Message: "a trusted server key requires at least one allowed IP"}
+	}
+	if len(domains) != 0 {
+		return &TrustedKeyError{Code: CodeTrustedDomainsNotAllowed, Field: "allowed_domains",
+			Message: "a trusted server key must not have allowed domains"}
+	}
+	for _, ip := range ips {
+		if !publicEntry(ip) {
+			return &TrustedKeyError{Code: CodeTrustedIPNotPublic, Field: "allowed_ips",
+				Message: "trusted server key IPs must be public addresses (no loopback, private, link-local or catch-all ranges)"}
+		}
+	}
+	if !TrustedProxiesConfigured() {
+		return &TrustedKeyError{Code: CodeTrustedProxiesNotConfigured, Field: "trusted_server",
+			Message: "trusted server keys require TRUSTED_PROXIES to be configured on the server"}
+	}
+	return nil
 }

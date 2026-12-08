@@ -54,7 +54,8 @@ const selectColumns = `
 	ak.permissions, ak.allowed_domains, ak.allowed_ips,
 	ak.last_used_at, ak.expires_at, ak.is_active,
 	ak.created_at, ak.updated_at,
-	COALESCE(a.full_name, '') AS created_by_name
+	COALESCE(a.full_name, '') AS created_by_name,
+	ak.trusted_server
 `
 
 // fromJoin is the FROM + JOIN clause used in SELECT queries.
@@ -70,7 +71,7 @@ const returningCols = `
 	id, project_id, name, description, created_by, key_prefix, key_hash,
 	permissions, allowed_domains, allowed_ips,
 	last_used_at, expires_at, is_active,
-	created_at, updated_at
+	created_at, updated_at, trusted_server
 `
 
 // cteSelect is the SELECT list used inside CTEs after a mutation, joining with
@@ -81,7 +82,8 @@ const cteSelect = `
 	r.permissions, r.allowed_domains, r.allowed_ips,
 	r.last_used_at, r.expires_at, r.is_active,
 	r.created_at, r.updated_at,
-	COALESCE(a.full_name, '') AS created_by_name
+	COALESCE(a.full_name, '') AS created_by_name,
+	r.trusted_server
 `
 
 // scanWithExtra appends extra destinations after the 16 standard columns.
@@ -113,6 +115,7 @@ func scanAPIKey(row interface{ Scan(...interface{}) error }) (*model.APIKey, err
 		&k.LastUsedAt, &k.ExpiresAt, &k.IsActive,
 		&k.CreatedAt, &k.UpdatedAt,
 		&k.CreatedByName,
+		&k.TrustedServer,
 	)
 	if err != nil {
 		return nil, err
@@ -179,9 +182,9 @@ func (r *apiKeyRepository) Create(ctx context.Context, k *model.APIKey) (*model.
 				key_prefix, key_hash,
 				permissions, allowed_domains, allowed_ips,
 				last_used_at, expires_at, is_active,
-				created_at, updated_at, encrypted_secret
+				created_at, updated_at, encrypted_secret, trusted_server
 			)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11,$12,$13,$14,$15,$16)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10::jsonb,$11,$12,$13,$14,$15,$16,$17)
 			RETURNING ` + returningCols + `
 		)
 		SELECT ` + cteSelect + `
@@ -194,7 +197,7 @@ func (r *apiKeyRepository) Create(ctx context.Context, k *model.APIKey) (*model.
 		k.KeyPrefix, k.KeyHash,
 		marshalJSON(k.Permissions), marshalJSON(k.AllowedDomains), marshalJSON(k.AllowedIPs),
 		k.LastUsedAt, k.ExpiresAt, k.IsActive,
-		k.CreatedAt, k.UpdatedAt, k.EncryptedSecret,
+		k.CreatedAt, k.UpdatedAt, k.EncryptedSecret, k.TrustedServer,
 	)
 
 	created, err := scanAPIKey(row)
@@ -336,6 +339,59 @@ func (r *apiKeyRepository) Update(
 			return nil, apiKeyErrors.ErrAPIKeyNotFound
 		}
 		return nil, fmt.Errorf("repository.Update: %w", err)
+	}
+	return k, nil
+}
+
+// TrustedServerUpdater is implemented by the PostgreSQL repository: Update
+// plus the trusted_server flag in one statement (ARCH-08). It is a separate
+// interface so existing APIKeyRepository implementations keep compiling.
+type TrustedServerUpdater interface {
+	UpdateWithTrusted(ctx context.Context, id, projectID uuid.UUID, name, description string,
+		permissions, allowedDomains, allowedIPs []string, expiresAt *time.Time, trustedServer bool) (*model.APIKey, error)
+}
+
+// UpdateWithTrusted is Update that also writes trusted_server atomically.
+func (r *apiKeyRepository) UpdateWithTrusted(
+	ctx context.Context,
+	id, projectID uuid.UUID,
+	name, description string,
+	permissions, allowedDomains, allowedIPs []string,
+	expiresAt *time.Time,
+	trustedServer bool,
+) (*model.APIKey, error) {
+	query := `
+		WITH result AS (
+			UPDATE api_keys
+			SET name            = $1,
+			    description     = $2,
+			    permissions     = $3::jsonb,
+			    allowed_domains = $4::jsonb,
+			    allowed_ips     = $5::jsonb,
+			    expires_at      = $6,
+			    updated_at      = $7,
+			    trusted_server  = $10
+			WHERE id = $8 AND project_id = $9
+			RETURNING ` + returningCols + `
+		)
+		SELECT ` + cteSelect + `
+		FROM result r
+		LEFT JOIN admins a ON a.id = r.created_by
+	`
+
+	row := r.db.QueryRowContext(ctx, query,
+		name, description,
+		marshalJSON(permissions), marshalJSON(allowedDomains), marshalJSON(allowedIPs),
+		expiresAt, time.Now().UTC(),
+		id, projectID, trustedServer,
+	)
+
+	k, err := scanAPIKey(row)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, apiKeyErrors.ErrAPIKeyNotFound
+		}
+		return nil, fmt.Errorf("repository.UpdateWithTrusted: %w", err)
 	}
 	return k, nil
 }

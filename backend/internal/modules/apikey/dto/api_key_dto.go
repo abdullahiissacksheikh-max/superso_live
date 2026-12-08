@@ -20,6 +20,9 @@ type CreateAPIKeyRequest struct {
 	ExpiresIn string `json:"expires_in"`
 	// ExpiresAt is the ISO 8601 timestamp used when ExpiresIn == "custom".
 	ExpiresAt *string `json:"expires_at"`
+	// TrustedServer (ARCH-08) opts the key in as a trusted server key:
+	// requires public Allowed IPs, no Allowed Domains and TRUSTED_PROXIES.
+	TrustedServer bool `json:"trusted_server"`
 }
 
 // UpdateAPIKeyRequest is the payload for PUT /api/v1/projects/:projectId/api-keys/:id.
@@ -31,6 +34,9 @@ type UpdateAPIKeyRequest struct {
 	AllowedIPs     []string `json:"allowed_ips"`
 	ExpiresIn      string   `json:"expires_in"`
 	ExpiresAt      *string  `json:"expires_at"`
+	// TrustedServer: nil (omitted) keeps the current value. Legacy
+	// users:admin keys are never converted automatically.
+	TrustedServer *bool `json:"trusted_server"`
 }
 
 // UpdateAPIKeyStatusRequest is the payload for PUT .../status.
@@ -59,6 +65,7 @@ type APIKeyResponse struct {
 	IsActive       bool       `json:"is_active"`
 	IsExpired      bool       `json:"is_expired"`
 	Status         string     `json:"status"` // "active" | "disabled" | "expired"
+	TrustedServer  bool       `json:"trusted_server"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 }
@@ -122,6 +129,7 @@ func ToAPIKeyResponse(key *model.APIKey) APIKeyResponse {
 		IsActive:       key.IsActive,
 		IsExpired:      isExpired,
 		Status:         status,
+		TrustedServer:  key.TrustedServer,
 		CreatedAt:      key.CreatedAt,
 		UpdatedAt:      key.UpdatedAt,
 	}

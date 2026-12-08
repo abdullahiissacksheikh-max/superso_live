@@ -29,6 +29,7 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"superso.io/core/internal/authz"
 	extMiddleware "superso.io/core/internal/modules/extauth/middleware"
 	extSvc "superso.io/core/internal/modules/extauth/service"
 	paymentdto "superso.io/core/internal/modules/payment/dto"
@@ -582,7 +583,7 @@ func callMeta(c *fiber.Ctx) paymentservice.CallMeta {
 		m.Actor = "user:" + uid
 	}
 	if k := extMiddleware.GetAPIKey(c); k != nil {
-		m.Trusted = hasScope(k.Permissions, PaymentServerScope)
+		m.Trusted = hasScope(k.Permissions, PaymentServerScope) || k.TrustedServer
 		if m.Actor == "" {
 			m.Actor = "key:" + k.ID.String()
 		}
@@ -598,12 +599,21 @@ func RequirePaymentServer() fiber.Handler {
 		if k == nil {
 			return response.CodedError(c, fiber.StatusUnauthorized, "INVALID_API_KEY", "Invalid or expired API key")
 		}
-		if !hasScope(k.Permissions, PaymentServerScope) {
-			return response.CodedErrorWithDetails(c, fiber.StatusForbidden, "TRUSTED_KEY_REQUIRED",
-				"this payment operation requires a trusted server key",
-				map[string]interface{}{"required_permission": PaymentServerScope})
+		if hasScope(k.Permissions, PaymentServerScope) || k.TrustedServer {
+			return c.Next()
 		}
-		return c.Next()
+		// ARCH-08: a signed-in user whom the project's payments.merchant
+		// policy allows (e.g. a role in the project's own role collection).
+		if uid, _ := c.Locals(extMiddleware.LocalUserID).(string); uid != "" {
+			if chk := authz.Default(); chk != nil {
+				if d, err := chk.Check(c.UserContext(), k.ProjectID, authz.PolicyPaymentsMerchant, authz.Subject{UserID: uid}); err == nil && d.Allowed {
+					return c.Next()
+				}
+			}
+		}
+		return response.CodedErrorWithDetails(c, fiber.StatusForbidden, "TRUSTED_KEY_REQUIRED",
+			"this payment operation requires a trusted server key",
+			map[string]interface{}{"required_permission": PaymentServerScope})
 	}
 }
 

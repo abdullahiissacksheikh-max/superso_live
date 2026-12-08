@@ -1,5 +1,7 @@
 package dto
 
+import "superso.io/core/internal/modules/database/model"
+
 // CreateDocumentRequest creates a new document. DocID is optional — omit for auto-generation.
 type CreateDocumentRequest struct {
 	DocID string                 `json:"doc_id,omitempty"`
@@ -91,6 +93,8 @@ type QueryRequest struct {
 	// query, not on every request. See docs/database.md's Query Explain
 	// section.
 	Explain    bool          `json:"explain,omitempty"`
+	// Owner (ARCH-08): server-side ownership filter; never from JSON.
+	Owner []model.OwnerPred `json:"-"`
 }
 
 // WhereClause is a single filter condition in a query.

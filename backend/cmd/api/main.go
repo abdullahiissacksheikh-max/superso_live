@@ -6,8 +6,10 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"superso.io/core/internal/authz"
 	paymentHandler "superso.io/core/internal/modules/payment/handler"
 	paymentOrderResolver "superso.io/core/internal/modules/payment/orderresolver"
+	securityRoutes "superso.io/core/internal/modules/security"
 	"syscall"
 	"time"
 
@@ -139,6 +141,8 @@ func main() {
 	allMigrations = append(allMigrations, paymentMigrations.All...)
 	allMigrations = append(allMigrations, stripeMigrations.All...)
 	allMigrations = append(allMigrations, aiMigrations.All...)
+	// Project policies and enforcement modes (ARCH-08); needs projects.
+	allMigrations = append(allMigrations, authz.Migrations...)
 
 	runner := migrations.NewRunner(db)
 	if err := runner.Run(context.Background(), allMigrations); err != nil {
@@ -249,6 +253,10 @@ func main() {
 
 	// Database module — document store backed by PostgreSQL JSONB
 	dbSvcs := dbService.NewDatabaseServices(db)
+	// Project policy checker (ARCH-08): named service policies evaluated with
+	// role documents read from the project's own collections.
+	authzStore := authz.NewStore(db)
+	authz.SetDefault(&authz.Checker{Store: authzStore, Roles: dbSvcs.Roles})
 
 	// Realtime module — WebSocket hub + settings/usage/audit persistence
 	rtSvcs := rtService.NewRealtimeServices(db)
@@ -433,7 +441,7 @@ func main() {
 
 	// SDK Notification API — REST endpoints at /v1/notifications/*
 	// Authentication: X-API-Key only — no Admin JWT required.
-	sdkNotificationRoutes.RegisterSDKNotificationRoutes(app, notifSvcs, akRepo)
+	sdkNotificationRoutes.RegisterSDKNotificationRoutes(app, notifSvcs, akRepo, cfg.JWTSecret)
 
 	// Payment Gateways module — WaafiPay
 	pmtRepo := paymentRepository.New(db)
@@ -445,6 +453,9 @@ func main() {
 
 	// Admin Payment API — routes at /api/v1/projects/:projectId/payment/*
 	paymentRoutes.RegisterPaymentAdminRoutes(api, pmtSvc, cfg.JWTSecret)
+
+	// Owner API for project policies and enforcement modes (ARCH-08).
+	securityRoutes.RegisterRoutes(api, authzStore, pRepo, dbSvcs.Rules, cfg.JWTSecret)
 
 	// Analytics — read-only, cross-service aggregation over the existing
 	// per-service event tables (owns no tables). Admin JWT + project ownership.
@@ -471,7 +482,7 @@ func main() {
 	aiAdminRoutes.RegisterAIAdminRoutes(api, aiSvc, cfg.JWTSecret)
 
 	// SDK AI API — external app endpoints at /v1/ai/*
-	sdkAIRoutes.RegisterAISDKRoutes(app, aiSvc, akRepo)
+	sdkAIRoutes.RegisterAISDKRoutes(app, aiSvc, akRepo, cfg.JWTSecret)
 
 	// Start background workers — both stop when the server shuts down.
 	workerCtx, workerCancel := context.WithCancel(context.Background())

@@ -138,3 +138,16 @@ func SuggestIndexJSON(collection, field string) string {
 func sanitizeForIndexName(s string) string {
 	return strings.NewReplacer(".", "_", "/", "_").Replace(s)
 }
+
+// NewInvalidRulesError reports a rule expression outside the policy grammar
+// (ARCH-08). The message names the operation, never document data.
+func NewInvalidRulesError(operation string, err error) *DatabaseError {
+	return newErr("INVALID_RULES", fmt.Sprintf("the %s rule is invalid: %v", operation, err), 400)
+}
+
+// NewRoleSourceError reports a role-source collection that end users could
+// write (ARCH-08: prevents self-promotion).
+func NewRoleSourceError(collection, operation string) *DatabaseError {
+	return newErr("ROLE_SOURCE_NOT_PROTECTED",
+		fmt.Sprintf("collection %q is used as a role source, so its %s rule must be false or role-only", collection, operation), 422)
+}

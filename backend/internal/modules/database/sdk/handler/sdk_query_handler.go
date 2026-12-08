@@ -34,8 +34,15 @@ func (h *SDKQueryHandler) ExecuteQuery(c *fiber.Ctx) error {
 	}
 
 	// Enforce collection-level read rule.
-	if ok, err := checkRule(c, h.svcs, req.Collection, "list"); !ok {
+	owner, ok, err := listScope(c, h.svcs, req.Collection)
+	if !ok {
 		return err
+	}
+	req.Owner = owner
+	// ARCH-08 (review C F3): query plans expose row counts beyond the
+	// caller's scope; only trusted server keys may request them.
+	if !extMiddleware.IsTrustedServer(c) {
+		req.Explain = false
 	}
 
 	result, err := h.svcs.Query.Execute(c.Context(), projectID, &req)
@@ -98,9 +105,11 @@ func (h *SDKQueryHandler) Count(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusBadRequest, "QUERY_INVALID", "collection is required")
 	}
 
-	if ok, err := checkRule(c, h.svcs, req.Collection, "list"); !ok {
+	owner, ok, err := listScope(c, h.svcs, req.Collection)
+	if !ok {
 		return err
 	}
+	req.Owner = owner
 
 	// Force count mode regardless of what the caller sent.
 	req.Count = true
@@ -143,12 +152,17 @@ func (h *SDKQueryHandler) Exists(c *fiber.Ctx) error {
 
 	// A doc_id lookup is a read; a filtered existence probe is a list query
 	// (same rule as query/count, ARCH-03).
-	existsOp := "list"
+	var owner []model.OwnerPred
 	if body.DocID != "" {
-		existsOp = "read"
-	}
-	if ok, err := checkRule(c, h.svcs, body.Collection, existsOp); !ok {
-		return err
+		if ok, err := checkDocRule(c, h.svcs, docAccess{collection: body.Collection, docID: body.DocID, operation: "read"}); !ok {
+			return err
+		}
+	} else {
+		o, ok, err := listScope(c, h.svcs, body.Collection)
+		if !ok {
+			return err
+		}
+		owner = o
 	}
 
 	// Mode 1: specific document lookup.
@@ -164,6 +178,7 @@ func (h *SDKQueryHandler) Exists(c *fiber.Ctx) error {
 
 	// Mode 2: query — check if any result exists.
 	req := body.QueryRequest
+	req.Owner = owner
 	req.Count = true
 	req.Limit = 1
 

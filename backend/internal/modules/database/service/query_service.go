@@ -90,6 +90,7 @@ func (s *queryService) Execute(ctx context.Context, projectID uuid.UUID, req *dt
 		StartAfter: startAfter,
 		StartAt:    startAt,
 		Explain:    req.Explain,
+		Owner:      req.Owner,
 	}
 
 	if err := s.checkIndexRequired(ctx, projectID, q); err != nil {
