@@ -5,7 +5,7 @@ Updated 2026-12-09 after the closure release. ✔ = done and verified · ◐ = d
 | # | Criterion | State | Evidence / open item |
 |---|---|---|---|
 | 1 | Required independent reviews pass | ◐ | AI reviews: ARCH reviews PASS / PASS-WITH-CORRECTIONS; closure review round 1 FAIL → fixed → round 2 PASS-WITH-CORRECTIONS ([CLOSURE_SECURITY_REVIEW](CLOSURE_SECURITY_REVIEW.md)); skills 0.7.0 review PASS-WITH-CORRECTIONS ([review](../../../work/initiatives/SDK-SKILLS/review-0.7.0.md)). **A human security review has not been performed: external acceptance requirement.** |
-| 2 | Superso Live changes committed and pushed | ◐ | code: `main` = `b101644` ([evidence](GITHUB_RELEASE_EVIDENCE.md)); mission records and skills sources committed in the final records commit (see the handover for its hash) |
+| 2 | Superso Live changes committed and pushed | ✔ | code `b101644`; mission records, evidence, canonical files and skills 0.7.0 r2 sources `85f4354`, all on `main` and pushed ([evidence](GITHUB_RELEASE_EVIDENCE.md)); skills ZIPs and the `backend/api` binary are intentionally not in Git |
 | 3 | Approved backend and frontend releases deployed to the VPS | ✔ | 7 releases, last `b101644` 2026-12-08 19:43 UTC ([VPS](VPS_DEPLOYMENT_REPORT.md)) |
 | 4 | Production verification passes | ✔ | release smoke, migrations, key-based check 14/14 + closure checks 6/6 with a disposable project (deleted) ([report](PRODUCTION_VERIFICATION_REPORT.md)) |
 | 5 | JavaScript SDK changes committed and pushed | ✔ | `superso_sdk` `395ee80` |
@@ -14,7 +14,7 @@ Updated 2026-12-09 after the closure release. ✔ = done and verified · ◐ = d
 | 8 | Flutter SDK changes committed and pushed | ✔ | `superso_live` `b101644`; release repo `8b5cd29` |
 | 9 | Approved Flutter releases published to pub.dev | ✔ | 0.5.3, 0.5.4, 0.6.0, 0.7.0 |
 | 10 | Published Flutter artifacts verified | ✔ | 0.7.0 archive hash recorded; fresh package resolved it from pub.dev ([pub.dev](PUB_DEV_PUBLICATION_REPORT.md)) |
-| 11 | Both SDK skills updated and verified | ◐ | 0.7.0 revision 2 in progress after review corrections; revision 1 validated, reviewed PASS-WITH-CORRECTIONS ([skills](SDK_SKILLS_FINAL_VERIFICATION.md)); live backend behaviour in the skills is labelled unverified by the skill tests |
+| 11 | Both SDK skills updated and verified | ◐ | 0.7.0 revision 2 packed (superso-sdk `b6e95dd6…`, superso-flutter-sdk `5926ba7f…`): validate 0 errors, unittests 22, verify-dist 0 errors, both verify.sh pass; revision 1 independently reviewed PASS-WITH-CORRECTIONS ([review](../../../work/initiatives/SDK-SKILLS/review-0.7.0.md)); **revision 2's corrections were spot-checked by the lead, not re-reviewed independently**; live backend behaviour in the skills is labelled unverified by the skill tests; [skills](SDK_SKILLS_FINAL_VERIFICATION.md) still describes 0.6.0 |
 | 12 | Supported external API parity gate passes completely | ✔ | PASS: backend 275, JS 260, Flutter 260, 0 unexplained, 30 explained (4 owner-approved compatibility aliases) ([parity_gate_070](evidence/parity_gate_070.md), [classification](NOTIFICATION_ROUTE_CLASSIFICATION.md)) |
 | 13 | Fresh external project tests pass | ✔ | JS 0.7.0 27/27; Flutter 0.7.0 passed; 0.6.0 backward compatibility 9/9 (Staging) ([report](FRESH_EXTERNAL_PROJECT_TEST_REPORT.md)). The Staging tests ran on the local API with a separate database, not Production. |
 | 14 | All living documentation current | ◐ | status, registry, handover, project status updated; docs checker run; plan-14 fresh-project *agent* skill acceptance not run |
@@ -37,4 +37,4 @@ Updated 2026-12-09 after the closure release. ✔ = done and verified · ◐ = d
 | Race detector | clean on touched packages after the request-context fixes; one earlier teardown race inside fasthttp's test server shutdown no longer reproduces |
 | Unrelated uncommitted work | `supersosdk/` mirror, `docs/*`, `work/*` files of other sessions in this tree were not touched or committed |
 
-**Not 100 % complete.** Open: skills 0.7.0 r2 finish, human security review (external), and the owner items above.
+**Not 100 % complete.** Open: independent re-review of skills r2, SDK_SKILLS_FINAL_VERIFICATION refresh for 0.7.0, human security review (external), and the owner items above.
