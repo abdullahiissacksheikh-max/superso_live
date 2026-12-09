@@ -82,3 +82,18 @@ Independent review (AI): **PASS-WITH-CORRECTIONS** — dashboard locations (medi
 Final ZIPs: `superso-sdk-v0.6.0.zip` `93bd499604fe6f2b2eac331f0ae5f038a05c394dd447418c170eb71f5c6eaac3` (265 files); `superso-flutter-sdk-v0.6.0.zip` `c7e899539b164bba0ea4e801f82603aa8980b8830f945aa80feee76fd6b7f0e5` (201 files).
 
 Open: plan-14 fresh-project agent acceptance not run (SDK fresh-project tests were run instead, see [report](FRESH_EXTERNAL_PROJECT_TEST_REPORT.md)); Flutter generated coverage text says 40 fixture tests (actual 43); skill distribution channel (how skills reach users) unchanged and outside this mission.
+
+## 0.7.0 (revision 2), 2026-12-09
+
+Both skills now target the published SDK 0.7.0 (`supersosdk` sha256 `e3b6ab33…`, gitHead `395ee80`; `superso_flutter_sdk` archive sha256 `0bacc4c4…`). Published JS `dist` (178 files) and Flutter `lib` (53 files) are byte-identical to the local sources. Counts (before → after): JS callables 861 → 873, methods 557 → 567, dispatch rows 253 → 261; Flutter callables 1055 → 1081, methods 561 → 576, dispatch rows 252 → 260; unique HTTP shapes 248 → 256 in both (the 8 new notification routes, identical in both).
+
+| Step | Result |
+|---|---|
+| fetch (pinned digests, new directory) | verified |
+| JS `verify.sh` | 717 package hashes match, 2325 links, strict `tsc`, 22/22 mock tests |
+| Flutter `verify.sh` | regenerated output diffs clean, 1540 links, analyzer/format clean, main fixture 44/44, published package tests 290/290, acceptance fixture 8/8 |
+| `manage_skills.py validate` / `unittest` / `pack` / `verify-dist` | 0 errors / 22 tests pass / 0 errors / 0 errors |
+| Revision 1 independent review (AI) | PASS-WITH-CORRECTIONS ([review](../../../work/initiatives/SDK-SKILLS/review-0.7.0.md)): `preferences.list()` overclaim, one stale payments line, missing line references |
+| Revision 2 | corrections applied; ZIPs `superso-sdk-v0.7.0-r2.zip` (`b6e95dd6…`) and `superso-flutter-sdk-v0.7.0-r2.zip` (`5926ba7f…`); r1 ZIPs superseded and unreleased; 0.6.0 and older unchanged |
+
+Not verified by these checks: live backend enforcement (user scoping, `FORBIDDEN_USER`, device 404, 415, `PROTECTED_TARGET`, payment-read 404, owner-ruled realtime) and real `testEvent`/`queue.retry` delivery. These are covered by the backend tests, Staging and the Production key-based checks, not by the skill examples (mock-based). Actual AI-client skill discovery was not tested. Independent re-review of revision 2 (AI): PASS-WITH-CORRECTIONS; round-1 findings fixed, bookkeeping and hashes consistent, ZIPs clean. Low items deferred to the next revision: troubleshooting.md:7 sentence fragment; stale `preferences.js` line numbers in 8 notifications.md rows; `reviewedCandidateHashes` still lists 0.5.2-era hashes; `skillReleaseStatus` says re-review pending. Note: `validate` with the default package directory reports the 0.7.0 package missing (fetch not run there); with `--package-dir .run/sdk-skills/packages-070` it reports 0 errors.

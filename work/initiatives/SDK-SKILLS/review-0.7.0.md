@@ -43,3 +43,31 @@ No invented API, no secrets, older archives untouched, validation green. One fac
 
 ## Caveat
 Static comparison against sources; I did not exercise any live Superso environment. The 0.7.0 payment purchase-bearer behaviour is asserted from skill text, not re-derived from the purchase handler.
+
+## Round 2 (r2 re-review)
+
+Reviewer: independent AI re-reviewer (not a human audit), 2026-12-09. Narrow scope: skill revision 2 for 0.7.0 (commit 85f4354). Static/local only; no Superso environment calls, no network fetch, no secrets printed.
+
+Verdict: PASS-WITH-CORRECTIONS (two cosmetic/low items, none blocking release of r2).
+
+### Round-1 findings
+1. Finding 1 (`preferences.list` overclaim): FIXED. Verified against user_scope_guard.go and sdk_notification_routes.go (`/preferences/all` uses `projectWide` = trusted-key-only; `GET /preferences` uses `userRead` = UserScopeGuard: token user injected, key-only enforced = 401 MISSING_ACCESS_TOKEN, report-only = logged `would-deny notifications.user_data` and continues, trusted key without token passes to the handler without user_id = project-wide). Grepped every `preferences.list`/`listAll`/`/preferences` occurrence in both SKILL.md files, README, both CHANGELOGs, migration-0.7.0, notifications.md (both), troubleshooting, examples (notifications.ts comment), mock-notifications.mjs, verification-0.7.0.md, coverage.md: all state "only listAll is project-wide / list is user-scoped (one record) / key-only 401 or logged / trusted key no token may list project-wide", and disclose that the published package README/CHANGELOG/JSDoc still say otherwise. No remaining overclaim inside skills/ (generated inventories and signatures carry no wording). Residual outside skills/: supersosdk/CHANGELOG.md:25 and superso_flutter_sdk/CHANGELOG.md:23 plus the JSDoc/dartdoc on `list()` still say project-wide (these are published-package docs; skill discloses it; fix in the next SDK docs patch, not a skill matter).
+2. Finding 2 (payments.md): FIXED. skills/superso-flutter-sdk/references/payments.md lines 11 and 18 now agree with canRead (public key without user token gets 404; deprecation window closed). No "deprecated server-side" text remains.
+3. Finding 3 (8 line references): FIXED and correct. Checked against the pinned published-equal package (.run/sdk-skills/packages-070/js/0.7.0/extracted/package/dist/src/notification): events.js:98 (templates GET), events.js:114 (test POST), queue.js:32 (retry POST), preferences.js:80 (categories GET), :86 (languages GET), :102 (preview POST), channels.js:17 (list GET), channels.js:24 (get GET) all land on the exact call lines. The working-tree supersosdk/dist gives the same lines.
+
+### r2 bookkeeping
+- skillRevision 2: consistent in both VERSION.json, both coverage-manifest.json, release-manifest.json (skills + releaseHistory + distributions), README, generator (`archive_name` adds `-r2`). Pins and sourceTreeSha256 values match manifest (JS fe914353..., Flutter b6b64c1b...; 267 / 203 files).
+- SHA256SUMS: 12 lines; every listed ZIP exists and hashes to its listed value (0.5.2-0.7.0 r1, both r2); no extra files in dist. r2 hashes b6e95dd61b66fea5... (sdk) and 5926ba7ff8f6232d... (flutter) match both SHA256SUMS and manifest. Append-only: dist is git-ignored, so shown via release-manifest.json: releaseHistory at HEAD~2 (8 entries) is an exact prefix of the current 12; the 4 additions are 0.7.0 r1 and r2 pairs, and r1 ZIPs plus all 0.6.0-and-older ZIPs are byte-identical to their recorded hashes and present.
+- ZIP contents clean: no .env/keys/tokens (only scan-fixture regexes and the literal `Bearer fixture-access-token` fixture), no /Users/ or private paths, no user name or email (only example.invalid fixtures); the only owner-ish string is the public repository URL in VERSION.json, same as r1.
+
+### Commands
+- `verify-dist`: errors [] (default dir).
+- `validate`: errors [] when run with `--package-dir .run/sdk-skills/packages-070` (existing local pinned packages, read-only). With the default `.run/sdk-skills/packages` it reports "published package missing/digest mismatch" for both skills because that default dir lacks 0.7.0; this is environment setup, not a skill defect, and I did not fetch.
+
+### Remaining items (low, non-blocking)
+A. superso-sdk/references/troubleshooting.md:7 has a sentence fragment starting lowercase: "...may name a user. only `preferences.listAll()` is project-wide..." (typo; capitalize "Only"). A fix needs revision 3 if archives must match source exactly, otherwise fold into the next revision.
+B. superso-sdk/references/notifications.md rows 147-154 (`preferences.js:16/22/31/38/45/49/53/57` for listAll, list, get, update, reset, defaults, timezones, frequencies) are stale pre-0.7.0 line numbers; in the 0.7.0 package they are at 26/37/47/53/57/61/65/69 (the method headers; http/notification.md already uses :27 for listAll). Not misleading about behaviour; correct in the next revision.
+C. release-manifest.json top-level `reviewedCandidateHashes` still holds 0.5.2-era hashes (labelled review data from an earlier round); suggest renaming or adding the 0.7.0 r1/r2 candidate hashes to avoid confusion.
+D. `skillReleaseStatus` still says "revision 2 re-review pending"; update to reflect this round once the owner accepts it.
+
+Caveat: static comparison; no live backend exercised.
