@@ -18,7 +18,7 @@ assert.deepEqual(typeNames(media.signaling.events), typeNames(members("MediaConn
 assert.equal(new Set(typeNames(media.realtime.events)).size, media.realtime.events.length);
 assert.equal(new Set(typeNames(media.signaling.events)).size, media.signaling.events.length);
 const aggregation = {
-  package: "supersosdk@0.6.0",
+  package: "supersosdk@0.7.0",
   eventClasses: {
     realtimeNamed: realtime.events.filter(x=>x.classification==="public-listener").length,
     realtimeDatabaseCallbacks: realtime.events.filter(x=>x.classification==="filtered-database-callback").length,

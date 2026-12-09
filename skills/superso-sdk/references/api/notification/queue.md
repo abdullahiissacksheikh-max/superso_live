@@ -12,6 +12,7 @@ Evidence: `dist/src/notification/queue.d.ts:17`.
 export declare class QueueModule implements IQueueModule  {
   constructor(client: HttpClient);
   list(params?: QueueListParams): Promise<ApiResponse<NotificationPage<QueueItem>>>;
+  retry(id: string): Promise<ApiResponse<null>>;
   cancel(id: string): Promise<ApiResponse<NotificationActionResult>>;
 }
 ```

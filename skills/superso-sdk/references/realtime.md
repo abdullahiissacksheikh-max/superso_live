@@ -1,4 +1,4 @@
-# Realtime and WebSocket — supersosdk@0.6.0
+# Realtime and WebSocket — supersosdk@0.7.0
 
 Use `new Superso(options).realtime`. `RealtimeModule`, its helper classes, runtime constants and types are re-exported from the package root. `realtime.rest` is a `RealtimeRestClient` and `realtime.database` is a `DatabaseChannels` helper. `realtime.broadcast` is a function. The façade has no separate public `channels`, `presence` or raw connection property. This reference describes the shipped declarations and JavaScript. See [typed recipes](../examples/realtime.ts), [wire and event inventory](../inventories/realtime-events.json), and [mock verification](../scripts/mock-realtime.mjs). Evidence paths below are relative to the unpacked npm artifact.
 
@@ -94,6 +94,10 @@ Use the façade for app integration. Helper signatures and field types are in th
 - Error exports include `RealtimeError`, `ConnectionError`, `SubscriptionError`, `TimeoutError`, `ProtocolError`, `mapRealtimeErrorFrame(frame): SupersoError`, `mapRealtimeRestError(err): SupersoError` and `withRealtimeRestErrors<T>(operation): Promise<T>`.
 
 Evidence: `dist/index.d.ts:64–69`, `dist/src/realtime/index.d.ts:8–23` and the corresponding declarations under `dist/src/realtime/`. The independently owned storage and media WebSocket transports use separate socket instances. Consult the storage and media references for their event lifecycles.
+
+## Owner-ruled collections (backend behaviour, Production `b101644`)
+
+A signed-in user can subscribe to a collection whose rules are owner-based (`owner` / `owner_field`) and receives only events for documents they own; anonymous subscriptions to such collections are refused. This is server behaviour: the SDK realtime surface is unchanged in 0.7.0 and local filters still prove nothing. Re-subscribe after refreshing tokens.
 
 ## Private notes and ownership boundary
 

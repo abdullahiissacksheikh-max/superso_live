@@ -1,21 +1,21 @@
 {
   "name": "supersosdk",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "dist": {
-    "shasum": "c362b2b9c903fa6c2a67efdac21af55024b9e82a",
-    "tarball": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.6.0.tgz",
-    "fileCount": 713,
-    "integrity": "sha512-BqHsHNe/WuAJuB52WP6Ihcq5t2P4XeMJxdar3H0weepBpdxgO+sITQ6u0cnuXK/AJqMIw2DvJSMamEe027TKIw==",
-    "archiveSha256": "0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6",
-    "unpackedSize": 1540767,
-    "gitHead": "03c3b2d",
-    "evidence": "computed locally from the downloaded registry archive; integrity equals the npm registry integrity for 0.6.0 (registry metadata fetched 2026-12-08); registry signatures not re-fetched"
+    "shasum": "cbfc4d428cf62825897d03ff8aa6c859c0b9d978",
+    "tarball": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.7.0.tgz",
+    "fileCount": 717,
+    "integrity": "sha512-IZDml1JFwzsT4sxSX74nbGL4ID+6x7KWEd/Ht0rPDBX5NE7Lr9JQGMdb70pdeshGqUkiqoeQptfVATo+C1Wgcg==",
+    "archiveSha256": "e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e",
+    "unpackedSize": 1569266,
+    "gitHead": "395ee80",
+    "evidence": "computed locally from the downloaded registry archive; integrity equals the npm registry integrity for 0.7.0 (registry metadata fetched 2026-12-09); registry signatures not re-fetched"
   },
   "files": [
     {
       "path": "CHANGELOG.md",
-      "size": 86452,
-      "sha256": "55703cde1a13e658390aa43f21f5c31b9d5371ab05aaed76904425f1b48de9f2"
+      "size": 91086,
+      "sha256": "900ccef151233c930771fccea59c75978d1f3360eadc5e2f13259d3a6cb83010"
     },
     {
       "path": "LICENSE",
@@ -24,8 +24,8 @@
     },
     {
       "path": "README.md",
-      "size": 14435,
-      "sha256": "b19408f5a9d42c3125069f0920cbb83c7129dc44e2f9a000a6d33bd5a6cf5289"
+      "size": 15792,
+      "sha256": "4afcd8a50e95e91e509509a92e65d5dbdc2c28bb4040190fd0f616da77bc119e"
     },
     {
       "path": "dist/index.d.ts",
@@ -1833,44 +1833,64 @@
       "sha256": "88b3a4ac35e41116065d884e508c34f595e693ddfd59b096be782d756b361181"
     },
     {
+      "path": "dist/src/notification/channels.d.ts",
+      "size": 1074,
+      "sha256": "fd9178495aed49c4c5ceaf19ad5cd4d353c0b24a4622c2cd182dafe2c93f8e04"
+    },
+    {
+      "path": "dist/src/notification/channels.d.ts.map",
+      "size": 570,
+      "sha256": "26869bf3b548dd1f85514ded6d6f52f3af9a6b7866796f42d742682082ba2c1b"
+    },
+    {
+      "path": "dist/src/notification/channels.js",
+      "size": 1217,
+      "sha256": "19c57a496775942e2a721cc83c60c61ab6cf06f91e4ed644189e849a6ad9094b"
+    },
+    {
+      "path": "dist/src/notification/channels.js.map",
+      "size": 752,
+      "sha256": "096cfa1297c536dba44d46a43b8239f8654b7549e4699349566234576d1f32e7"
+    },
+    {
       "path": "dist/src/notification/client.d.ts",
-      "size": 985,
-      "sha256": "8e9db56fc2aa90c646179754ceb6657cc1f9a6e05d44d2c4a24e8031fa9b3003"
+      "size": 1286,
+      "sha256": "75be066b96b4b26ca258be64ed4eb711dbe1a1175bd65541231f386513ec275b"
     },
     {
       "path": "dist/src/notification/client.d.ts.map",
-      "size": 291,
-      "sha256": "99f6d4080ed185330ec3d64b85270105a979149219b0218ce5a0a1af3ccb4008"
+      "size": 409,
+      "sha256": "8d1cc6224534c078f4340336a76ef54944ecaa770b2a78b53552ffb86f765988"
     },
     {
       "path": "dist/src/notification/client.js",
-      "size": 1124,
-      "sha256": "fddf0e1381275f1e4c281c07a8665fc1ed22d2ce2d48c7a71e398e8fcb1c1450"
+      "size": 1499,
+      "sha256": "c1705e4015f37cd25497cf521e476d87fe5bf1bb1d10f023d9ee60ef7308c5ca"
     },
     {
       "path": "dist/src/notification/client.js.map",
-      "size": 474,
-      "sha256": "d8b88a76d906306b759f38b4793408568115f05a3805561bd18f0ff5cd358c17"
+      "size": 684,
+      "sha256": "ed13510c56b869ad15f7498d02a4b1e5672e792d2e0947f9bb6f3b81a2b82318"
     },
     {
       "path": "dist/src/notification/devices.d.ts",
-      "size": 1470,
-      "sha256": "858df6ccd9a69b8857bdc7a9272c24d2588a20a0a99054454f94748498a4b733"
+      "size": 1959,
+      "sha256": "0e0e9c335912c756ca61af9f62b6005bf1219cd3385e616ced82ff0bf466b267"
     },
     {
       "path": "dist/src/notification/devices.d.ts.map",
-      "size": 904,
-      "sha256": "0ae03085adf9512813b9855cf77abb7246167823c8d0b908a6f71aacfe2d22b2"
+      "size": 909,
+      "sha256": "0f4e094e0218a71989a928c2f02ee0d67d7ac1b9ada52213905555ad7b9b23f3"
     },
     {
       "path": "dist/src/notification/devices.js",
-      "size": 1953,
-      "sha256": "727871083b0f279ca78c3b25a1718d508366282469a738f388943865d5e02560"
+      "size": 2577,
+      "sha256": "9306c2df314ab328df4bcd09b919ed9a565558bf8782855cb247e1e5efe2b938"
     },
     {
       "path": "dist/src/notification/devices.js.map",
-      "size": 1395,
-      "sha256": "07f821eb1a8323774eb8072a051aa2fd82e059728ac3c4ecdeb1610c843650f1"
+      "size": 1502,
+      "sha256": "9381a6d0c3b0ae51c0e7999d30e3829418993d075dd63b32314e7ceaeee909c7"
     },
     {
       "path": "dist/src/notification/errors.d.ts",
@@ -1894,23 +1914,23 @@
     },
     {
       "path": "dist/src/notification/events.d.ts",
-      "size": 4366,
-      "sha256": "beb48222e17af5f80204a80d2d28de19b15bf5179f73d0e48a2fbfd816fa9f08"
+      "size": 5059,
+      "sha256": "2be573ea9e58d69c8cc8405ed32b533554bd3a76d07dc3e0f7f78acd5c64c548"
     },
     {
       "path": "dist/src/notification/events.d.ts.map",
-      "size": 1425,
-      "sha256": "deedb9a68728978aaf98588df67179122d0d132e800c5b046c15dc530eae75c8"
+      "size": 1653,
+      "sha256": "631820c01ddd5927c63cf0a0c6f4b3cf92a0800cab0051fe61c7b4a69ebd5827"
     },
     {
       "path": "dist/src/notification/events.js",
-      "size": 5303,
-      "sha256": "f55e6445d2574d93c5d462a1f88dbb4704d21daae18f393eabeba0645fc5cff2"
+      "size": 6401,
+      "sha256": "cb7aede24d4bc7704c65230d64bb32c8bd985226ec02b8fb7bdc1f0a71c849a9"
     },
     {
       "path": "dist/src/notification/events.js.map",
-      "size": 2405,
-      "sha256": "11158a0e7f28558579bbf406cfb7e4036917df836e27444ae2d2bb5ccee7e9a1"
+      "size": 3029,
+      "sha256": "59cb0e944132fff9b0180e58bcbac59d47f0d964cf4b15d0f81d424eed2e8c99"
     },
     {
       "path": "dist/src/notification/inbox.d.ts",
@@ -1934,33 +1954,33 @@
     },
     {
       "path": "dist/src/notification/index.d.ts",
-      "size": 988,
-      "sha256": "03992ffc989e01a9d9d64b4b79698182a8b905ea8c61d544249d3d2bd074be37"
+      "size": 1019,
+      "sha256": "458313ae352b1a5671913c0fe3143149aec63a4953e1c7093f63c1eb7ae8c355"
     },
     {
       "path": "dist/src/notification/index.d.ts.map",
-      "size": 576,
-      "sha256": "a2042fafbde7f0cb2435f9996979693000b2fcada1f951488f7612e2a73e0f08"
+      "size": 597,
+      "sha256": "bfebc9f601b8f76551933473d97b37aab779138dc1dbf45d5bcc7769664af776"
     },
     {
       "path": "dist/src/notification/index.js",
-      "size": 986,
-      "sha256": "1c314e75544c22d49769673d779327d9924d7f5b12dc0e06884a7d3db0e22f16"
+      "size": 1017,
+      "sha256": "aee3daf078427c5f913f4348afa7f40ff00c48ea9dbb12ecb4f5db3b7b51e99b"
     },
     {
       "path": "dist/src/notification/index.js.map",
-      "size": 574,
-      "sha256": "116f683463e1541d0e54091c1a985ed5aff879e38737706379a84124e561c7e4"
+      "size": 595,
+      "sha256": "37b13b51a700d8743e2c730e51a16cef48c30fcbcd828afa7f4cb54e3169f173"
     },
     {
       "path": "dist/src/notification/interfaces.d.ts",
-      "size": 6795,
-      "sha256": "a5467c4f21bb9b530565091ee01af3c70aa74b938f9db58bc22501c91557c6d2"
+      "size": 7575,
+      "sha256": "df1541583ea8285d66055702384d8f5bd8ec1b5914ee10d9b1cd1b13704fb101"
     },
     {
       "path": "dist/src/notification/interfaces.d.ts.map",
-      "size": 6153,
-      "sha256": "46d8475839e028a28d3b6b30e16fbb89552d1dd3619ae1c97f635a7ca67768af"
+      "size": 6919,
+      "sha256": "fa7bcb80e0c638577d6c2306755add86d5be1a2cdb37a6843b1424fa1e2f7407"
     },
     {
       "path": "dist/src/notification/interfaces.js",
@@ -1974,43 +1994,43 @@
     },
     {
       "path": "dist/src/notification/notification.d.ts",
-      "size": 5996,
-      "sha256": "7117af0e64b069057eb7ed4468e93e63c9ef83b6960142d38e22149e2849f6ea"
+      "size": 6867,
+      "sha256": "532435c80dd3f8d4ee5b09c98dfc1440d61235f8ae15f59b77b5f166a517e66d"
     },
     {
       "path": "dist/src/notification/notification.d.ts.map",
-      "size": 2693,
-      "sha256": "4c7ee899685a3e2fc931bb408e490a7db6cfa548d70a1f63d010c832399a1506"
+      "size": 2996,
+      "sha256": "6a814c8689420222dd166775cb2a87c124721f78bf70d1cbb7209de4bcd91bb9"
     },
     {
       "path": "dist/src/notification/notification.js",
-      "size": 5727,
-      "sha256": "42ce25b6d57829dc8bc0ae744c742a128b9746050f05f77ff70775e14a64e977"
+      "size": 6570,
+      "sha256": "974f9b9a003ed51c4682f189c972b308f7385c367ab9f337cb47773341530e1d"
     },
     {
       "path": "dist/src/notification/notification.js.map",
-      "size": 2825,
-      "sha256": "054582ee380eb18d5b5ac168ce72343e66b394b3036f2eb49537144c92d10008"
+      "size": 3150,
+      "sha256": "3ff64f0d9462da20917cd9384f8c95c8295eddb6e7310e6230fc1faf30f74fd1"
     },
     {
       "path": "dist/src/notification/preferences.d.ts",
-      "size": 2518,
-      "sha256": "2b5022d99654dd2243d375ec9f12f1bdd3fcd79dfadc7fde0f9c9d812b31b7e7"
+      "size": 4400,
+      "sha256": "01e1a275b8bea55460e5daa48f53122db5144d2744a51d8243562a83361fbf49"
     },
     {
       "path": "dist/src/notification/preferences.d.ts.map",
-      "size": 1262,
-      "sha256": "909be7031f0dd8d917db6a3313561380a5f8ec950c5dd50a297c14c56dc69925"
+      "size": 1583,
+      "sha256": "e3cd69125f004515a1ec3e933bb7f354274990965b1bf280a2806dea78a769f1"
     },
     {
       "path": "dist/src/notification/preferences.js",
-      "size": 3144,
-      "sha256": "4f001ef088b7c313f2b57755129dbb5d9afb8a385f9f517020dce890b31ff92f"
+      "size": 5220,
+      "sha256": "8c5715faa342b5902287f0430cda5387d92fb0dee68f3abfe22f73b33acd1d7a"
     },
     {
       "path": "dist/src/notification/preferences.js.map",
-      "size": 1952,
-      "sha256": "e6d115036eb269901bf1687104748235e69b14268c95549ceb3b32171b0783fd"
+      "size": 2539,
+      "sha256": "650c9e6178a28eb2a0999dc7bbeca974942ef7e3c74b71dabdccb10f56083715"
     },
     {
       "path": "dist/src/notification/providers.d.ts",
@@ -2034,33 +2054,33 @@
     },
     {
       "path": "dist/src/notification/queue.d.ts",
-      "size": 1366,
-      "sha256": "95e550d50cde9d9f8216e72fafa0ec996343470c9eeebd4fd1405ba0ab2c04d6"
+      "size": 1634,
+      "sha256": "4f0b0fcc11d9bbf6bed7f33dd9e5edb6e3acd9cce93f6b92ab886e171d64ed23"
     },
     {
       "path": "dist/src/notification/queue.d.ts.map",
-      "size": 684,
-      "sha256": "513392f810183a018f69e2a7919fb821b893deba889800d93fbd11704fac985d"
+      "size": 768,
+      "sha256": "053b12b23ef7b2cb29c37a3038577f67ef358995c4eae92d2b473172627b8e6c"
     },
     {
       "path": "dist/src/notification/queue.js",
-      "size": 1340,
-      "sha256": "fac2e356732ce578c15c22428da2c315a31634889308cce49f6231775a1c4d2d"
+      "size": 1851,
+      "sha256": "3e0b12fd29e4e7ccfb9088adbfc50fedfd1101cc810f3ecf02c0123ec36c37d7"
     },
     {
       "path": "dist/src/notification/queue.js.map",
-      "size": 721,
-      "sha256": "f47683b65aa1d2aae93ea2f51db0cdc3ba23276add2f691af100a123a52d9abb"
+      "size": 1016,
+      "sha256": "a1fbae327753fcd7f667bf8934469492a94705798890db309f3aa04646b5cd15"
     },
     {
       "path": "dist/src/notification/requests.d.ts",
-      "size": 9335,
-      "sha256": "bdf11cf132f4df08bb574a97ce7a4d037870d496ef38024f6f4fd118340eb9c2"
+      "size": 10817,
+      "sha256": "3973c140507a8ec82dbcefb8f305760b0a985f714f2d174593612c26e3e86998"
     },
     {
       "path": "dist/src/notification/requests.d.ts.map",
-      "size": 6525,
-      "sha256": "859b3d85678625873bd90f4772b0b2a4e651a02cd6d913d39af5bad5e4072bb2"
+      "size": 6907,
+      "sha256": "49b7834fd2f365c8916312c3c6843ec5cbe477d7c387ada53427610aebb896dd"
     },
     {
       "path": "dist/src/notification/requests.js",
@@ -2074,13 +2094,13 @@
     },
     {
       "path": "dist/src/notification/responses.d.ts",
-      "size": 3718,
-      "sha256": "73af7cf5dc76e581c46f02189dc7d443f0c672f3d50a65b2679aa4e22d2e1177"
+      "size": 4430,
+      "sha256": "76030ce3974f4dc16f18ca92f95c427f4acd574047aff619ca938462e5a67259"
     },
     {
       "path": "dist/src/notification/responses.d.ts.map",
-      "size": 1926,
-      "sha256": "4c9f01bceeed19220017d314be68d7f73c528718ba0db78d579fa82a04231afb"
+      "size": 2261,
+      "sha256": "7a1138fcef6d97f20fa4345a5b400ae9a6e94d4256821e16af2703e53d5f6e0a"
     },
     {
       "path": "dist/src/notification/responses.js",
@@ -2174,13 +2194,13 @@
     },
     {
       "path": "dist/src/notification/types.d.ts",
-      "size": 15735,
-      "sha256": "c602152c46555e3d02c39f5ec324a1ef70feefa245166b2fd54a1f659ac166f2"
+      "size": 16455,
+      "sha256": "fd2467ff8ce2e153bc051f3c195f6077e2ca95caef1c84c731605a9d6d00f1bc"
     },
     {
       "path": "dist/src/notification/types.d.ts.map",
-      "size": 10095,
-      "sha256": "2212fc78578680862ed6eed86699910529e3d5d7539fa2a41850650a4a4eb5a0"
+      "size": 10471,
+      "sha256": "9580355f328e808d39c3abd7cba6da84e0645700cacd0f364898a066d062b677"
     },
     {
       "path": "dist/src/notification/types.js",
@@ -3575,7 +3595,7 @@
     {
       "path": "package.json",
       "size": 1286,
-      "sha256": "94d6fd4775007ecb8db138ad2c2883477bc95030f8ef711ea40726add18521a1"
+      "sha256": "ca075cf9aa27359ed692c282aafaab1c626606430ec9fa3bb213a9589cf246cf"
     }
   ]
 }

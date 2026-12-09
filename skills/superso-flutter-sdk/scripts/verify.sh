@@ -9,7 +9,7 @@ fi
 mkdir -- "$1"
 scratch="$(cd "$1" && pwd)"
 cd "$scratch"
-python3 "$skill/scripts/acquire.py" 0.6.0 source
+python3 "$skill/scripts/acquire.py" 0.7.0 source
 python3 - "$skill" <<'COPY'
 import shutil
 import sys

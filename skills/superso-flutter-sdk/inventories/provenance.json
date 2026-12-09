@@ -1,13 +1,13 @@
 {
   "package": "superso_flutter_sdk",
-  "version": "0.6.0",
-  "publishedUtc": "2026-12-08T13:55:01.595616Z",
-  "retrievedDate": "2026-12-08",
+  "version": "0.7.0",
+  "publishedUtc": "2026-12-08T19:47:01.466982Z",
+  "retrievedDate": "2026-12-09",
   "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk",
-  "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.6.0.tar.gz",
-  "sha256": "36af7da0bf78cdf47338676331847522d08ecbf4a035485222874c3d4c8bd2c0",
-  "publisherSha256": "36af7da0bf78cdf47338676331847522d08ecbf4a035485222874c3d4c8bd2c0",
-  "archiveBytes": 204186,
+  "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.7.0.tar.gz",
+  "sha256": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae",
+  "publisherSha256": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae",
+  "archiveBytes": 210541,
   "pubspec": {
     "name": "superso_flutter_sdk",
     "topics": [
@@ -18,7 +18,7 @@
       "authentication"
     ],
     "flutter": null,
-    "version": "0.6.0",
+    "version": "0.7.0",
     "repository": "https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk",
     "description": "Official Flutter SDK for Superso Core: Auth, Database, Storage, Realtime, Media, Notifications, Payments and AI behind one strongly-typed client.",
     "environment": {
@@ -46,8 +46,8 @@
   "files": [
     {
       "path": "CHANGELOG.md",
-      "size": 47547,
-      "sha256": "984bc95362c4df26bd45c3c22812d312a86ac3b8dd1ab95985fb162d74dd8bbe"
+      "size": 51915,
+      "sha256": "07e3116642d36f35f6d3ed8804b0945759d0433a1037d73dd204438cac19e04f"
     },
     {
       "path": "LICENSE",
@@ -56,8 +56,8 @@
     },
     {
       "path": "README.md",
-      "size": 21256,
-      "sha256": "77ad7a27eee9fec34251c53ea3e4c2c434f1172267f1ea7b1ed46e57be5556cd"
+      "size": 23265,
+      "sha256": "b5aa38dc79e854d6a71171e26ff4e1583528f56260f9d617ae68abf94dcc8eca"
     },
     {
       "path": "analysis_options.yaml",
@@ -251,13 +251,13 @@
     },
     {
       "path": "lib/src/notification/notification_module.dart",
-      "size": 51701,
-      "sha256": "d43d816222f3e2339ab4ebe6fd4f59b8df9e5cd21f32fde36ccc151b7c05b9cd"
+      "size": 60744,
+      "sha256": "1bb988dcce63dbf8b2319a31f80676459ace24893f51ebec3345d82452aac366"
     },
     {
       "path": "lib/src/notification/notification_types.dart",
-      "size": 41681,
-      "sha256": "aeb03379ecc1fd214f9725d2180892c4956d8012ce8792503bd267989d9ac251"
+      "size": 46869,
+      "sha256": "2522de57465ecd7149fe4bcd39ae18dd1256b98ce6111bbd9ff6203e66135ee4"
     },
     {
       "path": "lib/src/payment/payment.dart",
@@ -342,7 +342,7 @@
     {
       "path": "pubspec.yaml",
       "size": 1249,
-      "sha256": "54d553961cf795c5b40aa24d14b7923933babe5132cb71a3a28bd71bf170a872"
+      "sha256": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391"
     },
     {
       "path": "test/auth_oauth_test.dart",
@@ -368,6 +368,11 @@
       "path": "test/modules_test.dart",
       "size": 21597,
       "sha256": "74a12d63cb5fb9741c79d9d63c418db648057ac509def672acc33b80f365f648"
+    },
+    {
+      "path": "test/notification_070_test.dart",
+      "size": 10909,
+      "sha256": "7c59da0c43042c8a7e0a5a5dcb29c7a6c1b6a725544b5687f0a1416a598cc0c4"
     },
     {
       "path": "test/payment_054_test.dart",

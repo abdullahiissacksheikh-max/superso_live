@@ -483,6 +483,41 @@
     "implementation": "=> InboxCounts(\n        total: (json?['total'] as num?)?.toInt() ?? 0,\n        unread: (json?['unread'] as num?)?.toInt() ??\n            (json?['unread_count'] as num?)?.toInt() ??\n            0,\n        raw: json ?? const <String, dynamic>{},\n        archived: (json?['archived'] as num?)?.toInt(),\n        starred: (json?['starred'] as num?)?.toInt(),\n      );"
   },
   {
+    "owner": "EventTemplateMappingList",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1499,
+    "name": "fromJson",
+    "implementation": "{\n    final items = (json?['items'] as List<dynamic>? ?? const <dynamic>[])\n        .whereType<Map<String, dynamic>>()\n        .map(EventTemplateMapping.fromJson)\n        .toList(growable: false);\n    return EventTemplateMappingList(\n      items: items,\n      total: (json?['total'] as num?)?.toInt() ?? items.length,\n    );\n  }"
+  },
+  {
+    "owner": "NotificationPreferenceCategory",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1532,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationPreferenceCategory(\n        key: json['key'] as String? ?? '',\n        name: json['name'] as String? ?? '',\n        enabled: json['enabled'] as bool? ?? false,\n      );"
+  },
+  {
+    "owner": "NotificationLanguageOption",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1561,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationLanguageOption(\n        value: json['value'] as String? ?? '',\n        label: json['label'] as String? ?? '',\n      );"
+  },
+  {
+    "owner": "NotificationPreferencePreview",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1590,
+    "name": "fromJson",
+    "implementation": "{\n    final channels = <String, bool>{};\n    final raw = json?['channels'];\n    if (raw is Map<String, dynamic>) {\n      raw.forEach((k, v) {\n        if (v is bool) channels[k] = v;\n      });\n    }\n    return NotificationPreferencePreview(\n      willReceive: json?['will_receive'] as bool? ?? false,\n      blockedBy: json?['blocked_by'] as String?,\n      channels: Map<String, bool>.unmodifiable(channels),\n      notes: (json?['notes'] as List<dynamic>? ?? const <dynamic>[])\n          .whereType<String>()\n          .toList(growable: false),\n    );\n  }"
+  },
+  {
+    "owner": "NotificationChannelDetail",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1638,
+    "name": "fromJson",
+    "implementation": "=>\n      NotificationChannelDetail(\n        channel: NotificationChannel.fromWire(json?['channel'] as String?),\n        name: json?['name'] as String? ?? '',\n        description: json?['description'] as String? ?? '',\n        enabled: json?['enabled'] as bool? ?? false,\n      );"
+  },
+  {
     "owner": "PaymentResult",
     "file": "lib/src/payment/payment_types.dart",
     "line": 243,

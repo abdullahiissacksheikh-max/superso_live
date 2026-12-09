@@ -16,3 +16,13 @@ Brand-new projects outside the repository, installing **only the published packa
 Each run created a disposable Staging project and disposable end users with `example.test` addresses. No provider (email/SMS/payment) was called: every policy-gated call was refused before provider work.
 
 Production: see [PRODUCTION_VERIFICATION_REPORT](PRODUCTION_VERIFICATION_REPORT.md) (owner-run check with a disposable Production project key).
+
+## 0.7.0 (2026-12-08)
+
+| Package | Environment | Result |
+|---|---|---|
+| `supersosdk@0.7.0` from npm, fresh folder, `staging_closure_verify.mjs` with `SDK_NPM=1` | local Staging on backend `b101644`-equivalent tree | **27/27** ([json](evidence/external_js070_staging_result.json)): token contexts, notification user scoping (403/415/404), key-only refusals, would-deny counters, capabilities, F7 realtime owner filtering, new 0.7.0 methods |
+| `superso_flutter_sdk 0.7.0` from pub.dev, fresh package, `external_flutter070_test.dart` | local Staging | **passed** (1 test, 90 s request timeout as in the 0.6.0 run; [note](evidence/external_flutter070_staging_result.json)) |
+| published `supersosdk@0.6.0` (backward compatibility with the new backend) | local Staging | 9/9 ([json](evidence/external_js060_closure_staging_result.json)) |
+
+Staging is a local API on a separate Neon database, not Production. Production itself was checked separately with a disposable key ([report](PRODUCTION_VERIFICATION_REPORT.md)).

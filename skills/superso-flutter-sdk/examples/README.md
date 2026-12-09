@@ -9,7 +9,7 @@ flutter analyze --no-pub
 flutter test --no-pub --reporter expanded
 ```
 
-The fixture pins `superso_flutter_sdk: 0.6.0` and uses strict casts, inference and raw-type checks. Its tests use a mock HTTP client or local WebSocket. Use the [reproducible verification script](../scripts/verify.sh) to also check published archive integrity, catalogs and the shipped package tests.
+The fixture pins `superso_flutter_sdk: 0.7.0` and uses strict casts, inference and raw-type checks. Its tests use a mock HTTP client or local WebSocket. Use the [reproducible verification script](../scripts/verify.sh) to also check published archive integrity, catalogs and the shipped package tests.
 
 | Example | Workflow |
 |---|---|

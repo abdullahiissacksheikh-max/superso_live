@@ -1,24 +1,40 @@
 # Final acceptance checklist (mission definition of done)
 
-✔ = done and verified · ◐ = done with an open item · ✘ = not done
+Updated 2026-12-09 after the closure release. ✔ = done and verified · ◐ = done with an open item · ✘ = not done. Nothing is marked done while an owner item, a human review or an unverified claim is open.
 
 | # | Criterion | State | Evidence / open item |
 |---|---|---|---|
-| 1 | Required independent reviews pass | ◐ | all AI reviews PASS / PASS-WITH-CORRECTIONS with corrections applied ([record](INDEPENDENT_SECURITY_REVIEW_FINAL.md), [QA](INDEPENDENT_QA_FINAL_REPORT.md)); **human review not performed** |
-| 2 | Superso Live changes committed and pushed | ◐ | all code commits pushed (`main` = `a62c4f7`, [evidence](GITHUB_RELEASE_EVIDENCE.md)); **mission records (`audits/`, `work/tasks/ARCH-*`, parity tool) not yet committed — owner approval requested**; `skills/` sources untracked (owner decision) |
-| 3 | Approved backend and frontend releases deployed to the VPS | ✔ | 6 releases, last `a62c4f7` ([VPS](VPS_DEPLOYMENT_REPORT.md)) |
-| 4 | Production verification passes | ◐ | release smoke, migrations, black-box checks pass ([report](PRODUCTION_VERIFICATION_REPORT.md)); **key-based check pending owner** (script ready, Staging dry run 14/14) |
-| 5 | JavaScript SDK changes committed and pushed | ✔ | `superso_sdk` `03c3b2d` |
-| 6 | GitHub Actions publishes the approved npm releases | ✔ | runs `48017170167`, `48024300592`, `48075247406` |
-| 7 | Published npm artifacts verified | ✔ | integrity, gitHead, dist = source, secret scan ([npm](NPM_PUBLICATION_REPORT.md)) |
-| 8 | Flutter SDK changes committed and pushed | ✔ | `superso_live` `a62c4f7`; release repo `a2f236e` |
-| 9 | Approved Flutter releases published to pub.dev | ✔ | 0.5.3, 0.5.4, 0.6.0 |
-| 10 | Published Flutter artifacts verified | ✔ | archive = release commit ([pub.dev](PUB_DEV_PUBLICATION_REPORT.md)) |
-| 11 | Both SDK skills updated and verified | ✔ | 0.6.0 synced, reviewed, all gates ([skills](SDK_SKILLS_FINAL_VERIFICATION.md)) |
-| 12 | Supported external API parity gate passes completely | ✘ | JS = Flutter (0 diffs), 0 phantom routes; **gate fails only on 12 notification routes awaiting the owner's per-route disposition** ([parity](DUAL_SDK_PARITY_FINAL_REPORT.md)) |
-| 13 | Fresh external project tests pass | ✔ | JS 9/9 and Flutter pass against Staging with published 0.6.0 ([report](FRESH_EXTERNAL_PROJECT_TEST_REPORT.md)) |
-| 14 | All living documentation current | ◐ | status, registry, handover, release registry, index updated; docs checker run; plan-14 skill fresh-project agent acceptance not run |
-| 15 | All mandatory child tasks DONE | ✘ | ARCH-02 done; ARCH-03…10, 12, 13 **passed** (not done: they await the open owner items / human review per the lifecycle); ARCH-11 in-progress; ARCH-14 pending |
-| 16 | Final end-to-end audit complete | ✔ | [FINAL_END_TO_END_AUDIT](FINAL_END_TO_END_AUDIT.md) |
+| 1 | Required independent reviews pass | ◐ | AI reviews: ARCH reviews PASS / PASS-WITH-CORRECTIONS; closure review round 1 FAIL → fixed → round 2 PASS-WITH-CORRECTIONS ([CLOSURE_SECURITY_REVIEW](CLOSURE_SECURITY_REVIEW.md)); skills 0.7.0 review PASS-WITH-CORRECTIONS ([review](../../../work/initiatives/SDK-SKILLS/review-0.7.0.md)). **A human security review has not been performed: external acceptance requirement.** |
+| 2 | Superso Live changes committed and pushed | ◐ | code: `main` = `b101644` ([evidence](GITHUB_RELEASE_EVIDENCE.md)); mission records and skills sources committed in the final records commit (see the handover for its hash) |
+| 3 | Approved backend and frontend releases deployed to the VPS | ✔ | 7 releases, last `b101644` 2026-12-08 19:43 UTC ([VPS](VPS_DEPLOYMENT_REPORT.md)) |
+| 4 | Production verification passes | ✔ | release smoke, migrations, key-based check 14/14 + closure checks 6/6 with a disposable project (deleted) ([report](PRODUCTION_VERIFICATION_REPORT.md)) |
+| 5 | JavaScript SDK changes committed and pushed | ✔ | `superso_sdk` `395ee80` |
+| 6 | GitHub Actions publishes the approved npm releases | ✔ | runs `48017170167`, `48024300592`, `48075247406`, `48145681478` (0.7.0) |
+| 7 | Published npm artifacts verified | ✔ | 0.7.0 integrity/shasum, fresh external project 27/27 ([npm](NPM_PUBLICATION_REPORT.md)). Erratum: the published 0.7.0 README/JSDoc say `preferences.list()` is trusted-key-only; only `listAll()` is (the skills carry the correct statement; fix in the next SDK release, tracked). |
+| 8 | Flutter SDK changes committed and pushed | ✔ | `superso_live` `b101644`; release repo `8b5cd29` |
+| 9 | Approved Flutter releases published to pub.dev | ✔ | 0.5.3, 0.5.4, 0.6.0, 0.7.0 |
+| 10 | Published Flutter artifacts verified | ✔ | 0.7.0 archive hash recorded; fresh package resolved it from pub.dev ([pub.dev](PUB_DEV_PUBLICATION_REPORT.md)) |
+| 11 | Both SDK skills updated and verified | ◐ | 0.7.0 revision 2 in progress after review corrections; revision 1 validated, reviewed PASS-WITH-CORRECTIONS ([skills](SDK_SKILLS_FINAL_VERIFICATION.md)); live backend behaviour in the skills is labelled unverified by the skill tests |
+| 12 | Supported external API parity gate passes completely | ✔ | PASS: backend 275, JS 260, Flutter 260, 0 unexplained, 30 explained (4 owner-approved compatibility aliases) ([parity_gate_070](evidence/parity_gate_070.md), [classification](NOTIFICATION_ROUTE_CLASSIFICATION.md)) |
+| 13 | Fresh external project tests pass | ✔ | JS 0.7.0 27/27; Flutter 0.7.0 passed; 0.6.0 backward compatibility 9/9 (Staging) ([report](FRESH_EXTERNAL_PROJECT_TEST_REPORT.md)). The Staging tests ran on the local API with a separate database, not Production. |
+| 14 | All living documentation current | ◐ | status, registry, handover, project status updated; docs checker run; plan-14 fresh-project *agent* skill acceptance not run |
+| 15 | All mandatory child tasks DONE | ✘ | ARCH-02 done; ARCH-03…10, 12, 13, 14 and the closure work are **passed** (deployed and verified) but not **done** per the lifecycle: they await the human security review and the open owner items below |
+| 16 | Final end-to-end audit complete | ◐ | [FINAL_END_TO_END_AUDIT](FINAL_END_TO_END_AUDIT.md) covers up to `a62c4f7`; the closure addendum is [CLOSURE_LIMITATIONS_ASSESSMENT](CLOSURE_LIMITATIONS_ASSESSMENT.md) |
 
-**Not 100 % complete.** Remaining items need the owner: Production key check, 12 route dispositions, payment transition sign-off, ARCH-14 decision, signed-in dashboard check, human security review, approval to commit the records.
+## Explicitly tracked, not closed
+
+| Item | Owner / state |
+|---|---|
+| Human security review | external acceptance requirement; not performed |
+| `TRUSTED_PROXIES` | Production reports it configured (capabilities endpoint, signed-in dashboard); the value matching the real proxy chain is owner-verified, not read by this mission |
+| Report-only enforcement | existing Production projects (2 projects, 3 services each) still report-only; would-deny counts now visible in the dashboard; switching is the owner's decision per project |
+| Expired-token payment behaviour | an invalid/expired bearer on a purchase is ignored and the payment is recorded unowned (accepted compatibility risk for 0.5.x SDKs); key-only reads of unowned payments are masked |
+| ARCH-14 legacy-token deadline | `TOKEN_LEGACY_UNTIL` unset: pre-release tokens live until natural expiry (unlimited end-user sessions until the session ends). Owner to set after ≥24 h and one refresh window |
+| `/v1/v1` alias | removal due on or after 2027-03-31 (ARCH-06) |
+| Deploy-account sudo password | exposed on screen during the deploy; owner asked to change it; not in any file or log |
+| Minor dashboard defects | "Created -1d ago"; stale trusted-key IP error after toggling; refused document create leaves a default rules row; not fixed |
+| Published 0.7.0 docs erratum | `preferences.list()` wording; correct in the skills; fix in the next SDK release |
+| Race detector | clean on touched packages after the request-context fixes; one earlier teardown race inside fasthttp's test server shutdown no longer reproduces |
+| Unrelated uncommitted work | `supersosdk/` mirror, `docs/*`, `work/*` files of other sessions in this tree were not touched or committed |
+
+**Not 100 % complete.** Open: skills 0.7.0 r2 finish, human security review (external), and the owner items above.

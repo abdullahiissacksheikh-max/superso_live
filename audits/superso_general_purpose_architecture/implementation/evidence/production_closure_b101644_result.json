@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-08T19:50:32.177Z",
+  "target": "https://api.superso.live",
+  "release": "b101644",
+  "passed": 6,
+  "total": 6,
+  "results": [
+    {
+      "name": "key-only device list refused in a new (enforced) project",
+      "pass": true,
+      "detail": "401 MISSING_ACCESS_TOKEN"
+    },
+    {
+      "name": "project-wide preferences need a trusted key",
+      "pass": true,
+      "detail": "403 TRUSTED_KEY_REQUIRED"
+    },
+    {
+      "name": "reference data (languages) stays key-readable",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "channels listing (new 0.7.0 SDK route) reachable",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "garbage bearer refused",
+      "pass": true,
+      "detail": "401"
+    },
+    {
+      "name": "unknown payment read → 404 (no existence leak)",
+      "pass": true,
+      "detail": "404"
+    }
+  ]
+}

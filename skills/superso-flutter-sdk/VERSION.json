@@ -1,21 +1,21 @@
 {
   "skillId": "superso-flutter-sdk",
-  "sdkVersion": "0.6.0",
-  "skillRevision": 1,
-  "date": "2026-12-08",
+  "sdkVersion": "0.7.0",
+  "skillRevision": 2,
+  "date": "2026-12-09",
   "status": "verified",
   "coverageInventoryVersion": "1",
   "packageChecksum": {
     "algorithm": "sha256",
-    "value": "36af7da0bf78cdf47338676331847522d08ecbf4a035485222874c3d4c8bd2c0"
+    "value": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae"
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "d74e09780db0756c4ede63a5bb8deee7080509da2485967e7bdc4d58d18d3935",
+    "value": "889043f9062dbadc787904c5800ef8c8486d1591ed4449099e87f6b3b38f4186",
     "scope": "SHA-256 of sorted lines <file-sha256> two spaces <relative-path> newline; excludes VERSION.json and generated caches"
   },
   "sdkPackage": "superso_flutter_sdk",
   "releaseStatus": "verified",
-  "verificationDate": "2026-12-08",
-  "verificationScope": "Exact published 0.6.0 artifact, full static inventories regenerated, analyzed recipes, fixture 43/43, acceptance 8/8, published tests 275/275; independent review pending; no live provider/device/Production or live policy-enforcement verification"
+  "verificationDate": "2026-12-09",
+  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 290/290; independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revision 2 re-review pending; no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
 }

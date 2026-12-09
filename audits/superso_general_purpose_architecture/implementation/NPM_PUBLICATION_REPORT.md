@@ -36,3 +36,7 @@
 | Registry | `dist-tags.latest = 0.6.0`; `gitHead 03c3b2d16c2a…`; 713 files; integrity `sha512-BqHsHNe/WuAJuB52WP6I…` verified against the tarball (SHA-256 `0c5163646480f2b7…`; CDN served the tarball ~10 min after publication) |
 | Artifact = source | `dist` identical to a local build of `03c3b2d` (0 differing files excluding maps); contents `dist`, `CHANGELOG.md`, `LICENSE`, `README.md`, `package.json`; secret scan 0 hits |
 | Fresh external project | new npm project with only `supersosdk@0.6.0` against local Staging: [9/9](evidence/external_js060_staging_result.json) ([test](evidence/external_js060_test.mjs)) — unversioned base rejected, register/login, owner-rule filtering, 403 on another user's document, `PolicyDeniedError(users.create)`, `TrustedKeyRequiredError` on refund, notification send `POLICY_DENIED` (new project enforced), `auth.devices.list` |
+
+## supersosdk 0.7.0 (2026-12-08)
+
+Source `395ee80` pushed to `abdullahiissacksheikh-max/superso_sdk` before publication. Published by the GitHub Actions workflow `publish-npm.yml` (run 48145681478, success). npm: `supersosdk@0.7.0`, published 2026-12-08T19:47:55Z, shasum `cbfc4d428cf62825897d03ff8aa6c859c0b9d978`. First registry lookup returned 404 for a few minutes (CDN delay, as with 0.6.0). No existing version was overwritten (0.5.3, 0.5.4, 0.6.0 unchanged). Independent verification: fresh external project installed `supersosdk@0.7.0` and passed 27/27 against Staging ([result](evidence/external_js070_staging_result.json)).

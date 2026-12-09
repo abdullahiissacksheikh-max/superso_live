@@ -1,4 +1,19 @@
-# Exact published 0.5.4 → 0.6.0 delta
+# Exact published 0.6.0 → 0.7.0 delta
+
+Both inputs are published npm distributions (0.7.0: `supersosdk-0.7.0.tgz`, SHA-256 `e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e`, registry integrity `sha512-IZDml1JF…`, gitHead `395ee80cb61c3e909e03196db0f4270d29fd8445`). The [changed-file inventory](../inventories/version-diff.json) records SHA-256 before/after for all 43 differing paths: 39 modified and 4 added (`dist/src/notification/channels.{js,d.ts,js.map,d.ts.map}`); none removed; 713 → 717 files. Changes are confined to `dist/src/notification/`, README, CHANGELOG and package.json; auth, database, realtime, media, storage, payment and AI sources are byte-identical to 0.6.0. See [migration](migration-0.7.0.md).
+
+| Change | Published evidence | Integration consequence |
+|---|---|---|
+| `notification.queue.retry(id)` | `notification/queue.{js,d.ts}` | `POST /notifications/queue/:id/retry` |
+| `preferences.categories(userId?)`, `.languages()`, `.preview(request?)` | `notification/preferences.*`, `types.d.ts`, `responses.d.ts` | `GET /preferences/categories`, `GET /preferences/languages`, `POST /preferences/preview` |
+| `getEventTemplates(id)`, `testEvent(id, request)` (aliases `events.templates`, `events.test`) | `notification/{events,notification,requests,responses}.*` | `GET /events/:id/templates`, `POST /events/:id/test` (real delivery unless `dry_run: true`) |
+| `notification.channels.list()/get(channel)` | new `notification/channels.*`, `index.d.ts`, `interfaces.d.ts` | `GET /channels`, `GET /channels/:channel`; `NotificationChannelsModule` / `INotificationChannelsModule` |
+| Optional `user_id` | `notification/{preferences,devices,client,requests}.*`, `withOptionalUserId` | Sent only when given; `preferences.get/update/reset` and `devices.register/list` take optional arguments |
+| Earlier `deviceId` validation | `notification/devices.js` | `ValidationError` before any request |
+
+Root declaration names 789 → 799 (added `NotificationChannelsModule`, `INotificationChannelsModule`, `ChannelDetail`, `EventTemplatesResult`, `EventTestRequest`, `LanguageOption`, `PreferenceCategory`, `PreferencePreviewRequest`, `PreferencePreviewResult`, `withOptionalUserId`; none removed); runtime names 289 → 291; type names 501 → 509; deep-only 8. Own public class callable/accessor declarations 730 → 741 (557 → 567 methods, 160 → 161 constructors, 13 accessors); root functions 102 → 103; public callable entries 861 → 873. HTTP call sites 205 → 213, dispatch rows 253 → 261, unique verb/path templates 248 → 256. Four backend compatibility alias routes are intentionally not in the SDK (`PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:id`, `GET /preferences/users/:id`).
+
+## Historical: published 0.5.4 → 0.6.0 delta
 
 Both inputs are published npm distributions (0.6.0: `supersosdk-0.6.0.tgz`, SHA-256 `0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6`, registry integrity `sha512-BqHsHNe/…`, gitHead `03c3b2d`). The [changed-file inventory](../inventories/version-diff.json) records SHA-256 before/after for all 67 differing paths: 59 modified, 4 added (`dist/src/auth/devices.{js,d.ts,js.map,d.ts.map}`) and 4 removed (`dist/src/notification/logs.*`); 713 files in both. Database, realtime and media sources are byte-identical to 0.5.4. Requires a backend with ARCH-08 (authorization layer). See [migration](migration-0.6.0.md) and the [authorization model](authorization.md).
 

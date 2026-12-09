@@ -37,3 +37,13 @@ All three runs: manual `workflow_dispatch` with the approved `release_version`, 
 Each release commit was produced by synchronizing `superso_live/superso_flutter_sdk/{lib,test,pubspec.yaml,README.md,CHANGELOG.md}` into the release checkout, testing there, pushing, then publishing.
 
 Not used: git tags / GitHub Releases (no existing convention in these repositories).
+
+## Closure release (2026-12-08)
+
+| Repository | Commit | Content |
+|---|---|---|
+| `superso_live` `main` | `b101644` (from `b82252c`) | backend, dashboard and Flutter 0.7.0 source; parity exceptions |
+| `superso_sdk` `main` | `395ee80` (from `03c3b2d`) | `supersosdk` 0.7.0; npm run `48145681478` (success) |
+| `superso_flutter_sdk` `main` | `8b5cd29` "Release v0.7.0" (from `a2f236e`) | pub.dev 0.7.0 |
+
+Records and skills sources are committed separately (see the final handover). Scans before every commit: no credentials, tokens or private environment values (test fixture secrets only). The untracked 32 MB `backend/api` build binary and `skills/dist` ZIPs were not committed.

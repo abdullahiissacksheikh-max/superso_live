@@ -2765,7 +2765,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:129",
+    "site": "lib/src/notification/notification_module.dart:130",
     "method": "GET",
     "operation": "InboxModule.list",
     "pathExpression": "'/notifications/inbox'",
@@ -2780,7 +2780,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:164",
+    "site": "lib/src/notification/notification_module.dart:165",
     "method": "GET",
     "operation": "InboxModule.listAll",
     "pathExpression": "'/notifications/inbox/all'",
@@ -2795,7 +2795,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:217",
+    "site": "lib/src/notification/notification_module.dart:218",
     "method": "PATCH",
     "operation": "InboxModule.readAll",
     "pathExpression": "'/notifications/inbox/read-all'",
@@ -2810,7 +2810,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:230",
+    "site": "lib/src/notification/notification_module.dart:231",
     "method": "PATCH",
     "operation": "InboxModule.archiveAll",
     "pathExpression": "'/notifications/inbox/archive-all'",
@@ -2825,7 +2825,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:241",
+    "site": "lib/src/notification/notification_module.dart:242",
     "method": "DELETE",
     "operation": "InboxModule.delete",
     "pathExpression": "'/notifications/inbox/${encodeSegment(id)}'",
@@ -2839,7 +2839,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:251",
+    "site": "lib/src/notification/notification_module.dart:252",
     "method": "DELETE",
     "operation": "InboxModule.deletePermanent",
     "pathExpression": "'/notifications/inbox/${encodeSegment(id)}/permanent'",
@@ -2853,7 +2853,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:263",
+    "site": "lib/src/notification/notification_module.dart:264",
     "method": "DELETE",
     "operation": "InboxModule.deleteAll",
     "pathExpression": "'/notifications/inbox/delete-all'",
@@ -2868,7 +2868,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:274",
+    "site": "lib/src/notification/notification_module.dart:275",
     "method": "GET",
     "operation": "InboxModule.count",
     "pathExpression": "'/notifications/inbox/count'",
@@ -2883,7 +2883,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:285",
+    "site": "lib/src/notification/notification_module.dart:286",
     "method": "GET",
     "operation": "InboxModule.categories",
     "pathExpression": "'/notifications/inbox/categories'",
@@ -2898,7 +2898,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:310",
+    "site": "lib/src/notification/notification_module.dart:311",
     "method": "GET",
     "operation": "InboxModule.history",
     "pathExpression": "'/notifications/inbox/history'",
@@ -2913,7 +2913,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:337",
+    "site": "lib/src/notification/notification_module.dart:338",
     "method": "GET",
     "operation": "InboxModule.search",
     "pathExpression": "'/notifications/inbox/search'",
@@ -2928,7 +2928,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:360",
+    "site": "lib/src/notification/notification_module.dart:361",
     "method": "GET",
     "operation": "InboxModule.get",
     "pathExpression": "path",
@@ -2939,7 +2939,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id",
-    "dispatch": "lib/src/notification/notification_module.dart:184",
+    "dispatch": "lib/src/notification/notification_module.dart:185",
     "dispatchArguments": [
       "'GET'",
       "id",
@@ -2948,7 +2948,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:361",
+    "site": "lib/src/notification/notification_module.dart:362",
     "method": "POST",
     "operation": "InboxModule.click",
     "pathExpression": "path",
@@ -2959,7 +2959,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/click",
-    "dispatch": "lib/src/notification/notification_module.dart:210",
+    "dispatch": "lib/src/notification/notification_module.dart:211",
     "dispatchArguments": [
       "'POST'",
       "id",
@@ -2968,7 +2968,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.read",
     "pathExpression": "path",
@@ -2979,7 +2979,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/read",
-    "dispatch": "lib/src/notification/notification_module.dart:187",
+    "dispatch": "lib/src/notification/notification_module.dart:188",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -2988,7 +2988,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.unread",
     "pathExpression": "path",
@@ -2999,7 +2999,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/unread",
-    "dispatch": "lib/src/notification/notification_module.dart:191",
+    "dispatch": "lib/src/notification/notification_module.dart:192",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -3008,7 +3008,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.archive",
     "pathExpression": "path",
@@ -3019,7 +3019,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/archive",
-    "dispatch": "lib/src/notification/notification_module.dart:195",
+    "dispatch": "lib/src/notification/notification_module.dart:196",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -3028,7 +3028,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.restore",
     "pathExpression": "path",
@@ -3039,7 +3039,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/restore",
-    "dispatch": "lib/src/notification/notification_module.dart:199",
+    "dispatch": "lib/src/notification/notification_module.dart:200",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -3048,7 +3048,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.star",
     "pathExpression": "path",
@@ -3059,7 +3059,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/star",
-    "dispatch": "lib/src/notification/notification_module.dart:202",
+    "dispatch": "lib/src/notification/notification_module.dart:203",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -3068,7 +3068,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:362",
+    "site": "lib/src/notification/notification_module.dart:363",
     "method": "PATCH",
     "operation": "InboxModule.unstar",
     "pathExpression": "path",
@@ -3079,7 +3079,7 @@
       "InboxItem"
     ],
     "path": "/notifications/inbox/:id/unstar",
-    "dispatch": "lib/src/notification/notification_module.dart:206",
+    "dispatch": "lib/src/notification/notification_module.dart:207",
     "dispatchArguments": [
       "'PATCH'",
       "id",
@@ -3088,7 +3088,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:390",
+    "site": "lib/src/notification/notification_module.dart:391",
     "method": "GET",
     "operation": "TemplatesModule.list",
     "pathExpression": "'/notifications/templates'",
@@ -3103,7 +3103,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:410",
+    "site": "lib/src/notification/notification_module.dart:411",
     "method": "GET",
     "operation": "TemplatesModule.get",
     "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
@@ -3117,7 +3117,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:428",
+    "site": "lib/src/notification/notification_module.dart:429",
     "method": "POST",
     "operation": "TemplatesModule.create",
     "pathExpression": "'/notifications/templates'",
@@ -3132,7 +3132,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:458",
+    "site": "lib/src/notification/notification_module.dart:459",
     "method": "PUT",
     "operation": "TemplatesModule.update",
     "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
@@ -3147,7 +3147,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:479",
+    "site": "lib/src/notification/notification_module.dart:480",
     "method": "DELETE",
     "operation": "TemplatesModule.delete",
     "pathExpression": "'/notifications/templates/${encodeSegment(id)}'",
@@ -3161,7 +3161,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:524",
+    "site": "lib/src/notification/notification_module.dart:525",
     "method": "GET",
     "operation": "EventsModule.list",
     "pathExpression": "'/notifications/events'",
@@ -3176,7 +3176,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:545",
+    "site": "lib/src/notification/notification_module.dart:546",
     "method": "GET",
     "operation": "EventsModule.get",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
@@ -3190,7 +3190,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:565",
+    "site": "lib/src/notification/notification_module.dart:566",
     "method": "POST",
     "operation": "EventsModule.create",
     "pathExpression": "'/notifications/events'",
@@ -3205,7 +3205,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:596",
+    "site": "lib/src/notification/notification_module.dart:597",
     "method": "PATCH",
     "operation": "EventsModule.update",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
@@ -3220,7 +3220,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:615",
+    "site": "lib/src/notification/notification_module.dart:616",
     "method": "DELETE",
     "operation": "EventsModule.delete",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}'",
@@ -3234,7 +3234,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:630",
+    "site": "lib/src/notification/notification_module.dart:631",
     "method": "PATCH",
     "operation": "EventsModule.mapTemplates",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}/templates'",
@@ -3249,7 +3249,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:654",
+    "site": "lib/src/notification/notification_module.dart:655",
     "method": "PATCH",
     "operation": "EventsModule.updateStatus",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}/status'",
@@ -3264,7 +3264,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:672",
+    "site": "lib/src/notification/notification_module.dart:673",
     "method": "GET",
     "operation": "EventsModule.getHistory",
     "pathExpression": "'/notifications/events/${encodeSegment(id)}/history'",
@@ -3279,7 +3279,36 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:704",
+    "site": "lib/src/notification/notification_module.dart:691",
+    "method": "GET",
+    "operation": "EventsModule.templates",
+    "pathExpression": "templatesPath",
+    "wire": {
+      "decoder": "(data) =>\n            EventTemplateMappingList.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "EventTemplateMappingList"
+    ],
+    "path": "/notifications/events/:id/templates"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:718",
+    "method": "POST",
+    "operation": "EventsModule.test",
+    "pathExpression": "testPath",
+    "wire": {
+      "body": "<String, dynamic>{\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n          if (dryRun != null) 'dry_run': dryRun,\n        }",
+      "decoder": "(data) =>\n            NotificationSendResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "path": "/notifications/events/:id/test"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:755",
     "method": "GET",
     "operation": "SchedulesModule.list",
     "pathExpression": "'/notifications/schedules'",
@@ -3294,7 +3323,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:724",
+    "site": "lib/src/notification/notification_module.dart:775",
     "method": "GET",
     "operation": "SchedulesModule.get",
     "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
@@ -3308,7 +3337,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:747",
+    "site": "lib/src/notification/notification_module.dart:798",
     "method": "POST",
     "operation": "SchedulesModule.create",
     "pathExpression": "'/notifications/schedules'",
@@ -3323,7 +3352,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:789",
+    "site": "lib/src/notification/notification_module.dart:840",
     "method": "PATCH",
     "operation": "SchedulesModule.update",
     "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
@@ -3338,7 +3367,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:814",
+    "site": "lib/src/notification/notification_module.dart:865",
     "method": "DELETE",
     "operation": "SchedulesModule.delete",
     "pathExpression": "'/notifications/schedules/${encodeSegment(id)}'",
@@ -3352,7 +3381,21 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:867",
+    "site": "lib/src/notification/notification_module.dart:921",
+    "method": "POST",
+    "operation": "QueueModule.retry",
+    "pathExpression": "retryPath",
+    "wire": {
+      "decoder": "(_) {}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/notifications/queue/:id/retry"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:928",
     "method": "DELETE",
     "operation": "QueueModule.cancel",
     "pathExpression": "'/notifications/queue/${encodeSegment(id)}'",
@@ -3366,7 +3409,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:890",
+    "site": "lib/src/notification/notification_module.dart:951",
     "method": "GET",
     "operation": "QueueModule.list",
     "pathExpression": "path",
@@ -3378,7 +3421,7 @@
       "NotificationPage<QueueItem>"
     ],
     "path": "/notifications/queue",
-    "dispatch": "lib/src/notification/notification_module.dart:850",
+    "dispatch": "lib/src/notification/notification_module.dart:901",
     "dispatchArguments": [
       "'/notifications/queue'",
       "status: status",
@@ -3397,12 +3440,12 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:944",
+    "site": "lib/src/notification/notification_module.dart:1013",
     "method": "POST",
     "operation": "DevicesModule.register",
     "pathExpression": "'/notifications/devices'",
     "wire": {
-      "body": "<String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
       "decoder": "_device"
     },
     "typeArguments": [
@@ -3412,12 +3455,12 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:966",
+    "site": "lib/src/notification/notification_module.dart:1036",
     "method": "GET",
     "operation": "DevicesModule.list",
     "pathExpression": "'/notifications/devices'",
     "wire": {
-      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            if (userId != null && userId.isNotEmpty) 'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
       "decoder": "(data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
     },
     "typeArguments": [
@@ -3427,10 +3470,10 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:991",
+    "site": "lib/src/notification/notification_module.dart:1062",
     "method": "PATCH",
     "operation": "DevicesModule.update",
-    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'",
+    "pathExpression": "devicePath",
     "wire": {
       "body": "<String, dynamic>{\n          if (deviceToken != null) 'device_token': deviceToken,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
       "decoder": "_device"
@@ -3442,10 +3485,10 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1006",
+    "site": "lib/src/notification/notification_module.dart:1078",
     "method": "DELETE",
     "operation": "DevicesModule.unregister",
-    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'",
+    "pathExpression": "unregisterPath",
     "wire": {
       "decoder": "(_) {}"
     },
@@ -3456,12 +3499,12 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1060",
+    "site": "lib/src/notification/notification_module.dart:1146",
     "method": "GET",
     "operation": "PreferencesModule.get",
     "pathExpression": "'/notifications/preferences'",
     "wire": {
-      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "options": "RequestOptions(query: <String, Object?>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        })",
       "decoder": "_preference"
     },
     "typeArguments": [
@@ -3471,12 +3514,12 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1085",
+    "site": "lib/src/notification/notification_module.dart:1175",
     "method": "PATCH",
     "operation": "PreferencesModule.update",
     "pathExpression": "'/notifications/preferences'",
     "wire": {
-      "body": "<String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
       "decoder": "_preference"
     },
     "typeArguments": [
@@ -3486,12 +3529,12 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1113",
+    "site": "lib/src/notification/notification_module.dart:1204",
     "method": "POST",
     "operation": "PreferencesModule.reset",
     "pathExpression": "'/notifications/preferences/reset'",
     "wire": {
-      "body": "<String, dynamic>{'user_id': userId}",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        }",
       "decoder": "_preference"
     },
     "typeArguments": [
@@ -3501,7 +3544,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1124",
+    "site": "lib/src/notification/notification_module.dart:1217",
     "method": "GET",
     "operation": "PreferencesModule.defaults",
     "pathExpression": "'/notifications/preferences/defaults'",
@@ -3515,7 +3558,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1134",
+    "site": "lib/src/notification/notification_module.dart:1227",
     "method": "GET",
     "operation": "PreferencesModule.timezones",
     "pathExpression": "'/notifications/preferences/timezones'",
@@ -3529,7 +3572,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1144",
+    "site": "lib/src/notification/notification_module.dart:1237",
     "method": "GET",
     "operation": "PreferencesModule.frequencies",
     "pathExpression": "'/notifications/preferences/frequencies'",
@@ -3543,7 +3586,51 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1160",
+    "site": "lib/src/notification/notification_module.dart:1252",
+    "method": "GET",
+    "operation": "PreferencesModule.categories",
+    "pathExpression": "'/notifications/preferences/categories'",
+    "wire": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) => _objects(data)\n            .map(NotificationPreferenceCategory.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<NotificationPreferenceCategory>"
+    ],
+    "path": "/notifications/preferences/categories"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1266",
+    "method": "GET",
+    "operation": "PreferencesModule.languages",
+    "pathExpression": "'/notifications/preferences/languages'",
+    "wire": {
+      "decoder": "(data) => _objects(data)\n            .map(NotificationLanguageOption.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<NotificationLanguageOption>"
+    ],
+    "path": "/notifications/preferences/languages"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1284",
+    "method": "POST",
+    "operation": "PreferencesModule.preview",
+    "pathExpression": "'/notifications/preferences/preview'",
+    "wire": {
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (channel != null) 'channel': channel.wireValue,\n          if (category != null && category.isNotEmpty) 'category': category,\n        }",
+      "decoder": "(data) => NotificationPreferencePreview.fromJson(\n            data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "NotificationPreferencePreview"
+    ],
+    "path": "/notifications/preferences/preview"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1310",
     "method": "GET",
     "operation": "PreferencesModule.listAll",
     "pathExpression": "path",
@@ -3555,7 +3642,7 @@
       "NotificationPage<NotificationPreference>"
     ],
     "path": "/notifications/preferences/all",
-    "dispatch": "lib/src/notification/notification_module.dart:1035",
+    "dispatch": "lib/src/notification/notification_module.dart:1117",
     "dispatchArguments": [
       "'/notifications/preferences/all'",
       "search: search",
@@ -3567,7 +3654,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1160",
+    "site": "lib/src/notification/notification_module.dart:1310",
     "method": "GET",
     "operation": "PreferencesModule.list",
     "pathExpression": "path",
@@ -3579,7 +3666,7 @@
       "NotificationPage<NotificationPreference>"
     ],
     "path": "/notifications/preferences",
-    "dispatch": "lib/src/notification/notification_module.dart:1050",
+    "dispatch": "lib/src/notification/notification_module.dart:1134",
     "dispatchArguments": [
       "'/notifications/preferences'",
       "search: search",
@@ -3591,7 +3678,35 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1227",
+    "site": "lib/src/notification/notification_module.dart:1378",
+    "method": "GET",
+    "operation": "NotificationChannelsModule.list",
+    "pathExpression": "'/notifications/channels'",
+    "wire": {
+      "decoder": "(data) => (data is List<dynamic> ? data : const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(NotificationChannelDetail.fromJson)\n            .toList(growable: false)"
+    },
+    "typeArguments": [
+      "List<NotificationChannelDetail>"
+    ],
+    "path": "/notifications/channels"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1394",
+    "method": "GET",
+    "operation": "NotificationChannelsModule.get",
+    "pathExpression": "channelPath",
+    "wire": {
+      "decoder": "(data) =>\n            NotificationChannelDetail.fromJson(data as Map<String, dynamic>?)"
+    },
+    "typeArguments": [
+      "NotificationChannelDetail"
+    ],
+    "path": "/notifications/channels/:channel"
+  },
+  {
+    "domain": "notification",
+    "site": "lib/src/notification/notification_module.dart:1415",
     "method": "GET",
     "operation": "ProvidersModule.list",
     "pathExpression": "'/notifications/providers'",
@@ -3605,7 +3720,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1247",
+    "site": "lib/src/notification/notification_module.dart:1435",
     "method": "GET",
     "operation": "ProvidersModule.status",
     "pathExpression": "'/notifications/providers/status'",
@@ -3619,7 +3734,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1355",
+    "site": "lib/src/notification/notification_module.dart:1546",
     "method": "POST",
     "operation": "NotificationModule.send",
     "pathExpression": "'/notifications/send'",
@@ -3634,7 +3749,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1405",
+    "site": "lib/src/notification/notification_module.dart:1596",
     "method": "POST",
     "operation": "NotificationModule.broadcast",
     "pathExpression": "'/notifications/broadcast'",
@@ -3649,7 +3764,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1435",
+    "site": "lib/src/notification/notification_module.dart:1626",
     "method": "POST",
     "operation": "NotificationModule.trigger",
     "pathExpression": "'/notifications/trigger'",
@@ -3664,7 +3779,7 @@
   },
   {
     "domain": "notification",
-    "site": "lib/src/notification/notification_module.dart:1565",
+    "site": "lib/src/notification/notification_module.dart:1781",
     "method": "GET",
     "operation": "NotificationModule.analytics",
     "pathExpression": "'/notifications/analytics'",

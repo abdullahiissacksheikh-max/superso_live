@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-08T19:24:57.384Z",
+  "sdk": "supersosdk@0.6.0 (npm)",
+  "target": "local Staging",
+  "results": [
+    {
+      "n": "disposable project + key",
+      "p": true,
+      "d": ""
+    },
+    {
+      "n": "unversioned base rejected (ConfigurationError)",
+      "p": true,
+      "d": ""
+    },
+    {
+      "n": "register + login through the SDK",
+      "p": true,
+      "d": ""
+    },
+    {
+      "n": "owner rule: alice lists only her note",
+      "p": true,
+      "d": "[\"a1\"]"
+    },
+    {
+      "n": "alice reads bob note denied (403 ACCESS_DENIED)",
+      "p": true,
+      "d": "PermissionDeniedError ACCESS_DENIED"
+    },
+    {
+      "n": "users.create without policy → PolicyDeniedError(users.create)",
+      "p": true,
+      "d": "PolicyDeniedError users.create"
+    },
+    {
+      "n": "refund with public key → TrustedKeyRequiredError",
+      "p": true,
+      "d": "TrustedKeyRequiredError"
+    },
+    {
+      "n": "notification send (new project enforced) → POLICY_DENIED",
+      "p": true,
+      "d": "PolicyDeniedError POLICY_DENIED"
+    },
+    {
+      "n": "auth.devices.list works for a signed-in user",
+      "p": true,
+      "d": "ok"
+    }
+  ]
+}

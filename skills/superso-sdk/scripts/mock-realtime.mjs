@@ -1,4 +1,4 @@
-// Run in an isolated environment with supersosdk@0.6.0 installed.
+// Run in an isolated environment with supersosdk@0.7.0 installed.
 // Socket and fetch are replaced before any SDK calls.
 import assert from "node:assert/strict";
 import { test } from "node:test";

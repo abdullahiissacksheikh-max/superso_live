@@ -1,4 +1,4 @@
-# Storage · supersosdk 0.6.0
+# Storage · supersosdk 0.7.0
 
 Use `sdk.storage.bucket` for bucket lifecycle, `sdk.storage.file` for multipart upload and file records, and `sdk.storage.uploads` for upload session creation and status. The [TypeScript examples](../examples/storage.ts) exercise all 11 HTTP operations and the storage socket API. The published JavaScript and declarations are the evidence for this reference.
 

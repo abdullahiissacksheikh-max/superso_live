@@ -3434,18 +3434,50 @@
     "sdkOperation": "NotificationBroadcastModule.broadcast"
   },
   {
+    "file": "dist/src/notification/channels.js",
+    "line": 17,
+    "owner": "NotificationChannelsModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/channels'"
+    ],
+    "method": "GET",
+    "path": "/notifications/channels",
+    "verification": "published runtime call site",
+    "pathExpression": "'/notifications/channels'",
+    "module": "notification",
+    "sdkOperation": "NotificationChannelsModule.list"
+  },
+  {
+    "file": "dist/src/notification/channels.js",
+    "line": 24,
+    "owner": "NotificationChannelsModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/channels/${encodeSegment(channel)}`"
+    ],
+    "method": "GET",
+    "path": "/notifications/channels/:channel",
+    "verification": "published runtime call site",
+    "pathExpression": "`/notifications/channels/${encodeSegment(channel)}`",
+    "module": "notification",
+    "sdkOperation": "NotificationChannelsModule.get"
+  },
+  {
     "file": "dist/src/notification/devices.js",
-    "line": 25,
+    "line": 28,
     "owner": "DevicesModule",
     "operation": "register",
     "callee": "this.client.post",
     "arguments": [
       "'/notifications/devices'",
-      "request"
+      "withOptionalUserId(request)"
     ],
     "method": "POST",
     "path": "/notifications/devices",
-    "body": "request",
+    "body": "withOptionalUserId(request)",
     "verification": "published runtime call site",
     "pathExpression": "'/notifications/devices'",
     "module": "notification",
@@ -3453,7 +3485,7 @@
   },
   {
     "file": "dist/src/notification/devices.js",
-    "line": 29,
+    "line": 32,
     "owner": "DevicesModule",
     "operation": "list",
     "callee": "this.client.get",
@@ -3471,7 +3503,7 @@
   },
   {
     "file": "dist/src/notification/devices.js",
-    "line": 33,
+    "line": 39,
     "owner": "DevicesModule",
     "operation": "update",
     "callee": "this.client.patch",
@@ -3489,7 +3521,7 @@
   },
   {
     "file": "dist/src/notification/devices.js",
-    "line": 37,
+    "line": 46,
     "owner": "DevicesModule",
     "operation": "unregister",
     "callee": "this.client.delete",
@@ -3642,6 +3674,40 @@
     "pathExpression": "`/notifications/events/${encodeSegment(id)}/history`",
     "module": "notification",
     "sdkOperation": "NotificationEventsModule.getHistory"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 98,
+    "owner": "NotificationEventsModule",
+    "operation": "templates",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}/templates`"
+    ],
+    "method": "GET",
+    "path": "/notifications/events/:id/templates",
+    "verification": "published runtime call site",
+    "pathExpression": "`/notifications/events/${encodeSegment(id)}/templates`",
+    "module": "notification",
+    "sdkOperation": "NotificationEventsModule.templates"
+  },
+  {
+    "file": "dist/src/notification/events.js",
+    "line": 114,
+    "owner": "NotificationEventsModule",
+    "operation": "test",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/notifications/events/${encodeSegment(id)}/test`",
+      "request"
+    ],
+    "method": "POST",
+    "path": "/notifications/events/:id/test",
+    "body": "request",
+    "verification": "published runtime call site",
+    "pathExpression": "`/notifications/events/${encodeSegment(id)}/test`",
+    "module": "notification",
+    "sdkOperation": "NotificationEventsModule.test"
   },
   {
     "file": "dist/src/notification/inbox.js",
@@ -3967,7 +4033,7 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 16,
+    "line": 27,
     "owner": "PreferencesModule",
     "operation": "listAll",
     "callee": "this.client.get",
@@ -3985,7 +4051,7 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 22,
+    "line": 38,
     "owner": "PreferencesModule",
     "operation": "list",
     "callee": "this.client.get",
@@ -4003,17 +4069,17 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 31,
+    "line": 48,
     "owner": "PreferencesModule",
     "operation": "get",
     "callee": "this.client.get",
     "arguments": [
       "'/notifications/preferences'",
-      "{ query: toNotificationQuery(params) }"
+      "{\n            query: params?.user_id ? { user_id: params.user_id } : undefined,\n        }"
     ],
     "method": "GET",
     "path": "/notifications/preferences",
-    "options": "{ query: toNotificationQuery(params) }",
+    "options": "{\n            query: params?.user_id ? { user_id: params.user_id } : undefined,\n        }",
     "verification": "published runtime call site",
     "pathExpression": "'/notifications/preferences'",
     "module": "notification",
@@ -4021,17 +4087,17 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 38,
+    "line": 54,
     "owner": "PreferencesModule",
     "operation": "update",
     "callee": "this.client.patch",
     "arguments": [
       "'/notifications/preferences'",
-      "request"
+      "withOptionalUserId(request)"
     ],
     "method": "PATCH",
     "path": "/notifications/preferences",
-    "body": "request",
+    "body": "withOptionalUserId(request)",
     "verification": "published runtime call site",
     "pathExpression": "'/notifications/preferences'",
     "module": "notification",
@@ -4039,17 +4105,17 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 45,
+    "line": 58,
     "owner": "PreferencesModule",
     "operation": "reset",
     "callee": "this.client.post",
     "arguments": [
       "'/notifications/preferences/reset'",
-      "request"
+      "withOptionalUserId(request)"
     ],
     "method": "POST",
     "path": "/notifications/preferences/reset",
-    "body": "request",
+    "body": "withOptionalUserId(request)",
     "verification": "published runtime call site",
     "pathExpression": "'/notifications/preferences/reset'",
     "module": "notification",
@@ -4057,7 +4123,7 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 49,
+    "line": 62,
     "owner": "PreferencesModule",
     "operation": "defaults",
     "callee": "this.client.get",
@@ -4073,7 +4139,7 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 53,
+    "line": 66,
     "owner": "PreferencesModule",
     "operation": "timezones",
     "callee": "this.client.get",
@@ -4089,7 +4155,7 @@
   },
   {
     "file": "dist/src/notification/preferences.js",
-    "line": 57,
+    "line": 70,
     "owner": "PreferencesModule",
     "operation": "frequencies",
     "callee": "this.client.get",
@@ -4102,6 +4168,58 @@
     "pathExpression": "'/notifications/preferences/frequencies'",
     "module": "notification",
     "sdkOperation": "PreferencesModule.frequencies"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 80,
+    "owner": "PreferencesModule",
+    "operation": "categories",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/categories'",
+      "{\n            query: userId ? { user_id: userId } : undefined,\n        }"
+    ],
+    "method": "GET",
+    "path": "/notifications/preferences/categories",
+    "options": "{\n            query: userId ? { user_id: userId } : undefined,\n        }",
+    "verification": "published runtime call site",
+    "pathExpression": "'/notifications/preferences/categories'",
+    "module": "notification",
+    "sdkOperation": "PreferencesModule.categories"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 86,
+    "owner": "PreferencesModule",
+    "operation": "languages",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/notifications/preferences/languages'"
+    ],
+    "method": "GET",
+    "path": "/notifications/preferences/languages",
+    "verification": "published runtime call site",
+    "pathExpression": "'/notifications/preferences/languages'",
+    "module": "notification",
+    "sdkOperation": "PreferencesModule.languages"
+  },
+  {
+    "file": "dist/src/notification/preferences.js",
+    "line": 102,
+    "owner": "PreferencesModule",
+    "operation": "preview",
+    "callee": "this.client.post",
+    "arguments": [
+      "'/notifications/preferences/preview'",
+      "body"
+    ],
+    "method": "POST",
+    "path": "/notifications/preferences/preview",
+    "body": "{}",
+    "verification": "published runtime call site",
+    "pathExpression": "'/notifications/preferences/preview'",
+    "module": "notification",
+    "sdkOperation": "PreferencesModule.preview"
   },
   {
     "file": "dist/src/notification/providers.js",
@@ -4137,7 +4255,7 @@
   },
   {
     "file": "dist/src/notification/queue.js",
-    "line": 20,
+    "line": 21,
     "owner": "QueueModule",
     "operation": "list",
     "callee": "this.client.get",
@@ -4155,7 +4273,23 @@
   },
   {
     "file": "dist/src/notification/queue.js",
-    "line": 24,
+    "line": 32,
+    "owner": "QueueModule",
+    "operation": "retry",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/notifications/queue/${encodeSegment(id)}/retry`"
+    ],
+    "method": "POST",
+    "path": "/notifications/queue/:id/retry",
+    "verification": "published runtime call site",
+    "pathExpression": "`/notifications/queue/${encodeSegment(id)}/retry`",
+    "module": "notification",
+    "sdkOperation": "QueueModule.retry"
+  },
+  {
+    "file": "dist/src/notification/queue.js",
+    "line": 36,
     "owner": "QueueModule",
     "operation": "cancel",
     "callee": "this.client.delete",

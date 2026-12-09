@@ -19,7 +19,7 @@ Every audit finding (AUDIT-01 `AUD-0xx`, ARCH-01 `ARCH-F0x`), owner decision and
 | AUD-012 | intentional (see AUDIT-01) | unchanged by design | — | — | n/a |
 | AUD-013 | backend code hidden | `backendCode`, `requiredPermission`; typed policy errors 0.6.0 | ARCH-05/10 | tests | published |
 | AUD-014 | payment API shape differs | recorded as intentional idiomatic difference | ARCH-10 | parity report | documented |
-| AUD-015 | 23 routes without SDK methods | 3 devices added; 11 approved exceptions; **12 pending owner decision** | ARCH-10 parity gate | gate output | **open (owner)** |
+| AUD-015 | 23 routes without SDK methods | 3 devices added; 8 more methods added in 0.7.0; 4 compatibility aliases approved as exceptions (owner, 2026-12-08); parity gate PASS | ARCH-10 parity gate, [route classification](NOTIFICATION_ROUTE_CLASSIFICATION.md) | [parity_gate_070](evidence/parity_gate_070.md); fresh external tests | published 0.7.0 |
 | AUD-016 | optional `referenceId` client-side | required client-side (`invoiceId` accepted where backend accepts) | ARCH-05 | tests | published |
 | AUD-017 | status docs disagreed with Prod | living docs updated per release (status/handover) | ARCH-11 | QA cross-check | see final audit |
 | AUD-018 | Prod binary `vcs.modified=true` | unchanged (untracked VPS artifacts) | — | — | open (low, ops) |
@@ -41,6 +41,10 @@ Every audit finding (AUDIT-01 `AUD-0xx`, ARCH-01 `ARCH-F0x`), owner decision and
 | ARCH-F12 | `parseProjectAndID` bug | fixed | ARCH-03 | test | Prod |
 | ARCH-F13 | JS db ids unencoded | encoded | ARCH-05 | tests | published |
 | ARCH-F14 | broken `backendCode` | fixed | ARCH-05 | tests | published |
+| CLOSURE-01 (new) | notification preferences/devices accepted a caller-chosen user_id (found in the route review) | user-scoped from the token, device ownership, project-wide lists need a trusted key, JSON-only bodies | closure commit `b101644` | `arch08_user_data_test.go`; review H1 fixed; Staging 27/27; Production key-only checks 6/6 | Prod |
+| CLOSURE-02 | key-only reads of a user's payment (transition) | ended (owner decision); `payments.merchant` for signed-in staff | `b101644` | `TestARCH07*`; Production 0 transition reads in 30 days | Prod |
+| CLOSURE-03 | ARCH-14 token aud/typ + per-purpose keys | `pkg/tokenkeys`; legacy accepted until natural expiry | `b101644` | cross-context matrix, HTTP tests, Staging | Prod; legacy-token deadline open (owner) |
+| CLOSURE-04 | F7 realtime ownership, F8 peer-admin protection, would-deny counters, capabilities | implemented | `b101644` | engine and HTTP tests; Staging F7 | Prod |
 | ARCH-13 (new) | dashboard cross-developer access (critical) | project ownership guard | `01e2da9`/`790d099` | tests; Staging 23/23; review | Prod |
 | ARCH-12 (new) | email login data race | strings detached | `1e8d068` | -race ×3 | Prod |
 
@@ -66,6 +70,6 @@ Every audit finding (AUDIT-01 `AUD-0xx`, ARCH-01 `ARCH-F0x`), owner decision and
 | A-compat | ARCH-06 | Prod; removal due 2027-03-31 |
 | B (+0.5.4) | ARCH-07 | Prod; published 0.5.4 |
 | C | ARCH-08 | Prod |
-| D | ARCH-09 | Prod (signed-in browser check pending owner) |
-| E | ARCH-10 | 0.6.0 published; skills 0.6.0 (corrections in progress); parity gate pending owner decision on 12 routes |
-| F | ARCH-11 | final reports; independent QA; Production key-based check pending owner |
+| D | ARCH-09 | Prod; signed-in dashboard check done 2026-12-08 ([report](PRODUCTION_VERIFICATION_REPORT.md)) |
+| E | ARCH-10 | 0.7.0 published (npm + pub.dev); parity gate PASS; skills 0.7.0 in progress |
+| F | ARCH-11 | final reports; independent QA; Production key-based check done (14/14 + 6/6) |

@@ -1,4 +1,4 @@
-> Historical archive evidence for supersosdk 0.5.1. Not verification of 0.5.2, 0.5.3, 0.5.4 or 0.6.0; see [current coverage](../references/coverage.md).
+> Historical archive evidence for supersosdk 0.5.1. Not verification of 0.5.2, 0.5.3, 0.5.4, 0.6.0 or 0.7.0; see [current coverage](../references/coverage.md).
 
 # Published package inventory
 

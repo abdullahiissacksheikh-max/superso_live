@@ -1,42 +1,42 @@
 {
   "skillId": "superso-sdk",
   "sdkPackage": "supersosdk",
-  "sdkVersion": "0.6.0",
-  "skillRevision": 1,
-  "date": "2026-12-08",
+  "sdkVersion": "0.7.0",
+  "skillRevision": 2,
+  "date": "2026-12-09",
   "status": "verified",
   "coverageInventoryVersion": 1,
   "coverageInventory": "inventories/coverage-manifest.json",
   "sourcePackage": {
     "package": "supersosdk",
-    "version": "0.6.0",
-    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.6.0",
-    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.6.0.tgz",
-    "archiveSha256": "0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6",
-    "archiveBytes": 359539,
-    "registryIntegrity": "sha512-BqHsHNe/WuAJuB52WP6Ihcq5t2P4XeMJxdar3H0weepBpdxgO+sITQ6u0cnuXK/AJqMIw2DvJSMamEe027TKIw==",
+    "version": "0.7.0",
+    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.7.0",
+    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.7.0.tgz",
+    "archiveSha256": "e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e",
+    "archiveBytes": 366391,
+    "registryIntegrity": "sha512-IZDml1JFwzsT4sxSX74nbGL4ID+6x7KWEd/Ht0rPDBX5NE7Lr9JQGMdb70pdeshGqUkiqoeQptfVATo+C1Wgcg==",
     "verifiedRegistryDigest": true,
-    "publishedGitHead": "03c3b2d",
+    "publishedGitHead": "395ee80",
     "repository": {
       "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
       "type": "git"
     },
     "canonicalSourceComparison": {
       "scope": "dist/**/*.d.ts",
-      "publishedFiles": 177,
-      "exactMatches": 177,
+      "publishedFiles": 178,
+      "exactMatches": 178,
       "different": [],
       "missingLocally": [],
-      "basis": "bytes compared against canonical supersosdk/dist on 2026-12-08 (local supersosdk at 03c3b2d), no SDK source modified"
+      "basis": "bytes compared against canonical supersosdk/dist on 2026-12-09 (diff -rq of dist trees: 0 differences), no SDK source modified"
     }
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "605bea8124db24ba68676060bb2e4bb2ea4e3f85c93a466fdba763593554640c",
+    "value": "612bf06049d29199902f8729b24f199b53107ca5f340c658ac763419bb024fb4",
     "scope": "Sorted UTF-8 lines: <file sha256>  <relative POSIX path>\\n for every skill file except VERSION.json",
-    "files": 264
+    "files": 266
   },
   "releaseStatus": "verified",
-  "verificationDate": "2026-12-08",
-  "verificationScope": "Exact published 0.6.0 artifact, full static inventories regenerated, strict-typed recipes, offline mocks (21/21); independent review pending; no live provider/device/Production or live policy-enforcement verification"
+  "verificationDate": "2026-12-09",
+  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, strict-typed recipes, offline mocks (22/22); independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revision 2 re-review pending; no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
 }

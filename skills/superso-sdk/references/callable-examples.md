@@ -1306,7 +1306,7 @@ const instance = new DeliveryError(message, status, details);
 
 ## DevicesModule.constructor
 
-Evidence: `dist/src/notification/devices.d.ts:14`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/devices.d.ts:20`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -1320,7 +1320,7 @@ const instance = new DevicesModule(client);
 
 ## DevicesModule.register
 
-Evidence: `dist/src/notification/devices.d.ts:16`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/devices.d.ts:22`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
 
 ```ts
 register(request: DeviceRegisterRequest): Promise<ApiResponse<Device>>;
@@ -1334,7 +1334,7 @@ const result = instance.register(request);
 
 ## DevicesModule.list
 
-Evidence: `dist/src/notification/devices.d.ts:18`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/devices.d.ts:24`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
 
 ```ts
 list(params?: DeviceListParams): Promise<ApiResponse<NotificationPage<Device>>>;
@@ -1348,7 +1348,7 @@ const result = instance.list(params);
 
 ## DevicesModule.update
 
-Evidence: `dist/src/notification/devices.d.ts:20`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/devices.d.ts:26`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
 
 ```ts
 update(deviceId: string, request: DeviceUpdateRequest): Promise<ApiResponse<Device>>;
@@ -1362,7 +1362,7 @@ const result = instance.update(deviceId, request);
 
 ## DevicesModule.unregister
 
-Evidence: `dist/src/notification/devices.d.ts:22`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/devices.d.ts:28`; [exact signature](api/notification/devices.md), [domain guide](notifications.md).
 
 ```ts
 unregister(deviceId: string): Promise<ApiResponse<NotificationActionResult>>;
@@ -4514,6 +4514,48 @@ Inputs: request: BroadcastRequest.
 const result = instance.broadcast(request);
 ```
 
+## NotificationChannelsModule.constructor
+
+Evidence: `dist/src/notification/channels.d.ts:14`; [exact signature](api/notification/channels.md), [domain guide](notifications.md).
+
+```ts
+constructor(client: HttpClient);
+```
+
+Inputs: client: HttpClient.
+
+```ts
+const instance = new NotificationChannelsModule(client);
+```
+
+## NotificationChannelsModule.list
+
+Evidence: `dist/src/notification/channels.d.ts:16`; [exact signature](api/notification/channels.md), [domain guide](notifications.md).
+
+```ts
+list(): Promise<ApiResponse<ChannelDetail[]>>;
+```
+
+Inputs: none.
+
+```ts
+const result = instance.list();
+```
+
+## NotificationChannelsModule.get
+
+Evidence: `dist/src/notification/channels.d.ts:18`; [exact signature](api/notification/channels.md), [domain guide](notifications.md).
+
+```ts
+get(channel: NotificationChannel): Promise<ApiResponse<ChannelDetail>>;
+```
+
+Inputs: channel: NotificationChannel.
+
+```ts
+const result = instance.get(channel);
+```
+
 ## NotificationError.constructor
 
 Evidence: `dist/src/notification/errors.d.ts:18`; [exact signature](api/notification/errors.md), [domain guide](notifications.md).
@@ -4654,9 +4696,37 @@ Inputs: id: string; params: EventHistoryParams.
 const result = instance.getHistory(id, params);
 ```
 
+## NotificationEventsModule.templates
+
+Evidence: `dist/src/notification/events.d.ts:78`; [exact signature](api/notification/events.md), [domain guide](notifications.md).
+
+```ts
+templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+```
+
+Inputs: id: string.
+
+```ts
+const result = instance.templates(id);
+```
+
+## NotificationEventsModule.test
+
+Evidence: `dist/src/notification/events.d.ts:86`; [exact signature](api/notification/events.md), [domain guide](notifications.md).
+
+```ts
+test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
+```
+
+Inputs: id: string; request: EventTestRequest.
+
+```ts
+const result = instance.test(id, request);
+```
+
 ## NotificationModule.constructor
 
-Evidence: `dist/src/notification/notification.d.ts:57`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:60`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -4670,7 +4740,7 @@ const instance = new NotificationModule(client);
 
 ## NotificationModule.send
 
-Evidence: `dist/src/notification/notification.d.ts:59`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:62`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 send(request: NotificationSendRequest): Promise<ApiResponse<NotificationSendResult>>;
@@ -4684,7 +4754,7 @@ const result = instance.send(request);
 
 ## NotificationModule.broadcast
 
-Evidence: `dist/src/notification/notification.d.ts:61`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:64`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 broadcast(request: BroadcastRequest): Promise<ApiResponse<BroadcastResult>>;
@@ -4698,7 +4768,7 @@ const result = instance.broadcast(request);
 
 ## NotificationModule.trigger
 
-Evidence: `dist/src/notification/notification.d.ts:63`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:66`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 trigger(request: TriggerRequest): Promise<ApiResponse<TriggerResult>>;
@@ -4712,7 +4782,7 @@ const result = instance.trigger(request);
 
 ## NotificationModule.triggerEvent
 
-Evidence: `dist/src/notification/notification.d.ts:65`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:68`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 triggerEvent(request: TriggerRequest): Promise<ApiResponse<TriggerResult>>;
@@ -4726,7 +4796,7 @@ const result = instance.triggerEvent(request);
 
 ## NotificationModule.listEvents
 
-Evidence: `dist/src/notification/notification.d.ts:67`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:70`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 listEvents(params?: EventListParams): Promise<ApiResponse<NotificationPage<NotificationEvent>>>;
@@ -4740,7 +4810,7 @@ const result = instance.listEvents(params);
 
 ## NotificationModule.getEvent
 
-Evidence: `dist/src/notification/notification.d.ts:69`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:72`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 getEvent(id: string): Promise<ApiResponse<NotificationEvent>>;
@@ -4754,7 +4824,7 @@ const result = instance.getEvent(id);
 
 ## NotificationModule.createEvent
 
-Evidence: `dist/src/notification/notification.d.ts:77`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:80`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 createEvent(request: EventCreateRequest): Promise<ApiResponse<NotificationEvent>>;
@@ -4768,7 +4838,7 @@ const result = instance.createEvent(request);
 
 ## NotificationModule.updateEvent
 
-Evidence: `dist/src/notification/notification.d.ts:79`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:82`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 updateEvent(id: string, request: EventUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
@@ -4782,7 +4852,7 @@ const result = instance.updateEvent(id, request);
 
 ## NotificationModule.deleteEvent
 
-Evidence: `dist/src/notification/notification.d.ts:81`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:84`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 deleteEvent(id: string): Promise<ApiResponse<NotificationActionResult>>;
@@ -4796,7 +4866,7 @@ const result = instance.deleteEvent(id);
 
 ## NotificationModule.mapTemplates
 
-Evidence: `dist/src/notification/notification.d.ts:87`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:90`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;
@@ -4810,7 +4880,7 @@ const result = instance.mapTemplates(id, templates);
 
 ## NotificationModule.updateStatus
 
-Evidence: `dist/src/notification/notification.d.ts:93`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:96`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
@@ -4824,7 +4894,7 @@ const result = instance.updateStatus(id, request);
 
 ## NotificationModule.getEventHistory
 
-Evidence: `dist/src/notification/notification.d.ts:98`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:101`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 getEventHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;
@@ -4836,9 +4906,37 @@ Inputs: id: string; params: EventHistoryParams.
 const result = instance.getEventHistory(id, params);
 ```
 
+## NotificationModule.getEventTemplates
+
+Evidence: `dist/src/notification/notification.d.ts:106`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+
+```ts
+getEventTemplates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+```
+
+Inputs: id: string.
+
+```ts
+const result = instance.getEventTemplates(id);
+```
+
+## NotificationModule.testEvent
+
+Evidence: `dist/src/notification/notification.d.ts:112`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+
+```ts
+testEvent(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
+```
+
+Inputs: id: string; request: EventTestRequest.
+
+```ts
+const result = instance.testEvent(id, request);
+```
+
 ## NotificationModule.analytics
 
-Evidence: `dist/src/notification/notification.d.ts:100`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/notification.d.ts:114`; [exact signature](api/notification/notification.md), [domain guide](notifications.md).
 
 ```ts
 analytics(params?: AnalyticsParams): Promise<ApiResponse<Analytics>>;
@@ -5762,7 +5860,7 @@ const result = instance.watch(piId, onUpdate, options);
 
 ## PreferencesModule.constructor
 
-Evidence: `dist/src/notification/preferences.d.ts:15`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:22`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -5776,7 +5874,7 @@ const instance = new PreferencesModule(client);
 
 ## PreferencesModule.listAll
 
-Evidence: `dist/src/notification/preferences.d.ts:17`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:29`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 listAll(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
@@ -5790,7 +5888,7 @@ const result = instance.listAll(params);
 
 ## PreferencesModule.list
 
-Evidence: `dist/src/notification/preferences.d.ts:19`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:36`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 list(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
@@ -5804,10 +5902,10 @@ const result = instance.list(params);
 
 ## PreferencesModule.get
 
-Evidence: `dist/src/notification/preferences.d.ts:21`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:42`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
-get(params: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
+get(params?: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
 ```
 
 Inputs: params: PreferenceGetParams.
@@ -5818,10 +5916,10 @@ const result = instance.get(params);
 
 ## PreferencesModule.update
 
-Evidence: `dist/src/notification/preferences.d.ts:23`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:44`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
-update(request: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
+update(request?: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
 ```
 
 Inputs: request: PreferenceUpdateRequest.
@@ -5832,10 +5930,10 @@ const result = instance.update(request);
 
 ## PreferencesModule.reset
 
-Evidence: `dist/src/notification/preferences.d.ts:25`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:46`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
-reset(request: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
+reset(request?: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
 ```
 
 Inputs: request: PreferenceResetRequest.
@@ -5846,7 +5944,7 @@ const result = instance.reset(request);
 
 ## PreferencesModule.defaults
 
-Evidence: `dist/src/notification/preferences.d.ts:27`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:48`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 defaults(): Promise<ApiResponse<NotificationPreference>>;
@@ -5860,7 +5958,7 @@ const result = instance.defaults();
 
 ## PreferencesModule.timezones
 
-Evidence: `dist/src/notification/preferences.d.ts:29`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:50`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 timezones(): Promise<ApiResponse<TimezoneOption[]>>;
@@ -5874,7 +5972,7 @@ const result = instance.timezones();
 
 ## PreferencesModule.frequencies
 
-Evidence: `dist/src/notification/preferences.d.ts:31`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/preferences.d.ts:52`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
 
 ```ts
 frequencies(): Promise<ApiResponse<DeliveryFrequencyOption[]>>;
@@ -5884,6 +5982,48 @@ Inputs: none.
 
 ```ts
 const result = instance.frequencies();
+```
+
+## PreferencesModule.categories
+
+Evidence: `dist/src/notification/preferences.d.ts:60`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+
+```ts
+categories(userId?: string): Promise<ApiResponse<PreferenceCategory[]>>;
+```
+
+Inputs: userId: string.
+
+```ts
+const result = instance.categories(userId);
+```
+
+## PreferencesModule.languages
+
+Evidence: `dist/src/notification/preferences.d.ts:62`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+
+```ts
+languages(): Promise<ApiResponse<LanguageOption[]>>;
+```
+
+Inputs: none.
+
+```ts
+const result = instance.languages();
+```
+
+## PreferencesModule.preview
+
+Evidence: `dist/src/notification/preferences.d.ts:69`; [exact signature](api/notification/preferences.md), [domain guide](notifications.md).
+
+```ts
+preview(request?: PreferencePreviewRequest): Promise<ApiResponse<PreferencePreviewResult>>;
+```
+
+Inputs: request: PreferencePreviewRequest.
+
+```ts
+const result = instance.preview(request);
 ```
 
 ## PresenceModule.constructor
@@ -6432,9 +6572,23 @@ Inputs: params: QueueListParams.
 const result = instance.list(params);
 ```
 
+## QueueModule.retry
+
+Evidence: `dist/src/notification/queue.d.ts:27`; [exact signature](api/notification/queue.md), [domain guide](notifications.md).
+
+```ts
+retry(id: string): Promise<ApiResponse<null>>;
+```
+
+Inputs: id: string.
+
+```ts
+const result = instance.retry(id);
+```
+
 ## QueueModule.cancel
 
-Evidence: `dist/src/notification/queue.d.ts:23`; [exact signature](api/notification/queue.md), [domain guide](notifications.md).
+Evidence: `dist/src/notification/queue.d.ts:29`; [exact signature](api/notification/queue.md), [domain guide](notifications.md).
 
 ```ts
 cancel(id: string): Promise<ApiResponse<NotificationActionResult>>;
@@ -11624,6 +11778,22 @@ Inputs: operation: () => Promise<T>; ErrorClass: NotificationErrorConstructor.
 
 ```ts
 const result = withNotificationErrors(operation, ErrorClass);
+```
+
+## withOptionalUserId
+
+Evidence: `dist/src/notification/client.d.ts:22`; [exact signature](api/notification/client.md), [domain guide](notifications.md).
+
+```ts
+export declare function withOptionalUserId<T extends {
+    user_id?: string;
+}>(body: T): T;
+```
+
+Inputs: body: T.
+
+```ts
+const result = withOptionalUserId(body);
 ```
 
 ## withPaymentErrors

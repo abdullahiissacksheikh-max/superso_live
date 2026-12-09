@@ -2461,7 +2461,7 @@
     "owner": "DevicesModule",
     "name": "constructor",
     "file": "dist/src/notification/devices.d.ts",
-    "line": 14,
+    "line": 20,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -2484,7 +2484,7 @@
     "owner": "DevicesModule",
     "name": "register",
     "file": "dist/src/notification/devices.d.ts",
-    "line": 16,
+    "line": 22,
     "kind": "MethodDeclaration",
     "signature": "register(request: DeviceRegisterRequest): Promise<ApiResponse<Device>>;",
     "optional": false,
@@ -2507,7 +2507,7 @@
     "owner": "DevicesModule",
     "name": "list",
     "file": "dist/src/notification/devices.d.ts",
-    "line": 18,
+    "line": 24,
     "kind": "MethodDeclaration",
     "signature": "list(params?: DeviceListParams): Promise<ApiResponse<NotificationPage<Device>>>;",
     "optional": false,
@@ -2530,7 +2530,7 @@
     "owner": "DevicesModule",
     "name": "update",
     "file": "dist/src/notification/devices.d.ts",
-    "line": 20,
+    "line": 26,
     "kind": "MethodDeclaration",
     "signature": "update(deviceId: string, request: DeviceUpdateRequest): Promise<ApiResponse<Device>>;",
     "optional": false,
@@ -2560,7 +2560,7 @@
     "owner": "DevicesModule",
     "name": "unregister",
     "file": "dist/src/notification/devices.d.ts",
-    "line": 22,
+    "line": 28,
     "kind": "MethodDeclaration",
     "signature": "unregister(deviceId: string): Promise<ApiResponse<NotificationActionResult>>;",
     "optional": false,
@@ -8909,6 +8909,67 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "NotificationChannelsModule",
+    "name": "constructor",
+    "file": "dist/src/notification/channels.d.ts",
+    "line": 14,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      }
+    ],
+    "returnType": "NotificationChannelsModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "NotificationChannelsModule",
+    "name": "list",
+    "file": "dist/src/notification/channels.d.ts",
+    "line": 16,
+    "kind": "MethodDeclaration",
+    "signature": "list(): Promise<ApiResponse<ChannelDetail[]>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [],
+    "returnType": "Promise<ApiResponse<ChannelDetail[]>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "NotificationChannelsModule",
+    "name": "get",
+    "file": "dist/src/notification/channels.d.ts",
+    "line": 18,
+    "kind": "MethodDeclaration",
+    "signature": "get(channel: NotificationChannel): Promise<ApiResponse<ChannelDetail>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "channel",
+        "type": "NotificationChannel",
+        "optional": false,
+        "rest": false,
+        "declaration": "channel: NotificationChannel"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<ChannelDetail>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "NotificationError",
     "name": "constructor",
     "file": "dist/src/notification/errors.d.ts",
@@ -9188,10 +9249,63 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "NotificationEventsModule",
+    "name": "templates",
+    "file": "dist/src/notification/events.d.ts",
+    "line": 78,
+    "kind": "MethodDeclaration",
+    "signature": "templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "id: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<EventTemplatesResult>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "NotificationEventsModule",
+    "name": "test",
+    "file": "dist/src/notification/events.d.ts",
+    "line": 86,
+    "kind": "MethodDeclaration",
+    "signature": "test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "id: string"
+      },
+      {
+        "name": "request",
+        "type": "EventTestRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "request: EventTestRequest"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<TriggerResult>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "NotificationModule",
     "name": "constructor",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 57,
+    "line": 60,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -9214,7 +9328,7 @@
     "owner": "NotificationModule",
     "name": "send",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 59,
+    "line": 62,
     "kind": "MethodDeclaration",
     "signature": "send(request: NotificationSendRequest): Promise<ApiResponse<NotificationSendResult>>;",
     "optional": false,
@@ -9237,7 +9351,7 @@
     "owner": "NotificationModule",
     "name": "broadcast",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 61,
+    "line": 64,
     "kind": "MethodDeclaration",
     "signature": "broadcast(request: BroadcastRequest): Promise<ApiResponse<BroadcastResult>>;",
     "optional": false,
@@ -9260,7 +9374,7 @@
     "owner": "NotificationModule",
     "name": "trigger",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 63,
+    "line": 66,
     "kind": "MethodDeclaration",
     "signature": "trigger(request: TriggerRequest): Promise<ApiResponse<TriggerResult>>;",
     "optional": false,
@@ -9283,7 +9397,7 @@
     "owner": "NotificationModule",
     "name": "triggerEvent",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 65,
+    "line": 68,
     "kind": "MethodDeclaration",
     "signature": "triggerEvent(request: TriggerRequest): Promise<ApiResponse<TriggerResult>>;",
     "optional": false,
@@ -9306,7 +9420,7 @@
     "owner": "NotificationModule",
     "name": "listEvents",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 67,
+    "line": 70,
     "kind": "MethodDeclaration",
     "signature": "listEvents(params?: EventListParams): Promise<ApiResponse<NotificationPage<NotificationEvent>>>;",
     "optional": false,
@@ -9329,7 +9443,7 @@
     "owner": "NotificationModule",
     "name": "getEvent",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 69,
+    "line": 72,
     "kind": "MethodDeclaration",
     "signature": "getEvent(id: string): Promise<ApiResponse<NotificationEvent>>;",
     "optional": false,
@@ -9352,7 +9466,7 @@
     "owner": "NotificationModule",
     "name": "createEvent",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 77,
+    "line": 80,
     "kind": "MethodDeclaration",
     "signature": "createEvent(request: EventCreateRequest): Promise<ApiResponse<NotificationEvent>>;",
     "optional": false,
@@ -9375,7 +9489,7 @@
     "owner": "NotificationModule",
     "name": "updateEvent",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 79,
+    "line": 82,
     "kind": "MethodDeclaration",
     "signature": "updateEvent(id: string, request: EventUpdateRequest): Promise<ApiResponse<NotificationEvent>>;",
     "optional": false,
@@ -9405,7 +9519,7 @@
     "owner": "NotificationModule",
     "name": "deleteEvent",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 81,
+    "line": 84,
     "kind": "MethodDeclaration",
     "signature": "deleteEvent(id: string): Promise<ApiResponse<NotificationActionResult>>;",
     "optional": false,
@@ -9428,7 +9542,7 @@
     "owner": "NotificationModule",
     "name": "mapTemplates",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 87,
+    "line": 90,
     "kind": "MethodDeclaration",
     "signature": "mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;",
     "optional": false,
@@ -9458,7 +9572,7 @@
     "owner": "NotificationModule",
     "name": "updateStatus",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 93,
+    "line": 96,
     "kind": "MethodDeclaration",
     "signature": "updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;",
     "optional": false,
@@ -9488,7 +9602,7 @@
     "owner": "NotificationModule",
     "name": "getEventHistory",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 98,
+    "line": 101,
     "kind": "MethodDeclaration",
     "signature": "getEventHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;",
     "optional": false,
@@ -9516,9 +9630,62 @@
   },
   {
     "owner": "NotificationModule",
+    "name": "getEventTemplates",
+    "file": "dist/src/notification/notification.d.ts",
+    "line": 106,
+    "kind": "MethodDeclaration",
+    "signature": "getEventTemplates(id: string): Promise<ApiResponse<EventTemplatesResult>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "id: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<EventTemplatesResult>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "NotificationModule",
+    "name": "testEvent",
+    "file": "dist/src/notification/notification.d.ts",
+    "line": 112,
+    "kind": "MethodDeclaration",
+    "signature": "testEvent(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "id: string"
+      },
+      {
+        "name": "request",
+        "type": "EventTestRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "request: EventTestRequest"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<TriggerResult>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "NotificationModule",
     "name": "analytics",
     "file": "dist/src/notification/notification.d.ts",
-    "line": 100,
+    "line": 114,
     "kind": "MethodDeclaration",
     "signature": "analytics(params?: AnalyticsParams): Promise<ApiResponse<Analytics>>;",
     "optional": false,
@@ -11461,7 +11628,7 @@
     "owner": "PreferencesModule",
     "name": "constructor",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 15,
+    "line": 22,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -11484,7 +11651,7 @@
     "owner": "PreferencesModule",
     "name": "listAll",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 17,
+    "line": 29,
     "kind": "MethodDeclaration",
     "signature": "listAll(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;",
     "optional": false,
@@ -11507,7 +11674,7 @@
     "owner": "PreferencesModule",
     "name": "list",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 19,
+    "line": 36,
     "kind": "MethodDeclaration",
     "signature": "list(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;",
     "optional": false,
@@ -11530,18 +11697,18 @@
     "owner": "PreferencesModule",
     "name": "get",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 21,
+    "line": 42,
     "kind": "MethodDeclaration",
-    "signature": "get(params: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;",
+    "signature": "get(params?: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;",
     "optional": false,
     "static": false,
     "parameters": [
       {
         "name": "params",
         "type": "PreferenceGetParams",
-        "optional": false,
+        "optional": true,
         "rest": false,
-        "declaration": "params: PreferenceGetParams"
+        "declaration": "params?: PreferenceGetParams"
       }
     ],
     "returnType": "Promise<ApiResponse<NotificationPreference>>",
@@ -11553,18 +11720,18 @@
     "owner": "PreferencesModule",
     "name": "update",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 23,
+    "line": 44,
     "kind": "MethodDeclaration",
-    "signature": "update(request: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;",
+    "signature": "update(request?: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;",
     "optional": false,
     "static": false,
     "parameters": [
       {
         "name": "request",
         "type": "PreferenceUpdateRequest",
-        "optional": false,
+        "optional": true,
         "rest": false,
-        "declaration": "request: PreferenceUpdateRequest"
+        "declaration": "request?: PreferenceUpdateRequest"
       }
     ],
     "returnType": "Promise<ApiResponse<NotificationPreference>>",
@@ -11576,18 +11743,18 @@
     "owner": "PreferencesModule",
     "name": "reset",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 25,
+    "line": 46,
     "kind": "MethodDeclaration",
-    "signature": "reset(request: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;",
+    "signature": "reset(request?: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;",
     "optional": false,
     "static": false,
     "parameters": [
       {
         "name": "request",
         "type": "PreferenceResetRequest",
-        "optional": false,
+        "optional": true,
         "rest": false,
-        "declaration": "request: PreferenceResetRequest"
+        "declaration": "request?: PreferenceResetRequest"
       }
     ],
     "returnType": "Promise<ApiResponse<PreferenceResetResult>>",
@@ -11599,7 +11766,7 @@
     "owner": "PreferencesModule",
     "name": "defaults",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 27,
+    "line": 48,
     "kind": "MethodDeclaration",
     "signature": "defaults(): Promise<ApiResponse<NotificationPreference>>;",
     "optional": false,
@@ -11614,7 +11781,7 @@
     "owner": "PreferencesModule",
     "name": "timezones",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 29,
+    "line": 50,
     "kind": "MethodDeclaration",
     "signature": "timezones(): Promise<ApiResponse<TimezoneOption[]>>;",
     "optional": false,
@@ -11629,13 +11796,74 @@
     "owner": "PreferencesModule",
     "name": "frequencies",
     "file": "dist/src/notification/preferences.d.ts",
-    "line": 31,
+    "line": 52,
     "kind": "MethodDeclaration",
     "signature": "frequencies(): Promise<ApiResponse<DeliveryFrequencyOption[]>>;",
     "optional": false,
     "static": false,
     "parameters": [],
     "returnType": "Promise<ApiResponse<DeliveryFrequencyOption[]>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PreferencesModule",
+    "name": "categories",
+    "file": "dist/src/notification/preferences.d.ts",
+    "line": 60,
+    "kind": "MethodDeclaration",
+    "signature": "categories(userId?: string): Promise<ApiResponse<PreferenceCategory[]>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "userId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "userId?: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<PreferenceCategory[]>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PreferencesModule",
+    "name": "languages",
+    "file": "dist/src/notification/preferences.d.ts",
+    "line": 62,
+    "kind": "MethodDeclaration",
+    "signature": "languages(): Promise<ApiResponse<LanguageOption[]>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [],
+    "returnType": "Promise<ApiResponse<LanguageOption[]>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PreferencesModule",
+    "name": "preview",
+    "file": "dist/src/notification/preferences.d.ts",
+    "line": 69,
+    "kind": "MethodDeclaration",
+    "signature": "preview(request?: PreferencePreviewRequest): Promise<ApiResponse<PreferencePreviewResult>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "request",
+        "type": "PreferencePreviewRequest",
+        "optional": true,
+        "rest": false,
+        "declaration": "request?: PreferencePreviewRequest"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<PreferencePreviewResult>>",
     "visibility": "public",
     "runtime": true,
     "verification": "published declaration and runtime member"
@@ -12706,9 +12934,32 @@
   },
   {
     "owner": "QueueModule",
+    "name": "retry",
+    "file": "dist/src/notification/queue.d.ts",
+    "line": 27,
+    "kind": "MethodDeclaration",
+    "signature": "retry(id: string): Promise<ApiResponse<null>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "id: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<null>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "QueueModule",
     "name": "cancel",
     "file": "dist/src/notification/queue.d.ts",
-    "line": 23,
+    "line": 29,
     "kind": "MethodDeclaration",
     "signature": "cancel(id: string): Promise<ApiResponse<NotificationActionResult>>;",
     "optional": false,

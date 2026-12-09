@@ -7146,14 +7146,14 @@
     "name": "DevicesModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 920,
+    "line": 988,
     "signature": "class DevicesModule",
     "members": [
       {
         "name": "DevicesModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 922,
+        "line": 990,
         "signature": "const DevicesModule(this._client)",
         "owner": "DevicesModule",
         "parameters": [
@@ -7170,18 +7170,18 @@
         "name": "register",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 930,
-        "signature": "Future<ApiResponse<NotificationDevice>> register({\n    required String userId,\n    required String deviceToken,\n    required DevicePlatform platform,\n    DeviceProviderName? provider,\n    String? appVersion,\n    String? deviceModel,\n  })",
+        "line": 999,
+        "signature": "Future<ApiResponse<NotificationDevice>> register({\n    String? userId,\n    required String deviceToken,\n    required DevicePlatform platform,\n    DeviceProviderName? provider,\n    String? appVersion,\n    String? deviceModel,\n  })",
         "owner": "DevicesModule",
         "static": false,
         "returnType": "Future<ApiResponse<NotificationDevice>>",
         "parameters": [
           {
             "name": "userId",
-            "signature": "required String userId",
-            "type": "String",
+            "signature": "String? userId",
+            "type": "String?",
             "named": true,
-            "required": true
+            "required": false
           },
           {
             "name": "deviceToken",
@@ -7224,7 +7224,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 960,
+        "line": 1030,
         "signature": "Future<ApiResponse<NotificationPage<NotificationDevice>>> list({\n    String? userId,\n    int? limit,\n    int? offset,\n  })",
         "owner": "DevicesModule",
         "static": false,
@@ -7257,7 +7257,7 @@
         "name": "update",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 984,
+        "line": 1054,
         "signature": "Future<ApiResponse<NotificationDevice>> update(\n    String deviceId, {\n    String? deviceToken,\n    String? appVersion,\n    String? deviceModel,\n  })",
         "owner": "DevicesModule",
         "static": false,
@@ -7297,7 +7297,7 @@
         "name": "unregister",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1004,
+        "line": 1075,
         "signature": "Future<ApiResponse<void>> unregister(String deviceId)",
         "owner": "DevicesModule",
         "static": false,
@@ -8016,14 +8016,14 @@
     "name": "EventError",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 49,
+    "line": 50,
     "signature": "class EventError extends NotificationError",
     "members": [
       {
         "name": "EventError",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 51,
+        "line": 52,
         "signature": "const EventError(\n    String message, [\n    int? status,\n    Object? details,\n  ])",
         "owner": "EventError",
         "parameters": [
@@ -8340,17 +8340,104 @@
     ]
   },
   {
+    "name": "EventTemplateMappingList",
+    "kind": "class",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1494,
+    "signature": "class EventTemplateMappingList",
+    "annotations": [
+      "@immutable"
+    ],
+    "members": [
+      {
+        "name": "EventTemplateMappingList",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1496,
+        "signature": "const EventTemplateMappingList({required this.items, required this.total})",
+        "owner": "EventTemplateMappingList",
+        "parameters": [
+          {
+            "name": "items",
+            "signature": "required this.items",
+            "type": "List<EventTemplateMapping>",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "total",
+            "signature": "required this.total",
+            "type": "int",
+            "named": true,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "EventTemplateMappingList.fromJson",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1499,
+        "signature": "factory EventTemplateMappingList.fromJson(Map<String, dynamic>? json)",
+        "owner": "EventTemplateMappingList",
+        "parameters": [
+          {
+            "name": "json",
+            "signature": "Map<String, dynamic>? json",
+            "type": "Map<String, dynamic>?",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "items",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1511,
+        "signature": "final List<EventTemplateMapping> items",
+        "owner": "EventTemplateMappingList",
+        "static": false,
+        "type": "List<EventTemplateMapping>"
+      },
+      {
+        "name": "total",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1514,
+        "signature": "final int total",
+        "owner": "EventTemplateMappingList",
+        "static": false,
+        "type": "int"
+      },
+      {
+        "name": "toString",
+        "kind": "method",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1517,
+        "signature": "String toString()",
+        "owner": "EventTemplateMappingList",
+        "static": false,
+        "returnType": "String",
+        "annotations": [
+          "@override"
+        ],
+        "parameters": []
+      }
+    ]
+  },
+  {
     "name": "EventsModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 510,
+    "line": 511,
     "signature": "class EventsModule",
     "members": [
       {
         "name": "EventsModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 512,
+        "line": 513,
         "signature": "const EventsModule(this._client)",
         "owner": "EventsModule",
         "parameters": [
@@ -8367,7 +8454,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 517,
+        "line": 518,
         "signature": "Future<ApiResponse<NotificationEventPage>> list({\n    bool? isActive,\n    String? category,\n    int? limit,\n    int? offset,\n  })",
         "owner": "EventsModule",
         "static": false,
@@ -8407,7 +8494,7 @@
         "name": "get",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 543,
+        "line": 544,
         "signature": "Future<ApiResponse<NotificationEvent>> get(String id)",
         "owner": "EventsModule",
         "static": false,
@@ -8426,7 +8513,7 @@
         "name": "create",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 556,
+        "line": 557,
         "signature": "Future<ApiResponse<NotificationEvent>> create({\n    required String eventKey,\n    required String name,\n    String? description,\n    String? category,\n    bool? isActive,\n    List<EventTemplateMapping>? templates,\n  })",
         "owner": "EventsModule",
         "static": false,
@@ -8480,7 +8567,7 @@
         "name": "update",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 587,
+        "line": 588,
         "signature": "Future<ApiResponse<NotificationEvent>> update(\n    String id, {\n    String? name,\n    String? description,\n    String? category,\n    bool? isActive,\n    List<EventTemplateMapping>? templates,\n  })",
         "owner": "EventsModule",
         "static": false,
@@ -8534,7 +8621,7 @@
         "name": "delete",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 613,
+        "line": 614,
         "signature": "Future<ApiResponse<void>> delete(String id)",
         "owner": "EventsModule",
         "static": false,
@@ -8553,7 +8640,7 @@
         "name": "mapTemplates",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 625,
+        "line": 626,
         "signature": "Future<ApiResponse<List<EventTemplateMapping>>> mapTemplates(\n    String id,\n    List<EventTemplateMapping> templates,\n  )",
         "owner": "EventsModule",
         "static": false,
@@ -8579,7 +8666,7 @@
         "name": "updateStatus",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 652,
+        "line": 653,
         "signature": "Future<ApiResponse<NotificationEvent>> updateStatus(String id, bool active)",
         "owner": "EventsModule",
         "static": false,
@@ -8605,7 +8692,7 @@
         "name": "getHistory",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 666,
+        "line": 667,
         "signature": "Future<ApiResponse<EventHistoryResult>> getHistory(\n    String id, {\n    int? limit,\n    int? offset,\n  })",
         "owner": "EventsModule",
         "static": false,
@@ -8629,6 +8716,79 @@
             "name": "offset",
             "signature": "int? offset",
             "type": "int?",
+            "named": true,
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": "templates",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 687,
+        "signature": "Future<ApiResponse<EventTemplateMappingList>> templates(String id)",
+        "owner": "EventsModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<EventTemplateMappingList>>",
+        "parameters": [
+          {
+            "name": "id",
+            "signature": "String id",
+            "type": "String",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "test",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 703,
+        "signature": "Future<ApiResponse<NotificationSendResult>> test(\n    String id, {\n    required String recipientId,\n    String? recipientRef,\n    Map<String, dynamic>? context,\n    List<NotificationChannel>? channels,\n    bool? dryRun,\n  })",
+        "owner": "EventsModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<NotificationSendResult>>",
+        "parameters": [
+          {
+            "name": "id",
+            "signature": "String id",
+            "type": "String",
+            "named": false,
+            "required": true
+          },
+          {
+            "name": "recipientId",
+            "signature": "required String recipientId",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "recipientRef",
+            "signature": "String? recipientRef",
+            "type": "String?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "context",
+            "signature": "Map<String, dynamic>? context",
+            "type": "Map<String, dynamic>?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "channels",
+            "signature": "List<NotificationChannel>? channels",
+            "type": "List<NotificationChannel>?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "dryRun",
+            "signature": "bool? dryRun",
+            "type": "bool?",
             "named": true,
             "required": false
           }
@@ -10265,14 +10425,14 @@
     "name": "InboxModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 107,
+    "line": 108,
     "signature": "class InboxModule",
     "members": [
       {
         "name": "InboxModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 109,
+        "line": 110,
         "signature": "const InboxModule(this._client)",
         "owner": "InboxModule",
         "parameters": [
@@ -10289,7 +10449,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 115,
+        "line": 116,
         "signature": "Future<ApiResponse<InboxList>> list({\n    String? userId,\n    int? limit,\n    int? offset,\n    bool? unread,\n    bool? archived,\n    bool? starred,\n    String? category,\n    String? search,\n    InboxSort? sort,\n    String? createdAfter,\n    String? createdBefore,\n  })",
         "owner": "InboxModule",
         "static": false,
@@ -10378,7 +10538,7 @@
         "name": "listAll",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 153,
+        "line": 154,
         "signature": "Future<ApiResponse<InboxList>> listAll({\n    int? limit,\n    int? offset,\n    bool? unread,\n    bool? archived,\n    bool? starred,\n    String? category,\n    String? search,\n    InboxSort? sort,\n  })",
         "owner": "InboxModule",
         "static": false,
@@ -10446,7 +10606,7 @@
         "name": "get",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 184,
+        "line": 185,
         "signature": "Future<ApiResponse<InboxItem>> get(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10465,7 +10625,7 @@
         "name": "read",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 187,
+        "line": 188,
         "signature": "Future<ApiResponse<InboxItem>> read(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10484,7 +10644,7 @@
         "name": "unread",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 190,
+        "line": 191,
         "signature": "Future<ApiResponse<InboxItem>> unread(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10503,7 +10663,7 @@
         "name": "archive",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 194,
+        "line": 195,
         "signature": "Future<ApiResponse<InboxItem>> archive(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10522,7 +10682,7 @@
         "name": "restore",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 198,
+        "line": 199,
         "signature": "Future<ApiResponse<InboxItem>> restore(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10541,7 +10701,7 @@
         "name": "star",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 202,
+        "line": 203,
         "signature": "Future<ApiResponse<InboxItem>> star(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10560,7 +10720,7 @@
         "name": "unstar",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 205,
+        "line": 206,
         "signature": "Future<ApiResponse<InboxItem>> unstar(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10579,7 +10739,7 @@
         "name": "click",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 209,
+        "line": 210,
         "signature": "Future<ApiResponse<InboxItem>> click(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10598,7 +10758,7 @@
         "name": "readAll",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 215,
+        "line": 216,
         "signature": "Future<ApiResponse<void>> readAll([String? userId])",
         "owner": "InboxModule",
         "static": false,
@@ -10617,7 +10777,7 @@
         "name": "archiveAll",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 228,
+        "line": 229,
         "signature": "Future<ApiResponse<void>> archiveAll([String? userId])",
         "owner": "InboxModule",
         "static": false,
@@ -10636,7 +10796,7 @@
         "name": "delete",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 239,
+        "line": 240,
         "signature": "Future<ApiResponse<void>> delete(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10655,7 +10815,7 @@
         "name": "deletePermanent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 249,
+        "line": 250,
         "signature": "Future<ApiResponse<void>> deletePermanent(String id)",
         "owner": "InboxModule",
         "static": false,
@@ -10674,7 +10834,7 @@
         "name": "deleteAll",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 261,
+        "line": 262,
         "signature": "Future<ApiResponse<void>> deleteAll([String? userId])",
         "owner": "InboxModule",
         "static": false,
@@ -10693,7 +10853,7 @@
         "name": "count",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 272,
+        "line": 273,
         "signature": "Future<ApiResponse<InboxCounts>> count({String? userId})",
         "owner": "InboxModule",
         "static": false,
@@ -10712,7 +10872,7 @@
         "name": "categories",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 283,
+        "line": 284,
         "signature": "Future<ApiResponse<List<String>>> categories({String? userId})",
         "owner": "InboxModule",
         "static": false,
@@ -10731,7 +10891,7 @@
         "name": "history",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 304,
+        "line": 305,
         "signature": "Future<ApiResponse<InboxList>> history({\n    String? userId,\n    int? limit,\n    int? offset,\n  })",
         "owner": "InboxModule",
         "static": false,
@@ -10764,7 +10924,7 @@
         "name": "search",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 325,
+        "line": 326,
         "signature": "Future<ApiResponse<InboxList>> search(\n    String query, {\n    String? userId,\n    int? limit,\n    int? offset,\n  })",
         "owner": "InboxModule",
         "static": false,
@@ -24609,6 +24769,183 @@
     ]
   },
   {
+    "name": "NotificationChannelDetail",
+    "kind": "class",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1628,
+    "signature": "class NotificationChannelDetail",
+    "annotations": [
+      "@immutable"
+    ],
+    "members": [
+      {
+        "name": "NotificationChannelDetail",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1630,
+        "signature": "const NotificationChannelDetail({\n    required this.channel,\n    required this.name,\n    required this.description,\n    required this.enabled,\n  })",
+        "owner": "NotificationChannelDetail",
+        "parameters": [
+          {
+            "name": "channel",
+            "signature": "required this.channel",
+            "type": "NotificationChannel",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "name",
+            "signature": "required this.name",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "description",
+            "signature": "required this.description",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "enabled",
+            "signature": "required this.enabled",
+            "type": "bool",
+            "named": true,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "NotificationChannelDetail.fromJson",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1638,
+        "signature": "factory NotificationChannelDetail.fromJson(Map<String, dynamic>? json)",
+        "owner": "NotificationChannelDetail",
+        "parameters": [
+          {
+            "name": "json",
+            "signature": "Map<String, dynamic>? json",
+            "type": "Map<String, dynamic>?",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "channel",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1647,
+        "signature": "final NotificationChannel channel",
+        "owner": "NotificationChannelDetail",
+        "static": false,
+        "type": "NotificationChannel"
+      },
+      {
+        "name": "name",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1650,
+        "signature": "final String name",
+        "owner": "NotificationChannelDetail",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "description",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1653,
+        "signature": "final String description",
+        "owner": "NotificationChannelDetail",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "enabled",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1656,
+        "signature": "final bool enabled",
+        "owner": "NotificationChannelDetail",
+        "static": false,
+        "type": "bool"
+      },
+      {
+        "name": "toString",
+        "kind": "method",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1659,
+        "signature": "String toString()",
+        "owner": "NotificationChannelDetail",
+        "static": false,
+        "returnType": "String",
+        "annotations": [
+          "@override"
+        ],
+        "parameters": []
+      }
+    ]
+  },
+  {
+    "name": "NotificationChannelsModule",
+    "kind": "class",
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1369,
+    "signature": "class NotificationChannelsModule",
+    "members": [
+      {
+        "name": "NotificationChannelsModule",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1371,
+        "signature": "const NotificationChannelsModule(this._client)",
+        "owner": "NotificationChannelsModule",
+        "parameters": [
+          {
+            "name": "_client",
+            "signature": "this._client",
+            "type": "SupersoHttpClient",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "list",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1376,
+        "signature": "Future<ApiResponse<List<NotificationChannelDetail>>> list()",
+        "owner": "NotificationChannelsModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<List<NotificationChannelDetail>>>",
+        "parameters": []
+      },
+      {
+        "name": "get",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1389,
+        "signature": "Future<ApiResponse<NotificationChannelDetail>> get(\n      NotificationChannel channel)",
+        "owner": "NotificationChannelsModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<NotificationChannelDetail>>",
+        "parameters": [
+          {
+            "name": "channel",
+            "signature": "NotificationChannel channel",
+            "type": "NotificationChannel",
+            "named": false,
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
     "name": "NotificationDevice",
     "kind": "class",
     "file": "lib/src/notification/notification_types.dart",
@@ -24852,14 +25189,14 @@
     "name": "NotificationError",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 15,
+    "line": 16,
     "signature": "class NotificationError extends SupersoError",
     "members": [
       {
         "name": "NotificationError",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 17,
+        "line": 18,
         "signature": "const NotificationError(\n    String message, {\n    int? status,\n    String? code,\n    Object? details,\n  })",
         "owner": "NotificationError",
         "parameters": [
@@ -25177,17 +25514,104 @@
     "signature": "typedef NotificationEventPage = NotificationPage<NotificationEvent>;"
   },
   {
+    "name": "NotificationLanguageOption",
+    "kind": "class",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1556,
+    "signature": "class NotificationLanguageOption",
+    "annotations": [
+      "@immutable"
+    ],
+    "members": [
+      {
+        "name": "NotificationLanguageOption",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1558,
+        "signature": "const NotificationLanguageOption({required this.value, required this.label})",
+        "owner": "NotificationLanguageOption",
+        "parameters": [
+          {
+            "name": "value",
+            "signature": "required this.value",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "label",
+            "signature": "required this.label",
+            "type": "String",
+            "named": true,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "NotificationLanguageOption.fromJson",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1561,
+        "signature": "factory NotificationLanguageOption.fromJson(Map<String, dynamic> json)",
+        "owner": "NotificationLanguageOption",
+        "parameters": [
+          {
+            "name": "json",
+            "signature": "Map<String, dynamic> json",
+            "type": "Map<String, dynamic>",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "value",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1568,
+        "signature": "final String value",
+        "owner": "NotificationLanguageOption",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "label",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1571,
+        "signature": "final String label",
+        "owner": "NotificationLanguageOption",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "toString",
+        "kind": "method",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1574,
+        "signature": "String toString()",
+        "owner": "NotificationLanguageOption",
+        "static": false,
+        "returnType": "String",
+        "annotations": [
+          "@override"
+        ],
+        "parameters": []
+      }
+    ]
+  },
+  {
     "name": "NotificationModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1284,
+    "line": 1471,
     "signature": "class NotificationModule implements SdkModule",
     "members": [
       {
         "name": "NotificationModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1286,
+        "line": 1473,
         "signature": "NotificationModule(this.client)",
         "owner": "NotificationModule",
         "parameters": [
@@ -25204,7 +25628,7 @@
         "name": "client",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1297,
+        "line": 1485,
         "signature": "final SupersoHttpClient client",
         "owner": "NotificationModule",
         "static": false,
@@ -25217,7 +25641,7 @@
         "name": "inbox",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1300,
+        "line": 1488,
         "signature": "final InboxModule inbox",
         "owner": "NotificationModule",
         "static": false,
@@ -25227,7 +25651,7 @@
         "name": "templates",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1303,
+        "line": 1491,
         "signature": "final TemplatesModule templates",
         "owner": "NotificationModule",
         "static": false,
@@ -25237,7 +25661,7 @@
         "name": "schedules",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1313,
+        "line": 1501,
         "signature": "final SchedulesModule schedules",
         "owner": "NotificationModule",
         "static": false,
@@ -25247,7 +25671,7 @@
         "name": "queue",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1316,
+        "line": 1504,
         "signature": "final QueueModule queue",
         "owner": "NotificationModule",
         "static": false,
@@ -25257,7 +25681,7 @@
         "name": "devices",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1319,
+        "line": 1507,
         "signature": "final DevicesModule devices",
         "owner": "NotificationModule",
         "static": false,
@@ -25267,17 +25691,27 @@
         "name": "preferences",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1322,
+        "line": 1510,
         "signature": "final PreferencesModule preferences",
         "owner": "NotificationModule",
         "static": false,
         "type": "PreferencesModule"
       },
       {
+        "name": "channels",
+        "kind": "field",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1513,
+        "signature": "final NotificationChannelsModule channels",
+        "owner": "NotificationModule",
+        "static": false,
+        "type": "NotificationChannelsModule"
+      },
+      {
         "name": "providers",
         "kind": "field",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1325,
+        "line": 1516,
         "signature": "final ProvidersModule providers",
         "owner": "NotificationModule",
         "static": false,
@@ -25287,7 +25721,7 @@
         "name": "send",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1333,
+        "line": 1524,
         "signature": "Future<ApiResponse<NotificationSendResult>> send({\n    required NotificationChannel channel,\n    required String recipientId,\n    String? recipientRef,\n    String? templateId,\n    String? title,\n    String? body,\n    Map<String, dynamic>? variables,\n    Map<String, dynamic>? context,\n    String? actionUrl,\n    String? imageUrl,\n    String? icon,\n    String? category,\n    String? scheduledFor,\n    Map<String, dynamic>? metadata,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25397,7 +25831,7 @@
         "name": "broadcast",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1382,
+        "line": 1573,
         "signature": "Future<ApiResponse<NotificationSendResult>> broadcast({\n    required NotificationChannel channel,\n    BroadcastTargetMode? targetMode,\n    List<String>? recipientIds,\n    String? templateId,\n    String? title,\n    String? body,\n    Map<String, dynamic>? variables,\n    Map<String, dynamic>? metadata,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25465,7 +25899,7 @@
         "name": "trigger",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1426,
+        "line": 1617,
         "signature": "Future<ApiResponse<NotificationSendResult>> trigger({\n    required String eventKey,\n    required String recipientId,\n    String? recipientRef,\n    Map<String, dynamic>? context,\n    bool? dryRun,\n    List<NotificationChannel>? channels,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25519,7 +25953,7 @@
         "name": "triggerEvent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1454,
+        "line": 1645,
         "signature": "Future<ApiResponse<NotificationSendResult>> triggerEvent({\n    required String eventKey,\n    required String recipientId,\n    String? recipientRef,\n    Map<String, dynamic>? context,\n    bool? dryRun,\n    List<NotificationChannel>? channels,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25573,7 +26007,7 @@
         "name": "listEvents",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1472,
+        "line": 1663,
         "signature": "Future<ApiResponse<NotificationEventPage>> listEvents({\n    bool? isActive,\n    String? category,\n    int? limit,\n    int? offset,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25613,7 +26047,7 @@
         "name": "getEvent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1486,
+        "line": 1677,
         "signature": "Future<ApiResponse<NotificationEvent>> getEvent(String id)",
         "owner": "NotificationModule",
         "static": false,
@@ -25632,7 +26066,7 @@
         "name": "createEvent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1494,
+        "line": 1685,
         "signature": "Future<ApiResponse<NotificationEvent>> createEvent({\n    required String eventKey,\n    required String name,\n    String? description,\n    String? category,\n    bool? isActive,\n    List<EventTemplateMapping>? templates,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25686,7 +26120,7 @@
         "name": "updateEvent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1513,
+        "line": 1704,
         "signature": "Future<ApiResponse<NotificationEvent>> updateEvent(\n    String id, {\n    String? name,\n    String? description,\n    String? category,\n    bool? isActive,\n    List<EventTemplateMapping>? templates,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25740,7 +26174,7 @@
         "name": "deleteEvent",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1531,
+        "line": 1722,
         "signature": "Future<ApiResponse<void>> deleteEvent(String id)",
         "owner": "NotificationModule",
         "static": false,
@@ -25759,7 +26193,7 @@
         "name": "mapTemplates",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1536,
+        "line": 1727,
         "signature": "Future<ApiResponse<List<EventTemplateMapping>>> mapTemplates(\n    String id,\n    List<EventTemplateMapping> templates,\n  )",
         "owner": "NotificationModule",
         "static": false,
@@ -25785,7 +26219,7 @@
         "name": "updateStatus",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1545,
+        "line": 1736,
         "signature": "Future<ApiResponse<NotificationEvent>> updateStatus(String id, bool active)",
         "owner": "NotificationModule",
         "static": false,
@@ -25811,7 +26245,7 @@
         "name": "getEventHistory",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1550,
+        "line": 1741,
         "signature": "Future<ApiResponse<EventHistoryResult>> getEventHistory(\n    String id, {\n    int? limit,\n    int? offset,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -25841,10 +26275,83 @@
         ]
       },
       {
+        "name": "getEventTemplates",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1750,
+        "signature": "Future<ApiResponse<EventTemplateMappingList>> getEventTemplates(String id)",
+        "owner": "NotificationModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<EventTemplateMappingList>>",
+        "parameters": [
+          {
+            "name": "id",
+            "signature": "String id",
+            "type": "String",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "testEvent",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1756,
+        "signature": "Future<ApiResponse<NotificationSendResult>> testEvent(\n    String id, {\n    required String recipientId,\n    String? recipientRef,\n    Map<String, dynamic>? context,\n    List<NotificationChannel>? channels,\n    bool? dryRun,\n  })",
+        "owner": "NotificationModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<NotificationSendResult>>",
+        "parameters": [
+          {
+            "name": "id",
+            "signature": "String id",
+            "type": "String",
+            "named": false,
+            "required": true
+          },
+          {
+            "name": "recipientId",
+            "signature": "required String recipientId",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "recipientRef",
+            "signature": "String? recipientRef",
+            "type": "String?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "context",
+            "signature": "Map<String, dynamic>? context",
+            "type": "Map<String, dynamic>?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "channels",
+            "signature": "List<NotificationChannel>? channels",
+            "type": "List<NotificationChannel>?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "dryRun",
+            "signature": "bool? dryRun",
+            "type": "bool?",
+            "named": true,
+            "required": false
+          }
+        ]
+      },
+      {
         "name": "analytics",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1560,
+        "line": 1776,
         "signature": "Future<ApiResponse<NotificationAnalytics>> analytics({\n    int? days,\n    NotificationChannel? channel,\n  })",
         "owner": "NotificationModule",
         "static": false,
@@ -26278,6 +26785,231 @@
         "line": 1350,
         "signature": "String toString()",
         "owner": "NotificationPreference",
+        "static": false,
+        "returnType": "String",
+        "annotations": [
+          "@override"
+        ],
+        "parameters": []
+      }
+    ]
+  },
+  {
+    "name": "NotificationPreferenceCategory",
+    "kind": "class",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1523,
+    "signature": "class NotificationPreferenceCategory",
+    "annotations": [
+      "@immutable"
+    ],
+    "members": [
+      {
+        "name": "NotificationPreferenceCategory",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1525,
+        "signature": "const NotificationPreferenceCategory({\n    required this.key,\n    required this.name,\n    required this.enabled,\n  })",
+        "owner": "NotificationPreferenceCategory",
+        "parameters": [
+          {
+            "name": "key",
+            "signature": "required this.key",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "name",
+            "signature": "required this.name",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "enabled",
+            "signature": "required this.enabled",
+            "type": "bool",
+            "named": true,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "NotificationPreferenceCategory.fromJson",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1532,
+        "signature": "factory NotificationPreferenceCategory.fromJson(Map<String, dynamic> json)",
+        "owner": "NotificationPreferenceCategory",
+        "parameters": [
+          {
+            "name": "json",
+            "signature": "Map<String, dynamic> json",
+            "type": "Map<String, dynamic>",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "key",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1540,
+        "signature": "final String key",
+        "owner": "NotificationPreferenceCategory",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "name",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1543,
+        "signature": "final String name",
+        "owner": "NotificationPreferenceCategory",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "enabled",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1546,
+        "signature": "final bool enabled",
+        "owner": "NotificationPreferenceCategory",
+        "static": false,
+        "type": "bool"
+      },
+      {
+        "name": "toString",
+        "kind": "method",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1549,
+        "signature": "String toString()",
+        "owner": "NotificationPreferenceCategory",
+        "static": false,
+        "returnType": "String",
+        "annotations": [
+          "@override"
+        ],
+        "parameters": []
+      }
+    ]
+  },
+  {
+    "name": "NotificationPreferencePreview",
+    "kind": "class",
+    "file": "lib/src/notification/notification_types.dart",
+    "line": 1580,
+    "signature": "class NotificationPreferencePreview",
+    "annotations": [
+      "@immutable"
+    ],
+    "members": [
+      {
+        "name": "NotificationPreferencePreview",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1582,
+        "signature": "const NotificationPreferencePreview({\n    required this.willReceive,\n    required this.channels,\n    required this.notes,\n    this.blockedBy,\n  })",
+        "owner": "NotificationPreferencePreview",
+        "parameters": [
+          {
+            "name": "willReceive",
+            "signature": "required this.willReceive",
+            "type": "bool",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "channels",
+            "signature": "required this.channels",
+            "type": "Map<String, bool>",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "notes",
+            "signature": "required this.notes",
+            "type": "List<String>",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "blockedBy",
+            "signature": "this.blockedBy",
+            "type": "String?",
+            "named": true,
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": "NotificationPreferencePreview.fromJson",
+        "kind": "constructor",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1590,
+        "signature": "factory NotificationPreferencePreview.fromJson(Map<String, dynamic>? json)",
+        "owner": "NotificationPreferencePreview",
+        "parameters": [
+          {
+            "name": "json",
+            "signature": "Map<String, dynamic>? json",
+            "type": "Map<String, dynamic>?",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": "willReceive",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1609,
+        "signature": "final bool willReceive",
+        "owner": "NotificationPreferencePreview",
+        "static": false,
+        "type": "bool"
+      },
+      {
+        "name": "blockedBy",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1612,
+        "signature": "final String? blockedBy",
+        "owner": "NotificationPreferencePreview",
+        "static": false,
+        "type": "String?"
+      },
+      {
+        "name": "channels",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1615,
+        "signature": "final Map<String, bool> channels",
+        "owner": "NotificationPreferencePreview",
+        "static": false,
+        "type": "Map<String, bool>"
+      },
+      {
+        "name": "notes",
+        "kind": "field",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1618,
+        "signature": "final List<String> notes",
+        "owner": "NotificationPreferencePreview",
+        "static": false,
+        "type": "List<String>"
+      },
+      {
+        "name": "toString",
+        "kind": "method",
+        "file": "lib/src/notification/notification_types.dart",
+        "line": 1621,
+        "signature": "String toString()",
+        "owner": "NotificationPreferencePreview",
         "static": false,
         "returnType": "String",
         "annotations": [
@@ -30584,14 +31316,14 @@
     "name": "PreferencesModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1021,
+    "line": 1101,
     "signature": "class PreferencesModule",
     "members": [
       {
         "name": "PreferencesModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1023,
+        "line": 1103,
         "signature": "const PreferencesModule(this._client)",
         "owner": "PreferencesModule",
         "parameters": [
@@ -30608,7 +31340,7 @@
         "name": "listAll",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1028,
+        "line": 1110,
         "signature": "Future<ApiResponse<NotificationPage<NotificationPreference>>> listAll({\n    String? search,\n    NotificationChannel? channel,\n    bool? enabled,\n    int? limit,\n    int? offset,\n  })",
         "owner": "PreferencesModule",
         "static": false,
@@ -30655,7 +31387,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1043,
+        "line": 1127,
         "signature": "Future<ApiResponse<NotificationPage<NotificationPreference>>> list({\n    String? search,\n    NotificationChannel? channel,\n    bool? enabled,\n    int? limit,\n    int? offset,\n  })",
         "owner": "PreferencesModule",
         "static": false,
@@ -30702,18 +31434,18 @@
         "name": "get",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1058,
-        "signature": "Future<ApiResponse<NotificationPreference>> get(String userId)",
+        "line": 1144,
+        "signature": "Future<ApiResponse<NotificationPreference>> get([String? userId])",
         "owner": "PreferencesModule",
         "static": false,
         "returnType": "Future<ApiResponse<NotificationPreference>>",
         "parameters": [
           {
             "name": "userId",
-            "signature": "String userId",
-            "type": "String",
+            "signature": "String? userId",
+            "type": "String?",
             "named": false,
-            "required": true
+            "required": false
           }
         ]
       },
@@ -30721,18 +31453,18 @@
         "name": "update",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1069,
-        "signature": "Future<ApiResponse<NotificationPreference>> update({\n    required String userId,\n    bool? receiveNotifications,\n    bool? inappEnabled,\n    bool? pushEnabled,\n    bool? emailEnabled,\n    bool? smsEnabled,\n    bool? quietHoursEnabled,\n    String? quietHoursStart,\n    String? quietHoursEnd,\n    String? timezone,\n    DeliveryFrequency? deliveryFrequency,\n    SoundSetting? soundSettings,\n    bool? badgeEnabled,\n  })",
+        "line": 1159,
+        "signature": "Future<ApiResponse<NotificationPreference>> update({\n    String? userId,\n    bool? receiveNotifications,\n    bool? inappEnabled,\n    bool? pushEnabled,\n    bool? emailEnabled,\n    bool? smsEnabled,\n    bool? quietHoursEnabled,\n    String? quietHoursStart,\n    String? quietHoursEnd,\n    String? timezone,\n    DeliveryFrequency? deliveryFrequency,\n    SoundSetting? soundSettings,\n    bool? badgeEnabled,\n  })",
         "owner": "PreferencesModule",
         "static": false,
         "returnType": "Future<ApiResponse<NotificationPreference>>",
         "parameters": [
           {
             "name": "userId",
-            "signature": "required String userId",
-            "type": "String",
+            "signature": "String? userId",
+            "type": "String?",
             "named": true,
-            "required": true
+            "required": false
           },
           {
             "name": "receiveNotifications",
@@ -30824,18 +31556,18 @@
         "name": "reset",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1111,
-        "signature": "Future<ApiResponse<NotificationPreference>> reset(String userId)",
+        "line": 1202,
+        "signature": "Future<ApiResponse<NotificationPreference>> reset([String? userId])",
         "owner": "PreferencesModule",
         "static": false,
         "returnType": "Future<ApiResponse<NotificationPreference>>",
         "parameters": [
           {
             "name": "userId",
-            "signature": "String userId",
-            "type": "String",
+            "signature": "String? userId",
+            "type": "String?",
             "named": false,
-            "required": true
+            "required": false
           }
         ]
       },
@@ -30843,7 +31575,7 @@
         "name": "defaults",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1122,
+        "line": 1215,
         "signature": "Future<ApiResponse<Map<String, dynamic>>> defaults()",
         "owner": "PreferencesModule",
         "static": false,
@@ -30854,7 +31586,7 @@
         "name": "timezones",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1132,
+        "line": 1225,
         "signature": "Future<ApiResponse<List<String>>> timezones()",
         "owner": "PreferencesModule",
         "static": false,
@@ -30865,12 +31597,75 @@
         "name": "frequencies",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1142,
+        "line": 1235,
         "signature": "Future<ApiResponse<List<String>>> frequencies()",
         "owner": "PreferencesModule",
         "static": false,
         "returnType": "Future<ApiResponse<List<String>>>",
         "parameters": []
+      },
+      {
+        "name": "categories",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1248,
+        "signature": "Future<ApiResponse<List<NotificationPreferenceCategory>>> categories({\n    String? userId,\n  })",
+        "owner": "PreferencesModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<List<NotificationPreferenceCategory>>>",
+        "parameters": [
+          {
+            "name": "userId",
+            "signature": "String? userId",
+            "type": "String?",
+            "named": true,
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": "languages",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1264,
+        "signature": "Future<ApiResponse<List<NotificationLanguageOption>>> languages()",
+        "owner": "PreferencesModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<List<NotificationLanguageOption>>>",
+        "parameters": []
+      },
+      {
+        "name": "preview",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 1278,
+        "signature": "Future<ApiResponse<NotificationPreferencePreview>> preview({\n    String? userId,\n    NotificationChannel? channel,\n    String? category,\n  })",
+        "owner": "PreferencesModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<NotificationPreferencePreview>>",
+        "parameters": [
+          {
+            "name": "userId",
+            "signature": "String? userId",
+            "type": "String?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "channel",
+            "signature": "NotificationChannel? channel",
+            "type": "NotificationChannel?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "category",
+            "signature": "String? category",
+            "type": "String?",
+            "named": true,
+            "required": false
+          }
+        ]
       }
     ]
   },
@@ -31047,14 +31842,14 @@
     "name": "ProviderError",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 26,
+    "line": 27,
     "signature": "class ProviderError extends NotificationError",
     "members": [
       {
         "name": "ProviderError",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 28,
+        "line": 29,
         "signature": "const ProviderError(\n    String message, [\n    int? status,\n    Object? details,\n  ])",
         "owner": "ProviderError",
         "parameters": [
@@ -31087,14 +31882,14 @@
     "name": "ProvidersModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1218,
+    "line": 1406,
     "signature": "class ProvidersModule",
     "members": [
       {
         "name": "ProvidersModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1220,
+        "line": 1408,
         "signature": "const ProvidersModule(this._client)",
         "owner": "ProvidersModule",
         "parameters": [
@@ -31111,7 +31906,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1225,
+        "line": 1413,
         "signature": "Future<ApiResponse<List<NotificationProvider>>> list()",
         "owner": "ProvidersModule",
         "static": false,
@@ -31122,7 +31917,7 @@
         "name": "status",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 1245,
+        "line": 1433,
         "signature": "Future<ApiResponse<Map<String, dynamic>>> status()",
         "owner": "ProvidersModule",
         "static": false,
@@ -31780,14 +32575,14 @@
     "name": "QueueModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 829,
+    "line": 880,
     "signature": "class QueueModule",
     "members": [
       {
         "name": "QueueModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 831,
+        "line": 882,
         "signature": "const QueueModule(this._client)",
         "owner": "QueueModule",
         "parameters": [
@@ -31804,7 +32599,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 836,
+        "line": 887,
         "signature": "Future<ApiResponse<NotificationPage<QueueItem>>> list({\n    QueueStatus? status,\n    NotificationChannel? channel,\n    NotificationSource? source,\n    NotificationProviderName? provider,\n    String? templateId,\n    String? search,\n    String? dateFrom,\n    String? dateTo,\n    QueueSortBy? sortBy,\n    SortDirection? sortDir,\n    int? limit,\n    int? offset,\n  })",
         "owner": "QueueModule",
         "static": false,
@@ -31897,10 +32692,29 @@
         ]
       },
       {
+        "name": "retry",
+        "kind": "method",
+        "file": "lib/src/notification/notification_module.dart",
+        "line": 918,
+        "signature": "Future<ApiResponse<void>> retry(String id)",
+        "owner": "QueueModule",
+        "static": false,
+        "returnType": "Future<ApiResponse<void>>",
+        "parameters": [
+          {
+            "name": "id",
+            "signature": "String id",
+            "type": "String",
+            "named": false,
+            "required": true
+          }
+        ]
+      },
+      {
         "name": "cancel",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 865,
+        "line": 926,
         "signature": "Future<ApiResponse<void>> cancel(String id)",
         "owner": "QueueModule",
         "static": false,
@@ -34947,14 +35761,14 @@
     "name": "SchedulesModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 691,
+    "line": 742,
     "signature": "class SchedulesModule",
     "members": [
       {
         "name": "SchedulesModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 693,
+        "line": 744,
         "signature": "const SchedulesModule(this._client)",
         "owner": "SchedulesModule",
         "parameters": [
@@ -34971,7 +35785,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 698,
+        "line": 749,
         "signature": "Future<ApiResponse<NotificationPage<NotificationSchedule>>> list({\n    ScheduleStatus? status,\n    int? limit,\n    int? offset,\n  })",
         "owner": "SchedulesModule",
         "static": false,
@@ -35004,7 +35818,7 @@
         "name": "get",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 722,
+        "line": 773,
         "signature": "Future<ApiResponse<NotificationSchedule>> get(String id)",
         "owner": "SchedulesModule",
         "static": false,
@@ -35023,7 +35837,7 @@
         "name": "create",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 732,
+        "line": 783,
         "signature": "Future<ApiResponse<NotificationSchedule>> create({\n    required String name,\n    required NotificationChannel channel,\n    required ScheduleRecipientType recipientType,\n    required ScheduleType scheduleType,\n    String? templateId,\n    String? recipientRef,\n    String? cronExpression,\n    String? runAt,\n    String? timezone,\n    int? maxRuns,\n    Map<String, dynamic>? variables,\n    Map<String, dynamic>? context,\n  })",
         "owner": "SchedulesModule",
         "static": false,
@@ -35119,7 +35933,7 @@
         "name": "update",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 773,
+        "line": 824,
         "signature": "Future<ApiResponse<NotificationSchedule>> update(\n    String id, {\n    String? name,\n    String? cronExpression,\n    ScheduleStatus? status,\n    int? maxRuns,\n    Map<String, dynamic>? variables,\n  })",
         "owner": "SchedulesModule",
         "static": false,
@@ -35173,7 +35987,7 @@
         "name": "pause",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 804,
+        "line": 855,
         "signature": "Future<ApiResponse<NotificationSchedule>> pause(String id)",
         "owner": "SchedulesModule",
         "static": false,
@@ -35192,7 +36006,7 @@
         "name": "resume",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 808,
+        "line": 859,
         "signature": "Future<ApiResponse<NotificationSchedule>> resume(String id)",
         "owner": "SchedulesModule",
         "static": false,
@@ -35211,7 +36025,7 @@
         "name": "delete",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 812,
+        "line": 863,
         "signature": "Future<ApiResponse<void>> delete(String id)",
         "owner": "SchedulesModule",
         "static": false,
@@ -42024,14 +42838,14 @@
     "name": "TemplateError",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 36,
+    "line": 37,
     "signature": "class TemplateError extends NotificationError",
     "members": [
       {
         "name": "TemplateError",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 38,
+        "line": 39,
         "signature": "const TemplateError(\n    String message, [\n    int? status,\n    Object? details,\n  ])",
         "owner": "TemplateError",
         "parameters": [
@@ -42182,14 +42996,14 @@
     "name": "TemplatesModule",
     "kind": "class",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 377,
+    "line": 378,
     "signature": "class TemplatesModule",
     "members": [
       {
         "name": "TemplatesModule",
         "kind": "constructor",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 379,
+        "line": 380,
         "signature": "const TemplatesModule(this._client)",
         "owner": "TemplatesModule",
         "parameters": [
@@ -42206,7 +43020,7 @@
         "name": "list",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 384,
+        "line": 385,
         "signature": "Future<ApiResponse<NotificationPage<NotificationTemplate>>> list({\n    NotificationChannel? channel,\n    int? limit,\n    int? offset,\n  })",
         "owner": "TemplatesModule",
         "static": false,
@@ -42239,7 +43053,7 @@
         "name": "get",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 408,
+        "line": 409,
         "signature": "Future<ApiResponse<NotificationTemplate>> get(String id)",
         "owner": "TemplatesModule",
         "static": false,
@@ -42258,7 +43072,7 @@
         "name": "create",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 418,
+        "line": 419,
         "signature": "Future<ApiResponse<NotificationTemplate>> create({\n    required String name,\n    required String slug,\n    required NotificationChannel channel,\n    required String body,\n    String? subject,\n    List<TemplateVariable>? variables,\n    bool? isActive,\n  })",
         "owner": "TemplatesModule",
         "static": false,
@@ -42319,7 +43133,7 @@
         "name": "update",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 447,
+        "line": 448,
         "signature": "Future<ApiResponse<NotificationTemplate>> update(\n    String id, {\n    String? name,\n    String? slug,\n    NotificationChannel? channel,\n    String? subject,\n    String? body,\n    List<TemplateVariable>? variables,\n    bool? isActive,\n  })",
         "owner": "TemplatesModule",
         "static": false,
@@ -42387,7 +43201,7 @@
         "name": "delete",
         "kind": "method",
         "file": "lib/src/notification/notification_module.dart",
-        "line": 477,
+        "line": 478,
         "signature": "Future<ApiResponse<void>> delete(String id)",
         "owner": "TemplatesModule",
         "static": false,
@@ -44887,7 +45701,7 @@
     "name": "withNotificationErrors",
     "kind": "function",
     "file": "lib/src/notification/notification_module.dart",
-    "line": 61,
+    "line": 62,
     "signature": "Future<T> withNotificationErrors<T>(Future<T> Function() operation)",
     "returnType": "Future<T>",
     "parameters": [

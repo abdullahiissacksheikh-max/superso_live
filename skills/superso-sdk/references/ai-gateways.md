@@ -1,4 +1,4 @@
-# AI gateway — supersosdk@0.6.0
+# AI gateway — supersosdk@0.7.0
 
 Use `new Superso(options).ai`. It exposes a callable chat interface, an in-memory conversation helper and synchronous provider/model reference data. All chat operations share one HTTP endpoint. See the [typed recipes](../examples/ai-gateways.ts) and [mock verification](../scripts/mock-ai.mjs).
 

@@ -1,27 +1,27 @@
 {
-  "exportedNames": 347,
+  "exportedNames": 353,
   "publicEntrypoints": 1,
   "shippedLibraries": 53,
   "rootByKind": {
-    "class": 253,
+    "class": 259,
     "enum": 52,
     "typedef": 5,
     "function": 32,
     "variable": 5
   },
   "explicitMembers": {
-    "constructor": 366,
-    "method": 561,
-    "field": 1191,
+    "constructor": 377,
+    "method": 576,
+    "field": 1207,
     "enumValue": 227,
     "getter": 91,
     "operator": 5
   },
-  "serializerImplementations": 106,
-  "directSdkHttpSites": 199,
-  "concreteHttpRows": 251,
+  "serializerImplementations": 111,
+  "directSdkHttpSites": 207,
+  "concreteHttpRows": 259,
   "dynamicAbsoluteHttpRows": 1,
-  "normalizedVerbAndPathShapes": 248,
+  "normalizedVerbAndPathShapes": 256,
   "domains": {
     "ai": {
       "rootExports": 15,
@@ -52,11 +52,11 @@
       "routeShapes": 105
     },
     "notification": {
-      "rootExports": 47,
-      "directSites": 51,
-      "concreteHttpRows": 57,
+      "rootExports": 53,
+      "directSites": 59,
+      "concreteHttpRows": 65,
       "dynamicAbsoluteHttpRows": 0,
-      "routeShapes": 56
+      "routeShapes": 64
     },
     "payment": {
       "rootExports": 29,

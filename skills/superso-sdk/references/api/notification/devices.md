@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/src/notification/devices.d.ts:12`.
+Evidence: `dist/src/notification/devices.d.ts:18`.
 
 ```ts
 export declare class DevicesModule implements IDevicesModule  {

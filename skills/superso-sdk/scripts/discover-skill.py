@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory(prefix="superso-codex-discovery-") as cwd:
         assert len(matches) == 1, f"Expected one superso-sdk entry, found {len(matches)}"
         skill = matches[0]
         assert pathlib.Path(skill["path"]).resolve() == expected
-        assert skill["enabled"] and "v0.6.0" in skill["description"]
+        assert skill["enabled"] and "v0.7.0" in skill["description"]
         print("PASS: fresh Codex app-server discovers enabled user skill from an unrelated directory")
     finally:
         proc.terminate()

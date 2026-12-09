@@ -10,4 +10,4 @@
 | ENG-013 Production isolation | passed | [record](tasks/ENG-013.md) | Deferred owner work |
 
 ## ARCH-01 implementation (8 December 2026)
-Parent [ARCH-01](tasks/ARCH-01.md) in-progress; children ARCH-02…ARCH-14 in the [task registry](TASK_REGISTRY.md). Status, evidence and open owner items: [MASTER_EXECUTION_STATUS](../audits/superso_general_purpose_architecture/implementation/MASTER_EXECUTION_STATUS.md). Production: a62c4f7; SDKs 0.6.0.
+Parent [ARCH-01](tasks/ARCH-01.md) in-progress; children ARCH-02…ARCH-14 in the [task registry](TASK_REGISTRY.md). Status, evidence and open owner items: [MASTER_EXECUTION_STATUS](../audits/superso_general_purpose_architecture/implementation/MASTER_EXECUTION_STATUS.md). Production: b101644; SDKs 0.6.0.

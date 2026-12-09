@@ -1,0 +1,22 @@
+# Published 0.6.0 → 0.7.0
+
+This comparison uses the exact published pub.dev archive `superso_flutter_sdk` 0.7.0 (SHA-256 `0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae`, 210,541 bytes, published 2026-12-08T19:47:01Z, canonical repository commit `b101644`; the published `lib/` (53 files) is byte-identical to the canonical source). It is an additive minor release with no breaking SDK API changes. Pin `superso_flutter_sdk: 0.7.0`. Same contract as `supersosdk` 0.7.0.
+
+## What changes in your code
+
+1. **Optional user ids (source-compatible).** `preferences.get([userId])`, `preferences.update({userId, …})`, `preferences.reset([userId])`, `devices.register({userId, required deviceToken, required platform, …})` and `devices.list({userId})` send `user_id` only when given. In an app with a signed-in user, drop the argument: the backend takes the user from the access token. Another `user_id` is 403 `FORBIDDEN_USER` (`PermissionError`), another user's device 404, and only a trusted server key (with no user token) may name a user. Existing calls that pass the user's own id keep working.
+2. **Only `preferences.listAll()` needs a trusted server key.** `listAll()` (`GET /preferences/all`) is the project-wide listing (403 `TRUSTED_KEY_REQUIRED` → `TrustedKeyRequiredError` otherwise). `preferences.list()` (`GET /preferences`) is scoped to the signed-in user and returns that user's single record; a key-only call without a user token gets 401 `MISSING_ACCESS_TOKEN` in an enforced project (report-only: continues, logged), and a trusted key with no user token may list project-wide. With a user token prefer `preferences.get()`. The published 0.7.0 package README/CHANGELOG/doc comments still call `list` project-wide; this skill is the corrected statement.
+3. **New methods** (see [notifications](notifications.md)): `queue.retry(id)`, `preferences.categories({userId})`, `preferences.languages()`, `preferences.preview({userId, channel, category})`, `notification.getEventTemplates(id)`, `notification.testEvent(id, recipientId:, recipientRef:, context:, channels:, dryRun:)` and `notification.channels.list()` / `.get(NotificationChannel)`. New models: `EventTemplateMappingList`, `NotificationChannelDetail`, `NotificationChannelsModule`, `NotificationPreferenceCategory`, `NotificationLanguageOption`, `NotificationPreferencePreview`. **`testEvent` really delivers unless `dryRun: true`**; the backend does not default it. `queue.retry` and `testEvent` need the `notifications.send` policy for the signed-in user or a trusted server key.
+4. **Earlier validation.** `devices.update` / `devices.unregister` reject an empty, `.` or `..` `deviceId`, and `testEvent`/`getEventTemplates` reject an empty id or `recipientId`, with `ValidationError` before any request.
+5. **Not added on purpose.** The backend aliases `PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:id` and `GET /preferences/users/:id` are not SDK methods; keep `updateEvent`, `mapTemplates`, `inbox.list(userId:)` and `preferences.get(userId)`.
+
+## Backend behaviour now live (Production `b101644`), independent of the SDK version
+
+- **Payments:** reading a user's payment needs that user's token, a trusted / `payments:server` key, or a signed-in user allowed by `payments.merchant`; a public key without a user token gets 404. An invalid or expired bearer on purchase is still ignored (the payment is unowned): refresh tokens before paying.
+- **Realtime:** signed-in users may subscribe to owner-ruled collections and receive only their documents' events; anonymous subscriptions are refused.
+- **Policy admins** cannot modify peer admins (403 `PROTECTED_TARGET`, a `PermissionError` with `backendCode`); use a trusted server key.
+- **Tokens:** dashboard tokens and end-user tokens are not interchangeable; the SDK treats tokens as opaque, so there is no app change.
+
+## Counts
+
+Root exported names 347 → 353; explicit callables 1,055 → 1,081 (576 methods, 377 constructors, 91 getters, 32 functions, 5 operators); HTTP dispatch rows 252 → 260 (259 fixed plus one dynamic CDN row); unique fixed verb/path shapes 248 → 256; direct SDK HTTP sites 199 → 207. New routes: `GET /notifications/channels`, `GET /notifications/channels/:channel`, `GET /notifications/events/:id/templates`, `POST /notifications/events/:id/test`, `GET /notifications/preferences/categories`, `GET /notifications/preferences/languages`, `POST /notifications/preferences/preview`, `POST /notifications/queue/:id/retry`.

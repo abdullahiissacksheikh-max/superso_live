@@ -1,4 +1,4 @@
-> Historical 0.5.1 evaluation, preserved 2026-12-07. These results do not verify 0.5.2, 0.5.3, 0.5.4 or 0.6.0. See [current verification](verification-0.6.0.md).
+> Historical 0.5.1 evaluation, preserved 2026-12-07. These results do not verify 0.5.2, 0.5.3, 0.5.4, 0.6.0 or 0.7.0. See [current verification](verification-0.7.0.md).
 
 # Fresh unrelated-project acceptance
 

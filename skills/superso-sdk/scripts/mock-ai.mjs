@@ -1,4 +1,4 @@
-// Run with Node 24 and supersosdk@0.6.0 installed in an isolated directory.
+// Run with Node 24 and supersosdk@0.7.0 installed in an isolated directory.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

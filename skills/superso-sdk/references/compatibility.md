@@ -1,6 +1,6 @@
 # Package and runtime compatibility
 
-- Package identity: `supersosdk@0.6.0`, MIT; `main` and `module` both `dist/index.js`, types `dist/index.d.ts`. No `exports`, `browser`, `engines`, runtime dependencies or peer dependencies in the manifest.
+- Package identity: `supersosdk@0.7.0`, MIT; `main` and `module` both `dist/index.js`, types `dist/index.d.ts`. No `exports`, `browser`, `engines`, runtime dependencies or peer dependencies in the manifest.
 - The nested `dist/package.json` declares `"type":"module"`. Use ESM imports. Node 24.7.0 also loaded this ESM through its synchronous `require(esm)` support; there is no separate CJS build. Do not infer compatibility with older require loaders.
 - HTTP needs global `fetch`, `AbortController`, and URL APIs (`AbortSignal.any` is used when present to combine a caller signal with the timeout); multipart adds `FormData` and `Blob`, with `File` support where available. TypeScript examples include DOM declarations even for non-browser consumers. Realtime, media and storage require a WHATWG-compatible global WebSocket; the package bundles no WebSocket dependency.
 - WebRTC and device capture flows require compatible browser media primitives and permissions; Node HTTP or socket support does not imply media capture support. Use a secure browser context for capture. The audit uses mocks; it is not a browser or Node-version compatibility matrix.

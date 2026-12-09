@@ -142,6 +142,26 @@ class EventTemplateMapping {
 - `toJson` method at line 792
 - `toString` method at line 798
 
+## EventTemplateMappingList
+
+Class from `lib/src/notification/notification_types.dart:1494`.
+
+```dart
+class EventTemplateMappingList {
+  const EventTemplateMappingList({required this.items, required this.total})
+  factory EventTemplateMappingList.fromJson(Map<String, dynamic>? json)
+  final List<EventTemplateMapping> items
+  final int total
+  String toString()
+}
+```
+
+- `EventTemplateMappingList` constructor at line 1496
+- `EventTemplateMappingList.fromJson` constructor at line 1499
+- `items` field at line 1511
+- `total` field at line 1514
+- `toString` method at line 1517
+
 ## InboxCounts
 
 Class from `lib/src/notification/notification_types.dart:1451`.
@@ -330,6 +350,30 @@ enum NotificationChannel {
 - `wireValue` field at line 30
 - `fromWire` method at line 33
 
+## NotificationChannelDetail
+
+Class from `lib/src/notification/notification_types.dart:1628`.
+
+```dart
+class NotificationChannelDetail {
+  const NotificationChannelDetail({ required this.channel, required this.name, required this.description, required this.enabled, })
+  factory NotificationChannelDetail.fromJson(Map<String, dynamic>? json)
+  final NotificationChannel channel
+  final String name
+  final String description
+  final bool enabled
+  String toString()
+}
+```
+
+- `NotificationChannelDetail` constructor at line 1630
+- `NotificationChannelDetail.fromJson` constructor at line 1638
+- `channel` field at line 1647
+- `name` field at line 1650
+- `description` field at line 1653
+- `enabled` field at line 1656
+- `toString` method at line 1659
+
 ## NotificationDevice
 
 Class from `lib/src/notification/notification_types.dart:1192`.
@@ -418,6 +462,26 @@ Typedef from `lib/src/notification/notification_types.dart:907`.
 typedef NotificationEventPage = NotificationPage<NotificationEvent>;
 ```
 
+## NotificationLanguageOption
+
+Class from `lib/src/notification/notification_types.dart:1556`.
+
+```dart
+class NotificationLanguageOption {
+  const NotificationLanguageOption({required this.value, required this.label})
+  factory NotificationLanguageOption.fromJson(Map<String, dynamic> json)
+  final String value
+  final String label
+  String toString()
+}
+```
+
+- `NotificationLanguageOption` constructor at line 1558
+- `NotificationLanguageOption.fromJson` constructor at line 1561
+- `value` field at line 1568
+- `label` field at line 1571
+- `toString` method at line 1574
+
 ## NotificationPage
 
 Class from `lib/src/notification/notification_types.dart:404`.
@@ -485,6 +549,52 @@ class NotificationPreference {
 - `badgeEnabled` field at line 1344
 - `raw` field at line 1347
 - `toString` method at line 1350
+
+## NotificationPreferenceCategory
+
+Class from `lib/src/notification/notification_types.dart:1523`.
+
+```dart
+class NotificationPreferenceCategory {
+  const NotificationPreferenceCategory({ required this.key, required this.name, required this.enabled, })
+  factory NotificationPreferenceCategory.fromJson(Map<String, dynamic> json)
+  final String key
+  final String name
+  final bool enabled
+  String toString()
+}
+```
+
+- `NotificationPreferenceCategory` constructor at line 1525
+- `NotificationPreferenceCategory.fromJson` constructor at line 1532
+- `key` field at line 1540
+- `name` field at line 1543
+- `enabled` field at line 1546
+- `toString` method at line 1549
+
+## NotificationPreferencePreview
+
+Class from `lib/src/notification/notification_types.dart:1580`.
+
+```dart
+class NotificationPreferencePreview {
+  const NotificationPreferencePreview({ required this.willReceive, required this.channels, required this.notes, this.blockedBy, })
+  factory NotificationPreferencePreview.fromJson(Map<String, dynamic>? json)
+  final bool willReceive
+  final String? blockedBy
+  final Map<String, bool> channels
+  final List<String> notes
+  String toString()
+}
+```
+
+- `NotificationPreferencePreview` constructor at line 1582
+- `NotificationPreferencePreview.fromJson` constructor at line 1590
+- `willReceive` field at line 1609
+- `blockedBy` field at line 1612
+- `channels` field at line 1615
+- `notes` field at line 1618
+- `toString` method at line 1621
 
 ## NotificationPriority
 

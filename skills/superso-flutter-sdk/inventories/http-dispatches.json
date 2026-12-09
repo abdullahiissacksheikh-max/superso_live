@@ -2449,7 +2449,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 129,
+    "line": 130,
     "owner": "InboxModule",
     "operation": "list",
     "callee": "get",
@@ -2471,7 +2471,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 164,
+    "line": 165,
     "owner": "InboxModule",
     "operation": "listAll",
     "callee": "get",
@@ -2493,7 +2493,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 217,
+    "line": 218,
     "owner": "InboxModule",
     "operation": "readAll",
     "callee": "patch",
@@ -2515,7 +2515,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 230,
+    "line": 231,
     "owner": "InboxModule",
     "operation": "archiveAll",
     "callee": "patch",
@@ -2537,7 +2537,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 241,
+    "line": 242,
     "owner": "InboxModule",
     "operation": "delete",
     "callee": "delete",
@@ -2557,7 +2557,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 251,
+    "line": 252,
     "owner": "InboxModule",
     "operation": "deletePermanent",
     "callee": "delete",
@@ -2577,7 +2577,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 263,
+    "line": 264,
     "owner": "InboxModule",
     "operation": "deleteAll",
     "callee": "delete",
@@ -2599,7 +2599,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 274,
+    "line": 275,
     "owner": "InboxModule",
     "operation": "count",
     "callee": "get",
@@ -2621,7 +2621,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 285,
+    "line": 286,
     "owner": "InboxModule",
     "operation": "categories",
     "callee": "get",
@@ -2643,7 +2643,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 310,
+    "line": 311,
     "owner": "InboxModule",
     "operation": "history",
     "callee": "get",
@@ -2665,7 +2665,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 337,
+    "line": 338,
     "owner": "InboxModule",
     "operation": "search",
     "callee": "get",
@@ -2687,7 +2687,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 360,
+    "line": 361,
     "owner": "InboxModule",
     "operation": "_item",
     "callee": "get",
@@ -2707,7 +2707,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 361,
+    "line": 362,
     "owner": "InboxModule",
     "operation": "_item",
     "callee": "post",
@@ -2727,7 +2727,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 362,
+    "line": 363,
     "owner": "InboxModule",
     "operation": "_item",
     "callee": "patch",
@@ -2747,7 +2747,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 390,
+    "line": 391,
     "owner": "TemplatesModule",
     "operation": "list",
     "callee": "get",
@@ -2769,7 +2769,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 410,
+    "line": 411,
     "owner": "TemplatesModule",
     "operation": "get",
     "callee": "get",
@@ -2789,7 +2789,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 428,
+    "line": 429,
     "owner": "TemplatesModule",
     "operation": "create",
     "callee": "post",
@@ -2811,7 +2811,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 458,
+    "line": 459,
     "owner": "TemplatesModule",
     "operation": "update",
     "callee": "put",
@@ -2833,7 +2833,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 479,
+    "line": 480,
     "owner": "TemplatesModule",
     "operation": "delete",
     "callee": "delete",
@@ -2853,7 +2853,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 524,
+    "line": 525,
     "owner": "EventsModule",
     "operation": "list",
     "callee": "get",
@@ -2875,7 +2875,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 545,
+    "line": 546,
     "owner": "EventsModule",
     "operation": "get",
     "callee": "get",
@@ -2895,7 +2895,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 565,
+    "line": 566,
     "owner": "EventsModule",
     "operation": "create",
     "callee": "post",
@@ -2917,7 +2917,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 596,
+    "line": 597,
     "owner": "EventsModule",
     "operation": "update",
     "callee": "patch",
@@ -2939,7 +2939,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 615,
+    "line": 616,
     "owner": "EventsModule",
     "operation": "delete",
     "callee": "delete",
@@ -2959,7 +2959,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 630,
+    "line": 631,
     "owner": "EventsModule",
     "operation": "mapTemplates",
     "callee": "patch",
@@ -2981,7 +2981,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 654,
+    "line": 655,
     "owner": "EventsModule",
     "operation": "updateStatus",
     "callee": "patch",
@@ -3003,7 +3003,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 672,
+    "line": 673,
     "owner": "EventsModule",
     "operation": "getHistory",
     "callee": "get",
@@ -3025,7 +3025,49 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 704,
+    "line": 691,
+    "owner": "EventsModule",
+    "operation": "templates",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "EventTemplateMappingList"
+    ],
+    "arguments": [
+      "templatesPath",
+      "decoder: (data) =>\n            EventTemplateMappingList.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            EventTemplateMappingList.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "GET",
+    "pathExpression": "templatesPath"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 718,
+    "owner": "EventsModule",
+    "operation": "test",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationSendResult"
+    ],
+    "arguments": [
+      "testPath",
+      "body: <String, dynamic>{\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n          if (dryRun != null) 'dry_run': dryRun,\n        }",
+      "decoder: (data) =>\n            NotificationSendResult.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'recipient_id': recipientId,\n          if (recipientRef != null) 'recipient_ref': recipientRef,\n          if (context != null) 'context': context,\n          if (channels != null)\n            'channels':\n                channels.map((c) => c.wireValue).toList(growable: false),\n          if (dryRun != null) 'dry_run': dryRun,\n        }",
+      "decoder": "(data) =>\n            NotificationSendResult.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "POST",
+    "pathExpression": "testPath"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 755,
     "owner": "SchedulesModule",
     "operation": "list",
     "callee": "get",
@@ -3047,7 +3089,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 724,
+    "line": 775,
     "owner": "SchedulesModule",
     "operation": "get",
     "callee": "get",
@@ -3067,7 +3109,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 747,
+    "line": 798,
     "owner": "SchedulesModule",
     "operation": "create",
     "callee": "post",
@@ -3089,7 +3131,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 789,
+    "line": 840,
     "owner": "SchedulesModule",
     "operation": "update",
     "callee": "patch",
@@ -3111,7 +3153,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 814,
+    "line": 865,
     "owner": "SchedulesModule",
     "operation": "delete",
     "callee": "delete",
@@ -3131,7 +3173,27 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 867,
+    "line": 921,
+    "owner": "QueueModule",
+    "operation": "retry",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "retryPath",
+      "decoder: (_) {}"
+    ],
+    "named": {
+      "decoder": "(_) {}"
+    },
+    "method": "POST",
+    "pathExpression": "retryPath"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 928,
     "owner": "QueueModule",
     "operation": "cancel",
     "callee": "delete",
@@ -3151,7 +3213,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 890,
+    "line": 951,
     "owner": "QueueModule",
     "operation": "_list",
     "callee": "get",
@@ -3173,7 +3235,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 944,
+    "line": 1013,
     "owner": "DevicesModule",
     "operation": "register",
     "callee": "post",
@@ -3183,11 +3245,11 @@
     ],
     "arguments": [
       "'/notifications/devices'",
-      "body: <String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "body: <String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
       "decoder: _device"
     ],
     "named": {
-      "body": "<String, dynamic>{\n          'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          'device_token': deviceToken,\n          'platform': platform.wireValue,\n          if (provider != null) 'provider': provider.wireValue,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
       "decoder": "_device"
     },
     "method": "POST",
@@ -3195,7 +3257,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 966,
+    "line": 1036,
     "owner": "DevicesModule",
     "operation": "list",
     "callee": "get",
@@ -3205,11 +3267,11 @@
     ],
     "arguments": [
       "'/notifications/devices'",
-      "options: RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "options: RequestOptions(\n          query: <String, Object?>{\n            if (userId != null && userId.isNotEmpty) 'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
       "decoder: (data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
     ],
     "named": {
-      "options": "RequestOptions(\n          query: <String, Object?>{\n            'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
+      "options": "RequestOptions(\n          query: <String, Object?>{\n            if (userId != null && userId.isNotEmpty) 'user_id': userId,\n            'limit': limit,\n            'offset': offset,\n          },\n        )",
       "decoder": "(data) => NotificationPage<NotificationDevice>.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n          NotificationDevice.fromJson,\n        )"
     },
     "method": "GET",
@@ -3217,7 +3279,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 991,
+    "line": 1062,
     "owner": "DevicesModule",
     "operation": "update",
     "callee": "patch",
@@ -3226,7 +3288,7 @@
       "NotificationDevice"
     ],
     "arguments": [
-      "'/notifications/devices/${encodeSegment(deviceId)}'",
+      "devicePath",
       "body: <String, dynamic>{\n          if (deviceToken != null) 'device_token': deviceToken,\n          if (appVersion != null) 'app_version': appVersion,\n          if (deviceModel != null) 'device_model': deviceModel,\n        }",
       "decoder: _device"
     ],
@@ -3235,11 +3297,11 @@
       "decoder": "_device"
     },
     "method": "PATCH",
-    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'"
+    "pathExpression": "devicePath"
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1006,
+    "line": 1078,
     "owner": "DevicesModule",
     "operation": "unregister",
     "callee": "delete",
@@ -3248,18 +3310,18 @@
       "void"
     ],
     "arguments": [
-      "'/notifications/devices/${encodeSegment(deviceId)}'",
+      "unregisterPath",
       "decoder: (_) {}"
     ],
     "named": {
       "decoder": "(_) {}"
     },
     "method": "DELETE",
-    "pathExpression": "'/notifications/devices/${encodeSegment(deviceId)}'"
+    "pathExpression": "unregisterPath"
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1060,
+    "line": 1146,
     "owner": "PreferencesModule",
     "operation": "get",
     "callee": "get",
@@ -3269,11 +3331,11 @@
     ],
     "arguments": [
       "'/notifications/preferences'",
-      "options: RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "options: RequestOptions(query: <String, Object?>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        })",
       "decoder: _preference"
     ],
     "named": {
-      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "options": "RequestOptions(query: <String, Object?>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        })",
       "decoder": "_preference"
     },
     "method": "GET",
@@ -3281,7 +3343,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1085,
+    "line": 1175,
     "owner": "PreferencesModule",
     "operation": "update",
     "callee": "patch",
@@ -3291,11 +3353,11 @@
     ],
     "arguments": [
       "'/notifications/preferences'",
-      "body: <String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "body: <String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
       "decoder: _preference"
     ],
     "named": {
-      "body": "<String, dynamic>{\n          'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (receiveNotifications != null)\n            'receive_notifications': receiveNotifications,\n          if (inappEnabled != null) 'inapp_enabled': inappEnabled,\n          if (pushEnabled != null) 'push_enabled': pushEnabled,\n          if (emailEnabled != null) 'email_enabled': emailEnabled,\n          if (smsEnabled != null) 'sms_enabled': smsEnabled,\n          if (quietHoursEnabled != null)\n            'quiet_hours_enabled': quietHoursEnabled,\n          if (quietHoursStart != null) 'quiet_hours_start': quietHoursStart,\n          if (quietHoursEnd != null) 'quiet_hours_end': quietHoursEnd,\n          if (timezone != null) 'timezone': timezone,\n          if (deliveryFrequency != null)\n            'delivery_frequency': deliveryFrequency.wireValue,\n          if (soundSettings != null) 'sound_settings': soundSettings.wireValue,\n          if (badgeEnabled != null) 'badge_enabled': badgeEnabled,\n        }",
       "decoder": "_preference"
     },
     "method": "PATCH",
@@ -3303,7 +3365,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1113,
+    "line": 1204,
     "owner": "PreferencesModule",
     "operation": "reset",
     "callee": "post",
@@ -3313,11 +3375,11 @@
     ],
     "arguments": [
       "'/notifications/preferences/reset'",
-      "body: <String, dynamic>{'user_id': userId}",
+      "body: <String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        }",
       "decoder: _preference"
     ],
     "named": {
-      "body": "<String, dynamic>{'user_id': userId}",
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n        }",
       "decoder": "_preference"
     },
     "method": "POST",
@@ -3325,7 +3387,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1124,
+    "line": 1217,
     "owner": "PreferencesModule",
     "operation": "defaults",
     "callee": "get",
@@ -3345,7 +3407,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1134,
+    "line": 1227,
     "owner": "PreferencesModule",
     "operation": "timezones",
     "callee": "get",
@@ -3365,7 +3427,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1144,
+    "line": 1237,
     "owner": "PreferencesModule",
     "operation": "frequencies",
     "callee": "get",
@@ -3385,7 +3447,71 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1160,
+    "line": 1252,
+    "owner": "PreferencesModule",
+    "operation": "categories",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<NotificationPreferenceCategory>"
+    ],
+    "arguments": [
+      "'/notifications/preferences/categories'",
+      "options: RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder: (data) => _objects(data)\n            .map(NotificationPreferenceCategory.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "options": "RequestOptions(query: <String, Object?>{'user_id': userId})",
+      "decoder": "(data) => _objects(data)\n            .map(NotificationPreferenceCategory.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences/categories'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1266,
+    "owner": "PreferencesModule",
+    "operation": "languages",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<NotificationLanguageOption>"
+    ],
+    "arguments": [
+      "'/notifications/preferences/languages'",
+      "decoder: (data) => _objects(data)\n            .map(NotificationLanguageOption.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => _objects(data)\n            .map(NotificationLanguageOption.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/preferences/languages'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1284,
+    "owner": "PreferencesModule",
+    "operation": "preview",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationPreferencePreview"
+    ],
+    "arguments": [
+      "'/notifications/preferences/preview'",
+      "body: <String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (channel != null) 'channel': channel.wireValue,\n          if (category != null && category.isNotEmpty) 'category': category,\n        }",
+      "decoder: (data) => NotificationPreferencePreview.fromJson(\n            data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          if (userId != null && userId.isNotEmpty) 'user_id': userId,\n          if (channel != null) 'channel': channel.wireValue,\n          if (category != null && category.isNotEmpty) 'category': category,\n        }",
+      "decoder": "(data) => NotificationPreferencePreview.fromJson(\n            data as Map<String, dynamic>?)"
+    },
+    "method": "POST",
+    "pathExpression": "'/notifications/preferences/preview'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1310,
     "owner": "PreferencesModule",
     "operation": "_list",
     "callee": "get",
@@ -3407,7 +3533,47 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1227,
+    "line": 1378,
+    "owner": "NotificationChannelsModule",
+    "operation": "list",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<NotificationChannelDetail>"
+    ],
+    "arguments": [
+      "'/notifications/channels'",
+      "decoder: (data) => (data is List<dynamic> ? data : const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(NotificationChannelDetail.fromJson)\n            .toList(growable: false)"
+    ],
+    "named": {
+      "decoder": "(data) => (data is List<dynamic> ? data : const <dynamic>[])\n            .whereType<Map<String, dynamic>>()\n            .map(NotificationChannelDetail.fromJson)\n            .toList(growable: false)"
+    },
+    "method": "GET",
+    "pathExpression": "'/notifications/channels'"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1394,
+    "owner": "NotificationChannelsModule",
+    "operation": "get",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "NotificationChannelDetail"
+    ],
+    "arguments": [
+      "channelPath",
+      "decoder: (data) =>\n            NotificationChannelDetail.fromJson(data as Map<String, dynamic>?)"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            NotificationChannelDetail.fromJson(data as Map<String, dynamic>?)"
+    },
+    "method": "GET",
+    "pathExpression": "channelPath"
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1415,
     "owner": "ProvidersModule",
     "operation": "list",
     "callee": "get",
@@ -3427,7 +3593,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1247,
+    "line": 1435,
     "owner": "ProvidersModule",
     "operation": "status",
     "callee": "get",
@@ -3447,7 +3613,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1355,
+    "line": 1546,
     "owner": "NotificationModule",
     "operation": "send",
     "callee": "post",
@@ -3469,7 +3635,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1405,
+    "line": 1596,
     "owner": "NotificationModule",
     "operation": "broadcast",
     "callee": "post",
@@ -3491,7 +3657,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1435,
+    "line": 1626,
     "owner": "NotificationModule",
     "operation": "trigger",
     "callee": "post",
@@ -3513,7 +3679,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1565,
+    "line": 1781,
     "owner": "NotificationModule",
     "operation": "analytics",
     "callee": "get",

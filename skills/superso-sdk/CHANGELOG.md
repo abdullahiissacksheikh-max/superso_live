@@ -1,5 +1,18 @@
 # Skill changelog
 
+
+## SDK 0.7.0 / skill revision 2 — 2026-12-09
+
+- Correction after independent review (SDK version and package unchanged): only `preferences.listAll()` (`GET /preferences/all`) is project-wide and needs a trusted server key. `preferences.list()` (`GET /preferences`) is scoped to the signed-in user and returns that user's single record; key-only without a user token → 401 `MISSING_ACCESS_TOKEN` when enforced (report-only: continues, logged), and a trusted key with no user token may list project-wide. The published 0.7.0 package README/CHANGELOG/JSDoc still carry the older wording; the skill is the corrected statement. Revision 1 wording is superseded.
+- Added exact `dist/src/notification/*.js` source lines for the eight new endpoint rows in the notifications reference.
+
+## SDK 0.7.0 / skill revision 1 (superseded by revision 2 for the `preferences.list` wording) — 2026-12-09
+
+- Synchronized to the exact published `supersosdk@0.7.0` (archive SHA-256 `e3b6ab33…43e`, registry integrity `sha512-IZDml1JF…`, gitHead `395ee80`); regenerated declaration, HTTP, coverage and callable-recipe inventories (799 root names, 873 callables, 261 dispatch rows, 256 unique HTTP templates, 8 deep-only) and the package/version-diff inventories (717 files; 43 changed paths, all under `dist/src/notification/` plus README/CHANGELOG/package.json).
+- New: `notification.queue.retry`, `preferences.categories/languages/preview`, `getEventTemplates` / `testEvent` (really delivers unless `dry_run: true`) and `notification.channels.list/get` (`NotificationChannelsModule`); optional `userId` on `preferences.get/update/reset` and `devices.register/list` (token-bound; `FORBIDDEN_USER`, device 404, 415); project-wide `preferences.listAll` needs a trusted server key (revision 1 also wrongly said `list`; corrected in revision 2); earlier `deviceId` validation. The four backend alias routes (`PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:id`, `GET /preferences/users/:id`) are documented as intentionally not SDK methods.
+- Backend behaviour now live (Production `b101644`), documented without SDK change: payment reads need the user's token or a trusted / `payments:server` key (public key alone → 404; invalid bearer on purchase still ignored, refresh tokens before paying); owner-ruled realtime subscriptions for signed-in users; peer-admin protection (`PROTECTED_TARGET`); dashboard and end-user tokens are not interchangeable.
+- New [migration to 0.7.0](references/migration-0.7.0.md) and version delta; 0.6.0 content kept as historical where labelled. Examples/mocks: recipes for the new calls, a new notification mock test (22/22 mock tests).
+
 ## SDK 0.6.0 / skill revision 1 — 2026-12-08
 
 - Synchronized to the exact published `supersosdk@0.6.0` (archive SHA-256 `0c516364…5510b2db6`, registry integrity `sha512-BqHsHNe/…`, gitHead `03c3b2d`); regenerated declaration, HTTP, coverage and callable-recipe inventories (789 root names, 861 callables, 253 dispatch rows, 248 unique HTTP templates, 8 deep-only) and the package/version-diff inventories (713 files; 67 changed paths).

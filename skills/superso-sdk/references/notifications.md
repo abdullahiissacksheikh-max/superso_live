@@ -1,4 +1,4 @@
-# Notifications — supersosdk@0.6.0
+# Notifications — supersosdk@0.7.0
 
 Start with `new Superso(options).notification` (singular SDK property, plural HTTP path). Send, broadcast, trigger, event management, delivery logs and analytics are flat methods. Inbox, templates, schedules, queue, devices, preferences and providers are properties. See [typed call recipes](../examples/notifications.ts) for every operation below and [mocked HTTP checks](../scripts/mock-notifications.mjs) for transport behavior.
 
@@ -10,8 +10,9 @@ Start with `new Superso(options).notification` (singular SDK property, plural HT
 - In-app inbox reads support `limit` and `offset`. Since 0.6.0 the backend takes the inbox owner from the signed-in user's token: in apps sign the user in and omit `user_id`/`userId` everywhere (`inbox.list()`, `readAll()`, `archiveAll()`, `deleteAll()`); the batch mutations send `{}` without it and `{user_id}` only when given. A different `user_id` → 403 `FORBIDDEN_USER` (an `InboxError`; check `backendCode`), no user at all → 400 `USER_ID_REQUIRED`, `listAll()` (project-wide) → `TrustedKeyRequiredError` unless called with a trusted server key, and an enforced project without a token → `UserTokenRequiredError`. Only a trusted server passes explicit user ids. `deletePermanent(id)` calls a distinct permanent-delete route. `search({q, user_id?, limit?, offset?})` uses `q`, while the general list DTO has optional `search`.
 - Notification events are saved channel-to-template definitions. The SDK implements their management, triggering and history as HTTP requests. The notification module has no socket, subscription, push permission, browser service worker or device token acquisition interface. `devices.register` takes an existing token and platform (`android`, `ios`, or `web`), with optional `fcm` or `apns` provider. Use inbox reads and `queue.list` for the corresponding SDK state.
 - Schedule one-time work with `schedule_type: "once"` and `run_at`, recurring work with `schedule_type: "recurring"` and `cron_expression`. `recipient_type: "user"` requires `recipient_ref`. The SDK forwards date, timezone and cron strings. Check the caller's time zone and date formats before submitting.
-- `queue.list` reads queue state and `queue.cancel` sends DELETE. **Removed in 0.6.0:** `queue.get`, `queue.statistics`, `queue.worker`, `queue.history`, `logs()` and `LogsModule` (dashboard-only; they never had an SDK route). Use the dashboard. `NotificationLog` aliases `QueueItem`. The module provides no direct enqueue call. `providers.list` returns per-channel provider name and configured flag. `providers.status` returns per-channel configured flags. These are status reads.
-- `preferences.listAll` and `preferences.list` read project-wide records. `preferences.get({user_id})` reads a single user using the same path as `list`, differentiated by its query. `update` and `reset` take an object with `user_id`. Preference defaults, supported timezones and supported frequencies have dedicated reads.
+- `queue.list` reads queue state, `queue.cancel` sends DELETE and `queue.retry` (0.7.0) POSTs a retry. **Removed in 0.6.0:** `queue.get`, `queue.statistics`, `queue.worker`, `queue.history`, `logs()` and `LogsModule` (dashboard-only; they never had an SDK route). Use the dashboard. `NotificationLog` aliases `QueueItem`. The module provides no direct enqueue call. `providers.list` returns per-channel provider name and configured flag. `providers.status` returns per-channel configured flags. These are status reads.
+- **User-scoped preferences and devices (0.7.0).** `userId`/`user_id` is optional for `preferences.get(params?)`, `update(request?)`, `reset(request?)`, `categories(userId?)`, `preview(request?)`, `devices.register(request)` (`device_token` and `platform` still required) and `devices.list()`; the SDK sends it only when given. With a signed-in user the backend takes the user from the access token: omit it. Another `user_id` → 403 `FORBIDDEN_USER`; another user's device → 404; without a user token only a trusted server key may name a user (report-only projects log `X-Superso-Policy: would-deny notifications.user_data` and continue; enforced projects answer 401 `MISSING_ACCESS_TOKEN`). `preferences.listAll()` (`GET /preferences/all`) is the only project-wide listing and needs a trusted server key (403 `TRUSTED_KEY_REQUIRED` → `TrustedKeyRequiredError`); `preferences.list()` (`GET /preferences`) is scoped to the signed-in user and returns that user's single record (a key-only call without a user token gets 401 `MISSING_ACCESS_TOKEN` in an enforced project, continues with a logged `would-deny` in report-only, and a trusted key with no user token may list project-wide); `preferences.get()` is the clearer call for the signed-in user. Note: the published 0.7.0 package README, CHANGELOG and JSDoc still describe `list()` as project-wide for a trusted key; this skill is the corrected statement. Bodies on these routes must be JSON objects (415 `UNSUPPORTED_MEDIA_TYPE`; the SDK always sends JSON). New reads: `preferences.categories(userId?)` (`PreferenceCategory[]`: `key`, `name`, `enabled`), `preferences.languages()` (`LanguageOption[]`) and `preferences.preview({user_id?, channel?, category?})` (`PreferencePreviewResult`: `will_receive`, `blocked_by?`, `channels`, `notes`). Preference defaults, supported timezones and supported frequencies have dedicated reads.
+- **Event templates, test and channels (0.7.0).** `getEventTemplates(id)` (alias `events.templates(id)`) reads an event's template mappings (`EventTemplatesResult`: `{items, total}`). `testEvent(id, {recipient_id, recipient_ref?, context?, channels?, dry_run?})` (alias `events.test`) **really delivers** to the recipient unless `dry_run: true`: the backend does not default `dry_run`, so pass it explicitly and use a controlled recipient; it needs the project's `notifications.send` policy for the signed-in user or a trusted server key. `notification.channels.list()` / `.get(channel)` (`NotificationChannelsModule`, not the Realtime `ChannelsModule`) read each delivery channel (`ChannelDetail`: `channel`, `name`, `description`, `enabled`). `queue.retry(id)` re-queues a failed item and needs the same policy or a trusted server key. Required arguments (`id`, `channel`, `recipient_id`) are validated before any request. The backend compatibility aliases `PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:id` and `GET /preferences/users/:id` are deliberately **not** SDK methods: use `updateEvent`, `mapTemplates`, `inbox.list({user_id})` and `preferences.get({user_id})`.
 
 Evidence: `dist/src/notification/notification.js:45–131`, `requests.d.ts`, `responses.d.ts`, `types.d.ts` and the operation callsites below.
 
@@ -36,8 +37,11 @@ Local validation throws shared `ValidationError` synchronously, before a request
 | `templates.create` | Required name (max 255), slug (matches `^[a-z0-9][a-z0-9-]*$`, max 128), channel, email subject (max 998 if present), and body (max 65,535). |
 | `templates.update` | Applies max length checks to supplied name, subject and body. Validates a supplied slug or channel. Explicit email channel with empty subject fails. Omitting subject is allowed on an update, and empty name/body are not rejected locally. |
 | `schedules.create` | Truthy name, channel, recipient type and schedule type. User requires recipient ref. Once requires run time. Recurring requires a cron expression. |
-| `devices.register` | Truthy user ID, device token and platform. |
-| `preferences.get` / `.update` / `.reset` | Truthy `user_id`. |
+| `devices.register` | Truthy device token and platform (`user_id` optional since 0.7.0). |
+| `devices.update` / `devices.unregister` | Non-empty `deviceId` (`ValidationError` before any request since 0.7.0). |
+| `preferences.get` / `.update` / `.reset` / `.categories` / `.preview` | No required `user_id` since 0.7.0 (sent only when given). |
+| `getEventTemplates` / `testEvent` / `queue.retry` | Non-empty `id`; `testEvent` also requires `recipient_id`. |
+| `channels.get` | Non-empty `channel`. |
 
 The remaining operations do not add local validation beyond wire construction. HTTP errors preserve `AuthenticationError`, `RateLimitError` and `NetworkError`. For other thrown SDK errors, the wrapper retains message, status and details under the mapped subclass and gives it the domain error code. A thrown non-SDK error maps to the same subclass with its message. Mapped subclasses are `DeliveryError` for send, broadcast, queue, logs and analytics, `TriggerError` for trigger, `EventError` for event definitions and history, `InboxError` for inbox, `TemplateError` for templates including preview, `ScheduleError` for schedules, and `ProviderError` for devices, preferences and provider status. For example, an HTTP 422 from trigger becomes `TriggerError` with `status: 422` and `code: "TRIGGER_ERROR"`. Use status and response details for a more specific diagnosis.
 
@@ -47,7 +51,7 @@ Evidence: `dist/src/notification/validators.js:10–107`, `events.js:90–103`, 
 
 ## Endpoint catalog
 
-Every path below is relative to the configured base URL. Source references in the tables are relative to `dist/src/notification/`. The catalog lists 64 shipped HTTP call sites. Normalizing parameter names and merging equivalent routes leaves 60 distinct method/path templates. The `triggerEvent` alias has no additional callsite. Preview is one SDK operation with two call sites. Query and body objects use the exact parameter types shown by the declaration signatures. A dash in the wire data column denotes no body or query.
+Every path below is relative to the configured base URL. Source references in the tables are relative to `dist/src/notification/`. The catalog lists 72 shipped HTTP call sites. Normalizing parameter names and merging equivalent routes leaves 68 distinct method/path templates. The `triggerEvent` alias has no additional callsite. Preview is one SDK operation with two call sites. Query and body objects use the exact parameter types shown by the declaration signatures. A dash in the wire data column denotes no body or query.
 
 ### Delivery and observability
 
@@ -70,6 +74,8 @@ Every path below is relative to the configured base URL. Source references in th
 | `mapTemplates(id: string, templates: EventTemplateMappingInput[])` | `PATCH /notifications/events/:id/templates` | JSON `{templates}` | `EventTemplateMapping[]` | `events.js:68` |
 | `updateStatus(id: string, request: EventStatusUpdateRequest)` | `PATCH /notifications/events/:id/status` | JSON `request` | `NotificationEvent` | `events.js:77` |
 | `getEventHistory(id: string, params?: EventHistoryParams)` | `GET /notifications/events/:id/history` | Query from `params` | `EventHistoryResult` | `events.js:87` |
+| `getEventTemplates(id: string)` (0.7.0) | `GET /notifications/events/:id/templates` | — | `EventTemplatesResult` | `events.js:98` |
+| `testEvent(id: string, request: EventTestRequest)` (0.7.0, real delivery unless `dry_run`) | `POST /notifications/events/:id/test` | JSON `request` | `TriggerResult` | `events.js:114` |
 
 ### In-app inbox
 
@@ -123,12 +129,13 @@ Every path below is relative to the configured base URL. Source references in th
 | --- | --- | --- | --- | --- |
 | `queue.list(params?: QueueListParams)` | `GET /notifications/queue` | Query from `params` | `NotificationPage<QueueItem>` | `queue.js:16` |
 | `queue.cancel(id: string)` | `DELETE /notifications/queue/:id` | — | `NotificationActionResult` | `queue.js:36` |
+| `queue.retry(id: string)` (0.7.0) | `POST /notifications/queue/:id/retry` | — | `null` data | `queue.js:32` |
 
 ### Devices
 
 | SDK signature | Method and path | Wire data | Response data type | Evidence |
 | --- | --- | --- | --- | --- |
-| `devices.register(request: DeviceRegisterRequest)` | `POST /notifications/devices` | JSON `request` | `Device` | `devices.js:24` |
+| `devices.register(request: DeviceRegisterRequest)` (`user_id` optional) | `POST /notifications/devices` | JSON `request` | `Device` | `devices.js:24` |
 | `devices.list(params?: DeviceListParams)` | `GET /notifications/devices` | Query from `params` | `NotificationPage<Device>` | `devices.js:28` |
 | `devices.update(deviceId: string, request: DeviceUpdateRequest)` | `PATCH /notifications/devices/:deviceId` | JSON `request` | `Device` | `devices.js:32` |
 | `devices.unregister(deviceId: string)` | `DELETE /notifications/devices/:deviceId` | — | `NotificationActionResult` | `devices.js:36` |
@@ -137,14 +144,24 @@ Every path below is relative to the configured base URL. Source references in th
 
 | SDK signature | Method and path | Wire data | Response data type | Evidence |
 | --- | --- | --- | --- | --- |
-| `preferences.listAll(params?: PreferenceListParams)` | `GET /notifications/preferences/all` | Query from `params` | `NotificationPage<NotificationPreference>` | `preferences.js:16` |
-| `preferences.list(params?: PreferenceListParams)` | `GET /notifications/preferences` | Query from `params` | `NotificationPage<NotificationPreference>` | `preferences.js:22` |
-| `preferences.get(params: PreferenceGetParams)` | `GET /notifications/preferences` | Query from `params` | `NotificationPreference` | `preferences.js:31` |
-| `preferences.update(request: PreferenceUpdateRequest)` | `PATCH /notifications/preferences` | JSON `request` | `NotificationPreference` | `preferences.js:38` |
-| `preferences.reset(request: PreferenceResetRequest)` | `POST /notifications/preferences/reset` | JSON `request` | `PreferenceResetResult` | `preferences.js:45` |
+| `preferences.listAll(params?: PreferenceListParams)` (project-wide; trusted server key) | `GET /notifications/preferences/all` | Query from `params` | `NotificationPage<NotificationPreference>` | `preferences.js:16` |
+| `preferences.list(params?: PreferenceListParams)` (scoped to the signed-in user; one record) | `GET /notifications/preferences` | Query from `params` | `NotificationPage<NotificationPreference>` | `preferences.js:22` |
+| `preferences.get(params?: PreferenceGetParams)` | `GET /notifications/preferences` | Query from `params` | `NotificationPreference` | `preferences.js:31` |
+| `preferences.update(request?: PreferenceUpdateRequest)` | `PATCH /notifications/preferences` | JSON `request` | `NotificationPreference` | `preferences.js:38` |
+| `preferences.reset(request?: PreferenceResetRequest)` | `POST /notifications/preferences/reset` | JSON `request` | `PreferenceResetResult` | `preferences.js:45` |
 | `preferences.defaults()` | `GET /notifications/preferences/defaults` | — | `NotificationPreference` | `preferences.js:49` |
 | `preferences.timezones()` | `GET /notifications/preferences/timezones` | — | `TimezoneOption[]` | `preferences.js:53` |
 | `preferences.frequencies()` | `GET /notifications/preferences/frequencies` | — | `DeliveryFrequencyOption[]` | `preferences.js:57` |
+| `preferences.categories(userId?: string)` (0.7.0) | `GET /notifications/preferences/categories` | Query `user_id` only when given | `PreferenceCategory[]` | `preferences.js:80` |
+| `preferences.languages()` (0.7.0) | `GET /notifications/preferences/languages` | — | `LanguageOption[]` | `preferences.js:86` |
+| `preferences.preview(request?: PreferencePreviewRequest)` (0.7.0) | `POST /notifications/preferences/preview` | JSON `request` (`user_id` only when given) | `PreferencePreviewResult` | `preferences.js:102` |
+
+### Channels (0.7.0)
+
+| SDK signature | Method and path | Wire data | Response data type | Evidence |
+| --- | --- | --- | --- | --- |
+| `channels.list()` | `GET /notifications/channels` | — | `ChannelDetail[]` | `channels.js:17` |
+| `channels.get(channel: NotificationChannel)` | `GET /notifications/channels/:channel` | — | `ChannelDetail` | `channels.js:24` |
 
 ### Providers
 

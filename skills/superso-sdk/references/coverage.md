@@ -1,22 +1,22 @@
-# Coverage and verification: supersosdk 0.6.0, revision 1
+# Coverage and verification: supersosdk 0.7.0, revision 2
 
-The exact published npm artifact is authoritative: `supersosdk-0.6.0.tgz`, SHA-256 `0c5163646480f2b75f174717fe78b8377d2b79592dd8570336b4c7e5510b2db6`, integrity equal to the registry `sha512-BqHsHNe/…` value, gitHead `03c3b2d`. See [package inventory](../inventories/package.json), [version delta](version-delta.md), and [machine coverage](../inventories/coverage-manifest.json).
+The exact published npm artifact is authoritative: `supersosdk-0.7.0.tgz`, SHA-256 `e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e`, integrity equal to the registry `sha512-IZDml1JF…` value, gitHead `395ee80cb61c3e909e03196db0f4270d29fd8445`. See [package inventory](../inventories/package.json), [version delta](version-delta.md), and [machine coverage](../inventories/coverage-manifest.json).
 
 ## Denominators
 
 | Surface | Inventory denominator | Documentation |
 |---|---:|---|
-| Package-root declaration names | 789 | All 789 generated in API reference |
-| Runtime root names | 289 | Includes classes, functions and constants, not 289 methods |
-| Type declaration names | 501 | Classified as types; excluded from runtime callable denominator |
-| Own public class callable/accessor declarations | 730 | 557 methods, 160 constructors, 13 accessors |
-| Root exported functions | 102 | Includes advanced validators, serializers and helpers |
+| Package-root declaration names | 799 | All 799 generated in API reference |
+| Runtime root names | 291 | Includes classes, functions and constants, not 291 methods |
+| Type declaration names | 509 | Classified as types; excluded from runtime callable denominator |
+| Own public class callable/accessor declarations | 741 | 567 methods, 161 constructors, 13 accessors |
+| Root exported functions | 103 | Includes advanced validators, serializers and helpers |
 | Factory/property-backed interface callables | 29 | AI callable objects, realtime database handles (including nested listeners), and socket factory return send/close methods; not arbitrary type-only interfaces |
-| Public callable entries | 861 | 861/861 carry signatures, parameters, source locations, request/response evidence, auth/permissions/errors/platform references and usage recipes |
+| Public callable entries | 873 | 873/873 carry signatures, parameters, source locations, request/response evidence, auth/permissions/errors/platform references and usage recipes |
 | Deep-only declarations | 8 | Separately inventoried; excluded from package-root callable denominator |
-| Direct HTTP call sites | 205 | Published runtime extraction |
-| Expanded HTTP dispatch rows | 253 | 252 concrete rows plus one caller-supplied joinAndStore path |
-| Unique normalized HTTP verb/path templates | 248 | Parameter names normalized; aliases are not new endpoints |
+| Direct HTTP call sites | 213 | Published runtime extraction |
+| Expanded HTTP dispatch rows | 261 | 260 concrete rows plus one caller-supplied joinAndStore path |
+| Unique normalized HTTP verb/path templates | 256 | Parameter names normalized; aliases are not new endpoints |
 | WebSocket transport interfaces | 4 | Two upgrade path templates; distinct socket lifecycles |
 | Hand-written integration examples | 10 | All strict TypeScript checked against exact package |
 
@@ -32,8 +32,10 @@ bash scripts/verify.sh /path/to/extracted/package /path/to/typescript /path/to/f
 
 It performs no package install or service request. It regenerates exact declaration/HTTP inventories, checks catalogs and event inventories, validates local links and credential/path patterns, strictly typechecks all examples/typed fixtures, and runs fetch/WebSocket mocks for all services. See [domain examples](INDEX.md). The auth mock adds Google/Facebook start/complete, S256 PKCE consistency, token capture, project metadata, phone-only email change, backend policy metadata and absence of OAuth completion retries.
 
-**Executed 2026-12-08 against 0.6.0:** exact 713-file published package hash check, inventory regeneration/reconciliation, local Markdown link check, credential/path scan, all 10 example files plus typed fixtures under strict TypeScript, and 21/21 local mock tests passed. New for 0.6.0: the auth mock covers `users.create` (contact validation before any request, `full_name` wire), `auth.devices` list/trust/untrust with encoded ids and `PolicyDeniedError.policy`; the notifications mock asserts the removed queue/logs methods are absent, token-bound inbox batch bodies without `user_id`, `PolicyDeniedError`/`UserTokenRequiredError` pass-through and `FORBIDDEN_USER` staying an `InboxError`; the payments mock asserts `TrustedKeyRequiredError` pass-through and that an unversioned base throws (`allowUnversionedBaseUrl` proxy opt-out accepted). Mocks prove SDK wire/error mapping only, not live backend policy enforcement.
+**Executed 2026-12-09 against 0.7.0 (revision 2 re-run after the `preferences.list` wording correction; revision 1 had identical SDK evidence and is historical):** exact 717-file published package hash check, inventory regeneration/reconciliation (0 declaration diagnostics), local Markdown link check (2325 links at the final run), credential/path scan, all 10 example files plus typed fixtures under strict TypeScript, and 22/22 local mock tests passed. New for 0.7.0: the notifications mock reaches all 67 notification HTTP call sites including the eight new routes (channels list/get, event templates/test, queue retry, preferences categories/languages/preview), asserts `user_id` is omitted unless given for preferences/devices, `testEvent` with `dry_run: true`, local `ValidationError` for empty ids with no request, and `FORBIDDEN_USER`/415/`TRUSTED_KEY_REQUIRED`/`MISSING_ACCESS_TOKEN` mapping. These prove SDK wire/error mapping only; real `testEvent` delivery and backend user-scoping are not verified. Previous run, 2026-12-08 against 0.6.0: 713-file hash check, 21/21 mocks.
+
+**Historical run, 2026-12-08 against 0.6.0:** New for 0.6.0: the auth mock covers `users.create` (contact validation before any request, `full_name` wire), `auth.devices` list/trust/untrust with encoded ids and `PolicyDeniedError.policy`; the notifications mock asserts the removed queue/logs methods are absent, token-bound inbox batch bodies without `user_id`, `PolicyDeniedError`/`UserTokenRequiredError` pass-through and `FORBIDDEN_USER` staying an `InboxError`; the payments mock asserts `TrustedKeyRequiredError` pass-through and that an unversioned base throws (`allowUnversionedBaseUrl` proxy opt-out accepted). Mocks prove SDK wire/error mapping only, not live backend policy enforcement.
 
 Previous (historical) run against 0.5.4: exact 713-file published package hash check, inventory regeneration/reconciliation, local Markdown link check, credential/path scan, all 10 example files plus typed fixtures under strict TypeScript, and 21/21 local mock tests passed. New for 0.5.4 in the payments mock: `order` → `order: { collection, doc_id }` with no client amount, `idempotentReplay`, an explicit `Idempotency-Key` on refund and Stripe refund, an automatic per-call key on Stripe refund, `PurchaseError` keeping status 503 with `backendCode` `PAYMENT_NOT_RECORDED`, `TRUSTED_KEY_REQUIRED` (403) and `ORDER_NOT_PAYABLE` (422) read through `backendCode`/`PaymentErrorCodes`, and amount-or-order validation. Earlier checks retained: one versioned client for payment routes, base URL `ConfigurationError` cases, unversioned-base warning, payment reference validation, id `..` rejection, and deprecated queue/logs rejecting without HTTP. The six deprecated dashboard-only methods are classified `deprecated dashboard-only` in the machine coverage with no endpoint. The portable verifier reproduces these checks; link count can increase with knowledge-only changes. Mocks prove SDK request construction, parsing and local state under fixtures. They do not prove server authorization (including `payments:server` enforcement and order ownership), OAuth provider delivery, browser callback handling, physical device permissions, live WebRTC/media negotiation, live storage, payments, AI provider output, or Production behavior. There is no aggregate runtime-method percentage: the mock suite does not individually execute every constructor, accessor and helper. Generated callable recipes are source-derived usage illustrations, not 858 separately runtime-executed examples.
 
-The dated reports under build-reports/ and evaluations/ are preserved 0.5.1 archive evidence, prominently labeled historical. They do not establish current 0.6.0 installation/discovery or live behavior. This mission does not install the skill globally.
+The dated reports under build-reports/ and evaluations/ are preserved 0.5.1 archive evidence, prominently labeled historical. They do not establish current 0.7.0 installation/discovery or live behavior. This mission does not install the skill globally.

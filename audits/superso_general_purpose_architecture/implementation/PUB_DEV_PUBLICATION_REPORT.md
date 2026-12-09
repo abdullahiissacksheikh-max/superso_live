@@ -39,3 +39,7 @@
 | Publication | `flutter pub publish --force` → "Successfully uploaded … version 0.6.0" |
 | Registry | pub.dev `latest = 0.6.0`; archive SHA-256 `36af7da0bf78cdf4…`; `lib/` and `pubspec.yaml` identical to `a2f236e` |
 | Fresh external package | new Flutter package depending only on `superso_flutter_sdk: 0.6.0`, real HTTP against local Staging: pass ([result](evidence/external_flutter060_staging_result.json), [test](evidence/external_flutter060_test.dart)) — same flows as the JS external test |
+
+## superso_flutter_sdk 0.7.0 (2026-12-08)
+
+Release repo `abdullahiissacksheikh-max/superso_flutter_sdk` `a2f236e` → `8b5cd29` ("Release v0.7.0"), pushed before publication. `flutter test` 290/290; `dart analyze` 0 errors/warnings; `flutter pub publish --dry-run` 0 warnings; `flutter pub publish --force` uploaded at 2026-12-08T19:47Z (archive sha256 `0bacc4c459e5fc92…`). pub.dev API reports 0.7.0 latest; earlier versions untouched. Independent verification: fresh external package resolved 0.7.0 from pub.dev (lock-file hash recorded) and its test passed against Staging ([result](evidence/external_flutter070_staging_result.json)).

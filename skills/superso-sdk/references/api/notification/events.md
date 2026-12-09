@@ -19,5 +19,7 @@ export declare class NotificationEventsModule implements INotificationEventsModu
   mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;
   updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
   getHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;
+  templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+  test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
 }
 ```

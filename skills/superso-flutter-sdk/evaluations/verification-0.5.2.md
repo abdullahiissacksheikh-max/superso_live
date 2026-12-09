@@ -1,4 +1,4 @@
-> Historical 0.5.2 verification, preserved 2026-12-08. It does not verify 0.5.3, 0.5.4 or 0.6.0. See [current verification](verification-0.6.0.md).
+> Historical 0.5.2 verification, preserved 2026-12-08. It does not verify 0.5.3, 0.5.4, 0.6.0 or 0.7.0. See [current verification](verification-0.7.0.md).
 
 # Flutter verification for 0.5.2 — 7 December 2026
 

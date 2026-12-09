@@ -6,7 +6,7 @@ Relative paths below are appended to the configured base, including payment path
 - [auth](auth.md) · 36 operation dispatch rows
 - [database](database.md) · 19 operation dispatch rows
 - [media](media.md) · 105 operation dispatch rows
-- [notification](notification.md) · 57 operation dispatch rows
+- [notification](notification.md) · 65 operation dispatch rows
 - [payment](payment.md) · 19 operation dispatch rows
 - [realtime](realtime.md) · 3 operation dispatch rows
 - [storage](storage.md) · 12 operation dispatch rows

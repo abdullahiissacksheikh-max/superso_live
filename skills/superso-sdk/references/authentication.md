@@ -129,12 +129,12 @@ Fields below are sourced from `dist/src/auth/types.d.ts:8–155`. A question mar
 
 Interface exports `ISessionModule`, `IProfileModule`, `IPasswordModule`, `IEmailModule`, `IPhoneModule`, `IOAuthModule`, `IUserModule`, and `ITokensModule` mirror the methods in their respective sections. Evidence: `dist/src/auth/interfaces.d.ts`.
 
-Signatures and mappings above were checked against the v0.6.0 declarations (0.6.0 adds `users.create`, `auth.devices`, `CreateUserRequest`, `AuthDevice` and the users.* policy documentation; other auth surfaces unchanged from 0.5.4) and compiled runtime. Server-side effects identified as bundled comments describe the artifact's stated contract.
+Signatures and mappings above were checked against the v0.7.0 declarations (0.6.0 added `users.create`, `auth.devices`, `CreateUserRequest`, `AuthDevice` and the users.* policy documentation; other auth surfaces unchanged from 0.5.4) and compiled runtime. Server-side effects identified as bundled comments describe the artifact's stated contract.
 
 Metadata is project-defined data, not an authorization mechanism. Server policy controls accepted fields and visibility. `SupersoError.backendCode` reads the envelope `error.code` (legacy flat `details.error` fallback); `retryAfterSeconds` reads a finite nonnegative `error.retry_after`; `requiredPermission` reads `error.details.required_permission`. See [errors](errors.md). Missing or malformed metadata yields undefined. Respect server policy; retries and waiting belong to the application, and auth is never retried automatically.
 
-Line numbers in manually maintained narrative tables were retained from the 0.5.1 archive where implementations are unchanged. The regenerated API/HTTP catalogs provide authoritative 0.6.0 source locations; the user-administration and device line numbers above are 0.6.0.
+Line numbers in manually maintained narrative tables were retained from the 0.5.1 archive where implementations are unchanged. The regenerated API/HTTP catalogs provide authoritative 0.7.0 source locations; the user-administration and device line numbers above are 0.6.0.
 
 ## Email OTP is not a passwordless session login
 
-The published 0.6.0 SDK (like 0.5.2–0.5.4) has no passwordless email-OTP session-login method. `email.sendOTP` / `verifyOTP` verify a purpose-scoped code and return null data; they do not capture a login session. Email login uses the existing password-based `email.login`/`auth.login`; phone OTP login and OAuth complete are separate supported session-issuing flows. Do not invent `email.loginOTP`, infer login from verification success, or treat metadata as access control.
+The published 0.7.0 SDK (like 0.5.2–0.6.0) has no passwordless email-OTP session-login method. `email.sendOTP` / `verifyOTP` verify a purpose-scoped code and return null data; they do not capture a login session. Email login uses the existing password-based `email.login`/`auth.login`; phone OTP login and OAuth complete are separate supported session-issuing flows. Do not invent `email.loginOTP`, infer login from verification success, or treat metadata as access control.

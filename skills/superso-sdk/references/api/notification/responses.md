@@ -33,11 +33,24 @@ export interface EventHistoryResult  {
 }
 ```
 
+## EventTemplatesResult
+
+Root type-only export.
+
+Evidence: `dist/src/notification/responses.d.ts:83`.
+
+```ts
+export interface EventTemplatesResult  {
+  items: EventTemplateMapping[];
+  total: number;
+}
+```
+
 ## InboxActionResult
 
 Root type-only export.
 
-Evidence: `dist/src/notification/responses.d.ts:88`.
+Evidence: `dist/src/notification/responses.d.ts:93`.
 
 ```ts
 export interface InboxActionResult  {
@@ -50,7 +63,7 @@ export interface InboxActionResult  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/responses.d.ts:83`.
+Evidence: `dist/src/notification/responses.d.ts:88`.
 
 ```ts
 export interface InboxCountResult  {
@@ -63,7 +76,7 @@ export interface InboxCountResult  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/responses.d.ts:93`.
+Evidence: `dist/src/notification/responses.d.ts:98`.
 
 ```ts
 export interface NotificationActionResult  {
@@ -89,11 +102,26 @@ export interface NotificationSendResult  {
 }
 ```
 
+## PreferencePreviewResult
+
+Root type-only export.
+
+Evidence: `dist/src/notification/responses.d.ts:109`.
+
+```ts
+export interface PreferencePreviewResult  {
+  will_receive: boolean;
+  blocked_by?: string;
+  channels: Record<string, boolean>;
+  notes: string[];
+}
+```
+
 ## PreferenceResetResult
 
 Root type-only export.
 
-Evidence: `dist/src/notification/responses.d.ts:98`.
+Evidence: `dist/src/notification/responses.d.ts:103`.
 
 ```ts
 export type PreferenceResetResult = Record<string, unknown>;

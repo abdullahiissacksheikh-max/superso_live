@@ -4,60 +4,68 @@
 
 | Operation | Method and relative path | Response data type | Source |
 |---|---|---|---|
-| `InboxModule.list` | `GET /notifications/inbox` | `InboxList` | `lib/src/notification/notification_module.dart:129` |
-| `InboxModule.listAll` | `GET /notifications/inbox/all` | `InboxList` | `lib/src/notification/notification_module.dart:164` |
-| `InboxModule.readAll` | `PATCH /notifications/inbox/read-all` | `void` | `lib/src/notification/notification_module.dart:217` |
-| `InboxModule.archiveAll` | `PATCH /notifications/inbox/archive-all` | `void` | `lib/src/notification/notification_module.dart:230` |
-| `InboxModule.delete` | `DELETE /notifications/inbox/:id` | `void` | `lib/src/notification/notification_module.dart:241` |
-| `InboxModule.deletePermanent` | `DELETE /notifications/inbox/:id/permanent` | `void` | `lib/src/notification/notification_module.dart:251` |
-| `InboxModule.deleteAll` | `DELETE /notifications/inbox/delete-all` | `void` | `lib/src/notification/notification_module.dart:263` |
-| `InboxModule.count` | `GET /notifications/inbox/count` | `InboxCounts` | `lib/src/notification/notification_module.dart:274` |
-| `InboxModule.categories` | `GET /notifications/inbox/categories` | `List<String>` | `lib/src/notification/notification_module.dart:285` |
-| `InboxModule.history` | `GET /notifications/inbox/history` | `InboxList` | `lib/src/notification/notification_module.dart:310` |
-| `InboxModule.search` | `GET /notifications/inbox/search` | `InboxList` | `lib/src/notification/notification_module.dart:337` |
-| `InboxModule.get` | `GET /notifications/inbox/:id` | `InboxItem` | `lib/src/notification/notification_module.dart:360` / `lib/src/notification/notification_module.dart:184` |
-| `InboxModule.click` | `POST /notifications/inbox/:id/click` | `InboxItem` | `lib/src/notification/notification_module.dart:361` / `lib/src/notification/notification_module.dart:210` |
-| `InboxModule.read` | `PATCH /notifications/inbox/:id/read` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:187` |
-| `InboxModule.unread` | `PATCH /notifications/inbox/:id/unread` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:191` |
-| `InboxModule.archive` | `PATCH /notifications/inbox/:id/archive` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:195` |
-| `InboxModule.restore` | `PATCH /notifications/inbox/:id/restore` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:199` |
-| `InboxModule.star` | `PATCH /notifications/inbox/:id/star` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:202` |
-| `InboxModule.unstar` | `PATCH /notifications/inbox/:id/unstar` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:206` |
-| `TemplatesModule.list` | `GET /notifications/templates` | `NotificationPage<NotificationTemplate>` | `lib/src/notification/notification_module.dart:390` |
-| `TemplatesModule.get` | `GET /notifications/templates/:id` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:410` |
-| `TemplatesModule.create` | `POST /notifications/templates` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:428` |
-| `TemplatesModule.update` | `PUT /notifications/templates/:id` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:458` |
-| `TemplatesModule.delete` | `DELETE /notifications/templates/:id` | `void` | `lib/src/notification/notification_module.dart:479` |
-| `EventsModule.list` | `GET /notifications/events` | `NotificationEventPage` | `lib/src/notification/notification_module.dart:524` |
-| `EventsModule.get` | `GET /notifications/events/:id` | `NotificationEvent` | `lib/src/notification/notification_module.dart:545` |
-| `EventsModule.create` | `POST /notifications/events` | `NotificationEvent` | `lib/src/notification/notification_module.dart:565` |
-| `EventsModule.update` | `PATCH /notifications/events/:id` | `NotificationEvent` | `lib/src/notification/notification_module.dart:596` |
-| `EventsModule.delete` | `DELETE /notifications/events/:id` | `void` | `lib/src/notification/notification_module.dart:615` |
-| `EventsModule.mapTemplates` | `PATCH /notifications/events/:id/templates` | `List<EventTemplateMapping>` | `lib/src/notification/notification_module.dart:630` |
-| `EventsModule.updateStatus` | `PATCH /notifications/events/:id/status` | `NotificationEvent` | `lib/src/notification/notification_module.dart:654` |
-| `EventsModule.getHistory` | `GET /notifications/events/:id/history` | `EventHistoryResult` | `lib/src/notification/notification_module.dart:672` |
-| `SchedulesModule.list` | `GET /notifications/schedules` | `NotificationPage<NotificationSchedule>` | `lib/src/notification/notification_module.dart:704` |
-| `SchedulesModule.get` | `GET /notifications/schedules/:id` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:724` |
-| `SchedulesModule.create` | `POST /notifications/schedules` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:747` |
-| `SchedulesModule.update` | `PATCH /notifications/schedules/:id` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:789` |
-| `SchedulesModule.delete` | `DELETE /notifications/schedules/:id` | `void` | `lib/src/notification/notification_module.dart:814` |
-| `QueueModule.cancel` | `DELETE /notifications/queue/:id` | `void` | `lib/src/notification/notification_module.dart:867` |
-| `QueueModule.list` | `GET /notifications/queue` | `NotificationPage<QueueItem>` | `lib/src/notification/notification_module.dart:890` / `lib/src/notification/notification_module.dart:850` |
-| `DevicesModule.register` | `POST /notifications/devices` | `NotificationDevice` | `lib/src/notification/notification_module.dart:944` |
-| `DevicesModule.list` | `GET /notifications/devices` | `NotificationPage<NotificationDevice>` | `lib/src/notification/notification_module.dart:966` |
-| `DevicesModule.update` | `PATCH /notifications/devices/:deviceId` | `NotificationDevice` | `lib/src/notification/notification_module.dart:991` |
-| `DevicesModule.unregister` | `DELETE /notifications/devices/:deviceId` | `void` | `lib/src/notification/notification_module.dart:1006` |
-| `PreferencesModule.get` | `GET /notifications/preferences` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1060` |
-| `PreferencesModule.update` | `PATCH /notifications/preferences` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1085` |
-| `PreferencesModule.reset` | `POST /notifications/preferences/reset` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1113` |
-| `PreferencesModule.defaults` | `GET /notifications/preferences/defaults` | `Map<String, dynamic>` | `lib/src/notification/notification_module.dart:1124` |
-| `PreferencesModule.timezones` | `GET /notifications/preferences/timezones` | `List<String>` | `lib/src/notification/notification_module.dart:1134` |
-| `PreferencesModule.frequencies` | `GET /notifications/preferences/frequencies` | `List<String>` | `lib/src/notification/notification_module.dart:1144` |
-| `PreferencesModule.listAll` | `GET /notifications/preferences/all` | `NotificationPage<NotificationPreference>` | `lib/src/notification/notification_module.dart:1160` / `lib/src/notification/notification_module.dart:1035` |
-| `PreferencesModule.list` | `GET /notifications/preferences` | `NotificationPage<NotificationPreference>` | `lib/src/notification/notification_module.dart:1160` / `lib/src/notification/notification_module.dart:1050` |
-| `ProvidersModule.list` | `GET /notifications/providers` | `List<NotificationProvider>` | `lib/src/notification/notification_module.dart:1227` |
-| `ProvidersModule.status` | `GET /notifications/providers/status` | `Map<String, dynamic>` | `lib/src/notification/notification_module.dart:1247` |
-| `NotificationModule.send` | `POST /notifications/send` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1355` |
-| `NotificationModule.broadcast` | `POST /notifications/broadcast` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1405` |
-| `NotificationModule.trigger` | `POST /notifications/trigger` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1435` |
-| `NotificationModule.analytics` | `GET /notifications/analytics` | `NotificationAnalytics` | `lib/src/notification/notification_module.dart:1565` |
+| `InboxModule.list` | `GET /notifications/inbox` | `InboxList` | `lib/src/notification/notification_module.dart:130` |
+| `InboxModule.listAll` | `GET /notifications/inbox/all` | `InboxList` | `lib/src/notification/notification_module.dart:165` |
+| `InboxModule.readAll` | `PATCH /notifications/inbox/read-all` | `void` | `lib/src/notification/notification_module.dart:218` |
+| `InboxModule.archiveAll` | `PATCH /notifications/inbox/archive-all` | `void` | `lib/src/notification/notification_module.dart:231` |
+| `InboxModule.delete` | `DELETE /notifications/inbox/:id` | `void` | `lib/src/notification/notification_module.dart:242` |
+| `InboxModule.deletePermanent` | `DELETE /notifications/inbox/:id/permanent` | `void` | `lib/src/notification/notification_module.dart:252` |
+| `InboxModule.deleteAll` | `DELETE /notifications/inbox/delete-all` | `void` | `lib/src/notification/notification_module.dart:264` |
+| `InboxModule.count` | `GET /notifications/inbox/count` | `InboxCounts` | `lib/src/notification/notification_module.dart:275` |
+| `InboxModule.categories` | `GET /notifications/inbox/categories` | `List<String>` | `lib/src/notification/notification_module.dart:286` |
+| `InboxModule.history` | `GET /notifications/inbox/history` | `InboxList` | `lib/src/notification/notification_module.dart:311` |
+| `InboxModule.search` | `GET /notifications/inbox/search` | `InboxList` | `lib/src/notification/notification_module.dart:338` |
+| `InboxModule.get` | `GET /notifications/inbox/:id` | `InboxItem` | `lib/src/notification/notification_module.dart:361` / `lib/src/notification/notification_module.dart:185` |
+| `InboxModule.click` | `POST /notifications/inbox/:id/click` | `InboxItem` | `lib/src/notification/notification_module.dart:362` / `lib/src/notification/notification_module.dart:211` |
+| `InboxModule.read` | `PATCH /notifications/inbox/:id/read` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:188` |
+| `InboxModule.unread` | `PATCH /notifications/inbox/:id/unread` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:192` |
+| `InboxModule.archive` | `PATCH /notifications/inbox/:id/archive` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:196` |
+| `InboxModule.restore` | `PATCH /notifications/inbox/:id/restore` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:200` |
+| `InboxModule.star` | `PATCH /notifications/inbox/:id/star` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:203` |
+| `InboxModule.unstar` | `PATCH /notifications/inbox/:id/unstar` | `InboxItem` | `lib/src/notification/notification_module.dart:363` / `lib/src/notification/notification_module.dart:207` |
+| `TemplatesModule.list` | `GET /notifications/templates` | `NotificationPage<NotificationTemplate>` | `lib/src/notification/notification_module.dart:391` |
+| `TemplatesModule.get` | `GET /notifications/templates/:id` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:411` |
+| `TemplatesModule.create` | `POST /notifications/templates` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:429` |
+| `TemplatesModule.update` | `PUT /notifications/templates/:id` | `NotificationTemplate` | `lib/src/notification/notification_module.dart:459` |
+| `TemplatesModule.delete` | `DELETE /notifications/templates/:id` | `void` | `lib/src/notification/notification_module.dart:480` |
+| `EventsModule.list` | `GET /notifications/events` | `NotificationEventPage` | `lib/src/notification/notification_module.dart:525` |
+| `EventsModule.get` | `GET /notifications/events/:id` | `NotificationEvent` | `lib/src/notification/notification_module.dart:546` |
+| `EventsModule.create` | `POST /notifications/events` | `NotificationEvent` | `lib/src/notification/notification_module.dart:566` |
+| `EventsModule.update` | `PATCH /notifications/events/:id` | `NotificationEvent` | `lib/src/notification/notification_module.dart:597` |
+| `EventsModule.delete` | `DELETE /notifications/events/:id` | `void` | `lib/src/notification/notification_module.dart:616` |
+| `EventsModule.mapTemplates` | `PATCH /notifications/events/:id/templates` | `List<EventTemplateMapping>` | `lib/src/notification/notification_module.dart:631` |
+| `EventsModule.updateStatus` | `PATCH /notifications/events/:id/status` | `NotificationEvent` | `lib/src/notification/notification_module.dart:655` |
+| `EventsModule.getHistory` | `GET /notifications/events/:id/history` | `EventHistoryResult` | `lib/src/notification/notification_module.dart:673` |
+| `EventsModule.templates` | `GET /notifications/events/:id/templates` | `EventTemplateMappingList` | `lib/src/notification/notification_module.dart:691` |
+| `EventsModule.test` | `POST /notifications/events/:id/test` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:718` |
+| `SchedulesModule.list` | `GET /notifications/schedules` | `NotificationPage<NotificationSchedule>` | `lib/src/notification/notification_module.dart:755` |
+| `SchedulesModule.get` | `GET /notifications/schedules/:id` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:775` |
+| `SchedulesModule.create` | `POST /notifications/schedules` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:798` |
+| `SchedulesModule.update` | `PATCH /notifications/schedules/:id` | `NotificationSchedule` | `lib/src/notification/notification_module.dart:840` |
+| `SchedulesModule.delete` | `DELETE /notifications/schedules/:id` | `void` | `lib/src/notification/notification_module.dart:865` |
+| `QueueModule.retry` | `POST /notifications/queue/:id/retry` | `void` | `lib/src/notification/notification_module.dart:921` |
+| `QueueModule.cancel` | `DELETE /notifications/queue/:id` | `void` | `lib/src/notification/notification_module.dart:928` |
+| `QueueModule.list` | `GET /notifications/queue` | `NotificationPage<QueueItem>` | `lib/src/notification/notification_module.dart:951` / `lib/src/notification/notification_module.dart:901` |
+| `DevicesModule.register` | `POST /notifications/devices` | `NotificationDevice` | `lib/src/notification/notification_module.dart:1013` |
+| `DevicesModule.list` | `GET /notifications/devices` | `NotificationPage<NotificationDevice>` | `lib/src/notification/notification_module.dart:1036` |
+| `DevicesModule.update` | `PATCH /notifications/devices/:deviceId` | `NotificationDevice` | `lib/src/notification/notification_module.dart:1062` |
+| `DevicesModule.unregister` | `DELETE /notifications/devices/:deviceId` | `void` | `lib/src/notification/notification_module.dart:1078` |
+| `PreferencesModule.get` | `GET /notifications/preferences` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1146` |
+| `PreferencesModule.update` | `PATCH /notifications/preferences` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1175` |
+| `PreferencesModule.reset` | `POST /notifications/preferences/reset` | `NotificationPreference` | `lib/src/notification/notification_module.dart:1204` |
+| `PreferencesModule.defaults` | `GET /notifications/preferences/defaults` | `Map<String, dynamic>` | `lib/src/notification/notification_module.dart:1217` |
+| `PreferencesModule.timezones` | `GET /notifications/preferences/timezones` | `List<String>` | `lib/src/notification/notification_module.dart:1227` |
+| `PreferencesModule.frequencies` | `GET /notifications/preferences/frequencies` | `List<String>` | `lib/src/notification/notification_module.dart:1237` |
+| `PreferencesModule.categories` | `GET /notifications/preferences/categories` | `List<NotificationPreferenceCategory>` | `lib/src/notification/notification_module.dart:1252` |
+| `PreferencesModule.languages` | `GET /notifications/preferences/languages` | `List<NotificationLanguageOption>` | `lib/src/notification/notification_module.dart:1266` |
+| `PreferencesModule.preview` | `POST /notifications/preferences/preview` | `NotificationPreferencePreview` | `lib/src/notification/notification_module.dart:1284` |
+| `PreferencesModule.listAll` | `GET /notifications/preferences/all` | `NotificationPage<NotificationPreference>` | `lib/src/notification/notification_module.dart:1310` / `lib/src/notification/notification_module.dart:1117` |
+| `PreferencesModule.list` | `GET /notifications/preferences` | `NotificationPage<NotificationPreference>` | `lib/src/notification/notification_module.dart:1310` / `lib/src/notification/notification_module.dart:1134` |
+| `NotificationChannelsModule.list` | `GET /notifications/channels` | `List<NotificationChannelDetail>` | `lib/src/notification/notification_module.dart:1378` |
+| `NotificationChannelsModule.get` | `GET /notifications/channels/:channel` | `NotificationChannelDetail` | `lib/src/notification/notification_module.dart:1394` |
+| `ProvidersModule.list` | `GET /notifications/providers` | `List<NotificationProvider>` | `lib/src/notification/notification_module.dart:1415` |
+| `ProvidersModule.status` | `GET /notifications/providers/status` | `Map<String, dynamic>` | `lib/src/notification/notification_module.dart:1435` |
+| `NotificationModule.send` | `POST /notifications/send` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1546` |
+| `NotificationModule.broadcast` | `POST /notifications/broadcast` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1596` |
+| `NotificationModule.trigger` | `POST /notifications/trigger` | `NotificationSendResult` | `lib/src/notification/notification_module.dart:1626` |
+| `NotificationModule.analytics` | `GET /notifications/analytics` | `NotificationAnalytics` | `lib/src/notification/notification_module.dart:1781` |

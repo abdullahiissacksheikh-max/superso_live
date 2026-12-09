@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/notification/interfaces.d.ts:97`.
+Evidence: `dist/src/notification/interfaces.d.ts:107`.
 
 ```ts
 export interface IAnalyticsModule  {
@@ -18,7 +18,7 @@ export interface IAnalyticsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/interfaces.d.ts:77`.
+Evidence: `dist/src/notification/interfaces.d.ts:80`.
 
 ```ts
 export interface IDevicesModule  {
@@ -71,6 +71,19 @@ export interface INotificationBroadcastModule  {
 }
 ```
 
+## INotificationChannelsModule
+
+Root type-only export.
+
+Evidence: `dist/src/notification/interfaces.d.ts:99`.
+
+```ts
+export interface INotificationChannelsModule  {
+  list(): Promise<ApiResponse<ChannelDetail[]>>;
+  get(channel: NotificationChannel): Promise<ApiResponse<ChannelDetail>>;
+}
+```
+
 ## INotificationEventsModule
 
 Root type-only export.
@@ -87,6 +100,8 @@ export interface INotificationEventsModule  {
   mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;
   updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
   getHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;
+  templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+  test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
 }
 ```
 
@@ -94,18 +109,21 @@ export interface INotificationEventsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/interfaces.d.ts:83`.
+Evidence: `dist/src/notification/interfaces.d.ts:86`.
 
 ```ts
 export interface IPreferencesModule  {
   listAll(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
   list(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
-  get(params: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
-  update(request: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
-  reset(request: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
+  get(params?: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
+  update(request?: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
+  reset(request?: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
   defaults(): Promise<ApiResponse<NotificationPreference>>;
   timezones(): Promise<ApiResponse<TimezoneOption[]>>;
   frequencies(): Promise<ApiResponse<DeliveryFrequencyOption[]>>;
+  categories(userId?: string): Promise<ApiResponse<PreferenceCategory[]>>;
+  languages(): Promise<ApiResponse<LanguageOption[]>>;
+  preview(request?: PreferencePreviewRequest): Promise<ApiResponse<PreferencePreviewResult>>;
 }
 ```
 
@@ -113,7 +131,7 @@ export interface IPreferencesModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/interfaces.d.ts:93`.
+Evidence: `dist/src/notification/interfaces.d.ts:103`.
 
 ```ts
 export interface IProvidersModule  {
@@ -126,11 +144,12 @@ export interface IProvidersModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/interfaces.d.ts:73`.
+Evidence: `dist/src/notification/interfaces.d.ts:75`.
 
 ```ts
 export interface IQueueModule  {
   list(params?: QueueListParams): Promise<ApiResponse<NotificationPage<QueueItem>>>;
+  retry(id: string): Promise<ApiResponse<null>>;
   cancel(id: string): Promise<ApiResponse<NotificationActionResult>>;
 }
 ```

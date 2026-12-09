@@ -35,3 +35,7 @@ All migrations ran inside the SERIALIZABLE runner (no `CONCURRENTLY`), are idemp
 | SDKs | npm/pub.dev versions cannot be unpublished; a defect is fixed by the next patch | — |
 
 No rollback was needed for any release. Automatic rollback was never triggered (every activation became healthy within 3 s).
+
+## b101644 (2026-12-08)
+
+Migration `authz_002_would_deny`: `CREATE TABLE IF NOT EXISTS project_policy_would_deny (project_id, policy, day, count)`; additive; applied once on Production, healthy. Pre-release backup `superso-pre-b101644-20261208T194207Z` (restore test 105/105, 0 differences). Rollback procedure and the ARCH-14 session consequence are in the [VPS report](VPS_DEPLOYMENT_REPORT.md).

@@ -69,6 +69,11 @@ export function notificationRecipes(
       }]),
       updateStatus: () => n.updateStatus(eventId, { active: false }),
       getHistory: () => n.getEventHistory(eventId, page),
+      // 0.7.0: read an event's template mappings (alias: n.events.templates(eventId)).
+      templates: () => n.getEventTemplates(eventId),
+      // 0.7.0: REALLY delivers to recipient_id unless dry_run is true (the backend does not
+      // default it). Needs the notifications.send policy or a trusted server key.
+      test: () => n.testEvent(eventId, { recipient_id: userId, channels: ["inapp"], dry_run: true }),
     },
     inbox: {
       list: () => n.inbox.list({ ...user, ...page, unread: false, sort: "created_at_desc" }),
@@ -125,31 +130,43 @@ export function notificationRecipes(
       // queue.get/statistics/worker/history and notification.logs() were removed in
       // 0.6.0 (dashboard-only; they never had an SDK route). Use the dashboard.
       cancel: () => n.queue.cancel(queueId),
+      // 0.7.0: re-queue an item (notifications.send policy or a trusted server key).
+      retry: () => n.queue.retry(queueId),
     },
     devices: {
+      // 0.7.0: with a signed-in user omit user_id (taken from the token); another user's
+      // device is a 404, another user_id a 403 FORBIDDEN_USER.
       register: () => n.devices.register({
-        ...user,
         device_token: deviceToken,
         platform: "android",
         provider: "fcm",
       }),
-      list: () => n.devices.list({ ...user, ...page }),
+      list: () => n.devices.list(page),
       update: () => n.devices.update(deviceId, { app_version: "2.0.0" }),
       unregister: () => n.devices.unregister(deviceId),
     },
     preferences: {
       listAll: () => n.preferences.listAll({ ...page, channel: "push" }),
       list: () => n.preferences.list({ ...page, enabled: false }),
-      get: () => n.preferences.get(user),
+      // 0.7.0: user_id is optional; signed-in users omit it. Naming another user needs a
+      // trusted server key (listAll is project-wide and needs one; list is scoped to the signed-in user).
+      get: () => n.preferences.get(),
       update: () => n.preferences.update({
-        ...user,
         push_enabled: false,
         delivery_frequency: "daily_digest",
       }),
-      reset: () => n.preferences.reset(user),
+      reset: () => n.preferences.reset(),
+      categories: () => n.preferences.categories(),
+      languages: () => n.preferences.languages(),
+      preview: () => n.preferences.preview({ channel: "push", category: "orders" }),
       defaults: () => n.preferences.defaults(),
       timezones: () => n.preferences.timezones(),
       frequencies: () => n.preferences.frequencies(),
+    },
+    channels: {
+      // 0.7.0: NotificationChannelsModule (delivery channels and their enabled state).
+      list: () => n.channels.list(),
+      get: () => n.channels.get("push"),
     },
     providers: {
       list: () => n.providers.list(),

@@ -9,11 +9,11 @@ socket = json.loads((root / 'inventories/websocket-events.json').read_text())['c
 mock = {
     'auth': (32, '01-auth.md'), 'database': (17, '02-database.md'),
     'realtime': (3, '03-realtime.md'), 'media': (5, '04-media.md'),
-    'storage': (11, '05-storage.md'), 'notification': (12, '06-notification.md'),
+    'storage': (11, '05-storage.md'), 'notification': (20, '06-notification.md'),
     'payment': (19, '07-payments.md'), 'ai': (1, '08-ai.md'),
 }
 lines = [
-    '# Coverage report — 0.6.0, 2026-12-08', '',
+    '# Coverage report — 0.7.0, 2026-12-09', '',
     'Source counts derive from the exact published Dart artifact. '
     'The HTTP denominator is normalized verb plus route shape. '
     'Mock columns count routes exercised in the skill fixture only, independent of publisher tests.', '',
@@ -24,7 +24,7 @@ for domain, entry in coverage['domains'].items():
     exercised, report = mock[domain]
     routes = entry['routeShapes']
     assert exercised <= routes
-    lines.append(f"| [{domain}](verification-0.6.0.md) | {entry['rootExports']} | {entry['directSites']} | "
+    lines.append(f"| [{domain}](verification-0.7.0.md) | {entry['rootExports']} | {entry['directSites']} | "
                  f"{entry['concreteHttpRows']} | {routes} | {routes} | {routes} | {exercised} | 0 |")
 lines.extend([
     '',
@@ -56,7 +56,7 @@ lines.extend([
     'There are 11 practical example files, eight generated adapter libraries, and 40 current skill fixture tests. '
     'Selected media, notification and protocol behavior has offline runtime coverage. '
     'The guide covers all 77 media room event names, and a loopback test dispatches each. '
-    'See [current verification](verification-0.6.0.md) for exact test counts and [limitations](limitations.md) for platform scope.', '',
+    'See [current verification](verification-0.7.0.md) for exact test counts and [limitations](limitations.md) for platform scope.', '',
     '[Coverage inventory](../inventories/coverage.json) · [HTTP inventory](../inventories/http-routes.json) · '
     '[Socket inventory](../inventories/websocket-events.json)',
 ])

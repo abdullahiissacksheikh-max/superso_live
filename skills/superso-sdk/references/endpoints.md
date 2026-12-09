@@ -6,7 +6,7 @@ Paths are relative to the configured base and follow the [shared transport](core
 - [auth](http/auth.md) — 36 dispatch rows
 - [database](http/database.md) — 18 dispatch rows
 - [media](http/media.md) — 106 dispatch rows
-- [notification](http/notification.md) — 59 dispatch rows
+- [notification](http/notification.md) — 67 dispatch rows
 - [payment](http/payment.md) — 19 dispatch rows
 - [realtime](http/realtime.md) — 3 dispatch rows
 - [storage](http/storage.md) — 11 dispatch rows

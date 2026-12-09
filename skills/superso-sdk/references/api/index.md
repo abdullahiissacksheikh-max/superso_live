@@ -1,6 +1,6 @@
 # Package-root API index
 
-Exact signatures for 789 root exports, including 289 runtime names. Import from `supersosdk`. Classes list their own public declarations; see base classes for inherited methods. The source module names below are evidence locators, not import specifiers.
+Exact signatures for 799 root exports, including 291 runtime names. Import from `supersosdk`. Classes list their own public declarations; see base classes for inherited methods. The source module names below are evidence locators, not import specifiers.
 
 - [ai](ai/index.md) — 34 root names
 - [auth](auth/index.md) — 59 root names
@@ -9,7 +9,7 @@ Exact signatures for 789 root exports, including 289 runtime names. Import from 
 - [errors](errors/index.md) — 19 root names
 - [interfaces](interfaces/index.md) — 1 root names
 - [media](media/index.md) — 224 root names
-- [notification](notification/index.md) — 129 root names
+- [notification](notification/index.md) — 139 root names
 - [payment](payment/index.md) — 127 root names
 - [realtime](realtime/index.md) — 71 root names
 - [root](root/index.md) — 1 root names

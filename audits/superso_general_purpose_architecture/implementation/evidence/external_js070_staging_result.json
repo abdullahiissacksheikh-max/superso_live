@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-08T19:55:44.245Z",
+  "target": "local Staging",
+  "sdk": "supersosdk@0.7.0 (npm, fresh project)",
+  "passed": 27,
+  "total": 27,
+  "results": [
+    {
+      "name": "ARCH-14: dashboard token has aud superso:dashboard, typ access",
+      "pass": true,
+      "detail": "superso:dashboard/access"
+    },
+    {
+      "name": "disposable project + key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "register + login (two users)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ARCH-14: end-user token has aud superso:project:<id>, typ access",
+      "pass": true,
+      "detail": "superso:project:eca0a572-ff3d-4e69-bf17-df71906e5510/access"
+    },
+    {
+      "name": "ARCH-14: end-user token refused on the dashboard API",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ARCH-14: dashboard token refused as an end-user token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ARCH-14: refresh token refused as an access token",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "ARCH-14: refresh issues a new-format access token",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "rotated (pre-refresh) access token no longer accepted",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "device registered to the token user",
+      "pass": true,
+      "detail": "201 owner-match=true"
+    },
+    {
+      "name": "another user_id refused (403 FORBIDDEN_USER)",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "form body refused (415)",
+      "pass": true,
+      "detail": "415"
+    },
+    {
+      "name": "bob cannot deactivate alice's device (404)",
+      "pass": true,
+      "detail": "404"
+    },
+    {
+      "name": "project-wide preferences need a trusted key (403)",
+      "pass": true,
+      "detail": "403"
+    },
+    {
+      "name": "key-only device list refused in an enforced project (401)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "0.7.0 preferences.languages()",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "0.7.0 preferences.categories() without user id (token user)",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "0.7.0 channels.list()",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "0.7.0 preferences.get() without user id",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "0.7.0 devices.list() without user id",
+      "pass": true,
+      "detail": "ok"
+    },
+    {
+      "name": "report-only key-only call continues with would-deny header",
+      "pass": true,
+      "detail": "200 would-deny notifications.user_data"
+    },
+    {
+      "name": "would-deny count recorded and readable by the owner",
+      "pass": true,
+      "detail": "[{\"policy\":\"notifications.user_data\",\"count\":1}]"
+    },
+    {
+      "name": "would-deny refused for another developer token-less",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "capabilities endpoint (boolean only)",
+      "pass": true,
+      "detail": "{\"trusted_proxies_configured\":false}"
+    },
+    {
+      "name": "F7: signed-in user subscribes to an owner-ruled collection",
+      "pass": true,
+      "detail": "{\"type\":\"subscribed\",\"channel\":\"database:notes\",\"id\":\"s1\",\"message\":\"subscribed to database:notes\",\"timestamp\":1796759730815}"
+    },
+    {
+      "name": "F7: anonymous subscriber refused",
+      "pass": true,
+      "detail": "{\"type\":\"error\",\"id\":\"s1\",\"code\":\"ACCESS_DENIED\",\"message\":\"access denied by the collection's security rules\",\"timestamp\":1796759731768}"
+    },
+    {
+      "name": "F7: alice receives her document event and not bob's",
+      "pass": true,
+      "detail": "[\"f7-a\"]"
+    }
+  ]
+}

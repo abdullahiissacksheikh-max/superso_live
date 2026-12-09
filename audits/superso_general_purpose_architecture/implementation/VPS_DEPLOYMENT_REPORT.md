@@ -98,3 +98,18 @@ Not yet verified in Production with a project key (owner action, see [PRODUCTION
 | Rollback | backend `sudo mv /opt/superso/current/api.prev-20b7625 /opt/superso/current/api && sudo systemctl restart superso-api.service`; dashboard `cd /home/deploy/apps/superso_live/frontend && sudo -u deploy mv dist dist-failed-a62c4f7 && sudo -u deploy mv dist-before-a62c4f7 dist` |
 
 Not verified: the new dashboard screens in a signed-in browser session (owner sign-in required).
+
+## Release b101644: closure release (2026-12-08, 19:42-19:43 UTC)
+
+| Item | Value |
+|---|---|
+| GitHub | `main` b82252c → `b101644` (backend, dashboard, Flutter 0.7.0 source); JS SDK repo `03c3b2d` → `395ee80` |
+| Build | VPS as `deploy`: backend `vcs.revision=b101644f…`, sha `217bcc48e6ef3ab3` (previous `18afa1cad3dee35b`); dashboard `npm ci` + `npm run build --outDir dist-b101644`, index `4c35c605fba6f9df` (previous `e07de76d7ad8d7e7`) |
+| Pre-checks (read-only) | live services ready; payment key-only reads logged in the last 30 days: **0**; `project_policy_would_deny` absent before |
+| Backup / restore | `/home/deploy/backups/superso-pre-b101644-20261208T194207Z`; dump 95 MB, 105/105 tables restored, **0 differences** |
+| Migration | `authz_002_would_deny` (additive table) applied 19:43:38; no existing data changed |
+| Activation | backend healthy in 2 s (PID 582995); dashboard switched by atomic rename 19:43:41; previous dashboard kept as `dist-before-b101644`; startup log: "token legacy acceptance … until natural expiry" |
+| Smoke | health/ready/site 200; keyless API routes 401; `/v1/v1` alias 401; `security/would-deny` without session 401; would_deny table present after |
+| Log | [release-deploy-b101644.log](evidence/release-deploy-b101644.log) (script output only; contains no secrets) |
+| Rollback | backend `sudo mv /opt/superso/current/api.prev-a62c4f7 /opt/superso/current/api && sudo systemctl restart superso-api.service`; dashboard `cd /home/deploy/apps/superso_live/frontend && sudo -u deploy mv dist dist-failed-b101644 && sudo -u deploy mv dist-before-b101644 dist`. **Rolling back invalidates tokens issued since activation (ARCH-14): those users sign in again.** The additive table may stay. |
+| Incident (operator) | the deploy account's sudo password was typed a second time while the first read-only check ran and appeared on screen in the terminal tab. It is not in the saved log (verified) or in any repository file. **The owner was asked to change that password.** |

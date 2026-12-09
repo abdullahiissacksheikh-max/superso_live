@@ -20,7 +20,8 @@ Evidence: [VPS deployment report](../audits/superso_general_purpose_architecture
 | Superso Live 1e8d068 | API + migrations payment_003, stripe_009, stripe_010 | 1e8d068 | deployed 08:51 UTC |
 | Superso Live 790d099 | API (dashboard tenant isolation hotfix) | 01e2da9, 790d099 | deployed 13:14 UTC |
 | Superso Live 20b7625 | API + migrations apikey_003, authz_001 | 20b7625 | deployed 13:38 UTC |
-| Superso Live a62c4f7 | API + dashboard (security settings) | 7b48b2b, a62c4f7 | **deployed 13:55 UTC (current Production)** |
-| supersosdk 0.5.3 / 0.5.4 / 0.6.0 | JavaScript SDK | superso_sdk 7bcd397 / 01c3c63 / 03c3b2d | published via GitHub Actions runs 48017170167 / 48024300592 / 48075247406; 0.6.0 = latest; artifacts verified |
-| superso_flutter_sdk 0.5.3 / 0.5.4 / 0.6.0 | Flutter SDK | release repo 97b0174 / d807fc4 / a2f236e | published to pub.dev; 0.6.0 = latest; artifacts verified |
-| skills 0.5.3 / 0.5.4 / 0.6.0 | official AI skills (both) | local (skills/, untracked) | packed and independently reviewed; 0.6.0 ZIPs superso-sdk 93bd4996…, superso-flutter-sdk c7e89953… |
+| Superso Live a62c4f7 | API + dashboard (security settings) | 7b48b2b, a62c4f7 | deployed 2026-12-08 13:55 UTC (superseded by b101644) |
+| Superso Live b101644 | API + migration authz_002 + dashboard (closure release, ARCH-14) | b101644 | **deployed 2026-12-08 19:43 UTC (current Production)**; backup superso-pre-b101644-20261208T194207Z |
+| supersosdk 0.5.3 / 0.5.4 / 0.6.0 / 0.7.0 | JavaScript SDK | superso_sdk 7bcd397 / 01c3c63 / 03c3b2d / 395ee80 | published via GitHub Actions runs 48017170167 / 48024300592 / 48075247406 / 48145681478; 0.7.0 = latest; artifacts verified |
+| superso_flutter_sdk 0.5.3 / 0.5.4 / 0.6.0 / 0.7.0 | Flutter SDK | release repo 97b0174 / d807fc4 / a2f236e / 8b5cd29 | published to pub.dev; 0.7.0 = latest; artifacts verified |
+| skills 0.5.3 / 0.5.4 / 0.6.0 / 0.7.0 (r2) | official AI skills (both) | skills/ sources committed; ZIPs in skills/dist (git-ignored) | packed and independently reviewed (AI); 0.7.0 r2 ZIPs superso-sdk b6e95dd6…, superso-flutter-sdk 5926ba7f…; r1 superseded, unreleased |

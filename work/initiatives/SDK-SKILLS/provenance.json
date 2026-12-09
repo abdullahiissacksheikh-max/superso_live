@@ -1,0 +1,93 @@
+{
+  "superso-flutter-sdk-v0.5.1.zip": {
+    "sha256": "ef8fb602b5bf3f95085e9905b4e74d3f0bdb88ef2b35b943d368b831fb60e737",
+    "files": 166,
+    "uncompressedBytes": 3743823,
+    "groups": {
+      "evaluations": 24,
+      "references": 84,
+      "examples": 31,
+      "scripts": 10,
+      "SKILL.md": 1,
+      "inventories": 16
+    }
+  },
+  "superso-sdk-v0.5.1.zip": {
+    "sha256": "d54914f1fb2dc931ca8fbf07e95d4dfa10dd441b55e3525b764d85b49cac35e0",
+    "files": 252,
+    "uncompressedBytes": 5479450,
+    "groups": {
+      "evaluations": 4,
+      "references": 193,
+      "build-reports": 8,
+      "examples": 10,
+      "scripts": 21,
+      "SKILL.md": 1,
+      "inventories": 15
+    }
+  },
+  "js-0.5.1": {
+    "package": "supersosdk",
+    "version": "0.5.1",
+    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.1",
+    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.1.tgz",
+    "archiveSha256": "ad015f4c41d5014ac287992209ffe06eb2dabfd997814f104f37a8fc25157df3",
+    "archiveBytes": 337045,
+    "verifiedRegistryDigest": true,
+    "publishedGitHead": "d7320bb82947e404422b098b20e1a9ad769e4665",
+    "repository": null
+  },
+  "js-0.5.2": {
+    "package": "supersosdk",
+    "version": "0.5.2",
+    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.5.2",
+    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.5.2.tgz",
+    "archiveSha256": "c453bf53155158a6b5d5f2144746481845e5aa65bee931ac51c0f5b7901e2574",
+    "archiveBytes": 341550,
+    "verifiedRegistryDigest": true,
+    "publishedGitHead": "d2ef19d816ddab63184ab5bbf057daf19c50c47f",
+    "repository": {
+      "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
+      "type": "git"
+    },
+    "canonicalSourceComparison": {
+      "scope": "dist/**/*.d.ts",
+      "publishedFiles": 176,
+      "exactMatches": 176,
+      "different": [],
+      "missingLocally": [],
+      "basis": "bytes compared, no SDK source modified"
+    }
+  },
+  "flutter-0.5.1": {
+    "package": "superso_flutter_sdk",
+    "version": "0.5.1",
+    "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.1",
+    "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.1.tar.gz",
+    "archiveSha256": "371e78e4b65ad3d012bd5745caf2190a1f2e4d249b61c3f72e30f9a733bb94d3",
+    "archiveBytes": 182797,
+    "verifiedRegistryDigest": true,
+    "publishedGitHead": null,
+    "repository": null
+  },
+  "flutter-0.5.2": {
+    "package": "superso_flutter_sdk",
+    "version": "0.5.2",
+    "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk/versions/0.5.2",
+    "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.5.2.tar.gz",
+    "archiveSha256": "e51c86f4320bb56c7046ec370f3e31d8c8eb6f89e1a10cd890bf9e194582c59d",
+    "archiveBytes": 186835,
+    "verifiedRegistryDigest": true,
+    "publishedGitHead": null,
+    "repository": null,
+    "canonicalSourceComparison": {
+      "scope": "lib/**/*.dart",
+      "publishedFiles": 52,
+      "exactMatches": 52,
+      "different": [],
+      "missingLocally": [],
+      "basis": "bytes compared, no SDK source modified"
+    }
+  },
+  "inspectionDate": "2026-12-07"
+}

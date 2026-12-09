@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sdkVersion": "0.6.0",
-  "skillRevision": 1,
+  "sdkVersion": "0.7.0",
+  "skillRevision": 2,
   "methods": [
     {
       "id": "AIError.constructor",
@@ -3227,7 +3227,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-243"
+        "http-251"
       ],
       "classification": "HTTP"
     },
@@ -3273,7 +3273,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-244"
+        "http-252"
       ],
       "classification": "HTTP"
     },
@@ -3335,7 +3335,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-245"
+        "http-253"
       ],
       "classification": "HTTP"
     },
@@ -3411,7 +3411,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-246"
+        "http-254"
       ],
       "classification": "HTTP"
     },
@@ -3473,7 +3473,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-247"
+        "http-255"
       ],
       "classification": "HTTP"
     },
@@ -4207,7 +4207,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-222"
+        "http-230"
       ],
       "classification": "HTTP"
     },
@@ -4323,7 +4323,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-248"
+        "http-256"
       ],
       "classification": "HTTP"
     },
@@ -4385,7 +4385,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-249"
+        "http-257"
       ],
       "classification": "HTTP"
     },
@@ -5315,7 +5315,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-224"
+        "http-232"
       ],
       "classification": "HTTP"
     },
@@ -5391,7 +5391,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-225"
+        "http-233"
       ],
       "classification": "HTTP"
     },
@@ -6021,7 +6021,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#devicesmoduleconstructor",
-      "source": "dist/src/notification/devices.d.ts:14",
+      "source": "dist/src/notification/devices.d.ts:20",
       "reference": "references/api/notification/devices.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -6057,8 +6057,8 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/devices.js:25",
-            "body": "request",
+            "source": "dist/src/notification/devices.js:28",
+            "body": "withOptionalUserId(request)",
             "options": null
           }
         ],
@@ -6081,7 +6081,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#devicesmoduleregister",
-      "source": "dist/src/notification/devices.d.ts:16",
+      "source": "dist/src/notification/devices.d.ts:22",
       "reference": "references/api/notification/devices.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -6089,7 +6089,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-164"
+        "http-166"
       ],
       "classification": "HTTP"
     },
@@ -6119,7 +6119,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/devices.js:29",
+            "source": "dist/src/notification/devices.js:32",
             "body": null,
             "options": "{ query: toNotificationQuery(params) }"
           }
@@ -6143,7 +6143,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#devicesmodulelist",
-      "source": "dist/src/notification/devices.d.ts:18",
+      "source": "dist/src/notification/devices.d.ts:24",
       "reference": "references/api/notification/devices.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -6151,7 +6151,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-165"
+        "http-167"
       ],
       "classification": "HTTP"
     },
@@ -6195,7 +6195,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/devices.js:33",
+            "source": "dist/src/notification/devices.js:39",
             "body": "request",
             "options": null
           }
@@ -6219,7 +6219,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#devicesmoduleupdate",
-      "source": "dist/src/notification/devices.d.ts:20",
+      "source": "dist/src/notification/devices.d.ts:26",
       "reference": "references/api/notification/devices.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -6227,7 +6227,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-166"
+        "http-168"
       ],
       "classification": "HTTP"
     },
@@ -6257,7 +6257,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/devices.js:37",
+            "source": "dist/src/notification/devices.js:46",
             "body": null,
             "options": null
           }
@@ -6281,7 +6281,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#devicesmoduleunregister",
-      "source": "dist/src/notification/devices.d.ts:22",
+      "source": "dist/src/notification/devices.d.ts:28",
       "reference": "references/api/notification/devices.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -6289,7 +6289,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-167"
+        "http-169"
       ],
       "classification": "HTTP"
     },
@@ -13151,7 +13151,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-250"
+        "http-258"
       ],
       "classification": "HTTP"
     },
@@ -13213,7 +13213,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-251"
+        "http-259"
       ],
       "classification": "HTTP"
     },
@@ -13275,7 +13275,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-252"
+        "http-260"
       ],
       "classification": "HTTP"
     },
@@ -13473,7 +13473,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-226"
+        "http-234"
       ],
       "classification": "HTTP"
     },
@@ -14197,7 +14197,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-227"
+        "http-235"
       ],
       "classification": "HTTP"
     },
@@ -14273,7 +14273,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-228"
+        "http-236"
       ],
       "classification": "HTTP"
     },
@@ -14471,7 +14471,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-176"
+        "http-180"
       ],
       "classification": "HTTP"
     },
@@ -14533,7 +14533,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-177"
+        "http-181"
       ],
       "classification": "HTTP"
     },
@@ -14595,7 +14595,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-178"
+        "http-182"
       ],
       "classification": "HTTP"
     },
@@ -14657,7 +14657,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-179"
+        "http-183"
       ],
       "classification": "HTTP"
     },
@@ -14719,7 +14719,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-180"
+        "http-184"
       ],
       "classification": "HTTP"
     },
@@ -14781,7 +14781,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-181"
+        "http-185"
       ],
       "classification": "HTTP"
     },
@@ -14843,7 +14843,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-182"
+        "http-186"
       ],
       "classification": "HTTP"
     },
@@ -14905,7 +14905,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-183"
+        "http-187"
       ],
       "classification": "HTTP"
     },
@@ -14967,7 +14967,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-184"
+        "http-188"
       ],
       "classification": "HTTP"
     },
@@ -15029,7 +15029,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-185"
+        "http-189"
       ],
       "classification": "HTTP"
     },
@@ -15091,7 +15091,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-186"
+        "http-190"
       ],
       "classification": "HTTP"
     },
@@ -15153,7 +15153,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-187"
+        "http-191"
       ],
       "classification": "HTTP"
     },
@@ -15215,7 +15215,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-188"
+        "http-192"
       ],
       "classification": "HTTP"
     },
@@ -15277,7 +15277,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-189"
+        "http-193"
       ],
       "classification": "HTTP"
     },
@@ -15339,7 +15339,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-190"
+        "http-194"
       ],
       "classification": "HTTP"
     },
@@ -15401,7 +15401,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-191"
+        "http-195"
       ],
       "classification": "HTTP"
     },
@@ -15463,7 +15463,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-192"
+        "http-196"
       ],
       "classification": "HTTP"
     },
@@ -15525,7 +15525,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-193"
+        "http-197"
       ],
       "classification": "HTTP"
     },
@@ -15587,7 +15587,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-194"
+        "http-198"
       ],
       "classification": "HTTP"
     },
@@ -21378,6 +21378,168 @@
       "classification": "HTTP"
     },
     {
+      "id": "NotificationChannelsModule.constructor",
+      "kind": "Constructor",
+      "service": "notification",
+      "signature": "constructor(client: HttpClient);",
+      "parameters": [
+        {
+          "name": "client",
+          "type": "HttpClient",
+          "optional": false,
+          "rest": false,
+          "declaration": "client: HttpClient"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "client",
+            "type": "HttpClient",
+            "optional": false,
+            "rest": false,
+            "declaration": "client: HttpClient"
+          }
+        ],
+        "wireEvidence": [],
+        "types": "references/api/notification/channels.md"
+      },
+      "responseSchema": {
+        "returnType": "NotificationChannelsModule",
+        "types": "references/api/notification/channels.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "See references/notifications.md; local operations do not independently authenticate.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationchannelsmoduleconstructor",
+      "source": "dist/src/notification/channels.d.ts:14",
+      "reference": "references/api/notification/channels.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "not all callables individually executed",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [],
+      "classification": "local or composition"
+    },
+    {
+      "id": "NotificationChannelsModule.list",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "list(): Promise<ApiResponse<ChannelDetail[]>>;",
+      "parameters": [],
+      "requestSchema": {
+        "parameters": [],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/channels.js:17",
+            "body": null,
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/channels.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<ChannelDetail[]>>",
+        "types": "references/api/notification/channels.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationchannelsmodulelist",
+      "source": "dist/src/notification/channels.d.ts:16",
+      "reference": "references/api/notification/channels.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-164"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "NotificationChannelsModule.get",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "get(channel: NotificationChannel): Promise<ApiResponse<ChannelDetail>>;",
+      "parameters": [
+        {
+          "name": "channel",
+          "type": "NotificationChannel",
+          "optional": false,
+          "rest": false,
+          "declaration": "channel: NotificationChannel"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "channel",
+            "type": "NotificationChannel",
+            "optional": false,
+            "rest": false,
+            "declaration": "channel: NotificationChannel"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/channels.js:24",
+            "body": null,
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/channels.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<ChannelDetail>>",
+        "types": "references/api/notification/channels.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationchannelsmoduleget",
+      "source": "dist/src/notification/channels.d.ts:18",
+      "reference": "references/api/notification/channels.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-165"
+      ],
+      "classification": "HTTP"
+    },
+    {
       "id": "NotificationError.constructor",
       "kind": "Constructor",
       "service": "notification",
@@ -21585,7 +21747,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-168"
+        "http-170"
       ],
       "classification": "HTTP"
     },
@@ -21647,7 +21809,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-169"
+        "http-171"
       ],
       "classification": "HTTP"
     },
@@ -21709,7 +21871,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-170"
+        "http-172"
       ],
       "classification": "HTTP"
     },
@@ -21785,7 +21947,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-171"
+        "http-173"
       ],
       "classification": "HTTP"
     },
@@ -21847,7 +22009,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-172"
+        "http-174"
       ],
       "classification": "HTTP"
     },
@@ -21923,7 +22085,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-173"
+        "http-175"
       ],
       "classification": "HTTP"
     },
@@ -21999,7 +22161,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-174"
+        "http-176"
       ],
       "classification": "HTTP"
     },
@@ -22075,7 +22237,145 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-175"
+        "http-177"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "NotificationEventsModule.templates",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "rest": false,
+          "declaration": "id: string"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "id: string"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/events.js:98",
+            "body": null,
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/events.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<EventTemplatesResult>>",
+        "types": "references/api/notification/events.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationeventsmoduletemplates",
+      "source": "dist/src/notification/events.d.ts:78",
+      "reference": "references/api/notification/events.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-178"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "NotificationEventsModule.test",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "rest": false,
+          "declaration": "id: string"
+        },
+        {
+          "name": "request",
+          "type": "EventTestRequest",
+          "optional": false,
+          "rest": false,
+          "declaration": "request: EventTestRequest"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "id: string"
+          },
+          {
+            "name": "request",
+            "type": "EventTestRequest",
+            "optional": false,
+            "rest": false,
+            "declaration": "request: EventTestRequest"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/events.js:114",
+            "body": "request",
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/events.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<TriggerResult>>",
+        "types": "references/api/notification/events.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationeventsmoduletest",
+      "source": "dist/src/notification/events.d.ts:86",
+      "reference": "references/api/notification/events.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-179"
       ],
       "classification": "HTTP"
     },
@@ -22123,7 +22423,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduleconstructor",
-      "source": "dist/src/notification/notification.d.ts:57",
+      "source": "dist/src/notification/notification.d.ts:60",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22177,7 +22477,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulesend",
-      "source": "dist/src/notification/notification.d.ts:59",
+      "source": "dist/src/notification/notification.d.ts:62",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22231,7 +22531,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulebroadcast",
-      "source": "dist/src/notification/notification.d.ts:61",
+      "source": "dist/src/notification/notification.d.ts:64",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22285,7 +22585,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduletrigger",
-      "source": "dist/src/notification/notification.d.ts:63",
+      "source": "dist/src/notification/notification.d.ts:66",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22339,7 +22639,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduletriggerevent",
-      "source": "dist/src/notification/notification.d.ts:65",
+      "source": "dist/src/notification/notification.d.ts:68",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22393,7 +22693,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulelistevents",
-      "source": "dist/src/notification/notification.d.ts:67",
+      "source": "dist/src/notification/notification.d.ts:70",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22447,7 +22747,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulegetevent",
-      "source": "dist/src/notification/notification.d.ts:69",
+      "source": "dist/src/notification/notification.d.ts:72",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22501,7 +22801,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulecreateevent",
-      "source": "dist/src/notification/notification.d.ts:77",
+      "source": "dist/src/notification/notification.d.ts:80",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22569,7 +22869,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduleupdateevent",
-      "source": "dist/src/notification/notification.d.ts:79",
+      "source": "dist/src/notification/notification.d.ts:82",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22623,7 +22923,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduledeleteevent",
-      "source": "dist/src/notification/notification.d.ts:81",
+      "source": "dist/src/notification/notification.d.ts:84",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22691,7 +22991,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulemaptemplates",
-      "source": "dist/src/notification/notification.d.ts:87",
+      "source": "dist/src/notification/notification.d.ts:90",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22759,7 +23059,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduleupdatestatus",
-      "source": "dist/src/notification/notification.d.ts:93",
+      "source": "dist/src/notification/notification.d.ts:96",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22827,7 +23127,129 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmodulegeteventhistory",
-      "source": "dist/src/notification/notification.d.ts:98",
+      "source": "dist/src/notification/notification.d.ts:101",
+      "reference": "references/api/notification/notification.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "not all callables individually executed",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [],
+      "classification": "local/wrapper; see domain implementation"
+    },
+    {
+      "id": "NotificationModule.getEventTemplates",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "getEventTemplates(id: string): Promise<ApiResponse<EventTemplatesResult>>;",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "rest": false,
+          "declaration": "id: string"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "id: string"
+          }
+        ],
+        "wireEvidence": [],
+        "types": "references/api/notification/notification.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<EventTemplatesResult>>",
+        "types": "references/api/notification/notification.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "See references/notifications.md; local operations do not independently authenticate.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationmodulegeteventtemplates",
+      "source": "dist/src/notification/notification.d.ts:106",
+      "reference": "references/api/notification/notification.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "not all callables individually executed",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [],
+      "classification": "local/wrapper; see domain implementation"
+    },
+    {
+      "id": "NotificationModule.testEvent",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "testEvent(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "rest": false,
+          "declaration": "id: string"
+        },
+        {
+          "name": "request",
+          "type": "EventTestRequest",
+          "optional": false,
+          "rest": false,
+          "declaration": "request: EventTestRequest"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "id: string"
+          },
+          {
+            "name": "request",
+            "type": "EventTestRequest",
+            "optional": false,
+            "rest": false,
+            "declaration": "request: EventTestRequest"
+          }
+        ],
+        "wireEvidence": [],
+        "types": "references/api/notification/notification.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<TriggerResult>>",
+        "types": "references/api/notification/notification.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "See references/notifications.md; local operations do not independently authenticate.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#notificationmoduletestevent",
+      "source": "dist/src/notification/notification.d.ts:112",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -22881,7 +23303,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#notificationmoduleanalytics",
-      "source": "dist/src/notification/notification.d.ts:100",
+      "source": "dist/src/notification/notification.d.ts:114",
       "reference": "references/api/notification/notification.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -24475,7 +24897,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-229"
+        "http-237"
       ],
       "classification": "HTTP"
     },
@@ -24551,7 +24973,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-230"
+        "http-238"
       ],
       "classification": "HTTP"
     },
@@ -24641,7 +25063,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-231"
+        "http-239"
       ],
       "classification": "HTTP"
     },
@@ -24717,7 +25139,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-232"
+        "http-240"
       ],
       "classification": "HTTP"
     },
@@ -25445,7 +25867,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-239"
+        "http-247"
       ],
       "classification": "HTTP"
     },
@@ -27511,7 +27933,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmoduleconstructor",
-      "source": "dist/src/notification/preferences.d.ts:15",
+      "source": "dist/src/notification/preferences.d.ts:22",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27547,7 +27969,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:16",
+            "source": "dist/src/notification/preferences.js:27",
             "body": null,
             "options": "{\n            query: toNotificationQuery(params),\n        }"
           }
@@ -27571,7 +27993,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmodulelistall",
-      "source": "dist/src/notification/preferences.d.ts:17",
+      "source": "dist/src/notification/preferences.d.ts:29",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27579,7 +28001,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-195"
+        "http-199"
       ],
       "classification": "HTTP"
     },
@@ -27609,7 +28031,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:22",
+            "source": "dist/src/notification/preferences.js:38",
             "body": null,
             "options": "{\n            query: toNotificationQuery(params),\n        }"
           }
@@ -27633,7 +28055,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmodulelist",
-      "source": "dist/src/notification/preferences.d.ts:19",
+      "source": "dist/src/notification/preferences.d.ts:36",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27641,7 +28063,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-196"
+        "http-200"
       ],
       "classification": "HTTP"
     },
@@ -27649,14 +28071,14 @@
       "id": "PreferencesModule.get",
       "kind": "MethodDeclaration",
       "service": "notification",
-      "signature": "get(params: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;",
+      "signature": "get(params?: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;",
       "parameters": [
         {
           "name": "params",
           "type": "PreferenceGetParams",
-          "optional": false,
+          "optional": true,
           "rest": false,
-          "declaration": "params: PreferenceGetParams"
+          "declaration": "params?: PreferenceGetParams"
         }
       ],
       "requestSchema": {
@@ -27664,16 +28086,16 @@
           {
             "name": "params",
             "type": "PreferenceGetParams",
-            "optional": false,
+            "optional": true,
             "rest": false,
-            "declaration": "params: PreferenceGetParams"
+            "declaration": "params?: PreferenceGetParams"
           }
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:31",
+            "source": "dist/src/notification/preferences.js:48",
             "body": null,
-            "options": "{ query: toNotificationQuery(params) }"
+            "options": "{\n            query: params?.user_id ? { user_id: params.user_id } : undefined,\n        }"
           }
         ],
         "types": "references/api/notification/preferences.md"
@@ -27695,7 +28117,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmoduleget",
-      "source": "dist/src/notification/preferences.d.ts:21",
+      "source": "dist/src/notification/preferences.d.ts:42",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27703,7 +28125,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-197"
+        "http-201"
       ],
       "classification": "HTTP"
     },
@@ -27711,14 +28133,14 @@
       "id": "PreferencesModule.update",
       "kind": "MethodDeclaration",
       "service": "notification",
-      "signature": "update(request: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;",
+      "signature": "update(request?: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;",
       "parameters": [
         {
           "name": "request",
           "type": "PreferenceUpdateRequest",
-          "optional": false,
+          "optional": true,
           "rest": false,
-          "declaration": "request: PreferenceUpdateRequest"
+          "declaration": "request?: PreferenceUpdateRequest"
         }
       ],
       "requestSchema": {
@@ -27726,15 +28148,15 @@
           {
             "name": "request",
             "type": "PreferenceUpdateRequest",
-            "optional": false,
+            "optional": true,
             "rest": false,
-            "declaration": "request: PreferenceUpdateRequest"
+            "declaration": "request?: PreferenceUpdateRequest"
           }
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:38",
-            "body": "request",
+            "source": "dist/src/notification/preferences.js:54",
+            "body": "withOptionalUserId(request)",
             "options": null
           }
         ],
@@ -27757,7 +28179,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmoduleupdate",
-      "source": "dist/src/notification/preferences.d.ts:23",
+      "source": "dist/src/notification/preferences.d.ts:44",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27765,7 +28187,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-198"
+        "http-202"
       ],
       "classification": "HTTP"
     },
@@ -27773,14 +28195,14 @@
       "id": "PreferencesModule.reset",
       "kind": "MethodDeclaration",
       "service": "notification",
-      "signature": "reset(request: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;",
+      "signature": "reset(request?: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;",
       "parameters": [
         {
           "name": "request",
           "type": "PreferenceResetRequest",
-          "optional": false,
+          "optional": true,
           "rest": false,
-          "declaration": "request: PreferenceResetRequest"
+          "declaration": "request?: PreferenceResetRequest"
         }
       ],
       "requestSchema": {
@@ -27788,15 +28210,15 @@
           {
             "name": "request",
             "type": "PreferenceResetRequest",
-            "optional": false,
+            "optional": true,
             "rest": false,
-            "declaration": "request: PreferenceResetRequest"
+            "declaration": "request?: PreferenceResetRequest"
           }
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:45",
-            "body": "request",
+            "source": "dist/src/notification/preferences.js:58",
+            "body": "withOptionalUserId(request)",
             "options": null
           }
         ],
@@ -27819,7 +28241,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmodulereset",
-      "source": "dist/src/notification/preferences.d.ts:25",
+      "source": "dist/src/notification/preferences.d.ts:46",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27827,7 +28249,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-199"
+        "http-203"
       ],
       "classification": "HTTP"
     },
@@ -27841,7 +28263,7 @@
         "parameters": [],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:49",
+            "source": "dist/src/notification/preferences.js:62",
             "body": null,
             "options": null
           }
@@ -27865,7 +28287,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmoduledefaults",
-      "source": "dist/src/notification/preferences.d.ts:27",
+      "source": "dist/src/notification/preferences.d.ts:48",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27873,7 +28295,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-200"
+        "http-204"
       ],
       "classification": "HTTP"
     },
@@ -27887,7 +28309,7 @@
         "parameters": [],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:53",
+            "source": "dist/src/notification/preferences.js:66",
             "body": null,
             "options": null
           }
@@ -27911,7 +28333,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmoduletimezones",
-      "source": "dist/src/notification/preferences.d.ts:29",
+      "source": "dist/src/notification/preferences.d.ts:50",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27919,7 +28341,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-201"
+        "http-205"
       ],
       "classification": "HTTP"
     },
@@ -27933,7 +28355,7 @@
         "parameters": [],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/preferences.js:57",
+            "source": "dist/src/notification/preferences.js:70",
             "body": null,
             "options": null
           }
@@ -27957,7 +28379,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#preferencesmodulefrequencies",
-      "source": "dist/src/notification/preferences.d.ts:31",
+      "source": "dist/src/notification/preferences.d.ts:52",
       "reference": "references/api/notification/preferences.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -27965,7 +28387,177 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-202"
+        "http-206"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "PreferencesModule.categories",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "categories(userId?: string): Promise<ApiResponse<PreferenceCategory[]>>;",
+      "parameters": [
+        {
+          "name": "userId",
+          "type": "string",
+          "optional": true,
+          "rest": false,
+          "declaration": "userId?: string"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "userId",
+            "type": "string",
+            "optional": true,
+            "rest": false,
+            "declaration": "userId?: string"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/preferences.js:80",
+            "body": null,
+            "options": "{\n            query: userId ? { user_id: userId } : undefined,\n        }"
+          }
+        ],
+        "types": "references/api/notification/preferences.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<PreferenceCategory[]>>",
+        "types": "references/api/notification/preferences.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#preferencesmodulecategories",
+      "source": "dist/src/notification/preferences.d.ts:60",
+      "reference": "references/api/notification/preferences.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-207"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "PreferencesModule.languages",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "languages(): Promise<ApiResponse<LanguageOption[]>>;",
+      "parameters": [],
+      "requestSchema": {
+        "parameters": [],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/preferences.js:86",
+            "body": null,
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/preferences.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<LanguageOption[]>>",
+        "types": "references/api/notification/preferences.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#preferencesmodulelanguages",
+      "source": "dist/src/notification/preferences.d.ts:62",
+      "reference": "references/api/notification/preferences.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-208"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "PreferencesModule.preview",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "preview(request?: PreferencePreviewRequest): Promise<ApiResponse<PreferencePreviewResult>>;",
+      "parameters": [
+        {
+          "name": "request",
+          "type": "PreferencePreviewRequest",
+          "optional": true,
+          "rest": false,
+          "declaration": "request?: PreferencePreviewRequest"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "request",
+            "type": "PreferencePreviewRequest",
+            "optional": true,
+            "rest": false,
+            "declaration": "request?: PreferencePreviewRequest"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/preferences.js:102",
+            "body": "{}",
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/preferences.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<PreferencePreviewResult>>",
+        "types": "references/api/notification/preferences.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#preferencesmodulepreview",
+      "source": "dist/src/notification/preferences.d.ts:69",
+      "reference": "references/api/notification/preferences.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-209"
       ],
       "classification": "HTTP"
     },
@@ -28833,7 +29425,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-203"
+        "http-210"
       ],
       "classification": "HTTP"
     },
@@ -28879,7 +29471,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-204"
+        "http-211"
       ],
       "classification": "HTTP"
     },
@@ -30417,7 +31009,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/queue.js:20",
+            "source": "dist/src/notification/queue.js:21",
             "body": null,
             "options": "{ query: toNotificationQuery(params) }"
           }
@@ -30449,7 +31041,69 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-205"
+        "http-212"
+      ],
+      "classification": "HTTP"
+    },
+    {
+      "id": "QueueModule.retry",
+      "kind": "MethodDeclaration",
+      "service": "notification",
+      "signature": "retry(id: string): Promise<ApiResponse<null>>;",
+      "parameters": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "rest": false,
+          "declaration": "id: string"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "id: string"
+          }
+        ],
+        "wireEvidence": [
+          {
+            "source": "dist/src/notification/queue.js:32",
+            "body": null,
+            "options": null
+          }
+        ],
+        "types": "references/api/notification/queue.md"
+      },
+      "responseSchema": {
+        "returnType": "Promise<ApiResponse<null>>",
+        "types": "references/api/notification/queue.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "Shared HttpClient sends configured x-api-key and Bearer access token; domain/endpoint governs requirements.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#queuemoduleretry",
+      "source": "dist/src/notification/queue.d.ts:27",
+      "reference": "references/api/notification/queue.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "domain mock suite; individual operation proof only where explicitly exercised",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [
+        "http-213"
       ],
       "classification": "HTTP"
     },
@@ -30479,7 +31133,7 @@
         ],
         "wireEvidence": [
           {
-            "source": "dist/src/notification/queue.js:24",
+            "source": "dist/src/notification/queue.js:36",
             "body": null,
             "options": null
           }
@@ -30503,7 +31157,7 @@
         "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
       },
       "example": "references/callable-examples.md#queuemodulecancel",
-      "source": "dist/src/notification/queue.d.ts:23",
+      "source": "dist/src/notification/queue.d.ts:29",
       "reference": "references/api/notification/queue.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
@@ -30511,7 +31165,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-206"
+        "http-214"
       ],
       "classification": "HTTP"
     },
@@ -32811,7 +33465,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-242"
+        "http-250"
       ],
       "classification": "HTTP"
     },
@@ -33137,7 +33791,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-240"
+        "http-248"
       ],
       "classification": "HTTP"
     },
@@ -33199,7 +33853,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-241"
+        "http-249"
       ],
       "classification": "HTTP"
     },
@@ -33261,7 +33915,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-242"
+        "http-250"
       ],
       "classification": "HTTP"
     },
@@ -33709,7 +34363,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-235"
+        "http-243"
       ],
       "classification": "HTTP"
     },
@@ -34057,7 +34711,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-207"
+        "http-215"
       ],
       "classification": "HTTP"
     },
@@ -34119,7 +34773,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-208"
+        "http-216"
       ],
       "classification": "HTTP"
     },
@@ -34181,7 +34835,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-209"
+        "http-217"
       ],
       "classification": "HTTP"
     },
@@ -34257,7 +34911,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-210"
+        "http-218"
       ],
       "classification": "HTTP"
     },
@@ -34319,7 +34973,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-211"
+        "http-219"
       ],
       "classification": "HTTP"
     },
@@ -34855,7 +35509,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-212"
+        "http-220"
       ],
       "classification": "HTTP"
     },
@@ -37241,7 +37895,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-237"
+        "http-245"
       ],
       "classification": "HTTP"
     },
@@ -41341,7 +41995,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-213"
+        "http-221"
       ],
       "classification": "HTTP"
     },
@@ -41403,7 +42057,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-214"
+        "http-222"
       ],
       "classification": "HTTP"
     },
@@ -41465,7 +42119,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-215"
+        "http-223"
       ],
       "classification": "HTTP"
     },
@@ -41541,7 +42195,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-216"
+        "http-224"
       ],
       "classification": "HTTP"
     },
@@ -41603,7 +42257,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-217"
+        "http-225"
       ],
       "classification": "HTTP"
     },
@@ -41698,8 +42352,8 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-218",
-        "http-219"
+        "http-226",
+        "http-227"
       ],
       "classification": "HTTP"
     },
@@ -42279,7 +42933,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-220"
+        "http-228"
       ],
       "classification": "HTTP"
     },
@@ -42613,7 +43267,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-253"
+        "http-261"
       ],
       "classification": "HTTP"
     },
@@ -47351,7 +48005,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-221"
+        "http-229"
       ],
       "classification": "HTTP"
     },
@@ -47495,7 +48149,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-223"
+        "http-231"
       ],
       "classification": "HTTP"
     },
@@ -49969,7 +50623,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-233"
+        "http-241"
       ],
       "classification": "HTTP"
     },
@@ -50059,7 +50713,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-234"
+        "http-242"
       ],
       "classification": "HTTP"
     },
@@ -50271,7 +50925,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-236"
+        "http-244"
       ],
       "classification": "HTTP"
     },
@@ -50711,7 +51365,7 @@
         "evidence": "references/coverage.md"
       },
       "endpointIds": [
-        "http-238"
+        "http-246"
       ],
       "classification": "HTTP"
     },
@@ -52883,6 +53537,60 @@
       "example": "references/callable-examples.md#withnotificationerrors",
       "source": "dist/src/notification/errors.d.ts:71",
       "reference": "references/api/notification/errors.md",
+      "verification": {
+        "status": "published declaration and runtime surface inspected; catalog recipe generated",
+        "runtime": "not all callables individually executed",
+        "evidence": "references/coverage.md"
+      },
+      "endpointIds": [],
+      "classification": "local or composition"
+    },
+    {
+      "id": "withOptionalUserId",
+      "kind": "FunctionDeclaration",
+      "service": "notification",
+      "signature": "export declare function withOptionalUserId<T extends {\n    user_id?: string;\n}>(body: T): T;",
+      "parameters": [
+        {
+          "name": "body",
+          "type": "T",
+          "optional": false,
+          "rest": false,
+          "declaration": "body: T"
+        }
+      ],
+      "requestSchema": {
+        "parameters": [
+          {
+            "name": "body",
+            "type": "T",
+            "optional": false,
+            "rest": false,
+            "declaration": "body: T"
+          }
+        ],
+        "wireEvidence": [],
+        "types": "references/api/notification/client.md"
+      },
+      "responseSchema": {
+        "returnType": "T",
+        "types": "references/api/notification/client.md",
+        "behavior": "references/notifications.md"
+      },
+      "authentication": "See references/notifications.md; local operations do not independently authenticate.",
+      "permissions": "Server/domain policy in references/notifications.md; helper availability grants no permission.",
+      "errorBehavior": {
+        "reference": "references/errors.md",
+        "domain": "references/notifications.md",
+        "notes": "Return shape and domain error wrappers follow published declaration and guide."
+      },
+      "platforms": {
+        "reference": "references/compatibility.md",
+        "notes": "ES2022/DOM declarations; runtime facilities depend on operation; see compatibility."
+      },
+      "example": "references/callable-examples.md#withoptionaluserid",
+      "source": "dist/src/notification/client.d.ts:22",
+      "reference": "references/api/notification/client.md",
       "verification": {
         "status": "published declaration and runtime surface inspected; catalog recipe generated",
         "runtime": "not all callables individually executed",
@@ -57356,70 +58064,102 @@
     },
     {
       "id": "http-164",
+      "method": "GET",
+      "path": "/notifications/channels",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "NotificationChannelsModule.list"
+      ],
+      "source": "dist/src/notification/channels.js:17",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "NotificationChannelsModule.list",
+        "file": "dist/src/notification/channels.js",
+        "line": 17
+      }
+    },
+    {
+      "id": "http-165",
+      "method": "GET",
+      "path": "/notifications/channels/:channel",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "NotificationChannelsModule.get"
+      ],
+      "source": "dist/src/notification/channels.js:24",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "NotificationChannelsModule.get",
+        "file": "dist/src/notification/channels.js",
+        "line": 24
+      }
+    },
+    {
+      "id": "http-166",
       "method": "POST",
       "path": "/notifications/devices",
       "classification": "HTTP relative path template",
       "methodIds": [
         "DevicesModule.register"
       ],
-      "source": "dist/src/notification/devices.js:25",
+      "source": "dist/src/notification/devices.js:28",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "DevicesModule.register",
         "file": "dist/src/notification/devices.js",
-        "line": 25
+        "line": 28
       }
     },
     {
-      "id": "http-165",
+      "id": "http-167",
       "method": "GET",
       "path": "/notifications/devices",
       "classification": "HTTP relative path template",
       "methodIds": [
         "DevicesModule.list"
       ],
-      "source": "dist/src/notification/devices.js:29",
+      "source": "dist/src/notification/devices.js:32",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "DevicesModule.list",
         "file": "dist/src/notification/devices.js",
-        "line": 29
+        "line": 32
       }
     },
     {
-      "id": "http-166",
+      "id": "http-168",
       "method": "PATCH",
       "path": "/notifications/devices/:deviceId",
       "classification": "HTTP relative path template",
       "methodIds": [
         "DevicesModule.update"
       ],
-      "source": "dist/src/notification/devices.js:33",
+      "source": "dist/src/notification/devices.js:39",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "DevicesModule.update",
         "file": "dist/src/notification/devices.js",
-        "line": 33
+        "line": 39
       }
     },
     {
-      "id": "http-167",
+      "id": "http-169",
       "method": "DELETE",
       "path": "/notifications/devices/:deviceId",
       "classification": "HTTP relative path template",
       "methodIds": [
         "DevicesModule.unregister"
       ],
-      "source": "dist/src/notification/devices.js:37",
+      "source": "dist/src/notification/devices.js:46",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "DevicesModule.unregister",
         "file": "dist/src/notification/devices.js",
-        "line": 37
+        "line": 46
       }
     },
     {
-      "id": "http-168",
+      "id": "http-170",
       "method": "GET",
       "path": "/notifications/events",
       "classification": "HTTP relative path template",
@@ -57435,7 +58175,7 @@
       }
     },
     {
-      "id": "http-169",
+      "id": "http-171",
       "method": "GET",
       "path": "/notifications/events/:id",
       "classification": "HTTP relative path template",
@@ -57451,7 +58191,7 @@
       }
     },
     {
-      "id": "http-170",
+      "id": "http-172",
       "method": "POST",
       "path": "/notifications/events",
       "classification": "HTTP relative path template",
@@ -57467,7 +58207,7 @@
       }
     },
     {
-      "id": "http-171",
+      "id": "http-173",
       "method": "PATCH",
       "path": "/notifications/events/:id",
       "classification": "HTTP relative path template",
@@ -57483,7 +58223,7 @@
       }
     },
     {
-      "id": "http-172",
+      "id": "http-174",
       "method": "DELETE",
       "path": "/notifications/events/:id",
       "classification": "HTTP relative path template",
@@ -57499,7 +58239,7 @@
       }
     },
     {
-      "id": "http-173",
+      "id": "http-175",
       "method": "PATCH",
       "path": "/notifications/events/:id/templates",
       "classification": "HTTP relative path template",
@@ -57515,7 +58255,7 @@
       }
     },
     {
-      "id": "http-174",
+      "id": "http-176",
       "method": "PATCH",
       "path": "/notifications/events/:id/status",
       "classification": "HTTP relative path template",
@@ -57531,7 +58271,7 @@
       }
     },
     {
-      "id": "http-175",
+      "id": "http-177",
       "method": "GET",
       "path": "/notifications/events/:id/history",
       "classification": "HTTP relative path template",
@@ -57547,7 +58287,39 @@
       }
     },
     {
-      "id": "http-176",
+      "id": "http-178",
+      "method": "GET",
+      "path": "/notifications/events/:id/templates",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "NotificationEventsModule.templates"
+      ],
+      "source": "dist/src/notification/events.js:98",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "NotificationEventsModule.templates",
+        "file": "dist/src/notification/events.js",
+        "line": 98
+      }
+    },
+    {
+      "id": "http-179",
+      "method": "POST",
+      "path": "/notifications/events/:id/test",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "NotificationEventsModule.test"
+      ],
+      "source": "dist/src/notification/events.js:114",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "NotificationEventsModule.test",
+        "file": "dist/src/notification/events.js",
+        "line": 114
+      }
+    },
+    {
+      "id": "http-180",
       "method": "GET",
       "path": "/notifications/inbox",
       "classification": "HTTP relative path template",
@@ -57563,7 +58335,7 @@
       }
     },
     {
-      "id": "http-177",
+      "id": "http-181",
       "method": "GET",
       "path": "/notifications/inbox/all",
       "classification": "HTTP relative path template",
@@ -57579,7 +58351,7 @@
       }
     },
     {
-      "id": "http-178",
+      "id": "http-182",
       "method": "GET",
       "path": "/notifications/inbox/:id",
       "classification": "HTTP relative path template",
@@ -57595,7 +58367,7 @@
       }
     },
     {
-      "id": "http-179",
+      "id": "http-183",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/read",
       "classification": "HTTP relative path template",
@@ -57611,7 +58383,7 @@
       }
     },
     {
-      "id": "http-180",
+      "id": "http-184",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/unread",
       "classification": "HTTP relative path template",
@@ -57627,7 +58399,7 @@
       }
     },
     {
-      "id": "http-181",
+      "id": "http-185",
       "method": "PATCH",
       "path": "/notifications/inbox/read-all",
       "classification": "HTTP relative path template",
@@ -57643,7 +58415,7 @@
       }
     },
     {
-      "id": "http-182",
+      "id": "http-186",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/archive",
       "classification": "HTTP relative path template",
@@ -57659,7 +58431,7 @@
       }
     },
     {
-      "id": "http-183",
+      "id": "http-187",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/restore",
       "classification": "HTTP relative path template",
@@ -57675,7 +58447,7 @@
       }
     },
     {
-      "id": "http-184",
+      "id": "http-188",
       "method": "PATCH",
       "path": "/notifications/inbox/archive-all",
       "classification": "HTTP relative path template",
@@ -57691,7 +58463,7 @@
       }
     },
     {
-      "id": "http-185",
+      "id": "http-189",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/star",
       "classification": "HTTP relative path template",
@@ -57707,7 +58479,7 @@
       }
     },
     {
-      "id": "http-186",
+      "id": "http-190",
       "method": "PATCH",
       "path": "/notifications/inbox/:id/unstar",
       "classification": "HTTP relative path template",
@@ -57723,7 +58495,7 @@
       }
     },
     {
-      "id": "http-187",
+      "id": "http-191",
       "method": "POST",
       "path": "/notifications/inbox/:id/click",
       "classification": "HTTP relative path template",
@@ -57739,7 +58511,7 @@
       }
     },
     {
-      "id": "http-188",
+      "id": "http-192",
       "method": "GET",
       "path": "/notifications/inbox/count",
       "classification": "HTTP relative path template",
@@ -57755,7 +58527,7 @@
       }
     },
     {
-      "id": "http-189",
+      "id": "http-193",
       "method": "GET",
       "path": "/notifications/inbox/categories",
       "classification": "HTTP relative path template",
@@ -57771,7 +58543,7 @@
       }
     },
     {
-      "id": "http-190",
+      "id": "http-194",
       "method": "GET",
       "path": "/notifications/inbox/history",
       "classification": "HTTP relative path template",
@@ -57787,7 +58559,7 @@
       }
     },
     {
-      "id": "http-191",
+      "id": "http-195",
       "method": "GET",
       "path": "/notifications/inbox/search",
       "classification": "HTTP relative path template",
@@ -57803,7 +58575,7 @@
       }
     },
     {
-      "id": "http-192",
+      "id": "http-196",
       "method": "DELETE",
       "path": "/notifications/inbox/:id",
       "classification": "HTTP relative path template",
@@ -57819,7 +58591,7 @@
       }
     },
     {
-      "id": "http-193",
+      "id": "http-197",
       "method": "DELETE",
       "path": "/notifications/inbox/:id/permanent",
       "classification": "HTTP relative path template",
@@ -57835,7 +58607,7 @@
       }
     },
     {
-      "id": "http-194",
+      "id": "http-198",
       "method": "DELETE",
       "path": "/notifications/inbox/delete-all",
       "classification": "HTTP relative path template",
@@ -57851,135 +58623,183 @@
       }
     },
     {
-      "id": "http-195",
+      "id": "http-199",
       "method": "GET",
       "path": "/notifications/preferences/all",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.listAll"
       ],
-      "source": "dist/src/notification/preferences.js:16",
+      "source": "dist/src/notification/preferences.js:27",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.listAll",
         "file": "dist/src/notification/preferences.js",
-        "line": 16
+        "line": 27
       }
     },
     {
-      "id": "http-196",
+      "id": "http-200",
       "method": "GET",
       "path": "/notifications/preferences",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.list"
       ],
-      "source": "dist/src/notification/preferences.js:22",
+      "source": "dist/src/notification/preferences.js:38",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.list",
         "file": "dist/src/notification/preferences.js",
-        "line": 22
+        "line": 38
       }
     },
     {
-      "id": "http-197",
+      "id": "http-201",
       "method": "GET",
       "path": "/notifications/preferences",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.get"
       ],
-      "source": "dist/src/notification/preferences.js:31",
+      "source": "dist/src/notification/preferences.js:48",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.get",
         "file": "dist/src/notification/preferences.js",
-        "line": 31
+        "line": 48
       }
     },
     {
-      "id": "http-198",
+      "id": "http-202",
       "method": "PATCH",
       "path": "/notifications/preferences",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.update"
       ],
-      "source": "dist/src/notification/preferences.js:38",
+      "source": "dist/src/notification/preferences.js:54",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.update",
         "file": "dist/src/notification/preferences.js",
-        "line": 38
+        "line": 54
       }
     },
     {
-      "id": "http-199",
+      "id": "http-203",
       "method": "POST",
       "path": "/notifications/preferences/reset",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.reset"
       ],
-      "source": "dist/src/notification/preferences.js:45",
+      "source": "dist/src/notification/preferences.js:58",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.reset",
         "file": "dist/src/notification/preferences.js",
-        "line": 45
+        "line": 58
       }
     },
     {
-      "id": "http-200",
+      "id": "http-204",
       "method": "GET",
       "path": "/notifications/preferences/defaults",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.defaults"
       ],
-      "source": "dist/src/notification/preferences.js:49",
+      "source": "dist/src/notification/preferences.js:62",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.defaults",
         "file": "dist/src/notification/preferences.js",
-        "line": 49
+        "line": 62
       }
     },
     {
-      "id": "http-201",
+      "id": "http-205",
       "method": "GET",
       "path": "/notifications/preferences/timezones",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.timezones"
       ],
-      "source": "dist/src/notification/preferences.js:53",
+      "source": "dist/src/notification/preferences.js:66",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.timezones",
         "file": "dist/src/notification/preferences.js",
-        "line": 53
+        "line": 66
       }
     },
     {
-      "id": "http-202",
+      "id": "http-206",
       "method": "GET",
       "path": "/notifications/preferences/frequencies",
       "classification": "HTTP relative path template",
       "methodIds": [
         "PreferencesModule.frequencies"
       ],
-      "source": "dist/src/notification/preferences.js:57",
+      "source": "dist/src/notification/preferences.js:70",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "PreferencesModule.frequencies",
         "file": "dist/src/notification/preferences.js",
-        "line": 57
+        "line": 70
       }
     },
     {
-      "id": "http-203",
+      "id": "http-207",
+      "method": "GET",
+      "path": "/notifications/preferences/categories",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "PreferencesModule.categories"
+      ],
+      "source": "dist/src/notification/preferences.js:80",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "PreferencesModule.categories",
+        "file": "dist/src/notification/preferences.js",
+        "line": 80
+      }
+    },
+    {
+      "id": "http-208",
+      "method": "GET",
+      "path": "/notifications/preferences/languages",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "PreferencesModule.languages"
+      ],
+      "source": "dist/src/notification/preferences.js:86",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "PreferencesModule.languages",
+        "file": "dist/src/notification/preferences.js",
+        "line": 86
+      }
+    },
+    {
+      "id": "http-209",
+      "method": "POST",
+      "path": "/notifications/preferences/preview",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "PreferencesModule.preview"
+      ],
+      "source": "dist/src/notification/preferences.js:102",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "PreferencesModule.preview",
+        "file": "dist/src/notification/preferences.js",
+        "line": 102
+      }
+    },
+    {
+      "id": "http-210",
       "method": "GET",
       "path": "/notifications/providers",
       "classification": "HTTP relative path template",
@@ -57995,7 +58815,7 @@
       }
     },
     {
-      "id": "http-204",
+      "id": "http-211",
       "method": "GET",
       "path": "/notifications/providers/status",
       "classification": "HTTP relative path template",
@@ -58011,39 +58831,55 @@
       }
     },
     {
-      "id": "http-205",
+      "id": "http-212",
       "method": "GET",
       "path": "/notifications/queue",
       "classification": "HTTP relative path template",
       "methodIds": [
         "QueueModule.list"
       ],
-      "source": "dist/src/notification/queue.js:20",
+      "source": "dist/src/notification/queue.js:21",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "QueueModule.list",
         "file": "dist/src/notification/queue.js",
-        "line": 20
+        "line": 21
       }
     },
     {
-      "id": "http-206",
+      "id": "http-213",
+      "method": "POST",
+      "path": "/notifications/queue/:id/retry",
+      "classification": "HTTP relative path template",
+      "methodIds": [
+        "QueueModule.retry"
+      ],
+      "source": "dist/src/notification/queue.js:32",
+      "contract": {
+        "inventory": "inventories/http-endpoints.json",
+        "sdkOperation": "QueueModule.retry",
+        "file": "dist/src/notification/queue.js",
+        "line": 32
+      }
+    },
+    {
+      "id": "http-214",
       "method": "DELETE",
       "path": "/notifications/queue/:id",
       "classification": "HTTP relative path template",
       "methodIds": [
         "QueueModule.cancel"
       ],
-      "source": "dist/src/notification/queue.js:24",
+      "source": "dist/src/notification/queue.js:36",
       "contract": {
         "inventory": "inventories/http-endpoints.json",
         "sdkOperation": "QueueModule.cancel",
         "file": "dist/src/notification/queue.js",
-        "line": 24
+        "line": 36
       }
     },
     {
-      "id": "http-207",
+      "id": "http-215",
       "method": "GET",
       "path": "/notifications/schedules",
       "classification": "HTTP relative path template",
@@ -58059,7 +58895,7 @@
       }
     },
     {
-      "id": "http-208",
+      "id": "http-216",
       "method": "GET",
       "path": "/notifications/schedules/:id",
       "classification": "HTTP relative path template",
@@ -58075,7 +58911,7 @@
       }
     },
     {
-      "id": "http-209",
+      "id": "http-217",
       "method": "POST",
       "path": "/notifications/schedules",
       "classification": "HTTP relative path template",
@@ -58091,7 +58927,7 @@
       }
     },
     {
-      "id": "http-210",
+      "id": "http-218",
       "method": "PATCH",
       "path": "/notifications/schedules/:id",
       "classification": "HTTP relative path template",
@@ -58107,7 +58943,7 @@
       }
     },
     {
-      "id": "http-211",
+      "id": "http-219",
       "method": "DELETE",
       "path": "/notifications/schedules/:id",
       "classification": "HTTP relative path template",
@@ -58123,7 +58959,7 @@
       }
     },
     {
-      "id": "http-212",
+      "id": "http-220",
       "method": "POST",
       "path": "/notifications/send",
       "classification": "HTTP relative path template",
@@ -58139,7 +58975,7 @@
       }
     },
     {
-      "id": "http-213",
+      "id": "http-221",
       "method": "GET",
       "path": "/notifications/templates",
       "classification": "HTTP relative path template",
@@ -58155,7 +58991,7 @@
       }
     },
     {
-      "id": "http-214",
+      "id": "http-222",
       "method": "GET",
       "path": "/notifications/templates/:id",
       "classification": "HTTP relative path template",
@@ -58171,7 +59007,7 @@
       }
     },
     {
-      "id": "http-215",
+      "id": "http-223",
       "method": "POST",
       "path": "/notifications/templates",
       "classification": "HTTP relative path template",
@@ -58187,7 +59023,7 @@
       }
     },
     {
-      "id": "http-216",
+      "id": "http-224",
       "method": "PUT",
       "path": "/notifications/templates/:id",
       "classification": "HTTP relative path template",
@@ -58203,7 +59039,7 @@
       }
     },
     {
-      "id": "http-217",
+      "id": "http-225",
       "method": "DELETE",
       "path": "/notifications/templates/:id",
       "classification": "HTTP relative path template",
@@ -58219,7 +59055,7 @@
       }
     },
     {
-      "id": "http-218",
+      "id": "http-226",
       "method": "GET",
       "path": "/notifications/templates/:templateId",
       "classification": "HTTP relative path template",
@@ -58235,7 +59071,7 @@
       }
     },
     {
-      "id": "http-219",
+      "id": "http-227",
       "method": "POST",
       "path": "/notifications/send",
       "classification": "HTTP relative path template",
@@ -58251,7 +59087,7 @@
       }
     },
     {
-      "id": "http-220",
+      "id": "http-228",
       "method": "POST",
       "path": "/notifications/trigger",
       "classification": "HTTP relative path template",
@@ -58267,7 +59103,7 @@
       }
     },
     {
-      "id": "http-221",
+      "id": "http-229",
       "method": "POST",
       "path": "/payment/cancel",
       "classification": "HTTP relative path template",
@@ -58283,7 +59119,7 @@
       }
     },
     {
-      "id": "http-222",
+      "id": "http-230",
       "method": "POST",
       "path": "/stripe/checkout-sessions",
       "classification": "HTTP relative path template",
@@ -58299,7 +59135,7 @@
       }
     },
     {
-      "id": "http-223",
+      "id": "http-231",
       "method": "POST",
       "path": "/payment/commit",
       "classification": "HTTP relative path template",
@@ -58315,7 +59151,7 @@
       }
     },
     {
-      "id": "http-224",
+      "id": "http-232",
       "method": "POST",
       "path": "/stripe/customers",
       "classification": "HTTP relative path template",
@@ -58331,7 +59167,7 @@
       }
     },
     {
-      "id": "http-225",
+      "id": "http-233",
       "method": "GET",
       "path": "/stripe/customers/:customerId",
       "classification": "HTTP relative path template",
@@ -58347,7 +59183,7 @@
       }
     },
     {
-      "id": "http-226",
+      "id": "http-234",
       "method": "GET",
       "path": "/payment/gateway",
       "classification": "HTTP relative path template",
@@ -58363,7 +59199,7 @@
       }
     },
     {
-      "id": "http-227",
+      "id": "http-235",
       "method": "POST",
       "path": "/payment/hpp/purchase",
       "classification": "HTTP relative path template",
@@ -58379,7 +59215,7 @@
       }
     },
     {
-      "id": "http-228",
+      "id": "http-236",
       "method": "POST",
       "path": "/payment/refund",
       "classification": "HTTP relative path template",
@@ -58395,7 +59231,7 @@
       }
     },
     {
-      "id": "http-229",
+      "id": "http-237",
       "method": "POST",
       "path": "/stripe/payment-intents",
       "classification": "HTTP relative path template",
@@ -58411,7 +59247,7 @@
       }
     },
     {
-      "id": "http-230",
+      "id": "http-238",
       "method": "GET",
       "path": "/stripe/payment-intents/:piId",
       "classification": "HTTP relative path template",
@@ -58427,7 +59263,7 @@
       }
     },
     {
-      "id": "http-231",
+      "id": "http-239",
       "method": "POST",
       "path": "/stripe/payment-intents/:piId/capture",
       "classification": "HTTP relative path template",
@@ -58443,7 +59279,7 @@
       }
     },
     {
-      "id": "http-232",
+      "id": "http-240",
       "method": "POST",
       "path": "/stripe/payment-intents/:piId/cancel",
       "classification": "HTTP relative path template",
@@ -58459,7 +59295,7 @@
       }
     },
     {
-      "id": "http-233",
+      "id": "http-241",
       "method": "POST",
       "path": "/payment/preauthorize",
       "classification": "HTTP relative path template",
@@ -58475,7 +59311,7 @@
       }
     },
     {
-      "id": "http-234",
+      "id": "http-242",
       "method": "POST",
       "path": "/payment/purchase",
       "classification": "HTTP relative path template",
@@ -58491,7 +59327,7 @@
       }
     },
     {
-      "id": "http-235",
+      "id": "http-243",
       "method": "POST",
       "path": "/stripe/refund",
       "classification": "HTTP relative path template",
@@ -58507,7 +59343,7 @@
       }
     },
     {
-      "id": "http-236",
+      "id": "http-244",
       "method": "POST",
       "path": "/payment/reversal",
       "classification": "HTTP relative path template",
@@ -58523,7 +59359,7 @@
       }
     },
     {
-      "id": "http-237",
+      "id": "http-245",
       "method": "POST",
       "path": "/stripe/setup-intents",
       "classification": "HTTP relative path template",
@@ -58539,7 +59375,7 @@
       }
     },
     {
-      "id": "http-238",
+      "id": "http-246",
       "method": "GET",
       "path": "/payment/status",
       "classification": "HTTP relative path template",
@@ -58555,7 +59391,7 @@
       }
     },
     {
-      "id": "http-239",
+      "id": "http-247",
       "method": "GET",
       "path": "/payment/transaction/:transactionId",
       "classification": "HTTP relative path template",
@@ -58571,7 +59407,7 @@
       }
     },
     {
-      "id": "http-240",
+      "id": "http-248",
       "method": "POST",
       "path": "/realtime/publish",
       "classification": "HTTP relative path template",
@@ -58587,7 +59423,7 @@
       }
     },
     {
-      "id": "http-241",
+      "id": "http-249",
       "method": "POST",
       "path": "/realtime/broadcast",
       "classification": "HTTP relative path template",
@@ -58603,7 +59439,7 @@
       }
     },
     {
-      "id": "http-242",
+      "id": "http-250",
       "method": "GET",
       "path": "/realtime/presence/:channel",
       "classification": "HTTP relative path template",
@@ -58620,7 +59456,7 @@
       }
     },
     {
-      "id": "http-243",
+      "id": "http-251",
       "method": "POST",
       "path": "/storage/buckets",
       "classification": "HTTP relative path template",
@@ -58636,7 +59472,7 @@
       }
     },
     {
-      "id": "http-244",
+      "id": "http-252",
       "method": "GET",
       "path": "/storage/buckets",
       "classification": "HTTP relative path template",
@@ -58652,7 +59488,7 @@
       }
     },
     {
-      "id": "http-245",
+      "id": "http-253",
       "method": "GET",
       "path": "/storage/buckets/:bucketId",
       "classification": "HTTP relative path template",
@@ -58668,7 +59504,7 @@
       }
     },
     {
-      "id": "http-246",
+      "id": "http-254",
       "method": "PATCH",
       "path": "/storage/buckets/:bucketId",
       "classification": "HTTP relative path template",
@@ -58684,7 +59520,7 @@
       }
     },
     {
-      "id": "http-247",
+      "id": "http-255",
       "method": "DELETE",
       "path": "/storage/buckets/:bucketId",
       "classification": "HTTP relative path template",
@@ -58700,7 +59536,7 @@
       }
     },
     {
-      "id": "http-248",
+      "id": "http-256",
       "method": "POST",
       "path": "/storage/uploads",
       "classification": "HTTP relative path template",
@@ -58716,7 +59552,7 @@
       }
     },
     {
-      "id": "http-249",
+      "id": "http-257",
       "method": "GET",
       "path": "/storage/uploads/:uploadId",
       "classification": "HTTP relative path template",
@@ -58732,7 +59568,7 @@
       }
     },
     {
-      "id": "http-250",
+      "id": "http-258",
       "method": "GET",
       "path": "/storage/buckets/:bucketId/files",
       "classification": "HTTP relative path template",
@@ -58748,7 +59584,7 @@
       }
     },
     {
-      "id": "http-251",
+      "id": "http-259",
       "method": "GET",
       "path": "/storage/files/:fileId",
       "classification": "HTTP relative path template",
@@ -58764,7 +59600,7 @@
       }
     },
     {
-      "id": "http-252",
+      "id": "http-260",
       "method": "DELETE",
       "path": "/storage/files/:fileId",
       "classification": "HTTP relative path template",
@@ -58780,7 +59616,7 @@
       }
     },
     {
-      "id": "http-253",
+      "id": "http-261",
       "method": "POST",
       "path": "/storage/files/upload",
       "classification": "HTTP relative path template",
@@ -59311,7 +60147,7 @@
     {
       "id": "DevicesModule.constructor",
       "classification": "local or composition",
-      "source": "dist/src/notification/devices.d.ts:14",
+      "source": "dist/src/notification/devices.d.ts:20",
       "reference": "references/api/notification/devices.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
@@ -60240,6 +61076,13 @@
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
+      "id": "NotificationChannelsModule.constructor",
+      "classification": "local or composition",
+      "source": "dist/src/notification/channels.d.ts:14",
+      "reference": "references/api/notification/channels.md",
+      "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
+    },
+    {
       "id": "NotificationError.constructor",
       "classification": "local or composition",
       "source": "dist/src/notification/errors.d.ts:18",
@@ -60256,98 +61099,112 @@
     {
       "id": "NotificationModule.constructor",
       "classification": "local or composition",
-      "source": "dist/src/notification/notification.d.ts:57",
+      "source": "dist/src/notification/notification.d.ts:60",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.send",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:59",
+      "source": "dist/src/notification/notification.d.ts:62",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.broadcast",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:61",
+      "source": "dist/src/notification/notification.d.ts:64",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.trigger",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:63",
+      "source": "dist/src/notification/notification.d.ts:66",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.triggerEvent",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:65",
+      "source": "dist/src/notification/notification.d.ts:68",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.listEvents",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:67",
+      "source": "dist/src/notification/notification.d.ts:70",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.getEvent",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:69",
+      "source": "dist/src/notification/notification.d.ts:72",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.createEvent",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:77",
+      "source": "dist/src/notification/notification.d.ts:80",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.updateEvent",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:79",
+      "source": "dist/src/notification/notification.d.ts:82",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.deleteEvent",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:81",
+      "source": "dist/src/notification/notification.d.ts:84",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.mapTemplates",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:87",
+      "source": "dist/src/notification/notification.d.ts:90",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.updateStatus",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:93",
+      "source": "dist/src/notification/notification.d.ts:96",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.getEventHistory",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:98",
+      "source": "dist/src/notification/notification.d.ts:101",
+      "reference": "references/api/notification/notification.md",
+      "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
+    },
+    {
+      "id": "NotificationModule.getEventTemplates",
+      "classification": "local/wrapper; see domain implementation",
+      "source": "dist/src/notification/notification.d.ts:106",
+      "reference": "references/api/notification/notification.md",
+      "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
+    },
+    {
+      "id": "NotificationModule.testEvent",
+      "classification": "local/wrapper; see domain implementation",
+      "source": "dist/src/notification/notification.d.ts:112",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
       "id": "NotificationModule.analytics",
       "classification": "local/wrapper; see domain implementation",
-      "source": "dist/src/notification/notification.d.ts:100",
+      "source": "dist/src/notification/notification.d.ts:114",
       "reference": "references/api/notification/notification.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
@@ -60620,7 +61477,7 @@
     {
       "id": "PreferencesModule.constructor",
       "classification": "local or composition",
-      "source": "dist/src/notification/preferences.d.ts:15",
+      "source": "dist/src/notification/preferences.d.ts:22",
       "reference": "references/api/notification/preferences.md",
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
@@ -62340,6 +63197,13 @@
       "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
     },
     {
+      "id": "withOptionalUserId",
+      "classification": "local or composition",
+      "source": "dist/src/notification/client.d.ts:22",
+      "reference": "references/api/notification/client.md",
+      "notes": "No direct or explicitly mapped HTTP/WS dispatch. Includes local helpers, composition, accessors, and delegated wrappers; domain guide states lifecycle."
+    },
+    {
       "id": "withPaymentErrors",
       "classification": "local or composition",
       "source": "dist/src/payment/errors.d.ts:101",
@@ -62491,28 +63355,28 @@
     }
   ],
   "metrics": {
-    "rootExports": 789,
-    "runtimeRootExports": 289,
-    "typeExports": 501,
+    "rootExports": 799,
+    "runtimeRootExports": 291,
+    "typeExports": 509,
     "deepOnlyExports": 8,
-    "ownClassCallableAccessorDeclarations": 730,
-    "rootFunctions": 102,
+    "ownClassCallableAccessorDeclarations": 741,
+    "rootFunctions": 103,
     "reachableInterfaceCallables": 29,
-    "publicCallableEntries": 861,
-    "classMethods": 557,
-    "constructors": 160,
+    "publicCallableEntries": 873,
+    "classMethods": 567,
+    "constructors": 161,
     "accessors": 13,
-    "httpCallSites": 205,
-    "httpDispatchRows": 253,
-    "uniqueHttpVerbPathTemplates": 248,
+    "httpCallSites": 213,
+    "httpDispatchRows": 261,
+    "uniqueHttpVerbPathTemplates": 256,
     "exampleFiles": 10,
     "exactDeclarationInventoryCoverage": {
-      "numerator": 861,
-      "denominator": 861
+      "numerator": 873,
+      "denominator": 873
     },
     "runtimeMethodCoverage": "No aggregate percentage: local mocks cover representative flows and enumerated route/event fixtures; they do not execute every constructor/helper/accessor.",
     "websocketTransportInterfaces": 4,
     "websocketPathTemplates": 2,
-    "localOrDelegatedEntries": 494
+    "localOrDelegatedEntries": 498
   }
 }

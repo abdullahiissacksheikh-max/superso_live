@@ -1,6 +1,6 @@
 # Superso JavaScript SDK reference index
 
-Start with the installed exact version; these references describe supersosdk 0.6.0.
+Start with the installed exact version; these references describe supersosdk 0.7.0.
 
 | Need | Reference | Example |
 |---|---|---|
@@ -16,6 +16,6 @@ Start with the installed exact version; these references describe supersosdk 0.6
 | Exact signatures/types | [API catalog](api/index.md) | [Every callable recipe](callable-examples.md) |
 | Wire routes/events and errors | [HTTP](endpoints.md), [WebSocket](websocket-events.md), [errors](errors.md), [transport](core-architecture.md) | service mocks in scripts/ |
 | Roles, rules, policies, trusted server keys and policy errors | [Authorization model](authorization.md) | [Authentication](../examples/authentication.ts) |
-| Upgrading from 0.5.x | [Migration to 0.6.0](migration-0.6.0.md) | — |
+| Upgrading from 0.6.x or 0.5.x | [Migration to 0.7.0](migration-0.7.0.md), [to 0.6.0](migration-0.6.0.md) | — |
 | Security/debugging | [Security](security.md), [troubleshooting](troubleshooting.md) | — |
 | Provenance, compatibility and maintenance | [Delta](version-delta.md), [coverage](coverage.md), [updates](version-updates.md) | [Machine coverage](../inventories/coverage-manifest.json) |

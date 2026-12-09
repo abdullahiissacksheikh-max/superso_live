@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:262`.
+Evidence: `dist/src/notification/requests.d.ts:303`.
 
 ```ts
 export interface AnalyticsParams  {
@@ -38,7 +38,7 @@ export interface BroadcastRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:215`.
+Evidence: `dist/src/notification/requests.d.ts:237`.
 
 ```ts
 export interface DeviceListParams  {
@@ -52,11 +52,11 @@ export interface DeviceListParams  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:206`.
+Evidence: `dist/src/notification/requests.d.ts:224`.
 
 ```ts
 export interface DeviceRegisterRequest  {
-  user_id: string;
+  user_id?: string;
   device_token: string;
   platform: DevicePlatform;
   provider?: DeviceProviderName;
@@ -69,7 +69,7 @@ export interface DeviceRegisterRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:221`.
+Evidence: `dist/src/notification/requests.d.ts:243`.
 
 ```ts
 export interface DeviceUpdateRequest  {
@@ -100,7 +100,7 @@ export interface EventCreateRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:183`.
+Evidence: `dist/src/notification/requests.d.ts:196`.
 
 ```ts
 export interface EventHistoryParams  {
@@ -146,6 +146,22 @@ Evidence: `dist/src/notification/requests.d.ts:145`.
 export interface EventTemplateMappingInput  {
   channel: NotificationChannel;
   template_slug: string;
+}
+```
+
+## EventTestRequest
+
+Root type-only export.
+
+Evidence: `dist/src/notification/requests.d.ts:188`.
+
+```ts
+export interface EventTestRequest  {
+  recipient_id: string;
+  recipient_ref?: string;
+  context?: Record<string, unknown>;
+  channels?: NotificationChannel[];
+  dry_run?: boolean;
 }
 ```
 
@@ -281,11 +297,11 @@ export interface NotificationSendRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:238`.
+Evidence: `dist/src/notification/requests.d.ts:264`.
 
 ```ts
 export interface PreferenceGetParams  {
-  user_id: string;
+  user_id?: string;
 }
 ```
 
@@ -293,7 +309,7 @@ export interface PreferenceGetParams  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:230`.
+Evidence: `dist/src/notification/requests.d.ts:252`.
 
 ```ts
 export interface PreferenceListParams  {
@@ -305,15 +321,29 @@ export interface PreferenceListParams  {
 }
 ```
 
+## PreferencePreviewRequest
+
+Root type-only export.
+
+Evidence: `dist/src/notification/requests.d.ts:293`.
+
+```ts
+export interface PreferencePreviewRequest  {
+  user_id?: string;
+  channel?: NotificationChannel;
+  category?: string;
+}
+```
+
 ## PreferenceResetRequest
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:258`.
+Evidence: `dist/src/notification/requests.d.ts:299`.
 
 ```ts
 export interface PreferenceResetRequest  {
-  user_id: string;
+  user_id?: string;
 }
 ```
 
@@ -321,11 +351,11 @@ export interface PreferenceResetRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:242`.
+Evidence: `dist/src/notification/requests.d.ts:272`.
 
 ```ts
 export interface PreferenceUpdateRequest  {
-  user_id: string;
+  user_id?: string;
   receive_notifications?: boolean;
   inapp_enabled?: boolean;
   push_enabled?: boolean;
@@ -345,7 +375,7 @@ export interface PreferenceUpdateRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/requests.d.ts:191`.
+Evidence: `dist/src/notification/requests.d.ts:204`.
 
 ```ts
 export interface QueueListParams  {

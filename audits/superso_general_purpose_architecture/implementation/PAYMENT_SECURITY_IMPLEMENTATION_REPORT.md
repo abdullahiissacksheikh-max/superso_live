@@ -54,3 +54,30 @@ No real payment, refund, reversal or SMS was sent. Provider behaviour is proven 
 | JS SDK | **patch 0.5.4** (additive: `order`, `idempotencyKey`, `idempotentReplay`, `PaymentErrorCodes`) — tests 201/201 |
 | Flutter SDK | **patch 0.5.4** (same; fixes lost `backendCode` on re-wrapped payment errors) — tests all pass |
 | JS skill / Flutter skill | update to 0.5.4 required before release completion (plus the skill review corrections from 0.5.3) |
+
+## Closure 2026-12-08: key-only reads of a user's payment end (owner decision)
+
+The owner approved ending the transition: "Public API keys without authenticated user tokens must not be able to read private user transactions."
+
+**Change.** `canRead` (`backend/internal/modules/payment/handler/sdk_handler.go`) is shared by the WaafiPay and Stripe read routes. Reading a payment that belongs to a user (`owner_user_id` set) now needs one of:
+- that user's access token;
+- a trusted server key or a `payments:server` key;
+- a signed-in user allowed by the project's `payments.merchant` policy.
+
+A public key without a user token gets **404**, the same answer as an absent payment, so a refused read does not confirm the payment exists. The Deprecation/Warning headers of the transition are gone. Payments made without a user token (no owner) stay readable with the project key, so guest checkout keeps working.
+
+**Compatibility.**
+
+| Caller | Before | After | Action |
+|---|---|---|---|
+| App reading the signed-in user's own payment with their token | 200 | 200 | none |
+| Backend with a trusted or `payments:server` key | 200 | 200 | none |
+| Browser or mobile app reading a user's payment with only the public key | 200 + Deprecation header | **404** | send the user's access token (SDK: sign the user in), or read it from your server with a trusted key |
+| Merchant/staff app reading other users' payments with a user token | 404 | 200 when the user satisfies `payments.merchant` | set the policy (Payments → Gateways) |
+| Guest payment (no user token at creation) | 200 | 200 | none |
+
+**Exposure in Production.** The earlier exposure check found 0 trusted keys and 0 `users:admin` keys, and every request on this path logged the "transition" warning. Before the release, the logged count of `payment: key-only read of a user's payment (transition)` lines should be checked. Any project with hits needs the action above; that check is part of release verification.
+
+**SDK.** No API change. 0.7.0 CHANGELOGs and README explain the new answer.
+
+**Tests.** `TestARCH07*`: key-only read of a user's payment → 404, key-only status lookup → 404, and a `payments.merchant` user → 200. All pass.

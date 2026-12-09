@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/src/notification/notification.d.ts:43`.
+Evidence: `dist/src/notification/notification.d.ts:45`.
 
 ```ts
 export declare class NotificationModule implements SdkModule  {
@@ -18,6 +18,7 @@ export declare class NotificationModule implements SdkModule  {
   readonly devices: DevicesModule;
   readonly preferences: PreferencesModule;
   readonly providers: ProvidersModule;
+  readonly channels: NotificationChannelsModule;
   constructor(client: HttpClient);
   send(request: NotificationSendRequest): Promise<ApiResponse<NotificationSendResult>>;
   broadcast(request: BroadcastRequest): Promise<ApiResponse<BroadcastResult>>;
@@ -31,6 +32,8 @@ export declare class NotificationModule implements SdkModule  {
   mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;
   updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
   getEventHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;
+  getEventTemplates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+  testEvent(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
   analytics(params?: AnalyticsParams): Promise<ApiResponse<Analytics>>;
 }
 ```

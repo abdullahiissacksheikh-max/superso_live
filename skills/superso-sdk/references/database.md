@@ -1,4 +1,4 @@
-# Database · supersosdk 0.6.0
+# Database · supersosdk 0.7.0
 
 Start with `new Superso(options).database`. The public root barrel also exports the classes, helpers, constants, errors, and types below. See [database examples](../examples/database.ts) for collection management, a document lifecycle, queries, batches, and bulk writes. Route and behavior claims here are verified against the shipped JavaScript and declarations.
 

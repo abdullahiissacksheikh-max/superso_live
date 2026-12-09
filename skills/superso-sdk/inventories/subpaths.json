@@ -132,7 +132,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 391
+            "line": 411
           }
         ]
       },
@@ -143,7 +143,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 377
+            "line": 397
           }
         ]
       },
@@ -154,7 +154,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 319
+            "line": 339
           }
         ]
       },
@@ -165,7 +165,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 327
+            "line": 347
           }
         ]
       },
@@ -176,7 +176,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 352
+            "line": 372
           }
         ]
       },
@@ -187,7 +187,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 344
+            "line": 364
           }
         ]
       },
@@ -209,7 +209,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 262
+            "line": 303
           }
         ]
       },
@@ -220,7 +220,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 383
+            "line": 403
           }
         ]
       },
@@ -231,7 +231,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 337
+            "line": 357
           }
         ]
       },
@@ -242,7 +242,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 371
+            "line": 391
           }
         ]
       },
@@ -253,7 +253,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 363
+            "line": 383
           }
         ]
       },
@@ -771,6 +771,17 @@
           {
             "file": "dist/src/auth/types.d.ts",
             "line": 169
+          }
+        ]
+      },
+      {
+        "name": "ChannelDetail",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 319
           }
         ]
       },
@@ -1749,7 +1760,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 301
+            "line": 313
           }
         ]
       },
@@ -1771,7 +1782,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 215
+            "line": 237
           }
         ]
       },
@@ -1804,7 +1815,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 206
+            "line": 224
           }
         ]
       },
@@ -1815,7 +1826,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/devices.d.ts",
-            "line": 12
+            "line": 18
           }
         ]
       },
@@ -1826,7 +1837,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 221
+            "line": 243
           }
         ]
       },
@@ -1969,7 +1980,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 183
+            "line": 196
           }
         ]
       },
@@ -2036,6 +2047,28 @@
           {
             "file": "dist/src/notification/requests.d.ts",
             "line": 145
+          }
+        ]
+      },
+      {
+        "name": "EventTemplatesResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 83
+          }
+        ]
+      },
+      {
+        "name": "EventTestRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 188
           }
         ]
       },
@@ -2343,7 +2376,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 97
+            "line": 107
           }
         ]
       },
@@ -2497,7 +2530,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 77
+            "line": 80
           }
         ]
       },
@@ -2618,7 +2651,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 88
+            "line": 93
           }
         ]
       },
@@ -2651,7 +2684,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 83
+            "line": 88
           }
         ]
       },
@@ -2810,6 +2843,17 @@
         ]
       },
       {
+        "name": "INotificationChannelsModule",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/interfaces.d.ts",
+            "line": 99
+          }
+        ]
+      },
+      {
         "name": "INotificationEventsModule",
         "root": true,
         "runtime": false,
@@ -2904,7 +2948,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 83
+            "line": 86
           }
         ]
       },
@@ -2937,7 +2981,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 93
+            "line": 103
           }
         ]
       },
@@ -2959,7 +3003,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 73
+            "line": 75
           }
         ]
       },
@@ -3345,6 +3389,17 @@
           {
             "file": "dist/src/auth/otp.d.ts",
             "line": 15
+          }
+        ]
+      },
+      {
+        "name": "LanguageOption",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 301
           }
         ]
       },
@@ -4532,7 +4587,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 93
+            "line": 98
           }
         ]
       },
@@ -4555,6 +4610,17 @@
           {
             "file": "dist/src/notification/types.d.ts",
             "line": 17
+          }
+        ]
+      },
+      {
+        "name": "NotificationChannelsModule",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/channels.d.ts",
+            "line": 12
           }
         ]
       },
@@ -4609,7 +4675,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/notification.d.ts",
-            "line": 43
+            "line": 45
           }
         ]
       },
@@ -5406,13 +5472,24 @@
         ]
       },
       {
+        "name": "PreferenceCategory",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 306
+          }
+        ]
+      },
+      {
         "name": "PreferenceGetParams",
         "root": true,
         "runtime": false,
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 238
+            "line": 264
           }
         ]
       },
@@ -5423,7 +5500,29 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 230
+            "line": 252
+          }
+        ]
+      },
+      {
+        "name": "PreferencePreviewRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 293
+          }
+        ]
+      },
+      {
+        "name": "PreferencePreviewResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 109
           }
         ]
       },
@@ -5434,7 +5533,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 258
+            "line": 299
           }
         ]
       },
@@ -5445,7 +5544,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 98
+            "line": 103
           }
         ]
       },
@@ -5456,7 +5555,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/preferences.d.ts",
-            "line": 13
+            "line": 20
           }
         ]
       },
@@ -5467,7 +5566,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 242
+            "line": 272
           }
         ]
       },
@@ -5577,7 +5676,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 318
+            "line": 338
           }
         ]
       },
@@ -5588,7 +5687,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 307
+            "line": 327
           }
         ]
       },
@@ -5599,7 +5698,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 312
+            "line": 332
           }
         ]
       },
@@ -5632,7 +5731,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 314
+            "line": 334
           }
         ]
       },
@@ -5764,7 +5863,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 191
+            "line": 204
           }
         ]
       },
@@ -8625,6 +8724,17 @@
           {
             "file": "dist/src/notification/errors.d.ts",
             "line": 71
+          }
+        ]
+      },
+      {
+        "name": "withOptionalUserId",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/client.d.ts",
+            "line": 22
           }
         ]
       },
@@ -18247,6 +18357,24 @@
     ]
   },
   {
+    "specifier": "supersosdk/dist/src/notification/channels.js",
+    "runtime": "dist/src/notification/channels.js",
+    "declarations": "dist/src/notification/channels.d.ts",
+    "exports": [
+      {
+        "name": "NotificationChannelsModule",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/channels.d.ts",
+            "line": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
     "specifier": "supersosdk/dist/src/notification/client.js",
     "runtime": "dist/src/notification/client.js",
     "declarations": "dist/src/notification/client.d.ts",
@@ -18259,6 +18387,17 @@
           {
             "file": "dist/src/notification/client.d.ts",
             "line": 16
+          }
+        ]
+      },
+      {
+        "name": "withOptionalUserId",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/client.d.ts",
+            "line": 22
           }
         ]
       }
@@ -18276,7 +18415,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/devices.d.ts",
-            "line": 12
+            "line": 18
           }
         ]
       }
@@ -18513,7 +18652,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 391
+            "line": 411
           }
         ]
       },
@@ -18524,7 +18663,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 377
+            "line": 397
           }
         ]
       },
@@ -18535,7 +18674,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 319
+            "line": 339
           }
         ]
       },
@@ -18546,7 +18685,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 327
+            "line": 347
           }
         ]
       },
@@ -18557,7 +18696,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 352
+            "line": 372
           }
         ]
       },
@@ -18568,7 +18707,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 344
+            "line": 364
           }
         ]
       },
@@ -18590,7 +18729,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 262
+            "line": 303
           }
         ]
       },
@@ -18601,7 +18740,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 383
+            "line": 403
           }
         ]
       },
@@ -18612,7 +18751,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 337
+            "line": 357
           }
         ]
       },
@@ -18623,7 +18762,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 371
+            "line": 391
           }
         ]
       },
@@ -18634,7 +18773,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 363
+            "line": 383
           }
         ]
       },
@@ -18683,6 +18822,17 @@
         ]
       },
       {
+        "name": "ChannelDetail",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 319
+          }
+        ]
+      },
+      {
         "name": "DeliveryError",
         "root": true,
         "runtime": "function",
@@ -18711,7 +18861,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 301
+            "line": 313
           }
         ]
       },
@@ -18733,7 +18883,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 215
+            "line": 237
           }
         ]
       },
@@ -18766,7 +18916,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 206
+            "line": 224
           }
         ]
       },
@@ -18777,7 +18927,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/devices.d.ts",
-            "line": 12
+            "line": 18
           }
         ]
       },
@@ -18788,7 +18938,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 221
+            "line": 243
           }
         ]
       },
@@ -18821,7 +18971,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 183
+            "line": 196
           }
         ]
       },
@@ -18881,6 +19031,28 @@
         ]
       },
       {
+        "name": "EventTemplatesResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 83
+          }
+        ]
+      },
+      {
+        "name": "EventTestRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 188
+          }
+        ]
+      },
+      {
         "name": "EventUpdateRequest",
         "root": true,
         "runtime": false,
@@ -18898,7 +19070,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 97
+            "line": 107
           }
         ]
       },
@@ -18909,7 +19081,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 77
+            "line": 80
           }
         ]
       },
@@ -18931,7 +19103,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 88
+            "line": 93
           }
         ]
       },
@@ -18964,7 +19136,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 83
+            "line": 88
           }
         ]
       },
@@ -19079,6 +19251,17 @@
         ]
       },
       {
+        "name": "INotificationChannelsModule",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/interfaces.d.ts",
+            "line": 99
+          }
+        ]
+      },
+      {
         "name": "INotificationEventsModule",
         "root": true,
         "runtime": false,
@@ -19096,7 +19279,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 83
+            "line": 86
           }
         ]
       },
@@ -19107,7 +19290,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 93
+            "line": 103
           }
         ]
       },
@@ -19118,7 +19301,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 73
+            "line": 75
           }
         ]
       },
@@ -19167,6 +19350,17 @@
         ]
       },
       {
+        "name": "LanguageOption",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 301
+          }
+        ]
+      },
+      {
         "name": "NetworkError",
         "root": true,
         "runtime": "function",
@@ -19195,7 +19389,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 93
+            "line": 98
           }
         ]
       },
@@ -19218,6 +19412,17 @@
           {
             "file": "dist/src/notification/types.d.ts",
             "line": 17
+          }
+        ]
+      },
+      {
+        "name": "NotificationChannelsModule",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/channels.d.ts",
+            "line": 12
           }
         ]
       },
@@ -19272,7 +19477,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/notification.d.ts",
-            "line": 43
+            "line": 45
           }
         ]
       },
@@ -19365,13 +19570,24 @@
         ]
       },
       {
+        "name": "PreferenceCategory",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 306
+          }
+        ]
+      },
+      {
         "name": "PreferenceGetParams",
         "root": true,
         "runtime": false,
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 238
+            "line": 264
           }
         ]
       },
@@ -19382,7 +19598,29 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 230
+            "line": 252
+          }
+        ]
+      },
+      {
+        "name": "PreferencePreviewRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 293
+          }
+        ]
+      },
+      {
+        "name": "PreferencePreviewResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 109
           }
         ]
       },
@@ -19393,7 +19631,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 258
+            "line": 299
           }
         ]
       },
@@ -19404,7 +19642,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 98
+            "line": 103
           }
         ]
       },
@@ -19415,7 +19653,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/preferences.d.ts",
-            "line": 13
+            "line": 20
           }
         ]
       },
@@ -19426,7 +19664,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 242
+            "line": 272
           }
         ]
       },
@@ -19437,7 +19675,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 318
+            "line": 338
           }
         ]
       },
@@ -19448,7 +19686,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 307
+            "line": 327
           }
         ]
       },
@@ -19459,7 +19697,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 312
+            "line": 332
           }
         ]
       },
@@ -19492,7 +19730,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 314
+            "line": 334
           }
         ]
       },
@@ -19514,7 +19752,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 191
+            "line": 204
           }
         ]
       },
@@ -20001,6 +20239,17 @@
             "line": 71
           }
         ]
+      },
+      {
+        "name": "withOptionalUserId",
+        "root": true,
+        "runtime": "function",
+        "evidence": [
+          {
+            "file": "dist/src/notification/client.d.ts",
+            "line": 22
+          }
+        ]
       }
     ]
   },
@@ -20016,7 +20265,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 97
+            "line": 107
           }
         ]
       },
@@ -20027,7 +20276,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 77
+            "line": 80
           }
         ]
       },
@@ -20054,6 +20303,17 @@
         ]
       },
       {
+        "name": "INotificationChannelsModule",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/interfaces.d.ts",
+            "line": 99
+          }
+        ]
+      },
+      {
         "name": "INotificationEventsModule",
         "root": true,
         "runtime": false,
@@ -20071,7 +20331,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 83
+            "line": 86
           }
         ]
       },
@@ -20082,7 +20342,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 93
+            "line": 103
           }
         ]
       },
@@ -20093,7 +20353,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/interfaces.d.ts",
-            "line": 73
+            "line": 75
           }
         ]
       },
@@ -20155,7 +20415,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/notification.d.ts",
-            "line": 43
+            "line": 45
           }
         ]
       }
@@ -20173,7 +20433,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/preferences.d.ts",
-            "line": 13
+            "line": 20
           }
         ]
       }
@@ -20227,7 +20487,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 262
+            "line": 303
           }
         ]
       },
@@ -20249,7 +20509,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 215
+            "line": 237
           }
         ]
       },
@@ -20260,7 +20520,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 206
+            "line": 224
           }
         ]
       },
@@ -20271,7 +20531,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 221
+            "line": 243
           }
         ]
       },
@@ -20293,7 +20553,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 183
+            "line": 196
           }
         ]
       },
@@ -20327,6 +20587,17 @@
           {
             "file": "dist/src/notification/requests.d.ts",
             "line": 145
+          }
+        ]
+      },
+      {
+        "name": "EventTestRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 188
           }
         ]
       },
@@ -20425,7 +20696,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 238
+            "line": 264
           }
         ]
       },
@@ -20436,7 +20707,18 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 230
+            "line": 252
+          }
+        ]
+      },
+      {
+        "name": "PreferencePreviewRequest",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/requests.d.ts",
+            "line": 293
           }
         ]
       },
@@ -20447,7 +20729,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 258
+            "line": 299
           }
         ]
       },
@@ -20458,7 +20740,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 242
+            "line": 272
           }
         ]
       },
@@ -20469,7 +20751,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/requests.d.ts",
-            "line": 191
+            "line": 204
           }
         ]
       },
@@ -20591,18 +20873,7 @@
         ]
       },
       {
-        "name": "InboxActionResult",
-        "root": true,
-        "runtime": false,
-        "evidence": [
-          {
-            "file": "dist/src/notification/responses.d.ts",
-            "line": 88
-          }
-        ]
-      },
-      {
-        "name": "InboxCountResult",
+        "name": "EventTemplatesResult",
         "root": true,
         "runtime": false,
         "evidence": [
@@ -20613,13 +20884,35 @@
         ]
       },
       {
-        "name": "NotificationActionResult",
+        "name": "InboxActionResult",
         "root": true,
         "runtime": false,
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
             "line": 93
+          }
+        ]
+      },
+      {
+        "name": "InboxCountResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 88
+          }
+        ]
+      },
+      {
+        "name": "NotificationActionResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 98
           }
         ]
       },
@@ -20635,13 +20928,24 @@
         ]
       },
       {
+        "name": "PreferencePreviewResult",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/responses.d.ts",
+            "line": 109
+          }
+        ]
+      },
+      {
         "name": "PreferenceResetResult",
         "root": true,
         "runtime": false,
         "evidence": [
           {
             "file": "dist/src/notification/responses.d.ts",
-            "line": 98
+            "line": 103
           }
         ]
       },
@@ -20775,7 +21079,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 391
+            "line": 411
           }
         ]
       },
@@ -20786,7 +21090,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 377
+            "line": 397
           }
         ]
       },
@@ -20797,7 +21101,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 319
+            "line": 339
           }
         ]
       },
@@ -20808,7 +21112,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 327
+            "line": 347
           }
         ]
       },
@@ -20819,7 +21123,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 352
+            "line": 372
           }
         ]
       },
@@ -20830,7 +21134,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 344
+            "line": 364
           }
         ]
       },
@@ -20841,7 +21145,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 383
+            "line": 403
           }
         ]
       },
@@ -20852,7 +21156,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 337
+            "line": 357
           }
         ]
       },
@@ -20863,7 +21167,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 371
+            "line": 391
           }
         ]
       },
@@ -20874,7 +21178,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 363
+            "line": 383
           }
         ]
       },
@@ -20886,6 +21190,17 @@
           {
             "file": "dist/src/notification/types.d.ts",
             "line": 27
+          }
+        ]
+      },
+      {
+        "name": "ChannelDetail",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 319
           }
         ]
       },
@@ -20907,7 +21222,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 301
+            "line": 313
           }
         ]
       },
@@ -20985,6 +21300,17 @@
           {
             "file": "dist/src/notification/types.d.ts",
             "line": 43
+          }
+        ]
+      },
+      {
+        "name": "LanguageOption",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 301
           }
         ]
       },
@@ -21077,13 +21403,24 @@
         ]
       },
       {
+        "name": "PreferenceCategory",
+        "root": true,
+        "runtime": false,
+        "evidence": [
+          {
+            "file": "dist/src/notification/types.d.ts",
+            "line": 306
+          }
+        ]
+      },
+      {
         "name": "Provider",
         "root": true,
         "runtime": false,
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 318
+            "line": 338
           }
         ]
       },
@@ -21094,7 +21431,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 307
+            "line": 327
           }
         ]
       },
@@ -21105,7 +21442,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 312
+            "line": 332
           }
         ]
       },
@@ -21116,7 +21453,7 @@
         "evidence": [
           {
             "file": "dist/src/notification/types.d.ts",
-            "line": 314
+            "line": 334
           }
         ]
       },

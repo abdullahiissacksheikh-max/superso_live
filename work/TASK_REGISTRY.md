@@ -111,4 +111,4 @@ Canonical evidence/status: [OPS-READINESS](initiatives/OPS-READINESS/STATUS.md).
 | ARCH-11 | Workstream F — independent QA, releases, deployment, final audit | in-progress | [record](tasks/ARCH-11.md) |
 | ARCH-12 | Pre-existing data race: email_service.go RecordDevice goroutine reads fasthttp-owned strings | passed | [record](tasks/ARCH-12.md) |
 | ARCH-13 | Dashboard tenant isolation: cross-developer project access (critical hotfix) | passed | [record](tasks/ARCH-13.md) |
-| ARCH-14 | Token defence in depth: aud/typ claims, HKDF-derived keys (review-S correction 7) | pending | [record](tasks/ARCH-14.md) |
+| ARCH-14 | Token defence in depth: aud/typ claims, HKDF-derived keys (review-S correction 7) | passed | [record](tasks/ARCH-14.md) |

@@ -1,4 +1,4 @@
-# Authorization model — supersosdk 0.6.0
+# Authorization model — supersosdk 0.7.0
 
 Since SDK 0.6.0 (backend authorization layer), who may do what is decided by **project policies and data rules that the project owner sets in the dashboard**, evaluated on the server for every request. The SDK only sends the configured key and the signed-in user's access token; it never grants or checks authority itself. Superso has **no built-in application roles**: there is no `admin`, `teacher`, `driver` or similar name in the platform. Your application defines its own roles as data.
 
@@ -27,7 +27,7 @@ Two unrelated examples show that names are application-defined:
 
 `true` / `false`, `"public"`, `"auth"` (any signed-in user), `"owner"` (the document's creator), `{ "owner_field": "<field>" }` (the field holds the caller's user id), `{ "role": { "collection", "field", "in": [...] } }`, and `{ "any": [...] }` / `{ "all": [...] }` combinations (nesting depth at most 3, at most 8 conditions, at most 4 role lookups per request). Unknown forms are rejected when saved and deny at runtime. Never rely on client-side checks, hidden buttons, query filters or a profile `role` label for security; the server rule is the only boundary.
 
-**Role-only is not admin-only:** a rule such as `{ "role": ... "in": ["editor"] }` admits every user who holds that role, not just the project owner. Grant administrative policies only to roles you assign deliberately. Known limitation: an app admin allowed `users.update`, `users.disable` or `users.delete` can act on other app admins; only actions on their own account are blocked.
+**Role-only is not admin-only:** a rule such as `{ "role": ... "in": ["editor"] }` admits every user who holds that role, not just the project owner. Grant administrative policies only to roles you assign deliberately. Since the 0.7.0-era backend (Production `b101644`): an app admin allowed `users.update`, `users.disable` or `users.delete` can no longer modify a **peer admin** (403 `PROTECTED_TARGET`, a plain permission error whose `backendCode` is `PROTECTED_TARGET`); use a trusted server key for such changes. Actions on their own account remain blocked. Dashboard tokens and end-user tokens are not interchangeable (`aud`/`typ`); SDKs treat tokens as opaque, so apps change nothing.
 
 ## Where the owner configures it (dashboard)
 
@@ -49,11 +49,13 @@ Two unrelated examples show that names are application-defined:
 | `TRUSTED_KEY_REQUIRED` | 403 | `TrustedKeyRequiredError` (a `PermissionError`) | Needs a trusted server (or `payments:server`) key, or a policy that admits the user |
 | `MISSING_ACCESS_TOKEN` | 401 | `UserTokenRequiredError` (an `AuthenticationError`) | Sign the user in first |
 | `POLICY_UNAVAILABLE` | 503 | `ServerError` | Policy could not be evaluated; refused (fail closed); retry later |
-| `FORBIDDEN_USER` | 403 | module/permission error | An inbox `user_id` differs from the signed-in user |
+| `FORBIDDEN_USER` | 403 | module/permission error | An inbox, notification-preferences or device `user_id` differs from the signed-in user (0.7.0 backend behaviour: another user's device is a 404) |
+| `PROTECTED_TARGET` | 403 | permission error | A policy admin tried to modify a peer admin; use a trusted server key |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | module error (`ProviderError` for preferences/devices) | Notification preferences/devices body was not a JSON object (the SDK always sends JSON) |
 | `USER_ID_REQUIRED` | 400 | module/validation error | No inbox user known (no token, no `user_id`) |
 | `ROLE_SOURCE_NOT_PROTECTED` / `ROLE_SOURCE_IN_USE` | 422 / 409 | — | Role-collection protection (owner configuration) |
 
-`AuthorizationErrorCodes` names all eight codes; `isAuthorizationPolicyError(error)` is true exactly for the three typed classes and a 503 `POLICY_UNAVAILABLE`. These typed errors pass through notification, storage, AI and payment wrappers unchanged.
+`AuthorizationErrorCodes` names its eight codes (`PROTECTED_TARGET` and `UNSUPPORTED_MEDIA_TYPE` are read from `backendCode` as strings); `isAuthorizationPolicyError(error)` is true exactly for the three typed classes and a 503 `POLICY_UNAVAILABLE`. These typed errors pass through notification, storage, AI and payment wrappers unchanged.
 
 ```ts
 import { PolicyDeniedError, TrustedKeyRequiredError, UserTokenRequiredError, isAuthorizationPolicyError } from "supersosdk";

@@ -1,3 +1,5 @@
+> Historical 0.6.0 verification, preserved 2026-12-08. It does not verify 0.7.0. See [current verification](verification-0.7.0.md).
+
 # Current Flutter verification — 8 December 2026
 
 Status: skill synchronized to the exact published 0.6.0 artifact and verified locally; independent review pending. No live provider, backend, Production, publishing or global skill installation was performed.

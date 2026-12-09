@@ -30,6 +30,10 @@ A JSON object goes through `ApiResponse<T>.fromJson`. The decoder converts `data
 | Invalid or (0.6.0) unversioned `baseUrl` (constructor, no request) | `ConfigurationError` (extends `ValidationError`) |
 | `UnsupportedOperationError` (code `UNSUPPORTED_OPERATION`) | Still exported; its 0.5.3 dashboard-only callers were removed in 0.6.0 |
 
+## Notification user-scope errors (0.7.0 backend)
+
+403 `FORBIDDEN_USER` → `PermissionError`; another user's device → 404 (`NotificationError`); 415 `UNSUPPORTED_MEDIA_TYPE` → `NotificationError` with `status` 415 and `backendCode`; 403 `PROTECTED_TARGET` (policy admin changing a peer admin) → `PermissionError` with `backendCode`. `TRUSTED_KEY_REQUIRED` and `MISSING_ACCESS_TOKEN` pass through as their typed errors.
+
 ## Authorization errors (0.6.0)
 
 `PolicyDeniedError.policy` reads `error.details.policy`. `POLICY_UNAVAILABLE` (503) stays a `ServerError`. `isAuthorizationPolicyError(error)` is true for the three typed classes and a 503 `POLICY_UNAVAILABLE`; these pass through Notification, Storage, AI and Payment wrappers unchanged (`POLICY_UNAVAILABLE` and `PermissionError` also through Media). `AuthorizationErrorCodes` names `POLICY_DENIED`, `TRUSTED_KEY_REQUIRED`, `MISSING_ACCESS_TOKEN`, `POLICY_UNAVAILABLE`, `FORBIDDEN_USER`, `USER_ID_REQUIRED`, `ROLE_SOURCE_NOT_PROTECTED`, `ROLE_SOURCE_IN_USE` (`all` lists them); `backendCodeOf(error)` reads a backend code from any error. In Flutter a plain 403 `FORBIDDEN_USER` is rethrown as `PermissionError`. See the [authorization model](authorization.md).

@@ -1,5 +1,5 @@
 {
-  "package": "superso_flutter_sdk@0.6.0",
+  "package": "superso_flutter_sdk@0.7.0",
   "counting": {
     "transports": 4,
     "distinctUpgradePaths": 2,

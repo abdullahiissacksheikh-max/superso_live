@@ -1,5 +1,5 @@
 {
-  "package": "supersosdk@0.6.0",
+  "package": "supersosdk@0.7.0",
   "connection": {
     "urlExpression": "client.resolveUrl('/realtime').replace(/^http/, 'ws')",
     "query": {
@@ -67,5 +67,5 @@
       "verification": "runtime source and declarations"
     }
   ],
-  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.7.0 (0.6.0→0.7.0 changes only notification sources; realtime, media and storage event sources are byte-identical to 0.6.0; reconciled runtime/declaration mock checks repeated for 0.7.0). Earlier basis: Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
 }

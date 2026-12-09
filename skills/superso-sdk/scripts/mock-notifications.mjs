@@ -1,4 +1,4 @@
-// Run with Node 24 and supersosdk@0.6.0 installed in an isolated directory.
+// Run with Node 24 and supersosdk@0.7.0 installed in an isolated directory.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -44,6 +44,7 @@ const inventory = JSON.parse(
 ).filter(({ module }) => module === "notification");
 const deliveryFiles = new Set(["analytics", "broadcast", "logs", "send", "trigger"]);
 const idByGroup = {
+  channels: "push",
   devices: inputs.deviceId,
   events: inputs.eventId,
   inbox: inputs.inboxId,
@@ -106,9 +107,10 @@ test("notification recipes reach every published notification HTTP call site", a
     }
   }
   // 0.5.3: five dashboard-only call sites (queue get/statistics/worker/history, logs) were removed.
-  assert.equal(seen.size, 59);
+  // 0.7.0 adds eight call sites (channels list/get, event templates/test, queue retry, preferences categories/languages/preview).
+  assert.equal(seen.size, 67);
   // triggerEvent is an extra invocation of the existing trigger call site.
-  assert.equal(requestLog.length, 60);
+  assert.equal(requestLog.length, 68);
 
   const getRequest = (method, suffix) => requestLog.find(({ method: verb, url }) =>
     verb === method && url.pathname.endsWith(suffix)
@@ -156,7 +158,12 @@ test("notification validation is synchronous and skips HTTP", (t) => {
       name: "Test", channel: "inapp", recipient_type: "user", recipient_ref: "user", schedule_type: "once",
     }),
     () => n.devices.register({ user_id: "user", device_token: "", platform: "android" }),
-    () => n.preferences.get({ user_id: "" }),
+    () => n.devices.update("", {}),
+    () => n.devices.unregister(""),
+    () => n.getEventTemplates(""),
+    () => n.testEvent("event", { recipient_id: "" }),
+    () => n.queue.retry(""),
+    () => n.channels.get(""),
   ];
   for (const invoke of invalidCalls) assert.throws(invoke, ValidationError);
   assert.equal(fetch.mock.callCount(), 0);
@@ -196,6 +203,48 @@ test("0.6.0: queue/logs methods are removed; inbox is token-bound; typed policy 
     assert.equal(isAuthorizationPolicyError(error), false);
     return true;
   });
+});
+
+test("0.7.0: user_id is optional and sent only when given; new routes and errors", async (t) => {
+  const n = new Superso(config).notification;
+  const seen = [];
+  let reply = () => Response.json({ success: true, message: "", data: {} });
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const u = new URL(url);
+    seen.push({ method: init.method, path: u.pathname, query: u.search, body: init.body === undefined ? undefined : JSON.parse(init.body) });
+    return reply();
+  });
+  await n.preferences.get();
+  await n.preferences.update({ push_enabled: false });
+  await n.preferences.reset();
+  await n.preferences.categories();
+  await n.preferences.preview();
+  await n.devices.register({ device_token: "tok", platform: "android" });
+  await n.devices.list();
+  await n.preferences.get({ user_id: "u1" });
+  await n.preferences.categories("u1");
+  await n.testEvent("e1", { recipient_id: "u1", dry_run: true });
+  assert.deepEqual(seen.map(({ method, path, query, body }) => [method, path.replace("/v1", ""), query, body]), [
+    ["GET", "/notifications/preferences", "", undefined],
+    ["PATCH", "/notifications/preferences", "", { push_enabled: false }],
+    ["POST", "/notifications/preferences/reset", "", {}],
+    ["GET", "/notifications/preferences/categories", "", undefined],
+    ["POST", "/notifications/preferences/preview", "", {}],
+    ["POST", "/notifications/devices", "", { device_token: "tok", platform: "android" }],
+    ["GET", "/notifications/devices", "", undefined],
+    ["GET", "/notifications/preferences", "?user_id=u1", undefined],
+    ["GET", "/notifications/preferences/categories", "?user_id=u1", undefined],
+    ["POST", "/notifications/events/e1/test", "", { recipient_id: "u1", dry_run: true }],
+  ]);
+  for (const [status, code, check] of [
+    [403, "FORBIDDEN_USER", (e) => e instanceof Error && e.backendCode === "FORBIDDEN_USER"],
+    [415, "UNSUPPORTED_MEDIA_TYPE", (e) => e.status === 415 && e.backendCode === "UNSUPPORTED_MEDIA_TYPE"],
+    [403, "TRUSTED_KEY_REQUIRED", (e) => e.name === "TrustedKeyRequiredError"],
+    [401, "MISSING_ACCESS_TOKEN", (e) => e instanceof UserTokenRequiredError],
+  ]) {
+    reply = () => Response.json({ success: false, error: { code, message: code } }, { status });
+    await assert.rejects(n.preferences.list(), check, code);
+  }
 });
 
 test("notification HTTP errors are mapped and failed preview does not send", async (t) => {

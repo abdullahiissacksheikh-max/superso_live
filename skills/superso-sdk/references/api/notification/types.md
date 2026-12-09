@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:391`.
+Evidence: `dist/src/notification/types.d.ts:411`.
 
 ```ts
 export interface Analytics  {
@@ -37,7 +37,7 @@ export interface Analytics  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:377`.
+Evidence: `dist/src/notification/types.d.ts:397`.
 
 ```ts
 export interface AnalyticsCategoryStats  {
@@ -52,7 +52,7 @@ export interface AnalyticsCategoryStats  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:319`.
+Evidence: `dist/src/notification/types.d.ts:339`.
 
 ```ts
 export interface AnalyticsChannelStats  {
@@ -69,7 +69,7 @@ export interface AnalyticsChannelStats  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:327`.
+Evidence: `dist/src/notification/types.d.ts:347`.
 
 ```ts
 export interface AnalyticsDailyEntry  {
@@ -88,7 +88,7 @@ export interface AnalyticsDailyEntry  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:352`.
+Evidence: `dist/src/notification/types.d.ts:372`.
 
 ```ts
 export interface AnalyticsFailureBreakdown  {
@@ -108,7 +108,7 @@ export interface AnalyticsFailureBreakdown  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:344`.
+Evidence: `dist/src/notification/types.d.ts:364`.
 
 ```ts
 export interface AnalyticsFunnel  {
@@ -125,7 +125,7 @@ export interface AnalyticsFunnel  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:383`.
+Evidence: `dist/src/notification/types.d.ts:403`.
 
 ```ts
 export interface AnalyticsPerformance  {
@@ -141,7 +141,7 @@ export interface AnalyticsPerformance  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:337`.
+Evidence: `dist/src/notification/types.d.ts:357`.
 
 ```ts
 export interface AnalyticsQueueStats  {
@@ -157,7 +157,7 @@ export interface AnalyticsQueueStats  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:371`.
+Evidence: `dist/src/notification/types.d.ts:391`.
 
 ```ts
 export interface AnalyticsTopEvent  {
@@ -172,7 +172,7 @@ export interface AnalyticsTopEvent  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:363`.
+Evidence: `dist/src/notification/types.d.ts:383`.
 
 ```ts
 export interface AnalyticsTopTemplate  {
@@ -195,6 +195,21 @@ Evidence: `dist/src/notification/types.d.ts:27`.
 export type BroadcastTargetMode = 'device_users' | 'auth_users' | 'selected_users';
 ```
 
+## ChannelDetail
+
+Root type-only export.
+
+Evidence: `dist/src/notification/types.d.ts:319`.
+
+```ts
+export interface ChannelDetail  {
+  channel: NotificationChannel;
+  name: string;
+  description: string;
+  enabled: boolean;
+}
+```
+
 ## DeliveryFrequency
 
 Root type-only export.
@@ -209,7 +224,7 @@ export type DeliveryFrequency = 'immediately' | 'hourly_digest' | 'daily_digest'
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:301`.
+Evidence: `dist/src/notification/types.d.ts:313`.
 
 ```ts
 export interface DeliveryFrequencyOption  {
@@ -338,6 +353,19 @@ Evidence: `dist/src/notification/types.d.ts:43`.
 export type InboxSort = 'created_at_desc' | 'created_at_asc' | 'priority_desc' | 'priority_asc';
 ```
 
+## LanguageOption
+
+Root type-only export.
+
+Evidence: `dist/src/notification/types.d.ts:301`.
+
+```ts
+export interface LanguageOption  {
+  value: string;
+  label: string;
+}
+```
+
 ## NotificationChannel
 
 Root type-only export.
@@ -455,11 +483,25 @@ Evidence: `dist/src/notification/types.d.ts:21`.
 export type NotificationSource = 'manual' | 'event' | 'schedule' | 'broadcast' | 'sdk' | 'api' | 'system';
 ```
 
+## PreferenceCategory
+
+Root type-only export.
+
+Evidence: `dist/src/notification/types.d.ts:306`.
+
+```ts
+export interface PreferenceCategory  {
+  key: string;
+  name: string;
+  enabled: boolean;
+}
+```
+
 ## Provider
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:318`.
+Evidence: `dist/src/notification/types.d.ts:338`.
 
 ```ts
 export type Provider = ProviderConfig;
@@ -469,7 +511,7 @@ export type Provider = ProviderConfig;
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:307`.
+Evidence: `dist/src/notification/types.d.ts:327`.
 
 ```ts
 export interface ProviderConfig  {
@@ -482,7 +524,7 @@ export interface ProviderConfig  {
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:312`.
+Evidence: `dist/src/notification/types.d.ts:332`.
 
 ```ts
 export type ProviderConfigMap = Record<NotificationChannel, ProviderConfig>;
@@ -492,7 +534,7 @@ export type ProviderConfigMap = Record<NotificationChannel, ProviderConfig>;
 
 Root type-only export.
 
-Evidence: `dist/src/notification/types.d.ts:314`.
+Evidence: `dist/src/notification/types.d.ts:334`.
 
 ```ts
 export type ProviderStatusMap = Record<NotificationChannel, {

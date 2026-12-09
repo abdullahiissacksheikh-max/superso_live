@@ -1,6 +1,6 @@
 # Install and initialize
 
-Install the pinned version in the target application with `npm install --save-exact supersosdk@0.6.0`. For the published package and runtime notes, see [compatibility](compatibility.md).
+Install the pinned version in the target application with `npm install --save-exact supersosdk@0.7.0`. For the published package and runtime notes, see [compatibility](compatibility.md).
 
 Canonical configuration is two values: `SUPERSO_BASE_URL=https://api.superso.live/v1` (the versioned API base) and `SUPERSO_API_KEY` (the project key). Create **one** client with that base for every module.
 

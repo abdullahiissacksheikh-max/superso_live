@@ -1,4 +1,4 @@
-"""Resolve 0.6.0 helper dispatches and render searchable API and route catalogs."""
+"""Resolve 0.7.0 helper dispatches and render searchable API and route catalogs."""
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
@@ -38,6 +38,17 @@ def unquote(value):
 
 def route(expr):
     expr = compact(expr)
+    # 0.7.0 notification methods keep their path in a local variable (see notification_module.dart).
+    local_paths = {
+        'templatesPath': '/notifications/events/:id/templates',
+        'testPath': '/notifications/events/:id/test',
+        'retryPath': '/notifications/queue/:id/retry',
+        'devicePath': '/notifications/devices/:deviceId',
+        'unregisterPath': '/notifications/devices/:deviceId',
+        'channelPath': '/notifications/channels/:channel',
+    }
+    if expr in local_paths:
+        return local_paths[expr]
     helpers = {'_sessionPath': '/media/sessions/', '_sessionParticipantPath': '/media/sessions/',
                '_voicePath': '/media/voice-rooms/'}
     for helper, prefix in helpers.items():

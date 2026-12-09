@@ -13,7 +13,7 @@ Future<ApiResponse<NotificationPage<NotificationDevice>>> devicesModuleList(
 /// POST /notifications/devices
 Future<ApiResponse<NotificationDevice>> devicesModuleRegister(
   DevicesModule receiver, {
-  required String userId,
+  String? userId,
   required String deviceToken,
   required DevicePlatform platform,
   DeviceProviderName? provider,
@@ -101,6 +101,28 @@ Future<ApiResponse<List<EventTemplateMapping>>> eventsModuleMapTemplates(
   List<EventTemplateMapping> templates,
 ) =>
     receiver.mapTemplates(id, templates);
+
+/// GET /notifications/events/:id/templates
+Future<ApiResponse<EventTemplateMappingList>> eventsModuleTemplates(
+        EventsModule receiver, String id) =>
+    receiver.templates(id);
+
+/// POST /notifications/events/:id/test
+Future<ApiResponse<NotificationSendResult>> eventsModuleTest(
+  EventsModule receiver,
+  String id, {
+  required String recipientId,
+  String? recipientRef,
+  Map<String, dynamic>? context,
+  List<NotificationChannel>? channels,
+  bool? dryRun,
+}) =>
+    receiver.test(id,
+        recipientId: recipientId,
+        recipientRef: recipientRef,
+        context: context,
+        channels: channels,
+        dryRun: dryRun);
 
 /// PATCH /notifications/events/:id
 Future<ApiResponse<NotificationEvent>> eventsModuleUpdate(
@@ -267,6 +289,16 @@ Future<ApiResponse<InboxItem>> inboxModuleUnstar(
         InboxModule receiver, String id) =>
     receiver.unstar(id);
 
+/// GET /notifications/channels/:channel
+Future<ApiResponse<NotificationChannelDetail>> notificationChannelsModuleGet(
+        NotificationChannelsModule receiver, NotificationChannel channel) =>
+    receiver.get(channel);
+
+/// GET /notifications/channels
+Future<ApiResponse<List<NotificationChannelDetail>>>
+    notificationChannelsModuleList(NotificationChannelsModule receiver) =>
+        receiver.list();
+
 /// GET /notifications/analytics
 Future<ApiResponse<NotificationAnalytics>> notificationModuleAnalytics(
   NotificationModule receiver, {
@@ -349,6 +381,14 @@ Future<ApiResponse<NotificationSendResult>> notificationModuleTrigger(
         dryRun: dryRun,
         channels: channels);
 
+/// GET /notifications/preferences/categories
+Future<ApiResponse<List<NotificationPreferenceCategory>>>
+    preferencesModuleCategories(
+  PreferencesModule receiver, {
+  String? userId,
+}) =>
+        receiver.categories(userId: userId);
+
 /// GET /notifications/preferences/defaults
 Future<ApiResponse<Map<String, dynamic>>> preferencesModuleDefaults(
         PreferencesModule receiver) =>
@@ -361,8 +401,14 @@ Future<ApiResponse<List<String>>> preferencesModuleFrequencies(
 
 /// GET /notifications/preferences
 Future<ApiResponse<NotificationPreference>> preferencesModuleGet(
-        PreferencesModule receiver, String userId) =>
+        PreferencesModule receiver,
+        [String? userId]) =>
     receiver.get(userId);
+
+/// GET /notifications/preferences/languages
+Future<ApiResponse<List<NotificationLanguageOption>>>
+    preferencesModuleLanguages(PreferencesModule receiver) =>
+        receiver.languages();
 
 /// GET /notifications/preferences
 Future<ApiResponse<NotificationPage<NotificationPreference>>>
@@ -398,9 +444,19 @@ Future<ApiResponse<NotificationPage<NotificationPreference>>>
             limit: limit,
             offset: offset);
 
+/// POST /notifications/preferences/preview
+Future<ApiResponse<NotificationPreferencePreview>> preferencesModulePreview(
+  PreferencesModule receiver, {
+  String? userId,
+  NotificationChannel? channel,
+  String? category,
+}) =>
+    receiver.preview(userId: userId, channel: channel, category: category);
+
 /// POST /notifications/preferences/reset
 Future<ApiResponse<NotificationPreference>> preferencesModuleReset(
-        PreferencesModule receiver, String userId) =>
+        PreferencesModule receiver,
+        [String? userId]) =>
     receiver.reset(userId);
 
 /// GET /notifications/preferences/timezones
@@ -411,7 +467,7 @@ Future<ApiResponse<List<String>>> preferencesModuleTimezones(
 /// PATCH /notifications/preferences
 Future<ApiResponse<NotificationPreference>> preferencesModuleUpdate(
   PreferencesModule receiver, {
-  required String userId,
+  String? userId,
   bool? receiveNotifications,
   bool? inappEnabled,
   bool? pushEnabled,
@@ -483,6 +539,10 @@ Future<ApiResponse<NotificationPage<QueueItem>>> queueModuleList(
         sortDir: sortDir,
         limit: limit,
         offset: offset);
+
+/// POST /notifications/queue/:id/retry
+Future<ApiResponse<void>> queueModuleRetry(QueueModule receiver, String id) =>
+    receiver.retry(id);
 
 /// POST /notifications/schedules
 Future<ApiResponse<NotificationSchedule>> schedulesModuleCreate(

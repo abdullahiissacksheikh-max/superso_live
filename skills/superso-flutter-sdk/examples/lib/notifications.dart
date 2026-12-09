@@ -117,4 +117,60 @@ class NotificationWorkflows {
   /// Disable push for one user while keeping other settings as-is.
   Future<ApiResponse<NotificationPreference>> disablePush(String userId) =>
       sdk.notification.preferences.update(userId: userId, pushEnabled: false);
+
+  /// 0.7.0: register for the signed-in user. Omit `userId`; the backend takes
+  /// the user from the access token (another user's id is 403 FORBIDDEN_USER).
+  Future<ApiResponse<NotificationDevice>> registerOwnAndroidToken(
+    String deviceToken,
+  ) =>
+      sdk.notification.devices.register(
+        deviceToken: deviceToken,
+        platform: DevicePlatform.android,
+        provider: DeviceProviderName.fcm,
+      );
+
+  /// 0.7.0: disable push for the signed-in user (no `userId`).
+  Future<ApiResponse<NotificationPreference>> disableOwnPush() =>
+      sdk.notification.preferences.update(pushEnabled: false);
+
+  /// 0.7.0: the signed-in user's categories and the effect of a push setting.
+  Future<ApiResponse<NotificationPreferencePreview>> previewPush(
+    String category,
+  ) =>
+      sdk.notification.preferences.preview(
+        channel: NotificationChannel.push,
+        category: category,
+      );
+
+  /// 0.7.0: categories of the signed-in user (`userId` only on a trusted server).
+  Future<ApiResponse<List<NotificationPreferenceCategory>>> categories() =>
+      sdk.notification.preferences.categories();
+
+  /// 0.7.0: delivery channels and whether each is enabled for the project.
+  Future<ApiResponse<List<NotificationChannelDetail>>> channelStates() =>
+      sdk.notification.channels.list();
+
+  /// 0.7.0: read an event's template mappings.
+  Future<ApiResponse<EventTemplateMappingList>> eventTemplates(
+    String eventId,
+  ) =>
+      sdk.notification.getEventTemplates(eventId);
+
+  /// 0.7.0: test-fire an event. Without `dryRun: true` this REALLY delivers to
+  /// the recipient, so keep `dryRun` true unless you mean it. Server-side
+  /// (`notifications.send` policy or a trusted server key).
+  Future<ApiResponse<NotificationSendResult>> testEventDryRun({
+    required String eventId,
+    required String testRecipientId,
+  }) =>
+      sdk.notification.testEvent(
+        eventId,
+        recipientId: testRecipientId,
+        channels: <NotificationChannel>[NotificationChannel.inapp],
+        dryRun: true,
+      );
+
+  /// 0.7.0: re-queue a failed queue item (policy or trusted server key).
+  Future<ApiResponse<void>> retryQueueItem(String queueId) =>
+      sdk.notification.queue.retry(queueId);
 }

@@ -2272,7 +2272,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 184,
+    "line": 185,
     "owner": "InboxModule",
     "operation": "get",
     "callee": "_item",
@@ -2287,7 +2287,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 187,
+    "line": 188,
     "owner": "InboxModule",
     "operation": "read",
     "callee": "_item",
@@ -2302,7 +2302,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 191,
+    "line": 192,
     "owner": "InboxModule",
     "operation": "unread",
     "callee": "_item",
@@ -2317,7 +2317,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 195,
+    "line": 196,
     "owner": "InboxModule",
     "operation": "archive",
     "callee": "_item",
@@ -2332,7 +2332,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 199,
+    "line": 200,
     "owner": "InboxModule",
     "operation": "restore",
     "callee": "_item",
@@ -2347,7 +2347,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 202,
+    "line": 203,
     "owner": "InboxModule",
     "operation": "star",
     "callee": "_item",
@@ -2362,7 +2362,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 206,
+    "line": 207,
     "owner": "InboxModule",
     "operation": "unstar",
     "callee": "_item",
@@ -2377,7 +2377,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 210,
+    "line": 211,
     "owner": "InboxModule",
     "operation": "click",
     "callee": "_item",
@@ -2392,7 +2392,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 850,
+    "line": 901,
     "owner": "QueueModule",
     "operation": "list",
     "callee": "_list",
@@ -2430,7 +2430,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1035,
+    "line": 1117,
     "owner": "PreferencesModule",
     "operation": "listAll",
     "callee": "_list",
@@ -2454,7 +2454,7 @@
   },
   {
     "file": "lib/src/notification/notification_module.dart",
-    "line": 1050,
+    "line": 1134,
     "owner": "PreferencesModule",
     "operation": "list",
     "callee": "_list",
@@ -2475,6 +2475,32 @@
       "limit": "limit",
       "offset": "offset"
     }
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1255,
+    "owner": "PreferencesModule",
+    "operation": "categories",
+    "callee": "_objects",
+    "target": null,
+    "typeArguments": null,
+    "arguments": [
+      "data"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/notification/notification_module.dart",
+    "line": 1268,
+    "owner": "PreferencesModule",
+    "operation": "languages",
+    "callee": "_objects",
+    "target": null,
+    "typeArguments": null,
+    "arguments": [
+      "data"
+    ],
+    "named": {}
   },
   {
     "file": "lib/src/payment/payment_module.dart",

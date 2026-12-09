@@ -1,6 +1,6 @@
 # Media sessions, participants and room events
 
-Start with `new Superso({ baseUrl, apiKey, accessToken }).media`. Use the deployment's versioned API base URL. The package's Media contract is v0.4.0 and the npm SDK version is 0.6.0. Use the [HTTP operation catalog](media-rest.md) for signatures and routes, [room event catalog](media-events.md) for names and payloads, [WebRTC signaling](media-signaling.md) for SDP/ICE and reconnect behavior, and [media controls](media-controls.md) for microphone, camera and screen lifecycle. See the [admission and WebRTC example](../examples/media.ts) and [all REST call shapes](../examples/media-rest.ts).
+Start with `new Superso({ baseUrl, apiKey, accessToken }).media`. Use the deployment's versioned API base URL. The package's Media contract is v0.4.0 and the npm SDK version is 0.7.0. Use the [HTTP operation catalog](media-rest.md) for signatures and routes, [room event catalog](media-events.md) for names and payloads, [WebRTC signaling](media-signaling.md) for SDP/ICE and reconnect behavior, and [media controls](media-controls.md) for microphone, camera and screen lifecycle. See the [admission and WebRTC example](../examples/media.ts) and [all REST call shapes](../examples/media-rest.ts).
 
 ## Join before opening signaling
 
