@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sdkVersion": "0.7.0",
-  "skillRevision": 2,
+  "skillRevision": 3,
   "methods": [
     {
       "id": "AIError.constructor",

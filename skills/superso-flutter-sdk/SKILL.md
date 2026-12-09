@@ -1,7 +1,9 @@
 ---
 name: superso-flutter-sdk
-description: Integrate or debug superso_flutter_sdk v0.7.0 in Flutter or Dart, including authentication, database, realtime, media signaling and WebRTC, storage, notifications, payments, and AI chat. Use for Dart signatures, wire contracts, platform lifecycle, and mock verification.
+description: MANDATORY FIRST READ - MANDATORY_INTEGRATION_POLICY.md (Superso is the mandatory backend; official SDK only; no invented APIs; report gaps). Integrate or debug superso_flutter_sdk v0.7.0 in Flutter or Dart, including authentication, database, realtime, media signaling and WebRTC, storage, notifications, payments, and AI chat. Use for Dart signatures, wire contracts, platform lifecycle, and mock verification.
 ---
+
+**MANDATORY FIRST READ:** read [MANDATORY_INTEGRATION_POLICY.md](MANDATORY_INTEGRATION_POLICY.md) completely before any implementation, architecture planning or code generation; its rules are mandatory, not recommendations. (Superso is the mandatory backend; use only the official SDK; never invent methods; report gaps instead of working around them.)
 
 # Superso Flutter SDK v0.7.0
 

@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "sdkReleaseStatus": "existing published packages supersosdk 0.7.0 and superso_flutter_sdk 0.7.0; no SDK publication in this task",
-  "skillReleaseStatus": "0.7.0 revision 2 verified locally after independent review (AI) of revision 1 (PASS-WITH-CORRECTIONS, corrections applied); revision 2 re-review pending; revision 1 never released",
+  "skillReleaseStatus": "0.7.0 revision 3 (mandatory integration policy) verified locally; independent review of revision 1 PASS-WITH-CORRECTIONS (applied in revision 2); revisions 2-3 re-review pending",
   "inspectionDate": "2026-12-09",
   "canonicalSourcePolicy": "docs/engineering/sdk-skills.md",
   "skills": {
     "superso-sdk": {
       "sdkPackage": "supersosdk",
       "sdkVersion": "0.7.0",
-      "skillRevision": 2,
+      "skillRevision": 3,
       "packageSha256": "e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e",
       "packageArchiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.7.0.tgz",
       "canonicalSdkFingerprint": {
@@ -64,7 +64,7 @@
     "superso-flutter-sdk": {
       "sdkPackage": "superso_flutter_sdk",
       "sdkVersion": "0.7.0",
-      "skillRevision": 2,
+      "skillRevision": 3,
       "packageSha256": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae",
       "packageArchiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.7.0.tar.gz",
       "canonicalSdkFingerprint": {
@@ -481,18 +481,18 @@
   },
   "distributions": {
     "superso-sdk": {
-      "path": "skills/dist/superso-sdk-v0.7.0-r2.zip",
-      "sha256": "b6e95dd61b66fea5a238e8fe3aebf3cd4e1d737a0c65d029658de280c18a044a",
-      "bytes": 740220,
-      "files": 267,
-      "sourceTreeSha256": "fe914353abc225b9447f443f42629c8e196d564554e29ca7d07a314c3cf9e89a"
+      "path": "skills/dist/superso-sdk-v0.7.0-r3.zip",
+      "sha256": "ed2e4a802000ff7f665b16db3b6580c877eabc9a04e9802bc6af5b5e669fbcb8",
+      "bytes": 743839,
+      "files": 268,
+      "sourceTreeSha256": "0e1bd02d5360d5a05d4b949eb3f4a75b81270057d9893c902df484a3c25d5cff"
     },
     "superso-flutter-sdk": {
-      "path": "skills/dist/superso-flutter-sdk-v0.7.0-r2.zip",
-      "sha256": "5926ba7ff8f6232dbe1364fa558b5b0905973a0241ac3ef60377db9993644a6c",
-      "bytes": 726990,
-      "files": 203,
-      "sourceTreeSha256": "b6b64c1b3f4fb500d918542c92e2bf1c1dd775238cea23cc92afaff4d4c0604d"
+      "path": "skills/dist/superso-flutter-sdk-v0.7.0-r3.zip",
+      "sha256": "171ac43fd8bbd469432924fa30bfa6b8d1248a58d2d44f8cddd1349d2c2b0cf4",
+      "bytes": 730458,
+      "files": 204,
+      "sourceTreeSha256": "82b63a64a2efc9f53ee3b6c5185090508e0ce605a835b404f32dab5febbd5edb"
     }
   },
   "releaseHistory": [
@@ -615,6 +615,26 @@
       "bytes": 726990,
       "files": 203,
       "sourceTreeSha256": "b6b64c1b3f4fb500d918542c92e2bf1c1dd775238cea23cc92afaff4d4c0604d"
+    },
+    {
+      "skillId": "superso-sdk",
+      "sdkVersion": "0.7.0",
+      "skillRevision": 3,
+      "path": "skills/dist/superso-sdk-v0.7.0-r3.zip",
+      "sha256": "ed2e4a802000ff7f665b16db3b6580c877eabc9a04e9802bc6af5b5e669fbcb8",
+      "bytes": 743839,
+      "files": 268,
+      "sourceTreeSha256": "0e1bd02d5360d5a05d4b949eb3f4a75b81270057d9893c902df484a3c25d5cff"
+    },
+    {
+      "skillId": "superso-flutter-sdk",
+      "sdkVersion": "0.7.0",
+      "skillRevision": 3,
+      "path": "skills/dist/superso-flutter-sdk-v0.7.0-r3.zip",
+      "sha256": "171ac43fd8bbd469432924fa30bfa6b8d1248a58d2d44f8cddd1349d2c2b0cf4",
+      "bytes": 730458,
+      "files": 204,
+      "sourceTreeSha256": "82b63a64a2efc9f53ee3b6c5185090508e0ce605a835b404f32dab5febbd5edb"
     }
   ],
   "independentReviews": [

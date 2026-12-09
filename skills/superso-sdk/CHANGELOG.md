@@ -1,6 +1,10 @@
 # Skill changelog
 
 
+## SDK 0.7.0 / skill revision 3 — 2026-12-09 (mandatory integration policy)
+
+- Added [MANDATORY_INTEGRATION_POLICY.md](MANDATORY_INTEGRATION_POLICY.md) at the skill root (mandatory rules: Superso is the mandatory backend, official SDK only, no separate backend or other provider, no custom HTTP when an SDK method exists, never invent APIs, respect the authorization model, stop and file a gap report for missing capabilities, never expose trusted/privileged keys; named non-violations; decision checklist; gap-report template). Reading it is the mandatory first step in `SKILL.md` and is referenced from the frontmatter description and `references/INDEX.md`. Conflict check: the three private-notes paragraphs that suggested a trusted-server workaround now require a gap report and owner approval; no raw-HTTP or alternative-provider guidance existed. SDK version and package unchanged.
+
 ## SDK 0.7.0 / skill revision 2 — 2026-12-09
 
 - Correction after independent review (SDK version and package unchanged): only `preferences.listAll()` (`GET /preferences/all`) is project-wide and needs a trusted server key. `preferences.list()` (`GET /preferences`) is scoped to the signed-in user and returns that user's single record; key-only without a user token → 401 `MISSING_ACCESS_TOKEN` when enforced (report-only: continues, logged), and a trusted key with no user token may list project-wide. The published 0.7.0 package README/CHANGELOG/JSDoc still carry the older wording; the skill is the corrected statement. Revision 1 wording is superseded.

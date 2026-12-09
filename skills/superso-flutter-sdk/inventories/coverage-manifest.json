@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "coverageInventoryVersion": "1",
   "sdkVersion": "0.7.0",
-  "skillRevision": 2,
+  "skillRevision": 3,
   "counting": "Explicit public callables at their declaring root-exported class; inherited members counted once, field accessors and synthetic constructors excluded. HTTP endpoint denominator is normalized verb/path shape, not dispatch count. Call-shape examples are documentation, not all runtime tests.",
   "interfaces": {
     "websocket": {

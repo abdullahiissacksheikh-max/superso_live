@@ -1,6 +1,6 @@
 # Flutter SDK 0.7.0 references
 
-Use only the matching published version. No backend checkout is required.
+**Read first:** [MANDATORY_INTEGRATION_POLICY.md](../MANDATORY_INTEGRATION_POLICY.md) (mandatory rules, decision checklist, gap report). Use only the matching published version. No backend checkout is required.
 
 | Need | Entry |
 |---|---|

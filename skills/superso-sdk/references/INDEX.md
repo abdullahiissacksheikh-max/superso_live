@@ -2,6 +2,8 @@
 
 Start with the installed exact version; these references describe supersosdk 0.7.0.
 
+**Read first:** [MANDATORY_INTEGRATION_POLICY.md](../MANDATORY_INTEGRATION_POLICY.md) (mandatory rules, decision checklist, gap report).
+
 | Need | Reference | Example |
 |---|---|---|
 | Initialization and URL selection | [Initialization](initialization.md), [compatibility](compatibility.md) | [Integration](../examples/integration.ts) |

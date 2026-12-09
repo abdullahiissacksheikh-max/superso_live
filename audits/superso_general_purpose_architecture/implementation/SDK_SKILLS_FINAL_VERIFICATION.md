@@ -97,3 +97,16 @@ Both skills now target the published SDK 0.7.0 (`supersosdk` sha256 `e3b6ab33…
 | Revision 2 | corrections applied; ZIPs `superso-sdk-v0.7.0-r2.zip` (`b6e95dd6…`) and `superso-flutter-sdk-v0.7.0-r2.zip` (`5926ba7f…`); r1 ZIPs superseded and unreleased; 0.6.0 and older unchanged |
 
 Not verified by these checks: live backend enforcement (user scoping, `FORBIDDEN_USER`, device 404, 415, `PROTECTED_TARGET`, payment-read 404, owner-ruled realtime) and real `testEvent`/`queue.retry` delivery. These are covered by the backend tests, Staging and the Production key-based checks, not by the skill examples (mock-based). Actual AI-client skill discovery was not tested. Independent re-review of revision 2 (AI): PASS-WITH-CORRECTIONS; round-1 findings fixed, bookkeeping and hashes consistent, ZIPs clean. Low items deferred to the next revision: troubleshooting.md:7 sentence fragment; stale `preferences.js` line numbers in 8 notifications.md rows; `reviewedCandidateHashes` still lists 0.5.2-era hashes; `skillReleaseStatus` says re-review pending. Note: `validate` with the default package directory reports the 0.7.0 package missing (fetch not run there); with `--package-dir .run/sdk-skills/packages-070` it reports 0 errors.
+
+## 0.7.0 revision 3: mandatory integration policy (2026-12-09)
+
+Owner requirement: a dedicated `MANDATORY_INTEGRATION_POLICY.md` in both skills (11 mandatory rules: Superso as the mandatory backend, official SDK only, no parallel backend or alternative provider, no SDK bypass, no invented APIs, authorization boundaries, gap reporting with owner approval, no privileged keys in clients), and a mandatory first-read instruction at the top of both `SKILL.md` files (also in the frontmatter description and both reference indexes). The two policies are equivalent (differences: package names and SDK-specific non-violation wording). Conflict check: the only conflicting guidance was the JS skill's private-notes fallback ("trusted server with explicit ownership checks") in `database.md`, `realtime.md`, `security.md`, now "stop, file a gap report, obtain owner approval"; no alternative-provider, raw-HTTP or own-backend guidance exists in either skill's examples. Named non-violations: SDK-documented helpers and CDN download, the skills' own mock/test code, server components using trusted keys through the SDK where the security guidance allows, owner dashboard configuration, the documented proxy option, non-backend code.
+
+| Check | Result |
+|---|---|
+| `validate` (package dir `.run/sdk-skills/packages-070`) / `unittest` / `pack` / `verify-dist` | 0 errors / 22 pass / ok / 0 errors |
+| JS `verify.sh` | 22/22 mocks, 2336 links, strict `tsc` |
+| Flutter `verify.sh` | 44/44 main, 290/290 published tests, 8/8 acceptance, 1548 links, analyzer clean |
+| ZIPs | `skills/dist/superso-sdk-v0.7.0-r3.zip` sha256 `ed2e4a802000ff7f…` (268 files); `skills/dist/superso-flutter-sdk-v0.7.0-r3.zip` sha256 `171ac43fd8bbd469…` (204 files); policy file present in both; `SHA256SUMS` appended; r1, r2 and 0.6.0-and-older ZIPs byte-identical |
+
+No backend, SDK source or published package version was changed.

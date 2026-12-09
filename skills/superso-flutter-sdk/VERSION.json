@@ -1,7 +1,7 @@
 {
   "skillId": "superso-flutter-sdk",
   "sdkVersion": "0.7.0",
-  "skillRevision": 2,
+  "skillRevision": 3,
   "date": "2026-12-09",
   "status": "verified",
   "coverageInventoryVersion": "1",
@@ -11,11 +11,11 @@
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "889043f9062dbadc787904c5800ef8c8486d1591ed4449099e87f6b3b38f4186",
+    "value": "a2c12aa9022e42701b03e7df72831b4fbee875572d3a7a4c5e360581833d5c7c",
     "scope": "SHA-256 of sorted lines <file-sha256> two spaces <relative-path> newline; excludes VERSION.json and generated caches"
   },
   "sdkPackage": "superso_flutter_sdk",
   "releaseStatus": "verified",
   "verificationDate": "2026-12-09",
-  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 290/290; independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revision 2 re-review pending; no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
+  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 290/290; independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revisions 2 and 3 re-review pending (revision 3 adds the mandatory integration policy); no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
 }
