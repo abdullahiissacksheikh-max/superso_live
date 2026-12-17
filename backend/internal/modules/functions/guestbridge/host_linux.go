@@ -95,7 +95,13 @@ func (n *NativeConnector) Connect(ctx context.Context, b Binding) (ControlConn, 
 	for startup.Err() == nil {
 		c, err := n.connect(startup, b, Port)
 		if err == nil {
-			return c, nil
+			// Never retry the second handshake against another incarnation.
+			reply, err := n.connect(startup, b, responsePort)
+			if err != nil {
+				c.Close()
+				return nil, ErrUnavailable
+			}
+			return &directional{ControlConn: reply, out: c}, nil
 		}
 		select {
 		case <-startup.Done():
@@ -124,7 +130,7 @@ func (n *NativeConnector) ConnectSource(ctx context.Context, b Binding) (Control
 	return n.connect(ctx, b, SourcePort)
 }
 func (n *NativeConnector) connect(ctx context.Context, b Binding, port uint32) (ControlConn, error) {
-	if port != Port && port != SourcePort && port != BrokerPort && port != ArtifactPort {
+	if port != responsePort && port != Port && port != SourcePort && port != BrokerPort && port != ArtifactPort {
 		return nil, ErrUnavailable
 	}
 	if n == nil || b.validate(time.Now()) != nil || procIdentity(n.Endpoint) != nil {

@@ -242,7 +242,9 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 		switch cmd[0] {
 		case 'C':
 			conn, e = vm.Connector.Connect(ctx, b)
-			if e == nil && observation != nil {
+			// Always bridge the two pinned guest lanes to one private worker FD.
+			// Receipt generation remains conditional on the enrolled observer.
+			if e == nil {
 				relay, conn, e = observeControl(ctx, conn, t.Packet.Signed, b, t.Packet.LogVariables)
 			}
 		case 'B':
