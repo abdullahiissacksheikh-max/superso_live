@@ -10,3 +10,17 @@ ENG-047 prepares an offline handoff. The application commit and the operator too
 6. Require direct staging plan, recoverable snapshot, independent restore, exact approval, application and empty replay before starting services. Check active revision, process identity, loaded conditions, mTLS and actual health, including after restart. Readiness requires HTTP 200 on both API probes. First deployment has no previous service target. Stop ingress and new services on failed first activation and retain the database for recovery review. Later deployments require a previously signed, schema-compatible target. Never treat a missing symlink as a successful rollback. Existing ci/qualification.py provides the offline switch rehearsal. A trusted receiver and the live adapters remain external to this tooling.
 
 No SDK or portable skill contract changes. A change to these scripts does not alter a previously generated artifact.
+
+## Separately approved native Functions unit
+
+The ordinary smoke renderer intentionally selects only management workers. The native runtime also requires the infrastructure worker. For an independently approved Functions staging review, produce a separate candidate in a fresh directory as follows.
+
+```sh
+python3 -I deploy/staging/render.py "$REVIEW_DIR" "$REVISION" "$API_UID" --native-functions "$APPROVED_PROFILE_SHA256"
+```
+
+Use only the independently authorized SHA-256 pin for the exact staging profile. Never pass the profile contents in arguments, environment variables, reports or rendered units. The systemd manager loads the dedicated root-protected profile from `/etc/superso/staging/functions/REVISION/PIN.profile` as the service-private functions.profile credential. Require restricted file permissions compatible with nativeassembly.ReadProfile, distinct stage paths, independent issuer enrollment and the existing loopback-only API network policy. The custodian must approve the signed unit bytes, the additional API group for the issuer sockets, profile, permissions, snapshot and recovery path before issuing the protected marker `/etc/superso/staging/functions-approved/REVISION/PIN`. Retain both existing API approval markers. A marker is an operator gate and cannot substitute for external signature verification.
+
+This variant selects management and infrastructure workers including the transactional TTL and document event processing responsibilities. It leaves notification and media background jobs disabled. Verify the stage dataset permits those mutations. Start the measured artifact gateway and separate physical and policy authorities under their approved identities before requesting API startup. The API requires those units already running and never starts them. Follow [the Functions approval procedure](../functions/QUALIFY_CANDIDATE.md) for the separate runtime overlay, signed worker pools and root-owned launcher. Loopback-only control and gateway addresses must have matching mTLS identities. Keep unregistered trigger migrations excluded. Preserve smoke ingress, storage and provider restrictions. The renderer alone grants no traffic, installation or database authority.
+
+If reverting, first stop new work and drain leases under their original authorities. Stop the native API before revoking its profile and approval. Removing a marker cannot stop an already running process. Restore a separately verified compatible smoke unit and confirm its original management-only selection. Re-verify health and any unresolved jobs before enabling traffic.

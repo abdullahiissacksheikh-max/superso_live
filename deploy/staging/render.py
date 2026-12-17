@@ -25,7 +25,10 @@ TasksMax=256
 TimeoutStopSec=45
 """
 
-def render(out, rev, uid):
+def render(out, rev, uid, *, native_pin=None):
+    if native_pin is not None and (not isinstance(native_pin,str)
+            or not re.fullmatch('[a-f0-9]{64}',native_pin) or native_pin == '0'*64):
+        raise ValueError('invalid staging Functions profile pin')
     if not re.fullmatch('[a-f0-9]{40}',rev) or not 1 <= uid < 65534:
         raise ValueError('invalid release identity')
     out.mkdir(mode=0o700)
@@ -68,6 +71,13 @@ RestartSec=5
         unit='[Unit]\nAfter=postgresql@18-main.service\n'+marker
         if name=='api':
             unit+='After=superso-stg-index.service\nRequires=superso-stg-index.service\n'
+            if native_pin is not None:
+                # A request for the API must never start privileged roles.
+                roles = ('superso-functions-authority@physical.service '
+                         'superso-functions-authority@policy.service '
+                         'superso-functions-artifact-gateway.service')
+                unit+=f'After={roles}\nRequisite={roles}\n'
+                unit+=f'AssertPathExists={CFG}/functions-approved/{rev}/{native_pin}\n'
         else:
             unit+=f'ConditionPathExists={CFG}/storage-approved/{rev}\n'
         unit+=f"""[Service]
@@ -83,7 +93,14 @@ RestartSec=5
         cmd='/usr/bin/env APP_ENV=staging FUNCTIONS_CONTROL_PLANE_ENABLED=true'
         if name=='api':
             unit+='SupplementaryGroups=superso-stg-index\n'
-            cmd+=' BIND_ADDRESS=127.0.0.1 PORT=18080 DATABASE_EXPECTED_HOST=127.0.0.1 SUPERSO_BACKGROUND_WORKERS=management SUPERSO_INDEX_WORKER_SOCKET=/run/superso-stg-index/index.sock'
+            workers='management'
+            if native_pin is not None:
+                workers+=',infrastructure'
+                unit+='SupplementaryGroups=superso-authority-client\nLimitCORE=0\n'
+                unit+=f'LoadCredential=functions.profile:{CFG}/functions/{rev}/{native_pin}.profile\n'
+                cmd+=' FUNCTIONS_NATIVE_RUNTIME_ENABLED=true FUNCTIONS_NATIVE_PROFILE_FILE=%d/functions.profile'
+                cmd+=f' FUNCTIONS_NATIVE_PROFILE_SHA256={native_pin}'
+            cmd+=f' BIND_ADDRESS=127.0.0.1 PORT=18080 DATABASE_EXPECTED_HOST=127.0.0.1 SUPERSO_BACKGROUND_WORKERS={workers} SUPERSO_INDEX_WORKER_SOCKET=/run/superso-stg-index/index.sock'
         else:
             unit+=f'ExecStartPre={cmd} {release}/{exe} --check\n'
         unit+=f'ExecStart={cmd} {release}/{exe}\n'
@@ -131,4 +148,6 @@ ExecStart=/usr/bin/python3 -I {release}/health.py
     cmd='/usr/sbin/nginx -e stderr -p /run/superso-stg-edge/ -c /etc/superso/stage.conf'
     write('superso-stg-edge.service',unit+f'ExecStartPre={cmd} -t\nExecStart={cmd}\nRestart=on-failure\nRestartSec=5\n')
 if __name__=='__main__':
-    render(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]))
+    if len(sys.argv)!=4 and not (len(sys.argv)==6 and sys.argv[4]=='--native-functions'):
+        raise SystemExit('usage: render.py OUT REVISION API_UID [--native-functions PROFILE_SHA256]')
+    render(Path(sys.argv[1]),sys.argv[2],int(sys.argv[3]),native_pin=sys.argv[5] if len(sys.argv)==6 else None)

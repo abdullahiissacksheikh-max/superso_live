@@ -167,6 +167,14 @@ func exerciseProfile(t *testing.T, process, rehearsal bool) {
 	}
 	t.Setenv("FUNCTIONS_NATIVE_PROFILE_FILE", path)
 	t.Setenv("FUNCTIONS_NATIVE_PROFILE_SHA256", pin)
+	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "management")
+	if validateNativeProfile("staging") == nil {
+		t.Fatal("management-only worker selection enabled native Functions")
+	}
+	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "management,infrastructure")
+	if err := validateNativeProfile("staging"); err != nil {
+		t.Fatal("native staging worker selection", err)
+	}
 	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "infrastructure")
 	if validateNativeProfile("development") == nil || validateNativeProfile("production") == nil {
 		t.Fatal("foreign profile")
