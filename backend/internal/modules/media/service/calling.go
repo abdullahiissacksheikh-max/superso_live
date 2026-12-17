@@ -144,8 +144,7 @@ func (s *MediaServices) cancelCallInvites(ctx context.Context, sess *model.LiveS
 
 // sweepCallInvites expires any past-deadline invites and fires missed events.
 // It is safe to call concurrently; each update is atomic at the DB level.
-func (s *MediaServices) sweepCallInvites() {
-	ctx := bg()
+func (s *MediaServices) sweepCallInvites(ctx context.Context) {
 	expired, err := s.store.ExpireCallInvites(ctx, s.now())
 	if err != nil {
 		slog.Warn("media: calling: invite sweep failed", "error", err)
@@ -160,13 +159,7 @@ func (s *MediaServices) sweepCallInvites() {
 	}
 }
 
-// StartCallInviteSweeper runs a background goroutine that expires overdue invites.
-func (s *MediaServices) StartCallInviteSweeper() {
-	go func() {
-		t := time.NewTicker(10 * time.Second)
-		defer t.Stop()
-		for range t.C {
-			s.sweepCallInvites()
-		}
-	}()
+// RunCallInviteSweeper joins the API worker lifecycle.
+func (s *MediaServices) RunCallInviteSweeper(ctx context.Context) {
+	runExpiry(ctx, 10*time.Second, s.sweepCallInvites)
 }

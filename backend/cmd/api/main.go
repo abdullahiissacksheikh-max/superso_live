@@ -383,13 +383,6 @@ func main() {
 	// media.* Realtime channels: only admitted participants (or any member of
 	// public sessions) may subscribe (F02 — room-scoped subscription filtering).
 	rtSvcs.Hub().SetMediaChannelAuthorizer(mediaSvcs.MediaChannelAllowed)
-	// F06: background sweeper that marks overdue call invites as missed.
-	mediaSvcs.StartCallInviteSweeper()
-	// F05: background sweeper that demotes participants with expired stage grants.
-	mediaSvcs.StartStageGrantSweeper()
-	// F10: background sweeper that expires stale viewer leases.
-	mediaSvcs.StartViewerLeaseSweeper()
-
 	// Storage Engine — enterprise file storage with provider-agnostic architecture
 	storageSvcs := storageService.NewStorageServices(db)
 
@@ -659,13 +652,12 @@ func main() {
 	}()
 	mediaNodeDone := make(chan struct{})
 	go func() { defer close(mediaNodeDone); mediaSvcs.RunNode(workerCtx) }()
-	var mediaJobs []<-chan struct{}
-	if workers.Enabled("media_sweeper") {
-		if err := mediaSvcs.RecoverCaptures(workerCtx); err != nil {
-			slog.Error("media capture recovery incomplete", "error", err)
-			os.Exit(1)
-		}
-		mediaJobs = startMediaJobs(workerCtx, mediaSvcs.RunCaptureRetention, mediaSvcs.RunWorkerEvents)
+	mediaJobs, err := startMediaMaintenance(workerCtx, workers, mediaSvcs.RecoverCaptures,
+		mediaSvcs.RunCaptureRetention, mediaSvcs.RunWorkerEvents, mediaSvcs.RunCallInviteSweeper,
+		mediaSvcs.RunStageGrantSweeper, mediaSvcs.RunViewerLeaseSweeper)
+	if err != nil {
+		slog.Error("media capture recovery incomplete", "error", err)
+		os.Exit(1)
 	}
 	managementWorkerDone := make(chan struct{})
 	go func() {

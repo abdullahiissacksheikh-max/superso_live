@@ -22,3 +22,13 @@ func waitMediaJobs(ctx context.Context, jobs []<-chan struct{}) error {
 	}
 	return nil
 }
+
+func startMediaMaintenance(ctx context.Context, policy backgroundWorkerPolicy, recoverCaptures func(context.Context) error, jobs ...func(context.Context)) ([]<-chan struct{}, error) {
+	if !policy.Enabled("media_sweeper") {
+		return nil, nil
+	}
+	if err := recoverCaptures(ctx); err != nil {
+		return nil, err
+	}
+	return startMediaJobs(ctx, jobs...), nil
+}

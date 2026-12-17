@@ -126,20 +126,20 @@ func (s *MediaServices) GetViewerLeaseByToken(ctx context.Context, token string)
 	return lease, nil
 }
 
-// StartViewerLeaseSweeper starts a background goroutine that expires stale leases.
-func (s *MediaServices) StartViewerLeaseSweeper() {
-	go func() {
-		t := time.NewTicker(30 * time.Second)
-		defer t.Stop()
-		for range t.C {
-			n, err := s.store.ExpireViewerLeases(context.Background())
-			if err != nil {
-				slog.Warn("media: viewer lease sweeper error", "error", err)
-				continue
-			}
-			if n > 0 {
-				slog.Info("media: viewer lease sweeper expired leases", "count", n)
-			}
+// RunViewerLeaseSweeper joins the API worker lifecycle.
+func (s *MediaServices) RunViewerLeaseSweeper(ctx context.Context) {
+	runExpiry(ctx, 30*time.Second, s.sweepViewerLeases)
+}
+
+func (s *MediaServices) sweepViewerLeases(ctx context.Context) {
+	n, err := s.store.ExpireViewerLeases(ctx)
+	if err != nil {
+		if ctx.Err() == nil {
+			slog.Warn("media: viewer lease sweeper error", "error", err)
 		}
-	}()
+		return
+	}
+	if n > 0 {
+		slog.Info("media: viewer lease sweeper expired leases", "count", n)
+	}
 }
