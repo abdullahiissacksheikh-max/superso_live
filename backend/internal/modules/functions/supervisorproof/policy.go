@@ -37,6 +37,8 @@ type Policy struct {
 
 func (p *Policy) Database() *sql.DB { return p.DB }
 
+// Server and Port describe PostgreSQL as observed by SQL, even through a pooler.
+// The API validates its configured staging destination before opening the pool.
 type ControlScope struct {
 	Stage, ConfigSHA256, Database, Role, Server string
 	Port                                        int

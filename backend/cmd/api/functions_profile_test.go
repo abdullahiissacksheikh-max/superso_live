@@ -182,19 +182,23 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 	if err := os.Chmod(path, 0400); err != nil {
 		t.Fatal(err)
 	}
+	clearNativeEndpointOverrides(t)
 	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "management")
-	if validateNativeProfile("staging") == nil {
+	if validateNativeProfile("staging", fixtureNativeEndpoint) == nil {
 		t.Fatal("management-only worker selection enabled native Functions")
 	}
 	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "management,infrastructure")
-	if err := validateNativeProfile("staging"); err != nil {
+	if validateNativeProfile("staging", strings.Replace(fixtureNativeEndpoint, ":5432", ":6432", 1)) == nil {
+		t.Fatal("valid profile admitted a pooled staging connection")
+	}
+	if err := validateNativeProfile("staging", fixtureNativeEndpoint); err != nil {
 		t.Fatal("native staging worker selection", err)
 	}
 	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "infrastructure")
-	if validateNativeProfile("development") == nil || validateNativeProfile("production") == nil {
+	if validateNativeProfile("development", fixtureNativeEndpoint) == nil || validateNativeProfile("production", fixtureNativeEndpoint) == nil {
 		t.Fatal("foreign profile")
 	}
-	if e := validateNativeProfile("staging"); e != nil {
+	if e := validateNativeProfile("staging", fixtureNativeEndpoint); e != nil {
 		t.Fatal(e)
 	}
 	if _, e := na.ReadProfile(path, hash, "staging"); e == nil {
@@ -395,4 +399,38 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 		t.Fatal("listener still open")
 	}
 	reopened.Close()
+}
+
+const fixtureNativeEndpoint = "postgresql://superso_stage_local@127.0.0.1:5432/superso_staging?sslmode=disable"
+
+func clearNativeEndpointOverrides(t *testing.T) {
+	t.Helper()
+	for _, key := range []string{"PGSERVICE", "PGSERVICEFILE", "PGHOST", "PGHOSTADDR", "PGPORT"} {
+		t.Setenv(key, "")
+	}
+}
+
+func TestNativeStagingEndpoint(t *testing.T) {
+	clearNativeEndpointOverrides(t)
+	if !nativeStagingEndpoint(fixtureNativeEndpoint) || !nativeStagingEndpoint(strings.Replace(fixtureNativeEndpoint, "disable", "verify-full", 1)) {
+		t.Fatal("direct staging endpoint refused")
+	}
+	for _, change := range [][2]string{
+		{":5432", ":6432"}, {":5432", ""}, {"127.0.0.1", "localhost"},
+		{"superso_staging", "superso_production"}, {"superso_stage_local", "superso_staging_ddl"},
+		{"disable", "disable&port=6432"}, {"disable", "disable&host=localhost"},
+		{"disable", "disable&service=proxy"}, {"disable", "disable&%70ort=6432"},
+		{"disable", "disable#ignored"}, {":5432", ":5432,127.0.0.1:6432"},
+	} {
+		if nativeStagingEndpoint(strings.Replace(fixtureNativeEndpoint, change[0], change[1], 1)) {
+			t.Fatalf("accepted synthetic override %q", change)
+		}
+	}
+	for _, key := range []string{"PGSERVICE", "PGSERVICEFILE", "PGHOST", "PGHOSTADDR", "PGPORT"} {
+		t.Setenv(key, "override")
+		if nativeStagingEndpoint(fixtureNativeEndpoint) {
+			t.Fatalf("accepted %s override", key)
+		}
+		t.Setenv(key, "")
+	}
 }

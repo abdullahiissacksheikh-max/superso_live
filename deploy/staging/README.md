@@ -32,3 +32,24 @@ The native profile reader accepts only explicit development or staging. Producti
 Allow project creation only with the corresponding project fence trigger permission. The AFTER INSERT trigger writes db_collection_project_fences.project_id as the runtime role. Verify the dependent column grant when granting INSERT on projects. For native DocumentEvents, the dispatcher uses FOR SHARE on both functions_functions and functions_triggers. PostgreSQL requires SELECT and UPDATE permission on at least one column of each for this lock projection. The disposable test selects updated_at as the narrowly scoped update column. This is not a complete grant manifest. Delivery, mutation, worker recovery and ledger access have separate requirements. Keep schema ownership, schema creation and ledger mutation outside of the runtime role.
 
 Run `go test -race -count=1 -v -run '^TestRestrictedNativeProfile$' ./cmd/api` under backend with the reviewed PostgreSQL tools first on PATH. Require the logged server version, no skip and successful startup after both deliberate missing-grant refusals. The test creates a private Unix-only cluster, uses distinct migration and runtime identities, applies the reviewed catalog through Functions 010, checks zero pending migrations and verifies a native authority process, metadata publication and revocation. It does not execute Functions 011–013, enroll a live observer or run a guest.
+
+## CI evidence for future protected switches
+
+The original three-argument eligibility command reports candidate CI only. Each later switch attempt needs a fresh observation of the reviewed push run. In a trusted controller checkout, call the following once immediately before that attempt.
+
+```sh
+python3 -I -B deploy/staging/eligibility.py issue-switch "$branch" "$revision" "$run"
+```
+
+Use the reviewed branch rc/platform- followed by the first 12 revision digits. This command reads GitHub and requires a completed successful push, one successful verification job, matching attempt and step, then checks the run and branch again. Preserve the exact returned revision, run, attempt, job, checked Unix second and eligibility result. A controller must record one SWITCH_CI line with that JSON and pass the same observation to the protected host. Require the independently reviewed host to validate freshness at intake and after restore, both under 180 seconds, bind the exact sidecar bytes in its result and return the digest for one SWITCH_BINDING line. The controller and host remain under infrastructure custody. A repository update does not install or enable them.
+
+Collect the complete transcript, controller exit code and trusted host files from the same attempt. Use independently confirmed identifiers and protected copies. Run this offline check before accepting a switch receipt.
+
+```sh
+python3 -I -B deploy/staging/eligibility.py audit-switch "$revision" "$run" "$attempt" "$job" \
+  "$controller_exit" "$sidecar" "$transcript" "$restore" "$outcome"
+```
+
+Require exit zero from both the original controller and this command, plus the existing independent runtime, identity, backup and approval checks. Retain the four raw files without newline conversion. The audit uses the recorded host times. Never substitute the current clock or a separate preflight record. No historical retry timestamp can be reconstructed. Missing evidence keeps that acceptance criterion open.
+
+The version 1 validator in ci_record.py matches the independent infrastructure reference with SHA-256 3dcac7d20d51a1743a66f356cc882017d995addfa4e7385edd318ae29f76e54a. Review future changes with infrastructure. The offline audit checks consistency only. It cannot authenticate the collector or grant release rights. Candidate CI exercises this protocol on synthetic data. No SDK or skill contract changes.

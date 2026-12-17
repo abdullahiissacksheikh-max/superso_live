@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net"
 	"net/netip"
+	"net/url"
 	"os"
 	"sync"
 	"time"
@@ -102,7 +103,33 @@ func runNativeFunctions(ctx context.Context, s nativeassembly.Supervised, db *sq
 	return nil, errFunctionsUnavailable
 }
 
-func validateNativeProfile(stage string) error {
+// ControlScope records the server observed by SQL. PgBouncer can report
+// the same backend, so pin the configured client destination separately,
+// before either --preflight or normal startup opens any connection.
+func nativeStagingEndpoint(raw string) bool {
+	for _, key := range []string{"PGSERVICE", "PGSERVICEFILE", "PGHOST", "PGHOSTADDR", "PGPORT"} {
+		if os.Getenv(key) != "" {
+			return false
+		}
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") ||
+		u.Host != "127.0.0.1:5432" || u.User == nil || u.User.Username() != "superso_stage_local" ||
+		u.EscapedPath() != "/superso_staging" || u.Fragment != "" {
+		return false
+	}
+	// No driver-specific service lookup, fallback hosts or query overrides.
+	switch u.RawQuery {
+	case "sslmode=disable", "sslmode=require", "sslmode=verify-ca", "sslmode=verify-full":
+		return true
+	}
+	return false
+}
+
+func validateNativeProfile(stage, databaseURL string) error {
+	if stage == "staging" && !nativeStagingEndpoint(databaseURL) {
+		return errFunctionsUnavailable
+	}
 	workers, err := workerPolicy(stage, os.Getenv("SUPERSO_BACKGROUND_WORKERS"))
 	if err != nil || !workers.Enabled("infrastructure") {
 		return errFunctionsUnavailable

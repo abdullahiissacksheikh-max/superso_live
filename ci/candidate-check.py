@@ -87,6 +87,10 @@ def qualify(root, public):
         require(proc.returncode == 0, f'{directory} {args[0]} failed (exit {proc.returncode})')
         return proc.stdout
 
+    # Exercise future stage receipt checks offline. CI cannot attest a later switch.
+    for suite in ('test_stage.py', 'test_receipt.py'):
+        run('deploy/staging', 'python3', '-I', '-B', suite)
+
     if public:
         run('backend', 'go', 'mod', 'download', install=True)
     run('backend', 'go', 'mod', 'verify')
@@ -124,7 +128,8 @@ if __name__ == '__main__':
         root.mkdir()
         subprocess.run(['git', 'archive', '--output', archive, revision, 'backend', 'supersosdk',
                         'superso_flutter_sdk', 'frontend', 'docs/internal/media-routes.txt',
-                        'local/engineering-tools', 'work/initiatives/SUPERSO-FUNCTIONS'],
+                        'local/engineering-tools', 'work/initiatives/SUPERSO-FUNCTIONS',
+                        'deploy/staging', 'deploy/production/api.superso.live.conf.example'],
                        cwd=repo, check=True)
         subprocess.run(['tar', '-xf', archive, '-C', root], check=True)
         qualify(root, options.public_dependencies)
