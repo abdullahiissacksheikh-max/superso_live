@@ -74,8 +74,11 @@ def layout(root, revision, *, staged=False):
         'superso-functions-launcher@': '/usr/libexec/superso/functions-launcher',
         'superso-functions-artifact-gateway': '/usr/libexec/superso/functions-gateway',
     }
-    require({p.name for p in (root / 'units').iterdir()} == {s + '.service' for s in services} | {'superso-functions-maintenance.service', 'superso-functions-maintenance.timer'},
-            'service inventory mismatch')
+    expected_units = {s + '.service' for s in services} | {
+        'superso-functions-maintenance.service', 'superso-functions-maintenance.timer'}
+    unit_names = {p.name for p in (root / 'units').iterdir()}
+    reader = 'superso-functions-authority@stg-physical.service.d'
+    require(unit_names in (expected_units, expected_units | {reader}), 'service inventory mismatch')
     stages = {'development', 'staging'}
     for service, executable in services.items():
         text = (root / 'units' / (service + '.service')).read_text()
@@ -105,6 +108,16 @@ def layout(root, revision, *, staged=False):
     unit = (root/'units/superso-functions-maintenance.service').read_text()
     require(len(stages)==1 and not re.search(r'@[A-Z][A-Z0-9_]*@', unit+timer), 'maintenance stage')
     stage = next(iter(stages))
+    require((reader in unit_names) == (stage == 'staging'), 'wrong observer scope')
+    if stage == 'staging':
+        directory = root / 'units' / reader
+        require(directory.is_dir() and {p.name for p in directory.iterdir()} == {'20-observer.conf'}
+                and (directory / '20-observer.conf').is_file()
+                and (directory / '20-observer.conf').read_bytes() ==
+                b'[Service]\nSupplementaryGroups=sfn-stg-observers\n',
+                'invalid physical observer group')
+        require(all(b'sfn-stg-observers' not in (root/'units'/name).read_bytes()
+                    for name in expected_units), 'observer group outside physical instance')
     gateway = (root/'units/superso-functions-artifact-gateway.service').read_text()
     require(re.findall(r'^TemporaryFileSystem=(.*)$',gateway,re.M)==[
         f'/run/superso-functions-approval-{stage}:ro',

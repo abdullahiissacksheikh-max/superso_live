@@ -73,8 +73,8 @@ RestartSec=5
             unit+='After=superso-stg-index.service\nRequires=superso-stg-index.service\n'
             if native_pin is not None:
                 # A request for the API must never start privileged roles.
-                roles = ('superso-functions-authority@physical.service '
-                         'superso-functions-authority@policy.service '
+                roles = ('superso-functions-authority@stg-physical.service '
+                         'superso-functions-authority@stg-policy.service '
                          'superso-functions-artifact-gateway.service')
                 unit+=f'After={roles}\nRequisite={roles}\n'
                 unit+=f'AssertPathExists={CFG}/functions-approved/{rev}/{native_pin}\n'

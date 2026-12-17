@@ -100,6 +100,11 @@ def render(raw, pin, binaries):
     for i, root in enumerate(roots):
         for other in roots[:i]:
             require(other != root and other not in root.parents and root not in other.parents)
+    if a["DEPLOYMENT_STAGE"] == "staging":
+        # Only the physical observer may read launcher records. Never add
+        # the reader group to the template shared by both authorities.
+        files["superso-functions-authority@stg-physical.service.d/20-observer.conf"] = (
+            b"[Service]\nSupplementaryGroups=sfn-stg-observers\n")
     return files
 
 
@@ -111,7 +116,10 @@ if __name__ == "__main__":
         target = Path(destination)
         target.mkdir(mode=0o700)
         for filename, data in output.items():
-            with (target / filename).open("xb") as f:
+            dest = target / filename
+            if dest.parent != target:
+                dest.parent.mkdir(mode=0o700)
+            with dest.open("xb") as f:
                 f.write(data)
         print("Review copies only. Activation and Linux qualification remain required.")
     except (OSError, ValueError, KeyError, TypeError, RecursionError):

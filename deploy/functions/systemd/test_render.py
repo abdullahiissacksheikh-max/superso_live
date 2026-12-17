@@ -29,6 +29,32 @@ def fixture(directory):
 
 
 class Render(unittest.TestCase):
+    def test_stage_identity_binding(self):
+        check = runpy.run_path(str(here / "check_stage_roles.py"))["verify"]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for k in module["ROLES"]:
+                (path / ("functions-" + k)).write_bytes(k.encode())
+            spec = fixture(path)
+            spec["worker"]["values"]["ROLE_UNIX_GROUP"] = "973"
+            spec["gateway"]["values"].update(GATEWAY_UNIX_USER="973", ROLE_UNIX_GROUP="964")
+            for i, (role, field, value) in enumerate([
+                ("worker", "ROLE_UNIX_GROUP", "973"), ("worker", "ROLE_UNIX_GROUP", "972"),
+                ("gateway", "ROLE_UNIX_GROUP", "971"), ("gateway", "GATEWAY_UNIX_USER", "972")]):
+                current = json.loads(json.dumps(spec))
+                current[role]["values"][field] = value
+                raw = json.dumps(current).encode()
+                target = path / str(i)
+                for name, data in render(raw, sha(raw), path).items():
+                    file = target / name
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    file.write_bytes(data)
+                if i == 0:
+                    check(raw, sha(raw), path, target)
+                    (target / "superso-functions-authority@stg-policy.service.d").mkdir()
+                with self.assertRaises(ValueError):
+                    check(raw, sha(raw), path, target)
+
     def test_render(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)
@@ -37,7 +63,10 @@ class Render(unittest.TestCase):
             spec = fixture(path)
             raw = json.dumps(spec).encode()
             files = render(raw, sha(raw), path)
-            self.assertEqual(len(files), 6)
+            self.assertEqual(len(files), 7)
+            reader = "superso-functions-authority@stg-physical.service.d/20-observer.conf"
+            self.assertEqual(files[reader], b"[Service]\nSupplementaryGroups=sfn-stg-observers\n")
+            self.assertEqual([name for name, data in files.items() if b"sfn-stg-observers" in data], [reader])
             authority = "superso-functions-authority@.service"
             self.assertIn(b"Before=superso-stg-api.service\n", files[authority])
             self.assertNotIn(b"Before=superso-api.service\n", files[authority])
@@ -45,6 +74,7 @@ class Render(unittest.TestCase):
             for role in ("worker", "gateway", "authority"):
                 development[role]["values"]["DEPLOYMENT_STAGE"] = "development"
             encoded = json.dumps(development).encode()
+            self.assertEqual(set(render(encoded, sha(encoded), path)), set(files) - {reader})
             self.assertIn(b"Before=superso-api.service\n", render(encoded, sha(encoded), path)[authority])
             self.assertIn(b" -/var/lib/superso-functions/observations/11111111-2222-4333-8444-555555555555", files["superso-functions-launcher@.service"])
             for invalid in ("/var/lib/superso-functions", "/srv/unsafe", "/var/lib/superso-functions/observations/00000000-0000-0000-0000-000000000000"):

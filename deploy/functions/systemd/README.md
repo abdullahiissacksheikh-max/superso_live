@@ -32,3 +32,13 @@ Keep the approval directory operator-controlled. Place one canonical profile at 
 The independent authority must fence one exact object, observe zero admissions and leases and issue a fresh signed permit and matching policy approvals. Maximum lifetime is 60 seconds. Stage selection is explicit. The database must be a disposable, local, peer-authenticated Unix socket and a synthetic development project. The command enforces the same project, custody, reference and erasure guards as the manual path. Filesystem enumeration is still bounded by the approved inventory limit. Only the permitted identity is inspected. A directory lock and fsynced high-water timestamp survive process restarts. Issue a strictly newer permit after any failed, young or interrupted attempt. Never roll back a checkpoint to force a retry. Inspect journal and quota evidence before retrying. No timer issues its own authority.
 
 When rendering Staging, the authority template orders the issuer before superso-stg-api.service. Development retains superso-api.service. This orders units already selected by the operator and does not start an API or request activation.
+
+## Native staging identity check
+
+For vmi3850216, run this command under the infrastructure operator after rendering in a new private review directory and before installation.
+
+    python3 -I deploy/functions/systemd/check_stage_roles.py "$ROLE_SPEC" "$APPROVED_SPEC_SHA256" "$BIN" "$NEW_REVIEW_DIR"
+
+Require the reviewed UID and GID map and all seven output files to match. Preserve the nested instance drop-in. Only superso-functions-authority@stg-physical.service receives sfn-stg-observers through 20-observer.conf. Its peer is superso-functions-authority@stg-policy.service. Keep profile Role values physical and policy. Profile and pin filenames use the full instance name, including stg-. Both use the client group. Requisite and After on the native staging API require previously activated services. The default smoke profile has no native dependency.
+
+Check the effective Linux unit text, supplementary group lists and observed process credentials independently on the host before accepting any run. The offline renderer cannot establish effective systemd overrides, credential custody or a genuine challenge. A map change requires review. Never renumber users to satisfy this check.

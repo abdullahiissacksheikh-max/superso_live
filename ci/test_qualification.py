@@ -42,6 +42,9 @@ class Qualification(unittest.TestCase):
         (root/'dashboard/index.html').write_text('fixture')
         (root/'REVISION').write_text(rev+'\n')
         (root/'units').mkdir()
+        observer = root/'units/superso-functions-authority@stg-physical.service.d/20-observer.conf'
+        observer.parent.mkdir()
+        observer.write_bytes(b'[Service]\nSupplementaryGroups=sfn-stg-observers\n')
         for name in ['api','media-worker','functions-authority@','functions-worker@','functions-launcher@','functions-artifact-gateway']:
             prefix = '/usr/libexec/superso/' if name.startswith('functions-') else '/opt/superso/current/'
             executable = prefix + name.rstrip('@').replace('artifact-', '')
@@ -89,6 +92,22 @@ class Qualification(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 gate.layout(root,rev)
             unit.write_text(original)
+        original_reader = observer.read_bytes()
+        observer.write_bytes(original_reader+b'User=root\n')
+        with self.assertRaises(SystemExit):
+            gate.layout(root, rev)
+        observer.write_bytes(original_reader)
+        policy = root/'units/superso-functions-authority@stg-policy.service.d'
+        observer.parent.rename(policy)
+        with self.assertRaises(SystemExit):
+            gate.layout(root, rev)
+        policy.rename(observer.parent)
+        authority = root/'units/superso-functions-authority@.service'
+        initial = authority.read_bytes()
+        authority.write_bytes(initial+b'\nSupplementaryGroups=sfn-stg-observers\n')
+        with self.assertRaises(SystemExit):
+            gate.layout(root, rev)
+        authority.write_bytes(initial)
         fixture = root/'functions-fixture'
         fixture.touch()
         with self.assertRaises(SystemExit):
