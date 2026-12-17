@@ -13,5 +13,17 @@ clean npm ci --offline --ignore-scripts --no-audit --no-fund
 clean npm run build:limited
 test -s dist-limited/index.html
 test -z "$(find dist-limited -type l -print)"
-if grep -rEq 'https?://(api\.superso\.live|localhost|127\.0\.0\.1)|/api/v1/(functions|storage)' dist-limited;then exit 1;fi
+# React Router's URL parser uses a non-network base when window is absent.
+# Match only its exact guarded expression. Keep rejecting configured local endpoints.
+python3 -IB - <<'CHECK'
+from pathlib import Path
+import re
+for path in Path('dist-limited').rglob('*'):
+    if not path.is_file():continue
+    data=path.read_text()
+    if path.suffix=='.js':
+        data=data.replace('let r=`http://localhost`;e&&(r=e.location.origin===`null`?e.location.href:e.location.origin),w(r,`No window.location.(origin|href) available to create URL`)', '',1)
+    if re.search(r'https?://(api[.]superso[.]live|localhost|127[.]0[.]0[.]1)|/api/v1/(functions|storage)',data):
+        raise SystemExit('Refusing unexpected endpoint')
+CHECK
 mv dist-limited "$2"

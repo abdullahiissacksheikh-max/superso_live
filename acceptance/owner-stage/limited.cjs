@@ -11,7 +11,7 @@ let step='launch';
   const errors=[];
   page.on('pageerror',()=>errors.push('page'));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.status())});
-  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():(errors.push('off-origin'),r.abort()));
   page.setDefaultTimeout(8500);
   step='home';
   await page.goto(origin+'/');
