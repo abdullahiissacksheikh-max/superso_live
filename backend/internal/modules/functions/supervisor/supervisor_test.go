@@ -464,3 +464,23 @@ func TestBuildStagesExactOneGiBScratchWithoutApplicationFile(t *testing.T) {
 		t.Fatal("staged directory leaked", e)
 	}
 }
+
+func TestGuestInitOwnsDeviceMount(t *testing.T) {
+	for _, pool := range []string{"build", "readiness", "execution"} {
+		r := Request{Pool: pool}
+		r.Limits.PIDs = 64
+		pids := "64"
+		r.Limits.TmpMiB = 64
+		scratch := "0"
+		if pool == "build" {
+			r.Limits.PIDs = 128
+			pids = "128"
+			r.Limits.ScratchMiB = 1024
+			scratch = "1024"
+		}
+		want := "reboot=k panic=1 pci=off root=/dev/vda ro devtmpfs.mount=0 init=/superso/init console=ttyS0 superso.pool=" + pool + " superso.tmp_mib=64 superso.pids=" + pids + " superso.scratch_mib=" + scratch
+		if got := kernelArguments(r); got != want {
+			t.Errorf("%s boot arguments %q, want %q", pool, got, want)
+		}
+	}
+}
