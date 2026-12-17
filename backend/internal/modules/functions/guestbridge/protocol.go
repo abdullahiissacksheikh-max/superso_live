@@ -56,6 +56,13 @@ type Assignment struct {
 	Binding Binding         `json:"binding"`
 	Request json.RawMessage `json:"request"`
 }
+
+// BuilderEnvelope keeps the exact fd3 request unchanged. Only the build
+// assignment may carry the separate signed policy on fd5.
+type BuilderEnvelope struct {
+	Assignment
+	Policy json.RawMessage `json:"build_policy,omitempty"`
+}
 type SignedAssignment struct {
 	KeyID     string          `json:"key_id"`
 	Payload   json.RawMessage `json:"payload"`
@@ -162,7 +169,12 @@ func verifyAssignment(s SignedAssignment, keys map[string]ed25519.PublicKey, now
 	if len(s.Payload) > 300<<10 || len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, append([]byte(assignmentDomain), s.Payload...), s.Signature) {
 		return a, ErrProtocol
 	}
-	if exact(s.Payload, &a, "binding", "request") != nil {
+	var wire BuilderEnvelope
+	if exact(s.Payload, &wire, "binding", "request", "build_policy") != nil {
+		return a, ErrProtocol
+	}
+	a = wire.Assignment
+	if len(wire.Policy) != 0 && (a.Binding.Kind != "build" || len(wire.Policy) > 48<<10 || wire.Policy[0] != '{') {
 		return a, ErrProtocol
 	}
 	var bound Binding

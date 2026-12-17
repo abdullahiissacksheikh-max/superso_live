@@ -12,6 +12,7 @@ import (
 	apikey "superso.io/core/internal/modules/apikey/repository"
 	auth "superso.io/core/internal/modules/extauth/middleware"
 	"superso.io/core/internal/modules/functions/application"
+	"superso.io/core/internal/modules/functions/buildpolicy"
 	"superso.io/core/internal/modules/functions/control"
 	"superso.io/core/internal/modules/functions/cursor"
 	"superso.io/core/internal/modules/functions/custody"
@@ -46,17 +47,19 @@ func BindPlatform(c *Config, hub *engine.Hub, master string, rate int) error {
 }
 
 type RuntimeConfig struct {
-	triggerJobs      *custody.TriggerJobs
-	triggerPlane     *triggers.Store
-	Services         Config
-	AssignmentPolicy custody.AssignmentArtifactPolicy
-	AssignmentKeyID  string
-	AssignmentKey    ed25519.PrivateKey
-	Activation       persistence.ActivationValidator
-	Deployments      *deployments.Store
-	Secrets          management.Custody
-	Grants           management.GrantValidator
-	Cursors          *cursor.Signer
+	BuildBootAuthority   ed25519.PublicKey
+	BuildPolicyApprovals []buildpolicy.Detached
+	triggerJobs          *custody.TriggerJobs
+	triggerPlane         *triggers.Store
+	Services             Config
+	AssignmentPolicy     custody.AssignmentArtifactPolicy
+	AssignmentKeyID      string
+	AssignmentKey        ed25519.PrivateKey
+	Activation           persistence.ActivationValidator
+	Deployments          *deployments.Store
+	Secrets              management.Custody
+	Grants               management.GrantValidator
+	Cursors              *cursor.Signer
 }
 type Runtime struct {
 	graph   *Assembly
@@ -70,6 +73,14 @@ func Assemble(c RuntimeConfig) (*Runtime, error) {
 	cfg := c.Services
 	if cfg.DB == nil || missing(cfg.AI) || missing(cfg.Storage) || missing(cfg.Realtime) || cfg.Realtime.RealtimeDatabase() != cfg.DB || cfg.RealtimeMaxPerSecond < 1 || cfg.RealtimeMaxPerSecond > 1000 || c.Cursors == nil || missing(c.Secrets) || c.Grants == nil || c.Deployments == nil || c.Deployments.DB != cfg.DB || missing(c.Deployments.Validator) || !validKeys(c.Deployments.ProfileKeys) || !digest(c.Deployments.AdmissionPolicySHA256) || c.Activation == nil || len(c.AssignmentKey) != ed25519.PrivateKeySize || len(c.AssignmentKeyID) < 1 || len(c.AssignmentKeyID) > 80 {
 		return nil, workerengine.ErrUnavailable
+	}
+	var signatures map[string][]byte
+	if cfg.PoolSlots["build"] > 0 || c.BuildBootAuthority != nil || c.BuildPolicyApprovals != nil {
+		var err error
+		signatures, err = buildpolicy.Approvals(c.BuildBootAuthority, c.BuildPolicyApprovals, time.Now())
+		if err != nil || c.AssignmentKey.Public().(ed25519.PublicKey).Equal(c.BuildBootAuthority) {
+			return nil, workerengine.ErrUnavailable
+		}
 	}
 	enable, e := control.NewNativeEnableValidator(c.Activation)
 	if e != nil {
@@ -90,7 +101,7 @@ func Assemble(c RuntimeConfig) (*Runtime, error) {
 		}
 		graph.Engine.TriggerVerifier = c.triggerJobs
 	}
-	graph.Private.Launch = &launch.Issuer{Engine: graph.Engine, KeyID: c.AssignmentKeyID, Key: append(ed25519.PrivateKey(nil), c.AssignmentKey...)}
+	graph.Private.Launch = &launch.Issuer{BuildBootAuthority: append(ed25519.PublicKey(nil), c.BuildBootAuthority...), BuildPolicySignatures: signatures, Engine: graph.Engine, KeyID: c.AssignmentKeyID, Key: append(ed25519.PrivateKey(nil), c.AssignmentKey...)}
 	graph.Server, e = workerapi.New(graph.Private)
 	if e != nil {
 		return nil, e

@@ -155,7 +155,7 @@ func selfBuilderSHA() (string, error) {
 	}
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
-func loadGuestPolicy() (Policy, map[string][]byte, error) {
+func loadGuestPolicy(ctx context.Context, request []byte, r fnruntime.BuildRequest) (Policy, map[string][]byte, error) {
 	var p Policy
 	if guestBoundary() != nil {
 		return p, nil, ErrUnavailable
@@ -181,17 +181,13 @@ func loadGuestPolicy() (Policy, map[string][]byte, error) {
 	if e != nil || digest(builder) != boot.BuilderSHA256 || selfErr != nil || actualSelf != boot.BuilderSHA256 {
 		return p, nil, ErrPolicy
 	}
-	raw, e := immutableFile("/superso/build-policy.json", 48<<10)
+	evidence, e := nativeAssignment(ctx)
 	if e != nil {
 		return p, nil, e
 	}
-	var policy SignedPolicy
-	if decodeEnvelope(raw, &policy) != nil {
-		return p, nil, ErrPolicy
-	}
-	p, e = verifyPolicy(policy, ed25519.PublicKey(key), time.Now())
-	if e != nil || p.RuntimeID != boot.RuntimeKey || p.TargetAdapterSHA256 != boot.AdapterSHA256 || p.BuilderSHA256 != boot.BuilderSHA256 || p.Arch != runtime.GOARCH || p.ExpiresAt.After(boot.ExpiresAt) {
-		return p, nil, ErrPolicy
+	p, e = detachedPolicy(evidence, request, r, boot, ed25519.PublicKey(key), time.Now())
+	if e != nil || p.Arch != runtime.GOARCH {
+		return Policy{}, nil, ErrPolicy
 	}
 	templates := map[string][]byte{}
 	for name, want := range p.Templates {
@@ -267,9 +263,8 @@ func (n nativeExecutor) run(ctx context.Context, s Step, cwd string, env []strin
 // RunGuest is the only execution entry. No alternate path, environment flag or
 // caller boolean can select the fake executor used by private unit fixtures.
 func RunGuest(ctx context.Context) error {
-	p, templates, e := loadGuestPolicy()
-	if e != nil {
-		return e
+	if guestBoundary() != nil {
+		return ErrUnavailable
 	}
 	// Control descriptors must be private pipes and must not survive exec into
 	// dependency tools/compilers. Enable Go's poller for inherited blocking pipes.
@@ -304,10 +299,9 @@ func RunGuest(ctx context.Context) error {
 	if e != nil {
 		return ErrSource
 	}
-	if p.BuildRootSHA256 != "" {
-		if e = verifyNativeBuilderAssignment(ctx, raw, r, p); e != nil {
-			return e
-		}
+	p, templates, e := loadGuestPolicy(ctx, raw, r)
+	if e != nil {
+		return e
 	}
 	if output.SetWriteDeadline(r.DeadlineAt) != nil {
 		return ErrUnavailable

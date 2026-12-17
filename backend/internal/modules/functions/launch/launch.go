@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/functions/artifact"
+	"superso.io/core/internal/modules/functions/buildpolicy"
 	g "superso.io/core/internal/modules/functions/guestbridge"
 	fn "superso.io/core/internal/modules/functions/runtime"
 	s "superso.io/core/internal/modules/functions/supervisor"
@@ -27,9 +28,11 @@ type Packet struct {
 	Signed       g.SignedAssignment `json:"assignment"`
 }
 type Issuer struct {
-	Engine *w.Store
-	KeyID  string
-	Key    ed25519.PrivateKey
+	BuildBootAuthority    ed25519.PublicKey
+	BuildPolicySignatures map[string][]byte
+	Engine                *w.Store
+	KeyID                 string
+	Key                   ed25519.PrivateKey
 }
 
 func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proof) (Packet, error) {
@@ -65,12 +68,14 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 		r.SourceManifestSHA256 = artifact.Digest(manifest)
 		b := g.Binding{JobID: id, LeaseID: l.LeaseID, SourceID: r.SourceID, BuildID: r.BuildID, Generation: l.Generation, Kind: j.Kind, ProjectID: j.ProjectID, Environment: j.Environment, FunctionID: j.FunctionID, RuntimeKey: j.RuntimeKey, ImageSHA256: j.Runtime.ImageDigest, AdapterSHA256: j.Runtime.AdapterDigest, Deadline: l.DeadlineAt, DeploymentID: j.DeploymentID, ExecutionID: j.ExecutionID, ExecutionAttemptID: l.ExecutionAttemptID}
 		var request any
+		var detached *buildpolicy.Policy
 		var variables map[string]string
 		if j.Kind == "build" {
 			if j.BuildProfile == nil || a.ManifestSHA256 != r.SourceManifestSHA256 {
 				return w.ErrUnavailable
 			}
 			policy := j.BuildProfile.Policy.Offline
+			detached = &policy
 			b.BuilderSHA256 = policy.BuilderSHA256
 			b.ImageSHA256 = policy.BuildRootSHA256
 			r.BuildProfileSHA256 = j.BuildProfileDigest
@@ -117,7 +122,7 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 				request = g.AdapterRequest{Protocol: fn.Protocol, ExecutionID: *j.ExecutionID, ExecutionAttemptID: *l.ExecutionAttemptID, LeaseID: l.LeaseID, Attempt: number, Deadline: b.Deadline, Input: a.Input, Context: c}
 			}
 		}
-		out, err = i.sign(b, r, request, variables)
+		out, err = i.signEnvelope(b, r, request, variables, detached)
 		return err
 	})
 	if e != nil {
@@ -126,6 +131,24 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 	return out, nil
 }
 func (i *Issuer) sign(b g.Binding, r s.Request, request any, variables map[string]string) (Packet, error) {
+	return i.signEnvelope(b, r, request, variables, nil)
+}
+func (i *Issuer) signEnvelope(b g.Binding, r s.Request, request any, variables map[string]string, admitted *buildpolicy.Policy) (Packet, error) {
+	var policy json.RawMessage
+	if admitted != nil {
+		p := *admitted
+		envelope, e := buildpolicy.Resolve(p, i.BuildBootAuthority, i.BuildPolicySignatures)
+		if e != nil || p.BuildRootSHA256 != b.ImageSHA256 || p.BuilderSHA256 != b.BuilderSHA256 || p.RuntimeID != b.RuntimeKey || p.TargetAdapterSHA256 != b.AdapterSHA256 || !p.ExpiresAt.After(b.Deadline) || time.Now().Before(p.NotBefore) {
+			return Packet{}, w.ErrUnavailable
+		}
+		policy, e = json.Marshal(envelope)
+		if e != nil {
+			return Packet{}, w.ErrUnavailable
+		}
+	}
+	if (b.Kind == "build") != (admitted != nil) {
+		return Packet{}, w.ErrUnavailable
+	}
 	raw, e := json.Marshal(request)
 	if e != nil {
 		return Packet{}, e
@@ -137,7 +160,7 @@ func (i *Issuer) sign(b g.Binding, r s.Request, request any, variables map[strin
 	b.Nonce = hex.EncodeToString(nonce)
 	b.RequestSHA256 = artifact.Digest(raw)
 	r.RequestSHA256 = b.RequestSHA256
-	payload, e := json.Marshal(g.Assignment{Binding: b, Request: raw})
+	payload, e := json.Marshal(g.BuilderEnvelope{Assignment: g.Assignment{Binding: b, Request: raw}, Policy: policy})
 	if e != nil {
 		return Packet{}, e
 	}
@@ -146,6 +169,12 @@ func (i *Issuer) sign(b g.Binding, r s.Request, request any, variables map[strin
 		return Packet{}, e
 	}
 	packet := Packet{LogVariables: variables, Request: r, Signed: g.SignedAssignment{KeyID: i.KeyID, Payload: payload, Signature: ed25519.Sign(i.Key, msg)}}
+	if b.Kind == "build" {
+		wire, e := json.Marshal(packet.Signed)
+		if e != nil || len(wire) > g.MaxBuilderAssignmentBytes {
+			return Packet{}, w.ErrUnavailable
+		}
+	}
 	packet.Seal = ed25519.Sign(i.Key, packet.message())
 	if _, e = packet.Verify(map[string]ed25519.PublicKey{i.KeyID: i.Key.Public().(ed25519.PublicKey)}); e != nil {
 		return Packet{}, e
