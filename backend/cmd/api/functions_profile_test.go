@@ -138,7 +138,7 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 	address := addr.Addr().String()
 	addr.Close()
 	hash := strings.Repeat("e", 64)
-	p := na.Profile{DocumentEvents: process, Stage: "staging", ControlAddress: address, GatewayAddress: "127.0.0.1:9443", GatewayFingerprint: hash, Deployment: uuid.New(), ReceiptDirectory: dir, PhysicalSocket: peer, PolicySocket: role, PhysicalIssuer: public()["k"], PolicyIssuer: pub, ControlTLS: fixtureTransport(t), GatewayTLS: fixtureTransport(t), ActiveID: "k", Replay: ring(), Input: ring(), Operations: ring(), Wrapping: ring(), SecretMAC: secret(), AssignmentSeed: secret(), CapabilitySeed: secret(), ReceiptKeys: public(), BuildKeys: public(), ArtifactKeys: public(), ScanKeys: public(), ReadinessKeys: public(), BuildDigest: hash, ScanDigest: hash, ReadinessDigest: hash, Slots: map[string]int{"build": 1, "execution": 1, "readiness": 1}, TransferSlots: 1, Rate: 1, SweepSeconds: 1}
+	p := na.Profile{DocumentEvents: process, Stage: "staging", ControlAddress: address, GatewayAddress: "127.0.0.1:9443", GatewayFingerprint: hash, Deployment: uuid.New(), ReceiptDirectory: dir, PhysicalSocket: peer, PolicySocket: role, PhysicalIssuer: public()["k"], PolicyIssuer: pub, ControlTLS: fixtureTransport(t), GatewayTLS: fixtureTransport(t), ActiveID: "k", Replay: ring(), Input: ring(), Operations: ring(), Wrapping: ring(), SecretMAC: secret(), AssignmentSeed: secret(), CapabilitySeed: secret(), ReceiptKeys: public(), VerifierKeys: public(), BuildKeys: public(), ArtifactKeys: public(), ScanKeys: public(), ReadinessKeys: public(), BuildDigest: hash, ScanDigest: hash, ReadinessDigest: hash, Slots: map[string]int{"build": 1, "execution": 1, "readiness": 1}, TransferSlots: 1, Rate: 1, SweepSeconds: 1}
 	signer := ed25519.NewKeyFromSeed(secret())
 	p.BuildBootAuthority = signer.Public().(ed25519.PublicKey)
 	engineHash, _ := bp.PolicySHA256("javascript", "amd64")
@@ -160,7 +160,26 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 		t.Fatal(e)
 	}
 	if rehearsal {
+		// Existing profiles with no build trust or artifact reviews remain usable.
+		disabled := p
+		disabled.Slots = map[string]int{"execution": 1, "readiness": 1, "build": 0}
+		disabled.BuildBootAuthority, disabled.BuildPolicyApprovals, disabled.VerifierKeys = nil, nil, nil
+		old, err := json.Marshal(disabled)
+		oldPath := filepath.Join(dir, "disabled")
+		if err != nil || os.WriteFile(oldPath, old, 0600) != nil {
+			t.Fatal("disabled fixture")
+		}
+		h := sha256.Sum256(old)
+		if _, e := na.ReadProfile(oldPath, hex.EncodeToString(h[:]), "staging"); e != nil {
+			t.Fatal("disabled profile", e)
+		}
 		for _, change := range []func(*na.Profile){
+			func(q *na.Profile) { *q = disabled; q.ArtifactReviews = true },
+			func(q *na.Profile) { q.Slots = disabled.Slots; q.VerifierKeys = nil },
+			func(q *na.Profile) { q.VerifierKeys = nil },
+			func(q *na.Profile) { q.VerifierKeys = map[string]ed25519.PublicKey{"alias": q.ReceiptKeys["k"]} },
+			func(q *na.Profile) { q.VerifierKeys = q.ScanKeys },
+			func(q *na.Profile) { q.VerifierKeys = q.ArtifactKeys },
 			func(q *na.Profile) { q.BuildPolicyApprovals = nil; q.BuildBootAuthority = nil },
 			func(q *na.Profile) { q.BuildBootAuthority = public()["k"] },
 			func(q *na.Profile) {

@@ -150,3 +150,30 @@ func (s *Store) objectReceipt(receipt Signed, want ObjectSpec, now time.Time) (O
 	}
 	return got, nil
 }
+
+// IndependentVerifiers rejects a shared signing identity even when relabelled.
+// IDs are local to their own ring. Never fall back to a gateway receipt key.
+func IndependentVerifiers(verifiers map[string]ed25519.PublicKey, others ...map[string]ed25519.PublicKey) bool {
+	if len(verifiers) == 0 || len(verifiers) > 128 {
+		return false
+	}
+	seen := make(map[[ed25519.PublicKeySize]byte]bool, len(verifiers))
+	for id, k := range verifiers {
+		if id == "" || len(id) > 128 || len(k) != ed25519.PublicKeySize {
+			return false
+		}
+		key := [ed25519.PublicKeySize]byte(k)
+		if key == [ed25519.PublicKeySize]byte{} || seen[key] {
+			return false
+		}
+		seen[key] = true
+	}
+	for _, ring := range others {
+		for _, k := range ring {
+			if len(k) != ed25519.PublicKeySize || seen[[ed25519.PublicKeySize]byte(k)] {
+				return false
+			}
+		}
+	}
+	return true
+}

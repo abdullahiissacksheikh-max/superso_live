@@ -49,3 +49,23 @@ The supervised loop dispatches external root development document creates, selec
 Execution and readiness jobs retain the deployed version's BuildID as artifact ancestry. Their success adapters receive that identity unchanged. Both require complete deployment, version, configuration, build, source and artifact identifiers, a qualified runtime and matching source and artifact IDs on the original lease. Execution ownership remains bound to the attempt, readiness to its deployment. The engine authenticates the sealed claim, rechecks current state and verifies profiles before dispatch. The readiness adapter separately requires the signed readiness-complete decision.
 
 TestSuccessMuxUsesOneOriginalKindAndExistingSQLTransaction models the hydrated deployment fields with a disposable SQL transaction and tracked adapters. TestSuccessMuxRejectsIncompleteOrChangedDeploymentLineage covers malformed identities, lease mismatch and runtime revocation. Neither test simulates independent host qualification. No public SDK or skill contract changed.
+
+## Build verifier enrollment
+
+The private profile requires a nonempty `VerifierKeys` map when build slots,
+build boot authority, detached build policies or artifact reviews are configured.
+Use the public Ed25519 key of the independent artifact verifier under its
+enrolled ID. Pin that same pair as `Artifacts.Verifier` and
+`Artifacts.VerifierID` on the policy authority for detached reviews.
+Keep receipt, verifier, manifest, scanner, readiness and admission signing
+identities separate, including every retained key. Use `ReceiptKeys` only
+for gateway custody receipts. Remove any verifier previously enrolled in
+that ring. If a signing key served both purposes, enroll separate replacements
+and review affected in-flight work and historical receipt dependencies before
+transition. Do not reassign a key by renaming its ID.
+
+Recompute the private profile SHA-256 and obtain fresh independent control
+approval before restarting a build-enabled candidate. Profiles with build
+trust and reviews disabled can still omit the verifier ring. Version
+publication always fails closed without that ring. No database migration or
+public JS, Flutter or skill changes are required.

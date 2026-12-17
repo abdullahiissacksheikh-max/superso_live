@@ -86,6 +86,11 @@ func New(c Config) (*Assembly, error) {
 			return fail()
 		}
 	}
+	if c.PoolSlots["build"] > 0 || c.VerifierKeys != nil {
+		if !buildplane.IndependentVerifiers(c.VerifierKeys, c.ReceiptKeys, c.ArtifactKeys, c.BuildPolicyKeys, c.ScanKeys, c.ReadinessKeys) {
+			return fail()
+		}
+	}
 	slots := make(map[string]int, 3)
 	if len(c.PoolSlots) != 3 {
 		return fail()
@@ -112,7 +117,7 @@ func New(c Config) (*Assembly, error) {
 	a.ArtifactCustody = &custody.Artifacts{DB: c.DB, Objects: objects}
 	a.BrokerResults = &custody.BrokerResults{DB: c.DB, Objects: objects}
 	a.LogCustody = &custody.Logs{DB: c.DB, Objects: objects}
-	a.Buildplane = &buildplane.Store{DB: c.DB, Gateway: c.Gateway, GatewayKeys: copyKeys(c.ReceiptKeys), Policies: c.BuildPolicies, PolicyKeys: copyKeys(c.BuildPolicyKeys), AdmissionPolicySHA256: c.BuildAdmissionSHA256, ArtifactKeys: copyKeys(c.ArtifactKeys)}
+	a.Buildplane = &buildplane.Store{DB: c.DB, Gateway: c.Gateway, GatewayKeys: copyKeys(c.ReceiptKeys), VerifierKeys: copyKeys(c.VerifierKeys), Policies: c.BuildPolicies, PolicyKeys: copyKeys(c.BuildPolicyKeys), AdmissionPolicySHA256: c.BuildAdmissionSHA256, ArtifactKeys: copyKeys(c.ArtifactKeys)}
 	a.Artifacts = &artifactclosure.Store{DB: c.DB, Engine: a.Engine, Publisher: a.ArtifactCustody, Scanner: c.Scanner, Sealer: c.Sealer, ScanKeys: copyKeys(c.ScanKeys), ScanPolicySHA256: c.ScanPolicySHA256, Buildplane: a.Buildplane, Transfers: budget}
 	mux, err := NewSuccessesMux(c.DB, buildSuccesses{a.Artifacts}, a.Results, c.Readiness)
 	if err != nil {

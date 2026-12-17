@@ -30,6 +30,8 @@ import (
 // Profile is a private, stage-specific service credential, never a dashboard
 // setting. The approved digest is supplied independently by the service unit.
 type Profile struct {
+	VerifierKeys map[string]ed25519.PublicKey `json:",omitempty"`
+
 	BuildBootAuthority                                            ed25519.PublicKey      `json:",omitempty"`
 	BuildPolicyApprovals                                          []buildpolicy.Detached `json:",omitempty"`
 	BrokerProfiles                                                bool                   `json:",omitempty"`
@@ -129,7 +131,8 @@ func (p Profile) valid() bool {
 			return false
 		}
 	}
-	if p.Slots["build"] > 0 || p.BuildBootAuthority != nil || p.BuildPolicyApprovals != nil {
+	buildConfigured := p.Slots["build"] > 0 || p.BuildBootAuthority != nil || p.BuildPolicyApprovals != nil
+	if buildConfigured {
 		if !distinct(p.BuildBootAuthority) {
 			return false
 		}
@@ -168,7 +171,11 @@ func (p Profile) valid() bool {
 			return false
 		}
 	}
-	for _, ring := range []map[string]ed25519.PublicKey{p.ReceiptKeys, p.BuildKeys, p.ArtifactKeys, p.ScanKeys, p.ReadinessKeys} {
+	public := []map[string]ed25519.PublicKey{p.ReceiptKeys, p.BuildKeys, p.ArtifactKeys, p.ScanKeys, p.ReadinessKeys}
+	if buildConfigured || p.ArtifactReviews || p.VerifierKeys != nil {
+		public = append(public, p.VerifierKeys)
+	}
+	for _, ring := range public {
 		if !validKeys(ring) {
 			return false
 		}
@@ -258,7 +265,7 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 		return out, w.ErrUnavailable
 	}
 	services := Config{DB: db, TLS: control, TransferSlots: p.TransferSlots, PoolSlots: p.Slots, Replay: replay, DeploymentQualifier: policy,
-		ReceiptKeys: p.ReceiptKeys, BuildPolicyKeys: p.BuildKeys, ArtifactKeys: p.ArtifactKeys, ScanKeys: p.ScanKeys, ReadinessKeys: p.ReadinessKeys,
+		ReceiptKeys: p.ReceiptKeys, VerifierKeys: p.VerifierKeys, BuildPolicyKeys: p.BuildKeys, ArtifactKeys: p.ArtifactKeys, ScanKeys: p.ScanKeys, ReadinessKeys: p.ReadinessKeys,
 		BuildAdmissionSHA256: p.BuildDigest, ScanPolicySHA256: p.ScanDigest, ReadinessPolicySHA256: p.ReadinessDigest, BuildPolicies: policy, Scanner: policy, Sealer: policy, InputMAC: mac, WrappingKeys: policy,
 		LogAuthority: sp.LeasePolicy{Proof: proof, Purpose: "capture"}, SecretAuthority: sp.LeasePolicy{Proof: proof, Purpose: "secrets"},
 		CapabilityVerifier: caps, CapabilitySigner: caps, BrokerPolicy: policy, OperationFingerprints: ops, Readiness: policy}

@@ -35,7 +35,7 @@ func fresh(issued, expires, now, deadline time.Time) bool {
 func (s *Store) inspectAndSeal(ctx context.Context, tx *sql.Tx, sc Scope, obj accounting.Object, expected *Register) (buildplane.ArtifactCandidate, Inspection, error) {
 	var empty buildplane.ArtifactCandidate
 	var zero Inspection
-	if !available(s.Scanner) || !available(s.Sealer) || s.Scanner.Database() != s.DB || s.Sealer.Database() != s.DB || len(s.ScanKeys) == 0 || !validDigest(s.ScanPolicySHA256) || s.Buildplane == nil || s.Buildplane.DB != s.DB || len(s.Buildplane.ArtifactKeys) == 0 || len(s.Buildplane.GatewayKeys) == 0 {
+	if !available(s.Scanner) || !available(s.Sealer) || s.Scanner.Database() != s.DB || s.Sealer.Database() != s.DB || len(s.ScanKeys) == 0 || !validDigest(s.ScanPolicySHA256) || s.Buildplane == nil || s.Buildplane.DB != s.DB || len(s.Buildplane.ArtifactKeys) == 0 || len(s.Buildplane.GatewayKeys) == 0 || !buildplane.IndependentVerifiers(s.Buildplane.VerifierKeys, s.Buildplane.GatewayKeys, s.Buildplane.ArtifactKeys, s.Buildplane.PolicyKeys, s.ScanKeys) {
 		return empty, zero, ErrUnavailable
 	}
 	if e := s.current(ctx, tx, sc); e != nil {
@@ -110,7 +110,7 @@ func (s *Store) inspectAndSeal(ctx context.Context, tx *sql.Tx, sc Scope, obj ac
 	if json.Unmarshal(inspection.Provenance, &original) != nil {
 		return empty, zero, ErrUnavailable
 	}
-	if signed(candidate.Verification, s.Buildplane.GatewayKeys, "superso.functions.verified-build-artifact/1", &v) != nil || signed(candidate.ObjectReceipt, s.Buildplane.GatewayKeys, "superso.functions.private-object/1", &o) != nil {
+	if signed(candidate.Verification, s.Buildplane.VerifierKeys, "superso.functions.verified-build-artifact/1", &v) != nil || signed(candidate.ObjectReceipt, s.Buildplane.GatewayKeys, "superso.functions.private-object/1", &o) != nil {
 		return empty, zero, ErrUnavailable
 	}
 	now, e = dbNow(ctx, tx)

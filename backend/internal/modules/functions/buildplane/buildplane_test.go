@@ -613,7 +613,19 @@ func TestBuildRevocationTenantDenialAndRunningCancelHold(t *testing.T) {
 	}
 }
 
+func (f *fixture) verifierKey(t *testing.T) ed25519.PrivateKey {
+	t.Helper()
+	public, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Same ID in independent namespaces exercises key material separation.
+	f.s.VerifierKeys = map[string]ed25519.PublicKey{"fixture-key": public}
+	return private
+}
+
 type fakeArtifactVerifier struct {
+	verifierKey                                   ed25519.PrivateKey
 	f                                             *fixture
 	source                                        Source
 	artifactKey                                   ed25519.PrivateKey
@@ -648,7 +660,7 @@ func (v *fakeArtifactVerifier) Verify(_ context.Context, c BuildCompletion, id u
 		verified.LeaseID = uuid.New()
 	}
 	b, _ := json.Marshal(verified)
-	return ArtifactCandidate{ObjectReceipt: v.f.g.receipt(spec), Verification: Signed{KeyID: "fixture-key", Payload: b, Signature: ed25519.Sign(v.f.g.key, append([]byte("superso.functions.verified-build-artifact/1\x00"), b...))}, Manifest: raw, ManifestKeyID: "fixture-artifact", ManifestSignature: signature}, nil
+	return ArtifactCandidate{ObjectReceipt: v.f.g.receipt(spec), Verification: Signed{KeyID: "fixture-key", Payload: b, Signature: ed25519.Sign(v.verifierKey, append([]byte("superso.functions.verified-build-artifact/1\x00"), b...))}, Manifest: raw, ManifestKeyID: "fixture-artifact", ManifestSignature: signature}, nil
 }
 func bytesToHex(b byte) string { return string(bytes.Repeat([]byte{b}, 64)) }
 func (f *fixture) simulatedClaim(t *testing.T, b Build) (BuildCompletion, persistence.LeaseIdentity, []byte) {
@@ -689,7 +701,7 @@ func TestSimulatedArtifactVerificationGateAndTransactionalVersion(t *testing.T) 
 	if e != nil {
 		t.Fatal(e)
 	}
-	v := &fakeArtifactVerifier{f: f, source: source, artifactKey: key}
+	v := &fakeArtifactVerifier{f: f, source: source, artifactKey: key, verifierKey: f.verifierKey(t)}
 	f.s.ArtifactKeys = map[string]ed25519.PublicKey{"fixture-artifact": pub}
 	fenced := persistence.New(f.s.DB)
 	// No real artifact verifier exists: the default must never publish a version.

@@ -158,7 +158,8 @@ type CommittedVersion struct {
 type Store struct {
 	DB                    *sql.DB
 	Gateway               Gateway
-	GatewayKeys           map[string]ed25519.PublicKey
+	GatewayKeys           map[string]ed25519.PublicKey // private object receipts only
+	VerifierKeys          map[string]ed25519.PublicKey // independently verified build artifacts only
 	Policies              PolicyAttestor
 	PolicyKeys            map[string]ed25519.PublicKey
 	AdmissionPolicySHA256 string

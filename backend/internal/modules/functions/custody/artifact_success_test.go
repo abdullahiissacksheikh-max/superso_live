@@ -64,8 +64,9 @@ func (s *artifactScanFixture) Scan(ctx context.Context, tx *sql.Tx, sc artifactc
 }
 
 type artifactSealFixture struct {
-	db  *sql.DB
-	key ed25519.PrivateKey
+	verifier ed25519.PrivateKey
+	db       *sql.DB
+	key      ed25519.PrivateKey
 }
 
 func (s *artifactSealFixture) Database() *sql.DB { return s.db }
@@ -83,7 +84,7 @@ func (s *artifactSealFixture) Seal(_ context.Context, _ *sql.Tx, sc artifactclos
 	if e != nil {
 		return buildplane.ArtifactCandidate{}, e
 	}
-	return buildplane.ArtifactCandidate{ObjectReceipt: receipt, Verification: signArtifactFixture(s.key, "fixture-artifact-seal", "superso.functions.verified-build-artifact/1", v), Manifest: append([]byte(nil), i.Manifest...), ManifestKeyID: "fixture-artifact-seal", ManifestSignature: sig}, nil
+	return buildplane.ArtifactCandidate{ObjectReceipt: receipt, Verification: signArtifactFixture(s.verifier, "fixture-verifier", "superso.functions.verified-build-artifact/1", v), Manifest: append([]byte(nil), i.Manifest...), ManifestKeyID: "fixture-artifact-seal", ManifestSignature: sig}, nil
 }
 
 type artifactPolicyFixture struct{ receipt buildplane.StoredPolicy }
@@ -177,16 +178,16 @@ func configureArtifactProviders(t *testing.T, f artifactFixture, sc artifactclos
 	t.Helper()
 	pub, key, _ := ed25519.GenerateKey(rand.Reader)
 	scanPub, scanKey, _ := ed25519.GenerateKey(rand.Reader)
-	keys := map[string]ed25519.PublicKey{"fixture-artifact-seal": pub}
-	for id, key := range f.s.Objects.ReceiptKeys {
-		keys[id] = key
+	verifierPublic, verifier, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
 	}
 	scanner := &artifactScanFixture{db: f.s.DB, key: scanKey, policy: digest([]byte("SIMULATED scanner policy"))}
 	f.closure.Scanner = scanner
-	f.closure.Sealer = &artifactSealFixture{db: f.s.DB, key: key}
+	f.closure.Sealer = &artifactSealFixture{db: f.s.DB, key: key, verifier: verifier}
 	f.closure.ScanKeys = map[string]ed25519.PublicKey{"fixture-scan": scanPub}
 	f.closure.ScanPolicySHA256 = scanner.policy
-	f.closure.Buildplane = &buildplane.Store{DB: f.s.DB, Gateway: f.s.Objects.Gateway, GatewayKeys: keys, Policies: artifactPolicyFixture{receipt: sc.Job.BuildProfile.Receipt}, PolicyKeys: testutil.TestOfflineBuildKeys(), AdmissionPolicySHA256: testutil.TestOfflineAdmissionSHA256(), ArtifactKeys: map[string]ed25519.PublicKey{"fixture-artifact-seal": pub}}
+	f.closure.Buildplane = &buildplane.Store{DB: f.s.DB, Gateway: f.s.Objects.Gateway, GatewayKeys: f.s.Objects.ReceiptKeys, VerifierKeys: map[string]ed25519.PublicKey{"fixture-verifier": verifierPublic}, Policies: artifactPolicyFixture{receipt: sc.Job.BuildProfile.Receipt}, PolicyKeys: testutil.TestOfflineBuildKeys(), AdmissionPolicySHA256: testutil.TestOfflineAdmissionSHA256(), ArtifactKeys: map[string]ed25519.PublicKey{"fixture-artifact-seal": pub}}
 	f.closure.Engine.Successes = f.closure
 	f.closure.Engine.Teardown = resultStop{}
 	f.closure.Engine.Metering = artifactMeterFixture{}
@@ -220,12 +221,26 @@ func TestArtifactRegisteredOutputNativeTerminalChargesExactIDOnce(t *testing.T) 
 	}
 }
 func TestArtifactBadScannerAndLateMetadataNeverRegister(t *testing.T) {
-	for _, mode := range []string{"wrong-lease", "expired", "revoke", "object-tamper"} {
+	for _, mode := range []string{"wrong-lease", "expired", "revoke", "object-tamper", "verifier-missing", "verifier-scan-overlap", "verifier-receipt-overlap", "verifier-manifest-substitution"} {
 		t.Run(mode, func(t *testing.T) {
 			f := setupArtifact(t)
 			raw, m, sc := artifactOutputFixture(t, f)
 			scanner := configureArtifactProviders(t, f, sc)
 			scanner.mode = mode
+			switch mode {
+			case "verifier-missing":
+				f.closure.Buildplane.VerifierKeys = nil
+			case "verifier-scan-overlap":
+				f.closure.Buildplane.VerifierKeys["alias"] = f.closure.ScanKeys["fixture-scan"]
+			case "verifier-receipt-overlap":
+				for _, k := range f.closure.Buildplane.GatewayKeys {
+					f.closure.Buildplane.VerifierKeys["alias"] = k
+					break
+				}
+			case "verifier-manifest-substitution":
+				sealer := f.closure.Sealer.(*artifactSealFixture)
+				sealer.verifier = sealer.key
+			}
 			ctx := context.Background()
 			if _, e := f.closure.Upload(ctx, f.peer, f.lease.JobID, artifactLeaseProof(f.lease), io.NopCloser(bytes.NewReader(raw))); e != nil {
 				t.Fatal(e)
