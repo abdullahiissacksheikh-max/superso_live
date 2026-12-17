@@ -34,7 +34,7 @@ const ArtifactPath = OutputDirectory + "/artifact.zip"
 const ManifestPath = OutputDirectory + "/manifest.json"
 
 type Policy = buildpolicy.Policy
-type SignedPolicy = buildpolicy.Detached
+type SignedPolicy buildpolicy.Detached
 type Step = buildpolicy.Step
 type StepObservation struct {
 	Name              string    `json:"name"`
