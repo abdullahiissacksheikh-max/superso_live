@@ -44,7 +44,7 @@ fi
 test -x /superso/guest-agent
 test -x /superso/adapter
 ulimit -n 64
-ulimit -u "$pids"
+# util-linux prlimit works with dash as well as BusyBox. Set both hard and soft caps.
 # The separately qualified vsock agent creates adapter descriptors3/4. It must
 # accept exactly one trusted supervisor exchange, never expose worker authority.
-exec /usr/bin/setpriv --reuid 10000 --regid 10000 --clear-groups --no-new-privs /superso/guest-agent /superso/adapter
+exec /usr/bin/prlimit --nproc="$pids:$pids" -- /usr/bin/setpriv --reuid 10000 --regid 10000 --clear-groups --no-new-privs /superso/guest-agent /superso/adapter
