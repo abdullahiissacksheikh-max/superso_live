@@ -19,21 +19,17 @@ import (
 // created but no explicit duration is supplied. Zero means no expiry.
 const StageGrantDuration = 0
 
-// StartStageGrantSweeper starts a background goroutine that expires temporary
-// stage grants. The goroutine runs for the lifetime of the process.
-func (s *MediaServices) StartStageGrantSweeper() {
-	go func() {
-		t := time.NewTicker(10 * time.Second)
-		defer t.Stop()
-		for range t.C {
-			s.sweepStageGrants(context.Background())
-		}
-	}()
+// RunStageGrantSweeper joins the API worker lifecycle.
+func (s *MediaServices) RunStageGrantSweeper(ctx context.Context) {
+	runExpiry(ctx, 10*time.Second, s.sweepStageGrants)
 }
 
 // SweepStageGrantsOnce is a test helper that runs one sweep synchronously.
 // The testing.TB parameter prevents accidental use in production code.
-func (s *MediaServices) SweepStageGrantsOnce(tb interface{ Helper(); Logf(string, ...any) }) {
+func (s *MediaServices) SweepStageGrantsOnce(tb interface {
+	Helper()
+	Logf(string, ...any)
+}) {
 	tb.Helper()
 	s.sweepStageGrants(context.Background())
 }

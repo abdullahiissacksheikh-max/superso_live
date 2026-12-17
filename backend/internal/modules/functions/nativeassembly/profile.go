@@ -180,6 +180,18 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 	if err != nil {
 		return out, err
 	}
+	// Document dispatch locks trigger and function rows FOR SHARE. A role
+	// with SELECT alone would start successfully and then fail every sweep.
+	// Check the actual lock projection without reading or locking tenant rows.
+	if p.DocumentEvents {
+		rows, e := db.QueryContext(ctx, `SELECT t.id,t.revision,f.id
+ FROM functions_triggers t JOIN functions_functions f
+ ON f.id=t.function_id AND f.project_id=t.project_id AND f.environment=t.environment
+ WHERE false FOR SHARE OF t,f`)
+		if e != nil || rows.Close() != nil {
+			return out, w.ErrUnavailable
+		}
+	}
 	physical, e := sp.Connect(p.ReceiptDirectory, p.PhysicalSocket, p.Deployment, p.PhysicalIssuer)
 	if e != nil {
 		return out, e
