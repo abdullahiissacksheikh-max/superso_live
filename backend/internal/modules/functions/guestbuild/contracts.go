@@ -6,7 +6,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"io"
 	"time"
@@ -35,10 +34,7 @@ const ArtifactPath = OutputDirectory + "/artifact.zip"
 const ManifestPath = OutputDirectory + "/manifest.json"
 
 type Policy = buildpolicy.Policy
-type SignedPolicy struct {
-	Payload   json.RawMessage `json:"payload"`
-	Signature []byte          `json:"signature"`
-}
+type SignedPolicy buildpolicy.Detached
 type Step = buildpolicy.Step
 type StepObservation struct {
 	Name              string    `json:"name"`

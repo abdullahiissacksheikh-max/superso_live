@@ -21,6 +21,7 @@ import (
 	"superso.io/core/internal/database"
 	core "superso.io/core/internal/migrations"
 	admin "superso.io/core/internal/modules/admin/migrations"
+	bp "superso.io/core/internal/modules/functions/buildpolicy"
 	"superso.io/core/internal/modules/functions/cursor"
 	"superso.io/core/internal/modules/functions/migrations"
 	"superso.io/core/internal/modules/functions/migrations/testutil"
@@ -138,6 +139,12 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 	addr.Close()
 	hash := strings.Repeat("e", 64)
 	p := na.Profile{DocumentEvents: process, Stage: "staging", ControlAddress: address, GatewayAddress: "127.0.0.1:9443", GatewayFingerprint: hash, Deployment: uuid.New(), ReceiptDirectory: dir, PhysicalSocket: peer, PolicySocket: role, PhysicalIssuer: public()["k"], PolicyIssuer: pub, ControlTLS: fixtureTransport(t), GatewayTLS: fixtureTransport(t), ActiveID: "k", Replay: ring(), Input: ring(), Operations: ring(), Wrapping: ring(), SecretMAC: secret(), AssignmentSeed: secret(), CapabilitySeed: secret(), ReceiptKeys: public(), BuildKeys: public(), ArtifactKeys: public(), ScanKeys: public(), ReadinessKeys: public(), BuildDigest: hash, ScanDigest: hash, ReadinessDigest: hash, Slots: map[string]int{"build": 1, "execution": 1, "readiness": 1}, TransferSlots: 1, Rate: 1, SweepSeconds: 1}
+	signer := ed25519.NewKeyFromSeed(secret())
+	p.BuildBootAuthority = signer.Public().(ed25519.PublicKey)
+	engineHash, _ := bp.PolicySHA256("javascript", "amd64")
+	body, _ := json.Marshal(bp.Policy{Schema: bp.PolicySchemaV2, BudgetSchema: bp.BudgetV3, RuntimeID: "node-test", Language: "javascript", OS: "linux", Arch: "amd64", EnginePolicySHA256: engineHash, BuilderSHA256: hash, BuildRootSHA256: strings.Repeat("d", 64), TargetAdapterSHA256: hash, TargetRuntimeImageSHA256: hash, EvidenceSHA256: hash, CacheInventorySHA256: hash, NotBefore: time.Now().UTC().Add(-time.Minute), ExpiresAt: time.Now().UTC().Add(time.Hour), Tools: map[string]string{"/superso/bin/node": hash, "/superso/bin/npm": hash}, Templates: map[string]string{}})
+	p.BuildPolicyApprovals = []bp.Detached{{Payload: body, Signature: ed25519.Sign(signer, append([]byte(bp.PolicySchemaV2+"\x00"), body...))}}
+
 	if rehearsal {
 		p.TriggerInput, p.HTTPInput, p.DocumentInput = ring(), ring(), ring()
 		p.HTTPTransport = na.HTTPTransport{Socket: filepath.Join(dir, "events"), Slots: 2, Connections: 4, Attempts: 20, MaxBytes: 2 << 20}
@@ -154,6 +161,11 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 	}
 	if rehearsal {
 		for _, change := range []func(*na.Profile){
+			func(q *na.Profile) { q.BuildPolicyApprovals = nil; q.BuildBootAuthority = nil },
+			func(q *na.Profile) { q.BuildBootAuthority = public()["k"] },
+			func(q *na.Profile) {
+				q.BuildPolicyApprovals = append(q.BuildPolicyApprovals, q.BuildPolicyApprovals[0])
+			},
 			func(q *na.Profile) { q.TriggerInput = nil; q.HTTPInput = nil; q.HTTPTransport = na.HTTPTransport{} },
 			func(q *na.Profile) { q.DocumentEvents = false },
 			func(q *na.Profile) { q.DocumentInput = q.HTTPInput },
@@ -167,7 +179,7 @@ func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, pro
 			}
 			h := sha256.Sum256(invalid)
 			if _, e := na.ReadProfile(badPath, hex.EncodeToString(h[:]), "staging"); e == nil {
-				t.Fatal("accepted disconnected or shared document key")
+				t.Fatal("accepted invalid native approval or document key")
 			}
 		}
 	}

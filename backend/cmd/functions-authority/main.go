@@ -300,11 +300,13 @@ func run(ctx context.Context, c config) error {
 }
 
 func main() {
-	if len(os.Args) == 3 && (os.Args[1] == "prepare" || os.Args[1] == "assemble-control") || len(os.Args) == 2 && os.Args[1] == "assemble" {
+	if len(os.Args) == 3 && (os.Args[1] == "prepare" || os.Args[1] == "assemble-control" || os.Args[1] == "assemble-build-policy") || len(os.Args) == 2 && os.Args[1] == "assemble" {
 		var data []byte
 		var e error
 		if os.Args[1] == "prepare" {
 			data, e = prepare(os.Stdin, os.Args[2])
+		} else if os.Args[1] == "assemble-build-policy" {
+			data, e = assemblePolicy(os.Stdin, os.Args[2], time.Now())
 		} else if os.Args[1] == "assemble-control" {
 			data, e = assembleControl(os.Stdin, os.Args[2])
 		} else {

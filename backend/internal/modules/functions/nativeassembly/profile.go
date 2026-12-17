@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"superso.io/core/internal/modules/functions/broker"
 	"superso.io/core/internal/modules/functions/brokercap"
+	"superso.io/core/internal/modules/functions/buildpolicy"
 	"superso.io/core/internal/modules/functions/custody"
 	"superso.io/core/internal/modules/functions/deployments"
 	"superso.io/core/internal/modules/functions/gatewayrpc"
@@ -29,11 +30,13 @@ import (
 // Profile is a private, stage-specific service credential, never a dashboard
 // setting. The approved digest is supplied independently by the service unit.
 type Profile struct {
-	BrokerProfiles                                                bool              `json:",omitempty"`
-	ArtifactReviews                                               bool              `json:",omitempty"`
-	LauncherReadiness                                             bool              `json:",omitempty"`
-	LauncherEOF                                                   bool              `json:",omitempty"`
-	DocumentInput                                                 map[string][]byte `json:",omitempty"`
+	BuildBootAuthority                                            ed25519.PublicKey      `json:",omitempty"`
+	BuildPolicyApprovals                                          []buildpolicy.Detached `json:",omitempty"`
+	BrokerProfiles                                                bool                   `json:",omitempty"`
+	ArtifactReviews                                               bool                   `json:",omitempty"`
+	LauncherReadiness                                             bool                   `json:",omitempty"`
+	LauncherEOF                                                   bool                   `json:",omitempty"`
+	DocumentInput                                                 map[string][]byte      `json:",omitempty"`
 	HTTPTransport                                                 HTTPTransport
 	DocumentEvents                                                bool `json:",omitempty"`
 	Stage, ControlAddress, GatewayAddress, GatewayFingerprint     string
@@ -123,6 +126,14 @@ func (p Profile) valid() bool {
 	}
 	for _, key := range [][]byte{p.PhysicalIssuer, p.PolicyIssuer, p.SecretMAC, p.AssignmentSeed, p.CapabilitySeed} {
 		if !distinct(key) {
+			return false
+		}
+	}
+	if p.Slots["build"] > 0 || p.BuildBootAuthority != nil || p.BuildPolicyApprovals != nil {
+		if !distinct(p.BuildBootAuthority) {
+			return false
+		}
+		if _, e := buildpolicy.Approvals(p.BuildBootAuthority, p.BuildPolicyApprovals, time.Now()); e != nil {
 			return false
 		}
 	}
@@ -251,7 +262,7 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 		BuildAdmissionSHA256: p.BuildDigest, ScanPolicySHA256: p.ScanDigest, ReadinessPolicySHA256: p.ReadinessDigest, BuildPolicies: policy, Scanner: policy, Sealer: policy, InputMAC: mac, WrappingKeys: policy,
 		LogAuthority: sp.LeasePolicy{Proof: proof, Purpose: "capture"}, SecretAuthority: sp.LeasePolicy{Proof: proof, Purpose: "secrets"},
 		CapabilityVerifier: caps, CapabilitySigner: caps, BrokerPolicy: policy, OperationFingerprints: ops, Readiness: policy}
-	cfg := RuntimeConfig{Services: services, AssignmentPolicy: policy, AssignmentKeyID: p.ActiveID, AssignmentKey: ed25519.NewKeyFromSeed(p.AssignmentSeed), Activation: policy.Activate, Secrets: secret, Grants: policy.Grants,
+	cfg := RuntimeConfig{BuildBootAuthority: p.BuildBootAuthority, BuildPolicyApprovals: p.BuildPolicyApprovals, Services: services, AssignmentPolicy: policy, AssignmentKeyID: p.ActiveID, AssignmentKey: ed25519.NewKeyFromSeed(p.AssignmentSeed), Activation: policy.Activate, Secrets: secret, Grants: policy.Grants,
 		Deployments: &deployments.Store{DB: db, Validator: policy, ProfileKeys: p.ReadinessKeys, AdmissionPolicySHA256: p.ReadinessDigest}}
 	data := sp.DataPlane{Proof: proof}
 	gateway := gatewayrpc.Client{Address: p.GatewayAddress, ServerFingerprint: p.GatewayFingerprint, TLS: client, Policy: data, KeyPolicy: data, Quota: data, ReceiptKeys: p.ReceiptKeys}

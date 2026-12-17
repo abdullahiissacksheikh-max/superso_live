@@ -98,15 +98,11 @@ func guestBoot() (BootProfile, error) {
 	if e != nil || len(key) != ed25519.PublicKeySize {
 		return p, ErrUnavailable
 	}
-	raw, e := fixedFile("/superso/boot-profile.json", 24<<10)
+	cmdline, e := os.ReadFile("/proc/cmdline")
 	if e != nil {
-		return p, e
-	}
-	var signed SignedBootProfile
-	if exact(raw, &signed, "payload", "signature") != nil {
 		return p, ErrUnavailable
 	}
-	p, e = VerifyBootProfile(signed, ed25519.PublicKey(key), time.Now())
+	p, e = poolProfile(cmdline, key, time.Now(), fixedFile)
 	if e != nil {
 		return p, e
 	}
