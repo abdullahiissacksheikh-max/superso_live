@@ -28,6 +28,12 @@ type PolicyInput struct {
 // command cannot sign, register, or install the returned policy.
 func prepare(r io.Reader, purpose string) ([]byte, error) {
 	raw, e := io.ReadAll(io.LimitReader(r, (256<<10)+1))
+	if purpose == "build-policy" {
+		if e != nil {
+			return nil, denied
+		}
+		return policyMessage(raw, time.Now())
+	}
 	if e == nil && len(raw) <= 4096 && purpose == "control" {
 		return prepareControl(bytes.TrimSpace(raw))
 	}

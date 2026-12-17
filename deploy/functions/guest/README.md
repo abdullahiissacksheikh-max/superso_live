@@ -175,7 +175,7 @@ Node and Python expose call(operation_id, action, resource, input) on the handle
 
 ## Image contract for the closure candidate
 
-Install the selected language's entry.sh as the immutable executable /superso/adapter. Pin its digest and the entire image including runtime and modules. Node uses /usr/bin/node and /superso/adapter.mjs for JS and compiled TS. Python uses /usr/bin/python3 -I -B and /superso/adapter.py. Go and Dart exec /app/runner from the verified drive. Include /superso/build-policy.json and the pinned templates /superso/templates/go-main.go, dart-main.dart and dart-function-context.dart from go/main.go, dart/bin/runner.dart and dart/lib/function_context.dart in the corresponding build image. Do not include compile fixtures as user handlers.
+Install the selected language's entry.sh as the immutable executable /superso/adapter. Pin its digest and the entire image including runtime and modules. Node uses /usr/bin/node and /superso/adapter.mjs for JS and compiled TS. Python uses /usr/bin/python3 -I -B and /superso/adapter.py. Go and Dart exec /app/runner from the verified drive. Include only the pinned templates /superso/templates/go-main.go, dart-main.dart and dart-function-context.dart from go/main.go, dart/bin/runner.dart and dart/lib/function_context.dart in the corresponding build image. Do not include compile fixtures as user handlers.
 
 Execution only uses W11 bootstrap on vsock 5002 before the child starts. Read assigned variables from /run/superso/variables.json and assigned version bytes from /run/superso/secrets/ALIAS. These files never change loader environment. Do not log values. Use a unique canonical operation UUID for each intended side effect and reuse it only for exact replay. The host chooses all authorization.
 
@@ -186,3 +186,15 @@ Execution only uses W11 bootstrap on vsock 5002 before the child starts. Read as
 ### Shared application root
 
 Install util-linux /usr/bin/prlimit and /usr/bin/setpriv. Init applies the hard and soft process cap before dropping privileges. Verify the guest process limits at boot. Build uses its own immutable root and signed build profile at /superso/boot-profile.json. The target image contains both /superso/boot-profile.json for execution and /superso/boot-profile.readiness.json for readiness, independently signed against the same adapter and runtime. Install both before measuring the target root once. Pin this one digest for readiness and execution. Only the supervisor's single superso.pool kernel argument selects a file. Missing profiles and cross-role signatures fail closed. Regenerate and requalify images when either profile changes.
+
+### Detached build policy
+
+Do not embed a signature over the final disk digest in the disk itself. First measure the immutable build and target images. Construct canonical buildpolicy.Policy V2 with those digests and the reviewed builder, tools, templates, cache inventory, engine policy, evidence and validity. Use Go json.Marshal without a trailing newline. The independent boot authority checks every input against its own approved manifest. In a fresh private review directory with noclobber enabled run
+
+    functions-authority prepare build-policy < policy.json > policy.msg
+
+Have the independent authority sign those exact bytes with the Ed25519 boot key. Only the public response travels back. Use canonical compact JSON fields in order Policy (the original object), Authority (base64 raw public key), Signature (base64 detached signature). Verify against the previously enrolled SHA-256 of the raw boot public key.
+
+    functions-authority assemble-build-policy "$BOOT_PUBLIC_SHA256" < response.json > verified-policy.json
+
+Check exit status and nonempty output before use. Import BuildBootAuthority and BuildPolicyApprovals into the reviewed private native profile before approval. For multiple policies require the same pinned boot authority and retain each distinct verified envelope. Regenerate the native profile digest and obtain fresh approval. Never distribute a private signer. The issuer rechecks the exact admitted policy and binds its envelope to the original assignment. The builder checks the signed assignment from fd5 and the independent policy against the actual build root binding and exact fd3 request. Roll out matching Core, agent, launcher and builder versions together. Keep builds disabled until independent image and host qualification passes.
