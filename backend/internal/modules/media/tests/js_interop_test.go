@@ -143,7 +143,13 @@ func interopPause(ctx context.Context, m interopIPCManifest, deadline time.Time)
 	}
 }
 func interopSiblingTransfer(ctx context.Context, cfg []byte, dir string) ([]byte, error) {
-	if len(cfg) > 32768 || !filepath.IsAbs(dir) || filepath.Dir(dir) != interopSiblingRoot || !strings.HasPrefix(filepath.Base(dir), "attempt-") {
+	return interopTransferUnder(ctx, cfg, dir, interopSiblingRoot)
+}
+
+// Only pure FIFO tests supply a private scratch root. The actual browser
+// rendezvous is always pinned to the reviewed supervisor path above.
+func interopTransferUnder(ctx context.Context, cfg []byte, dir, root string) ([]byte, error) {
+	if len(cfg) > 32768 || !filepath.IsAbs(dir) || filepath.Dir(dir) != root || !strings.HasPrefix(filepath.Base(dir), "attempt-") {
 		return nil, interopFixedError()
 	}
 	resolved, resolveErr := filepath.EvalSymlinks(dir)
