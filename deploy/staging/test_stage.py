@@ -87,9 +87,11 @@ class Stage(unittest.TestCase):
                 'IPAddressAllow=localhost', 'LimitCORE=0'):
                 self.assertIn(item,unit)
             self.assertEqual(unit.count('ExecStart='),1)
-            roles='superso-functions-authority@physical.service superso-functions-authority@policy.service superso-functions-artifact-gateway.service'
+            roles='superso-functions-authority@stg-physical.service superso-functions-authority@stg-policy.service superso-functions-artifact-gateway.service'
             for dependency in ('After=', 'Requisite='):
                 self.assertIn(dependency+roles,unit.splitlines())
+            for old in ('@physical.service', '@policy.service', 'sfn-stg-observers'):
+                self.assertNotIn(old,unit)
             self.assertNotIn('Requires=superso-functions-',unit)
             for invalid in ('','0'*64,'F'*64,'1'*63,'1'*64+'\nUser=root',True):
                 out=Path(temp)/'bad'
