@@ -409,12 +409,19 @@ func (c config) verifiedStop(root *os.Root, q sp.Request) (obs.Stop, error) {
 		return obs.Stop{}, denied
 	}
 	s, e := obs.Read(root, pin.Key, q.Binding)
-	if e != nil || s.Stage != c.Stage || s.Deployment != c.Deployment || s.Certificate != p.CertificateFingerprint ||
+	if e != nil || !matchesStop(s, b, pin, c.Stage, c.Deployment) {
+		return obs.Stop{}, denied
+	}
+	return s, nil
+}
+func matchesStop(s obs.Stop, b sp.Physical, pin obs.Pin, stage string, deployment uuid.UUID) bool {
+	p := b.Peer
+	if b.Job.BuildID == nil || b.Job.SourceID == nil || pin.Pool != p.Pool || pin.Runtime != b.Job.RuntimeKey || s.Stage != stage || s.Deployment != deployment || s.Certificate != p.CertificateFingerprint ||
 		s.Pool != p.Pool || s.Runtime != pin.Runtime || s.ProjectID != b.Job.ProjectID || s.FunctionID != b.Job.FunctionID ||
 		s.JobID != b.Job.ID || s.LeaseID != b.Lease.LeaseID || s.Generation != b.Lease.Generation || s.BuildID != *b.Job.BuildID || s.SourceID != *b.Job.SourceID ||
 		!sameID(s.ExecutionID, b.Job.ExecutionID) || !sameID(s.ApplicationDeployment, b.Job.DeploymentID) ||
 		!sameID(s.AttemptID, b.Lease.ExecutionAttemptID) {
-		return obs.Stop{}, denied
+		return false
 	}
-	return s, nil
+	return true
 }
