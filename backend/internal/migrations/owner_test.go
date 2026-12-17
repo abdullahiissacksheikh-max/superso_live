@@ -95,5 +95,21 @@ func TestOwnerRuntimeGrants(t *testing.T) {
 	exec(ddl, "REVOKE SELECT ON api_keys FROM PUBLIC")
 	exec(ddl, "REVOKE INSERT ON admins,admin_access_audit FROM superso_stage_local")
 	check(true, false)
+	check(false, false) // Empty database with correct grants.
+	exec(ddl, `INSERT INTO admins(username,email,full_name,password_hash,role,status)
+ VALUES ('owner','owner@example.invalid','Fixture Owner','unused','super_admin','active')`)
+	check(false, false) // Missing bootstrap receipt.
+	exec(ddl, `INSERT INTO admin_access_audit(actor_id,target_id,action)
+ SELECT id,id,'super_admin_bootstrapped' FROM admins WHERE username='owner'`)
 	check(false, true)
+	for _, change := range []string{
+		"status='inactive'", "status='banned'", "role='developer'",
+		"deactivated_at=now()", "must_change_password=true",
+	} {
+		exec(ddl, "UPDATE admins SET "+change+" WHERE username='owner'")
+		check(false, false)
+		exec(ddl, `UPDATE admins SET role='super_admin',status='active',
+ deactivated_at=NULL,must_change_password=false WHERE username='owner'`)
+		check(false, true)
+	}
 }

@@ -78,5 +78,19 @@ SELECT c.relname,a.attname,has_column_privilege(c.oid,a.attnum,'SELECT'),
 	if rows.Err() != nil || len(want) != 0 {
 		return ErrLedger
 	}
+	// A closed portal must have a usable account and a completed enrollment.
+	// This role can read only the audit action. The release custodian must
+	// separately verify the actor and target match the approved owner.
+	if !setup {
+		var ready bool
+		if err := tx.QueryRowContext(ctx, `
+SELECT EXISTS (SELECT FROM public.admins
+               WHERE role='super_admin' AND status='active'
+                 AND deactivated_at IS NULL AND NOT must_change_password)
+   AND EXISTS (SELECT FROM public.admin_access_audit
+               WHERE action='super_admin_bootstrapped')`).Scan(&ready); err != nil || !ready {
+			return ErrLedger
+		}
+	}
 	return nil
 }
