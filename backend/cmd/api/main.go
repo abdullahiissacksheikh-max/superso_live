@@ -190,7 +190,11 @@ func main() {
 	// Verify before installing any services. Only cmd/migrate may apply DDL.
 	functionsEnabled := functionsControlEnabled()
 	allMigrations := startupMigrations(functionsEnabled)
+	ownerSetupDigest := os.Getenv("SUPER_ADMIN_SETUP_SHA256")
 	checkSchema := func(ctx context.Context) error {
+		if limited {
+			return migrations.CheckOwnerRuntime(ctx, db.DB, cfg.AppEnv, allMigrations, ownerSetupDigest != "")
+		}
 		return migrations.CheckRuntime(ctx, db.DB, cfg.AppEnv, false, allMigrations)
 	}
 	if err := checkSchema(context.Background()); err != nil {
@@ -297,7 +301,7 @@ func main() {
 	}
 	api := app.Group("/api/v1")
 	registerOwner := func() {
-		if err := adminHandler.RegisterOwnerSetup(api, db, os.Getenv("SUPER_ADMIN_SETUP_SHA256")); err != nil {
+		if err := adminHandler.RegisterOwnerSetup(api, db, ownerSetupDigest); err != nil {
 			slog.Error("invalid owner setup configuration", "error", err)
 			os.Exit(1)
 		}
