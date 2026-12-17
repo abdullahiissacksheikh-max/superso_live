@@ -167,6 +167,15 @@ func exerciseProfile(t *testing.T, process, rehearsal bool) {
 	}
 	t.Setenv("FUNCTIONS_NATIVE_PROFILE_FILE", path)
 	t.Setenv("FUNCTIONS_NATIVE_PROFILE_SHA256", pin)
+	if err := os.Chmod(path, 0440); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := na.ReadProfile(path, pin, "staging"); err == nil {
+		t.Fatal("group-readable profile accepted")
+	}
+	if err := os.Chmod(path, 0400); err != nil {
+		t.Fatal(err)
+	}
 	t.Setenv("SUPERSO_BACKGROUND_WORKERS", "management")
 	if validateNativeProfile("staging") == nil {
 		t.Fatal("management-only worker selection enabled native Functions")

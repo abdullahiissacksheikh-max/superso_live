@@ -45,9 +45,10 @@ class Stage(unittest.TestCase):
                 'After=superso-stg-index.service', 'Requires=superso-stg-index.service',
                 'ConditionPathExists=/etc/superso/staging/runtime-approved/'+revision,
                 'AssertPathExists=/etc/superso/staging/functions-approved/'+revision+'/'+pin,
-                'LoadCredential=functions.profile:/etc/superso/staging/functions/'+revision+'/'+pin+'.profile',
+                'TemporaryFileSystem=/run/superso-stg-native:ro,mode=0755',
+                'BindReadOnlyPaths=/etc/superso/staging/functions/'+revision+'/'+pin+'.profile:/run/superso-stg-native/profile',
                 'SupplementaryGroups=superso-authority-client', 'SupplementaryGroups=superso-stg-index',
-                'FUNCTIONS_NATIVE_RUNTIME_ENABLED=true ', 'FUNCTIONS_NATIVE_PROFILE_FILE=%d/functions.profile ',
+                'FUNCTIONS_NATIVE_RUNTIME_ENABLED=true ', 'FUNCTIONS_NATIVE_PROFILE_FILE=/run/superso-stg-native/profile ',
                 'FUNCTIONS_NATIVE_PROFILE_SHA256='+pin+' ', 'BIND_ADDRESS=127.0.0.1 ',
                 'SUPERSO_BACKGROUND_WORKERS=management,infrastructure ', 'IPAddressDeny=any',
                 'IPAddressAllow=localhost', 'LimitCORE=0'):

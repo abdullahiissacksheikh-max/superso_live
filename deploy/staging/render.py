@@ -97,8 +97,12 @@ RestartSec=5
             if native_pin is not None:
                 workers+=',infrastructure'
                 unit+='SupplementaryGroups=superso-authority-client\nLimitCORE=0\n'
-                unit+=f'LoadCredential=functions.profile:{CFG}/functions/{rev}/{native_pin}.profile\n'
-                cmd+=' FUNCTIONS_NATIVE_RUNTIME_ENABLED=true FUNCTIONS_NATIVE_PROFILE_FILE=%d/functions.profile'
+                # Preserve strict owner-only mode. An ACL grant on a systemd
+                # credential can set group bits and cause ReadProfile to refuse it.
+                root='/run/superso-stg-native'
+                unit+=f'TemporaryFileSystem={root}:ro,mode=0755\n'
+                unit+=f'BindReadOnlyPaths={CFG}/functions/{rev}/{native_pin}.profile:{root}/profile\n'
+                cmd+=f' FUNCTIONS_NATIVE_RUNTIME_ENABLED=true FUNCTIONS_NATIVE_PROFILE_FILE={root}/profile'
                 cmd+=f' FUNCTIONS_NATIVE_PROFILE_SHA256={native_pin}'
             cmd+=f' BIND_ADDRESS=127.0.0.1 PORT=18080 DATABASE_EXPECTED_HOST=127.0.0.1 SUPERSO_BACKGROUND_WORKERS={workers} SUPERSO_INDEX_WORKER_SOCKET=/run/superso-stg-index/index.sock'
         else:
