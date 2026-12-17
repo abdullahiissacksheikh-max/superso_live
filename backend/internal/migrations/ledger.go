@@ -206,6 +206,12 @@ func CheckRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all
 			return ErrLedger
 		}
 	}
+	// The AFTER INSERT trigger on projects runs as the calling role and
+	// writes only the fence's project_id. Honor a column-only grant.
+	if !media && (tx.QueryRowContext(ctx, `SELECT NOT has_any_column_privilege('public.projects','INSERT')
+ OR has_column_privilege('public.db_collection_project_fences','project_id','INSERT')`).Scan(&ok) != nil || !ok) {
+		return ErrLedger
+	}
 	if media && (tx.QueryRowContext(ctx, `SELECT NOT has_any_column_privilege('public.admins','SELECT,INSERT,UPDATE') AND NOT has_table_privilege('public.admins','DELETE,TRUNCATE')
  AND NOT has_any_column_privilege('public.api_keys','SELECT,INSERT,UPDATE') AND NOT has_table_privilege('public.api_keys','DELETE,TRUNCATE')
  AND has_table_privilege('public.media_worker_events','SELECT') AND has_table_privilege('public.media_worker_events','INSERT')
