@@ -198,3 +198,17 @@ Have the independent authority sign those exact bytes with the Ed25519 boot key.
     functions-authority assemble-build-policy "$BOOT_PUBLIC_SHA256" < response.json > verified-policy.json
 
 Check exit status and nonempty output before use. Import BuildBootAuthority and BuildPolicyApprovals into the reviewed private native profile before approval. For multiple policies require the same pinned boot authority and retain each distinct verified envelope. Regenerate the native profile digest and obtain fresh approval. Never distribute a private signer. The issuer rechecks the exact admitted policy and binds its envelope to the original assignment. The builder checks the signed assignment from fd5 and the independent policy against the actual build root binding and exact fd3 request. Roll out matching Core, agent, launcher and builder versions together. Keep builds disabled until independent image and host qualification passes.
+
+## Single-use guest shutdown
+
+The guest agent runs as Linux PID 1 after the initialization chain. Returning from
+global init can panic Linux even after a valid result. After the single exchange
+closes its streams, PID 1 parks on both success and error. It accepts no further
+assignments. A parked process is never a success signal. The host must validate
+the result, enforce its own deadline, terminate the VM and confirm cleanup.
+Keep the independent service time limit and control-group kill enabled even
+when the host client fails. Non-init invocations retain exit codes 0 and 78.
+
+Changing the agent changes the measured image. Rebuild, measure, approve and
+qualify both images before use. Never reuse a previous image admission.
+The wire format and both SDK contracts remain unchanged.
