@@ -1,0 +1,30 @@
+{
+  "id": "GATEWAY-REFERENCE-PHASE1-IMPLEMENTATION-DECISION",
+  "updated_at": "2026-12-12T12:48:29.453396+00:00",
+  "decision_owner": "/root",
+  "independent_design_review": "REVIEW-GATEWAY-REFERENCE-POSITIVE-DESIGN.md",
+  "status": "approved for bounded positive-only implementation",
+  "supersedes_scope": "Operations plan negative/physical-guard/settlement constructor applies only to future erasure milestone; this decision defines a separate conservative phase1",
+  "requirements": [
+    "Implement existing gateway.CoreReferenceOracle only; exact State Reachable/Held/Unknown, nil admission/live counts always, never Unreferenced",
+    "Fixed explicit nonpayload SQL projections only; no SELECT fullrows, source manifests, sealed claims/tokens or secret/payload columns; no negative completeness claim",
+    "Mandatory current sameDB maintenance-purpose policy using provided transaction; no default/owner/guest fallback; trusted policy noCommit/mutation contract",
+    "Project UPDATE before Ledger.LockScope then object UPDATE and bounded projected references/holds; no global fence acquired afterproject",
+    "Pre/post policy+callback fixed-projection equality, current DBclock/deadline, callbackonce; error/cancel/panic rollback; no automatic retry",
+    "No exported raw-TX accessor, context authority issuer or generic CurrentAccess marker reuse; callback child context cancels on exit, phase1 exposes no physical quota/erasure authority",
+    "New exact SQL fixtures must not call held sourceguard, originalclaim/cipherAuth, assembly/W10 or any held acceptance; trusted static object metadata only",
+    "All selected Go tests use-vet=off; currentcustodyvet remains held, no rerun/package relocation/alternate analyzer; full component approval cannotbeclaimed"
+  ],
+  "owned_new_files": [
+    "backend/internal/modules/functions/custody/gateway_reference.go",
+    "backend/internal/modules/functions/custody/gateway_reference_test.go",
+    "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_README.md",
+    "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_EVIDENCE.json"
+  ],
+  "prohibited": [
+    "No existing shared source edits or schema migration",
+    "No physicalfile/gateway object deletion, charge release, erasure signing, loop startup or activation",
+    "No host/Production/shareddatabase/paidprovider operations",
+    "No held collection retrieval or sameacceptance rerun"
+  ]
+}

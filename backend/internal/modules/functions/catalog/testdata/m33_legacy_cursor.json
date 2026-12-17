@@ -1,0 +1,19 @@
+{
+  "provenance": "Actual preextension pageCursor json.Marshal + existing cursor.Signer.Seal, synthetic test-only key/scope; captured before production edits",
+  "old_catalog_sha256": "89e47f1f82fe4e60ef47fe8213bb0840a24e0b755692f7a1723d15efeb618ac2",
+  "synthetic_key_hex": "7171717171717171717171717171717171717171717171717171717171717171",
+  "original_payload": {
+    "snapshot": "2026-12-10T12:00:00.123456Z",
+    "t": "2026-12-09T12:00:00.123456Z",
+    "i": "10000000-0000-4000-8000-000000000001",
+    "Owner": "20000000-0000-4000-8000-000000000001",
+    "Project": "30000000-0000-4000-8000-000000000001",
+    "Function": "40000000-0000-4000-8000-000000000001",
+    "Kind": "executions",
+    "Status": "",
+    "Search": "",
+    "Sort": "-created_at",
+    "Environment": ""
+  },
+  "original_token": "eyJzbmFwc2hvdCI6IjIwMjYtMTItMTBUMTI6MDA6MDAuMTIzNDU2WiIsInQiOiIyMDI2LTEyLTA5VDEyOjAwOjAwLjEyMzQ1NloiLCJpIjoiMTAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwiT3duZXIiOiIyMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJQcm9qZWN0IjoiMzAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwiRnVuY3Rpb24iOiI0MDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJLaW5kIjoiZXhlY3V0aW9ucyIsIlN0YXR1cyI6IiIsIlNlYXJjaCI6IiIsIlNvcnQiOiItY3JlYXRlZF9hdCIsIkVudmlyb25tZW50IjoiIn0.Iv5VzpU4YazZpe9hZycnWuPJmv8HBTD3q4rm2AVYOpE"
+}

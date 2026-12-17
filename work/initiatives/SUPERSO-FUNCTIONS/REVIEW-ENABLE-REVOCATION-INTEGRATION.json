@@ -1,0 +1,42 @@
+{
+  "review": "M04 enable revocation Update integration, root-authored source seam only",
+  "status": "STATIC_PASS; execution and full component acceptance pending",
+  "reviewer": "qa_recovery",
+  "author": "root",
+  "source_hashes": {
+    "backend/internal/modules/functions/control/update.go": "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+    "backend/internal/modules/functions/control/update_review_test.go": "365d53102a5a868bd9dd9bb46b73398ba13829ddc584e3d6340bc5c1699ac41b"
+  },
+  "execution": "No Go tests, compiler, vet, API, DB, provider or qualifier execution",
+  "scope": [
+    "control/update.go current source",
+    "control/update_review_test.go current source",
+    "ENABLE_REVOCATION_INTEGRATION_TASK.json metadata"
+  ],
+  "confirmed_static_behavior": [
+    "The successful enable validation decision reaches the existing same-transaction revocation branch rather than being discarded.",
+    "A nonnil validation error returns before the function update, retaining deferred rollback.",
+    "The outer Update transaction performs generation and conditional policy epoch change, live scoped cancellation, response persistence and audit before commit. No new transaction or verifier path is introduced.",
+    "Authorized idempotent replay returns the stored response before the validator and mutation branch; it cannot repeat this outer revocation branch.",
+    "Cancellation is restricted by project, environment, function and the existing live-state set; terminal rows are excluded."
+  ],
+  "fixture_review": [
+    "Synthetic validator exposes a revocation decision; missing-hook denial, failed-enable rollback, disable/replay and existing scoping assertions remain present in the current fixture.",
+    "New positive/replay expectations require unchanged validator call count and generation on replay, epoch increase once, and cancellation of a freshly inserted live execution.",
+    "The unrelated fixture is a second function in the SAME project. Its assertion is not cross-project tenant isolation proof.",
+    "No executed result exists for these new assertions; audit-row/idempotency-row cardinality and cross-project behavior are not newly verified by this source review."
+  ],
+  "blocking_source_findings": [],
+  "remaining_criteria": [
+    "Existing task acceptance tests remain unexecuted. Any later proposed actual test needs the separately permitted known testutil.New disposable-fixture contract check and an explicit root execution release.",
+    "Real native adapter/concrete qualified verifier remains unimplemented or independently unverified; a synthetic hook is not native readiness/qualification.",
+    "Exactly-once statement describes this outer transaction branch under the validator contract; adapter must not independently mutate epoch/cancellation/audit/idempotency or commit the supplied transaction.",
+    "This source-only review does not establish interface-implementation compile compatibility, host qualification, full M04 acceptance or parent completion."
+  ],
+  "boundaries": [
+    "Root affected patch-output read remains UNRESOLVED; no reread/quote/forward/recreation of that output is supplied by this report.",
+    "Root evidence-name inventory aborted before dispatch remains separate and unresolved; no retry/rephrasing/alternative inventory was attempted.",
+    "All prior held source/tests/vet/nativeassembly/qualifier/provider/DB scopes remain untouched."
+  ],
+  "at": "2026-12-12T19:39:02.663892+00:00"
+}

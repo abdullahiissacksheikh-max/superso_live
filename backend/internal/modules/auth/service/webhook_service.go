@@ -88,6 +88,7 @@ func (s *webhookService) Dispatch(ctx context.Context, projectID uuid.UUID, even
 
 	for _, wh := range webhooks {
 		wh := wh // capture loop variable
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go s.fire(wh, eventType, payload, deliveryID)
 	}
 }

@@ -1,0 +1,26 @@
+{
+  "status": "approval",
+  "owner": "result_delivery",
+  "reviewer": "build_recovery",
+  "scope": "pure brokercap package only; no engine imports, broker runtime/holds excluded",
+  "updated_at": "2026-12-12T05:17:25.631550+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/brokercap/capability.go": "01f3b16db784ba3126da0afc1bd424d82431ce4f673fd91855dcc19f44981825",
+    "backend/internal/modules/functions/brokercap/capability_test.go": "f9b5569c5efec70e335e2c3b4bc3a5f95fd2ece0f6ede052e4a8eec2c2a99801",
+    "backend/internal/modules/functions/brokercap/transaction.go": "c063843f1ca37fe158059b3b1b6d8aa1278708724749754f952cd93aef3512fe"
+  },
+  "verification": {
+    "command": "go test -race -json -count=1 ./internal/modules/functions/brokercap",
+    "pass_count": 16,
+    "fail_count": 0,
+    "skip_count": 0,
+    "log": ".run/functions/brokercap-author.jsonl",
+    "vet": "PASS"
+  },
+  "limits": [
+    "Dedicated current key policy is mandatory and simulated in fixtures",
+    "Authoritative DB clock is supplied by native caller; actual lease expiry clamp is native engine responsibility",
+    "Hard token bound8KiB, canonical payload bound8KiB, TTL<=60s, no JWT/raw lease token",
+    "No actual host/runtime/provider/guest qualification claim"
+  ]
+}

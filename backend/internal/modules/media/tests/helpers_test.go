@@ -149,3 +149,11 @@ func wsStatus(t *testing.T, e *env, path string) int {
 	res.Body.Close()
 	return res.StatusCode
 }
+
+// trustedKey returns a server key the project owner marked as trusted.
+func trustedKey(t *testing.T, e *env, tn *tenant) string {
+	t.Helper()
+	key := insertKey(t, e, tn, `["read","write","delete"]`)
+	mustExec(t, e, `UPDATE api_keys SET trusted_server=TRUE WHERE project_id=$1 AND key_prefix=$2`, tn.ProjectID, key[:12])
+	return key
+}

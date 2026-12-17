@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '8.11.1' }
+def peer = System.getenv('PROBE_PEER')
+def engine = System.getenv('PROBE_ENGINE')
+android {
+    namespace 'io.superso.media.example'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.superso.media.codecprobe'
+        minSdk 30
+        targetSdk 35
+        versionCode 1
+        versionName '1'
+    }
+    sourceSets.main.java.srcDirs = ["$peer/android", "$peer/test/native/android"]
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation "io.flutter:flutter_embedding_debug:1.0.0-$engine"
+    implementation "io.flutter:arm64_v8a_debug:1.0.0-$engine"
+}

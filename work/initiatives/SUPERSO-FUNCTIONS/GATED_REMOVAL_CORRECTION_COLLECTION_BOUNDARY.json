@@ -1,0 +1,12 @@
+{
+  "updated_at": "2026-12-12T17:10:12.918345+00:00",
+  "status": "UNRESOLVED",
+  "lifecycle_status": "blocked",
+  "operation": "write_stdin collection of root session55076",
+  "underlying_gate": "DG10-R01 author correction synthetic true/defaultfalse removal tests and whole frontend app TypeScript",
+  "observed_response": "aborted before dispatch",
+  "reason": "UNKNOWN; no security or automatic approval reason supplied",
+  "action": "Do not poll session55076, collect saved result/log files, rerun, reassign or reconstruct this affected correction verification. Corrected source preserved but not approved. No broad app TypeScript that reexecutes held gate. Continue distinct source scopes/defensive tests excluding held gate.",
+  "prior_finding": "DG10-R01 accepted receipt unmounted by actual parent History refresh",
+  "correction": "Scoped parent-owned receipt outside refreshed resources; no correction test result claimed"
+}

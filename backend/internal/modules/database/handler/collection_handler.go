@@ -1,10 +1,12 @@
 package handler
 
 import (
+	"errors"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"superso.io/core/internal/authz"
 	"superso.io/core/internal/modules/database/dto"
 	"superso.io/core/internal/modules/database/errcontext"
 	dbErrors "superso.io/core/internal/modules/database/errors"
@@ -35,7 +37,7 @@ func (h *CollectionHandler) ListCollections(c *fiber.Ctx) error {
 		parentPath = &p
 	}
 
-	cols, err := h.svc.List(c.Context(), projectID, parentPath)
+	cols, err := h.svc.List(c.UserContext(), projectID, parentPath)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to list collections")
 	}
@@ -54,9 +56,9 @@ func (h *CollectionHandler) GetCollection(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	path := c.Params("*")
+	path := strings.Clone(c.Params("*"))
 
-	col, err := h.svc.Get(c.Context(), projectID, path)
+	col, err := h.svc.Get(c.UserContext(), projectID, path)
 	if err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "collection not found")
@@ -73,6 +75,10 @@ func (h *CollectionHandler) CreateCollection(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
+	actor, ok := c.Locals("admin_id").(uuid.UUID)
+	if !ok || actor == uuid.Nil {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 
 	var req dto.CreateCollectionRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -82,8 +88,16 @@ func (h *CollectionHandler) CreateCollection(c *fiber.Ctx) error {
 		req.Path = req.Name
 	}
 
-	col, err := h.svc.Create(c.Context(), projectID, req.Path, req.Name, req.ParentPath)
+	ctx := authz.WithMutationDetails(c.UserContext(), actor.String(), "collections.upsert", req.Path)
+	col, err := h.svc.Create(ctx, projectID, req.Path, req.Name, req.ParentPath)
 	if err != nil {
+		var coded interface {
+			HTTPStatus() int
+			ErrorCode() string
+		}
+		if errors.As(err, &coded) {
+			return response.CodedError(c, coded.HTTPStatus(), coded.ErrorCode(), "configuration mutation rejected")
+		}
 		var de *dbErrors.DatabaseError
 		if dbErrors.As(err, &de) {
 			return response.Error(c, de.StatusCode, de.Message)
@@ -100,7 +114,7 @@ func (h *CollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	path := c.Params("*")
+	path := strings.Clone(c.Params("*"))
 
 	developerID, ok := c.Locals("admin_id").(uuid.UUID)
 	if !ok || developerID == uuid.Nil {
@@ -112,7 +126,8 @@ func (h *CollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "confirmation_name is required")
 	}
-	if err := h.svc.PurgeOwned(c.Context(), projectID, developerID, path, req.ConfirmationName); err != nil {
+	ctx := authz.WithMutationDetails(c.UserContext(), developerID.String(), "collections.purge", path)
+	if err := h.svc.PurgeOwned(ctx, projectID, developerID, path, req.ConfirmationName); err != nil {
 		return adminDBError(c, err, "DeleteCollection", projectID)
 	}
 	return response.Success(c, fiber.StatusOK, "collection deleted", nil)
@@ -153,6 +168,13 @@ func isDBNotFound(err error) bool {
 // resource, so each call site passes its own label rather than deriving one
 // from the route pattern.
 func adminDBError(c *fiber.Ctx, err error, operation string, projectID uuid.UUID) error {
+	var coded interface {
+		HTTPStatus() int
+		ErrorCode() string
+	}
+	if errors.As(err, &coded) {
+		return response.CodedError(c, coded.HTTPStatus(), coded.ErrorCode(), "configuration mutation rejected")
+	}
 	details := errcontext.Build(c, operation, projectID.String(), "")
 	var de *dbErrors.DatabaseError
 	if dbErrors.As(err, &de) {

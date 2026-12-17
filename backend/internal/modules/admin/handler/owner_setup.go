@@ -29,7 +29,7 @@ func RegisterOwnerSetup(router fiber.Router, db *database.DB, configuredDigest s
 		return c.Next()
 	})
 	setup.Get("/", func(c *fiber.Ctx) error {
-		closed, err := repository.OwnerSetupClosed(c.Context(), db)
+		closed, err := repository.OwnerSetupClosed(c.UserContext(), db)
 		if err != nil {
 			return response.Error(c, 503, "Setup status unavailable")
 		}
@@ -61,7 +61,7 @@ func RegisterOwnerSetup(router fiber.Router, db *database.DB, configuredDigest s
 		if err != nil || len(proof) != 32 || subtle.ConstantTimeCompare(hash[:], digest) != 1 {
 			return response.Error(c, 403, "Setup authorization denied")
 		}
-		closed, err := repository.OwnerSetupClosed(c.Context(), db)
+		closed, err := repository.OwnerSetupClosed(c.UserContext(), db)
 		if err != nil {
 			return response.Error(c, 503, "Setup status unavailable")
 		}
@@ -75,7 +75,7 @@ func RegisterOwnerSetup(router fiber.Router, db *database.DB, configuredDigest s
 		if err != nil {
 			return response.Error(c, 500, "Setup could not be completed")
 		}
-		err = repository.CreateFirstOwner(c.Context(), db, req.RegisterRequest, passwordHash)
+		err = repository.CreateFirstOwner(c.UserContext(), db, req.RegisterRequest, passwordHash)
 		var pgErr *pgconn.PgError
 		switch {
 		case errors.Is(err, repository.ErrOwnerSetupClosed):

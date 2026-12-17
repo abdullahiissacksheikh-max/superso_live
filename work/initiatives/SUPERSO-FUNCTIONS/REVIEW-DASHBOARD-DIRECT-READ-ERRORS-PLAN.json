@@ -1,0 +1,19 @@
+{
+  "reviewer": "root",
+  "decision": "SCOPED_PLAN_PASS_STAGED_EXACT_SOURCE_RELEASE",
+  "updated_at": "2026-12-12T16:20:04.820105+00:00",
+  "plan_sha256": "1ec53da9c177f1d8bf34f8e4b06463ed5adba9ad78b62b3a9a85aeb4a65fb28f",
+  "choice": "AdditivepurecaptureProblem(error,staticfallback) factory; useAction/setError/run remainunchanged",
+  "stage_A": [
+    "shared.tsx factoryonly",
+    "FunctionsOverview.tsx presentationtuples/catches/renderonly",
+    "NEW direct-error-correlation.test.tsx"
+  ],
+  "stage_A_release": "Guideindependent126capturecompleteandfrozen; newsourceedits excludedfromthat snapshot",
+  "stage_B_C": "Designaccepted butseparateexactownershiprelease afterprecedingcapturefreeze; readsuccess/errorvisit/controllers andBlobURLfinally scopes perplan",
+  "limits": [
+    "PreserveonlyactualApiErrorvalidatedRID inthisUIphase; rawAxios/Blobtracegap remainsseparatetransportwork",
+    "No body/header/blob parsing orvalidation/transport/model/server/SDK change; no mutationrun/keyforreads",
+    "No hiddenproof/runtime/browser qualification bycomponenttests"
+  ]
+}

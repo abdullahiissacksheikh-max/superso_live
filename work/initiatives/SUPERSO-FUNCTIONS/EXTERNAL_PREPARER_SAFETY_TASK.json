@@ -1,0 +1,79 @@
+{
+  "id": "IMP10-11-EXTERNAL-PREPARER-SAFETY",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:15:04.274895+00:00",
+      "decision": "Independent source/correction review and30syntheticmethods24author+2unchangedroot+4newroot passed; exact5source hashes stable"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:15:04.274895+00:00",
+      "decision": "Bounded inertpreparer/synthetic safety criteria integrated. Actual retainedarchiveformat/platform compatibility separately pending; no build/stage/runtime claim."
+    }
+  ],
+  "ownership": [
+    "acceptance/functions-external/prepare.py",
+    "acceptance/functions-external/README.md",
+    "NEW acceptance/functions-external/test_prepare.py",
+    "work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_SAFETY_TASK.json",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_SAFETY_EVIDENCE.json"
+  ],
+  "scope": "Pure stdlib prebuilt-archive validation/planning and explicit fresh staging; no builds/subprocess/install",
+  "acceptance": [
+    "No import/default plan writes or subprocess",
+    "Approved bounded archive/layout/identity/path/ownership checks",
+    "Explicit --apply exclusive fresh staging only, reproducible manifest and relative dependencies",
+    "Synthetic pure unittest and independent review; real archives/build/platform gates remain separate"
+  ],
+  "restrictions": [
+    "No real candidate archive extraction/build/SDK command",
+    "No symlink traversal/overwrite/implicit Flutter create",
+    "No held acceptance/outputs/API recovery/credential reads"
+  ],
+  "review": "EP01/EP02 corrected; independent correction review pending",
+  "author_run": ".run/functions/external-preparer-author-i28xfrat",
+  "before_hashes": {
+    "prepare.py": "a1d0c27897994cfb00d67a201ed6f00892e42eb2680bc6ef15a2f0bce993169e",
+    "README.md": "0e198a7e593fe1b17325b53dfcb83a678c772e3a844ba39fa4220eb3f722d979"
+  },
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_SAFETY_EVIDENCE.json",
+    "sha256": "c80a601e3379b5dc4dab2d797357050a1e0aca3ba913f048005e12e2eea9027b",
+    "source": {
+      "acceptance/functions-external/prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+      "acceptance/functions-external/README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+      "acceptance/functions-external/test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c"
+    },
+    "correction_captures": [
+      {
+        "scope": "Author synthetic24 (includes original21)",
+        "capture": ".run/functions/external-preparer-author-i28xfrat/EP01-EP02-author.log",
+        "sha256": "ecae454a9edabd630294c0e9cd8c91446b5c52091f47a2b9aa88828a7b42c9b9",
+        "tests": 24,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "Author rerun of unchanged root2 regression fixtures",
+        "capture": ".run/functions/external-preparer-author-i28xfrat/EP01-EP02-unchanged-root.log",
+        "sha256": "cd211c7ced01db311df7986daa1596c90c9559007425c9aee7d2713425e9c0b0",
+        "tests": 2,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "correction": "EP01/EP02 strict JSON predecode depth/node bounds, finite numeric parsing and surrogate rejection; root exact two tests preserved",
+  "independent_reviewer": "root",
+  "independent_review": "REVIEW-EXTERNAL-PREPARER.json",
+  "updated_at": "2026-12-12T15:15:04.274895+00:00"
+}

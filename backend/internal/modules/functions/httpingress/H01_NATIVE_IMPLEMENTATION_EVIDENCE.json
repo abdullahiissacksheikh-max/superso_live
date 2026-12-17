@@ -1,0 +1,42 @@
+{
+  "task": "IMP16-NATIVE-HTTP-INGRESS",
+  "updated_at": "2026-12-12T08:40:00.052727+00:00",
+  "status": "in-progress",
+  "phase": "documentation-only implementation preparation; product source frozen",
+  "author": "build_recovery",
+  "approved_by": "root; five H01 engineering decisions received 2026-12-12",
+  "approved_decisions": [
+    "full canonical SignedEvent envelope mapped input <=256 KiB/depth32; no template/filter renderer",
+    "raw body <=320 KiB with exact raw HMAC",
+    "native SecretBinding/OpenSecret envelope and explicit HTTP-use current key policy",
+    "authenticated same-raw admitted replay Ack accepted:true",
+    "mandatory pre-auth body/inflight budget, committed attempt rate, current key and producer/worker qualification"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/H01_NATIVE_IMPLEMENTATION.md": "4404ba212880954d34181b64dd6cde2daa19a87e7b53919406ceefc81f2aa4fa"
+  },
+  "ownership": "new httpingress/native*, custody/http_ingress*, triggers/http_*, execution/trigger_http_* and tests/docs after explicit freeze release",
+  "held": [
+    "all Go/SQL/SDK/harness changes",
+    "nine schedule implementation files",
+    "main/control public route and header-budget composition",
+    "worker API"
+  ],
+  "remaining_integration_decisions": [
+    "review proposed mandatory positive <=1000 attempts per rolling60s operator resource cap and exact new-file interface names",
+    "root-owned preallocation global transport concurrency/body budget and source-header-hook composition",
+    "precise release of existing verifier constant/tests and signed_http qualification branch",
+    "actual mandatory HTTP producer/worker/current key providers"
+  ],
+  "verification": {
+    "new_tests_run": 0,
+    "new_servers_started": 0,
+    "implementation_verified": false,
+    "independent_review": "open"
+  },
+  "restrictions": [
+    "historical unknown rejected verification unresolved",
+    "nativeassembly independent verification blocked; no retry, inspection or indirect whole-backend tests"
+  ],
+  "preserved_evidence": "existing httpingress/IMPLEMENTATION_EVIDENCE.json pure-signature evidence unchanged"
+}

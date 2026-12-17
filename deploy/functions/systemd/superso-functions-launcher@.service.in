@@ -1,0 +1,47 @@
+# Unrendered and held pending measured Jailer and cgroup qualification.
+[Unit]
+Description=Functions local Jailer supervisor for worker UID %i
+AssertPathExists=/etc/superso-functions/launchers/%i/activation.json
+AssertPathExists=/etc/superso-functions/launchers/%i/activation.pub
+AssertPathExists=/dev/kvm
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=root
+Group=root
+UMask=0077
+RuntimeDirectory=sfn-launch-%i
+RuntimeDirectoryMode=0711
+ExecStart=/usr/libexec/superso/functions-launcher %i
+KillMode=control-group
+TimeoutStopSec=15s
+Restart=no
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=@QUALIFIED_JAILER_ONLY_CAPABILITIES@
+SystemCallFilter=@QUALIFIED_JAILER_ONLY_SYSCALLS@
+DevicePolicy=closed
+DeviceAllow=/dev/kvm rwm
+InaccessiblePaths=-/etc/superso-functions/development -/etc/superso-functions/staging -/etc/superso-functions/production
+ReadOnlyPaths=@PINNED_ASSET_ROOT@
+ReadWritePaths=@PRIVATE_EXECUTABLE_TMPFS_ROOT@ /sys/fs/cgroup/firecracker -@OBSERVATION_ROOT@
+LimitCORE=0
+LimitNOFILE=@QUALIFIED_ROLE_FD_LIMIT@
+TasksMax=@QUALIFIED_ROLE_HOST_TASK_LIMIT@
+MemoryMax=@MEASURED_ROLE_MEMORY_MAX@
+CPUQuota=@MEASURED_ROLE_CPU_QUOTA_PERCENT@
+StandardOutput=null
+StandardError=null

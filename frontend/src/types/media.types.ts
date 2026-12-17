@@ -155,8 +155,9 @@ export interface MediaSettings {
   stun_urls: string[] | null;
   turn_enabled: boolean;
   turn_url?: string;
-  turn_username?: string;
-  turn_credential?: string;
+  turn_configured: boolean;
+  turn_secret_configured: boolean;
+  e2ee_enabled: boolean;
   max_video_bitrate_kbps: number;
   max_audio_bitrate_kbps: number;
   default_resolution: string;
@@ -186,6 +187,9 @@ export interface UpdateSettingsRequest {
   turn_url?: string;
   turn_username?: string;
   turn_credential?: string;
+  turn_secret?: string;
+  max_minutes_per_month?: number;
+  e2ee_enabled?: boolean;
   max_video_bitrate_kbps?: number;
   max_audio_bitrate_kbps?: number;
   default_resolution?: string;
@@ -562,6 +566,92 @@ export interface SpeakerQueue {
   session_id: string;
   entries: SpeakerQueueEntry[];
   total: number;
+}
+
+// ── Capabilities (F04) ───────────────────────────────────────────────────────
+
+/** Feature flags returned by `GET /media/capabilities`. */
+export interface MediaCapabilityFeatures {
+  turn: boolean;
+  expiring_turn_credentials: boolean;
+  waiting_room: boolean;
+  breakout_rooms: boolean;
+  speaker_queue: boolean;
+  e2ee: boolean;
+  receiver_stats: boolean;
+}
+
+/** Numeric limits returned by `GET /media/capabilities`. */
+export interface MediaCapabilityLimits {
+  max_sessions: number;
+  max_publishers_per_session: number;
+  max_participants_per_session: number;
+  max_session_duration_sec: number;
+}
+
+/** Response from `GET /media/capabilities`. */
+export interface MediaCapabilities {
+  sfu_mode: string;
+  audio_codecs: string[];
+  video_codecs: string[];
+  extensions: string[];
+  features: MediaCapabilityFeatures;
+  limits: MediaCapabilityLimits;
+}
+
+// ── F12 — E2EE / RTMP / AI / SIP ────────────────────────────────────────────
+
+export interface E2EEKey {
+  id: string;
+  session_id: string;
+  participant_id: string;
+  epoch: number;
+  public_key: string;
+  algorithm: string;
+  created_at: string;
+}
+
+export type RtmpSourceState = 'idle' | 'connecting' | 'live' | 'ended' | 'error';
+
+export interface RtmpSource {
+  id: string;
+  session_id: string;
+  name: string;
+  stream_key_prefix: string;
+  state: RtmpSourceState;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AIJobState = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
+export type AIJobPurpose = 'transcription' | 'moderation' | 'sentiment' | 'summary';
+
+export interface AIJob {
+  id: string;
+  session_id: string;
+  purpose: AIJobPurpose;
+  provider: string;
+  state: AIJobState;
+  result_ref?: unknown;
+  error_message?: string;
+  metadata: unknown;
+  started_at?: string;
+  finished_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SipLegState = 'dialing' | 'ringing' | 'connected' | 'held' | 'ended' | 'failed';
+
+export interface SipLeg {
+  id: string;
+  session_id: string;
+  phone_number_masked: string;
+  direction: 'outbound' | 'inbound';
+  carrier_provider: string;
+  state: SipLegState;
+  created_at: string;
+  updated_at: string;
 }
 
 // ── Live feed (Server-Sent Events) ───────────────────────────────────────────

@@ -1,0 +1,389 @@
+{
+  "date": "2026-12-06",
+  "total_artifacts": 63,
+  "markdown_documents": 28,
+  "hash_exclusions": [
+    "ARTIFACT_MANIFEST.json",
+    "DOCUMENTATION_CHECKS.json"
+  ],
+  "entries": [
+    {
+      "path": "00_MASTER_MISSION.md",
+      "bytes": 5041,
+      "sha256": "0b5d9508c0b4f8212163f20227fcff5cb5850d7c5da3246d95269437f221f2ef",
+      "role": "research artifact"
+    },
+    {
+      "path": "01_TASK_STATUS.md",
+      "bytes": 14475,
+      "sha256": "f87d89d3f0fe2f518c9eabbe01f7d90343b756d860e1ed9e7ce482409219e7a2",
+      "role": "research artifact"
+    },
+    {
+      "path": "02_EXISTING_PLATFORM_AUDIT.md",
+      "bytes": 10900,
+      "sha256": "580d24c40c591d816f87e2f2a6fabca3fecdbb5855053b78473291d82be7cc91",
+      "role": "research artifact"
+    },
+    {
+      "path": "03_FUNCTIONS_ARCHITECTURE.md",
+      "bytes": 7021,
+      "sha256": "616b3af36f0a872e6f2c3a7ca441039d8115e8801ea6a9b52c1132196a954108",
+      "role": "research artifact"
+    },
+    {
+      "path": "04_END_TO_END_FUNCTIONS_DESIGN.md",
+      "bytes": 8069,
+      "sha256": "ac0a8dad8c80b3d793e36ff99524cc4adf5c606cdfa1cbb6302bbdd797b56bc3",
+      "role": "research artifact"
+    },
+    {
+      "path": "05_RUNTIME_AND_LANGUAGE_SUPPORT.md",
+      "bytes": 8295,
+      "sha256": "519f8e34fbddf9762dce5acb55d4139f4301ca4179d3342e7e840b9724fbe2ec",
+      "role": "research artifact"
+    },
+    {
+      "path": "06_BUILD_AND_DEPLOYMENT_ENGINE.md",
+      "bytes": 6181,
+      "sha256": "19361405beaaa5a185fc71514d97cc9f1513398b75827434e809680cfb4419e4",
+      "role": "research artifact"
+    },
+    {
+      "path": "07_EXECUTION_AND_TRIGGER_ENGINE.md",
+      "bytes": 8659,
+      "sha256": "3f0d3d1b88e30701f2b76ad46daf5d0dcd454f3312cd0ed4f4e98092c6ba9cdf",
+      "role": "research artifact"
+    },
+    {
+      "path": "08_DATABASE_SCHEMA.md",
+      "bytes": 75856,
+      "sha256": "4b7498e38a940bfab58081012bd22f583f05ef237d162d045e2be36a67d8895d",
+      "role": "research artifact"
+    },
+    {
+      "path": "09_API_ENDPOINTS_CONTRACT.md",
+      "bytes": 127572,
+      "sha256": "d81aed6e1b233a3517bc90ac81a4c2844f861b3bbf5c9103ad3d36ff1508f86b",
+      "role": "research artifact"
+    },
+    {
+      "path": "10_NPM_SDK_INTEGRATION.md",
+      "bytes": 7711,
+      "sha256": "840c04ce64cea5219b6df973dc6e5b04624fe5f760ebf2a8d652e0634d5231a8",
+      "role": "research artifact"
+    },
+    {
+      "path": "11_FLUTTER_SDK_INTEGRATION.md",
+      "bytes": 6785,
+      "sha256": "8b4d7ec77abe9eca16c8bec12f751af5ac9c64528f97faa9988c3477d66e4c5c",
+      "role": "research artifact"
+    },
+    {
+      "path": "12_DASHBOARD_UI_UX.md",
+      "bytes": 38047,
+      "sha256": "d4877c390a42907a62f0bd0fdc41a5f8e34baee556f3f87f65f9d07feae96829",
+      "role": "research artifact"
+    },
+    {
+      "path": "13_SECURITY_AND_ISOLATION.md",
+      "bytes": 5797,
+      "sha256": "710eadf30f4f78cbd1e825cce7cf8f6f9757ae361c6dfd2cadfd3750c98790c1",
+      "role": "research artifact"
+    },
+    {
+      "path": "14_SECRETS_AND_PERMISSIONS.md",
+      "bytes": 10382,
+      "sha256": "eacf288109f8d31b4d242c2a9a6134cfe5a413534932beec8fb0b4489a713682",
+      "role": "research artifact"
+    },
+    {
+      "path": "15_LOGS_METRICS_AND_OBSERVABILITY.md",
+      "bytes": 5077,
+      "sha256": "820bb0bfb524693f1d28667362e117e3e4e7c93261535a3aac5a128940011dab",
+      "role": "research artifact"
+    },
+    {
+      "path": "16_SCALING_QUOTAS_AND_RESOURCES.md",
+      "bytes": 4935,
+      "sha256": "7b2ae17083cefb360ad0d10aa3f60cd58b3bae373fbfaccc7fa61c3f80396770",
+      "role": "research artifact"
+    },
+    {
+      "path": "17_TESTING_AND_VERIFICATION.md",
+      "bytes": 129280,
+      "sha256": "abfab4d4206d05e0d8dd02639bb3cd93243f50981fddde667b85a8ea9d9fff1c",
+      "role": "research artifact"
+    },
+    {
+      "path": "18_IMPLEMENTATION_ROADMAP.md",
+      "bytes": 17049,
+      "sha256": "3cc2be2a7f40d8682745e313d23aed4e675bae2e96e9dd4134f3e3f8ea66a9b8",
+      "role": "research artifact"
+    },
+    {
+      "path": "19_ARCHITECTURE_DECISIONS.md",
+      "bytes": 9525,
+      "sha256": "14f3a2e9742c598e799a371fc87849e0c10c8d2e0af06a74160f32c2b5866b87",
+      "role": "research artifact"
+    },
+    {
+      "path": "20_RISKS_AND_OPEN_QUESTIONS.md",
+      "bytes": 7249,
+      "sha256": "16580f97570fb8e6f5c51c4e46fb7250226f8d1c6660fc7d16468be739c71f56",
+      "role": "research artifact"
+    },
+    {
+      "path": "21_FINAL_ARCHITECTURE_REVIEW.md",
+      "bytes": 7633,
+      "sha256": "01e350e01581b85811d6608c504d46df240961e86b91d8e45584c0ddbeafd5b9",
+      "role": "research artifact"
+    },
+    {
+      "path": "22_MASTER_IMPLEMENTATION_MISSION.md",
+      "bytes": 9483,
+      "sha256": "209030e38c0a4381c91fea7d9c46185fc630081f70c7e98b6f992227ef1e70f2",
+      "role": "research artifact"
+    },
+    {
+      "path": "23_IMPLEMENTATION_HANDOVER.md",
+      "bytes": 8447,
+      "sha256": "e3a57b4927327b8bb8ce6a1085d27477cc1e03b87b08e1e0797adfcefbf4eff2",
+      "role": "research artifact"
+    },
+    {
+      "path": "24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "bytes": 11184,
+      "sha256": "702e59d9ac6052a126d72bdca94353256780f9917c52051602587f39730d4ed6",
+      "role": "research artifact"
+    },
+    {
+      "path": "25_RUNTIME_ADAPTER_ENGINEERING.md",
+      "bytes": 8339,
+      "sha256": "cf2fc2664b5fa2d5a539f1bba3ba9eda3fddc662ab606548f3ea58e8094ffde3",
+      "role": "research artifact"
+    },
+    {
+      "path": "26_INFRASTRUCTURE_OPERATIONS_QUALIFICATION.md",
+      "bytes": 9250,
+      "sha256": "905530db7bd691dd0bd3b849f4e204c505e99942da76a4c8d1885d316038fab4",
+      "role": "research artifact"
+    },
+    {
+      "path": "ARCHITECTURE_DECISION_INVENTORY.json",
+      "bytes": 14876,
+      "sha256": "900cc37b8f6e624b25ef86de5a0932206402c17ab32d5967c1fc16a9b58f9250",
+      "role": "research artifact"
+    },
+    {
+      "path": "ARTIFACT_AUDIT_BASELINE.json",
+      "bytes": 14548,
+      "sha256": "e515a06c9e830291124892e99403058d2fb5681a820e0c3df4e3ec265959e3f3",
+      "role": "research artifact"
+    },
+    {
+      "path": "ARTIFACT_MANIFEST.json",
+      "bytes": null,
+      "sha256": null,
+      "role": "derived self/report; intentionally not self-hashed"
+    },
+    {
+      "path": "BASELINE_GIT_STATUS.txt",
+      "bytes": 9906,
+      "sha256": "418f1014f1bf2b2c81dc8122a37157c4a15a88d8dd85d11d73c38098d7e5c14f",
+      "role": "research artifact"
+    },
+    {
+      "path": "DASHBOARD_SCREEN_INVENTORY.json",
+      "bytes": 32207,
+      "sha256": "6eae74d8f76cfc683f04d62ca155ccb0c4fa2ae91e5e7cd5c7c96722e405fce6",
+      "role": "research artifact"
+    },
+    {
+      "path": "DATABASE_CONSTRAINT_INVENTORY.json",
+      "bytes": 80103,
+      "sha256": "01d5901fae40d61d155f59d2310499de084caf87e2c84d8623eabe6121b9597f",
+      "role": "research artifact"
+    },
+    {
+      "path": "DOCUMENTATION_CHECKS.json",
+      "bytes": null,
+      "sha256": null,
+      "role": "derived self/report; intentionally not self-hashed"
+    },
+    {
+      "path": "ENDPOINT_INVENTORY.json",
+      "bytes": 27271,
+      "sha256": "316882f0a4321731444bf15a350f16a0664b3a7caf7b233f67b5fcc4eaee6a84",
+      "role": "research artifact"
+    },
+    {
+      "path": "GENERATED_ARTIFACTS.json",
+      "bytes": 1104,
+      "sha256": "5f4d3a576db135ed02ebdb8d79bdc620d4146c7675af7890ba8afc79397698fc",
+      "role": "research artifact"
+    },
+    {
+      "path": "IMPLEMENTATION_TASK_INVENTORY.json",
+      "bytes": 18185,
+      "sha256": "e58a0aa54b111861d4222e41a1f22d447a7878eed74a0c75d61db5f97dbf70ed",
+      "role": "research artifact"
+    },
+    {
+      "path": "INDEPENDENT_REVIEW.json",
+      "bytes": 2073,
+      "sha256": "0f8d1089672f52258c8f8909115ff162dd87022138c00b710fa4ec8cdc3e34c3",
+      "role": "research artifact"
+    },
+    {
+      "path": "MISSION_STATUS.json",
+      "bytes": 1886,
+      "sha256": "6835019d2666bd52c7665c5d411b09c88825f83f6cafcd3df4e3ff4c7324d2ab",
+      "role": "research artifact"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6816,
+      "sha256": "a24aa2a7032f9d90a8ca3b2a2e2fdf69eae7b85edcb5c0ee22d4e4e39d5c2b03",
+      "role": "research artifact"
+    },
+    {
+      "path": "READ_ONLY_CHECK_EVIDENCE.json",
+      "bytes": 810,
+      "sha256": "c5b5eea7117ab9147a56ea50c62b566e4f2c7fca436184fb938342f40306c950",
+      "role": "research artifact"
+    },
+    {
+      "path": "REQUIREMENT_INVENTORY.json",
+      "bytes": 288037,
+      "sha256": "c8d3f49e1183dbad46ae36956e5654f4b94c36412481402f2af8f45363133987",
+      "role": "research artifact"
+    },
+    {
+      "path": "RISK_INVENTORY.json",
+      "bytes": 21427,
+      "sha256": "3be3d31b68793d5d98ebc45900f4abdb92c5f7215a8149da59a446debe262eac",
+      "role": "research artifact"
+    },
+    {
+      "path": "SDK_METHOD_INVENTORY.json",
+      "bytes": 1041,
+      "sha256": "95d57f860e3bd1c4534874228ef4e0d5a5d28accf5419557dd838bb22b4c473e",
+      "role": "research artifact"
+    },
+    {
+      "path": "SOURCE_BASELINE.json",
+      "bytes": 164917,
+      "sha256": "25edb87028b3e0550447370c28fab7a91452554b4816a33053c3a2db6367e4e6",
+      "role": "research artifact"
+    },
+    {
+      "path": "TEST_CASE_INVENTORY.json",
+      "bytes": 140913,
+      "sha256": "2651364c00c13fd496e127358d85d6ffdb7989ccf7311a8d573af13ea3fff39e",
+      "role": "research artifact"
+    },
+    {
+      "path": "TRACEABILITY_MATRIX.json",
+      "bytes": 288037,
+      "sha256": "c8d3f49e1183dbad46ae36956e5654f4b94c36412481402f2af8f45363133987",
+      "role": "research artifact"
+    },
+    {
+      "path": "WIRE_DATABASE_PROJECTIONS.json",
+      "bytes": 1413,
+      "sha256": "b66a1797760c5f0286a281257d73002f1dadb76bd655c9ad97c2ecac4f3dbfe5",
+      "role": "research artifact"
+    },
+    {
+      "path": "build_traceability.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "extend_engineering.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "finalize_research.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "illustrative_schema.sql",
+      "bytes": 53045,
+      "sha256": "56748156611d5e808795bad12ec01540e81eed883f9a0b0dc22118fa467d390b",
+      "role": "research artifact"
+    },
+    {
+      "path": "openapi.functions.proposed.json",
+      "bytes": 780654,
+      "sha256": "33674508fd91e1fa98d1bcfa1a16c30b187b9dda285c722139318f6cf938a4de",
+      "role": "research artifact"
+    },
+    {
+      "path": "reconcile_blueprint.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "research_tools.py",
+      "bytes": 14955,
+      "sha256": "99a73ee607a3c06f96dac0c61249d3a99bcba72da6fb6c02f49ebcc4acceb8a2",
+      "role": "research artifact"
+    },
+    {
+      "path": "schema.proposed.json",
+      "bytes": 65884,
+      "sha256": "9624255a44ec672fa9f732d294cfa706eff8c880128ad6825fb25aca6f459b21",
+      "role": "research artifact"
+    },
+    {
+      "path": "validate_research.py",
+      "bytes": 18147,
+      "sha256": "2a67a7d2d1ee0138c862f378381b597db69aa1c4a67321d3ea380ec8842e0f58",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_assurance.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_contracts.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_decisions.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_design.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_integration.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    },
+    {
+      "path": "write_schema.py",
+      "bytes": 303,
+      "sha256": "dfa1e854c44205f713d75d8e1190bd1a6d4e1f5ed028db1015501e8779cab238",
+      "role": "research artifact"
+    }
+  ]
+}

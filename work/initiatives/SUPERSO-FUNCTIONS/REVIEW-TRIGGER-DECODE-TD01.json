@@ -1,0 +1,38 @@
+{
+  "id": "TD01",
+  "updated_at": "2026-12-12T09:59:20.360918+00:00",
+  "reviewer": "root",
+  "author": "result_delivery",
+  "status": "passed",
+  "scope": "New pure triggerauthority.Decode metadata boundary; separate from blocked custody/source-bound tests",
+  "finding": "Canonical shape control accepted; duplicate/casefolded schema, omitted zero policy_epoch, offset and submicrosecond timestamps also accepted despite exact proof shape contract. Stored JSONB and later SQL/currentness validation are separate defenses; no tenant bypass claim.",
+  "review_fixture": "backend/internal/modules/functions/triggerauthority/decode_recovery_review_test.go",
+  "reproduction": ".run/functions/trigger-decode-review-2ls81i19/report.json",
+  "result": {
+    "go_exit": 1,
+    "failed_subcases": 5,
+    "failed_parent": 1
+  },
+  "correction": "Strict required/exact metadata decoding corrected; original reviewer fixture unchanged, six independent pure race events pass on frozen corrected source",
+  "acceptance": "Independent rerun of only the distinct pure Decode correction; blocked custody source-bound verification is not retried/reassigned and final SQL preflight remains unverified",
+  "phase1_approval": false,
+  "correction_evidence": {
+    "scope": "Independent rerun of only TD01 pure metadata correction; no SQL/source-bound/custody/blocked tests or vet",
+    "work": ".run/functions/trigger-decode-corrected-review-fbb93ik_",
+    "exit_code": 0,
+    "passed_test_events": 6,
+    "failed_test_events": 0,
+    "source_before": {
+      "backend/internal/modules/functions/triggerauthority/proof.go": "1a018ba14fcc48a14ac40773108c880dfea6cb03cbe6a76acebef4029edf0877",
+      "backend/internal/modules/functions/triggerauthority/proof_test.go": "922885d0ce2d473089eecb8f51fdcc0166cb74dc2481c5645228f8271d0fade5",
+      "backend/internal/modules/functions/triggerauthority/decode_recovery_review_test.go": "24ad2d2b03d9a6ed996eb1c4aba15ebe1f7eb27ddeaa7decfaf3185c8d18caf2"
+    },
+    "source_after": {
+      "backend/internal/modules/functions/triggerauthority/proof.go": "1a018ba14fcc48a14ac40773108c880dfea6cb03cbe6a76acebef4029edf0877",
+      "backend/internal/modules/functions/triggerauthority/proof_test.go": "922885d0ce2d473089eecb8f51fdcc0166cb74dc2481c5645228f8271d0fade5",
+      "backend/internal/modules/functions/triggerauthority/decode_recovery_review_test.go": "24ad2d2b03d9a6ed996eb1c4aba15ebe1f7eb27ddeaa7decfaf3185c8d18caf2"
+    },
+    "source_unchanged": true
+  },
+  "remaining": "Final source-bound SQL preflight and affected vet remain unresolved; no retry, registration or consumer activation"
+}

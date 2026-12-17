@@ -1,0 +1,12 @@
+{
+  "status": "Historical641b static candidate; superseded for current acceptance pending newfreeze",
+  "prior_report": "REVIEW-PG01-PLATFORM-STATIC.md/json retained unchanged",
+  "root_decisions": {
+    "PG02": "Add Linux proc kernel executable provider so supported Linux legacy fixtures do not all skip and controlled mode does not unconditionally fail",
+    "PG03": "Do not equate OS process birth seconds with later PostgreSQL startup epoch. Independently pin PG epoch/PIDfile inode and stable OS start/exe/owner/owned arguments receipt; compare each unchanged before stop without invented skew"
+  },
+  "review_limit": "Prior source-only no-confirmed-finding assessment did not establish operational compatibility; these known operational gaps now have root correction decisions",
+  "next": "Await author newfreeze; independently recheck source only under root release",
+  "execution": "None; no OS/Go/PG/provider calls or held recovery",
+  "no_atomic_hostile_sameUID_claim": true
+}

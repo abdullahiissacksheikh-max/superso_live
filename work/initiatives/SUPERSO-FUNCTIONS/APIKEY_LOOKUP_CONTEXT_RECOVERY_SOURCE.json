@@ -1,0 +1,8 @@
+{
+  "scope": "shared API-key lookup context-only delta; active nativeSDKpipeline excluded",
+  "source_sha256": {
+    "backend/internal/modules/extauth/middleware/apikey.go": "832adc57e51c9c30773101f424159cbbd5573cbc5447f0f954b09cbb8c655245",
+    "backend/internal/modules/extauth/middleware/apikey_context_recovery_review_test.go": "86562de07f041d8489af64cf984b943ef74796707d8c8461dea7e39dfeed1bee",
+    "backend/cmd/api/cors_sdk_test.go": "5aecd46b3cae5467c520561fc6ad6e91fa1e1dbb0e1befde345bf062b1b69850"
+  }
+}

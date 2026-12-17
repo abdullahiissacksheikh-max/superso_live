@@ -1,0 +1,12 @@
+{
+  "backend/internal/modules/functions/management/configurations.go": "9bae25247ea6371e66bc990b419797ff6f34dfda221aa69aa3bb19dfd22e1063",
+  "backend/internal/modules/functions/management/assignment_configuration.go": "d4860c0cc06de1ade460dc9119bb8a834c482c497bfda6f6cd47ec04a61a4aef",
+  "backend/internal/modules/functions/workerengine/proof.go": "44d7394f4b836a1e0eef4bef048605b95bf5743d67cff937a95dc1445e3544a9",
+  "backend/internal/modules/functions/workerengine/custody_authority.go": "eb1684d2f620803614fe90067f6f7d860fb81c35428b18b47b9ad44c78a26a83",
+  "backend/internal/modules/functions/workerengine/assignment_scope.go": "7c85e221a6fa63e34da5a7467fa1aeaf7dbd2c12976f6e373d958d694437c98b",
+  "backend/internal/modules/functions/custody/assignments.go": "cf4f1e32efcb05be88f8cc81e1fb45705a48a3b4fb30daa9920600c71b20f0e9",
+  "backend/internal/modules/functions/custody/assignments_test.go": "fb674164c1c53c69cbf20256aa9bcc3539f0e30726be06f6c25d19f99858ffaa",
+  "backend/internal/modules/functions/custody/assignments_pipeline_test.go": "a6cfbf2712e9b258ebce0514a0b005beb32d7f2b131da6cd4ac6cbba12881415",
+  "backend/internal/modules/functions/workerapi/engine_http.go": "a7f1b5605c61c6d40006a6dcf237dcb2c576d094c6d18ba3304ba4ae56843bab",
+  "backend/internal/modules/functions/workerapi/assignment_response_test.go": "eefed72e43462fcd6316e0338b8091460ae23f206d85edda0cdf37084bb6e775"
+}

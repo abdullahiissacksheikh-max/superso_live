@@ -1,0 +1,62 @@
+{
+  "reviewer": "root",
+  "authors": "database; root later shared cursor integration excluded from selfapproval",
+  "updated_at": "2026-12-11T16:54:26.446580+00:00",
+  "scope": "Local write-only secret/configuration store; no custody deployment, broker resolution, physical purge or whole IMP gate",
+  "result": "Scoped original store review passed after corrections; new root-authored shared cursor/timestamp integration awaits independent catalog/cursor review",
+  "findings": [
+    {
+      "id": "MGMT-01",
+      "finding": "Custody MAC/availability reached before project owner authorization",
+      "correction": "Author moved project transaction authorization before all custody access; counting-custody and missingcustody foreign-owner tests added",
+      "status": "resolved in local scope"
+    },
+    {
+      "id": "MGMT-02",
+      "finding": "UTF8 env/search may containNUL rejected later by PG/OS",
+      "correction": "Author rejects NUL in environment values/search; secret file bytes retain supportedUTF8NUL",
+      "status": "resolved in local scope"
+    }
+  ],
+  "verification": [
+    "Independent root go test -race ./internal/modules/functions/management -count=1 passed; vet passed",
+    "Read reviewed tenant/environment ancestry, immutable revisions/pinning, distinct envelope/MAC keys/AAD/random data keys, MAC-only secret request equality, safe projections/cache/audit, revocation fencing, referenced delete rejection"
+  ],
+  "excluded": [
+    "Root-authored cursor signer/wire handlers/snapshot integration selfapproval",
+    "Real key custody/rotation/restore/unwrap resolver",
+    "Shared Development/Staging",
+    "Secret purge completion",
+    "Any real tenant function execution"
+  ],
+  "reviewed_hashes": [
+    {
+      "file": "backend/internal/modules/functions/management/configurations.go",
+      "sha256": "ae742da7438598317762db41234854e6c948eb5d5a4f6e8d43dc1f5a1a1e99fa"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/custody.go",
+      "sha256": "dde42f8c089d1d0b283b7706723f91c571fb4d4cf971f4d559e7c7787be57d4f"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/lists.go",
+      "sha256": "5ddc5e6e920df81e573fd64a0edc4dd8b353ecee869e2504775d6238f8ad06ba"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/management_test.go",
+      "sha256": "71406ef4f9e44a985b263b72df06ed24170a850593d2b403dfad947ddc1561fd"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/models.go",
+      "sha256": "fb2d1644acfe69bfd9ab5cd0ed4ac74f619349e748f9495848340202c198e250"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/secrets.go",
+      "sha256": "e93e49244ebf3dd3a70f108749f1c9bc9586a46e49d516366f657356eaa18127"
+    },
+    {
+      "file": "backend/internal/modules/functions/management/store.go",
+      "sha256": "34c7bb8a919afdeaeb95caa12c93a4cd5218f6a1a4a29c8a2849b6897ca17cb6"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import '../client/superso_http_client.dart';
 /// attaches `Authorization: Bearer <token>` the moment [setAccessToken] has
 /// been called.
 class TokensModule {
-  /// Creates a tokens module bound to [client].
+  /// Creates a tokens module bound to `client`.
   const TokensModule(this._client);
 
   final SupersoHttpClient _client;

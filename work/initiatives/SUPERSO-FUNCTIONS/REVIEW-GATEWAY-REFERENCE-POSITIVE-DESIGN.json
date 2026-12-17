@@ -1,0 +1,60 @@
+{
+  "id": "REVIEW-GATEWAY-REFERENCE-POSITIVE-DESIGN",
+  "updated_at": "2026-12-12T12:46:52.845649+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "CONDITIONAL_DESIGN_ADVICE; NOT IMPLEMENTATION_APPROVAL",
+  "source_document_sha256": {
+    "GATEWAY_REFERENCE_WRITER_AUDIT.md": "b005c16f3c90768f71b3daf3eed57658b8828b2da9e3a3d5e3074a5d4d5f2230",
+    "OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md": "8926011f86c6e1ef4763d6f90722127572b4d997ba7c69c571df758f3512766d"
+  },
+  "source_evidence_review_limit": "Reviewed authors documented scoped observations and internal contract consistency only; did not reopen linked source or certify complete writers/physical proof. Earlier excluded-match disclosure remains an audit limit, not evidence used here.",
+  "usefulness": "Native same-DB positive reference/hold retention is useful independently of KVM and negative completeness; conservative Unknown preserves safety. It supplies no garbage-collection permission or actual qualified provider.",
+  "findings": [
+    {
+      "id": "GRP01",
+      "status": "required design correction; concurs with root preliminary requirement",
+      "severity": "data-minimization/contract",
+      "location": "Writer audit ordered SQL steps4\u20135; Operations plan snapshot criterion7",
+      "issue": "Full actual rows/full project and source manifest selection contradict the required minimal nonpayload phase1 boundary. A byte cap does not make unnecessary payload selection acceptable. Schema evolution could silently enlarge to_jsonb(row) projections.",
+      "required_change": "Use explicit reviewed fixed SQL columns for project guard, exact ObjectSpec/full required Charge provenance, quota authority, seven direct reference columns and minimal positive hold identity/status/budget fields. No SELECT *, to_jsonb(whole row), source manifest, sealed claim/token, arbitrary JSON payload or service result. Define complete snapshot as complete fixed projection only, not all-column or all-writer negative coverage."
+    },
+    {
+      "id": "GRP02",
+      "status": "required design correction; concurs with root preliminary requirement",
+      "severity": "authority surface",
+      "location": "Writer audit proposed CurrentGatewayReferenceAccess and callback-lifetime discussion",
+      "issue": "Phase1 callback only retains/declines and has no legitimate SQL consumer. An exported raw *sql.Tx accessor grants unused authority, including Commit/Rollback; an active flag cannot revoke a previously returned transaction pointer.",
+      "required_change": "Defer exported accessor/issuer and generic Access adoption. Keep transaction private to oracle except the explicitly trusted same-DB policy method. Callback gets bounded derived context and immutable ReferenceState only. No separate context issuer/accessor file is needed for phase1; a private helper file may be separately justified without exporting authority."
+    },
+    {
+      "id": "GRP03",
+      "status": "required design clarification",
+      "severity": "scope consistency",
+      "location": "Operations plan proposed constructor/criteria5\u20138 versus writer audit positive-only extension",
+      "issue": "The earlier operations plan still describes mandatory physical/admission guard, nonnil counts and future erasure quota context as the next constructor/implementation milestone. That mixes the full negative oracle with the newly bounded positive-only release.",
+      "required_change": "Explicitly supersede the next phase1 section in both docs: only Reachable/Held/Unknown, AdmissionHolds=nil and LiveLeases=nil always, no Unreferenced or erasure/settlement/loop. True counts, physical/original writer completeness and same-TX quota adapter are later separately reviewed dependencies. No excluded writer read is needed to implement conservative retention."
+    }
+  ],
+  "acceptance_criteria": [
+    "Release only NEW custody/gateway_reference.go, custody/gateway_reference_test.go and custody/GATEWAY_REFERENCE_EVIDENCE.json; optional private implementation helper requires explicit ownership. No existing file/schema/migration/gateway/assembly/route/scheduler registration changes.",
+    "Constructor/use deny nil/typed-nil/foreign-DB policy and nil callback, invalid observation, unsupported charge/lifecycle or invalid project/environment/fence. Policy must be explicit trusted maintenance purpose, same configured DB and supplied transaction; no owner/app/guest fallback or default allow.",
+    "Oracle owns Begin/Commit/Rollback and bounds the operation to min(caller deadline,5s), propagating cancellation to every SQL/policy call. A policy must not commit/rollback, mutate native rows or use another connection; this is a trusted-provider contract, not cryptographic prevention of provider misuse.",
+    "Lock project UPDATE first, then existing quota guard, then exact native object and bounded fixed reference/positive-hold projections. Never acquire a blocking global admission fence after the project lock or enter gateway data locks. No claim that row/FK locks cover absent predicates or uninspected writers.",
+    "Published observation is input, not authorization: compare full current immutable ObjectSpec/native known charge and require current maintenance policy. Unknown legacy, missing/scope mismatch, oversized/malformed snapshot or query/provider failure cannot become a known zero.",
+    "Bound rows per family before transfer (e.g.1001 sentinel/1000 allowed), total projected bytes<=1MiB, strings and projection field types explicitly. Stable ordering and complete projection content, not only counts, must be compared around policy/callback boundaries. Aggregate projections must not acquire arbitrary tenant payloads before applying the cap.",
+    "Under the same transaction, capture fixed projection before policy; re-read after policy; invoke callback at most once only on a valid current state; compare after callback and after final current-policy check. Recheck actual DB time/context immediately around exposure/commit. No automatic callback retry.",
+    "Return Reachable for an exact committed reference; otherwise Held for a positive conservative project-wide native obligation; otherwise Unknown or typed unavailable. Never Unreferenced. Both physical/admission counters nil in every state, including positive states. Project-wide held means intentional over-retention, not object-specific original physical ancestry.",
+    "Do not issue an exported transaction context. Retained callback context must be canceled/inactive after callback, error, panic or deadline and must not install generic custody Access. A successful callback is not proof of committed authority; errors/commit failure propagate. Policy-side premature commit cannot truthfully be claimed rolled back.",
+    "New standalone owned SQL fixtures/static observations only: seven direct columns across six families; positive holds; no-match Unknown; legacy unknown; scope/known-charge mismatch; bounds; nil/typed-nil/foreign-DB policy; same-TX policy and callback drift rollback; cancellation/deadline; callback once/panic; participating writer lock serialization. Do not reuse held source/proof/Auth/cipher bridge fixtures.",
+    "Future exact classification tests require separate authorization and -vet=off. Current custody package vet remains UNRESOLVED/held: do not rerun it, move packages or substitute another analyzer. Functional/component review may pass while full component approval/DONE remains open for required vet and other mandatory criteria.",
+    "No operational activation, physical file/cipher I/O, source read, logical charge adjustment, unlink/tombstone, gateway quota settlement or cleanup loop. No shared stage/runtime/release acceptance. Source hashes and simulated providers must be explicit; another independent reviewer is required after freeze."
+  ],
+  "recommendation": "Root may release the new positive-only component after GRP01\u201303 are recorded as controlling corrections and exact projection/interface/ownership are frozen. Keep custody vet and production policy qualification mandatory and unresolved; do not mark complete component DONE from functional tests.",
+  "limits": [
+    "Docs only, no code/test/DB/API/host/provider/cryptographic operation",
+    "No excluded writer/physicalproof/held output or archive source read",
+    "No erasure/Unreferenced/count-zero authority",
+    "No full A13/IMP/platform approval",
+    "No raw transaction accessor in phase1"
+  ]
+}

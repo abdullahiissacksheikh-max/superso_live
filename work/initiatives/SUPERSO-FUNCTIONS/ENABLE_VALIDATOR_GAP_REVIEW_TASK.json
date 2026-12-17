@@ -1,0 +1,28 @@
+{
+  "id": "IMP02-M04-ENABLE-VALIDATOR-GAP-REVIEW",
+  "status": "approval",
+  "scope": "Read-only currentEnableValidator/softwaregap mapping",
+  "ownership": [
+    "Own task and gapreport only"
+  ],
+  "excluded": [
+    "Implementation edits/execution",
+    "GenericDB/nativeoracle/heldproof/workerconfig/assembly/custody/sourceproof"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T19:25:25.941938+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T19:25:25.941938+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T19:29:52.549256+00:00",
+      "decision": "Read-onlygapmapping/proposal submitted; existingActivationValidatorcontract identified, no concretequalifiedwiringfound inreleasedrefs, revokeboolmustbehandled; codeapprovalpending"
+    }
+  ],
+  "report": "ENABLE_VALIDATOR_GAP_PROPOSAL.json"
+}

@@ -1,0 +1,26 @@
+[Unit]
+Description=Superso @DEPLOYMENT_STAGE@ Functions %i authority
+Before=superso-api.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=10
+User=superso-authority-%i
+Group=superso-authority-client
+UMask=0007
+RuntimeDirectory=superso-authority-%i
+RuntimeDirectoryMode=0750
+EnvironmentFile=/etc/superso-functions/@DEPLOYMENT_STAGE@/authority/%i.pin
+ExecStartPre=/usr/libexec/superso/functions-authority check /etc/superso-functions/@DEPLOYMENT_STAGE@/authority/%i.profile ${PROFILE_SHA256}
+ExecStart=/usr/libexec/superso/functions-authority run /etc/superso-functions/@DEPLOYMENT_STAGE@/authority/%i.profile ${PROFILE_SHA256}
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=-/var/lib/superso-functions-authority-@DEPLOYMENT_STAGE@-%i
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+Restart=on-failure

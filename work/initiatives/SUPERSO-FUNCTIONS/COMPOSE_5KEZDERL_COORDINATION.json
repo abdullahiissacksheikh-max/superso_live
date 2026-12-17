@@ -1,0 +1,12 @@
+{
+  "candidate": "compose-5KezDERL",
+  "source_files": 2841,
+  "core_base": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "javascript_base": "395ee80cb61c3e909e03196db0f4270d29fd8445",
+  "source_aggregate_sha256": "993b2b98e97c04be68f58191b7f3995061a86742cd480a14d129f2c4728a0fb8",
+  "archive_sha256": "d2276c7132e3f9e6f3d0645d656b121f671509b9a71fe6e149915d7a6a23fa81",
+  "source_manifest_sha256": "0db93e928fcb98c0544fb5dfeeaef47099d69039c906323f42dd6d2570d136ef",
+  "parent_checkpoint_sha256": "64a7a31eca604dae2c194eb7f8f13a03615ac8daeb1c92057bafeab4e21b4af8",
+  "review": "PROG-21.FUNCTIONS-COMPOSITION",
+  "evidence_scope": "Owner-supplied authoritative identity and source/offline review. No local candidate archive reconstruction or combined runtime claim."
+}

@@ -1,0 +1,99 @@
+{
+  "checked_at": "2026-12-11T16:10:39.316414+00:00",
+  "authorization": "Owner 2026-12-11 explicitly authorized bounded read-only Production VPS capabilities; no execution qualification on Production",
+  "method": "SSH BatchMode StrictHostKeyChecking using existing deploy identity; read-only uname/getconf/meminfo/df/KVM/tool discovery",
+  "host_role": "Existing Production VPS; never authorized for untrusted code",
+  "observed": {
+    "os": "Linux 6.8.0-147-generic x86_64",
+    "logical_cpus": 8,
+    "memory_total_kib": 24608568,
+    "memory_available_kib": 23434456,
+    "root_available_kib": 128377524,
+    "virtualization": "KVM guest/full",
+    "dev_kvm": "absent",
+    "firecracker": "absent",
+    "jailer": "absent",
+    "nested_virtualization": "not established; no readable nested module parameter or CPU virtualization field reported",
+    "cpu_flag_rows": 8,
+    "vmx_flag_rows": 0,
+    "svm_flag_rows": 0,
+    "kernel_kvm": "CONFIG_KVM=m,CONFIG_KVM_INTEL=m,CONFIG_KVM_AMD=m; all matching module files installed",
+    "kernel_isolation": "SECCOMP_FILTER, namespaces, net namespaces, TUN, VSOCKETS, VHOST_VSOCK supported",
+    "kvm_module_loaded": false,
+    "module_dry_run": "modprobe -n -v kvm_intel resolves irqbypass/kvm/kvm-intel modules; dry run only",
+    "cgroup": "v2 with cpuset,cpu,io,memory,hugetlb,pids,rdma,misc controllers",
+    "dmi": "QEMU Standard PC i440FX+PIIX, SeaBIOS; provider not identified",
+    "cloud_id": "nocloud; provider not identified",
+    "os_distribution": "Ubuntu24.04",
+    "network_interfaces": "/dev/net/tun exists; /dev/vhost-vsock exists; ip/nft/unshare binaries exist; no namespace/network modification performed",
+    "resources_second_sample": "load0.00; CPU100%idle in3 vmstat samples; RAM1111MiB used; no swap; root128377488KiB free",
+    "privileged_operations": "None; no module load/device creation/packages/reboot/configuration changes"
+  },
+  "runtime_qualification": "BLOCKED",
+  "nonproduction_inventory": "Environment matrix, provisioning checklist, operations/tool/OPS documentation show local Mac+separate Neon DBs; no authorized nonproduction Linux/KVM worker host identified",
+  "changes": "None; no service/configuration changes, installation, process interruption, test workload, production credential retrieval or paid calls",
+  "requirements": [
+    "Separate authorized nonproduction Linux amd64/arm64 host with readable/writable /dev/kvm and hardware/nested virtualization exposed",
+    "Compatible pinned Firecracker+jailer, Linux guest kernel/rootfs/runtime/adapter digests",
+    "Dedicated build/run pools and reserved measured CPU/RAM/disk/cgroups budget, private network, no API/DB host reuse",
+    "Default-deny guest egress, build registry proxy, mTLS worker identities and fenced private listeners",
+    "Dedicated signing/encryption key custody, durable encrypted artifacts, restore/revocation journals",
+    "OP01\u2013OP10 measured corpus/limits/SLO/RPO/RTO and independent security approval"
+  ],
+  "limits": "Capacity observation is a point-in-time reading, not availability, safety or nonproduction isolation approval",
+  "diagnosis": {
+    "missing_software": "Firecracker/jailer missing, but installed kernel modules establish packages alone cannot fix hidden CPU extensions",
+    "module_state": "KVM modules available but unloaded; loading deliberately not attempted on Production",
+    "permissions": "Not merely device group access: /dev/kvm is absent; actual device permissions cannot be qualified",
+    "nested_virtualization": "Neither VMX nor SVM exposed on any of8vCPUs. Current guest lacks hardware virtualization prerequisites. L0 provider exposure/settings required before guest KVM can work",
+    "provider_restrictions": "Confirmed official VPS-family nested virtualization restriction after owner identified Contabo plan; initial generic DMI limitation retained as historical observations.",
+    "manual_device_creation": "Not a remedy; does not expose hardware virtualization",
+    "reuse_existing_server": "Preserve current VPS as Core/API/database/dashboard control plane. It cannot currently supply approved KVM Functions workers; public policy does not support enabling nested virtualization on this VPS plan."
+  },
+  "owner_confirmed_provider": {
+    "provider": "Contabo",
+    "plan": "Cloud VPS8 NVMe (2026), no setup",
+    "hostname": "vmi3726906",
+    "instance_id": "203726906",
+    "host_system": "32359",
+    "region": "EU",
+    "storage": "150GB NVMe",
+    "monthly_eur": 15.5,
+    "source": "Owner customer-dashboard confirmation2026-12-11"
+  },
+  "provider_verification": {
+    "checked_at": "2026-12-11T17:03:45.027109+00:00",
+    "official_policy": "Contabo VPS plans do not support nested virtualization; VDS and dedicated servers support it",
+    "sources": [
+      "https://contabo.com/blog/kb/103000271595-can-i-setup-nested-virtualization-on-my-server/",
+      "https://docs.contabo.com/docs/servers-hosting/vps/",
+      "https://docs.contabo.com/docs/servers-hosting/max-performance-vps/"
+    ],
+    "reconciliation": "Owner confirms this is a VPS, matching observed0 VMX/SVM flags and absent /dev/kvm despite installed kernel module files. Not a guest package or group-permission fix.",
+    "in_place_enablement": "No supported same-plan nested toggle documented; any exceptional provider offer would need written confirmation and separate change approval. No request sent.",
+    "supported_alternative": "Keep current Production control plane; separately authorized VDS/dedicated worker qualification target. No purchase or new credential retrieval."
+  },
+  "candidate_alternatives": [
+    {
+      "name": "Contabo Cloud VDS S separate qualification target",
+      "specification": "6dedicatedvCores,24GBRAM,180GBNVMe; nested virtualization documented",
+      "monthly_contract_eur_ex_vat": 54.0,
+      "12month_contract_eur_ex_vat": 45.9,
+      "24month_contract_eur_ex_vat": 43.2,
+      "price_source": "https://help.contabo.com/en/support/solutions/articles/103000428079-contabo-cloud-server-pricing-overview",
+      "limits": "Tax/setup/location/storage/backup/network charges and availability require checkout quote. No longterm commitment selected. A single target is not qualified final build/run capacity or public isolation."
+    },
+    {
+      "name": "Separate dedicated bare-metal worker host",
+      "price": "Provider/region quote pending; existing official Hetzner reference in report",
+      "limits": "Avoids nested layer; requires OP01\u2013OP10, custody, private services, budget approval. Existing Production stays intact."
+    }
+  ],
+  "owner_infrastructure_decision": {
+    "date": "2026-12-11",
+    "decision": "Retain current ContaboCloudVPS8NVMe EUR15.50/month for rest ofmonth; no purchase/upgrade; migrate to KVM-compatible infrastructure later",
+    "authorized_now": "Complete independent software plus clearly identified local Development/Staging simulated-worker orchestration tests; Production execution fails closed without qualifiedworkers",
+    "prohibited_now": "No buys/subscriptionchanges/reboot/kernel/components/untrustedProductionexecution; no silentcontainerfallback",
+    "effect": "Hardware qualification alone blocked; remaining software gaps remain implementation tasks, not hardware excuses"
+  }
+}

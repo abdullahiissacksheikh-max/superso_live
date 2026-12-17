@@ -1,0 +1,103 @@
+Analyzing media...
+
+   info - media.dart:11:1 - Sort directive sections alphabetically. Try sorting the directives. - directives_ordering
+   info - media_errors.dart:158:9 - Parameters ''status', 'code', and 'details'' could be super parameters. Trying converting ''status', 'code', and 'details'' to super parameters. - use_super_parameters
+   info - media_errors.dart:176:9 - Parameters ''message' and 'details'' could be super parameters. Trying converting ''message' and 'details'' to super parameters. - use_super_parameters
+   info - media_events.dart:284:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:285:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:289:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:294:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:295:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:296:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:297:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:302:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:459:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:460:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:465:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:466:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:471:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:472:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:473:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:474:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:479:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:480:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_events.dart:481:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_module.dart:650:29 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_module.dart:662:29 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_module.dart:765:48 - Use interpolation to compose strings and values. Try using string interpolation to build the composite string. - prefer_interpolation_to_compose_strings
+   info - media_module.dart:2000:44 - The referenced name isn't visible in scope. Try adding an import for the referenced name. - comment_references
+   info - media_module.dart:2046:45 - The referenced name isn't visible in scope. Try adding an import for the referenced name. - comment_references
+   info - media_signaling.dart:430:48 - The referenced name isn't visible in scope. Try adding an import for the referenced name. - comment_references
+   info - media_signaling.dart:449:45 - Uncancelled instance of 'StreamSubscription'. Try invoking 'cancel' in the function in which the 'StreamSubscription' was created. - cancel_subscriptions
+   info - media_signaling.dart:450:48 - Uncancelled instance of 'StreamSubscription'. Try invoking 'cancel' in the function in which the 'StreamSubscription' was created. - cancel_subscriptions
+   info - media_types.dart:2009:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2010:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2011:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2013:9 - Constructor declarations should be before non-constructor declarations. Try moving the constructor declaration before all other members. - sort_constructors_first
+   info - media_types.dart:2022:11 - Constructor declarations should be before non-constructor declarations. Try moving the constructor declaration before all other members. - sort_constructors_first
+   info - media_types.dart:2089:9 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2100:23 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2111:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2112:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2113:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2114:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2118:14 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2119:13 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2120:30 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2128:9 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2139:19 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2150:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2151:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2152:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2153:13 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2154:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2158:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2159:30 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2166:9 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2178:22 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2190:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2191:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2192:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2193:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2194:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2195:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2199:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2200:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2207:30 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2208:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2209:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2210:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2211:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2212:15 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2213:9 - Constructor declarations should be before non-constructor declarations. Try moving the constructor declaration before all other members. - sort_constructors_first
+   info - media_types.dart:2213:9 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2225:11 - Constructor declarations should be before non-constructor declarations. Try moving the constructor declaration before all other members. - sort_constructors_first
+   info - media_types.dart:2225:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2237:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2238:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2239:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2240:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2241:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2242:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2243:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2244:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2251:9 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2265:18 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2279:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2280:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2281:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2282:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2283:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2284:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2285:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2286:16 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2287:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2288:17 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2289:30 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2290:12 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2295:19 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2300:14 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2301:14 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+   info - media_types.dart:2302:14 - Missing documentation for a public member. Try adding documentation for the member. - public_member_api_docs
+
+99 issues found.

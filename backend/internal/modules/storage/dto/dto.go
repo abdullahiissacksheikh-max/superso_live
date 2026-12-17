@@ -1,6 +1,8 @@
 package storagedto
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -146,6 +148,15 @@ type FileResponse struct {
 }
 
 func FileToResponse(f *storagemodel.File) FileResponse {
+	// File metadata is JSONB. Passing []byte through interface{} encodes base64.
+	metadata := json.RawMessage(bytes.TrimSpace(f.Metadata))
+	if len(metadata) == 0 || metadata[0] != '{' || !json.Valid(metadata) {
+		metadata = json.RawMessage("{}")
+	}
+	tags := f.Tags
+	if tags == nil {
+		tags = []string{}
+	}
 	return FileResponse{
 		ID:           f.ID,
 		ProjectID:    f.ProjectID,
@@ -165,8 +176,8 @@ func FileToResponse(f *storagemodel.File) FileResponse {
 		Height:       f.Height,
 		DurationSecs: f.DurationSecs,
 		Format:       f.Format,
-		Tags:         f.Tags,
-		Metadata:     f.Metadata,
+		Tags:         tags,
+		Metadata:     metadata,
 		UploadedBy:   f.UploadedBy,
 		SDKUserID:    f.SDKUserID,
 		IsPublic:     f.IsPublic,
@@ -201,7 +212,7 @@ type UploadResponse struct {
 	ReceivedBytes  int64      `json:"received_bytes"`
 	Progress       float64    `json:"progress"`
 	Status         string     `json:"status"`
-	FileID         *uuid.UUID `json:"file_id,omitempty"`
+	FileID         *uuid.UUID `json:"file_id"`
 	ExpiresAt      time.Time  `json:"expires_at"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`

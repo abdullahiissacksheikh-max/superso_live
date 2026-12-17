@@ -1,0 +1,79 @@
+{
+  "id": "FLUTTER-TOOL-MIRROR-COPY",
+  "status": "done",
+  "owner": "build_recovery",
+  "scope": "Exactly one profiled finite public tool/dependency DATA COPY only",
+  "pinned_inputs": {
+    "helper_sha256": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+    "manifest_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+    "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08"
+  },
+  "requirements": [
+    "Fresh nonexistent direct .run/functions child; separate0700control/TMP",
+    "ExactPython/argv/envKEYS/inputhashes captured before spawn; actualHOMEunchanged",
+    "One180s bounded processgroup/log bounded invocation; stopfirstfailure preservepartialroot no retry/reuse/fallback",
+    "No copiedcode/Git/Flutter/Dart/startup/network/IPC/userprefs/globalconfig/SDK/Production"
+  ],
+  "acceptance": [
+    "Captured READY/FAILED and finitecopy/derivedconfig/source-output evidence for independentreview",
+    "ActualACL/privacy/startup/client qualification explicitlyexcluded"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:42:04.412953+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:42:04.412953+00:00",
+      "decision": "Root explicit singledata-copy release; preparing exact profile/Python invocation records before spawn"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T17:44:38.643309+00:00",
+      "decision": "Ordinary cleanenv preflight ValueError unexpectedenvironmentkeys BEFORE helper spawn; nocopy/nooutput/no retry. Exact extra key unknown, preservedfailedcontrol."
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T17:45:33.031610+00:00",
+      "decision": "Separately authorized exact environment-key diagnostic exit0/stderr0: extra __CF_USER_TEXT_ENCODING, missingnone. Only keynames captured; no helper/copy/output/startup. Root must decide source/handling before newcopy release."
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:51:05.800971+00:00",
+      "decision": "Root reviewedLC01and explicitlyreleased exactlyonenewcorrectedlaunch; preserve priorfailure/noautomaticretry"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:52:28.109681+00:00",
+      "decision": "Exactlyonereleasedcorrectedcopy success:14958files/5links,exit0/stderr0,fullfiniteoutputverified/pinnedinputsunchanged. Frozenpendingindependentartifactreview; nostartup/privacyqualification."
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Finite tool data copy only; no startup"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Finite tool data copy only; no startup"
+    }
+  ],
+  "control": ".run/functions/flutter-copy-control-1a89caaab75f",
+  "output": ".run/functions/flutter-owned-tool-1a89caaab75f",
+  "preparation": ".run/functions/flutter-copy-control-1a89caaab75f/preparation.json",
+  "evidence": "FLUTTER_TOOL_MIRROR_COPY_EVIDENCE.json",
+  "next_action": "Continue separate actual environment, browser, runtime, coordinated release and client qualification gates",
+  "environment_diagnostic": "FLUTTER_ENV_KEY_DIAGNOSTIC_EVIDENCE.json",
+  "current_control": ".run/functions/flutter-copy-proposal-a73a47bcac50",
+  "current_output": ".run/functions/flutter-owned-tool-a73a47bcac50",
+  "source_freeze": ".run/functions/flutter-copy-proposal-a73a47bcac50/frozen-copy.json",
+  "frozen_copy_sha256": "14513e735c6415b3d7f819e30cd908473c05824453854259df2148043ba4b588",
+  "updated_at": "2026-12-12T17:58:25.773729+00:00",
+  "independent_reviewer": "root",
+  "independent_review": "FLUTTER_TOOL_MIRROR_COPY_INDEPENDENT_REVIEW.json",
+  "accepted_scope": "Finite tool data copy only; no startup",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

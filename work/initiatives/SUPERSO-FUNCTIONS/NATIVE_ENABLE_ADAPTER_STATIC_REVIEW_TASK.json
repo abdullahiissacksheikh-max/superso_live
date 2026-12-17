@@ -1,0 +1,34 @@
+{
+  "id": "REVIEW-NATIVE-ENABLE-ADAPTER-STATIC",
+  "status": "approval",
+  "reviewer": "result_delivery",
+  "author": "build_recovery",
+  "ownership": [
+    "NEW NATIVE_ENABLE_ADAPTER_STATIC_REVIEW_TASK.json",
+    "NEW REVIEW-NATIVE-ENABLE-ADAPTER-STATIC.md/json"
+  ],
+  "scope": [
+    "Only new control/native_enable.go/native_enable_test.go",
+    "Public EnableValidator update.go16\u201323 and persistence Scope/ActivationValidator24\u201335 declarations only",
+    "Author contract/frozen metadata"
+  ],
+  "exclusions": [
+    "No held root update patch/helper tail/proof/custody/assembly",
+    "No tests/compile/vet/DB/SDK/tool execution",
+    "No approval of reviewer own Flutter implementation"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "checkpoint": "Exact two source hashes and author freeze matched; read/qualify-only originalTX implementation reviewed; awaiting function/version-runtime ancestry clarification before verdict",
+  "source_hashes": {
+    "backend/internal/modules/functions/control/native_enable.go": "3149d395a29216157689076dfc66ffb470fe74e9caa974d8b006fcbfc86a53c7",
+    "backend/internal/modules/functions/control/native_enable_test.go": "341c1fa8f9d29b01c0a52f3e1d8ae52f25acccb700258ce5f92113f7d0fd407a",
+    ".run/functions/native-enable-adapter-author/frozen-source.json": "9a0c06fd507dd4bfaa5a30fc4ddb2dcffa9bcd2fc4672395980b169d6cbb3919"
+  },
+  "decision": "SCOPED_STATIC_PASS; exact source only, no execution",
+  "review": "REVIEW-NATIVE-ENABLE-ADAPTER-STATIC.md/json",
+  "remaining": "OwnedSQL harness/target approval, exact finite test release and independent results; concrete qualification/wiring"
+}

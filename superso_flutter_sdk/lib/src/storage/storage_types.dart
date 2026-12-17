@@ -518,7 +518,7 @@ class UploadSession {
   /// Bytes received so far.
   final int receivedBytes;
 
-  /// Completion fraction, 0.0 to 1.0.
+  /// Completion percentage, 0.0 to 100.0.
   final double progress;
 
   /// Current lifecycle state.
@@ -539,7 +539,7 @@ class UploadSession {
 
   @override
   String toString() =>
-      'UploadSession(id: $id, ${(progress * 100).toStringAsFixed(0)}%, '
+      'UploadSession(id: $id, ${progress.toStringAsFixed(0)}%, '
       '${status.wireValue})';
 }
 

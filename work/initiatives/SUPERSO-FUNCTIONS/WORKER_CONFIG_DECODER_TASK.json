@@ -1,0 +1,70 @@
+{
+  "id": "A03-WORKER-CONFIG-DECODER",
+  "status": "blocked",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    {
+      "status": "blocked",
+      "at": "2026-12-12T12:35:57.775561+00:00",
+      "reason": "Independent result collection71458 aborted before dispatch; unknown outcome, no workaround"
+    }
+  ],
+  "scope": "Exact rendered pool-worker-plan/1 disabled-only schema proposal; no decoder implementation before root approval",
+  "ownership": [
+    "NEW backend/internal/modules/functions/workerconfig/**",
+    "work/initiatives/SUPERSO-FUNCTIONS/WORKER_CONFIG_DECODER_TASK.json"
+  ],
+  "criteria": [
+    "Preserve existing planning field names and JSON types, including UID/GID strings",
+    "Exact disabled/check-only shape and explicit unresolved-placeholder rejection",
+    "Paths and public-pin file references remain data only; no follow or verification claim",
+    "Root approval of exact status and inert-interface sentinel before implementation"
+  ],
+  "restrictions": "All prior blocked scopes unchanged; no held source or verification retried; no activation authority or planning-example edits",
+  "review": "Root exact schema approved; independent implementation reviewer required",
+  "created_at": "2026-12-12T12:24:30.253066+00:00",
+  "proposal": {
+    "path": "backend/internal/modules/functions/workerconfig/SCHEMA_PROPOSAL.md",
+    "sha256": "e31f09c888ae52de854b33ca3910886c09286d9b95d25290fa472e8d30f1c51b",
+    "decision_required": "Approve DISABLED_CHECK_ONLY string for status and the existing launcher/bridge/health fields; exact bounds and shape in proposal"
+  },
+  "implementation": "Complete scoped metadata decoder; source frozen for independent review",
+  "verification": {
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-vet=off",
+      "-count=1",
+      "-json",
+      "./internal/modules/functions/workerconfig"
+    ],
+    "capture": ".run/functions/workerconfig-author-qyn4llng/test.jsonl",
+    "exit": 0,
+    "test_events": {
+      "pass": 97
+    },
+    "fixtures": "Trusted synthetic in-memory JSON only; no reference reads or runtime/provider operations"
+  },
+  "dependencies": [
+    "Root exact schema approval",
+    "Future independent parser review"
+  ],
+  "evidence": "backend/internal/modules/functions/workerconfig/IMPLEMENTATION_EVIDENCE.json",
+  "independent_reviewer": "/root",
+  "independent_verification": {
+    "status": "UNRESOLVED",
+    "boundary": "WORKER_CONFIG_VERIFICATION_BOUNDARY.json",
+    "source_review": "No finding in permitted static review; not complete approval",
+    "test_and_vet_result": "UNKNOWN_UNCOLLECTED"
+  },
+  "blockers": [
+    "Affected independent verification collection unresolved; no retry/reassignment/alternate retrieval"
+  ],
+  "updated_at": "2026-12-12T12:35:57.775561+00:00",
+  "next_action": "Preserve frozen source/author evidence; continue unrelated permitted work; affected acceptance stays unresolved"
+}

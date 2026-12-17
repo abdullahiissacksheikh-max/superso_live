@@ -1,0 +1,97 @@
+{
+  "task": "W03-native-log-append",
+  "status": "inprogress",
+  "assigned_specialist": "SDK/backend specialist",
+  "dependencies": [
+    "native physical lease WithLogAuthority",
+    "native same-TX gateway publisher",
+    "qualified redaction policy"
+  ],
+  "scope": [
+    "workerlogs/**",
+    "workerapi/logs_http.go",
+    "workerapi/logs_http_test.go"
+  ],
+  "independent_reviewer": "root SDKauthoredsource REVIEW-W03-APPEND.md; database rootregistration REVIEW-NATIVE-CIPHER-LOGS.md",
+  "verification": "Scoped source/correction review passed; full native capture/redaction/flush/readiness/stage requirements open",
+  "next_action": "actual encrypted pipeline integration, native secret-aware stream capture/redaction, capped readiness logs and finaldrain verification",
+  "updated_at": "2026-12-11T23:12:40.238644+00:00",
+  "modified_files": [
+    "backend/internal/modules/functions/workerlogs/IMPLEMENTATION_EVIDENCE.json",
+    "backend/internal/modules/functions/workerlogs/README.md",
+    "backend/internal/modules/functions/workerlogs/append.go",
+    "backend/internal/modules/functions/workerlogs/append_test.go",
+    "backend/internal/modules/functions/workerlogs/fixture_test.go",
+    "backend/internal/modules/functions/workerlogs/model.go",
+    "backend/internal/modules/functions/workerlogs/rate.go",
+    "backend/internal/modules/functions/workerapi/logs_http.go",
+    "backend/internal/modules/functions/workerapi/logs_http_test.go"
+  ],
+  "implementation": "Native WithLogAuthority same-TX monotonic redaction-approved log append/index/private durable token bucket/native ledger reservation charge; exact W03 private transport. Required custody/redactor nil fails closed; readiness cap unavailable.",
+  "review_findings": [
+    "WLG01 corrected and independently root-approved historical scope; new BuildProfile snapshot patch requires scoped review refresh.",
+    "Author-discovered physical execution parent projection gap: native Job.BuildID derives source build while physical job/reservation/log parent is execution/attempt. Existing append path needs explicit kind-dependent correction; owner authorization requested. Prior build-only tests did not verify execution append."
+  ],
+  "corrections": [
+    "Initial compile fixed nonexistent Lease.WorkerID reference by passing verified Peer.ID into private rate state.",
+    "Extended stream fixture corrected repeated same-SHA publication to reuse native known object rather than violating object uniqueness.",
+    "Durable sequence/stream highwater added to fail closed if live index retained-state disappears.",
+    "WLG01: each callback receives independently detached Scope including all Job/Lease pointers and capability byte slices, cloned receipt pointer fields, detached content bytes; changed callback snapshots/bytes fail closed and roll back. Original immutable locals never passed. Returned publication object detached before verify.",
+    "Added five real-PG mutating-hook rollback scenarios, full reference-field clone audit and receipt-pointer isolation test; root reviewer redirect regression preserved."
+  ],
+  "checks": {
+    "command": "go test -race -count=1 -json ./internal/modules/functions/workerlogs ./internal/modules/functions/workerapi",
+    "result": "PASS",
+    "pass": 66,
+    "fail": 0,
+    "skip": 0,
+    "packages": {
+      "workerlogs:pass": 28,
+      "workerapi:pass": 38
+    },
+    "vet": "PASS both packages",
+    "evidence": ".run/functions/w03-wlg01-frozen-final.jsonl"
+  },
+  "blockers": [
+    "Native current redaction policy and split-frame capture absent; no permissive default.",
+    "Actual encrypted custody/engine adapter integration not yet verified here (root authors custody).",
+    "Readiness log cap not approved/wired; readiness append remains503.",
+    "Actual final drain authority/private worker image/host/runtime/Development/Staging acceptance pending.",
+    "Known execution physical-parent projection correction pending root coordination with custody author."
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/workerlogs/README.md": "aca1a522b4e8dd763951e82fa8514d2f7da5abc87b38e571386cfaf904d98ee2",
+    "backend/internal/modules/functions/workerlogs/append.go": "93ab944c38f8613134c661977548a1120679cb602baea8774a8646245eab88f1",
+    "backend/internal/modules/functions/workerlogs/append_test.go": "4eca42605111bf9eed48edd31ab79a8c50a8752c3363869f22a5db528690c303",
+    "backend/internal/modules/functions/workerlogs/fixture_test.go": "30889176195e8ef39780423a54d91e8b3ef49760206e43212b20f0590cd68d3d",
+    "backend/internal/modules/functions/workerlogs/hooks.go": "5c77fb6c45b509b5a4729807986d4f95ac90f6c6f0d3a7f169642c002bb1a2e6",
+    "backend/internal/modules/functions/workerlogs/hooks_test.go": "88c6ace000523bdc70cfa780bbb7f06736d9ca738f8472fd4ff7acdee1fb5a08",
+    "backend/internal/modules/functions/workerlogs/model.go": "fc69e1b112a5722d567693fa53b44cad7058d421dd324a58567aede0807331f3",
+    "backend/internal/modules/functions/workerlogs/rate.go": "cdf4c535453cb70199361a56acfa30d22f97cff5b2bda24dafea7bfb6998ed90",
+    "backend/internal/modules/functions/workerlogs/review_test.go": "1fadabacccdfc4f9d380e3c2facdeec4af282503fd46730913c509cae5e77a46",
+    "backend/internal/modules/functions/workerapi/logs_http.go": "9db3d77110c743247a31cb464e1a3fadc37dfa917d5d886725931c37346dcec8",
+    "backend/internal/modules/functions/workerapi/logs_http_test.go": "bcaf276994bf545ad3114555452ad5f6650235f40360dab84ed1270a5a7f56b7",
+    "backend/internal/modules/functions/workerapi/server.go": "9d427222f857b5dec30bd39b1a2389549b532539a090b91dee503b1aedf1c362"
+  },
+  "historical_author_checks": [
+    {
+      "command": "go test -race -count=1 -json ./internal/modules/functions/workerlogs ./internal/modules/functions/workerapi",
+      "result": "PASS",
+      "pass": 57,
+      "fail": 0,
+      "skip": 0,
+      "packages": {
+        "workerlogs": 19,
+        "workerapi": 38
+      },
+      "vet": "PASS both packages",
+      "evidence": ".run/functions/w03-frozen-final.jsonl"
+    }
+  ],
+  "followup_checks": {
+    "source": "signed offline /2 profile and reservation/3 fixture update +BuildProfile callback snapshot",
+    "race_log": ".run/functions/log-policy-capture-w03-final.jsonl",
+    "workerlogs_pass": 29,
+    "vet": "PASS"
+  }
+}

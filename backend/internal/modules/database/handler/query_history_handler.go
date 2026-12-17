@@ -36,7 +36,7 @@ func (h *QueryHistoryHandler) ListQueryHistory(c *fiber.Ctx) error {
 		}
 	}
 
-	entries, err := h.svc.List(c.Context(), projectID, limit)
+	entries, err := h.svc.List(c.UserContext(), projectID, limit)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load query history")
 	}
@@ -54,7 +54,7 @@ func (h *QueryHistoryHandler) GetQueryHistoryEntry(c *fiber.Ctx) error {
 	if !ok {
 		return err
 	}
-	e, err := h.svc.Get(c.Context(), projectID, id)
+	e, err := h.svc.Get(c.UserContext(), projectID, id)
 	if err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "query history entry not found")

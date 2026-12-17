@@ -1,0 +1,79 @@
+{
+  "id": "M31-BOUNDED-READONLY-RETENTION-SCAN",
+  "status": "done",
+  "scope": [
+    "backend/internal/modules/functions/control/retention_scan.go",
+    "backend/internal/modules/functions/control/retention_scan_test.go"
+  ],
+  "acceptance": [
+    "Explicit page size1..100 and max pages1..10, ten-second overall context, strict progress/stamp invariants",
+    "No partial result on error or page-budget exhaustion; no mutations/authority/completeness inference",
+    "Synthetic authored cases and exact source freeze; standalone gofmt only, no compiler/tests/DB"
+  ],
+  "dependencies": [
+    "Existing PlanRetentionCleanup owner/current-policy checks remain mandatory on every page",
+    "Existing verification holds unchanged"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-13T21:59:47.529556+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-13T21:59:47.529556+00:00",
+      "decision": "Root released exactly two new source files; source-only authoring."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-13T22:01:31.082827+00:00",
+      "decision": "Exact two-file freeze for independent static review. Standalone gofmt parsed/formatted source successfully; no compiler, test, module, PostgreSQL, provider or held verification."
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-14T03:50:45.790824+00:00",
+      "decision": "Independent static scope only. Integrated two reviewed files. No claim or erasure authorization."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-14T03:50:45.791005+00:00",
+      "decision": "Independent static scope only. Integrated two reviewed files. No claim or erasure authorization."
+    }
+  ],
+  "source": {
+    "backend/internal/modules/functions/control/retention_scan.go": {
+      "sha256": "add75884fcb566212bbfd1088b72aa73544948d0d3c03dba1317c9e32c5ec78b",
+      "bytes": 6764
+    },
+    "backend/internal/modules/functions/control/retention_scan_test.go": {
+      "sha256": "3667a74327de2218576e1f5f54185cf7e28b96b863e6fd575bf250adf465bfc2",
+      "bytes": 6907
+    }
+  },
+  "test_methods": [
+    "TestRetentionScanProgressAndDetachedObservations",
+    "TestRetentionScanInvalidOptionsNeverRead",
+    "TestRetentionScanFailureAndPageBudgetDiscardPartial",
+    "TestRetentionScanMalformedContinuationDenies",
+    "TestRetentionScanCancellationBeforeAndAfterRead",
+    "TestRetentionScanEmptyHistory"
+  ],
+  "authored_named_subcases": 14,
+  "tests": "AUTHORED NOT RUN",
+  "review": "REVIEW-RETENTION-SCAN.md",
+  "bounds": {
+    "page_size": "1..100 explicit",
+    "max_pages": "1..10 explicit",
+    "overall_timeout_seconds": 10,
+    "max_retained_rows": 1000,
+    "max_per_page_serialized_bytes": 131072
+  },
+  "guarantees": [
+    "Owner/current operation authentication remains PlanRetentionCleanup responsibility on every real page",
+    "Strict descending keyset and unique version IDs; fixed scope/stamp/policy/window and nonregressing observation clock",
+    "Error, cancellation, malformed page or exhausted page budget returns zero result, never partial success",
+    "JSON-detached returned observations; no writes, claims, cleanup, deletion authority or single-snapshot/completeness guarantee"
+  ],
+  "evidence": ".run/functions/retention-scan-author/frozen-source.json",
+  "updated_at": "2026-12-14T03:50:45.791005+00:00"
+}

@@ -1,0 +1,97 @@
+{
+  "id": "IMP09-DASHBOARD-REQUEST-ID-CONTRACT-GAP",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Implement root-approved additive optional ApiError.requestId from actual response body/header with bounded validation; backend producer, CORS exposure and UI rendering remain separate",
+  "requirements": [
+    "Use existing response/error contracts, no fabricated field or identifier",
+    "Record isolated shared-file overlap for coordinated integration",
+    "Preserve existing transport/error compatibility and frozen dashboard fixes",
+    "No browser retry or live/shared-stage/Production operations"
+  ],
+  "acceptance": [
+    "Exact source/wire evidence and ownership proposal before code",
+    "Implementation and independent permitted tests only after root release"
+  ],
+  "dependencies": [
+    "Existing dashboard shared ApiError/request-ID visibility gap from scoped review",
+    "Actual native response/header contract required"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/DASHBOARD_REQUEST_ID_GAP_FINDINGS.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/COMPATIBILITY.md",
+    "frontend/src/services/api.ts",
+    "frontend/src/types/admin.types.ts",
+    "frontend/tests/api-client/request-id.test.mjs"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T12:59:46.177799+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:00:28.344627+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T13:05:44.869075+00:00",
+      "decision": "Root exact sharedtransport/type/newtest source release requested; frontend display bounds/source precedence decisions pending"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:11:26.026690+00:00",
+      "decision": "Rootexact2sharedfiles+newinmemorytests released; optionaltransportpreservation only"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T13:18:12.194499+00:00",
+      "decision": "12 in-memory Axios-adapter tests and app TypeScript passed; frozen for independent review; no platform acceptance inferred"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T13:25:54.159117+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "17 in-memory transporttests +appTS, exact3hashes unchanged"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T13:25:54.159117+00:00",
+      "scope": "Optional response-ID transport preservation only; no UI/backend/browser/fullworkflow acceptance"
+    }
+  ],
+  "test_results": [
+    {
+      "command": "UI_TOOLS=\"$PWD/.run/functions/ui-tools/node_modules\" node --test frontend/tests/api-client/request-id.test.mjs",
+      "result": "12 passed, 0 failed, 0 skipped",
+      "capture": ".run/functions/request-id-transport-author/tests-final.tap"
+    },
+    {
+      "command": "frontend/node_modules/.bin/tsc -p frontend/tsconfig.app.json --tsBuildInfoFile .run/functions/request-id-transport-author/app.tsbuildinfo --noEmit",
+      "result": "exit 0",
+      "capture": ".run/functions/request-id-transport-author/typescript-first.log"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Separate producer, CORS, UI display and realbrowser/stage acceptance remain tracked",
+  "updated_at": "2026-12-12T13:25:54.159117+00:00",
+  "findings": {
+    "wire": [
+      "Existing optional error.details.request_id",
+      "ExistingDatabase X-Request-Id responseheader, installedDatabasegroups only; inboundopaquevalue orbackendUUID"
+    ],
+    "not_supported": [
+      "No universalFunctionsproducer ininspectedcontrol/main/middleware",
+      "No currentCORSExposeHeaders forcrossoriginX-Request-Id",
+      "No top-levelresponse/error request_idfallback"
+    ],
+    "frontend_gap": "ApiError dropsdetails; sharedErrorDetaildoesnotmodeldetails",
+    "parallel_overlap": "services/api.ts +types/admin.types.ts shared; missingparallelcheckpoint, nootherworktreeaccess"
+  },
+  "proposed_source_release": [
+    "frontend/src/services/api.ts",
+    "frontend/src/types/admin.types.ts",
+    "NEW frontend/tests/api-client/request-id.test.mjs"
+  ],
+  "review_evidence": "REVIEW-REQUEST-ID-TRANSPORT.md"
+}

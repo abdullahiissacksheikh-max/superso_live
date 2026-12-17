@@ -1,0 +1,61 @@
+{
+  "task": "native-log-logpolicy",
+  "status": "approval",
+  "assigned_specialist": "SDK/backend specialist",
+  "dependencies": [
+    "original physical lease/epoch authority",
+    "dedicated retained wrapping-key provider",
+    "qualified current policy",
+    "actual native W03 acknowledgement"
+  ],
+  "file_ownership": [
+    "logpolicy/**"
+  ],
+  "independent_reviewer": null,
+  "updated_at": "2026-12-11T23:12:40.238644+00:00",
+  "next_action": "Independent source/SQL/security review; root coordinates later shared Host EOF and native private policy adapters. No selfapproval.",
+  "modified_files": [
+    "backend/internal/modules/functions/logpolicy/IMPLEMENTATION_EVIDENCE.json",
+    "backend/internal/modules/functions/logpolicy/README.md",
+    "backend/internal/modules/functions/logpolicy/authority.go",
+    "backend/internal/modules/functions/logpolicy/fixture_test.go",
+    "backend/internal/modules/functions/logpolicy/matcher.go",
+    "backend/internal/modules/functions/logpolicy/policy_test.go",
+    "backend/internal/modules/functions/logpolicy/sql_test.go",
+    "backend/internal/modules/functions/logpolicy/store.go"
+  ],
+  "checks": {
+    "command": "go test -race -count=1 -json ./internal/modules/functions/logpolicy ./internal/modules/functions/logcapture ./internal/modules/functions/workerlogs",
+    "result": "PASS",
+    "combined_pass": 64,
+    "combined_fail": 0,
+    "combined_skip": 0,
+    "this_package_pass": 26,
+    "packages": {
+      "logpolicy": 26,
+      "logcapture": 9,
+      "workerlogs": 29
+    },
+    "vet": "PASS all three packages",
+    "evidence": ".run/functions/log-policy-capture-w03-final.jsonl"
+  },
+  "corrections": [
+    "Initial SQL positive cases exposed valid initial epoch0 and execution jobs derived deployment/build versus physical nullable fields; corrected new policy joins to native projection. Failed runs preserved in .run/functions/logpolicy-capture-sql*.jsonl."
+  ],
+  "review_findings": [],
+  "blockers": [
+    "Actual qualified authority/retained key provisioning remains required; no permissive/default provider.",
+    "Thin worker scoped private policy/secret transport not implemented; never distribute Core DB/wrapping keys.",
+    "Host EOF/capture tail integration, signed native drain proof/ack persistence/finalization remain absent; LogFinalization stays nil.",
+    "Actual encrypted W03/native worker pipeline, VM/host/runtime qualification and Development/Staging acceptance remain open."
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/logpolicy/README.md": "5010a847191bc94bb3510a02005143511ef25adc3779c897c6ad75a58bc0454e",
+    "backend/internal/modules/functions/logpolicy/authority.go": "083fc9d11fddd0f215ff06bcc57daa04fa514351f8cfde652fe8f7a17c3daf14",
+    "backend/internal/modules/functions/logpolicy/fixture_test.go": "fb823ce1c46c9b006e79249c52261e1824edb48bf063d1b8257fa65bb81f4f0d",
+    "backend/internal/modules/functions/logpolicy/matcher.go": "0b705aafc5301d6c2e5359d15f3e56a6d8c9aab3ae6168c54a8faf9013ddaae5",
+    "backend/internal/modules/functions/logpolicy/policy_test.go": "f1f7ba428c870118652279d055a96a809bf0dfe043adb376d1f22758d833ec1a",
+    "backend/internal/modules/functions/logpolicy/sql_test.go": "074a7bead43d8d0523e32acebd6e1a1c11944150a1d2d611693bcc94ae807eb3",
+    "backend/internal/modules/functions/logpolicy/store.go": "0e171e16daff0dc07fcf63d060460e5ee2a15068190027a44583289e487c59e2"
+  }
+}

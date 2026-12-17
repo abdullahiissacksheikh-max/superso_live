@@ -1,0 +1,92 @@
+{
+  "updated_at": "2026-12-11T16:16:58.039619+00:00",
+  "branch": "feature/superso-functions",
+  "base_commit": "ceae0d3",
+  "scope": "local candidate SDK implementation and mocked wire/unit tests; isolated external application compilation",
+  "status": "approval",
+  "implementation": "implemented candidate",
+  "development_verification": "pending live backend/runtime acceptance",
+  "staging_verification": "pending",
+  "publication": "not authorized or performed",
+  "independent_review": "artifact_runtime independently reproduced prior full193 npm/298 Flutter; final correction typecheck+7 Functions npm cases and9 Functions Flutter cases+targeted analyzer passed; no blocking local SDK contract defects; real stages and external app platform builds outside review scope",
+  "tools": {
+    "node": "24.7.0",
+    "npm": "11.5.1",
+    "flutter": "3.38.5",
+    "dart": "3.10.4",
+    "host": "macOS darwin-arm64"
+  },
+  "tests": {
+    "npm": {
+      "command": "npm run typecheck; npm test; npm run build",
+      "passed": 194,
+      "failed": 0,
+      "skipped": 0
+    },
+    "flutter": {
+      "command": "flutter test --reporter expanded",
+      "passed": 299,
+      "failed": 0,
+      "skipped": 0
+    },
+    "flutter_targeted_analysis": {
+      "command": "dart analyze lib/src/functions lib/src/client/superso_http_client.dart test/functions_test.dart",
+      "result": "no issues"
+    },
+    "flutter_full_analysis": {
+      "command": "flutter analyze",
+      "exit_code": 1,
+      "result": "82 information-level findings outside Functions and changed transport; no warning/error"
+    }
+  },
+  "external_candidate_builds": {
+    "react_typescript_vite": "passed final candidate npm tarball TypeScript+Vite production build",
+    "flutter_web": "passed final prepared candidate archive web build",
+    "android_debug": "passed APK compilation against final Flutter library",
+    "ios_debug_unsigned": "passed Runner.app compilation; no signing/device run",
+    "macos_debug": "passed .app compilation; no app interaction",
+    "linux": "unverified; Linux host required",
+    "windows": "unverified; Windows host required"
+  },
+  "known_limits": [
+    "No live auth, stage/API, runtime, provider, denial or scoped service interaction test",
+    "No actual registry package verification",
+    "Full Flutter package analyzer retains existing information-level findings",
+    "Package versions intentionally unchanged; npm baseline0.5.2 and Flutter0.7.0 require coordinated integration",
+    "Flutter output decoder intentionally required for typed invoke/getResult",
+    "Client cancellation is not server cancellation; underlying Dart HTTP operation may continue until transport completes"
+  ],
+  "files_sha256": {
+    "superso_flutter_sdk/CHANGELOG.md": "cca80a9153ca211d821bfb3cdfab9cbed1b45cda3ab5b4ef14b0c0ed39f6436d",
+    "superso_flutter_sdk/README.md": "0207e04a8e59fc708ddae3e60af4079100391a0d3ce1245ae6ace2fe6196f463",
+    "superso_flutter_sdk/lib/src/client/superso_http_client.dart": "6a4a0719c2c665cdd94d21a481cc0ae84efde93d82281b0ff3d23eb804776c38",
+    "superso_flutter_sdk/lib/src/functions/functions.dart": "686f06aafcdd41b3117a72fe954d7b93f65ef01f51d53c1d52795fce6071aaa8",
+    "superso_flutter_sdk/lib/src/functions/functions_module.dart": "54283c8771089b9b9dfc810d0e58ea377b12ce933e64381dd60a8cafb55643f6",
+    "superso_flutter_sdk/lib/src/functions/functions_types.dart": "04cb420b082897538d5a1f616f395af0dfdb864403052b63a5bae52ef51353ef",
+    "superso_flutter_sdk/lib/superso_flutter_sdk.dart": "fdb2cab7b7f98551adc2aa810155430e05bc28f3b3731690f5dffdc83a782b25",
+    "superso_flutter_sdk/test/functions_test.dart": "6aea163b3492162f4787ede8bb72a527ad527fb08f435b4b091fc7aeffb9d125",
+    "supersosdk/CHANGELOG.md": "8a069d0e9536dc2dbc67295ce592febbf15e4ec52ad1999702fceefe5b8e87d1",
+    "supersosdk/README.md": "fbcce608b3b1d19762f63dc00a1eba0e386475658277fe4c598486192bec0a2b",
+    "supersosdk/index.ts": "2edc89b20e204fdbd46f8e5434d793c84dc245c2557119119c3190557a6ef989",
+    "supersosdk/src/client/HttpClient.ts": "b2a7b445f55c4a922c6683747365600e6ef8cab5d6264cb285d8bd9280be5daa",
+    "supersosdk/src/errors/SupersoError.ts": "44220d41d2eeb4959b61f141973e4b0c86e660059bc391b8a36b6df7c38f1f34",
+    "supersosdk/src/functions/functions.ts": "164b755363a7073f430b656ae32e1e61855a8e1065f7f236d63e741101cac6bc",
+    "supersosdk/src/functions/index.ts": "ea84d20c8a9f703ce7c88b2b3f23827d79008edb0c9b1eb493fc4b7f87d39d53",
+    "supersosdk/src/functions/types.ts": "4c72adfacb09681e0e3174cf391dc22237094f009b126d6b1b7bccc06569507a",
+    "supersosdk/tests/functions-contract.test.ts": "63843cc33ac1d0b7dcb8291afffa400b369518c63da2a3a27a5f0fa6be2135e2"
+  },
+  "candidate_archives_sha256": {
+    "supersosdk-0.5.2.tgz": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704",
+    "superso-flutter-candidate.tar.gz": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8"
+  },
+  "logs_directory": ".run/functions/sdk-verification",
+  "package_validation": {
+    "npm": "pack dry-run and local candidate tarball install/build passed",
+    "flutter": "dry-run completed package validation with dirty-tree warning; not publication-ready"
+  },
+  "corrections": [
+    "Initial Dart FunctionSuccess super-initializer compiler error corrected before passing tests",
+    "Array custom toJSON/accessor input serialization bypass rejected; negative test confirms no hook execution",
+    "Custom Flutter POST retry policy remains disabled for invocation/cancellation; regression test added"
+  ]
+}

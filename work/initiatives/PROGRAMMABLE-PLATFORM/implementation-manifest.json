@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-11",
+  "branch": "main",
+  "head": "ceae0d3",
+  "scope": "Current incomplete Stage B source checkpoint; pre-existing dirty work preserved, not a release candidate or independent approval",
+  "files": [
+    {
+      "path": "backend/internal/authz/store.go",
+      "sha256": "5dd973c162d501817cd8dca7c509cf39ad2029bfb7c05a978f2280cab5f51b58"
+    },
+    {
+      "path": "backend/internal/authz/store_transaction_test.go",
+      "sha256": "d1de250adadc12541c57554b007eb3baf296645f0d711b04950ddde41bf27ada"
+    },
+    {
+      "path": "backend/internal/management/execution.go",
+      "sha256": "240ab38462cac1d4fabe9edbd93792ad7a24034064d508b95a5f46b8da072300"
+    },
+    {
+      "path": "backend/internal/management/history_http.go",
+      "sha256": "8f24641c71934ed153ba3d205688465d8888188963c469d4af1148ffeab1d438"
+    },
+    {
+      "path": "backend/internal/management/http.go",
+      "sha256": "df1c009636fdf916880093d0f61dc6963c13b283e78f1bbb583a7f2a809948aa"
+    },
+    {
+      "path": "backend/internal/management/json.go",
+      "sha256": "eab73ebc192552306116772179b755c4114212f2deabcd53395882bae02bdb1b"
+    },
+    {
+      "path": "backend/internal/management/management_test.go",
+      "sha256": "eb9a38e9d39ca3d27bdc580312b3d7ce426039560a3766ee9a155e2b5d788f83"
+    },
+    {
+      "path": "backend/internal/management/migrations.go",
+      "sha256": "cb194d378aa92b2d8a5d1e8fa009806a334ef6a57438fcb9c29f27557c118851"
+    },
+    {
+      "path": "backend/internal/management/model.go",
+      "sha256": "39dfad34e93d130df12abf4fe2dfcb04085662ee5836d9b0a0f8982ff8c63b46"
+    },
+    {
+      "path": "backend/internal/management/project.go",
+      "sha256": "ecab6bce25c4112a51d724d88565e58b2bf1ac5fcea5170bb77d086a087f7e50"
+    },
+    {
+      "path": "backend/internal/management/resources_http.go",
+      "sha256": "5f5547deb75725f4f4ea76547fbb2308b0984a3ec24abd47825103c06b41b4a7"
+    },
+    {
+      "path": "backend/internal/management/store.go",
+      "sha256": "fafb4e20fa2d3bb52e265c853a642d8a203d9799c45ef53696c7576093b8756a"
+    },
+    {
+      "path": "backend/internal/management/worker.go",
+      "sha256": "b3ed7c1278f7a8b6c3fb5195a46e743758a4039376d41646de8f1c0218920c9a"
+    },
+    {
+      "path": "backend/internal/managementauth/auth_test.go",
+      "sha256": "828263817898c4352ef83b1b2f266a13196eb795c2087f26b8b51294ec762d77"
+    },
+    {
+      "path": "backend/internal/managementauth/http.go",
+      "sha256": "779a285fa4e1c7630ba5da6965a79678ca92f984eeff28a34ff8c733729886cb"
+    },
+    {
+      "path": "backend/internal/managementauth/integration_test.go",
+      "sha256": "7d1014076c7074be9fb9e1b1285ce58e2e5d6d4de72d5712f89d817869326837"
+    },
+    {
+      "path": "backend/internal/managementauth/principals.go",
+      "sha256": "f498b1a4a5e1c7dfa39f7ff9a0e45742a016f628855a4ac33bc162ecc78a1857"
+    },
+    {
+      "path": "backend/internal/managementauth/schema.go",
+      "sha256": "50d7ffa5b88d3aa4927769a331ab0fd816586b5e5bc9d57cf41438fed94025a3"
+    },
+    {
+      "path": "backend/internal/managementauth/store.go",
+      "sha256": "70f57dbc50ec12260d5913e17e9af2ba962304bd5bcf4b287f6b367895b32ae1"
+    },
+    {
+      "path": "backend/internal/managementauth/types.go",
+      "sha256": "26ec837d9b86c4c45b70218734c58309a7fc8ce2fc8268ed5def20976cca06a9"
+    },
+    {
+      "path": "backend/internal/modules/database/handler/prog10_rules_actor_test.go",
+      "sha256": "9841d4fe923e7eea4ac5c515ae3c6ccaf61e9fac2c28861a506ff9cca4e5e8d0"
+    },
+    {
+      "path": "backend/internal/modules/database/handler/rules_handler.go",
+      "sha256": "9a7b17267e7eeb0f4ebb616a5105ce40905d9c6d1a241f8c58d45a5978b5999b"
+    },
+    {
+      "path": "backend/internal/modules/database/migrations/005_rule_revisions.sql",
+      "sha256": "14343c633116829c310058403afdc316b7e35d6bccff58247f981df2b2c5501e"
+    },
+    {
+      "path": "backend/internal/modules/database/migrations/migrations.go",
+      "sha256": "07af107551376315cec6134c491e115cbf47360ebc37b6301ce211bb0f54538d"
+    },
+    {
+      "path": "backend/internal/modules/database/model/rules.go",
+      "sha256": "8bf1599e1b8934ff3713f5d805f145ea0271ee99281c074e95f7857586ae9c3b"
+    },
+    {
+      "path": "backend/internal/modules/database/repository/collection_repository.go",
+      "sha256": "05f4ca954570a1bbd3001b2ae14efcd61f98355985d26cb814dc19a1353866eb"
+    },
+    {
+      "path": "backend/internal/modules/database/repository/index_repository.go",
+      "sha256": "a99f1b1f3109b8d1ae1aa1df5a579c08c6a4854af8e4cca38c4103b7d8fb3746"
+    },
+    {
+      "path": "backend/internal/modules/database/repository/prog10_security_test.go",
+      "sha256": "1cede1bf850c7fd706f457f0e531e87f47d47f70698054aee9785b7f206646c2"
+    },
+    {
+      "path": "backend/internal/modules/database/repository/prog13_rules_test.go",
+      "sha256": "d04c292f61a8afbe970ff0b6803d46525c511a6a2b269205bd357031edd46f61"
+    },
+    {
+      "path": "backend/internal/modules/database/repository/rules_repository.go",
+      "sha256": "4c9f8de555f02154db5055575270d3fe8e13cf8251cdf040f24489569a4c7cf6"
+    },
+    {
+      "path": "backend/internal/modules/database/service/index_service.go",
+      "sha256": "b4624932e30a9c6620c917924d3dfc67602869e2a93fadd97427d0fea4c6ef9e"
+    },
+    {
+      "path": "backend/internal/modules/database/service/prog10_defaults_test.go",
+      "sha256": "33fde5f06971e93b40e67fbcd8b85180b7247e8056ecff417f25f4e4ab918d72"
+    },
+    {
+      "path": "backend/internal/modules/database/service/rules_service.go",
+      "sha256": "b5b8dd6ce008c7bbbfdefab9ba0de64b1e70aa169e17e4e00f9132797ea1d004"
+    },
+    {
+      "path": "backend/internal/modules/payment/service/payment_security.go",
+      "sha256": "b651952c72ed1623321802e107001107466cfa5393c0f5a22d1a0a487f78ead2"
+    },
+    {
+      "path": "backend/internal/modules/payment/service/payment_service.go",
+      "sha256": "ed2683af18314d5c9359c3d23b74eaa3429d58f4c194bad84296ea8c2498ccbd"
+    },
+    {
+      "path": "backend/internal/modules/payment/service/programmable_outcome_test.go",
+      "sha256": "7bb38fba8467aa0cde12820a80f0b460ed1e238e9fa3c66d03aea41c4cdd960c"
+    },
+    {
+      "path": "backend/internal/modules/security/routes.go",
+      "sha256": "7bdaa62647ce60d67779c329588b305c175362b910eeab33e4d2804c8e62e3eb"
+    }
+  ],
+  "deployment": "none",
+  "publication": "none",
+  "sdk_versions": "unchanged0.7.0",
+  "skill_revision": "unchanged3"
+}

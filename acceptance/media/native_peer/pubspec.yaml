@@ -1,0 +1,14 @@
+name: superso_native_peer
+description: Private encoded media binding for a native Pion host.
+publish_to: none
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  superso_flutter_sdk:
+    path: ../../../superso_flutter_sdk
+  cryptography: ^2.7.0
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

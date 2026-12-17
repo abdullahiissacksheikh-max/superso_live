@@ -29,7 +29,7 @@ func (h *SecurityPolicyHandler) GetSecurityPolicy(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	policy, err := h.svc.GetPolicy(c.Context(), projectID, developerID)
+	policy, err := h.svc.GetPolicy(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -52,7 +52,7 @@ func (h *SecurityPolicyHandler) UpdateSecurityPolicy(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	policy, err := h.svc.UpdatePolicy(c.Context(), projectID, developerID, &req)
+	policy, err := h.svc.UpdatePolicy(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

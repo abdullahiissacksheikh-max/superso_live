@@ -1,0 +1,44 @@
+{
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_PASS",
+  "scope": "Independent metadata/provenance reconciliation of retained historical SDK archive default dry-run only",
+  "inputs": [
+    "SDK_RETAINED_ARCHIVE_COMPATIBILITY_TASK.json",
+    "SDK_RETAINED_ARCHIVE_DEFAULT_PLAN.json",
+    ".run/functions/retained-archives-default-plan-lyc8f9k2/plan.json",
+    ".run/functions/retained-archives-default-plan-lyc8f9k2/stderr.log"
+  ],
+  "checks": {
+    "plan_sha256": "d98ce5915ada3478dae82a5df87d0f4532fed17e29b508c0719981eeece9d09e",
+    "validator_current_and_recorded_before_after_sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "planned_unique_safe_relative_files": 68,
+    "planned_bytes": 1290124,
+    "mode": "dry-run",
+    "recorded_exit": 0,
+    "recorded_apply_flag_present": false,
+    "target_currently_exists": false,
+    "stderr_bytes": 0,
+    "npm": {
+      "name": "supersosdk",
+      "version": "0.5.2",
+      "bytes": 347112,
+      "sha256": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704"
+    },
+    "flutter": {
+      "name": "superso_flutter_sdk",
+      "version": "0.7.0",
+      "bytes": 184699,
+      "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8"
+    }
+  },
+  "findings": [],
+  "history": "Initial validator 4e58c95b accepted npm and rejected Flutter TAR_TYPE. That preserved outcome precedes the separately reviewed/released bounded local-PAX extension; it is not overwritten or counted as a passing first attempt.",
+  "verification_limits": [
+    "Archive bytes were hashed only, never parsed/extracted or executed by this reviewer.",
+    "Package names/versions and member digests are validator-produced metadata, not a second independent package-content extraction.",
+    "Recorded command has no --apply. No validator rerun, subprocess, install, build or network operation was launched in this review. Historical absence of subprocesses is recorded executor scope, not independently reconstructed OS process telemetry.",
+    "Current byte identities match recorded retained originals; review is not fresh SDK-source provenance, registry authenticity, publication, framework/platform/browser/runtime or full gate acceptance.",
+    "Root separately reviewed the validator/PAX source and synthetic cases; this report does not repeat that source review."
+  ],
+  "ownership": "Only NEW REVIEW-SDK-RETAINED-ARCHIVE-PLAN.md/json authored; task/evidence/original archives untouched."
+}

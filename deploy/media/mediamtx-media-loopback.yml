@@ -1,0 +1,23 @@
+# Isolated co-located QA only. Do not expose this listener or its HTTP hook.
+logLevel: error
+rtsp: false
+hls: false
+webrtc: false
+srt: false
+rtmp: true
+rtmpAddress: 127.0.0.1:19352
+authMethod: internal
+authInternalUsers:
+  - user: any
+    ips: [127.0.0.1]
+    permissions:
+      - action: publish
+        path: '~^live/[a-f0-9]{64}$'
+      - action: read
+        path: '~^live/[a-f0-9]{64}$'
+paths:
+  '~^live/[a-f0-9]{64}$':
+    overridePublisher: false
+    runOnOnline: bash local/rtmp/rtmp-notify.sh publish
+    runOnOnlineRestart: false
+    runOnOffline: bash local/rtmp/rtmp-notify.sh publish_done

@@ -1,0 +1,13 @@
+{
+  "status": "UNKNOWN_ABORTED_BEFORE_DISPATCH; unintended coordination retry",
+  "tool": "collaboration.wait_agent",
+  "arguments": {
+    "timeout_ms": 10000
+  },
+  "result": "aborted before dispatch",
+  "reason": "UNKNOWN; no result",
+  "root_clarification": "All collaboration wait/list/inventory probes already held",
+  "product_result_verification_or_approval_obtained": false,
+  "future": "No wait/list/inventory; no collect/reconstruct/retry; messages to known agents only",
+  "original_report_sha256": "df6dec054b1ddc7907659a90efadab06b76a379380a9092706e83bd7c29e4a10"
+}

@@ -14,7 +14,7 @@ import 'auth_types.dart';
 /// updated; omitted fields remain unchanged. [UpdateProfileRequest.toJson]
 /// enforces this by serializing only non-null fields.
 class ProfileModule {
-  /// Creates a profile module bound to [client].
+  /// Creates a profile module bound to `client`.
   const ProfileModule(this._client);
 
   final SupersoHttpClient _client;

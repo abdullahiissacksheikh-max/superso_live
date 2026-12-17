@@ -1,0 +1,49 @@
+{
+  "snapshot": "stage-a-2026-12-11-r1",
+  "baseline": "main ceae0d3 plus preserved pre-existing dirty worktree",
+  "status": "proposed; owner approval pending",
+  "scope": "Stage A architecture only, not executable feature evidence",
+  "files": [
+    {
+      "path": "architecture.md",
+      "sha256": "6464976af15084d8cd0bb82aa23486df15a342fecee4022d31e613d587e3359c"
+    },
+    {
+      "path": "api-contract.md",
+      "sha256": "fbdacaf6af68c73d702b06f9a79dff78c51e8774ac8fec3f7d24eacde2bf14ac"
+    },
+    {
+      "path": "security-model.md",
+      "sha256": "4df18f97499c0d5783edfc42d2b57f0e01f40f9e85c43148045daae421aab164"
+    },
+    {
+      "path": "current-state.md",
+      "sha256": "7d0cd21c9cba7ab59edbafd07d927edb44cd4265c479eadb6d2ebfe41fb5656f"
+    },
+    {
+      "path": "verification-roadmap.md",
+      "sha256": "f2524cc13aa0df968a9221666827b9cd3ff72224e974e61978ed366ef60343e8"
+    },
+    {
+      "path": "database.md",
+      "sha256": "5aca5b578d3ca15b64444e7001f44f91cb47a633772d195bba38e57eb44b0a42"
+    },
+    {
+      "path": "security-payments.md",
+      "sha256": "0104a74a668036ee2c10c9c156fdf19352cbc794bde0c5e6f8284d833e027bf3"
+    },
+    {
+      "path": "sdk-dx-release.md",
+      "sha256": "24ab20b4932f2e0e73cf161a691f0e43984863e653584e3b5d1417281a4bb95a"
+    },
+    {
+      "path": "review.md",
+      "sha256": "ebd7101b6aad813cfebb2e3be28f3b8ad510251df1b2256ea2e7341436bd3ca2"
+    },
+    {
+      "path": "owner-approval.md",
+      "sha256": "d39dd2265a6608b8e6e2db26d5f090170d19d149ea1330b0a7aac62a6a580eec"
+    }
+  ],
+  "aggregate_sha256": "a6403048bacc05ace44d4d593dcb03072f8408fde7afec40cec7346decf0b4b0"
+}

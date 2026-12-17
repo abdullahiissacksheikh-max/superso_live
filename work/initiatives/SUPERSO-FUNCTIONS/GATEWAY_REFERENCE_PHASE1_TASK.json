@@ -1,0 +1,55 @@
+{
+  "id": "IMP03-GATEWAY-REFERENCE-PHASE1",
+  "status": "blocked",
+  "assigned_specialist": "result_delivery",
+  "scope": "Native SQL positive-only retained-reference classification, no erasure or absenceproof",
+  "requirements": [
+    "Implement existing gateway.CoreReferenceOracle only; exact State Reachable/Held/Unknown, nil admission/live counts always, never Unreferenced",
+    "Fixed explicit nonpayload SQL projections only; no SELECT fullrows, source manifests, sealed claims/tokens or secret/payload columns; no negative completeness claim",
+    "Mandatory current sameDB maintenance-purpose policy using provided transaction; no default/owner/guest fallback; trusted policy noCommit/mutation contract",
+    "Project UPDATE before Ledger.LockScope then object UPDATE and bounded projected references/holds; no global fence acquired afterproject",
+    "Pre/post policy+callback fixed-projection equality, current DBclock/deadline, callbackonce; error/cancel/panic rollback; no automatic retry",
+    "No exported raw-TX accessor, context authority issuer or generic CurrentAccess marker reuse; callback child context cancels on exit, phase1 exposes no physical quota/erasure authority",
+    "New exact SQL fixtures must not call held sourceguard, originalclaim/cipherAuth, assembly/W10 or any held acceptance; trusted static object metadata only",
+    "All selected Go tests use-vet=off; currentcustodyvet remains held, no rerun/package relocation/alternate analyzer; full component approval cannotbeclaimed"
+  ],
+  "dependencies": [
+    "REVIEW-GATEWAY-REFERENCE-POSITIVE-DESIGN.md",
+    "GATEWAY_REFERENCE_PHASE1_DECISION.json",
+    "Existing custodyvet unresolved; mandatoryfullapproval staysopen"
+  ],
+  "acceptance": [
+    "Actual owned disposable native schema SQL classification/currentness/concurrency tests, trustedmetadataonly",
+    "Independent source/functionalreview; fulltaskcannotpass/donewhilemandatorycustodyvetheld"
+  ],
+  "modified_files": [
+    "backend/internal/modules/functions/custody/gateway_reference.go",
+    "backend/internal/modules/functions/custody/gateway_reference_test.go",
+    "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_README.md",
+    "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_EVIDENCE.json"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T12:48:29.453396+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T12:48:29.453396+00:00"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T12:53:29.418930+00:00",
+      "reason": "Fixture API dependency clarification/read requests aborted beforedispatch; source written but no tests executed"
+    }
+  ],
+  "independent_reviewer": null,
+  "test_results": [],
+  "blockers": [
+    "Currentcustodyvet unresolved; do not rerun/reassign/bypass",
+    "GATEWAY_REFERENCE_FIXTURE_BOUNDARY.json: affected lookup/clarification unresolved; author waiting"
+  ],
+  "next_action": "Preserve source and design; no affected API recovery or fixture run without separately valid resolution",
+  "updated_at": "2026-12-12T12:53:29.418930+00:00",
+  "implementation_state": "Source authored per specialist checkpoint, not compiled/tested/independently approved"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "IMP13-SOFTWARE-ACCEPTANCE-ACTIONABILITY",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:19:56.005182+00:00",
+      "reviewer": "/root",
+      "scope": "metadata reconciliation only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:26:34.678554+00:00",
+      "scope": "Only the registered bounded primitive/UI-defect/metadata deliverable is integrated and independently reviewed; no parent/spec or live acceptance promotion"
+    }
+  ],
+  "assigned_specialist": "qa_recovery independent reconciliation",
+  "scope": [
+    "NEW SOFTWARE_ACCEPTANCE_ACTIONABILITY.json",
+    "NEW SOFTWARE_ACCEPTANCE_ACTIONABILITY.md",
+    "Own task lifecycle record only"
+  ],
+  "requirements": [
+    "Reconcile all 17 implementation tasks and 126 acceptance specification IDs without advancing canonical gates",
+    "Separate safe implementable work, unfinished software dependencies, restricted verification, infrastructure and coordinated owner release",
+    "Identify bounded reviewed components and exact remaining integration/documentation criteria; no full platform claim"
+  ],
+  "acceptance": [
+    "Every canonical task/spec ID classified exactly once with explicit dependencies, evidence and next safe action",
+    "Restricted records referenced only; no affected content/retry/reconstruction",
+    "No source, test, server, API/provider/index/tool setup or canonical registry changes"
+  ],
+  "dependencies": [
+    "TASK_EXECUTION.json and TEST_EXECUTION.json",
+    "Current checkpoint/subtasks and progressive scoped evidence",
+    "Existing SDLC impact matrix and canonical task/test inventory"
+  ],
+  "restrictions": [
+    "No held source/read/test, nativeassembly, W10, source-bound/cipher bridge, withheld collection or affected vet work",
+    "New body-budget/frontend author work awaits separate frozen independent review"
+  ],
+  "independent_review": {
+    "reviewer": "/root",
+    "result": "passed",
+    "evidence": "REVIEW-SOFTWARE-ACCEPTANCE-ACTIONABILITY.json",
+    "scope": "Independent metadata-only actionability reconciliation review; no source, test acceptance or held verification"
+  },
+  "canonical_gates_changed": false,
+  "updated_at": "2026-12-12T12:26:34.678554+00:00",
+  "result": {
+    "report": "SOFTWARE_ACCEPTANCE_ACTIONABILITY.md",
+    "mapping": "SOFTWARE_ACCEPTANCE_ACTIONABILITY.json",
+    "tasks": 17,
+    "specifications": 126,
+    "canonical_gates_changed": false
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "IMP10-REACT-CURRENT-ARTIFACT-OFFLINE-BUILD",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "scope": "Exact released fresh manually assembled offline React0395 artifact consumer TS/Vite static build only",
+  "ownership": [
+    ".run/functions/react-current-artifact-304593d3e5d148e8",
+    "REACT_CURRENT_ARTIFACT_BUILD_TASK.json",
+    "REACT_CURRENT_ARTIFACT_BUILD_EVIDENCE.json",
+    ".run/functions/react-current-artifact-control-dpid9xn2"
+  ],
+  "release": "REACT_CURRENT_ARTIFACT_EXECUTION_RELEASE.json",
+  "requirements": [
+    "Pinned helper/wrapper/manifest/profile/source/tool/artifact identities",
+    "Profile each staging/compiler/bundler child; clean environment actualHOMEunchanged",
+    "Audit staged compiler and SDKmodulegraph/output identities; stop/no retry on failure",
+    "Independent root evidence review before acceptance"
+  ],
+  "restrictions": [
+    "No npm/install/lifecycle/SDKmethod/helper/browser/API/provider/tenant/worker/held work",
+    "No old SDK/lock as new resolution, source/global/oldartifact changes"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Bounded static offline consumer acceptance; no interactive/browser/shared-stage/runtime claim"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Bounded static offline consumer acceptance; no interactive/browser/shared-stage/runtime claim"
+    }
+  ],
+  "run": ".run/functions/react-current-artifact-304593d3e5d148e8",
+  "independent_reviewer": "root",
+  "updated_at": "2026-12-12T16:57:13.626347+00:00",
+  "control_run": ".run/functions/react-current-artifact-control-dpid9xn2",
+  "control_purpose": "Root separately approved fresh0700 assembler TMPDIR/logs/orchestration; actual stage remains nonexistent",
+  "evidence": "REACT_CURRENT_ARTIFACT_BUILD_EVIDENCE.json",
+  "result_status": "Independently accepted static offline compile/bundle only",
+  "evidence_sha256": "b6f021b473a15ed736de340a735437c3313d395445978aa64f5660771c1b1f80",
+  "next_action": "Interactive application software remains separate; no release or stage promotion",
+  "independent_review": "REVIEW-REACT-CURRENT-ARTIFACT-BUILD.json"
+}

@@ -1,0 +1,21 @@
+{
+  "updated_at": "2026-12-12T05:31:17.363219+00:00",
+  "status": "approval",
+  "author": "root",
+  "scope": "H01 pure raw-body signature gate only; no public registration/admission",
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/README.md": "1359e02134b961ecf5754fe82d48a706180021795ea7b966491d4825b4787f15",
+    "backend/internal/modules/functions/httpingress/signature_test.go": "cf155a398dbc5c0eb4dd1a1c1757d54e41fde6606df66963469b34c59c0d4018",
+    "backend/internal/modules/functions/httpingress/signature.go": "dbdd61f41fdc30edfdce66da44f57a6e086f946a45bab21b04e58d5775a31b7d"
+  },
+  "verification": {
+    "capture": ".run/functions/httpingress-signature-frozen-author.jsonl",
+    "test_pass": 24,
+    "test_fail": 0,
+    "test_skip": 0,
+    "vet": ".run/functions/httpingress-signature-frozen-vet.txt",
+    "vet_exit": 0
+  },
+  "independent_review": "pending; do not claim H01 complete",
+  "restriction": "Unknown prior verification remains UNRESOLVED, not retried"
+}

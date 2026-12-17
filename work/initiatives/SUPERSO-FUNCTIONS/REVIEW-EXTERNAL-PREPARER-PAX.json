@@ -1,0 +1,47 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T15:23:41.382450+00:00",
+  "decision": "SCOPED_PAX_REVIEW_PASS",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "acceptance/functions-external",
+    "-p",
+    "test_prepare*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "test_methods_pass": 38,
+  "fail": 0,
+  "skip": 0,
+  "run_directory": ".run/functions/external-pax-independent-zqhun096",
+  "source_sha256_before": {
+    "acceptance/functions-external/prepare.py": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "acceptance/functions-external/README.md": "5eea5c20f1026a36bbbb20708a7240ff81f2a93fc4e964bd02bbe3d1bd884587",
+    "acceptance/functions-external/test_prepare.py": "006e5db325abcf3d0d86c45b8dd2cbc3d369438cadc8087e8be9714b00bd0d8b",
+    "acceptance/functions-external/test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+    "acceptance/functions-external/test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba",
+    "acceptance/functions-external/test_prepare_pax_root_review.py": "c9d79b642333457f13583a86a4e8fb445babd947c686695de62798f3fd99640f"
+  },
+  "source_sha256_after": {
+    "acceptance/functions-external/prepare.py": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "acceptance/functions-external/README.md": "5eea5c20f1026a36bbbb20708a7240ff81f2a93fc4e964bd02bbe3d1bd884587",
+    "acceptance/functions-external/test_prepare.py": "006e5db325abcf3d0d86c45b8dd2cbc3d369438cadc8087e8be9714b00bd0d8b",
+    "acceptance/functions-external/test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+    "acceptance/functions-external/test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba",
+    "acceptance/functions-external/test_prepare_pax_root_review.py": "c9d79b642333457f13583a86a4e8fb445babd947c686695de62798f3fd99640f"
+  },
+  "unchanged": true,
+  "findings": [],
+  "independent_cases": [
+    "Changing inerttimestampbytes changes exactartifacthash only; memberdata retained",
+    "Localprefix doesnot allow following symboliclink",
+    "Following realmember rawchecksum remainsrequired"
+  ],
+  "source_review": "Flutter-only localmtimePAX,1024/header1MiBtotal64value, countallheaders; unknown/global/GNU/overridekeys/paths/nesting/orphans failclosed; values never attributes/clock/identity; oldJSON/filesystem/outputguards preserved",
+  "limits": "Synthetic only; original30snapshot preserved, actualretainedarchivevalidation separately pending; noSDKbuild/source/runtime/registry/heldwork"
+}

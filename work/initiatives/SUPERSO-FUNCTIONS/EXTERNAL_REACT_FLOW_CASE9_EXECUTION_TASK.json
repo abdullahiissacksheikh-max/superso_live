@@ -1,0 +1,41 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-CASE9-EXECUTION",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "run": ".run/functions/react-current-artifact-13675fa341e7458b",
+  "control_run": ".run/functions/react-current-artifact-control-case9-nv0a1dq4",
+  "ownership": [
+    ".run/functions/react-current-artifact-13675fa341e7458b",
+    ".run/functions/react-current-artifact-control-case9-nv0a1dq4",
+    "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_TASK.json",
+    "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_RELEASE.json",
+    "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_EVIDENCE.json"
+  ],
+  "scope": "Exact new corrected-case9 candidate workflow under explicit root release",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Exact local SDK/mock consumer workflow only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Exact local SDK/mock consumer workflow only"
+    }
+  ],
+  "independent_reviewer": "root",
+  "release": "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_RELEASE.json",
+  "evidence": "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_EVIDENCE.json",
+  "updated_at": "2026-12-12T17:58:25.773729+00:00",
+  "evidence_sha256": "a16fa5d211930dbb00b79747d8e4c89cc37ee5a72f729c70e85c02090a03642f",
+  "next_action": "Continue separate actual environment, browser, runtime, coordinated release and client qualification gates",
+  "independent_review": "EXTERNAL_REACT_FLOW_CASE9_INDEPENDENT_REVIEW.json",
+  "accepted_scope": "Exact local SDK/mock consumer workflow only",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

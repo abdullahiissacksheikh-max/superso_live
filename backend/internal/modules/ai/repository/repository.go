@@ -30,7 +30,8 @@ type AIRepository interface {
 	GetLimits(ctx context.Context, projectID uuid.UUID) (*aimodel.AIUsageLimits, bool, error)
 
 	// Usage logs
-	InsertUsageLog(ctx context.Context, log *aimodel.AIUsageLog) error
+	ReserveUsage(ctx context.Context, log *aimodel.AIUsageLog) error
+	FinishUsage(ctx context.Context, log *aimodel.AIUsageLog) error
 	ListUsageLogs(ctx context.Context, projectID uuid.UUID, f aidto.UsageLogFilter) ([]*aimodel.AIUsageLog, int, error)
 
 	// Analytics
@@ -230,23 +231,6 @@ func (r *aiRepo) GetLimits(ctx context.Context, projectID uuid.UUID) (*aimodel.A
 }
 
 // ── Usage logs ────────────────────────────────────────────────────────────────
-
-func (r *aiRepo) InsertUsageLog(ctx context.Context, log *aimodel.AIUsageLog) error {
-	_, err := r.db.ExecContext(ctx, `
-		INSERT INTO ai_usage_logs (
-			id, project_id, provider, model,
-			tokens_in, tokens_out, total_tokens, cost_usd,
-			latency_ms, success, error_message,
-			user_id, ip_address, app_version, created_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now())
-	`,
-		log.ID, log.ProjectID, log.Provider, log.Model,
-		log.TokensIn, log.TokensOut, log.TotalTokens, log.CostUSD,
-		log.LatencyMs, log.Success, log.ErrorMessage,
-		log.UserID, log.IPAddress, log.AppVersion,
-	)
-	return err
-}
 
 func (r *aiRepo) ListUsageLogs(ctx context.Context, projectID uuid.UUID, f aidto.UsageLogFilter) ([]*aimodel.AIUsageLog, int, error) {
 	limit := f.Limit

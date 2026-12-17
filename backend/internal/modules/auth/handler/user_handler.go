@@ -43,7 +43,7 @@ func (h *UserHandler) CreateUser(c *fiber.Ctx) error {
 		})
 	}
 
-	u, err := h.svc.CreateUser(c.Context(), projectID, developerID, &req)
+	u, err := h.svc.CreateUser(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -76,7 +76,7 @@ func (h *UserHandler) ListUsers(c *fiber.Ctx) error {
 		Limit:    limit,
 	}
 
-	result, err := h.svc.ListUsers(c.Context(), projectID, developerID, params)
+	result, err := h.svc.ListUsers(c.UserContext(), projectID, developerID, params)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -98,7 +98,7 @@ func (h *UserHandler) GetUser(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	u, err := h.svc.GetUser(c.Context(), projectID, developerID, userID)
+	u, err := h.svc.GetUser(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -120,7 +120,7 @@ func (h *UserHandler) DisableUser(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	u, err := h.svc.DisableUser(c.Context(), projectID, developerID, userID)
+	u, err := h.svc.DisableUser(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -142,7 +142,7 @@ func (h *UserHandler) EnableUser(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	u, err := h.svc.EnableUser(c.Context(), projectID, developerID, userID)
+	u, err := h.svc.EnableUser(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -181,7 +181,7 @@ func (h *UserHandler) ResetPassword(c *fiber.Ctx) error {
 		})
 	}
 
-	if err := h.svc.ResetPassword(c.Context(), projectID, developerID, userID, req.NewPassword); err != nil {
+	if err := h.svc.ResetPassword(c.UserContext(), projectID, developerID, userID, req.NewPassword); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "password reset successfully", nil)
@@ -202,7 +202,7 @@ func (h *UserHandler) DeleteUser(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	if err := h.svc.DeleteUser(c.Context(), projectID, developerID, userID); err != nil {
+	if err := h.svc.DeleteUser(c.UserContext(), projectID, developerID, userID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "user deleted", nil)
@@ -223,7 +223,7 @@ func (h *UserHandler) GetUserSessions(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	sessions, err := h.trackingSvc.GetSessions(c.Context(), projectID, developerID, userID)
+	sessions, err := h.trackingSvc.GetSessions(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -249,7 +249,7 @@ func (h *UserHandler) RevokeUserSession(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid session id")
 	}
 
-	if err := h.trackingSvc.RevokeSession(c.Context(), projectID, developerID, userID, sessionID); err != nil {
+	if err := h.trackingSvc.RevokeSession(c.UserContext(), projectID, developerID, userID, sessionID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "session revoked", nil)
@@ -270,7 +270,7 @@ func (h *UserHandler) GetUserDevices(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	devices, err := h.trackingSvc.GetDevices(c.Context(), projectID, developerID, userID)
+	devices, err := h.trackingSvc.GetDevices(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -298,7 +298,7 @@ func (h *UserHandler) GetUserActivity(c *fiber.Ctx) error {
 		limit = 100
 	}
 
-	activities, total, err := h.trackingSvc.GetActivity(c.Context(), projectID, developerID, userID, limit, offset)
+	activities, total, err := h.trackingSvc.GetActivity(c.UserContext(), projectID, developerID, userID, limit, offset)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -329,7 +329,7 @@ func (h *UserHandler) TrustUserDevice(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid device id")
 	}
 
-	if err := h.trackingSvc.TrustDevice(c.Context(), projectID, developerID, userID, deviceID); err != nil {
+	if err := h.trackingSvc.TrustDevice(c.UserContext(), projectID, developerID, userID, deviceID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "device trusted", nil)
@@ -354,7 +354,7 @@ func (h *UserHandler) UntrustUserDevice(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid device id")
 	}
 
-	if err := h.trackingSvc.UntrustDevice(c.Context(), projectID, developerID, userID, deviceID); err != nil {
+	if err := h.trackingSvc.UntrustDevice(c.UserContext(), projectID, developerID, userID, deviceID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "device untrusted", nil)
@@ -375,7 +375,7 @@ func (h *UserHandler) GetUserSecurityOverride(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	override, err := h.trackingSvc.GetUserSecurityOverride(c.Context(), projectID, developerID, userID)
+	override, err := h.trackingSvc.GetUserSecurityOverride(c.UserContext(), projectID, developerID, userID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -402,7 +402,7 @@ func (h *UserHandler) UpsertUserSecurityOverride(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	override, err := h.trackingSvc.UpsertUserSecurityOverride(c.Context(), projectID, developerID, userID, &req)
+	override, err := h.trackingSvc.UpsertUserSecurityOverride(c.UserContext(), projectID, developerID, userID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -424,7 +424,7 @@ func (h *UserHandler) DeleteUserSecurityOverride(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid user id")
 	}
 
-	if err := h.trackingSvc.DeleteUserSecurityOverride(c.Context(), projectID, developerID, userID); err != nil {
+	if err := h.trackingSvc.DeleteUserSecurityOverride(c.UserContext(), projectID, developerID, userID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "user security override removed", nil)

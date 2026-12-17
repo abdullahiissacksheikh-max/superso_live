@@ -1,0 +1,50 @@
+{
+  "id": "IMP09-CONFIGURATION-DRAFT-PLAN",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Read-only DG05 complete configuration metadata load-as-unsaved-draft proposal; no source/tests until release",
+  "requirements": [
+    "All existing create fields roundtrip or explicit unsupported-load denial",
+    "No secret values/new action names/SDK/backend/held scopes",
+    "Preserve frozen current review sources"
+  ],
+  "acceptance": [
+    "Exact UI/service/schema/create-field map and safe unsupported-field policy",
+    "Precise configsource/newtest ownership and safe mocked checks",
+    "Root approval before implementation"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/CONFIGURATION_DRAFT_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/CONFIGURATION_DRAFT_PLAN.json"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:04:51.952049+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:04:51.952522+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:08:10.851784+00:00",
+      "decision": "Complete field/actualcreate UI mapping and scoped atomic draft/visitfence proposal submitted; no code/tests"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:17:05.289270+00:00",
+      "decision": "Root approved bounded plan and readonlypolicy/wholeload decisions"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:17:05.289270+00:00",
+      "decision": "Plan integrated; actualsource release waits independentcurrentUI freeze; newimplementationchild pending"
+    }
+  ],
+  "test_results": [],
+  "independent_reviewer": "root",
+  "next_action": "Approve readonly retry preservation/whole-load failclosed policy and exact2file release after current QA",
+  "updated_at": "2026-12-12T15:17:05.289270+00:00",
+  "independent_review": "REVIEW-CONFIGURATION-DRAFT-PLAN.json"
+}

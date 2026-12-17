@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
@@ -48,8 +49,17 @@ func (h *Handlers) SignalUpgrade(c *fiber.Ctx) error {
 			return fail(c, err)
 		}
 	}
+	if h.svcs.RoutesOwners() || c.Get(ownerEpochHeader) != "" {
+		sess, e := h.svcs.SessionInProject(c.UserContext(), pid, sid)
+		if e != nil {
+			return fail(c, e)
+		}
+		if handled, e := routeOwner(c, h.svcs, sess, true); handled {
+			return e
+		}
+	}
 	role := c.Query("role", engine.RoleSubscriber)
-	plan, err := h.svcs.PrepareConnection(c.Context(), service.ConnectInput{
+	plan, err := h.svcs.PrepareConnection(c.UserContext(), service.ConnectInput{
 		ProjectID: pid, SessionID: sid, Role: role, BreakoutID: breakout,
 		ParticipantToken: c.Query("participant_token"), UserID: uid, DisplayName: c.Query("display_name"),
 		Client: clientOf(c, c.Query("platform"), c.Query("sdk_version"), c.Query("app_version"), c.Query("network_type")),
@@ -82,12 +92,21 @@ func (h *Handlers) SignalHandle(conn *websocket.Conn) {
 		_ = conn.Close()
 		return
 	}
+	var lastPing time.Time
 	sess := &engine.Session{
+		Epoch: plan.Epoch,
+		OnPing: func() {
+			if time.Since(lastPing) < 10*time.Second {
+				return
+			}
+			lastPing = time.Now()
+			h.svcs.ObserveTransport(plan)
+		},
 		WS: conn, SFU: h.svcs.SFU(), Room: plan.Room, ProjectID: plan.Session.ProjectID,
 		ParticipantID: plan.Participant.ID, ParticipantToken: plan.Token, Role: role,
 		ICE: plan.ICE, Constraints: plan.Constraints, IdleTimeout: plan.IdleTimeout,
 		OnDisconnect: func(_ uuid.UUID, code string) {
-			h.svcs.ConnectionClosed(plan.Session.ID, plan.Participant.ID, role, code)
+			h.svcs.ConnectionClosed(plan.Session.ID, plan.Participant.ID, role, code, plan.Epoch)
 		},
 	}
 	slog.Info("media: signaling connected", "session_id", plan.Session.ID, "participant_id", plan.Participant.ID,

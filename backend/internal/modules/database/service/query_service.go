@@ -7,8 +7,9 @@ import (
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/database/dto"
-	"superso.io/core/internal/modules/database/model"
 	dbErrors "superso.io/core/internal/modules/database/errors"
+	"superso.io/core/internal/modules/database/indexengine"
+	"superso.io/core/internal/modules/database/model"
 	"superso.io/core/internal/modules/database/repository"
 	"superso.io/core/internal/modules/database/validator"
 )
@@ -38,6 +39,9 @@ func NewQueryService(queryRepo repository.QueryRepository, indexRepo repository.
 }
 
 func (s *queryService) Execute(ctx context.Context, projectID uuid.UUID, req *dto.QueryRequest) (*model.QueryResult, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, req.Collection); err != nil {
+		return nil, err
+	}
 	if req.Collection == "" {
 		return nil, dbErrors.ErrQueryInvalid
 	}
@@ -109,6 +113,7 @@ func (s *queryService) Execute(ctx context.Context, projectID uuid.UUID, req *dt
 	for _, d := range result.Documents {
 		totalBytes += d.SizeBytes
 	}
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogQuery(bgCtx, projectID, req.Collection, len(result.Documents), totalBytes, result.ExecutionMs)
@@ -137,6 +142,7 @@ func (s *queryService) Execute(ctx context.Context, projectID uuid.UUID, req *dt
 // this check is a performance guard, not a correctness guarantee, so it
 // should never turn an infra hiccup into a hard query failure.
 func (s *queryService) checkIndexRequired(ctx context.Context, projectID uuid.UUID, q *model.Query) error {
+	q.QualifiedFilterIndex = false
 	fields := queryFilterAndSortFields(q)
 	if len(fields) == 0 {
 		return nil
@@ -150,14 +156,23 @@ func (s *queryService) checkIndexRequired(ctx context.Context, projectID uuid.UU
 		return nil
 	}
 
-	covered, ok := s.coveredIndexFields(ctx, projectID, q.Collection)
-	if !ok {
+	indexes, err := s.indexRepo.List(ctx, projectID, q.Collection)
+	if err != nil {
 		return nil
 	}
+	covered := leadingIndexFields(indexes)
 
 	for _, f := range fields {
 		if !covered[f] {
-			return dbErrors.NewIndexRequiredError(q.Collection, f)
+			return dbErrors.NewIndexRequiredWithDetails(q.Collection, f, indexengine.MissingSuggestion(q, f, coll.ID.String()))
+		}
+	}
+	if len(q.Where) > 0 {
+		for _, idx := range indexes {
+			if idx != nil && idx.ProjectID == projectID && idx.Collection == q.Collection && indexengine.MatchInstalled(idx, q).FilterSupported {
+				q.QualifiedFilterIndex = true
+				break
+			}
 		}
 	}
 	return nil
@@ -188,6 +203,10 @@ func (s *queryService) coveredIndexFields(ctx context.Context, projectID uuid.UU
 	if err != nil {
 		return nil, false
 	}
+	return leadingIndexFields(indexes), true
+}
+
+func leadingIndexFields(indexes []*model.Index) map[string]bool {
 	covered := map[string]bool{"created_at": true, "updated_at": true}
 	for _, idx := range indexes {
 		if idx.Status != model.IndexStatusReady || len(idx.Fields) == 0 {
@@ -195,7 +214,7 @@ func (s *queryService) coveredIndexFields(ctx context.Context, projectID uuid.UU
 		}
 		covered[idx.Fields[0].Field] = true
 	}
-	return covered, true
+	return covered
 }
 
 // enrichExplain populates result.Explain.RecommendedIndex/Warnings by
@@ -257,4 +276,16 @@ func convertFilters(clauses []dto.WhereClause) ([]model.QueryFilter, error) {
 		})
 	}
 	return out, nil
+}
+
+// QueryIndexCompatibility is read-only; it never provisions an index or changes
+// the legacy runtime threshold guard. Management tooling can validate intended
+// definition/query shapes without trusting a leading-field catalog flag.
+type QueryIndexCompatibility interface {
+	QueryService
+	MatchIndex(*model.Index, *model.Query) indexengine.QueryCoverage
+}
+
+func (s *queryService) MatchIndex(index *model.Index, q *model.Query) indexengine.QueryCoverage {
+	return indexengine.MatchDefinition(index, q)
 }

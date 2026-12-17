@@ -8,6 +8,8 @@ export const PERMISSIONS = [
   'read',
   'write',
   'delete',
+  'functions:invoke',
+  'functions:read-execution',
 ] as const;
 
 /**

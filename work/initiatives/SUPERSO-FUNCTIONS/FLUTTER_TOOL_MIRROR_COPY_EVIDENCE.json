@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-12T17:52:28.109681+00:00",
+  "status": "approval",
+  "scope": "Exactly one released finite tool DATA COPY plus finiteoutputhash verification; no copiedcode execution",
+  "control": ".run/functions/flutter-copy-proposal-a73a47bcac50",
+  "output": ".run/functions/flutter-owned-tool-a73a47bcac50",
+  "artifacts": {
+    "execution-release.json": {
+      "sha256": "6e488aeeb855a4eec0fcf5d34bc350fb56548c3bc527ea763c88edd8ead4b266",
+      "bytes": 541
+    },
+    "launcher-before.json": {
+      "sha256": "6ad36c817f17c5da686fe333a92a1056c223c86a32adde9ab5d4eca215809053",
+      "bytes": 1130
+    },
+    "launch-before.json": {
+      "sha256": "10568b43526c2b8215ad5238b8597f0f452ac41661e2c9e62bd990ea37fcbb18",
+      "bytes": 2589
+    },
+    "child-result.json": {
+      "sha256": "f032038188f620d4ef336ee1f70baaeb9403ec9f7486b6a42a20f38035b5bbce",
+      "bytes": 1139
+    },
+    "verification.json": {
+      "sha256": "5c6abaec09a50c510fe6523a6e61e7411dde0d14d5c5d9268c7d77d71faa06ef",
+      "bytes": 1779
+    },
+    "output-regular-files.json": {
+      "sha256": "2ab70468c2128b80e279eeb50257c54801ac8d65e154c6c0c3e6a17ae44f42fa",
+      "bytes": 6378880
+    },
+    "output-links.json": {
+      "sha256": "a458cb7623fd8de576533299299946fd1e0d3c205c557453ec09fe28ec6c3f79",
+      "bytes": 988
+    },
+    "stdout.log": {
+      "sha256": "e74b22a2d8c4b9f5c5b014b8bcc4bea549cfb643fb246e83848b130b14c7e800",
+      "bytes": 376
+    },
+    "stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "orchestrator.stdout": {
+      "sha256": "5a4c19f629c9a7047966da5a2e1b27a3fda945bee0f9b5b4a86a33b020cfd42f",
+      "bytes": 310
+    },
+    "orchestrator.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "launch_copy.py": {
+      "sha256": "d3aefa38b9d632ad8109274b4b7e61faa740aa2895c775cd5f3c597c5e3e6332",
+      "bytes": 1639
+    },
+    "run_copy.py": {
+      "sha256": "21388eabb03fabeb0639de463fc44d2b6dd7bfd4cc8457092ea68129d04d52eb",
+      "bytes": 9253
+    }
+  },
+  "input_hashes": {
+    "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12": "3026f76f6dd251662cb0b42ba688cad7f6a59e43ce9878dce083880470a639a5",
+    "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+    "/Users/abdullahi/Desktop/superso_functions/local/engineering-tools/functions_flutter_mirror.py": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+    "/Users/abdullahi/Desktop/superso_functions/work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_TOOL_MIRROR_INPUT_MANIFEST.json": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+    "/Users/abdullahi/Desktop/superso_functions/work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_TOOL_FINITE_CLOSURE.json": "d4bece58dfd17052bc0f2fadcff1ff8d4e9a2f168fd523043c5a0ab85c8e8a91"
+  },
+  "regular_files": 14958,
+  "links": 5,
+  "marker_files": 1,
+  "source_manifest_regular_bytes": 1530598939,
+  "output_regular_bytes_after_derived_config": 1530597727,
+  "derived_config": {
+    "original_sha256": "c130d8d93d9d057a940cfd37d6c6f64811d348256cc89ee0ea2dc96741bdfc31",
+    "derived_sha256": "8db21febebdb81fc35a087bfbe18ebe1af77af7283426506996cbc893a485804",
+    "packages": 102,
+    "pub_run": false,
+    "mtime_preserved": false
+  },
+  "child_exit": 0,
+  "stderr_bytes": 0,
+  "elapsed_child_seconds": 17.301707166989218,
+  "elapsed_total_seconds": 32.381117625001934,
+  "private_owned_root_mode": "0o700",
+  "source_verification": "Helper successful per-file exact hash/mode/mtime/size/path/inode validation; original manifest/global pinnedinputs unchanged. No atomicwholefilesystemsnapshot claim.",
+  "output_verification": "Independent orchestrator fullfiniteoutput scan/hash/metadata; nonderivedfiles exactmanifestmatch; configprovenance SHA matchesready; rootsremainownedcopy",
+  "environment": "Exact sixkeycleanenv; HOMEunchanged; encoding constructedfromgetuid andhashonlycaptured, inheritedvalueunread; exact profile5c358/Python3026 beforeafter",
+  "preserved_history": [
+    "Original preflightfailure .run/functions/flutter-copy-control-1a89caaab75f",
+    "Key-only diagnostic .run/functions/flutter-env-diagnostic-2d669a741cbc",
+    "LC01-before originalproposal files",
+    "Prior ordinarymanifestcompatibility failures"
+  ],
+  "not_qualified": [
+    "ACL/privacy",
+    "NormalFlutter/Dartstartup",
+    "Clienttests/SDKfixture",
+    "Actualarchitecture/runtime/host/provider",
+    "Sharedstage/platformacceptance"
+  ],
+  "next": "Independent artifactreview; no furthermirrorwrites/startup without separate release",
+  "frozen_copy_sha256": "14513e735c6415b3d7f819e30cd908473c05824453854259df2148043ba4b588"
+}

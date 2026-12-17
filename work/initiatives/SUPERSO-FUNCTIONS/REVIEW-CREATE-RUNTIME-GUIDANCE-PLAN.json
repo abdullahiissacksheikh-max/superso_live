@@ -1,0 +1,19 @@
+{
+  "reviewer": "root",
+  "decision": "SCOPED_DESIGN_PASS_SOURCE_RELEASE",
+  "updated_at": "2026-12-12T15:52:53.982592+00:00",
+  "plan_sha256": "6f8479c59d93be06f7bf1056689567230c5a0ee7a3ef4394e76a9f013df1e1e4",
+  "scope": [
+    "FunctionsOverview.tsx",
+    "NEW create-runtime-guidance.test.tsx"
+  ],
+  "decisions": [
+    "Actualmatchingcurrentparentcontext+currentlyselectedqualifiedregistryrow handler/buttonguard, strictUUID canonicalcase; noknownenv/name guess",
+    "Keyp/context/envvalidity retirement beforecreate/results/draft render; preserveunchangedintentbodykey",
+    "KeepM02list/status unaffectedwhencreatecontextunavailable; no extraAPI",
+    "ShowonlyactualselectedM06facts; registryqualified!=currentworker/readiness; actualSourceManifestfieldguide no guessedpath/version/link",
+    "No service/shared/Lifecycle/Config/SDK/backend edit"
+  ],
+  "source_release_condition": "DG04QA122capture complete+immutable; root2legacycreatefixtures frozen beforeauthorcompile",
+  "limits": "No productcode/workflowacceptance byplan; sourceimplementationnewchildrequired"
+}

@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-12T19:34:16.127456+00:00",
+  "verdict": "PASSED RF03 static correction review only",
+  "reviewer": "build_recovery",
+  "author_freeze_sha256": "b8300cea50272465dd21b72565b6947d4268902892b698a7bdcf593475a63b8e",
+  "source": {
+    "acceptance/functions-external/react/src/App.tsx": "9f42eab5809393f05fbc4c4b9f69e9d6567ce7ff467d3150b00938572f9776ff",
+    "acceptance/functions-external/react/src/main.tsx": "507d5f435bdcf6a3b3b344a9dbb4a715b5bb2b65babb9de7d2b68dcae701cac7",
+    "acceptance/functions-external/react/tests/flows.test.tsx": "1ffef3c8dfb66f63f9617c6cf351616470c3b92c8e219c42771bd49d307fa6a1",
+    "acceptance/functions-external/react/README.md": "0e74e46df5b4d2232e6ead5f0bff59f3a24598c5d3b14fe30774b3225951f1d4",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/assemble.py": "98451eb6949056459979fb25b2456c18dd39dd54bcfac5cc2f30b94fa2354ac1",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/test_assemble.py": "6cf2e71335fcecf158188e7c2f388347ef6bb9785c53ee30c64e4511b808571f",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/approved-manifest.json": "5e0f476e447e46c369ee5eeef6eee3635eff0339f355dcfab23cb1a27d9c8ac7",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/EXECUTION_PROPOSAL.md": "1dcf5a8e77e47a14325edce5424b91af7729f9539ec9d0604bd7c8922cbf22a2",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/CASE9_CORRECTION_DIFF.patch": "47c1f3afdc587aeeae1d7daa205f08824ab8bd83e05c864d7db3b3484aa27915",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/RF02_CORRECTION_DIFF.patch": "a4d1f5869db7862270b290de6a0ee5a5c36ffe0b6a3a2d3260dd024fe0f12a3e",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/RF02_STATIC_CHECKPOINT.json": "7dbdc4eab87babd84a1b4dffa5ec68208312a4806d5e054e378645a8d12eba07",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/RF03_CORRECTION_DIFF.patch": "57d2470df4fdbf7f49ee026aef6c1f9d029b7403764cbea405279d09558397d5",
+    ".run/functions/react-flow-helper-review-9n4gnvjd/RF03_STATIC_CHECKPOINT.json": "6cbbb8e7aa02f93ffc936dc938ffcc60c954c12ed6ba1b7e98500f9db1ce8293"
+  },
+  "approved_manifest_sha256": "5e0f476e447e46c369ee5eeef6eee3635eff0339f355dcfab23cb1a27d9c8ac7",
+  "source_and_manifest_entries_match": true,
+  "inverse_App_exact_RF02": true,
+  "old21test_bytes_exactprefix": true,
+  "new_cases_authored": 2,
+  "total_cases_authored": 23,
+  "test_execution_count": 0,
+  "protected_main_helper_wrapper_policy_hashes_unchanged": true,
+  "SDK_archive_sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+  "selected5publicdeclarations_match_approved_archive_memberhashes": {
+    "supersosdk/dist/index.d.ts": "38fd544f59a8551b894b36e6635e39816c1110458d5919c9b450be5fafa9daa1",
+    "supersosdk/dist/src/functions/functions.d.ts": "857e943e67e947e328252af5ebf3ad55cc39c0f7152c70d0bc6bbda3426ccf46",
+    "supersosdk/dist/src/functions/types.d.ts": "6d22318f9816790d864fd75985a7a6853ec731e6aa2fa5e9ec97325637a3ec62",
+    "supersosdk/dist/src/types/common.d.ts": "1aab802d65f9c8d2a2bd8c955a7ab4555b6ee3befcc8c362984eb0be697c463c",
+    "supersosdk/dist/src/auth/session.d.ts": "d001c96bd4d2823d0a6449241ebc8e4c054d89e4434f075a023ddc0bfab028a8"
+  },
+  "inspection": [
+    "JSON-onlyedit retainsterminalfact; same trim/lowerfunction retainsfact",
+    "Changed/emptyfunction and auth/configretirement stillclear fact",
+    "Each edit immediatelyretires generation/activecontroller/handle/result/intents; no oldcursor/body/key/SDK transport change",
+    "Existing sameIDcontradiction/freshdifferenthandle/currentrequest guards remainunchanged",
+    "OfficialSDK fiveFunctions/auth/token APIs used; no productioncustomHTTP or newAPI"
+  ],
+  "findings": [],
+  "not_executed": [
+    "Tests/TS/Vite/SDKmodules",
+    "Browser/API/network",
+    "PhaseAprofile/probe/followon",
+    "Held verification"
+  ],
+  "limits": "Static source acceptance only, not current23casepass/compiler/artifact/stage/runtime/client/release acceptance",
+  "frozen_review_sha256": "f7e49e08d13999638402111a50a24ea47be35765488dd6162ec38ff359e7f4d9"
+}

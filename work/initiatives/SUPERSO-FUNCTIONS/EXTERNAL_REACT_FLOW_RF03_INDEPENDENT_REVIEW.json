@@ -1,0 +1,35 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T19:37:51.384838+00:00",
+  "decision": "SCOPED_EXTERNAL_REACT_CANDIDATE_MOCK_WORKFLOW_PASS",
+  "evidence": "EXTERNAL_REACT_FLOW_RF03_EXECUTION_EVIDENCE.json",
+  "source_files_current": 480,
+  "tool_files_current": 1835,
+  "frozen_files_verified": 1232,
+  "TS_inputs": 241,
+  "SDK_declarations": 176,
+  "test_bundle_inputs": 196,
+  "artifact_bound_SDK_modules": 179,
+  "Vite_modules": 192,
+  "virtual_modules": 15,
+  "jsdom_modules": 937,
+  "mock_tests": {
+    "tests": 23,
+    "pass": 23,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "all_five_children_exit": 0,
+  "outputs": 3,
+  "output_bytes": 316946,
+  "findings": [],
+  "review_method": "Independent current-source/tool/artifact hashes and finite workflow result audit; no compiler/bundler/SDK method rerun. RF03 counts23; output total checked against sum of individually verified file sizes, not historical bundle size.",
+  "limitations": [
+    "Candidate official SDK methods used only finite synthetic fetch/DOM fixtures; no actualbrowser/accounts/API/provider/Development/Staging/runtime/publishedregistry qualification",
+    "Defaulttargetpolicyempty; no actualtarget approval or production readiness",
+    "Configuredprofile/environment evidence, not OS tracing or functional network-denial exercise",
+    "Held dashboardappTS/DG10 and all other held verification excluded; reviewer did not rerun compiler/bundler/SDKmethods"
+  ]
+}

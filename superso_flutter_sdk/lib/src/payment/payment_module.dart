@@ -24,10 +24,10 @@ class PaymentError extends SupersoError {
   /// Creates a payment error.
   const PaymentError(
     String message, {
-    int? status,
-    String? code,
-    Object? details,
-  }) : super(message: message, status: status, code: code, details: details);
+    super.status,
+    super.code,
+    super.details,
+  }) : super(message: message);
 }
 
 /// The gateway rejected the operation.
@@ -37,20 +37,19 @@ class PaymentError extends SupersoError {
 class PaymentDeclinedError extends PaymentError {
   /// Creates a declined error.
   const PaymentDeclinedError(
-    String message, [
+    super.message, [
     Object? details,
-  ]) : super(message, code: 'PAYMENT_DECLINED', details: details);
+  ]) : super(code: 'PAYMENT_DECLINED', details: details);
 }
 
 /// The project has no usable gateway configured.
 class GatewayNotConfiguredError extends PaymentError {
   /// Creates a gateway-configuration error.
   const GatewayNotConfiguredError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
   ]) : super(
-          message,
           status: status,
           code: 'GATEWAY_NOT_CONFIGURED',
           details: details,
@@ -164,7 +163,7 @@ String _newIdempotencyKey() {
 ///
 /// Exposed at `superso.payment.gateway`.
 class GatewayModule {
-  /// Creates a gateway module bound to [client].
+  /// Creates a gateway module bound to `client`.
   const GatewayModule(this._client);
 
   final SupersoHttpClient _client;
@@ -192,7 +191,7 @@ class GatewayModule {
 ///
 /// Exposed at `superso.payment.hpp`.
 class HppModule {
-  /// Creates an HPP module bound to [client].
+  /// Creates an HPP module bound to `client`.
   const HppModule(this._client);
 
   final SupersoHttpClient _client;
@@ -279,7 +278,7 @@ class HppModule {
 /// There is deliberately no `list` method: transaction listing is Admin-JWT
 /// only, with no `X-API-Key` equivalent.
 class PaymentTransactionsModule {
-  /// Creates a transactions module bound to [client].
+  /// Creates a transactions module bound to `client`.
   const PaymentTransactionsModule(this._client);
 
   final SupersoHttpClient _client;
@@ -314,7 +313,7 @@ class PaymentTransactionsModule {
 /// [StripePaymentIntent.clientSecret] to `flutter_stripe`, and let Stripe
 /// complete it.
 class StripeModule {
-  /// Creates a Stripe module bound to [client].
+  /// Creates a Stripe module bound to `client`.
   const StripeModule(this._client);
 
   final SupersoHttpClient _client;

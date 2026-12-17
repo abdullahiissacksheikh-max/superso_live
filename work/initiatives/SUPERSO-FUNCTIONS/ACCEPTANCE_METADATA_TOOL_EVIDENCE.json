@@ -1,0 +1,152 @@
+{
+  "task": "A01-ACCEPTANCE-METADATA-TOOL",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T12:40:30.441229+00:00",
+  "source_sha256": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "57b60057bd77c122b0697bf1eaf6d0a1aa1fe22de1c2927ab6d73d46f36cb9f2",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "fa29b3a78e4c6fe1054fbc29536624f921d293252b41510a082fdac9a2ba3aba"
+  },
+  "scope": "Metadata-only fixedseven-input validator and pureA02packetrecords; no product/source/archive/evidencepayload/heldoutput reads",
+  "verification": {
+    "unittest_methods_passed": 18,
+    "failures": 0,
+    "errors": 0,
+    "skip": 0,
+    "exit": 0,
+    "capture": ".run/functions/acceptance-metadata-author/unittest-frozen.txt",
+    "initial_failed_fixture_capture": ".run/functions/acceptance-metadata-author/unittest.txt",
+    "initial_fixture_correction": "Bundlerender refreshed source hashes and overwrote intentional malformed source_registers fixture; mutate encoded audit afterward instead; preserved failure",
+    "real_current_metadata_check": {
+      "metadata_valid": true,
+      "product_acceptance_inferred": false,
+      "acceptance_incomplete": true,
+      "snapshot_current": true,
+      "snapshot_date": "2026-12-12T12:08:38.041950+00:00",
+      "record_counts": {
+        "endpoints": 79,
+        "specifications": 126,
+        "tasks": 17
+      },
+      "issues": {
+        "UNSAFE_REFERENCE_TO_FOLLOW": 16
+      },
+      "cli_exit": 0,
+      "source_unchanged_during_unit_and_cli": true
+    },
+    "report": ".run/functions/acceptance-metadata-author/current-metadata-final.json",
+    "source_manifest_limit": "Matching before/after frozen source manifests surround final18unitmethods andrealCLIcheck",
+    "initial_cli_capture": ".run/functions/acceptance-metadata-author/current-metadata.json",
+    "initial_cli_exit": 1,
+    "initial_cli_correction": "Existing modified_files brace-group scope declaration is validated as nonexpanding metadata syntax; actualfixedseven-fileloader remainsliteral/nofollow"
+  },
+  "input_allowlist": [
+    "SUPERSO_FUNCTIONS_RESEARCH/IMPLEMENTATION_TASK_INVENTORY.json",
+    "SUPERSO_FUNCTIONS_RESEARCH/TEST_CASE_INVENTORY.json",
+    "SUPERSO_FUNCTIONS_RESEARCH/ENDPOINT_INVENTORY.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/TASK_EXECUTION.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/TEST_EXECUTION.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/ENDPOINT_IMPLEMENTATION.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/SOFTWARE_ACCEPTANCE_ACTIONABILITY.json"
+  ],
+  "guarantees": [
+    "OnlyfixedJSONfilesopenedviaexplicitrootandnofollowdirectoryFD/regularfile/nlink/size checks; boundreadandpostreadidentitytimestamps",
+    "Strictduplicatekeys/UTF8/finite/number/depth/node/string/file bounds; malformedshapes sanitized",
+    "Exact17/126/79closedIDsets andclassificationpartitions/lifecycle/source-register declarations; allfullcompletion unsupporteduntilapprovedschema",
+    "Source_registerhashcomparisononlyalreadyloadedallowedJSONbytes; stalenessdatedwarning, no historicalrewrite",
+    "References/scopeglobsdataonly; neverresolve/stat/hash/open/glob. Establishedparentdocsrefs UNSAFE_REFERENCE_TO_FOLLOW warning; remote/absolute/malformeddeclaredrefs denied",
+    "OutputonlyclosedsafeIDs/enums/reasoncodes/date/booleans; no rawvalues/errors/paths",
+    "No subprocess/network/PG/API/credential/index/install/provider/MCP operations inside tool/tests"
+  ],
+  "usage": "python3 local/engineering-tools/functions_acceptance_metadata.py (noarguments/rootflags); exit0=metadata structurallyconsistent inclwarnings, notproductacceptance; exit1=invalid/unreadablemetadata",
+  "A02_API": "load_bundle(explicitroot,allowed_roots=(root,)) ->fixedallowedbytes; validate_bundle(bundle)->immutableReport; packets(validreport)->safeRecord tuples. Caller mustpreserve snapshot_current/date/warnings and not inferacceptance.",
+  "tool_inventory_suggestion": "Root mayadd metadatalint entryunder docs/engineering/tools with fixed7input/no-ref-traversal/safeoutput/no-subprocess contracts andA02 API; no existingtools docsmodifiedbythisauthor",
+  "independent_review": {
+    "reviewer": "root+QA correction review pending",
+    "decision": "open; author run of unchanged reviewer fixtures is not independentapproval"
+  },
+  "remaining_gates": [
+    "Independent A01tool review",
+    "Metadata validity is never completefeature/platform/stage/runtime approval",
+    "All unrelated restricted verification/heldsource remain unresolved anduntouched"
+  ],
+  "previous_frozen_source_sha256": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "c06ef6d4600534aa50f34737a04e95b0edbeb705f8fd483c848b5a63f3b3c12e",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "218ed9ae021ed45f800e5f3a7178a4b55e0b9bbc71d1bf7e157e8ddb785dd5a7"
+  },
+  "reviewer_sha256": {
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_root_review.py": "85a64cbab14e423391567578daacbf4c170f88f4887b18bf0239d1369cfd3ff3",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_recovery_review.py": "1e319fc583a7d390b605dfaa4e0b224ea65490fc525e187209e4234c5e868ca8"
+  },
+  "intermediate_am01_am02_source_manifest": ".run/functions/acceptance-metadata-author/AM03-intermediate-source.json",
+  "corrections": [
+    {
+      "id": "AM01",
+      "finding": "blocked canonical open status/resume lifecycle missing",
+      "change": "blocked accepted open status; in-progress or approval mayblock; soleblockedresumein-progress, thenordinaryreview required; no blockedapproval/passed/done shortcut",
+      "failure_reference": ".run/functions/acceptance-metadata-root-review-e5z6wjn4"
+    },
+    {
+      "id": "AM02",
+      "finding": "17.0/126.0 inventorycounts accepted via numericequality",
+      "change": "Require actual int tokens, excluding floats/bools/strings",
+      "failure_reference": ".run/functions/acceptance-metadata-root-review-e5z6wjn4"
+    },
+    {
+      "id": "AM03",
+      "finding": "any(emptyrecords) incorrectly reported acceptance_incomplete false",
+      "change": "Invalid metadata, missing/duplicate/partial expected222 recordkeys, or missing fullrecord always incomplete; productacceptance never inferred",
+      "failure_reference": ".run/functions/acceptance-metadata-qa-before.txt",
+      "reproduction_source": "intermediate AM01/02 tool8e9ed2f99a1f78453d4674f506bed20fa7f982d2431272815601033b9eb5b3c5, not initialfrozen c06ef6d..."
+    }
+  ],
+  "latest_verification": {
+    "suites": {
+      "author": {
+        "methods": 22,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "passed": true
+      },
+      "root": {
+        "methods": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "passed": true
+      },
+      "qa": {
+        "methods": 3,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "passed": true
+      }
+    },
+    "real_current_metadata": {
+      "metadata_valid": true,
+      "acceptance_incomplete": true,
+      "product_acceptance_inferred": false,
+      "snapshot_current": true,
+      "snapshot_date": "2026-12-12T12:08:38.041950+00:00",
+      "record_counts": {
+        "endpoints": 79,
+        "specifications": 126,
+        "tasks": 17
+      },
+      "diagnostics": {
+        "UNSAFE_REFERENCE_TO_FOLLOW": 16
+      },
+      "cli_exit": 0,
+      "source_unchanged": true
+    },
+    "capture_prefix": ".run/functions/acceptance-metadata-author/AM-final-",
+    "reviewer_files_unchanged": true
+  },
+  "previous_correction_candidate_source_sha256": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "b2ff737b5fa2b9111e02176767b2aa68a74eff2ca41e62f1f5b80bca5ae4119c",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "5bdf90d254972cad76fb0d91f87345b1daa61440afa78142bb2b10cd8230bbd5"
+  },
+  "lifecycle_limit": "Metadata-only blocked status doesnotverify blockertruth/affectedoperation or authorize a verification retry"
+}

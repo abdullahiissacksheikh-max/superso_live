@@ -1,0 +1,53 @@
+name: Verify quarantined Superso artifact
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        required: true
+        type: string
+      artifact_id:
+        required: true
+        type: string
+      detached_signature:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: superso-artifact-review
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate exact selection
+        env:
+          RUN_ID: ${{ inputs.build_run }}
+          ARTIFACT: ${{ inputs.artifact_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ARTIFACT" =~ ^[0-9]+$ ]]
+          test "${GITHUB_REF_PROTECTED}" = true
+      - name: Offline release control regressions
+        run: python3 -B ci/test_qualification.py
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run }}
+          artifact-ids: ${{ inputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/quarantine
+      - name: Verify detached provenance against archive bytes and selected commit
+        env:
+          REVIEW_KEY: ${{ vars.QUALIFICATION_PUBLIC_KEY }}
+          SIGNATURE: ${{ inputs.detached_signature }}
+        run: |
+          echo "$REVIEW_KEY" > "$RUNNER_TEMP/public.pem"
+          echo "$SIGNATURE" | base64 -d > "$RUNNER_TEMP/signature"
+          archive="$RUNNER_TEMP/quarantine/release.tar.gz"
+          python3 ci/qualification.py verify "$archive" "$GITHUB_SHA" "$RUNNER_TEMP/public.pem" "$RUNNER_TEMP/signature"
+          sha256sum "$archive" >> "$GITHUB_STEP_SUMMARY"

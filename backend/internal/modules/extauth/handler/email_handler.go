@@ -34,7 +34,7 @@ func (h *EmailHandler) Register(c *fiber.Ctx) error {
 		return badRequest(c, "email and password are required")
 	}
 
-	result, meta, err := h.emailSvc.Register(c.Context(), projectID, &req, clientIP(c), clientUA(c))
+	result, meta, err := h.emailSvc.Register(c.UserContext(), projectID, &req, clientIP(c), clientUA(c))
 	if err != nil {
 		return domainError(c, err)
 	}
@@ -54,7 +54,7 @@ func (h *EmailHandler) Login(c *fiber.Ctx) error {
 		return badRequest(c, "email and password are required")
 	}
 
-	result, meta, err := h.emailSvc.Login(c.Context(), projectID, &req, clientIP(c), clientUA(c))
+	result, meta, err := h.emailSvc.Login(c.UserContext(), projectID, &req, clientIP(c), clientUA(c))
 	if err != nil {
 		return domainError(c, err)
 	}
@@ -73,7 +73,7 @@ func (h *EmailHandler) SendVerification(c *fiber.Ctx) error {
 		return badRequest(c, "email is required")
 	}
 
-	if err := h.emailSvc.SendVerification(c.Context(), projectID, body.Email, clientIP(c)); err != nil {
+	if err := h.emailSvc.SendVerification(c.UserContext(), projectID, body.Email, clientIP(c)); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "Verification code sent", nil, nil)
@@ -94,7 +94,7 @@ func (h *EmailHandler) VerifyEmail(c *fiber.Ctx) error {
 	}
 	slog.Info("extauth: validation passed", "endpoint", "email/verify", "project", projectID)
 
-	if err := h.emailSvc.VerifyEmail(c.Context(), projectID, req.Email, req.Code); err != nil {
+	if err := h.emailSvc.VerifyEmail(c.UserContext(), projectID, req.Email, req.Code); err != nil {
 		slog.Error("extauth: email/verify failed", "project", projectID, "error", err)
 		return domainError(c, err)
 	}
@@ -141,7 +141,7 @@ func (h *EmailHandler) ConfirmEmailChange(c *fiber.Ctx) error {
 		return badRequest(c, "new_email and code are required")
 	}
 
-	if err := h.emailSvc.ConfirmEmailChange(c.Context(), projectID, userID, &req); err != nil {
+	if err := h.emailSvc.ConfirmEmailChange(c.UserContext(), projectID, userID, &req); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "Email changed successfully", nil, nil)
@@ -162,7 +162,7 @@ func (h *EmailHandler) ForgotPassword(c *fiber.Ctx) error {
 	}
 	slog.Info("extauth: validation passed", "endpoint", "email/forgot-password", "project", projectID)
 
-	meta, err := h.emailSvc.ForgotPassword(c.Context(), projectID, &req, clientIP(c))
+	meta, err := h.emailSvc.ForgotPassword(c.UserContext(), projectID, &req, clientIP(c))
 	if err != nil {
 		slog.Error("extauth: email/forgot-password failed", "project", projectID, "error", err)
 		// Previously always internalError(c, err) — a bare, unlogged 500 for
@@ -189,7 +189,7 @@ func (h *EmailHandler) ResetPassword(c *fiber.Ctx) error {
 		return badRequest(c, "email, code, and new_password are required")
 	}
 
-	if err := h.emailSvc.ResetPassword(c.Context(), projectID, &req); err != nil {
+	if err := h.emailSvc.ResetPassword(c.UserContext(), projectID, &req); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "Password reset successfully", nil, nil)
@@ -208,7 +208,7 @@ func (h *EmailHandler) SendEmailOTP(c *fiber.Ctx) error {
 		return badRequest(c, "email and purpose are required")
 	}
 
-	if err := h.emailSvc.SendOTP(c.Context(), projectID, req.Email, req.Purpose, clientIP(c), ""); err != nil {
+	if err := h.emailSvc.SendOTP(c.UserContext(), projectID, req.Email, req.Purpose, clientIP(c), ""); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "OTP sent", nil, nil)
@@ -227,7 +227,7 @@ func (h *EmailHandler) VerifyEmailOTP(c *fiber.Ctx) error {
 		return badRequest(c, "email, code, and purpose are required")
 	}
 
-	if err := h.emailSvc.VerifyOTP(c.Context(), projectID, req.Email, req.Code, req.Purpose); err != nil {
+	if err := h.emailSvc.VerifyOTP(c.UserContext(), projectID, req.Email, req.Code, req.Purpose); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "OTP verified", nil, nil)
@@ -237,7 +237,7 @@ func (h *EmailHandler) VerifyEmailOTP(c *fiber.Ctx) error {
 
 func callerSession(c *fiber.Ctx) context.Context {
 	sid, _ := c.Locals(extMiddleware.LocalSessionID).(string)
-	return extSvc.WithSessionID(c.Context(), sid)
+	return extSvc.WithSessionID(c.UserContext(), sid)
 }
 
 func mustUserID(c *fiber.Ctx) uuid.UUID {

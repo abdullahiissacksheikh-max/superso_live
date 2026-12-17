@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-12T19:30:59.228684+00:00",
+  "status": "blocked",
+  "scope": "First-party client tool policy qualification only; not tenant runtime",
+  "attempt": "Exactly one root-released true phase; marker/filesystem NOT_RUN",
+  "receipt": ".run/functions/flutter-phase-a-launcher-7pva7dzi/control/true.receipt.json",
+  "receipt_sha256": "ebca2fc2f6f61b8149c1a217d46f55f53395057042d4ef3648acc5f8937bd5a9",
+  "exit": -6,
+  "signal": "SIGABRT",
+  "diagnostic_bytes": 0,
+  "cause": "UNKNOWN; do not infer syntax, policy, privacy, hardware or security-review cause",
+  "postflight": "All15 immutable files, pinned directories and3 synthetic sentinels unchanged",
+  "source_review": "PL01 corrected,7 pure methods independently passed; this does not qualify rendered policy",
+  "boundary": "No retry/rephrasing/reassignment/later phase, policy widening, alternative startup qualification, crash-report/private OS diagnostic collection or copied tool execution. No Python probes ran.",
+  "next_action": "Continue permitted source implementation and independent review; actual Flutter tool/widget/platform acceptance remains unresolved."
+}

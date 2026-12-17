@@ -62,7 +62,7 @@ func (h *AuditHandler) ListLogs(c *fiber.Ctx) error {
 		return adminDBError(c, dbErrors.ErrAuditFilterInvalid, "ListAuditLogs", projectID)
 	}
 
-	logs, total, err := h.svc.List(c.Context(), projectID, filter, limit, offset)
+	logs, total, err := h.svc.List(c.UserContext(), projectID, filter, limit, offset)
 	if err != nil {
 		return adminDBError(c, err, "ListAuditLogs", projectID)
 	}

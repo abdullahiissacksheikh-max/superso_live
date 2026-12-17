@@ -1,0 +1,39 @@
+{
+  "updated_at": "2026-12-12T04:11:24.889149+00:00",
+  "workspace": "/Users/abdullahi/Desktop/superso_functions",
+  "branch": "feature/superso-functions",
+  "head": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "archive_of_pre_recovery_registers": ".run/functions/power-recovery-7lockgkw",
+  "source_preserved": true,
+  "prior_agents_live": false,
+  "prior_command_sessions_live": false,
+  "production_accessed": false,
+  "shared_migration_applied": false,
+  "published": false,
+  "verification_restriction": {
+    "verification": "UNRESOLVED",
+    "lifecycle_status": "blocked",
+    "owner_reported_terminal_message": "This content can't be shown",
+    "affected_command_or_test": "unknown to owner and not identifiable in saved canonical checkpoint",
+    "no_bypass": true,
+    "action": "Do not reproduce, bypass, reconstruct hidden content or infer approval. Continue explicitly permitted independent implementation and defensive verification."
+  },
+  "completed_prior_scope": {
+    "frozen_candidate": "CANDIDATE_REGRESSION_1349_METADATA_98.json;1349backendpass1skip98disposablelocalmetadata checks, before later source",
+    "logpolicy_capture_author": "64test/subtestpasses,0fail/skip;sourcehashesmatch",
+    "cipher_pipeline_v3_author": "2passes,0fail/skip; current fixture retained",
+    "owner_correction_run": "29passes/2test failures and executionpackagefail, controlpassed; NOT fully passed"
+  },
+  "confirmed_recovery_corrections": {
+    "cancel_cache_alias": "Exact-case allowlist added;10unchangedreviewercasespass; independentlyreviewed44focusedcases+vet in REVIEW-OWNER-EXECUTION.md",
+    "new_claim_reviewer_fixtures": "four held-quota assertions101MiB/twoexplicitv3newclaimfixtures;5targetedcasespass, no weakened policy",
+    "claim_envelope_bound": "native1..16KiB check beforeinjectedcipher; independentreviewpending"
+  },
+  "current_specialists": {
+    "build_recovery": "resume offlinev2/reservationv3/profile software; new original signed assignment bridge/builder binding; independentreview pending",
+    "qa_recovery": "independent owner/logpolicy/logcapture/pipeline reviews completed scoped; offline native policy review active",
+    "result_delivery": "new encrypted result reader + execution-only success adapter; no sharedsource writes"
+  },
+  "whole_platform_done": false,
+  "restricted_verification_passed": false
+}

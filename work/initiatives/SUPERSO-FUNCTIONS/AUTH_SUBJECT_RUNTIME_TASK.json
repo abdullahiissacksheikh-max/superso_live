@@ -1,0 +1,57 @@
+{
+  "id": "IMP08-AUTH-SUBJECT-RUNTIME",
+  "status": "blocked",
+  "history": [
+    "pending",
+    "in-progress:rootreleaseprivatecandidateauth/runtime+operations",
+    "approval:root-independent component/source review; publicregistration/fullpipelineheld",
+    "blocked"
+  ],
+  "assigned_specialist": "result_delivery",
+  "scope": [
+    "NEW broker/auth_metadata.go +runtime_auth_metadata.go and dedicated tests",
+    "Narrow broker/runtime.go and operations.go private candidate wiring only",
+    "Minimal broker/runtime_configuration.go authorizeWith shared-body factor",
+    "Minimal security/grants.go authorizeParsedAction shared-body factor +NEW literal-only auth_subject_candidate.go/tests"
+  ],
+  "dependencies": [
+    "AUTH_SUBJECT_NATIVE_TASK passed51",
+    "AUTH_SUBJECT_METADATA_DECISIONS.json",
+    "AUTH_SUBJECT_BROKER_SEAM.md"
+  ],
+  "requirements": [
+    "Actual Runtime-owned original authority and sameTX; exactcurrentnativeRead/key/actor/project/env/config/grants/expiry/deletion/lease checks",
+    "Historical projection replay only after currentnativeCheck/Snapshot; NativePolicySHA excludessemanticMAC",
+    "Networkrestricted keys denywithoutgenuineoriginalevidence; no fakeworkercontext",
+    "Nativeprovider absent/typednil/foreignDB denies; allsixexistingactions unchanged",
+    "No publicAPI/SDK/Production/actionadvertisement or canonicalregistration until independent integrationreview",
+    "Global ParseAction, ValidWireCall and ordinary W12/Runtime.Call/publicsix remain unchanged; candidate private Go entry only",
+    "Reuse original postparse five-layer/call/byte authorization body, never duplicate/drop it or expose arbitrary parsed capabilities"
+  ],
+  "acceptance": [
+    "ExactNEWauth allowlist actualSQL/crypto wherefeasible plus narrowly permitted compatibility tests, -vet=off; no blockedverification retry",
+    "Independent source/security/functionalreview; no simulatedhost asrealruntimeproof"
+  ],
+  "blockers": [
+    "Full original-claim/actual encrypted-result fixture scope response was not delivered (aborted before dispatch); test bridge not created/run, no retry/alternate fixture",
+    "M21/global public parser/wire remain six-action-only; no owner configuration/public availability acceptance",
+    "Native Authservice additional vet and other recorded verification boundaries remain unresolved"
+  ],
+  "next_action": "Preserve reviewed component source; only separately permitted independent work. No full Runtime/infrastructure/stage/release approval inferred.",
+  "updated_at": "2026-12-12T11:36:56.633422+00:00",
+  "checkpoint": "Privatecandidate source13frozen,75NEWraceeventsPASS-vetoff, realnativeSQL/coarseaccounting plusSIMoriginalscope/guards. Originalclaim/encrypted-result fullpipeline remains unexecuted pendingseparateboundary; notcompletefeature.",
+  "implementation_evidence": [
+    "backend/internal/modules/functions/broker/AUTH_METADATA_EVIDENCE.json",
+    ".run/functions/auth-subject-runtime-frozen-source.json",
+    ".run/functions/auth-subject-runtime-final-summary.json"
+  ],
+  "component_review": {
+    "reviewer": "qa_recovery",
+    "report": "REVIEW-AUTH-SUBJECT-RUNTIME-COMPONENT.md",
+    "race_events": 82,
+    "failed": 0,
+    "skipped": 0,
+    "vet": "disabled; not claimed",
+    "source13_unchanged": true
+  }
+}

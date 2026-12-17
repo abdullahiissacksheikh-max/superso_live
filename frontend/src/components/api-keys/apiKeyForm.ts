@@ -4,7 +4,7 @@
 
 /** Permission model shown to users (docs/auth.md, hierarchical). */
 export const PERMISSION_HINT =
-  'Write also allows reads. Delete also allows writes and reads.';
+  'Write also allows reads. Delete also allows writes and reads. Invoke Functions additionally requires Write or Delete; read executions additionally requires Read, Write or Delete.';
 
 export const DOMAIN_HINT =
   'Leave empty to allow all. When set, only browser requests whose Origin matches are accepted (e.g. app.example.com, *.example.com); server or mobile apps without an Origin header are rejected.';

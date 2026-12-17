@@ -1,0 +1,57 @@
+{
+  "id": "FLUTTER-PHASE-A-BINDER",
+  "status": "approval",
+  "scope": "Inert fixedtemplate binder/firstpartyprobe proposal and syntheticrenderer tests only",
+  "ownership": [
+    "Fresh owned.run helper/control/fixture/sentinel source/tests",
+    "Own task/evidence/proposal"
+  ],
+  "requirements": [
+    "Bind onlycanonicalownedacceptedcloneenvelope/tool/pubcache andnewcontrol/syntheticSDKfixture",
+    "Privateenvelope700,currenteuid/canonicalancestry/ACLmetadata; innercode may755 without fakeprivacyclaims",
+    "Fixedplaceholderliteral/subpath renderer; execallowlist exactlyOStrue andpinnedPython, no copiedtool exec",
+    "No renderedpolicyparse/probe/sandboxexec/newprofilechild/network/Mach/startup"
+  ],
+  "acceptance": [
+    "Pure syntheticrenderer tests, fixedfutureprobedesign, exactsource/template/roots/ACLmetadata freeze forindependentreview"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T18:16:41.020081+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:16:41.020081+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T18:23:13.613763+00:00",
+      "decision": "14puretestsgreen;exact7ownedACLmetadata noentries;fixednarrowedprofile rendereddataonly; probesauthoredunexecuted. Awaitindependentreview beforeactualprofilequalification."
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:58:07.721634+00:00",
+      "decision": "PB01 rootstaticfinding; pinactualHOME/fixedworktreeboundary and enforceownedchecks inrender. Oldcandidate/proposal/profile14tests preserved PB01-before. No policyparse/probe."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T18:59:17.042013+00:00",
+      "decision": "PB01 correctedauthority/productionownedrender;17puretestsgreen/profilebyteidentical/sentinelsunchanged; independentrootstaticreviewrequired before anyprofileparse/probe."
+    }
+  ],
+  "work": ".run/functions/flutter-phase-a-binder-c90287184d89",
+  "current_roots": {
+    "work": ".run/functions/flutter-phase-a-binder-c90287184d89",
+    "accepted_envelope": ".run/functions/flutter-owned-tool-a73a47bcac50",
+    "control": ".run/functions/flutter-phase-a-binder-c90287184d89/control",
+    "synthetic_fixture": ".run/functions/flutter-phase-a-binder-c90287184d89/fixture",
+    "synthetic_denied": ".run/functions/flutter-phase-a-binder-c90287184d89/denied",
+    "actual_HOME": "/Users/abdullahi",
+    "policy_rendered": false,
+    "policy_parsed_or_executed": false
+  },
+  "proposal": "FLUTTER_PHASE_A_BINDER_PROPOSAL.json",
+  "source_freeze": ".run/functions/flutter-phase-a-binder-c90287184d89/frozen-source.json",
+  "source_freeze_sha256": "ca6eb4b1495a4e91f83df3a84cdbb6d6c8def919ca533625b01bbf59db001acb"
+}

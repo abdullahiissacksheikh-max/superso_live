@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-12-12T11:23:10.692532+00:00",
+  "status": "UNRESOLVED",
+  "operation": "go vet ./internal/modules/auth/service",
+  "observed_result": "aborted before dispatch",
+  "stated_reason": null,
+  "result": "No execution/test/static-analysis result inferred. Do not retry/rephrase/reassign/alternate analyzer to obtain the same held acceptance.",
+  "distinct_valid_evidence": "Native reader exact allowlist independently51racepass-vetoff/sourcehashstable; those functional results remain valid for recorded source, not a vet result."
+}

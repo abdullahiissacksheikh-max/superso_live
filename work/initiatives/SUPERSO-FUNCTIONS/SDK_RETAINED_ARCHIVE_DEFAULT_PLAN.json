@@ -1,0 +1,40 @@
+{
+  "executor": "root",
+  "updated_at": "2026-12-12T15:24:14.272657+00:00",
+  "command": [
+    "python3",
+    "-B",
+    "acceptance/functions-external/prepare.py",
+    "--npm-archive",
+    ".run/functions/sdk-verification/supersosdk-0.5.2.tgz",
+    "--flutter-archive",
+    ".run/functions/sdk-verification/superso-flutter-candidate.tar.gz",
+    "--output",
+    ".run/functions/sdk-external-plan-40adec25dd85"
+  ],
+  "exit": 0,
+  "mode": "dry-run",
+  "packages": {
+    "flutter": {
+      "bytes": 184699,
+      "name": "superso_flutter_sdk",
+      "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8",
+      "version": "0.7.0"
+    },
+    "npm": {
+      "bytes": 347112,
+      "name": "supersosdk",
+      "sha256": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704",
+      "version": "0.5.2"
+    }
+  },
+  "planned_files": 68,
+  "run_directory": ".run/functions/retained-archives-default-plan-lyc8f9k2",
+  "source_sha256_before": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+  "source_sha256_after": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+  "archives_unchanged": true,
+  "output_directory_created": false,
+  "stderr_bytes": 0,
+  "plan_capture_sha256": "d98ce5915ada3478dae82a5df87d0f4532fed17e29b508c0719981eeece9d09e",
+  "scope": "Defaultvalidation/in-memoryplanonly; no --apply/diskextraction/staging/install/build/SDKsourceexecution/network/registry. Retainedhistoricalartifacts, notlatestSDKsourcequalified."
+}

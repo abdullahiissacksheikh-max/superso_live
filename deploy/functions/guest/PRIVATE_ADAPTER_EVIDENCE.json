@@ -1,0 +1,66 @@
+{
+  "task": "private-build-readiness-adapters",
+  "status": "approval",
+  "author": "artifact_runtime",
+  "independent_reviewer": null,
+  "updated_at": "2026-12-11T20:59:52.007636+00:00",
+  "branch": "feature/superso-functions",
+  "base_commit": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "source_sha256": {
+    "backend/internal/modules/functions/runtime/private_readiness.go": "146c7b8c54e335848a70e69d5e865da4cc098ed21e24477f6c50df56d0c5236c",
+    "backend/internal/modules/functions/runtime/private_build.go": "864c59d92abcf668e634c8c7d09c9971dd90cd0eb6e8b4b9b93a2e8e330d2229",
+    "backend/internal/modules/functions/runtime/private_control_test.go": "6fca77d7c5b05d004427d254bac23de5f6f8c81b6803da4ae571da2ac78d5b75",
+    "backend/internal/modules/functions/supervisor/plan.go": "93290d4e479bd65594d5f3199f998c1be11b8671f0f952b628acd2a74af4d7f1",
+    "backend/internal/modules/functions/supervisor/supervisor.go": "d21f24407a60a4000dd63c1040508ec3eb4e43578091d5628d1ab92f8f23fdb3",
+    "backend/internal/modules/functions/supervisor/supervisor_test.go": "165530863a99db3b1f4670cd047bca0ffd5000419b8495a820f7362ba1b08ad6",
+    "deploy/functions/guest/init.sh": "a7cb128857268ab35ce8d873cc939326785a8be454cd31e34454b44910b75031",
+    "deploy/functions/guest/node/adapter.mjs": "abe06032d6dad08738ee3826b57d17ab4d9b8523899bf81580456675ec72732e",
+    "deploy/functions/guest/python/adapter.py": "c7c52a2b04856489570e807febc2617bb6e383a0f8038919a813f84963d344cd",
+    "deploy/functions/guest/go/main.go": "fb8bae3e607c0d1e9c0edea4226c42e030d59a892c457bac2180993c50977f9d",
+    "deploy/functions/guest/dart/bin/runner.dart": "a05ed503447a9f948d431758c547a5278f75df0c262d682cb25766c683fd6bcb",
+    "backend/internal/modules/functions/supervisor/authority.go": "75aabddce1afc48525ffc81349b064c9f5eb65cb23ccf3546bc8ab925dcc0185"
+  },
+  "checks": {
+    "runtime_supervisor_race_reported_cases": 35,
+    "vet": "passed",
+    "node_syntax": "passed",
+    "python_ast_only": "passed",
+    "shell_syntax": "passed",
+    "dart_analyzer": "passed, no issues",
+    "dart_kernel_compilation": "passed",
+    "go_linux_amd64_crossbuild": "passed",
+    "go_linux_arm64_crossbuild": "passed"
+  },
+  "evidence": ".run/functions/private-adapters/",
+  "initial_tool_failure": "Default Go1.23.2 rejected go1.25 fixture; explicit already installed Go1.25.0 succeeded, no tool installation.",
+  "not_executed": [
+    "any handler or module import",
+    "guest adapters/generated programs",
+    "dependency scripts",
+    "guest agent/Firecracker/KVM",
+    "API or shared-stage process"
+  ],
+  "mandatory_remaining": [
+    "independent source/security review",
+    "guestbridge trusted mode/source transfer extension",
+    "fixed isolated build/dependency driver and generators",
+    "TypeScript emitted entry/layout verification",
+    "SBOM/provenance/artifact export and custody/sealed drive sealer",
+    "native worker/current-authority/resource/teardown/accounting integration",
+    "all actual physical isolation and5language lifecycle tests",
+    "Development/Staging acceptance",
+    "native CurrentLeaseGuard and single-physical-launch coordination"
+  ],
+  "review_corrections": [
+    {
+      "id": "PA01",
+      "author_correction": "Mandatory nil/typednil-safe CurrentLeaseGuard with immutable value binding, copied caller manifest/signature, current original request/job/lease/generation/epoch/digests/limits authority before and after staging; no permissive production guard.",
+      "independent_review": "pending final root re-review"
+    },
+    {
+      "id": "PA02",
+      "author_correction": "Conditional ownership list omits application.ext4 for build; real exactly1GiB sparse fixture stages files to fake launch only. Source-level finding, no claimed failed old VM run.",
+      "independent_review": "pending final root re-review"
+    }
+  ]
+}

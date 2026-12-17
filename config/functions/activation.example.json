@@ -1,0 +1,49 @@
+{
+  "schema": "superso.functions.activation-plan/1",
+  "status": "DISABLED_UNRENDERED_TEMPLATE",
+  "deployment_stage": "@DEVELOPMENT_STAGING_OR_SEPARATELY_AUTHORIZED_PRODUCTION@",
+  "candidate_commit": "@EXACT_REVIEWED_COMMIT@",
+  "candidate_manifest_sha256": "@EXACT_SHA256@",
+  "current_owner_decision": "Retain current Contabo Cloud VPS8 this month at owner-confirmed EUR15.50; no purchase, upgrade, installation or repeated probe authorized by this plan",
+  "runtime_admission_enabled": false,
+  "qualification_fixture_execution_enabled": false,
+  "production_release_authorized": false,
+  "target": {
+    "host_inventory_ref": "@OWNER_AUTHORIZED_ISOLATED_TARGET_RECORD@",
+    "host_id_sha256": "@EXACT_APPROVED_HOST_FINGERPRINT@",
+    "kernel_release": "@EXACT_QUALIFIED_KERNEL_RELEASE@",
+    "architecture": "@AMD64_OR_ARM64@",
+    "private_network_policy_sha256": "@EXACT_REVIEWED_POLICY_DIGEST@"
+  },
+  "evidence": {
+    "OP01": null,
+    "OP02": null,
+    "OP03": null,
+    "OP04": null,
+    "OP05": null,
+    "OP06": null,
+    "OP07": null,
+    "OP08": null,
+    "OP09": null,
+    "OP10": null,
+    "development_candidate_report": null,
+    "staging_same_candidate_report": null,
+    "independent_security_review": null,
+    "owner_release_decision": null
+  },
+  "pool_slots": { "build": 0, "execution": 0, "readiness": 0 },
+  "measured_host_capacity": null,
+  "signed_qualification_receipts_directory": "@EXTERNALLY_ISSUED_RECEIPT_DIRECTORY@",
+  "trusted_public_key_inventory": "@REVIEWED_TRUST_INVENTORY_PATH@",
+  "revocation_journal_ref": "@DURABLE_REVOCATION_AND_ERASURE_JOURNAL_REF@",
+  "approvals_are_not_configuration_booleans": true,
+  "pending_executable_interfaces": [
+    "activation-validator",
+    "functions-worker-control",
+    "functions-pool-worker",
+    "functions-artifact-gateway",
+    "functions-broker-agent",
+    "operator-enrollment-and-revocation",
+    "qualified-image-build-and-vsock-result-bridge"
+  ]
+}

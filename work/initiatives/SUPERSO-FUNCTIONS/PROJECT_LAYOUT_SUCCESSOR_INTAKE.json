@@ -1,0 +1,11 @@
+{
+  "archive": "/Users/abdullahi/Desktop/superso_functions/.run/functions/project-layout-intake-tjwmtbb0/project-layout-successor-15153e358963f7b75b7f349d9d15b807db773df05bdfc433af5684a2011005e6.tar.gz",
+  "archive_sha256": "15153e358963f7b75b7f349d9d15b807db773df05bdfc433af5684a2011005e6",
+  "manifest": "/Users/abdullahi/Desktop/superso_functions/.run/functions/project-layout-intake-tjwmtbb0/manifest.json",
+  "manifest_sha256": "7406f1000dc2588128a6764dc17bd97f8be0199563d0542fed3c9e784dcce1e9",
+  "base": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "predecessor_bundle_sha256": "1d2d6de2632703fac96c69e7f866a38e8e5b39dd7660be970855d3ce553da3e3",
+  "members": 5,
+  "readback": "All five members match",
+  "owner_report": "Four earlier artifacts delivered, hashed and independently received according to owner; no receiver workspace access"
+}

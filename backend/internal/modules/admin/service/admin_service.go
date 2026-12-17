@@ -135,6 +135,7 @@ func (s *adminService) Login(ctx context.Context, req *dto.LoginRequest) (*dto.L
 		return nil, fmt.Errorf("service.Login: generating token: %w", err)
 	}
 
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		_ = s.repo.UpdateLastLogin(context.Background(), admin.ID, time.Now().UTC())
 	}()

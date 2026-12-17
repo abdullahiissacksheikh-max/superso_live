@@ -53,7 +53,8 @@ func corsConfig() cors.Config {
 	return cors.Config{
 		AllowOrigins:     dashboardOrigins,
 		AllowMethods:     allowMethods,
-		AllowHeaders:     allowHeaders(),
+		AllowHeaders:     allowHeaders() + ",If-Match", // Dashboard resource CAS; not management browser access.
+		ExposeHeaders:    "X-Request-ID",
 		AllowCredentials: true,
 	}
 }
@@ -67,6 +68,7 @@ func sdkCORSConfig() cors.Config {
 		AllowOriginsFunc: validBrowserOrigin,
 		AllowMethods:     allowMethods,
 		AllowHeaders:     allowHeaders(),
+		ExposeHeaders:    "X-Request-ID",
 		AllowCredentials: false,
 		MaxAge:           600,
 	}
@@ -101,6 +103,9 @@ func corsMiddleware() fiber.Handler {
 	dashboard := cors.New(corsConfig())
 	sdk := cors.New(sdkCORSConfig())
 	return func(c *fiber.Ctx) error {
+		if (c.Path() == "/v1/management" || strings.HasPrefix(c.Path(), "/v1/management/")) && c.Get("Origin") != "" {
+			return c.Status(403).JSON(fiber.Map{"success": false, "error": fiber.Map{"code": "ORIGIN_DENIED", "message": "management resource access requires trusted tooling"}})
+		}
 		if isSDKPath(c.Path()) {
 			return sdk(c)
 		}

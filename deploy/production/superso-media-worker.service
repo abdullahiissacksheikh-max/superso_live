@@ -1,0 +1,37 @@
+# Media processing worker: transcodes and composites recordings with FFmpeg and
+# stores them through the Storage Engine. Not yet run on a Linux host.
+[Unit]
+Description=Superso media worker
+Wants=network-online.target
+After=network-online.target postgresql.service superso-api.service
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/opt/superso/current
+# MEDIA_WORKER_DATABASE_URL, MEDIA_WORKER_ID and the same STORAGE_* settings as
+# the API. Mode 600.
+EnvironmentFile=/home/deploy/.config/superso/media-worker.env
+# API startup or a separate authorized migration stage must apply migrations through media_034.
+ExecStartPre=/opt/superso/current/media-worker --check
+ExecStart=/opt/superso/current/media-worker
+Restart=on-failure
+RestartSec=5
+# A running job is recorded as failed and retried when the worker stops.
+# Signal the Go parent first so it cancels FFmpeg and records the retry.
+KillMode=mixed
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=true
+# Scratch space for sources and segments; size the disk for the longest job.
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=-/var/lib/superso/storage
+Nice=5
+CPUQuota=600%
+MemoryMax=8G
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

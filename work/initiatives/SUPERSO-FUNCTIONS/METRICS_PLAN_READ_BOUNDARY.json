@@ -1,0 +1,18 @@
+{
+  "updated_at": "2026-12-12T15:46:20.445269+00:00",
+  "operation": "Read first210lines of work/initiatives/SUPERSO-FUNCTIONS/METRICS_RANGE_UNITS_PLAN.md using exec_command/sed",
+  "observed_result": "aborted before dispatch",
+  "reason": "UNKNOWN; no source content or rejection rationale returned",
+  "scope": "Root independent review read of DG06 metrics-range/units proposal; authorplan exists but rootapproval not obtained",
+  "status": "UNRESOLVED",
+  "no_bypass": "Do not retry/rephrase/read alternateJSON/copy/agent-summary to reconstruct the affected read; no reassignment of that gate",
+  "unaffected_work": [
+    "DG04 current version-handoff independent review",
+    "Current-source npm candidate stagedcompile/mock/privatepack",
+    "Other independently assigned source/contracts and exact previous evidence"
+  ],
+  "not_claimed": [
+    "No automaticapprovalreview/securitycause inferred",
+    "No producttest failure or pass from this tool result"
+  ]
+}

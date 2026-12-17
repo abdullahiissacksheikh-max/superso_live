@@ -1,0 +1,28 @@
+{
+  "id": "REVIEW-RETENTION-PLANNER-SOURCE",
+  "status": "approval",
+  "reviewer": "result_delivery",
+  "author": "build_recovery",
+  "ownership": [
+    "NEW RETENTION_PLANNER_SOURCE_REVIEW_TASK.json",
+    "NEW REVIEW-RETENTION-PLANNER-SOURCE.md/json"
+  ],
+  "scope": "Exact new retention_plan.go/tests and author contract/evidence only; no implementation edits",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "restrictions": [
+    "No Go/DB/vet/module/OS/provider execution",
+    "No held oracle/custody/proof/nativeassembly/CLI/patch/Clang recovery"
+  ],
+  "checkpoint": "Oversized NULL decoder question resolved/no finding; window suppression open",
+  "source_sha256": {
+    "backend/internal/modules/functions/control/retention_plan.go": "78ff6c51e7beca449275fae70bdf93e1e6d412cd522f32c74da86925a53262c8",
+    "backend/internal/modules/functions/control/retention_plan_test.go": "91ccd0dfd3bfba8678f883d2fe265b5356dadd6090c5dba91be838968eb09f1a",
+    ".run/functions/retention-plan-author/frozen-source.json": "80c9fd79248a66e792952bbfc5b214c33e031ec4865cf55688047435602a0127"
+  },
+  "decision": "Changes required RP01; author/root correction and newfreeze",
+  "report": "REVIEW-RETENTION-PLANNER-SOURCE.md/json"
+}

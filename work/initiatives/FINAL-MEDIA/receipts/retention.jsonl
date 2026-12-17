@@ -1,0 +1,11 @@
+{"Time": "2026-12-17T01:52:57.818549+03:00", "Action": "skip", "Package": "superso.io/core/internal/modules/media/api", "Elapsed": 0}
+{"Time": "2026-12-17T01:52:57.85168+03:00", "Action": "skip", "Package": "superso.io/core/internal/modules/media/dto", "Elapsed": 0}
+{"Time": "2026-12-17T01:52:59.318371+03:00", "Action": "skip", "Package": "superso.io/core/internal/modules/media/migrations", "Elapsed": 0}
+{"Time": "2026-12-17T01:52:59.318385+03:00", "Action": "skip", "Package": "superso.io/core/internal/modules/media/model", "Elapsed": 0}
+{"Time": "2026-12-17T01:52:59.318396+03:00", "Action": "skip", "Package": "superso.io/core/internal/modules/media/repository", "Elapsed": 0}
+{"Time": "2026-12-17T01:53:00.660375+03:00", "Action": "pass", "Package": "superso.io/core/internal/modules/media/engine", "Elapsed": 1.342}
+{"Time": "2026-12-17T01:53:00.892868+03:00", "Action": "pass", "Package": "superso.io/core/internal/modules/media/errors", "Elapsed": 1.575}
+{"Time": "2026-12-17T01:53:01.686658+03:00", "Action": "pass", "Package": "superso.io/core/internal/modules/media/service", "Elapsed": 2.298}
+{"Time": "2026-12-17T01:53:04.042242+03:00", "Action": "pass", "Package": "superso.io/core/cmd/media-worker", "Elapsed": 2.016}
+{"Time": "2026-12-17T01:53:04.772666+03:00", "Action": "pass", "Package": "superso.io/core/internal/modules/media/tests", "Test": "TestCaptureRetentionBoundary", "Elapsed": 2.03}
+{"Time": "2026-12-17T01:53:05.776874+03:00", "Action": "pass", "Package": "superso.io/core/internal/modules/media/tests", "Elapsed": 3.751}

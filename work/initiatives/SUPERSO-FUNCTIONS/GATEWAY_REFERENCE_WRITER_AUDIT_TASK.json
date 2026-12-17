@@ -1,0 +1,38 @@
+{
+  "id": "A13-GATEWAY-REFERENCE-WRITER-AUDIT",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval"
+  ],
+  "scope": "Documentation-only writer audit extension: exact positive-only CoreReferenceOracle context/locking proposal using five explicitly released custody files",
+  "ownership": [
+    "work/initiatives/SUPERSO-FUNCTIONS/GATEWAY_REFERENCE_WRITER_AUDIT.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/GATEWAY_REFERENCE_WRITER_AUDIT_TASK.json"
+  ],
+  "acceptance": [
+    "Enumerate evidence-backed object-reference families and writers in permitted source scopes",
+    "Identify retention/native hold/locking predicates and exact source-release gaps",
+    "No completeness inference from excluded scopes; no oracle implementation"
+  ],
+  "restrictions": "No code/test/DB/cleanup execution; no custody/Authcandidate/trigger/sourceguard/workerengine proof/nativeassembly/W10/held outputs; exclude unregistered011",
+  "review": "Root exact positive-only interface/queries/bounds/context design decision required before implementation",
+  "evidence": {
+    "document": "work/initiatives/SUPERSO-FUNCTIONS/GATEWAY_REFERENCE_WRITER_AUDIT.md",
+    "sha256": "b005c16f3c90768f71b3daf3eed57658b8828b2da9e3a3d5e3074a5d4d5f2230",
+    "method": "Targeted production-source and schema metadata reads only; no test, SQL, cleanup, custody file operations or service execution",
+    "positive_families": "Seven object-reference columns across six tables in001; indirect native work/reservation/physical obligations remain mandatory",
+    "scope_incident": "Initial directory rg emitted one excluded accounting/auth_subject_candidate.go line. Root notified; match not expanded/reproduced/cited/used. Subsequent content searches/reads used exact allowed paths.",
+    "limits": "No completeness or Unreferenced safety claim. Source releases requested in document. All held operations/outputs remain untouched.",
+    "extension": "Five explicitly released custody files inspected only for native transaction/locking/reference context; imports not followed. Positive-only exact design appended. No code/tests or DB operation.",
+    "proposed_new_files": [
+      "custody/gateway_reference.go",
+      "custody/gateway_reference_context.go",
+      "custody/gateway_reference_test.go",
+      "custody/GATEWAY_REFERENCE_EVIDENCE.json"
+    ]
+  }
+}

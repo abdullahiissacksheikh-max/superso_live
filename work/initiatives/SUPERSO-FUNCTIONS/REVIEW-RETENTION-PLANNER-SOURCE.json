@@ -1,0 +1,28 @@
+{
+  "decision": "CHANGES_REQUIRED",
+  "reviewer": "result_delivery",
+  "author": "build_recovery",
+  "source_sha256": {
+    "backend/internal/modules/functions/control/retention_plan.go": "78ff6c51e7beca449275fae70bdf93e1e6d412cd522f32c74da86925a53262c8",
+    "backend/internal/modules/functions/control/retention_plan_test.go": "91ccd0dfd3bfba8678f883d2fe265b5356dadd6090c5dba91be838968eb09f1a",
+    ".run/functions/retention-plan-author/frozen-source.json": "80c9fd79248a66e792952bbfc5b214c33e031ec4865cf55688047435602a0127"
+  },
+  "findings": [
+    {
+      "id": "RP01",
+      "severity": "medium",
+      "status": "open",
+      "scope": "Global successful-window ancestry suppression before LIMIT; continuation page does not catch filtered higher malformed row",
+      "verification": "Static SQL/contract reasoning only; no SQL reproduction"
+    }
+  ],
+  "resolved_questions": [
+    {
+      "topic": "Oversize policy SQLNULL sentinel",
+      "decision": "No finding; current shared decoder nil fails closed, only {} defaults"
+    }
+  ],
+  "report_sha256": "df6dec054b1ddc7907659a90efadab06b76a379380a9092706e83bd7c29e4a10",
+  "tests_execution": false,
+  "full_retention_or_erasure_acceptance": false
+}

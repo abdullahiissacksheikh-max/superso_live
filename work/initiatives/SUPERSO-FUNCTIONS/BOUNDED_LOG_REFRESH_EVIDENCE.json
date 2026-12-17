@@ -1,0 +1,135 @@
+{
+  "author": "root",
+  "updated_at": "2026-12-12T17:01:42.314010+00:00",
+  "scope": "Bounded opt-in historical first-page refresh, not stream or real logs",
+  "tests": [
+    {
+      "file": "ui.test.tsx",
+      "exit": 0,
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "dashboard_closure_recovery_review.test.tsx",
+      "exit": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "request-id-display.test.tsx",
+      "exit": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "execution-history-filters.test.tsx",
+      "exit": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "audit-filters.test.tsx",
+      "exit": 0,
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "overview-status.test.tsx",
+      "exit": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "configuration-draft.test.tsx",
+      "exit": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "version-prepare-handoff.test.tsx",
+      "exit": 0,
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "create-runtime-guidance.test.tsx",
+      "exit": 0,
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "direct-error-correlation.test.tsx",
+      "exit": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "source-download-visit.test.tsx",
+      "exit": 0,
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "source_download_visit_recovery_review.test.tsx",
+      "exit": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "bounded-log-refresh.test.tsx",
+      "exit": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "total_mocked_pass": 155,
+  "typescript_exit": 0,
+  "source_unchanged_during_tests": true,
+  "inverse_preservation": "Everything before Logs byte-identical except useLocation import; entire old Logs retained in owned backup",
+  "hashes": {
+    "frontend/src/components/functions/shared.tsx": "cd255bae459007f713d0b6a4a430f0f05106f12d8ab3d4f4f3e16f8836b6ff64",
+    "frontend/tests/functions/ui.test.tsx": "57aa206c3f386d821bfc214e48e2679bd2ac8caf2dc6e7a849bd4ece2848cf7f",
+    "frontend/tests/functions/dashboard_closure_recovery_review.test.tsx": "ad0d5e9e81c6b542698cd6b565b7716f22b8a1f091cdb1fce7a28ece5a5904b9",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91",
+    "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75",
+    "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04",
+    "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988",
+    "frontend/tests/functions/configuration-draft.test.tsx": "fa9fed164e57b5d11ab56db5c59d3e733b1b1e17786895658ab3f5a8e38e78f6",
+    "frontend/tests/functions/version-prepare-handoff.test.tsx": "c658531cc9d22d6c6a67f42bc309e28d91df5a2fd2a5dea40e42bd743d906f03",
+    "frontend/tests/functions/create-runtime-guidance.test.tsx": "5964d1fbbb3c0324f2a61bc77f0feb3a74a0abdf4d44a31b10c8bcb100406cf5",
+    "frontend/tests/functions/direct-error-correlation.test.tsx": "ad27a5a44e7ed4fe173080847472ef4b62e3a72236974c1ec87c0bb321fba6bf",
+    "frontend/tests/functions/source-download-visit.test.tsx": "4ef0e77af12568bf0f7f7b0dd6d638175a130b7a9da2e3076924bdb9f10498b2",
+    "frontend/tests/functions/source_download_visit_recovery_review.test.tsx": "cbb7ec00a48dd6c0a64c7571c65278caec006d5e6cfabc5a321eb7f940a5274c",
+    "frontend/tests/functions/bounded-log-refresh.test.tsx": "ab4a830e4c754c9873e8615f678ec09a18a6a1651b34a1b08204d14774074e52"
+  },
+  "limitations": [
+    "Mocked component/service/timer/visibility only",
+    "No API/browser/native runtime/shared stage/production acceptance"
+  ]
+}

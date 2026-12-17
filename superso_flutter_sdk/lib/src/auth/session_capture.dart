@@ -4,7 +4,7 @@
 ///
 /// ROOT CAUSE this fixes: every authentication entry point (`auth.login()`,
 /// `auth.register()`, `auth.email.*`, `auth.phone.*`, `auth.refresh()`)
-/// returns an [AuthSession] containing the access and refresh tokens — but
+/// returns an `AuthSession` containing the access and refresh tokens — but
 /// historically never STORED it. The application was expected to notice and
 /// call `auth.tokens.setAccessToken(...)` itself. Any app that did not left
 /// the shared HTTP client with no token, which meant:

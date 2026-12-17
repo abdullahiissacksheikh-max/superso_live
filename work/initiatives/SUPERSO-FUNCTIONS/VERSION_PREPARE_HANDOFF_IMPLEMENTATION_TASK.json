@@ -1,0 +1,115 @@
+{
+  "id": "IMP09-VERSION-PREPARE-HANDOFF-IMPLEMENTATION",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "LifecyclePanels-only current M20 version\u2192untrusted routehint\u2192fresh M20\u2192explicit M24; newtests only",
+  "requirements": [
+    "Closed version-only hint/current canonical scope+actual location newvisit",
+    "Fresh source/destination M20; no asynchronous draft overwrite",
+    "Version edit clears configuration/readvalidation; noauto prepare/activate",
+    "Explicit currentversion+userconfig, same-intent replay, matched acceptedresponse before success",
+    "No Config/service/shared/backend/held changes"
+  ],
+  "acceptance": [
+    "Meaningful mocked handoff/negative/scope/race/replay cases",
+    "Fresh affected UI/appTS after necessary root-owned oldfixture corrections",
+    "Two-file freeze then independentQA; prior114snapshot historical"
+  ],
+  "modified_files": [
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx",
+    "frontend/tests/functions/version-prepare-handoff.test.tsx"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:36:59.017316+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:36:59.018103+00:00",
+      "decision": "Root explicit Lifecycle source release after frozen Config114QA; REVIEW-VERSION-PREPARE-HANDOFF-PLAN.json"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:43:08.636200+00:00",
+      "decision": "14new+95affectedmockedtests=109PASS0fail/skip and appTSexit0; source frozen with protectedhashes/rootlegacyfixture verified"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:52:53.982592+00:00",
+      "decision": "Independent code/rootlegacyfixture review +122selectedmocked/appTS0; allsource/protected/executedfixturemapsstable, no findings"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:52:53.982592+00:00",
+      "decision": "BoundedhandoffUI integrated; generalDeploymentreplaystates/noautoactivation; fullbrowser/sharedstage/runtime separate"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/new-tests-frozen.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/existing-author-frozen.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/existing-reviewer-frozen.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/request-id-display-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/m33-filters-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/audit-filters-frozen.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/overview-status-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/configuration-draft-frozen.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/typescript-frozen.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-frozen.tsbuildinfo"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "LaterOverviewguidance andothernewsoftware requirefreshchecks; preserve122snapshot",
+  "updated_at": "2026-12-12T15:52:53.982592+00:00",
+  "independent_review": "REVIEW-VERSION-PREPARE-HANDOFF-IMPLEMENTATION.json"
+}

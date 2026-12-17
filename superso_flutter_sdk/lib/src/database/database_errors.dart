@@ -20,13 +20,11 @@ class DatabaseError extends SupersoError {
   const DatabaseError(
     String message, {
     String? errorCode,
-    int? status,
-    Object? details,
+    super.status,
+    super.details,
   }) : super(
           message: message,
-          status: status,
           code: errorCode,
-          details: details,
         );
 }
 
@@ -34,10 +32,9 @@ class DatabaseError extends SupersoError {
 class CollectionNotFoundError extends DatabaseError {
   /// Creates the error.
   const CollectionNotFoundError([
-    String message = 'Collection not found.',
+    super.message = 'Collection not found.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'COLLECTION_NOT_FOUND',
           status: 404,
           details: details,
@@ -51,10 +48,9 @@ class CollectionNotFoundError extends DatabaseError {
 class DocumentNotFoundError extends DatabaseError {
   /// Creates the error.
   const DocumentNotFoundError([
-    String message = 'Document not found.',
+    super.message = 'Document not found.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'DOCUMENT_NOT_FOUND',
           status: 404,
           details: details,
@@ -66,10 +62,9 @@ class DocumentNotFoundError extends DatabaseError {
 class PermissionDeniedError extends DatabaseError {
   /// Creates the error.
   const PermissionDeniedError([
-    String message = 'This operation was denied.',
+    super.message = 'This operation was denied.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'ACCESS_DENIED',
           status: 403,
           details: details,
@@ -87,10 +82,9 @@ class PermissionDeniedError extends DatabaseError {
 class ReservedFieldConflictError extends DatabaseError {
   /// Creates the error.
   const ReservedFieldConflictError([
-    String message = 'Payload contains a reserved system field.',
+    super.message = 'Payload contains a reserved system field.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'RESERVED_FIELD_CONFLICT',
           status: 400,
           details: details,
@@ -102,10 +96,9 @@ class ReservedFieldConflictError extends DatabaseError {
 class QueryPatternInvalidError extends DatabaseError {
   /// Creates the error.
   const QueryPatternInvalidError([
-    String message = 'Query pattern is invalid.',
+    super.message = 'Query pattern is invalid.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'QUERY_PATTERN_INVALID',
           status: 400,
           details: details,
@@ -117,11 +110,10 @@ class QueryPatternInvalidError extends DatabaseError {
 class CollectionLimitReachedError extends DatabaseError {
   /// Creates the error.
   const CollectionLimitReachedError([
-    String message =
+    super.message =
         'Collection has reached its maximum allowed document count.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'COLLECTION_LIMIT_REACHED',
           status: 400,
           details: details,
@@ -137,10 +129,9 @@ class CollectionLimitReachedError extends DatabaseError {
 class IndexRequiredError extends DatabaseError {
   /// Creates the error.
   const IndexRequiredError([
-    String message = 'Query requires an index.',
+    super.message = 'Query requires an index.',
     Object? details,
   ]) : super(
-          message,
           errorCode: 'INDEX_REQUIRED',
           status: 400,
           details: details,

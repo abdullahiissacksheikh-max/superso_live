@@ -1,0 +1,107 @@
+{
+  "id": "IMP13-CURRENT-SCOPED-REGRESSION",
+  "status": "done",
+  "assigned_specialist": "root",
+  "scope": "Fresh combined finite positive allowlist for newly reviewed M33/request-ID/logger/bodybudget/guest-log software against current integrated worktree; no broad package suite or held test/vet",
+  "requirements": [
+    "Only exact reviewed test prefixes/packages; -vet=off",
+    "Owned local PG fixture only; no API/shared database/credentials/runtime",
+    "Preserve raw captures; report individual pass/fail/skip distinctly",
+    "Hash selected reviewed sources before/after; not exhaustive compiled dependency provenance",
+    "Independent report review before scoped closure"
+  ],
+  "modified_files": [],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T14:56:33.109059+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T14:56:53.361584+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T14:57:02.984675+00:00",
+      "decision": "Finite scoped current-source run captured; independent evidence review required"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:12:40.900368+00:00",
+      "decision": "Independent metadata/provenance review confirmed169unique test/subtestpass +8packagepass/0fail/skip and127before-after-currenthash equality; no rerun."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:12:40.900368+00:00",
+      "decision": "Bounded finite regression capture/evidence integrated; nofullbackend/sharedstage/runtime acceptance or exhaustive dependencyprovenance."
+    }
+  ],
+  "next_action": "Continue new software child scopes; maintain held verification boundaries and full parent gates",
+  "test_results": {
+    "run_directory": ".run/functions/current-scoped-regression-z46xp5d7",
+    "command": [
+      "/usr/local/go/bin/go",
+      "test",
+      "-vet=off",
+      "-race",
+      "-count=1",
+      "-json",
+      "./internal/modules/functions/catalog",
+      "./internal/modules/functions/control",
+      "./pkg/response",
+      "./pkg/logger",
+      "./cmd/api",
+      "./internal/modules/functions/httpingress",
+      "./internal/modules/functions/guestbridge",
+      "./internal/modules/functions/logcapture",
+      "-run",
+      "^(TestM33History|TestResponseRequestID|TestFunctionsRequestID|TestRequestCompletion|TestBodyBudget|TestGuestLogInputClosure$|TestGuestInputFinalizationBindsAndClearsCapture$|TestRecoveryGuestLogClosureGuardsAndOrder$|TestRecoveryGuestInputExactRemainingBinding$|TestRecoveryGuestInputRejectsUnfinishedUTF8AtEOF$)"
+    ],
+    "exit": 0,
+    "test_events": {
+      "pass": 169
+    },
+    "package_terminal": [
+      {
+        "package": "superso.io/core/internal/modules/functions/control",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/pkg/response",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/pkg/logger",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/httpingress",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/cmd/api",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/guestbridge",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/catalog",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/logcapture",
+        "action": "pass"
+      }
+    ],
+    "selected_source_count": 127,
+    "selected_sources_unchanged": true,
+    "provenance_limit": "Selected8 package Go sources only; compiled dependency graph not exhaustively hashed. No full backend or stage/runtime acceptance.",
+    "capture": "test.jsonl",
+    "stderr_bytes": 0
+  },
+  "updated_at": "2026-12-12T15:12:40.900368+00:00",
+  "independent_reviewer": "qa_recovery",
+  "independent_review": "REVIEW-CURRENT-SCOPED-REGRESSION.json"
+}

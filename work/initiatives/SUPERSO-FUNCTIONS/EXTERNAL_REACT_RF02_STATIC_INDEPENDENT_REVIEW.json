@@ -1,0 +1,30 @@
+{
+  "id": "EXTERNAL-REACT-RF02-STATIC-INDEPENDENT-REVIEW",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed",
+    "done"
+  ],
+  "reviewer": "result_delivery",
+  "ownership": [
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/REVIEW-EXTERNAL-REACT-RF02-STATIC.md",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_REACT_RF02_STATIC_INDEPENDENT_REVIEW.json"
+  ],
+  "scope": "IndependentRF02staticApp/testpreservationonly; no helper/module/test/compiler/bundler/profile/SDK/browser/API/network/heldscope",
+  "run": ".run/functions/external-react-rf02-static-review-wn0d2n6z",
+  "decision": "Scoped static RF02 PASS; execution acceptance separate",
+  "report": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-EXTERNAL-REACT-RF02-STATIC.md",
+  "report_sha256": "294e988e7affdf11434e04795c47c2c4f9038dbac230cd2c2f69b957f6a5699b",
+  "frozen_review_sha256": "4beed4679ec274d87c7fb8d376538ca7ba756a992f2cc53445fbaa58870a27e3",
+  "preservation_sha256": "769e7af534e79b787a58546d819b20faa6d55c463dc4295fc1489a1a4622b49d",
+  "findings": [],
+  "authored_cases": 21,
+  "tests_executed": false,
+  "module_helper_tool_execution": false,
+  "source_before_after_stable": true,
+  "old_case_preservation": "14exact,2exactauthorizedtransforms/allassertionsretained,5appended",
+  "next": "Root separate exact candidate execution-release decision; no workflow/platform promotion"
+}

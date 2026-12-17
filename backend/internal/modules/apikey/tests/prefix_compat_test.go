@@ -18,6 +18,8 @@ func TestEarlierPrefixKeysStillAuthenticate(t *testing.T) {
 	}
 	legacy := "sp_test_" + strings.Repeat("a", 48)
 	sum := sha256.Sum256([]byte(legacy))
+	// Remove any stale row left by a previous run so the hash is free to use.
+	exec(t, e, `DELETE FROM api_keys WHERE key_hash=$1 AND id != $2`, hex.EncodeToString(sum[:]), k.ID)
 	exec(t, e, `UPDATE api_keys SET key_hash=$1, key_prefix='sp_test_', encrypted_secret=NULL WHERE id=$2`, hex.EncodeToString(sum[:]), k.ID)
 	if status, code := probe(t, e, e.base, "read", legacy, nil); status != 200 {
 		t.Fatalf("earlier key rejected: %d %s", status, code)

@@ -1,0 +1,90 @@
+{
+  "task": "IMP11-FLUTTER-CURRENT-SOURCE-PRIVATE-ARCHIVE",
+  "status": "approval; source-only artifact frozen for independent review",
+  "run": ".run/functions/flutter-current-source-90w95cth",
+  "package": {
+    "name": "superso_flutter_sdk",
+    "version": "0.7.0"
+  },
+  "scope": "CurrentFlutterSDKsource package ONLY; no compiledclient/test/serverDart/runtime/platform/registry qualification",
+  "source_files": 60,
+  "lib_Dart_files": 56,
+  "root_metadata": [
+    "pubspec.yaml",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "source_before_copied_after_equal": true,
+  "source_extra_missing": [],
+  "archive": {
+    "path": "archives/superso-flutter-sdk-0.7.0-private.tar.gz",
+    "sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e",
+    "bytes": 181080,
+    "tar_bytes_written": 808960,
+    "member_count": 60,
+    "content_bytes": 753887,
+    "encoding": "Sorted ordinary USTAR rootlib/publicmetadata,uidgid0,0644,mtime0,emptyownernames;singleGZIPmtime0emptyfilename"
+  },
+  "artifact_path": ".run/functions/flutter-current-source-90w95cth/archives/superso-flutter-sdk-0.7.0-private.tar.gz",
+  "writer_child": {
+    "exit": 0,
+    "stderr_bytes": 0,
+    "HOME_unchanged": true,
+    "environment_keys": [
+      "HOME",
+      "LC_ALL",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "TMPDIR",
+      "TZ"
+    ],
+    "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+    "no_fallback": true,
+    "python_isolation_flags": [
+      "-I",
+      "-S",
+      "-B"
+    ]
+  },
+  "ledgers": {
+    "writer-config.json": {
+      "path": ".run/functions/flutter-current-source-90w95cth/writer-config.json",
+      "sha256": "bd38a49993e0833439d01f854e3eb81c168c8e4751ced7c77a31b5d2cc9a86a3"
+    },
+    "source_archive_writer.py": {
+      "path": ".run/functions/flutter-current-source-90w95cth/source_archive_writer.py",
+      "sha256": "6a64a5fed9dbb0aff19d601aafdfbcd8ff667eac2bc94207c8a9f73678af1059"
+    },
+    "writer-execution.json": {
+      "path": ".run/functions/flutter-current-source-90w95cth/writer-execution.json",
+      "sha256": "91ae5fd5e5e62b49464e727feb1d2b8413c47b63b0fa2717e1a65d63f092a1f2"
+    },
+    "source-archive-ledger.json": {
+      "path": ".run/functions/flutter-current-source-90w95cth/source-archive-ledger.json",
+      "sha256": "37b493051043d1735359e9b5275082558d862d8ef20ebe513e2229ee25c7faa8"
+    },
+    "writer.stdout": {
+      "path": ".run/functions/flutter-current-source-90w95cth/writer.stdout",
+      "sha256": "d21010f11f09db3b0e077cf257e3b821091eb762a84e1b2a7e6f4a1d3f956b49"
+    },
+    "writer.stderr": {
+      "path": ".run/functions/flutter-current-source-90w95cth/writer.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "frozen-artifacts.json": {
+      "path": ".run/functions/flutter-current-source-90w95cth/frozen-artifacts.json",
+      "sha256": "39320b4bbac15f4dd8ee110d58491322fe4806c4173d202bf5f98f32fddf9f80"
+    }
+  },
+  "tool_profile_unchanged": true,
+  "failures": [],
+  "not_performed": [
+    "Flutter/Dart startup/cache/package-dependency resolution/read/pub/analyze/test/build",
+    "Source/version/lock/global/oldartifact edits",
+    "Actualnewarchivevalidator/decompression/readbackparse/extraction/consumerstaging",
+    "App/framework/platform/browser/device/API/provider/guest/heldwork"
+  ],
+  "limits": "Archivefile hash/length only rechecked afterwrite; no structuralvalidator invoked. Source publicationidentity is not code authentication or executable/platform proof.",
+  "next_action": "Independent artifact/evidence review and distinct newarchivevalidator release; no actualconsumer or clientcheck permission"
+}

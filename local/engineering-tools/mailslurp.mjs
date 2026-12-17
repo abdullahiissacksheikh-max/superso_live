@@ -13,7 +13,7 @@ const date = value => { const n = new Date(value).getTime(); if (!Number.isFinit
 export class MailHarness {
   constructor(client, { now = Date.now, sleep = ms => new Promise(r => setTimeout(r, ms)), maxCreates = 1, ttlMs = 86400000, requestMs = 5000 } = {}) {
     if (!client || !Number.isFinite(ttlMs) || !Number.isFinite(requestMs) || !Number.isInteger(maxCreates) || maxCreates < 1 || maxCreates > 5 || ttlMs < 60000 || ttlMs > 86400000 || requestMs < 1 || requestMs > 10000) deny('INVALID_BUDGET');
-    Object.assign(this, { client, now, sleep, maxCreates, ttlMs, requestMs }); this.created = new Map(); this.creates = 0; this.selected = null;
+    Object.assign(this, { client, now, sleep, maxCreates, ttlMs, requestMs }); this.created = new Map(); this.creates = 0; this.selected = null; this.pendingCreates = new Set(); this.uncertainCreates = 0;
   }
   async call(fn, timeout = this.requestMs) {
     let timer;
@@ -29,9 +29,29 @@ export class MailHarness {
     if (!/^[a-z0-9-]{1,32}$/.test(label) || this.creates >= this.maxCreates) deny('CREATE_BUDGET');
     this.creates++; // failed/uncertain create spends budget: no automatic retry
     const start = this.now();
-    const box = await this.call(() => this.client.createInboxWithOptions({ name: `ops-${label}-${start}`, tags: ['ops-readiness', 'synthetic-test', label], expiresIn: this.ttlMs }));
+    // Retain every returned owned UUID before validating metadata, so rejection still cleans it.
+    const operation = Promise.resolve().then(() => this.client.createInboxWithOptions({ name: `ops-${label}-${start}`, tags: ['ops-readiness', 'synthetic-test', label], expiresIn: this.ttlMs })).then(box => {
+      if (uuid(box?.id)) this.created.set(box.id, { id: box.id, address: box.emailAddress, createdAt: start, expiresAt: start + this.ttlMs });
+      return box;
+    });
+    this.pendingCreates.add(operation);
+    operation.then(() => this.pendingCreates.delete(operation), () => this.pendingCreates.delete(operation));
+    let box;
+    try { box = await this.call(() => operation); }
+    catch (error) {
+      if (error.code === 'REQUEST_TIMEOUT') {
+        this.uncertainCreates++;
+        // A timeout is not proof the provider rejected creation. Never retry it.
+        // Clean a late known UUID; an unknown outcome still requires provider TTL/follow-up.
+        operation.then(async late => {
+          if (uuid(late?.id)) { try { await this.cleanup(late.id); this.uncertainCreates--; } catch { /* retained for explicit follow-up */ } }
+        }, () => {}).catch(() => {});
+      }
+      throw error;
+    }
     if (!uuid(box?.id) || typeof box.emailAddress !== 'string' || !box.emailAddress.includes('@')) deny('INVALID_INBOX_RESPONSE');
-    const expiresAt = box.expiresAt ? date(box.expiresAt) : start + this.ttlMs;
+    if (!box.expiresAt) deny('UNVERIFIED_EXPIRY');
+    const expiresAt = date(box.expiresAt);
     if (expiresAt <= this.now() || expiresAt > start + this.ttlMs + 1000) deny('INVALID_EXPIRY');
     this.created.set(box.id, { id: box.id, address: box.emailAddress, createdAt: start, expiresAt }); this.selected = box.id;
     return { id: box.id, expiresAt }; // never disclose body, API key or address
@@ -44,7 +64,7 @@ export class MailHarness {
     return { id, expiresAt: box.expiresAt };
   }
   async wait({ id = this.selected, since, sender, subject, timeoutMs = 10000, intervalMs = 1000, maxPolls = 10 } = {}) {
-    const box = this.owned(id), sinceMs = date(since);
+    const box = this.owned(id), sinceMs = since === undefined ? box.createdAt : date(since);
     if (sinceMs < box.createdAt || sinceMs > this.now() || !sender || !subject || !Number.isInteger(maxPolls) || maxPolls < 1 || maxPolls > 30 || timeoutMs < 1 || timeoutMs > 60000 || intervalMs < 1 || intervalMs > 10000) deny('INVALID_WAIT_POLICY');
     const deadline = Math.min(this.now() + timeoutMs, box.expiresAt);
     for (let poll = 0; poll < maxPolls && this.now() < deadline; poll++) {
@@ -129,7 +149,10 @@ export async function runPlan(plan, harness) {
           const message = await harness.wait(step.policy);
           result = { status: 'matched', inboxId: message.inboxId }; break;
         }
-        case 'otp': result = await harness.otp(step.policy, async () => {}); break;
+        case 'otp': {
+          const extracted = await harness.otp(step.policy ?? {}, async () => {});
+          result = { status: 'validated-extracted', inboxId: extracted.inboxId }; break;
+        }
         case 'cleanup': result = await harness.cleanup(step.id); break;
       }
       results.push({ command: step.command, result });

@@ -1,0 +1,55 @@
+{
+  "updated_at": "2026-12-12T05:53:51.926334+00:00",
+  "status": "approval",
+  "author": "root",
+  "independent_reviewer": "qa_recovery queued",
+  "scope": "External candidate npm and Flutter apps against loopback native application API, PostgreSQL, AES input/results, native leases/admission/accounting; physical worker outcomes/host/key/physicalquota qualification EXPLICITLY SIMULATED",
+  "evidence": ".run/functions/dual-sdk-native-cipher-cross-project-frozen.jsonl",
+  "report_path": ".run/functions/external-npm-native-435096773/REPORT.json",
+  "package_artifacts": {
+    "artifact_sha256": "413546dbcca226a898539e5ddb267a45886e55ffd32f75eb3a9bf93b9730dab0",
+    "candidate_version": "0.5.2",
+    "flutter_artifact_sha256": "6ef6af06dfa783a2c8ddaf4d28cd827344f659c5af34e9387bc2843bee966c73",
+    "flutter_scenarios": 8,
+    "npm_scenarios": 8,
+    "physical_worker": "SIMULATED: trusted fixture outcome only",
+    "published": false,
+    "scope": "native local API+PostgreSQL+AES custody+official candidate package",
+    "shared_staging_verified": false
+  },
+  "checks": [
+    "sync completed",
+    "async accepted",
+    "idempotent replay",
+    "execution status",
+    "persisted JSON result",
+    "explicit cancellation",
+    "invalid API-key denial",
+    "cross-project denial"
+  ],
+  "native_authentication": "Actual shared APIKeyMiddleware+native resolver and trusted-server allowlisted test keys; application-user login/browser auth not covered",
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/sdk_pipeline_test.go": "30b8c95919676cf92c1050b21acb26107833c239f684fb6876b84733d6f78716",
+    "backend/internal/modules/functions/custody/flutter_pipeline_fixture_test.go": "84492cc3129e21398ba07c1402e38062a736d5acfc23139914a5c79c2bc12730",
+    "backend/internal/modules/functions/custody/input_test.go": "91bc7a8f5e60ad33c3266c93462a93044e3495b2debb01d0402e95592f34b72b",
+    "local/engineering-tools/functions-sdk-candidate.mjs": "f690cc2d76fbc28b62b4d87d815b8387dd993010fda4815d6c7e555f61e359c7",
+    "local/engineering-tools/functions-flutter-candidate.dart": "e97b06dda095c73fb180304aeea23d32671c2314a1384756a5a43fe7a563baa3",
+    "backend/internal/modules/extauth/middleware/apikey.go": "832adc57e51c9c30773101f424159cbbd5573cbc5447f0f954b09cbb8c655245"
+  },
+  "verification": {
+    "go_race_test_pass": 1,
+    "go_race_test_fail": 0,
+    "go_race_test_skip": 0,
+    "external_apps": 2,
+    "scenarios_per_app": 8,
+    "vet_capture": ".run/functions/dual-sdk-native-cipher-vet.txt",
+    "vet_exit": 0
+  },
+  "limits": [
+    "Local candidate source artifacts only; no registry/published verification",
+    "Flutter test VM +Node externalfixture, not Android/iOS/macOS/Web production builds or React browserapp",
+    "No real tenant code/microVM execution, sharedstage or production verification",
+    "Fresh combined backend and stage acceptance still open"
+  ],
+  "restriction": "Unknown prior terminal verification stays UNRESOLVED; no reproduction/bypass"
+}

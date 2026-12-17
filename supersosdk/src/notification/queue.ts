@@ -1,11 +1,13 @@
 import { HttpClient } from '../client/index.js';
+import { ValidationError } from '../errors/index.js';
+import { encodeSegment } from '../utils/url.js';
 import { ApiResponse } from '../types/index.js';
 import { toNotificationQuery } from './client.js';
 import { withNotificationErrors, DeliveryError } from './errors.js';
 import { IQueueModule } from './interfaces.js';
 import { QueueListParams } from './requests.js';
 import { NotificationActionResult } from './responses.js';
-import { NotificationPage, QueueItem, QueueStatistics, QueueWorkerStatus } from './types.js';
+import { NotificationPage, QueueItem } from './types.js';
 
 /**
  * QueueModule implements every `/v1/notifications/queue` monitoring endpoint
@@ -13,6 +15,9 @@ import { NotificationPage, QueueItem, QueueStatistics, QueueWorkerStatus } from 
  * queue REST API is for monitoring and management only — notifications
  * enter the queue automatically via `send()`/`broadcast()`/`trigger()`/
  * schedules, never directly. Exposed at `superso.notification.queue`.
+ *
+ * 0.6.0: `get()`, `statistics()`, `worker()` and `history()` were removed —
+ * they are dashboard-only (owner API) and never had an SDK route.
  */
 export class QueueModule implements IQueueModule {
   constructor(private readonly client: HttpClient) {}
@@ -25,34 +30,17 @@ export class QueueModule implements IQueueModule {
     );
   }
 
-  /** `GET /queue/:id` — docs/notification.md "2. Get Queue Item". */
-  get(id: string): Promise<ApiResponse<QueueItem>> {
+  /**
+   * `POST /queue/:id/retry` — re-queues a failed item. Server-side: needs
+   * the project's `notifications.send` policy (for the signed-in user) or a
+   * trusted server key. Added in 0.7.0.
+   */
+  retry(id: string): Promise<ApiResponse<null>> {
+    if (!id) {
+      throw new ValidationError('"id" is required.');
+    }
     return withNotificationErrors(
-      () => this.client.get<QueueItem>(`/notifications/queue/${encodeURIComponent(id)}`),
-      DeliveryError
-    );
-  }
-
-  /** `GET /queue/statistics` — docs/notification.md "3. Get Queue Statistics". */
-  statistics(): Promise<ApiResponse<QueueStatistics>> {
-    return withNotificationErrors(
-      () => this.client.get<QueueStatistics>('/notifications/queue/statistics'),
-      DeliveryError
-    );
-  }
-
-  /** `GET /queue/worker` — docs/notification.md "4. Get Worker Status". */
-  worker(): Promise<ApiResponse<QueueWorkerStatus>> {
-    return withNotificationErrors(
-      () => this.client.get<QueueWorkerStatus>('/notifications/queue/worker'),
-      DeliveryError
-    );
-  }
-
-  /** `GET /queue/history` — docs/notification.md "5. Get Queue History". Same params/shape as `list()`, terminal statuses only. */
-  history(params?: QueueListParams): Promise<ApiResponse<NotificationPage<QueueItem>>> {
-    return withNotificationErrors(
-      () => this.client.get<NotificationPage<QueueItem>>('/notifications/queue/history', { query: toNotificationQuery(params) }),
+      () => this.client.post<null>(`/notifications/queue/${encodeSegment(id)}/retry`),
       DeliveryError
     );
   }
@@ -60,7 +48,7 @@ export class QueueModule implements IQueueModule {
   /** `DELETE /queue/:id` — docs/notification.md "6. Cancel Queue Item". Only `pending`/`processing` items can be cancelled. */
   cancel(id: string): Promise<ApiResponse<NotificationActionResult>> {
     return withNotificationErrors(
-      () => this.client.delete<NotificationActionResult>(`/notifications/queue/${encodeURIComponent(id)}`),
+      () => this.client.delete<NotificationActionResult>(`/notifications/queue/${encodeSegment(id)}`),
       DeliveryError
     );
   }

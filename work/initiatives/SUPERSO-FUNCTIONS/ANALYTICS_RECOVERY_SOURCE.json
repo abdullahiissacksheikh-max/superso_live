@@ -1,0 +1,49 @@
+{
+  "updated_at": "2026-12-12T05:24:29.119987+00:00",
+  "status": "passed",
+  "reviewer": "root (not analytics author)",
+  "scope": "Frozen analytics008/read/HTTP candidate only; registration and lifecycle integration not yet reviewed",
+  "source_sha256": {
+    "backend/internal/modules/functions/analytics/read_test.go": "f2623f3af625949d02012bfeb54ab4cc64c36cc97a0b171292f8ac6a5da9b480",
+    "backend/internal/modules/functions/analytics/semantics_test.go": "8b5fa016900ccdecb00a162dcbe70b73c50f7de88e6400cd4ca9e8093a523d63",
+    "backend/internal/modules/functions/analytics/migration_test.go": "6563a1eb8526300b9dec7af88c0d5b7662833c9fecf63368db024ab02cd560ab",
+    "backend/internal/modules/functions/analytics/model.go": "c027e557d60a3eabd91066501afd21a04b279042bfdf50bf9c4e4eb6c00f1de3",
+    "backend/internal/modules/functions/analytics/read.go": "9581ac29efd1f0b7088b00787fc5ebf4266bdbf315000a0c0e66bc4f88ba80bc",
+    "backend/internal/modules/functions/analytics/README.md": "f6732d6e99fc1dfa5b7fa063d56ed4c8c68169729e1a731e89b365d6950fc2ce",
+    "backend/internal/modules/functions/analytics/SCHEMA_EXTENSION.md": "012f87f554bd8b1c5a4facfbf367f0629aa3a7c2820e43468f94c5e0fbb6400d",
+    "backend/internal/modules/functions/migrations/008_analytics_events.sql": "0852dc0941102a36c2aa7904d2141ba8be2da398d5d26c45e60b1fe8973daa2f",
+    "backend/internal/modules/functions/migrations/analytics_extension.go": "9ddc6679b369452321075d7c72b8e37fde2afbeffcc21c8269cbd49ede243901",
+    "backend/internal/modules/functions/control/analytics_http.go": "c61a43e67404cca22507381f81d82a78c0a71408be601775740e7bb7b8c7db06",
+    "backend/internal/modules/functions/control/analytics_http_test.go": "4b85bf9ed2e454942643ffd3c8a9a78557b711c4fb19c14a586e95268e382777"
+  },
+  "source_hashes_match": true,
+  "tests": [
+    {
+      "evidence": ".run/functions/analytics-independent-recovery-corrected.jsonl",
+      "pass": 27,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "evidence": ".run/functions/analytics-http-independent-recovery.jsonl",
+      "pass": 10,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "command": "go vet ./internal/modules/functions/analytics ./internal/modules/functions/control ./internal/modules/functions/migrations",
+      "exit_code": 0,
+      "evidence": ".run/functions/analytics-independent-vet.txt"
+    }
+  ],
+  "reviewer_fixtures": [
+    "analytics/recovery_review_test.go"
+  ],
+  "fixture_correction": "Original reviewer fixture omitted required resource_id; failed capture preserved, corrected fixture passed. Not a production finding.",
+  "boundaries": [
+    "Owned disposable PostgreSQL only",
+    "Native producers synthetic; no physical meter qualification",
+    "No shared-stage, Firecracker, Production or release acceptance",
+    "Unknown prior restricted verification remains UNRESOLVED"
+  ]
+}

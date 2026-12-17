@@ -1,0 +1,31 @@
+{
+  "id": "FUNCTIONS-PROGRAMMABLE-INTAKE",
+  "status": "done",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T14:03:31.947949+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T14:03:31.979644+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T14:03:31.979644+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T14:03:31.979644+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T14:03:31.979644+00:00"
+    ]
+  ],
+  "scope": "Read-only transfer, source identity, checkpoint and reconciliation plan. No composition.",
+  "updated_at": "2026-12-14T14:03:31.979644+00:00",
+  "review": "Receiving maintainer independent delivery and successor comparison. Functions-side SHA and manifest verification.",
+  "evidence": "COORDINATED_INTAKE_RECONCILIATION.md",
+  "limits": "Read-only intake only. Composition and combined acceptance open."
+}

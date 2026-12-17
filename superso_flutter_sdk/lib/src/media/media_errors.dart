@@ -106,6 +106,9 @@ abstract final class MediaErrorCodes {
   /// 409 — the project's concurrent live-session limit was reached.
   static const String sessionLimitReached = 'MEDIA_SESSION_LIMIT_REACHED';
 
+  /// 402 — the project's monthly media-minute budget is exhausted.
+  static const String budgetExhausted = 'MEDIA_BUDGET_EXHAUSTED';
+
   /// 500 — internal error (no detail is ever exposed).
   static const String internal = 'MEDIA_INTERNAL';
 
@@ -142,6 +145,7 @@ abstract final class MediaErrorCodes {
     conflict,
     sessionFull,
     sessionLimitReached,
+    budgetExhausted,
     internal,
   };
 }
@@ -153,10 +157,10 @@ class MediaError extends SupersoError {
   /// Creates a media error.
   const MediaError(
     String message, {
-    int? status,
-    String? code,
-    Object? details,
-  }) : super(message: message, status: status, code: code, details: details);
+    super.status,
+    super.code,
+    super.details,
+  }) : super(message: message);
 }
 
 /// The caller lacks host standing for this action: `MEDIA_NOT_HOST` (not a
@@ -170,10 +174,10 @@ class MediaError extends SupersoError {
 class HostAuthorizationError extends MediaError {
   /// Creates a host-authorization error.
   const HostAuthorizationError(
-    String message, {
-    String code = MediaErrorCodes.notHost,
-    Object? details,
-  }) : super(message, status: 403, code: code, details: details);
+    super.message, {
+    String super.code = MediaErrorCodes.notHost,
+    super.details,
+  }) : super(status: 403);
 }
 
 /// Extracts the backend's machine-readable `code` from an error payload.

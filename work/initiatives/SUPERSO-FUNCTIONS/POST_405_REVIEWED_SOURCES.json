@@ -1,0 +1,70 @@
+{
+  "updated_at": "2026-12-14T09:01:45.507630+00:00",
+  "base": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "candidate": "functions-89ccf181e9bf1e22b360a207226d13888d88c3d99decd6f1654f10c60bd78d59.patch",
+  "candidate_manifest_sha256": "a072df450459c0bd216fc7f391819f92b3c4c483d6b027b5166e493bda2e2454",
+  "scope": "Named JS and dashboard follow-on only. Candidate bytes untouched. Source and review pointers, no merge/replay/expected-tree verification.",
+  "source": {
+    "supersosdk/src/client/HttpClient.ts": {
+      "sha256": "c6a4d432ee1874e5d46b113c7d5ba065b737ed693418cffe3073a6b1cb124882",
+      "candidate_record": [
+        "100644",
+        "b2a7b445f55c4a922c6683747365600e6ef8cab5d6264cb285d8bd9280be5daa"
+      ],
+      "evidence": "REVIEW-JS-SP03.md",
+      "evidence_sha256": "3771d29ea56c2b8c6d874c5f8e6d07acbce058ff664cec56f2700cf1a792589a"
+    },
+    "supersosdk/src/functions/functions.ts": {
+      "sha256": "817ea952db2e57e84088bd48d111f284316b562913a6c6d15ebdba25dd950190",
+      "candidate_record": [
+        "100644",
+        "164b755363a7073f430b656ae32e1e61855a8e1065f7f236d63e741101cac6bc"
+      ],
+      "evidence": "REVIEW-JS-SP03.md",
+      "evidence_sha256": "3771d29ea56c2b8c6d874c5f8e6d07acbce058ff664cec56f2700cf1a792589a"
+    },
+    "supersosdk/tests/functions-contract.test.ts": {
+      "sha256": "9d431b7af203f61e3e3fdc1656a90d3c65591812d773c821ef7e0f98fd2654bb",
+      "candidate_record": [
+        "100644",
+        "63843cc33ac1d0b7dcb8291afffa400b369518c63da2a3a27a5f0fa6be2135e2"
+      ],
+      "evidence": "REVIEW-JS-SP03.md",
+      "evidence_sha256": "3771d29ea56c2b8c6d874c5f8e6d07acbce058ff664cec56f2700cf1a792589a"
+    },
+    "frontend/src/services/functions.service.ts": {
+      "sha256": "2617c7c3e2aa2bada9420069ee6ce643af632479e4f15cb2ece075db4ff90055",
+      "candidate_record": [
+        "100644",
+        "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb"
+      ],
+      "evidence": "REVIEW-D40502.md",
+      "evidence_sha256": "cd1d2ea71fdeb077df4e3a9f6d0b1cbeb742ae79128d83aa1b680d094c4cdd6b"
+    },
+    "frontend/tests/functions/detail-reads.test.ts": {
+      "sha256": "8fc643d945b2943cd72aad529c0a1053f4a3201ef2a3a1aa7ebd922b56a7ac7b",
+      "candidate_record": null,
+      "evidence": "REVIEW-D40502.md",
+      "evidence_sha256": "cd1d2ea71fdeb077df4e3a9f6d0b1cbeb742ae79128d83aa1b680d094c4cdd6b"
+    },
+    "frontend/src/pages/projects/ProjectLayout.tsx": {
+      "sha256": "262e30e0b7b1ba9aa1a38a499e9b5702a4c5c72237bcd8b637a3073939a01ece",
+      "candidate_record": [
+        "100644",
+        "b40061ca849bb8fb778efc6c307c2ae64ca0c157ed4e858204273d3113aac5a1"
+      ],
+      "evidence": "REVIEW-D40501.md",
+      "evidence_sha256": "e38ca290c6e3adbdebfe4b1f72956ce25ea461b58cc3279ebf7f6fe163b23f50"
+    },
+    "frontend/tests/functions/project-layout-identity.test.tsx": {
+      "sha256": "adfd95f13c5081a97c212a2d0e6c10c6b7f588e4571bb532c80976d0994edd98",
+      "candidate_record": null,
+      "evidence": "D40501_TASK.json",
+      "evidence_sha256": "a231f4b0b9a7835f8cad3e93ce268c98d69457d9a1042b95eaf6bd889511f558"
+    }
+  },
+  "package": {
+    "sha256": "c67c0331f629da8a60188209cdf970bc89d3312491b8b159d4770e7b223af159",
+    "member_audit": ".run/functions/js-sp03-5uyk4b35/archive-member-verification.json"
+  }
+}

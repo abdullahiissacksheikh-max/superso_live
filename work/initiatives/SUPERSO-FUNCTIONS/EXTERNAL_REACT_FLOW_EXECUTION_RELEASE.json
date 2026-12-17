@@ -1,0 +1,22 @@
+{
+  "decision": "ROOT_EXACT_EXTERNAL_REACT_FLOW_EXECUTION_RELEASE",
+  "authority": "Parent /root NEW_TASK release received2026-12-12 after RF01 static independent pass and root helper cold reviews; this JSON records that explicit message, not an unpersisted helper review report",
+  "helper_run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+  "hashes": {
+    "assemble.py": "98451eb6949056459979fb25b2456c18dd39dd54bcfac5cc2f30b94fa2354ac1",
+    "prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "approved-manifest.json": "dd144a798ece50617f1a5cd071cad478071ddc8b2fe407721e4a4024b78d5918",
+    "test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8"
+  },
+  "App_sha256": "cd993f95067a7ce66a253db4790b302328f642b1b39511d3098854b6f6b8c212",
+  "tests_sha256": "2fe76f66676df5315714639908921005043bc252b9c21f58cfc07a003509cd0c",
+  "scope": [
+    "New exclusive5production+1test/473vendors/721SDK0395 stage",
+    "Profile every assembler/TS/esbuild preparation/Node16mock/Vite child with exact5c358 profile; cleanenv actualHOMEunchanged, ownedtmp/cache/control,180s/logbounds",
+    "SDK methods/constructor ONLY finite synthetic fetch-mocked test process; ordinary SDKroot/MediaJS and pinned staged engineering native tools allowed",
+    "Stopfirstfailure/noretry/nopolicywidening/nonpm/install/lifecycle/newlock/globalwrites",
+    "No realcredentials/API/provider/browser/tenant/Mediaaddon/interop or held dashboard/metadata/source work"
+  ],
+  "updated_at": "2026-12-12T17:38:20.448263+00:00"
+}

@@ -807,7 +807,7 @@ class EventTemplateMapping {
 /// (Workflow A — map channels later via `events.mapTemplates()`) or fully
 /// mapped up front (Workflow B). An event with zero mappings is valid and
 /// storable, it just can't be triggered yet — `trigger()` throws a
-/// [NotificationError] carrying HTTP 422 / `event_no_templates` until at
+/// `NotificationError` carrying HTTP 422 / `event_no_templates` until at
 /// least one channel is mapped.
 @immutable
 class NotificationEvent {

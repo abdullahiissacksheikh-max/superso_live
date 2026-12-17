@@ -1,0 +1,303 @@
+{
+  "status": "approval; plan only",
+  "task": "IMP10-REACT-CURRENT-ARTIFACT-OFFLINE-BUILD-PLAN",
+  "inspected_fixture_sha256": {
+    "acceptance/functions-external/react/index.html": "b43453b73bd66735947a4dff57872c328c77b4d669955c1f0c73c0877eebd9e4",
+    "acceptance/functions-external/react/package.json": "90e04ce8d58e6d8b46ca6dddf6228ff8af2059ac15e7b782fdd2d60adb25bb04",
+    "acceptance/functions-external/react/tsconfig.json": "4608cc49c33b207ae6a18352803aae3486e843391e805fce435f0a385dd33edf",
+    "acceptance/functions-external/react/src/main.tsx": "98daf406c1629429bfebb527c50094e457372755f93b14ddf9d219361a25274f"
+  },
+  "existing_dependency_provenance": {
+    "root": ".run/functions/sdk-verification/react-current",
+    "package_sha256": "7573ceccdb728b0882b9932865b3e1d9874336f1d4d5d764a34cc5f53474c351",
+    "lock_sha256": "77dda8ac144f99da2f6bef994d5f99138354ffa214faa74b695bc8f45d124699",
+    "lock_version": 3,
+    "lock_entries": 73,
+    "installed_packages_excluding_stale_sdk": [
+      {
+        "path": "node_modules/@esbuild/darwin-arm64",
+        "name": "@esbuild/darwin-arm64",
+        "version": "0.25.12",
+        "lock_version": "0.25.12",
+        "package_sha256": "79a69873b3ae6dbc47d8c3c8027b9563630f65e8fe58690183c5398a52410e7f",
+        "lock_integrity": "sha512-N3zl+lxHCifgIlcMUP5016ESkeQjLj/959RxxNYIthIg+CQHInujFuXeWbWMgnTo4cp5XVHqFPmpyu9J65C1Yg==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/@rollup/rollup-darwin-arm64",
+        "name": "@rollup/rollup-darwin-arm64",
+        "version": "4.70.2",
+        "lock_version": "4.70.2",
+        "package_sha256": "1345efd4aae3ec33e4b1d7e6f34920bbc63f427384020a7a5fc709cce3c2d240",
+        "lock_integrity": "sha512-SSb71kxLAJB3Vn7Va5DMkviXTWlUbpHIyzC3LsEbogNpmfPTXQ1REyUWvBVDi39R5Qic0OuVvGnJolvFDkTEgw==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/@types/estree",
+        "name": "@types/estree",
+        "version": "1.0.11",
+        "lock_version": "1.0.11",
+        "package_sha256": "490c99047b824349a4c56c34d50e70faf3f371f8d1f426fc413a9e230a8baf85",
+        "lock_integrity": "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/@types/react",
+        "name": "@types/react",
+        "version": "19.2.7",
+        "lock_version": "19.2.7",
+        "package_sha256": "d5a2d172c3b6e2003b7f5436b10b9491dd3ac463a6913497ccbe83b4fe738116",
+        "lock_integrity": "sha512-MWtvHrGZLFttgeEj28VXHxpmwYbor/ATPYbBfSFZEIRK0ecCFLl2Qo55z52Hss+UV9CRN7trSeq1zbgx7YDWWg==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/@types/react-dom",
+        "name": "@types/react-dom",
+        "version": "19.2.3",
+        "lock_version": "19.2.3",
+        "package_sha256": "bf90986beaec5f757c164bf1d374f3038dc41b0b06673de4a55fd975d1e5deca",
+        "lock_integrity": "sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/csstype",
+        "name": "csstype",
+        "version": "3.2.4",
+        "lock_version": "3.2.4",
+        "package_sha256": "37cc471a78ee0c3605071d308b7f124632afd134bf053d01f6151a51f2b63eb6",
+        "lock_integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/esbuild",
+        "name": "esbuild",
+        "version": "0.25.12",
+        "lock_version": "0.25.12",
+        "package_sha256": "cb7d5b1fe478f8cbaae566a86031b6fdf5f7d444354f35d1cb3cba9adf6d2935",
+        "lock_integrity": "sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==",
+        "has_install_script": true
+      },
+      {
+        "path": "node_modules/fdir",
+        "name": "fdir",
+        "version": "6.5.0",
+        "lock_version": "6.5.0",
+        "package_sha256": "aca49395d61ef383a09f74555c66ed45817ca2b5724e710a4dc9e0471b83d8f5",
+        "lock_integrity": "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/fsevents",
+        "name": "fsevents",
+        "version": "2.3.3",
+        "lock_version": "2.3.3",
+        "package_sha256": "500839fcc76f6c5efcb454e6614b23c26775e75e1140619fff9ca64c291aec2b",
+        "lock_integrity": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+        "has_install_script": true
+      },
+      {
+        "path": "node_modules/nanoid",
+        "name": "nanoid",
+        "version": "3.3.20",
+        "lock_version": "3.3.20",
+        "package_sha256": "e2a77185ded1c006171e4e2f8b316d0e3b4c51a135a190851cfc888ea428f6bf",
+        "lock_integrity": "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/picocolors",
+        "name": "picocolors",
+        "version": "1.1.1",
+        "lock_version": "1.1.1",
+        "package_sha256": "ef2ac226c4811d312e12c64214c453878653e834482125ae475f27cea60de737",
+        "lock_integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/picomatch",
+        "name": "picomatch",
+        "version": "4.0.7",
+        "lock_version": "4.0.7",
+        "package_sha256": "479b70b87aa7b44344d62c8a459ae7e53dd2bca6c61f1396bd55e63e9de73fc6",
+        "lock_integrity": "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/postcss",
+        "name": "postcss",
+        "version": "8.5.34",
+        "lock_version": "8.5.34",
+        "package_sha256": "1550e140aa3cdb1eec3cffb8fdf986138a93dc5a31180d0ee965e6831bd7b65e",
+        "lock_integrity": "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/react",
+        "name": "react",
+        "version": "19.2.3",
+        "lock_version": "19.2.3",
+        "package_sha256": "c383aced6a67c8d06f02996015c0a163e78532a330a96dff1ccfd107b00ab326",
+        "lock_integrity": "sha512-Ku/hhYbVjOQnXDZFv2+RibmLFGwFdeeKHFcOTlrt7xplBnya5OGn/hIRDsqDiSUcfORsDC7MPxwork8jBwsIWA==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/react-dom",
+        "name": "react-dom",
+        "version": "19.2.3",
+        "lock_version": "19.2.3",
+        "package_sha256": "d926f158e1be15885aaeac259c39567a46f6525fbdd14c380528486c31459996",
+        "lock_integrity": "sha512-yELu4WmLPw5Mr/lmeEpox5rw3RETacE++JgHqQzd2dg+YbJuat3jH4ingc+WPZhxaoFzdv9y33G+F7Nl5O0GBg==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/rollup",
+        "name": "rollup",
+        "version": "4.70.2",
+        "lock_version": "4.70.2",
+        "package_sha256": "bb2aeeb9b4eaecb349f3afcca951a6d599f1273a80ae5282d543e8d502dfb40e",
+        "lock_integrity": "sha512-6+idIKZmqEkR8ELcsr4nQJ9oGkfEaBGPaEsw3GsFup8xJU70JVPaC0g8gFjyOmF202cpa0EtcuYN8azhxNizVA==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/scheduler",
+        "name": "scheduler",
+        "version": "0.27.0",
+        "lock_version": "0.27.0",
+        "package_sha256": "393bb96b7e481bf50189a1a02c7e0e7f4d01acba5abc6fbe7d214638624462fc",
+        "lock_integrity": "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/source-map-js",
+        "name": "source-map-js",
+        "version": "1.3.0",
+        "lock_version": "1.3.0",
+        "package_sha256": "6335387d0fc7ee9c6ff33e1e10e9fff8d9add3b6f48fc4fdbe9d20ea3d368c87",
+        "lock_integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/tinyglobby",
+        "name": "tinyglobby",
+        "version": "0.2.17",
+        "lock_version": "0.2.17",
+        "package_sha256": "bd2b2af3c9ba0580f1acfb22c55d0b6d29abf683af5cac8a2efe82fa7c943f23",
+        "lock_integrity": "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/typescript",
+        "name": "typescript",
+        "version": "5.9.3",
+        "lock_version": "5.9.3",
+        "package_sha256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+        "lock_integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+        "has_install_script": false
+      },
+      {
+        "path": "node_modules/vite",
+        "name": "vite",
+        "version": "6.4.1",
+        "lock_version": "6.4.1",
+        "package_sha256": "3ea04db202b66563b87782a93563e50dbc220ceb9f6f4f941cdfd291bee05288",
+        "lock_integrity": "sha512-+Oxm7q9hDoLMyJOYfUYBuHQo+dkAloi33apOPP56pzj+vsdJDzr+j1NISE5pyaAuKL4A3UD34qd0lx5+kfKp2g==",
+        "has_install_script": false
+      }
+    ],
+    "limits": "Installed package metadata agrees with existing lock versions; no registry/integrity revalidation or package-code/native-tool load. Existing lock remains historical dependency provenance, not a newly resolved candidate lock."
+  },
+  "tool_layout_observations": {
+    "regular_files": 473,
+    "package_tree_symlinks": [],
+    "special_files": [],
+    "native_or_esbuild_named_files": [
+      {
+        "path": "node_modules/@esbuild/darwin-arm64/bin/esbuild",
+        "bytes": 9934834,
+        "mode": "0o755"
+      },
+      {
+        "path": "node_modules/@rollup/rollup-darwin-arm64/rollup.darwin-arm64.node",
+        "bytes": 1996736,
+        "mode": "0o644"
+      },
+      {
+        "path": "node_modules/esbuild/bin/esbuild",
+        "bytes": 9351,
+        "mode": "0o755"
+      },
+      {
+        "path": "node_modules/fsevents/fsevents.node",
+        "bytes": 163626,
+        "mode": "0o755"
+      }
+    ],
+    "excluded_bin_links": {
+      "tsc": "../typescript/bin/tsc",
+      "vite": "../vite/bin/vite.js",
+      "esbuild": "../esbuild/bin/esbuild"
+    },
+    "scope": "Names/types/sizes only, no binary or module load; execution-time complete hashes required."
+  },
+  "candidate": {
+    "path": ".run/functions/sdk-current-source-d046cjo3/archives/supersosdk-0.5.2-private.tgz",
+    "sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+    "bytes": 314136,
+    "members": 721,
+    "prior_review": "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json"
+  },
+  "decision": "Propose a fresh manually assembled offline artifact consumer; root independent approval and distinct staging/build execution release required. No npm/registry-install claim.",
+  "proposed_layout": {
+    "root": ".run/functions/react-current-artifact-<exclusive>/",
+    "react": [
+      "index.html",
+      "src/main.tsx",
+      "tsconfig.json",
+      "generated tsconfig.current.json",
+      "generated package.json",
+      "node_modules from exact approved existing package snapshot excluding stale supersosdk/.bin/root hidden lock",
+      "node_modules/supersosdk from validated0395 archive only"
+    ],
+    "other": [
+      "archives/exact-current-npm.tgz",
+      "provenance/old-react-current-package-lock.json (historical only)",
+      "provenance/source-tool-archive ledgers",
+      "empty-env/",
+      "tmp/",
+      "cache/",
+      "generated build-current.mjs",
+      "logs and outcomes"
+    ]
+  },
+  "staging": [
+    "After release freeze metadata/content hashes/modes/size for exact four consumer inputs and473 regular files in21 installed approved dependency package trees; reject drift/symlinks/special files/escape, max5000files/depth20/32MiBfile/256MiBtotal; no other source or .bin/.package-lock copy.",
+    "Exact0395 archive copied byte-identically; reuse reviewed prepare.archive(raw,npm) in memory and compare721 member hashes with reviewed ledger before any write. Do not call whole make_plan/apply requiring Flutter or pair an old Flutter artifact.",
+    "Root-approved run-owned bounded writer creates new owned700 directories and O_EXCL/O_NOFOLLOW regular files via dirfd; strips only fixed package/ into fresh react/node_modules/supersosdk. All SDK contents match0395 membership; no stale installed SDK byte/symlink/alias/ancestor fallback.",
+    "Copy exact approved tools read-only by logical use, preserving required executable modes in owned stage; per-file before/copy/after identity. Do not execute install.js or lifecycle hooks despite esbuild/fsevents hasInstallScript metadata.",
+    "Generate stage package from fixture plus supersosdk file:../archives/exact-current-npm.tgz. Do not synthesize new resolved package-lock; retain old lock only under provenance, explicitly historical."
+  ],
+  "command_templates": [
+    "/usr/bin/sandbox-exec -f <exact-reviewed-profile> /opt/homebrew/bin/node <run>/react/node_modules/typescript/bin/tsc -p <run>/react/tsconfig.current.json --pretty false --noEmit --listFiles",
+    "/usr/bin/sandbox-exec -f <exact-reviewed-profile> /opt/homebrew/bin/node <run>/build-current.mjs"
+  ],
+  "compiler": "Generated tsconfig.current extends copied fixture, files:[src/main.tsx], include:[], types:[], incremental:false, noEmit:true. Preserve target/lib/module/moduleResolution/jsx/strict/skipLibCheck. Audit listFiles/SDK declaration resolution to staged consumer+SDK+approved staged deps only, zero ancestor/original SDK fallback.",
+  "bundle": "Root-reviewed generated wrapper imports explicit staged Vite API and calls build with configFile:false, root freshreact, envDir ownedempty, publicDir:false, cacheDir ownedcache, css.postcss.plugins:[], no external source configs/plugins. build.outDir freshdist/emptyOutDir:false/manifest:true/sourcemap:false. rollupOptions.treeshake:false retains static fixture method surface; minimal trusted ledger plugin records getModuleIds/import graph and rejects disk modules outside stage or node builtins unexpectedly bundled; Vite internal virtual IDs recorded separately. Require actual supersosdk module IDs in graph and bytehash binding to0395. No evaluating emitted browser app.",
+  "child_boundary": "Every compiler/bundler/writer child profile-wrapped; actual HOME unchanged, clean approved otherenv/PATH/LC_ALL=C/TZ=UTC, owned TMPDIR, no NODE_OPTIONS/NODE_PATH/npm/auth/proxy variables/config loading. Set only explicit ESBUILD_BINARY_PATH to staged @esbuild/darwin-arm64/bin/esbuild. Bound childtime180s and logs; terminate only owned child group on failure, no retry/unsandboxed fallback. Root review of generated wrapper/writer precedes execution.",
+  "native_tool_release": "Root must explicitly include installed engineering Rollup darwin-arm64 .node, esbuild darwin-arm64 executable and possible fsevents native tool dependency in exact release. They were only inspected as names/types/sizes here, not loaded. They are not held Media addon/probe paths. Snapshot/hash all473 files including binaries first; mismatched platform/missing dependency is stop, never install/fallback.",
+  "startup": "Existing fixture defines verifyFunctions with real auth/Functions method calls but never invokes it or constructs/configures a Superso client at module startup. App only renders static pending-acceptance text; build parses/bundles it, no browser execution. No custom SDK/service/HTTP fallback.",
+  "acceptance": [
+    "Exact fresh artifact/stagedSDK721 member map, source4/tool473 immutable hash ledgers and actualNode/profile identities",
+    "TypeScript0 and complete allowed resolution graph, no stale SDK declarations",
+    "Vite0 withSDK module graph rooted in0395 bytes, engineering native tools only, owneddist/cache/tmp",
+    "Complete emitted manifest/filehashes and source/tool/archive before-after unchanged; preserve errors/skips, no installed package equivalence claim",
+    "Independent actual result review before closure; no browser/API/auth/service/runtime/Reactplatform/published or pairedFlutter proof"
+  ],
+  "not_performed": [
+    "copy/extraction/staging",
+    "SDK/tool module/native load",
+    "compiler/build/test/browser/API/network",
+    "npm/lifecycle/install/cache/registry",
+    "held Media/interop/addon/probe or other held scope"
+  ],
+  "reviewer": "root pending"
+}

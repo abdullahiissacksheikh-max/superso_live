@@ -1,0 +1,246 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T15:32:35.161566+00:00",
+  "decision": "SCOPED_CONFIGURATION_DRAFT_PASS",
+  "findings": [],
+  "run_directory": ".run/functions/configuration-draft-independent-vv2ap6fx",
+  "verification": {
+    "mocked_methods_pass": 114,
+    "runs": [
+      {
+        "entry": "ui.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/ui.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "dashboard_closure_recovery_review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/dashboard_closure_recovery_review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "request-id-display.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/request-id-display.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "request-id-display-recovery-review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/request-id-display-recovery-review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "execution-history-filters.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/execution-history-filters.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "execution-history-filters-recovery-review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/execution-history-filters-recovery-review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "overview-status.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/overview-status.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "overview-status-recovery-review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/overview-status-recovery-review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "audit-filters.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/audit-filters.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "audit-filters-recovery-review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/audit-filters-recovery-review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "configuration-draft.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/configuration-draft.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "entry": "configuration-draft-root-review.test.tsx",
+        "command": [
+          "node",
+          "tests/api-keys/ui/run_ui_tests.mjs",
+          "tests/functions/configuration-draft-root-review.test.tsx"
+        ],
+        "exit": 0,
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      }
+    ],
+    "app_typescript_command": [
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "tsconfig.app.json",
+      "--noEmit",
+      "--incremental",
+      "--tsBuildInfoFile",
+      "/Users/abdullahi/Desktop/superso_functions/.run/functions/configuration-draft-independent-vv2ap6fx/app.tsbuildinfo"
+    ],
+    "app_typescript_exit": 0
+  },
+  "source_sha256_before": {
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "f680995b1e7dcc534fa7028460c608b51ceab2569ee3e2fcfbe03ee73a692868",
+    "frontend/tests/functions/configuration-draft.test.tsx": "fa9fed164e57b5d11ab56db5c59d3e733b1b1e17786895658ab3f5a8e38e78f6",
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+    "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+    "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75",
+    "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91",
+    "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+    "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+    "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+    "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04",
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "88dc241f3431903ced98e1ff2a7d56d8bf6eaf6d0818f001d69e7466b4cf4365",
+    "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "d0b38e0d03d2e6ae500b7c521852d7ae00722fc6f87e6de5d709147df76e15b4",
+    "frontend/tests/functions/configuration-draft-root-review.test.tsx": "7bd980a81ef28fe1b3c8b91687f4a55db54cd58654c0a6583984d44d2617d4fa"
+  },
+  "source_sha256_after": {
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "f680995b1e7dcc534fa7028460c608b51ceab2569ee3e2fcfbe03ee73a692868",
+    "frontend/tests/functions/configuration-draft.test.tsx": "fa9fed164e57b5d11ab56db5c59d3e733b1b1e17786895658ab3f5a8e38e78f6",
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+    "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+    "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75",
+    "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91",
+    "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+    "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+    "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+    "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04",
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "88dc241f3431903ced98e1ff2a7d56d8bf6eaf6d0818f001d69e7466b4cf4365",
+    "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "d0b38e0d03d2e6ae500b7c521852d7ae00722fc6f87e6de5d709147df76e15b4",
+    "frontend/tests/functions/configuration-draft-root-review.test.tsx": "7bd980a81ef28fe1b3c8b91687f4a55db54cd58654c0a6583984d44d2617d4fa"
+  },
+  "sources_unchanged": true,
+  "secrets_panel_suffix_unchanged": true,
+  "independent_cases": [
+    "ActualsharedAxios M21path/method/idempotency and exactlysixfieldbody preservingretry",
+    "Exact4096UTF8bytevalueboundary accepted, overflowdenied, originaldetached draftstable",
+    "LatepriorSavecannotannounce/overwrite a newAvisit loadedconfiguration"
+  ],
+  "limits": [
+    "LocalmockedReact/ownertransport only; no backend/database/browser/network/SDK/provider/heldwork",
+    "NotfullUI14-16/sharedDevelopment/Staging/realruntime acceptance; selectedsourcehashesnotexhaustivefrontenddependencygraph",
+    "LaterLifecycleedits excluded once release; beforeaftercapture frozen now"
+  ],
+  "secrets_panel_suffix_sha256": "22c79af395e17c83eb7b68c26820e885ad4044731eaa003e3907da99d635454d",
+  "reviewer_checker_correction": {
+    "initial_report": "REVIEW-CONFIGURATION-DRAFT-INITIAL-CHECKER.json",
+    "initial_report_sha256": "c69bff1e05b1843625755339e8c7e52adfd3f022e1780d870f1b486af2d4ba94",
+    "finding": "Root used marker-exclusive suffix hash while author baseline includes exportfunctionSecretsPanel marker; falsemetadata mismatch only",
+    "correction": "Exactbyte marker-inclusive suffix22c79... equals originalbaseline; selected16hashes stillcurrent. Productunchanged,114tests/appTS alreadygreen; no test rerun required."
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "task": "IMP09-CREATE-RUNTIME-GUIDANCE-IMPLEMENTATION",
+  "status": "approval",
+  "updated_at": "2026-12-12T16:03:13.181726+00:00",
+  "scope": "Overview create-only child/actualscope guard/registry facts/guide; list/status state and query contract unchanged",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "ef12f7675a3dc7b4f00ca387db8e93ddd2c5504ab93888cd338efb4d82d7bac4",
+    "frontend/tests/functions/create-runtime-guidance.test.tsx": "5964d1fbbb3c0324f2a61bc77f0feb3a74a0abdf4d44a31b10c8bcb100406cf5"
+  },
+  "implementation": [
+    "Existing M02/M06 fetches remain; current registry qualification+selectedrow checked in handler/button, no M07/M08 displayrequest",
+    "Strict actual UUID parent/project match, known environment and actual name only; missing/mismatchctx no creation or fakeenv/name, M02list/status remain usable",
+    "Creation-only visit keyed by canonicalroute/context/environment/validity; listfilters stay outside child. Old pendingcreate/draft/replay/results retire on scopechanges including A-B-A/unmount; unchangedintentbody/key preserved",
+    "Actualselected runtimeid/language/toolchain/os/arch/protocol/capabilities escapedplainfacts; emptycaps honest; no guessedoptions/version/filenames/links or currentworkerclaims",
+    "On-page SourceManifestfield guide and explicit existing source/validate/build/version/prepare/readiness/activation sequence; no automaticcalls",
+    "Create body remains{name,description,runtime_id}; nativeauthority unchanged, no newenvironmentfield"
+  ],
+  "verification": [
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/same-event-before.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit; owned app-final.tsbuildinfo"
+    }
+  ],
+  "capture_note": "same-event-before.tap is the final10test capture after adding a same-event synthetic-selection negative; it PASSED without any production fix. Filename does not denote a rejected action or a failing verification. Earlier corrected10capture also retained.",
+  "preserved_author_failure": {
+    "capture": ".run/functions/create-runtime-guidance-author/new-tests-first.tap",
+    "result": "9pass/1fixtureassertion failure: wholeform included legitimate unselected dropdownoption text; corrected assertion to selectedfacts region, no productgate weakened"
+  },
+  "protected_manifest": ".run/functions/create-runtime-guidance-author/frozen-source.json",
+  "historical_scope": "Prior independent DG04122 snapshot remains valid for originalOverview/legacy36f fixture; newcandidate uses root57aa fixture, not claimed by oldproof.",
+  "limits": [
+    "Independent implementation review pending; no selfapproval",
+    "No actualbrowser/Development/Staging/runtime/fullworkflow proof",
+    "No API/network/install/provider/DB/backend/SDK/shared/Lifecycle/Config/held verification",
+    "Only2releasedfiles authored; root owns2legacycreatefixture changes and backups"
+  ]
+}

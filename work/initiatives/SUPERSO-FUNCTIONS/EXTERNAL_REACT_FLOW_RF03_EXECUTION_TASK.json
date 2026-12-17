@@ -1,0 +1,49 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-RF03-EXECUTION",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T19:39:26.276038+00:00",
+      "decision": "Root independent approval of bounded RF03 local/mock source and exact candidate execution; full platform/stage/runtime/release excluded",
+      "review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T19:39:26.276038+00:00",
+      "decision": "Root independent approval of bounded RF03 local/mock source and exact candidate execution; full platform/stage/runtime/release excluded",
+      "review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json"
+    }
+  ],
+  "ownership": [
+    "NEW fresh .run/functions/react-current-artifact-* stage/control",
+    "EXTERNAL_REACT_FLOW_RF03_EXECUTION_TASK.json",
+    "EXTERNAL_REACT_FLOW_RF03_EXECUTION_RELEASE.json",
+    "EXTERNAL_REACT_FLOW_RF03_EXECUTION_EVIDENCE.json"
+  ],
+  "scope": "One root released exact23 actualSDK finite-mock workflow; isolated fixtureTS+Vite only, no source edits/realservices/browser/provider/tenant/held scope",
+  "independent_reviewer": "root",
+  "acceptance": [
+    "Exact released source/helper/profile pins stable",
+    "Fresh exclusive stage/control",
+    "Five bounded profiled stages stop first failure",
+    "23pass0fail0skip before Vite",
+    "Finite source/tool/module/output ledgers frozen for independent review"
+  ],
+  "release_authority": "Parent /root NEW_TASK after build_recovery RF03 independent static PASS",
+  "run": ".run/functions/react-current-artifact-d00904000dcc4629",
+  "control_run": ".run/functions/react-current-artifact-control-rf03-80p88aww",
+  "orchestrator_sha256": "dc7da268b97b298d586a878b180fec992cb6817301edefe243db4cba9838c3d4",
+  "updated_at": "2026-12-12T19:39:26.276038+00:00",
+  "evidence": "EXTERNAL_REACT_FLOW_RF03_EXECUTION_EVIDENCE.json",
+  "next_action": "ParentIMP10, realbrowser/sharedstage/runtime/qualification/coordinated release remain open",
+  "final_summary": ".run/functions/react-current-artifact-control-rf03-80p88aww/final-summary.json",
+  "independent_review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json",
+  "accepted_scope": "Local external React source + official0395 SDK finite mocks/fixture TS/offline Vite artifact only",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

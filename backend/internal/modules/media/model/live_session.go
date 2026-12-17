@@ -142,12 +142,13 @@ const (
 	SessionModeClassroom  SessionMode = "classroom"
 	SessionModeWebinar    SessionMode = "webinar"
 	SessionModeVoice      SessionMode = "voice"
+	SessionModeCall       SessionMode = "call"
 )
 
 // Valid reports whether m is a known mode.
 func (m SessionMode) Valid() bool {
 	switch m {
-	case SessionModeConference, SessionModeClassroom, SessionModeWebinar, SessionModeVoice:
+	case SessionModeConference, SessionModeClassroom, SessionModeWebinar, SessionModeVoice, SessionModeCall:
 		return true
 	}
 	return false
@@ -235,6 +236,20 @@ type LiveSession struct {
 	AllowSelfUnmute bool `db:"allow_self_unmute" json:"allow_self_unmute"`
 	// Topic: optional session topic / agenda.
 	Topic *string `db:"topic" json:"topic,omitempty"`
+
+	// CapabilitySnapshot is an immutable JSON snapshot of the project's
+	// capability profile recorded at session-creation time (F04). Once set
+	// it is never updated — the session's codec, limit and feature set is
+	// fixed to what was in effect when the session was created.
+	CapabilitySnapshot []byte `db:"capability_snapshot" json:"capability_snapshot,omitempty"`
+
+	// OptInSuccession (F05): when true, a succession offer is sent to the
+	// most eligible active participant when the host leaves, rather than
+	// ending the session on the host-leave timeout.
+	OptInSuccession bool `db:"opt_in_succession" json:"opt_in_succession"`
+
+	// F11 — region hint set at creation for admission routing.
+	PreferredRegion *string `db:"preferred_region" json:"preferred_region,omitempty"`
 
 	// Ownership
 	CreatedBy uuid.UUID `db:"created_by" json:"created_by"`

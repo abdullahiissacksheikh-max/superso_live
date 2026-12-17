@@ -1,0 +1,87 @@
+{
+  "id": "FLUTTER-SP01-RESPONSE-CORRELATION",
+  "status": "approval",
+  "scope": [
+    "superso_flutter_sdk/lib/src/functions/functions_module.dart",
+    "superso_flutter_sdk/lib/src/functions/functions_types.dart",
+    "superso_flutter_sdk/lib/src/client/superso_http_client.dart",
+    "superso_flutter_sdk/test/functions_test.dart"
+  ],
+  "requirements": [
+    "Returned UUID syntax/identity case-insensitive correlation before user decoder; valid environment and nonnegative integer attempts",
+    "Functions-only success=true envelope/exact HTTP statuses: A01accepted202/completed200, A02/A03=200, A04=202",
+    "Preserve public API, other-module response behavior, error mapping, forward metadata states and old assertions"
+  ],
+  "verification": "Static only; no Dart/Flutter/tools/tests executed",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-14T04:10:58.286700+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-14T04:10:58.286700+00:00",
+      "decision": "Root released exactly four SDK files; originals frozen before edits."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T09:04:11.675471+00:00",
+      "decision": "Four-file source freeze for independent static review. All Dart/Flutter/formatter/compiler/analyzer/tests remain NOT RUN."
+    }
+  ],
+  "original_files": {
+    "superso_flutter_sdk/lib/src/functions/functions_module.dart": {
+      "sha256": "54283c8771089b9b9dfc810d0e58ea377b12ce933e64381dd60a8cafb55643f6",
+      "bytes": 5130
+    },
+    "superso_flutter_sdk/lib/src/functions/functions_types.dart": {
+      "sha256": "04cb420b082897538d5a1f616f395af0dfdb864403052b63a5bae52ef51353ef",
+      "bytes": 9078
+    },
+    "superso_flutter_sdk/lib/src/client/superso_http_client.dart": {
+      "sha256": "6a4a0719c2c665cdd94d21a481cc0ae84efde93d82281b0ff3d23eb804776c38",
+      "bytes": 16751
+    },
+    "superso_flutter_sdk/test/functions_test.dart": {
+      "sha256": "6aea163b3492162f4787ede8bb72a527ad527fb08f435b4b091fc7aeffb9d125",
+      "bytes": 8915
+    }
+  },
+  "source": {
+    "superso_flutter_sdk/lib/src/functions/functions_module.dart": {
+      "sha256": "7e32f0b496ddc11cb36b7d8e1ec322cba458032e165132e534bfbabc90c4da45",
+      "bytes": 5769
+    },
+    "superso_flutter_sdk/lib/src/functions/functions_types.dart": {
+      "sha256": "d5453a05c65dac7e4b176cdd58f0722d34439778cbcd1a19e48997c761ce2fe3",
+      "bytes": 11418
+    },
+    "superso_flutter_sdk/lib/src/client/superso_http_client.dart": {
+      "sha256": "0345e1ae96696f2b2f5aacf46db870b5acd9850abac00e7788f950ab7dcc1565",
+      "bytes": 18671
+    },
+    "superso_flutter_sdk/test/functions_test.dart": {
+      "sha256": "1f97c0f569b231cd11cdfd230e785e04770fae6b1809d662caa84307c1bea012",
+      "bytes": 18210
+    }
+  },
+  "evidence": ".run/functions/flutter-sp01-author/frozen-source.json",
+  "authored_new_cases": 9,
+  "old_assertions": "All original expect/expectLater source lines retained; first five-method fixture now chooses canonical202 for invoke/cancel and200 for reads. Other old bodies unchanged.",
+  "scope_notes": [
+    "Returned execution/project/function/deployment and result UUID syntax; requested function/execution and embedded result identity case-insensitive before user decoder",
+    "Environment development/production, nonnegative int attempt count, real RFC3339 calendar timestamps with UTC projection, terminal error code nonempty",
+    "Original relative Functions path AND original HTTP method guard exact status/success=true/message-string/object-data; non2xx shared error mapping unchanged, other methods/services unaffected",
+    "A01 accepted202/completed200; A02/A03=200; A04=202; unknown metadata states and extra fields remain forward tolerant"
+  ],
+  "caveats": [
+    "No Dart formatter, compiler, analyzer, SDK tests or external widget tests executed under current holds",
+    "Changed SDK source invalidates historical b3c11 source/archive correspondence for affected public files: new source/archive provenance and external fixture review required before any current acceptance claim",
+    "External UI fixtures not edited or re-executed; root must coordinate any canonical-status fixture correction if a mock uses200 for accepted/cancel",
+    "No version bump, skill generation, publication, copied-tool startup, provider/network or other file edits"
+  ],
+  "review": "REVIEW-FLUTTER-SP01.md",
+  "review_status": "Independent static pass; runtime verification pending",
+  "source_archive": ".run/functions/flutter-sp01-source-jx93954w",
+  "next_action": "Resolve the recorded Dart execution boundary before running the SDK suite and external Flutter fixture."
+}

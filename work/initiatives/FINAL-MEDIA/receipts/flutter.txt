@@ -1,0 +1,363 @@
+management_test.dart: would-deny summary reports counts, bounds and coverage
+management_test.dart: enforcement reads preserve per-service timestamps and implicit defaults
+management_test.dart: recovery plan and physical outcome fields match Core reads
+management_test.dart: invalid validation and canonical evidence day remain safe
+management_test.dart: complete management wire inventory and approved preconditions
+management_test.dart: project binding expiry preconditions and exact exists denial
+management_test.dart: typed errors redaction ETags and bootstrap
+management_test.dart: IO transport refuses redirects without forwarding bearer
+management_test.dart: cleanup recovery is explicit and rejects mixed replay before dispatch
+management_test.dart: physical operation phase is optional and does not mean success
+management_test.dart: optional rule-head adoption serializes canonical positive strings only
+modules_test.dart: StorageModule createBucket serializes provider and quota
+modules_test.dart: StorageModule an empty bucket name is rejected before any request
+modules_test.dart: StorageModule makeUnlimited sends an explicit null quota
+modules_test.dart: StorageModule upload sends multipart with the inferred content type
+modules_test.dart: StorageModule an empty upload is rejected before any request
+modules_test.dart: StorageModule a 413 always becomes QuotaExceededError
+modules_test.dart: StorageModule a 415 always becomes MultipartError
+modules_test.dart: StorageModule a non-positive chunk size is rejected
+modules_test.dart: MIME inference maps known extensions case-insensitively
+modules_test.dart: MIME inference falls back for unknown or missing extensions
+modules_test.dart: Realtime inferChannelType applies the documented prefix rules
+modules_test.dart: Realtime REST publish posts the documented body
+modules_test.dart: Realtime presence read URL-encodes the channel
+modules_test.dart: Realtime an error frame maps to the documented error type
+modules_test.dart: Realtime ReconnectPolicy backoff grows and is capped
+modules_test.dart: MediaModule creating a session with an empty title is rejected
+modules_test.dart: MediaModule moderation targets the documented participant path
+modules_test.dart: MediaModule MEDIA_NOT_HOST on moderation becomes HostAuthorizationError
+modules_test.dart: MediaModule an unassignable classroom role is rejected client-side
+modules_test.dart: MediaModule assignable roles are accepted
+modules_test.dart: MediaModule classroom roles report privilege correctly
+modules_test.dart: NotificationModule send requires either a template or a body
+modules_test.dart: NotificationModule send posts the documented body
+modules_test.dart: NotificationModule selected_users broadcast requires recipient IDs
+modules_test.dart: NotificationModule inbox list decodes items and the unread count
+modules_test.dart: NotificationModule a server-assigned schedule status cannot be set
+modules_test.dart: NotificationModule an empty device token is rejected
+modules_test.dart: PaymentModule purchase posts snake_case fields
+modules_test.dart: PaymentModule a non-positive amount is rejected before any request
+modules_test.dart: PaymentModule status requires an identifier
+modules_test.dart: PaymentModule an unknown payment status decodes as pending, never declined
+modules_test.dart: PaymentModule purchase and transaction reads expose the exact status from Core
+modules_test.dart: PaymentModule a 422 becomes GatewayNotConfiguredError
+modules_test.dart: PaymentModule a checkout session with no line items is rejected
+modules_test.dart: PaymentModule createPaymentIntent surfaces the client secret
+modules_test.dart: AIModule chat synthesizes choices and usage from the flat wire shape
+modules_test.dart: AIModule an empty message list is rejected before any request
+modules_test.dart: AIModule a session seeds the system prompt and accumulates history
+modules_test.dart: AIModule provider lookup is synchronous and issues no request
+modules_test.dart: Superso root exposes every module
+modules_test.dart: Superso root dispose is idempotent across every module
+superso_test.dart: SupersoConfig rejects an empty baseUrl
+superso_test.dart: SupersoConfig strips a trailing slash from baseUrl
+superso_test.dart: SupersoConfig resolveUrl joins paths with and without a leading slash
+superso_test.dart: buildQueryString skips null values and encodes the rest
+superso_test.dart: buildQueryString returns an empty string when nothing is usable
+superso_test.dart: errorFromResponse maps statuses to the documented error subclasses
+superso_test.dart: SupersoHttpClient attaches x-api-key and Authorization headers
+superso_test.dart: SupersoHttpClient throws a typed error for a non-2xx response
+superso_test.dart: SupersoHttpClient a cancelled token aborts the request
+superso_test.dart: SupersoHttpClient a token cancelled mid-flight aborts an in-progress request
+superso_test.dart: SupersoHttpClient requests after dispose are rejected
+superso_test.dart: AuthModule login captures tokens automatically
+superso_test.dart: AuthModule logout without any refresh token throws before hitting the network
+superso_test.dart: AuthModule logout clears both tokens on success
+superso_test.dart: AuthModule authStateChanges emits on login and logout
+superso_test.dart: DatabaseModule QueryBuilder serializes filters, ordering, and paging
+superso_test.dart: DatabaseModule toPage normalizes the raw list shape
+superso_test.dart: DatabaseModule a batch over the documented limit is rejected client-side
+superso_test.dart: DatabaseModule maps error.code to the Database-specific error type
+superso_test.dart: DatabaseModule parseDocumentReference rejects a malformed path
+superso_test.dart: DatabaseModule increment and serverTimestamp emit the documented sentinels
+auth_vnext_candidate_test.dart: phone-only account omits password for email linking
+auth_vnext_candidate_test.dart: password account keeps the original request shape
+auth_vnext_candidate_test.dart: optional metadata and display role decode without changing identity
+auth_vnext_candidate_test.dart: policy errors retain backend code and retry delay
+auth_vnext_candidate_test.dart: first phone login sends optional project metadata
+functions_test.dart: five runtime methods map to four routes using shared credentials and idempotency
+functions_test.dart: completed business failure is data; decoder only runs on success
+functions_test.dart: unknown execution state and UTC fields remain readable
+functions_test.dart: mismatched completed result and missing output reject malformed response
+functions_test.dart: invalid UUID, unsupported JSON and cycles never send
+functions_test.dart: expired result retains typed shared error and status
+functions_test.dart: pre-cancelled client request does not issue network call
+functions_test.dart: timeout and cancellation bound streamed response body
+functions_test.dart: Functions mutations disable even custom automatic POST retry policy
+functions_test.dart: SP01 returned execution metadata validates UUID environment and attempts
+functions_test.dart: SP01 invoke and async correlate requested function before decoding
+functions_test.dart: SP01 get and cancel correlate requested execution
+functions_test.dart: SP01 result identities and completed state reject before user decoder
+functions_test.dart: SP01 UUID correlation accepts case-only differences
+functions_test.dart: SP01 exact Functions statuses deny before application decoding
+functions_test.dart: SP01 requires true envelope while unrelated shared transport stays compatible
+functions_test.dart: SP01 requires string message before decoding and permits extra fields
+functions_test.dart: SP01 rejects normalized invalid dates and empty failure codes
+sdk_060_test.dart: typed policy errors 403 POLICY_DENIED → PolicyDeniedError with policy
+sdk_060_test.dart: typed policy errors 403 TRUSTED_KEY_REQUIRED → TrustedKeyRequiredError
+sdk_060_test.dart: typed policy errors payment TRUSTED_KEY_REQUIRED keeps requiredPermission
+sdk_060_test.dart: typed policy errors 401 MISSING_ACCESS_TOKEN → UserTokenRequiredError
+sdk_060_test.dart: typed policy errors other 401/403 codes keep the base classes
+sdk_060_test.dart: typed policy errors codes survive module wrapping
+sdk_060_test.dart: typed policy errors USER_TOKEN_REQUIRED (never sent by the backend) stays plain
+sdk_060_test.dart: typed policy errors isAuthorizationPolicyError
+sdk_060_test.dart: typed policy errors errorFromResponse maps by status + backend code
+sdk_060_test.dart: auth.users.create POST /v1/users with the backend field names
+sdk_060_test.dart: auth.users.create neither email nor phone: ValidationError, no request
+sdk_060_test.dart: auth.users.create email/phone trimmed, empty omitted
+sdk_060_test.dart: auth.users.create null fields are omitted
+sdk_060_test.dart: auth.devices list decodes devices
+sdk_060_test.dart: auth.devices trust / untrust
+sdk_060_test.dart: inbox userId optional bulk actions omit user_id when not given
+sdk_060_test.dart: inbox userId optional list without userId sends no user_id
+sdk_060_test.dart: module wrappers pass authorization errors through notification
+sdk_060_test.dart: module wrappers pass authorization errors through ai
+sdk_060_test.dart: module wrappers pass authorization errors through storage
+sdk_060_test.dart: module wrappers pass authorization errors through payment
+sdk_060_test.dart: module wrappers pass authorization errors through media
+media_test.dart: decodes completed and failed Gateway HTTP responses
+media_test.dart: rejects unsupported transcription before HTTP admission
+media_test.dart: parseRemoteStreamId (SFU stream id → participant) main and screen streams resolve to the owning participant
+media_test.dart: parseRemoteStreamId (SFU stream id → participant) non-SFU stream ids are rejected
+media_test.dart: Media routes (verb + path + headers + body) GET /media/overview <- overview
+media_test.dart: Media routes (verb + path + headers + body) GET /media/usage <- usage
+media_test.dart: Media routes (verb + path + headers + body) GET /media/settings <- getSettings
+media_test.dart: Media routes (verb + path + headers + body) GET /media/capabilities <- getCapabilities
+media_test.dart: Media routes (verb + path + headers + body) GET /media/regions <- listRegions
+media_test.dart: Media routes (verb + path + headers + body) PUT /media/settings <- updateSettings
+media_test.dart: Media routes (verb + path + headers + body) GET /media/participants <- participants.list
+media_test.dart: Media routes (verb + path + headers + body) GET /media/participants/p1 <- participants.get
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/participants/p1/telemetry <- participants.pushTelemetry
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions <- sessions.list
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions <- sessions.create
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/by-join-token <- sessions.byJoinToken
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1 <- sessions.get
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/sessions/s1 <- sessions.update
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/start <- sessions.start
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/end <- sessions.end
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1 <- sessions.cancel
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/join <- sessions.join (resumes with the stored token)
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/participants <- sessions.participants
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/participants/p1 <- sessions.getParticipant
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/leave <- sessions.leave
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/sessions/s1/participants/p1/media-state <- sessions.updateMediaState
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/speakers <- sessions.speakers
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/timeline <- sessions.timeline
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/tracks <- sessions.tracks
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/placement <- sessions.getPlacement
+media_test.dart: Media routes (verb + path + headers + body) PUT /media/sessions/s1/consent <- sessions.setConsent
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/consent <- sessions.getConsent
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/jobs <- sessions.createJob
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/jobs <- sessions.listJobs
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/jobs/job-1 <- sessions.getJob
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/jobs/job-1/cancel <- sessions.cancelJob
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/jobs/job-1 <- sessions.deleteJob
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/recording/start <- sessions.startRecording
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/recording/pause <- sessions.pauseRecording
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/recording/resume <- sessions.resumeRecording
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/recording/stop <- sessions.stopRecording
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/recording <- sessions.recordingStatus
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/leases <- sessions.issueViewerLease
+media_test.dart: Media routes (verb + path + headers + body) POST /media/leases/tok-1/renew <- sessions.renewViewerLease
+media_test.dart: Media routes (verb + path + headers + body) POST /media/leases/tok-1/revoke <- sessions.revokeViewerLease
+media_test.dart: Media routes (verb + path + headers + body) GET /media/leases/tok-1/stream <- sessions.streamDelivery
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/e2ee/keys <- announceE2EEKey
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/e2ee/keys <- listE2EEKeys
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/rtmp-sources <- createRtmpSource
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/rtmp-sources <- listRtmpSources
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/rtmp-sources/src-1/regenerate-key <- regenerateStreamKey
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/rtmp-sources/src-1 <- deleteRtmpSource
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/ai-jobs <- requestAIJob
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/ai-jobs <- listAIJobs
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/ai-jobs/job-1 <- getAIJob
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/ai-jobs/job-1/process <- processAIJob
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/ai-jobs/job-1 <- cancelAIJob
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/sip/dial <- dialOut
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/sip/legs <- listSipLegs
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/sip/legs/leg-1 <- hangupSipLeg
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/request-stage <- permissions.requestStage
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/cancel-stage-request <- permissions.cancelStageRequest
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/accept-stage-invite <- permissions.acceptStageInvite
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/decline-stage-invite <- permissions.declineStageInvite
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/request-camera <- permissions.requestCamera
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/request-microphone <- permissions.requestMicrophone
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/request-screen <- permissions.requestScreen
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/cancel-request <- permissions.cancelRequest
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/stop-screen-share <- permissions.stopScreenShare
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/accept-succession <- permissions.acceptSuccession
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/decline-succession <- permissions.declineSuccession
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/accept-call <- permissions.acceptCall
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p1/decline-call <- permissions.declineCall
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/permission-requests <- permissions.listRequests
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/permission-audit <- permissions.audit
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/approve-camera <- moderation approve-camera
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/reject-camera <- moderation reject-camera
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/revoke-camera <- moderation revoke-camera
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/approve-microphone <- moderation approve-microphone
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/reject-microphone <- moderation reject-microphone
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/revoke-microphone <- moderation revoke-microphone
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/approve-screen <- moderation approve-screen
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/reject-screen <- moderation reject-screen
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/revoke-screen <- moderation revoke-screen
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/mute <- moderation mute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/unmute <- moderation unmute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/force-mute <- moderation force-mute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/clear-force-mute <- moderation clear-force-mute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/hide-video <- moderation hide-video
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/show-video <- moderation show-video
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/pin <- moderation pin
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/unpin <- moderation unpin
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/spotlight <- moderation spotlight
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/unspotlight <- moderation unspotlight
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/approve-stage <- moderation approve-stage
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/reject-stage <- moderation reject-stage
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/invite-to-stage <- moderation invite-to-stage
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/remove-from-stage <- moderation remove-from-stage
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/promote <- moderation promote
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/demote <- moderation demote
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/kick <- moderation kick
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/ban <- moderation ban
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/participants/p2/assign-role <- moderation.assignRole
+media_test.dart: Media routes (verb + path + headers + body) GET /media/voice-rooms <- voiceRooms.list
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms <- voiceRooms.create
+media_test.dart: Media routes (verb + path + headers + body) GET /media/voice-rooms/v1 <- voiceRooms.get
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/voice-rooms/v1 <- voiceRooms.update
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/start <- voiceRooms.start
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/end <- voiceRooms.end
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/transfer-host <- voiceRooms.transferHost
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/join <- voiceRooms.join
+media_test.dart: Media routes (verb + path + headers + body) GET /media/voice-rooms/v1/participants <- voiceRooms.participants
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp1/raise-hand <- voiceRooms.raiseHand
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp1/lower-hand <- voiceRooms.lowerHand
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/promote <- voiceRooms promote
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/demote <- voiceRooms demote
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/mute <- voiceRooms mute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/unmute <- voiceRooms unmute
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/accept-hand <- voiceRooms accept-hand
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/reject-hand <- voiceRooms reject-hand
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/add-moderator <- voiceRooms add-moderator
+media_test.dart: Media routes (verb + path + headers + body) POST /media/voice-rooms/v1/participants/vp2/remove-moderator <- voiceRooms remove-moderator
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/breakout-rooms <- breakoutRooms.list
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/breakout-rooms/b1 <- breakoutRooms.get
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/breakout-rooms <- breakoutRooms.create
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/sessions/s1/breakout-rooms/b1 <- breakoutRooms.update
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/breakout-rooms/b1/close <- breakoutRooms.close
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/breakout-rooms/close-all <- breakoutRooms.closeAll
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/breakout-rooms/b1 <- breakoutRooms.delete
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/breakout-rooms/b1/participants/p2/move <- breakoutRooms.move
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/breakout-rooms/participants/p2/return <- breakoutRooms.returnToMain
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/waiting-room/queue <- waitingRoom.queue
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/waiting-room/e1 <- waitingRoom.status
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/waiting-room/e1/admit <- waitingRoom.admit
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/waiting-room/e1/reject <- waitingRoom.reject
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/waiting-room/e1/ban <- waitingRoom.ban
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/waiting-room/admit-all <- waitingRoom.admitAll
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/speaker-queue <- speakerQueue.list
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/speaker-queue <- speakerQueue.join
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/speaker-queue/p1 <- speakerQueue.leave (self)
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/speaker-queue/p2 <- speakerQueue.leave (host removes another)
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/speaker-queue/promote <- speakerQueue.promote (entry)
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/speaker-queue/promote <- speakerQueue.promote (next)
+media_test.dart: Media routes (verb + path + headers + body) POST /media/sessions/s1/speaker-queue/entries/e1/end <- speakerQueue.endTurn
+media_test.dart: Media routes (verb + path + headers + body) DELETE /media/sessions/s1/speaker-queue/entries/e1 <- speakerQueue.remove
+media_test.dart: Media routes (verb + path + headers + body) PATCH /media/sessions/s1/speaker-queue/entries/e1/priority <- speakerQueue.setPriority
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/attendance <- attendance.summary
+media_test.dart: Media routes (verb + path + headers + body) GET /media/sessions/s1/attendance/events <- attendance.events
+media_test.dart: Media routes (verb + path + headers + body) the SDK covers exactly the backend SDK route set
+media_test.dart: recording controls select breakout and return live playlist URL
+media_test.dart: Participant tokens join stores the issued token and self-service reuses it
+media_test.dart: Participant tokens join(resume: false) does not send a stored token
+media_test.dart: Participant tokens an explicit participantToken overrides the stored one
+media_test.dart: Participant tokens no token is sent for a participant without a stored token
+media_test.dart: Media errors MEDIA_NOT_HOST -> HostAuthorizationError
+media_test.dart: Media errors MEDIA_INSUFFICIENT_RANK -> HostAuthorizationError
+media_test.dart: Media errors other MEDIA_* codes surface verbatim as MediaError
+media_test.dart: Media errors MediaErrorCodes lists every backend code
+media_test.dart: Media errors an empty session title is rejected before any request
+media_test.dart: Media errors owner is never assignable
+media_test.dart: Response envelopes paginated participants
+media_test.dart: Response envelopes named collections
+media_test.dart: Response envelopes telemetry resolves to null on 202 (analytics disabled)
+media_test.dart: Signaling reconnect decisions (contract §6/§14) never reconnect after kick, ban, session end or leave
+media_test.dart: Signaling reconnect decisions (contract §6/§14) publish revoked stops the publisher only
+media_test.dart: Signaling reconnect decisions (contract §6/§14) breakout moved reconnects into the room named by reason
+media_test.dart: Signaling reconnect decisions (contract §6/§14) breakout closed reconnects to the main room
+media_test.dart: Signaling reconnect decisions (contract §6/§14) timeout and network drops back off and resume
+media_test.dart: Signaling reconnect decisions (contract §6/§14) ready frame exposes token, breakout room and media constraints
+media_test.dart: Signaling reconnect decisions (contract §6/§14) track_info sources match the wire vocabulary
+media_test.dart: Realtime event catalogue MediaEvents.all equals backend AllEvents exactly
+media_test.dart: Realtime event catalogue permission decisions are a subset of the catalogue
+media_test.dart: Realtime event catalogue removed v0.3 names are never catalogued
+media_test.dart: Realtime event catalogue MediaEvent decodes the participant and session payloads
+url_contract_test.dart: payment and Stripe use exactly one /v1 (https://api.test/v1)
+url_contract_test.dart: payment and Stripe use exactly one /v1 (https://api.test/v1/)
+url_contract_test.dart: payment and Stripe use exactly one /v1 (https://api.test/v1//)
+url_contract_test.dart: 0.6.0: unversioned base throws ConfigurationError
+url_contract_test.dart: 0.6.0: allowUnversionedBaseUrl uses the base as given (no /v1 added)
+url_contract_test.dart: base URL validation
+url_contract_test.dart: ids are encoded; "." and ".." rejected
+url_contract_test.dart: invalid ids fail as a Future, not synchronously
+url_contract_test.dart: inbox click is POST
+url_contract_test.dart: payment reference validated client-side
+url_contract_test.dart: backend error code and required permission are exposed
+media_cipher_test.dart: encoded stream exchange, shared JS vector, tamper and rotation
+media_cipher_test.dart: AI output, error, metadata and capture details survive decoding
+auth_oauth_test.dart: google start posts the redirect URI and challenge
+auth_oauth_test.dart: google complete captures tokens and emits signed-in
+auth_oauth_test.dart: google calls are not retried even if POST is retryable
+auth_oauth_test.dart: facebook start posts the redirect URI and challenge
+auth_oauth_test.dart: facebook complete captures tokens and emits signed-in
+auth_oauth_test.dart: facebook calls are not retried even if POST is retryable
+auth_oauth_test.dart: PKCE helpers produce unpadded base64url
+notification_070_test.dart: queue.retry POSTs /queue/:id/retry with an encoded id
+notification_070_test.dart: queue.retry rejects an empty id before any request
+notification_070_test.dart: preferences categories sends user_id only when given and decodes items
+notification_070_test.dart: preferences languages GETs /preferences/languages
+notification_070_test.dart: preferences preview POSTs only the supplied fields
+notification_070_test.dart: events getEventTemplates GETs /events/:id/templates and decodes items
+notification_070_test.dart: events testEvent POSTs /events/:id/test with the request body
+notification_070_test.dart: events testEvent validates id and recipientId before any request
+notification_070_test.dart: channels list GETs /channels
+notification_070_test.dart: channels get GETs /channels/:channel
+notification_070_test.dart: 0.7.0 user-scoped preferences and devices preferences get/update/reset send user_id only when given
+notification_070_test.dart: 0.7.0 user-scoped preferences and devices devices register/list send user_id only when given
+notification_070_test.dart: 0.7.0 user-scoped preferences and devices device path params are validated before any request
+notification_070_test.dart: 0.7.0 user-scoped preferences and devices FORBIDDEN_USER → PermissionError; TRUSTED_KEY_REQUIRED typed
+notification_070_test.dart: 0.7.0 user-scoped preferences and devices 415 UNSUPPORTED_MEDIA_TYPE keeps status and backendCode
+media_state_control_test.dart: self microphone / camera switching OFF: local immediate, pending until confirmed
+media_state_control_test.dart: self microphone / camera switching ON: local enabled only after the server confirms
+media_state_control_test.dart: self microphone / camera rapid ON→OFF→ON→OFF: one request in flight, final = last click
+media_state_control_test.dart: self microphone / camera ON→OFF→ON: the follow-up carries the latest intent
+media_state_control_test.dart: self microphone / camera failure reverts to the server value, reports, does not retry
+media_state_control_test.dart: self microphone / camera send() throwing synchronously: error reported, never stuck pending
+media_state_control_test.dart: self microphone / camera server keeps a different value: adopted
+media_state_control_test.dart: self microphone / camera stale read is ignored, fresh read adopted
+media_state_control_test.dart: self microphone / camera dispose: pending clears, no error, nothing more sent
+media_state_control_test.dart: self microphone / camera set() to the held value: no request, never stuck pending
+media_state_control_test.dart: host moderation as seen by the participant host mute: local mic stops at once, nothing sent, preference kept
+media_state_control_test.dart: host moderation as seen by the participant host unmute restores a mic that was on (one PATCH, enabled after confirmation)
+media_state_control_test.dart: host moderation as seen by the participant a self-muted participant stays muted after the host mute is lifted
+media_state_control_test.dart: host moderation as seen by the participant Unmute while host-muted: explicit request; track stays off until accepted
+media_state_control_test.dart: host moderation as seen by the participant self-unmute refused while force-muted: still muted, error, preference kept, no retry
+media_state_control_test.dart: host moderation as seen by the participant repeated host mute/unmute: converges each cycle
+media_state_control_test.dart: host moderation as seen by the participant a read from before the participant's own unmute cannot re-impose the old mute
+media_state_control_test.dart: host moderation toggle (value = is_muted) rapid mute/unmute coalesce; final state wins
+media_state_control_test.dart: host moderation toggle (value = is_muted) unmute refused (409 force-muted): reverts and reports
+media_state_control_test.dart: SerialTask / ServerConfirmation SerialTask: one run at a time; requests during a run collapse into one more
+media_state_control_test.dart: SerialTask / ServerConfirmation ServerConfirmation: only reads issued after the wait began confirm; abort errors
+media_state_control_test.dart: screen share lifecycle Start → Stop → Start → Stop: pending until the server confirms, one capture at most
+media_state_control_test.dart: screen share lifecycle platform "Stop sharing" after confirmation: same path as the Stop button
+media_state_control_test.dart: screen share lifecycle platform "Stop sharing" during startup: start aborted, capture released
+media_state_control_test.dart: screen share lifecycle permission denied / cancelled: no share, error, pending clears
+media_state_control_test.dart: screen share lifecycle leaving while the picker is open: late capture released, no error
+media_state_control_test.dart: screen share lifecycle publisher replaced while the picker is open: released, start fails
+media_state_control_test.dart: screen share lifecycle renegotiation failure: released, error, pending clears
+media_state_control_test.dart: screen share lifecycle rapid Start/Stop/Start/Stop while the picker is open: one picker, final = stopped
+media_state_control_test.dart: state mappers: host mute / force mute / revoked permission block the microphone
+payment_054_test.dart: order reference is sent as {collection, doc_id} without an amount
+payment_054_test.dart: amount still required without an order; incomplete order rejected
+payment_054_test.dart: Idempotency-Key forwarded; Stripe refunds always carry a fresh one
+payment_054_test.dart: idempotent replay flag is decoded
+payment_054_test.dart: backend payment error codes are readable through backendCode
+00:10 +362: All tests passed!

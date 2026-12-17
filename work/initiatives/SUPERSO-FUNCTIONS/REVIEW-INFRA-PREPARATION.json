@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-12-11T17:51:41.692108+00:00",
+  "reviewer": "root, independent of sdk infrastructure template author",
+  "status": "passed-scoped-static-review-only",
+  "checks": [
+    {
+      "file": "config/functions/activation.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "config/functions/artifact-gateway.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "config/functions/asset-pins.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "config/functions/broker.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "config/functions/pool-worker.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "config/functions/worker-control.example.json",
+      "result": "pass",
+      "scope": "JSONparse+disabledunrenderedstatus"
+    },
+    {
+      "file": "deploy/functions/systemd/superso-functions-artifact-gateway.service.in",
+      "result": "pass",
+      "scope": "INIparse+disabledpendingbinary+baselinehardening; notLinuxsystemdqualification"
+    },
+    {
+      "file": "deploy/functions/systemd/superso-functions-broker.service.in",
+      "result": "pass",
+      "scope": "INIparse+disabledpendingbinary+baselinehardening; notLinuxsystemdqualification"
+    },
+    {
+      "file": "deploy/functions/systemd/superso-functions-worker-control.service.in",
+      "result": "pass",
+      "scope": "INIparse+disabledpendingbinary+baselinehardening; notLinuxsystemdqualification"
+    },
+    {
+      "file": "deploy/functions/systemd/superso-functions-worker@.service.in",
+      "result": "pass",
+      "scope": "INIparse+disabledpendingbinary+baselinehardening; notLinuxsystemdqualification"
+    }
+  ],
+  "findings": [
+    "RetainedVPS/zeroexecutioncapacity/no purchase decision preserved",
+    "Runbook separates outstanding software integrations from KVM hardwarequalification; no fakeOPpass or privilegedProductionrun instruction",
+    "Role-specific capless/no-new-privileges units intentionally require a future narrowlauncher; not directlyinstallableproductionunits",
+    "StableCore/SDKinterfaces support worker-onlymigration; existingProductiondatabase neednotmove"
+  ],
+  "remaining_requirements": [
+    "Actualrunnableconfigurationloaders,daemonassembly,vsockbridge,qualifiedcustody/launcher/health/recovery remain software work",
+    "Host procurement sizing is provisional; exact measuredrecommendedcapacity and targetspecs must be pinned during authorizedhostqualification",
+    "Actual Linuxsystemd syntax,install,boot,mount,cgroup,network,restore/rollbackandOP01-OP10unverified"
+  ],
+  "sha256": {
+    "config/functions/activation.example.json": "43501079df2564923543a4ee0b8b92a10a3a541ecbcacee027073f61c9fb8f7d",
+    "config/functions/artifact-gateway.example.json": "cf7771aa01c5227edbc7bda00dad7a227373369e5adf07c37981735895e0de88",
+    "config/functions/asset-pins.example.json": "2354d78c8ab58ab072bf2f6a95ad432d4555f79af76df890c10d216e6b5e98d9",
+    "config/functions/broker.example.json": "91af1594b72ae59ad21902081b9c77a93b7e82f588a3ee1e2d75d9f417311f96",
+    "config/functions/pool-worker.example.json": "36f3aec15f294d5c08d15f83048cabb33d396b822652105fc4dcd612dfee5dbc",
+    "config/functions/worker-control.example.json": "3480fc34ed16ec5b97f1b63fbdaee590b1ff88b15f341cdf31d4b4f3f6e9388c",
+    "deploy/functions/systemd/superso-functions-artifact-gateway.service.in": "8ee58f53134cccfe5f364736ef892e9f97d2093ed04c1e6a4e63ea9abc8d29aa",
+    "deploy/functions/systemd/superso-functions-broker.service.in": "e40e469597d69ae4b06066f2343fca6ece430cd17539129d80476a8cef3529ba",
+    "deploy/functions/systemd/superso-functions-worker-control.service.in": "306edbabb79789443733b65db59c5def91ecccb3b6f68204e83c3f4d99b85965",
+    "deploy/functions/systemd/superso-functions-worker@.service.in": "dfb135218e6ba9cd8a77e481005da5081b8062e372649cbf51dad464d3745971",
+    "deploy/functions/ACTIVATION_RUNBOOK.md": "7725bfde7eb693ed16b5153dc654d59d14da8b9f9e43e924cceceb36ee65bb80",
+    "deploy/functions/systemd/README.md": "9ceba124fe37ec57778ba9d228757df783354676be4af31e698c2af78b200432",
+    "config/functions/README.md": "cbf675c89434ba22dd8b9bcee0eba35f1c4e712c999ab21c3b05cf48d5a6ac1e"
+  }
+}

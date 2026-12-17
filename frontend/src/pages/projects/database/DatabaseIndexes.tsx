@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { databaseService } from '../../../services/database.service';
 import type { Index, IndexType, IndexField } from '../../../types/database.types';
+import IndexManagementIntent, {type IndexIntentAction} from './IndexManagementIntent';
 
 const INDEX_TYPES: IndexType[] = ['single_field', 'composite', 'unique', 'text', 'ttl'];
 const INDEX_STATUSES: Index['status'][] = ['ready', 'building', 'disabled', 'error'];
@@ -31,6 +32,15 @@ const btnStyle = (variant: 'primary' | 'ghost' | 'danger' = 'ghost'): React.CSSP
   fontWeight: 'var(--font-medium)',
   cursor: 'pointer',
 });
+
+function managedIndex(index: Index) {
+  return index.implementation_state === 'managed' || index.implementation_state === 'managed_pending';
+}
+function physicalState(index: Index) {
+  if (!index.implementation_state) return 'Physical state unavailable';
+  if (!managedIndex(index)) return 'Legacy definition · physical state unverified';
+  return index.physical_verified ? 'Physical index verified' : 'Physical index not verified';
+}
 
 function StatusBadge({ status }: { status: Index['status'] }) {
   const colors: Record<string, string> = {
@@ -69,6 +79,8 @@ function CreateIndexModal({
   const [fields, setFields] = useState<IndexField[]>([{ field: '', order: 'asc', type: 'string' }]);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const active = useRef(true);
+  useLayoutEffect(() => { active.current = true; return () => { active.current = false; }; }, []);
 
   const addField = () => setFields((f) => [...f, { field: '', order: 'asc', type: 'string' }]);
   const removeField = (i: number) => setFields((f) => f.filter((_, idx) => idx !== i));
@@ -87,12 +99,13 @@ function CreateIndexModal({
         index_type: indexType,
         fields,
       });
+      if (!active.current) return;
       onCreated();
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to create index');
+      if (active.current) setErr(e instanceof Error ? e.message : 'Failed to create index');
     } finally {
-      setSaving(false);
+      if (active.current) setSaving(false);
     }
   };
 
@@ -112,9 +125,12 @@ function CreateIndexModal({
         border: '1px solid var(--border-default)',
       }}>
         <h3 style={{ margin: '0 0 20px', fontSize: 'var(--text-base)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
-          Create Index
+          Create index definition
         </h3>
 
+        <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+          This form saves a legacy definition. An approved management plan builds and verifies a physical index.
+        </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
           <div>
             <label style={{ display: 'block', fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', marginBottom: 4 }}>Name</label>
@@ -175,7 +191,10 @@ export default function DatabaseIndexes() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [managementAction, setManagementAction] = useState<IndexIntentAction | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
+  const requestGeneration = useRef(0);
+  const scopeGeneration = useRef(0);
 
   // Search/filter/sort — client-side over the already-fetched index list
   // (no new backend endpoint; dashboard polish only).
@@ -221,18 +240,29 @@ export default function DatabaseIndexes() {
   const sortIndicator = (key: SortKey) => (sortKey === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
 
   const fetchIndexes = useCallback(() => {
-    if (!projectId) return;
+    const generation = ++requestGeneration.current;
+    setIndexes([]);
+    setErr(null);
+    if (!projectId) { setLoading(false); return; }
     setLoading(true);
     databaseService.listIndexes(projectId)
-      .then(setIndexes)
-      .catch((e) => setErr(e instanceof Error ? e.message : 'Failed to load indexes'))
-      .finally(() => setLoading(false));
+      .then(items => { if (generation === requestGeneration.current) setIndexes(items); })
+      .catch(e => { if (generation === requestGeneration.current) setErr(e instanceof Error ? e.message : 'Failed to load indexes'); })
+      .finally(() => { if (generation === requestGeneration.current) setLoading(false); });
   }, [projectId]);
 
-  useEffect(() => { fetchIndexes(); }, [fetchIndexes]);
+  useLayoutEffect(() => {
+    ++scopeGeneration.current;
+    setShowCreate(false);
+    setManagementAction(null);
+    setActingId(null);
+    fetchIndexes();
+    return () => { ++requestGeneration.current; ++scopeGeneration.current; };
+  }, [fetchIndexes]);
 
   const toggle = async (index: Index) => {
     if (!projectId) return;
+    const scope = scopeGeneration.current;
     setActingId(index.id);
     try {
       if (index.status === 'ready') {
@@ -240,30 +270,31 @@ export default function DatabaseIndexes() {
       } else {
         await databaseService.enableIndex(projectId, index.id);
       }
-      fetchIndexes();
+      if (scope === scopeGeneration.current) fetchIndexes();
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Failed to toggle index');
+      if (scope === scopeGeneration.current) alert(e instanceof Error ? e.message : 'Failed to toggle index');
     } finally {
-      setActingId(null);
+      if (scope === scopeGeneration.current) setActingId(null);
     }
   };
 
   const handleDelete = async (indexId: string) => {
     if (!projectId || !confirm('Delete this index?')) return;
+    const scope = scopeGeneration.current;
     setActingId(indexId);
     try {
       await databaseService.deleteIndex(projectId, indexId);
-      fetchIndexes();
+      if (scope === scopeGeneration.current) fetchIndexes();
     } catch (e) {
-      alert(e instanceof Error ? e.message : 'Failed to delete index');
+      if (scope === scopeGeneration.current) alert(e instanceof Error ? e.message : 'Failed to delete index');
     } finally {
-      setActingId(null);
+      if (scope === scopeGeneration.current) setActingId(null);
     }
   };
 
   return (
     <div style={{ padding: 'clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px)', maxWidth: 1000 }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 24 }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
             Indexes
@@ -273,9 +304,14 @@ export default function DatabaseIndexes() {
           </p>
         </div>
         <button style={btnStyle('primary')} onClick={() => setShowCreate(true)}>
-          + Create Index
+          + Legacy definition
         </button>
+        <button style={btnStyle('primary')} disabled={!!managementAction} onClick={() => setManagementAction({kind:'index.create'})}>Prepare physical index</button>
+        <button style={btnStyle()} disabled={!!managementAction} onClick={() => setManagementAction({kind:'resume'})}>Resume intent</button>
+        <button style={btnStyle()} disabled={!!managementAction} onClick={() => setManagementAction({kind:'index.recover'})}>Prepare recovery</button>
       </div>
+
+      {managementAction && projectId && <IndexManagementIntent key={projectId} projectId={projectId} action={managementAction} onClose={() => setManagementAction(null)} onChanged={fetchIndexes} />}
 
       {loading && (
         <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Loading indexes…</div>
@@ -394,10 +430,17 @@ export default function DatabaseIndexes() {
                   </td>
                   <td style={{ padding: '10px 14px' }}>
                     <StatusBadge status={idx.status} />
+                    <div style={{ marginTop: 4, color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>{physicalState(idx)}</div>
+                    {managedIndex(idx) && <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>{idx.state} · generation {idx.generation ?? 'unknown'} · revision {idx.revision ?? 'unknown'}</div>}
                   </td>
                   <td style={{ padding: '10px 14px', color: 'var(--text-secondary)' }}>{idx.query_count}</td>
                   <td style={{ padding: '10px 14px' }}>
                     <div style={{ display: 'flex', gap: 6 }}>
+                      {managedIndex(idx) ? <>
+                      <button style={btnStyle()} disabled={!!managementAction} onClick={() => setManagementAction({kind:'index.rebuild',index:idx})}>Prepare rebuild</button>
+                      <button style={btnStyle('danger')} disabled={!!managementAction} onClick={() => setManagementAction({kind:'index.delete',index:idx})}>Prepare deletion</button>
+                      {idx.index_type === 'ttl' && <button style={btnStyle()} disabled={!!managementAction} onClick={() => setManagementAction({kind:'index.ttl',index:idx})}>Prepare TTL change</button>}
+                      </> : <>
                       <button
                         style={{ ...btnStyle('ghost'), padding: '4px 10px', fontSize: '0.75rem' }}
                         onClick={() => toggle(idx)}
@@ -412,6 +455,7 @@ export default function DatabaseIndexes() {
                       >
                         Delete
                       </button>
+                      </>}
                     </div>
                   </td>
                 </tr>
@@ -423,6 +467,7 @@ export default function DatabaseIndexes() {
 
       {showCreate && projectId && (
         <CreateIndexModal
+          key={projectId}
           projectId={projectId}
           onCreated={fetchIndexes}
           onClose={() => setShowCreate(false)}

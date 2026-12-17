@@ -1,0 +1,233 @@
+{
+  "schema": "superso.functions.author-evidence/1",
+  "task": "M16/M36/M61 native log read foundations +007",
+  "status": "approval",
+  "author": "sdk",
+  "independent_approval": false,
+  "independent_reviewer": "root (LR03 re-review pending)",
+  "evidence_boundary": "real owned disposable PostgreSQL + native ledger; Reader is trusted custody mock, no host/source/runtime/provider/stage execution",
+  "open_gates": [
+    "root registration007 after independentSQL review",
+    "M16/M36/M61 nativeHTTP query/auth/no-store assembly",
+    "actual current-custody same-tx Reader",
+    "W03 writer redaction/body/stream/rate/sequence/closedlease enforcement",
+    "workerengine closure persistence and unknown-history reconciliation",
+    "retention proof/omission metadata/scheduling",
+    "qualifiedhost/runtime/Development/Staging/crossSDK/end-to-end acceptance"
+  ],
+  "defensive_limits": {
+    "metadata_history_rows": 10000,
+    "chunk_bytes": 65536,
+    "retained_stream_bytes_per_lease": 1048576,
+    "sequence_max_exact_json_integer": 9007199254740991,
+    "page_limit_max": 100,
+    "context_seconds": 10,
+    "sql_lock_statement_seconds": 3
+  },
+  "review_findings_corrected": [
+    "LR01",
+    "LR02",
+    "LR03"
+  ],
+  "reviewer_fixture_sha256": {
+    "backend/internal/modules/functions/logs/review_test.go": "92fc4e1afc99971c5d74ae3b31bed37bfee0ae4e3b45c01a3fdde8501c49cd96"
+  },
+  "updated_at": "2026-12-11T21:45:46.082974+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/logs/README.md": "2e17d7626aa401c3c97be05a85615ec17de397a87062f0e658c8b9256a5320ce",
+    "backend/internal/modules/functions/logs/history.go": "0255eedc00bd76816331dfee13097852daef2199e89d36e52d3c61837d54513d",
+    "backend/internal/modules/functions/logs/logs_test.go": "2c03f7ace605a8267670f20b21b7d36c129d3d51a3543d9f6444ec0a14a2ff51",
+    "backend/internal/modules/functions/logs/model.go": "ee95775a4c7de9360ef6b8ac5cfb1c86f748157fe7a9660dc7a6545d8f72d7bf",
+    "backend/internal/modules/functions/logs/read.go": "394465cea6dc558dc952506c2c50dbf4792fa408cd4a11cfb8c8f16c805e06b3",
+    "backend/internal/modules/functions/migrations/007_lease_log_closure.sql": "2666bb21d4b1e0f1fa7051f263f8eeb82cad36dec374afd3361f5ab8ae3fd454"
+  },
+  "validation": [
+    {
+      "command": "go test -race -count=1 -json ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+      "passed_cases": 63,
+      "packages": {
+        "logs": 37,
+        "migrations": 26
+      },
+      "independent_reviewer_fixtures_included": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "log": ".run/functions/logs-lr03-author-final.jsonl"
+    },
+    {
+      "command": "go vet ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+      "exit_code": 0
+    }
+  ],
+  "history": [
+    {
+      "log": ".run/functions/logs-author.jsonl",
+      "issue": "author execution fixture reused int/bigint SQL parameter; corrected distinct casts; not runtime proof"
+    },
+    {
+      "log": ".run/functions/logs-author-final.jsonl",
+      "failed_test": "TestUsageUpgradeDoesNotInventHistoricalAccounting",
+      "issue": "root-owned test assumed005 last; root corrected by migration name, final combined rerun passes"
+    },
+    {
+      "log": ".run/functions/log-reader-review-findings.jsonl",
+      "findings": [
+        "LR01 resource/lease before quota lock inversion",
+        "LR02 parent-only index filter hides mislabelled physical stream"
+      ],
+      "author_correction_status": "resubmitted; reviewer fixture unchanged"
+    },
+    {
+      "log": ".run/functions/log-reader-review-history-finding.jsonl",
+      "finding": "LR03 consumed job with missing physical history returned complete empty",
+      "correction_status": "resubmitted; reviewer fixture unchanged"
+    }
+  ],
+  "historical_checkpoint": {
+    "schema": "superso.functions.author-evidence/1",
+    "task": "M16/M36/M61 native log read foundations +007",
+    "status": "approval",
+    "author": "sdk",
+    "independent_approval": false,
+    "independent_reviewer": "root (correction re-review pending)",
+    "evidence_boundary": "real owned disposable PostgreSQL + native ledger; Reader is trusted custody mock, no host/source/runtime/provider/stage execution",
+    "open_gates": [
+      "root registration007 after independentSQL review",
+      "M16/M36/M61 nativeHTTP query/auth/no-store assembly",
+      "actual current-custody same-tx Reader",
+      "W03 writer redaction/body/stream/rate/sequence/closedlease enforcement",
+      "workerengine closure persistence and unknown-history reconciliation",
+      "retention proof/omission metadata/scheduling",
+      "qualifiedhost/runtime/Development/Staging/crossSDK/end-to-end acceptance"
+    ],
+    "defensive_limits": {
+      "metadata_history_rows": 10000,
+      "chunk_bytes": 65536,
+      "retained_stream_bytes_per_lease": 1048576,
+      "sequence_max_exact_json_integer": 9007199254740991,
+      "page_limit_max": 100,
+      "context_seconds": 10,
+      "sql_lock_statement_seconds": 3
+    },
+    "updated_at": "2026-12-11T21:20:44.249674+00:00",
+    "review_findings_corrected": [
+      "LR01",
+      "LR02"
+    ],
+    "source_sha256": {
+      "backend/internal/modules/functions/logs/README.md": "5e121a65908545227699be210e4d76a5acf44c727ab7a00aae4e29b1812419ec",
+      "backend/internal/modules/functions/logs/history.go": "68bf3ad42b8fa203931e9d3905e5c4b9605bf1cad4e87088d175c1a4c124009b",
+      "backend/internal/modules/functions/logs/logs_test.go": "143da13f71b07db3939fdcafe520c5ba56d1f2ac3f02378c9a42f15062d80b7e",
+      "backend/internal/modules/functions/logs/model.go": "1cfbddd3cd347bc515475b11b6a43c6113d8f1757fe4b4ae9f1febe56818b5e9",
+      "backend/internal/modules/functions/logs/read.go": "394465cea6dc558dc952506c2c50dbf4792fa408cd4a11cfb8c8f16c805e06b3",
+      "backend/internal/modules/functions/migrations/007_lease_log_closure.sql": "2666bb21d4b1e0f1fa7051f263f8eeb82cad36dec374afd3361f5ab8ae3fd454"
+    },
+    "reviewer_fixture_sha256": {
+      "backend/internal/modules/functions/logs/review_test.go": "7b564be402e3bf8fa86443f791984cecf39994f19654cb7b3b7ba1ad3afa63fc"
+    },
+    "validation": [
+      {
+        "command": "go test -race -count=1 -json ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+        "passed_cases": 53,
+        "packages": {
+          "logs": 27,
+          "migrations": 26
+        },
+        "independent_reviewer_fixtures_included": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "log": ".run/functions/logs-review-corrections-final.jsonl"
+      },
+      {
+        "command": "go vet ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+        "exit_code": 0
+      }
+    ],
+    "history": [
+      {
+        "log": ".run/functions/logs-author.jsonl",
+        "issue": "author execution fixture reused int/bigint SQL parameter; corrected distinct casts; not runtime proof"
+      },
+      {
+        "log": ".run/functions/logs-author-final.jsonl",
+        "failed_test": "TestUsageUpgradeDoesNotInventHistoricalAccounting",
+        "issue": "root-owned test assumed005 last; root corrected by migration name, final combined rerun passes"
+      },
+      {
+        "log": ".run/functions/log-reader-review-findings.jsonl",
+        "findings": [
+          "LR01 resource/lease before quota lock inversion",
+          "LR02 parent-only index filter hides mislabelled physical stream"
+        ],
+        "author_correction_status": "resubmitted; reviewer fixture unchanged"
+      }
+    ],
+    "historical_checkpoint": {
+      "schema": "superso.functions.author-evidence/1",
+      "task": "M16/M36/M61 native log read foundations +007",
+      "status": "approval",
+      "author": "sdk",
+      "independent_approval": false,
+      "independent_reviewer": "pending root assignment",
+      "updated_at": "2026-12-11T21:09:37.363462+00:00",
+      "source_sha256": {
+        "backend/internal/modules/functions/logs/README.md": "23a36eb9d1b4045336f060d08f302baaca11b42e9c6cb10740aaef06e44b1d46",
+        "backend/internal/modules/functions/logs/history.go": "14f5b27b2ecf67edc2c25155cf7f517d74530801ff583b4129ead381398c09e9",
+        "backend/internal/modules/functions/logs/logs_test.go": "12350b9073cce85e054de9662f66096b0493a07d96e641ea8bcfae69dd5d4317",
+        "backend/internal/modules/functions/logs/model.go": "1cfbddd3cd347bc515475b11b6a43c6113d8f1757fe4b4ae9f1febe56818b5e9",
+        "backend/internal/modules/functions/logs/read.go": "394465cea6dc558dc952506c2c50dbf4792fa408cd4a11cfb8c8f16c805e06b3",
+        "backend/internal/modules/functions/migrations/007_lease_log_closure.sql": "2666bb21d4b1e0f1fa7051f263f8eeb82cad36dec374afd3361f5ab8ae3fd454"
+      },
+      "validation": [
+        {
+          "command": "go test -race -count=1 -json ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+          "passed_cases": 46,
+          "packages": {
+            "logs": 20,
+            "migrations": 26
+          },
+          "failed": 0,
+          "skipped": 0,
+          "exit_code": 0,
+          "log": ".run/functions/logs-migrations-author-freeze.jsonl"
+        },
+        {
+          "command": "go vet ./internal/modules/functions/logs ./internal/modules/functions/migrations",
+          "exit_code": 0
+        }
+      ],
+      "evidence_boundary": "real owned disposable PostgreSQL + native ledger; Reader is trusted custody mock, no host/source/runtime/provider/stage execution",
+      "history": [
+        {
+          "log": ".run/functions/logs-author.jsonl",
+          "issue": "author execution fixture reused int/bigint SQL parameter; corrected distinct casts; not runtime proof"
+        },
+        {
+          "log": ".run/functions/logs-author-final.jsonl",
+          "failed_test": "TestUsageUpgradeDoesNotInventHistoricalAccounting",
+          "issue": "root-owned test assumed005 last; root corrected by migration name, final combined rerun passes"
+        }
+      ],
+      "open_gates": [
+        "root registration007 after independentSQL review",
+        "M16/M36/M61 nativeHTTP query/auth/no-store assembly",
+        "actual current-custody same-tx Reader",
+        "W03 writer redaction/body/stream/rate/sequence/closedlease enforcement",
+        "workerengine closure persistence and unknown-history reconciliation",
+        "retention proof/omission metadata/scheduling",
+        "qualifiedhost/runtime/Development/Staging/crossSDK/end-to-end acceptance"
+      ],
+      "defensive_limits": {
+        "metadata_history_rows": 10000,
+        "chunk_bytes": 65536,
+        "retained_stream_bytes_per_lease": 1048576,
+        "sequence_max_exact_json_integer": 9007199254740991,
+        "page_limit_max": 100,
+        "context_seconds": 10,
+        "sql_lock_statement_seconds": 3
+      }
+    }
+  }
+}

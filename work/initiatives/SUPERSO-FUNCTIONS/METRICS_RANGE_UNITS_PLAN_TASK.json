@@ -1,0 +1,37 @@
+{
+  "id": "IMP09-DG06-METRICS-RANGE-UNITS-PLAN",
+  "status": "blocked",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "METRICS_RANGE_UNITS_PLAN_TASK.json",
+    "NEW METRICS_RANGE_UNITS_PLAN.md",
+    "NEW METRICS_RANGE_UNITS_PLAN.json"
+  ],
+  "scope": "Read-only exact M57/M58 range and usage/metrics units mapping; propose narrow frontend scope before code",
+  "restrictions": [
+    "Only expressly released analytics/Operations/service/canonical files",
+    "No tests/backend edits/provider/network or held scope",
+    "No concurrent Configuration/Lifecycle reads"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "blocked",
+      "at": "2026-12-12T15:46:20.445269+00:00",
+      "decision": "Rootproposalread abortedbeforedispatch unknownreason; independentreadreview unresolved, noretry/alternate retrieval"
+    }
+  ],
+  "independent_reviewer": "root pending",
+  "updated_at": "2026-12-12T15:46:20.445269+00:00",
+  "outputs": [
+    "METRICS_RANGE_UNITS_PLAN.md",
+    "METRICS_RANGE_UNITS_PLAN.json"
+  ],
+  "decision": "Root design decision required; implementation/source release waits current DG04 capture",
+  "blockers": [
+    "METRICS_PLAN_READ_BOUNDARY.json"
+  ],
+  "next_action": "Retainauthorproposal; no rootapproval/sourceimplementation basedonunobtainedreview; continue unrelatedpermittedwork"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "ACT-SW01-WORKER-CONTROL-LIFECYCLE",
+  "status": "approval",
+  "scope": [
+    "backend/internal/modules/functions/workerapi/lifecycle.go",
+    "backend/internal/modules/functions/workerapi/lifecycle_test.go"
+  ],
+  "acceptance": "Explicit owned private listener, complete injected backends, verified mTLS with fixed configuration, bounded graceful shutdown, fail closed on missing config or failed serve. No credential/DB discovery or standalone daemon.",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:01:27.528346+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:01:27.528346+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T15:04:00.266802+00:00"
+    ]
+  ],
+  "updated_at": "2026-12-14T15:06:19.493472+00:00",
+  "source": {
+    "backend/internal/modules/functions/workerapi/lifecycle.go": "5c0046c947dfabb3eae6a1a3e93829d014243921cbd5ebc2d2c2091ec7aff6ba",
+    "backend/internal/modules/functions/workerapi/lifecycle_test.go": "7aba52e0a251bb1ccb4cc669b864c9cdbb739084172e1583f274c3c3e26ef70c"
+  },
+  "tests": "standalone pinned gofmt parsed final source. Authored Go tests not run.",
+  "review": "REVIEW-WORKER-CONTROL-CORRECTED.md",
+  "coverage_review": "REVIEW-WORKER-CONTROL-COVERAGE.md",
+  "verification": "Static pass. Go compile/tests and live control listener remain open."
+}

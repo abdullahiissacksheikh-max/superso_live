@@ -1,0 +1,12 @@
+import {createRequire} from 'node:module';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const here=dirname(fileURLToPath(import.meta.url)),frontend=resolve(here,'../..'),root=resolve(frontend,'..');
+const toolPath=process.env.UI_TOOLS??resolve(root,'.run/ui-tools/node_modules');
+const req=createRequire(resolve(toolPath,'package.json')),esbuild=req('esbuild');
+const work=resolve(root,'.run/programmable-ui');mkdirSync(work,{recursive:true});
+await esbuild.build({entryPoints:[resolve(here,'ui.test.tsx')],outfile:resolve(work,'ui.test.mjs'),bundle:true,platform:'node',format:'esm',jsx:'automatic',nodePaths:[resolve(frontend,'node_modules')],external:['node:*'],plugins:[{name:'dashboard-test-mocks',setup(b){b.onResolve({filter:/services\/api$/},()=>({path:resolve(here,'mockApi.ts')}));b.onResolve({filter:/store\/authStore$/},()=>({path:resolve(here,'mockAuth.ts')}));b.onResolve({filter:/layouts\/AppLayout$/},()=>({path:resolve(here,'mockLayout.tsx')}));}}]});
+writeFileSync(resolve(work,'setup.mjs'),`import {createRequire} from 'node:module';const {JSDOM}=createRequire(${JSON.stringify(resolve(toolPath,'package.json'))})('jsdom');const dom=new JSDOM('<html><body></body></html>',{url:'http://localhost/'});for(const k of ['window','document','navigator','HTMLElement','Element','Node','Event','MouseEvent','HTMLInputElement'])Object.defineProperty(globalThis,k,{value:dom.window[k],configurable:true});globalThis.IS_REACT_ACT_ENVIRONMENT=true;`);
+const r=spawnSync(process.execPath,['--import',pathToFileURL(resolve(work,'setup.mjs')).href,'--test','--test-force-exit',resolve(work,'ui.test.mjs')],{stdio:'inherit'});process.exit(r.status??1);

@@ -1,0 +1,42 @@
+{
+  "variants": [
+    {
+      "flag": "true",
+      "exit": 0
+    },
+    {
+      "flag": "false",
+      "exit": 0
+    }
+  ],
+  "typescript_exit": 0,
+  "before": {
+    "frontend/src/components/functions/TriggerRemoval.tsx": "8779c5c869ddf1708356b09809fee46439e3db6299cd79895e9e4c79433d834b",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "72392b60453f413110cf858ecaf0c20cf6f573b9f482c47ab4d3916b0c011370",
+    "frontend/tests/functions/trigger-removal.test.tsx": "5325452c8bbc4438764cafc6803679d776687af23d6745a8a4a80faa3958d6c1",
+    "frontend/src/components/functions/shared.tsx": "cd255bae459007f713d0b6a4a430f0f05106f12d8ab3d4f4f3e16f8836b6ff64"
+  },
+  "after": {
+    "frontend/src/components/functions/TriggerRemoval.tsx": "8779c5c869ddf1708356b09809fee46439e3db6299cd79895e9e4c79433d834b",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "72392b60453f413110cf858ecaf0c20cf6f573b9f482c47ab4d3916b0c011370",
+    "frontend/tests/functions/trigger-removal.test.tsx": "5325452c8bbc4438764cafc6803679d776687af23d6745a8a4a80faa3958d6c1",
+    "frontend/src/components/functions/shared.tsx": "cd255bae459007f713d0b6a4a430f0f05106f12d8ab3d4f4f3e16f8836b6ff64"
+  },
+  "stable": true,
+  "author": "root",
+  "updated_at": "2026-12-12T17:05:17.407109+00:00",
+  "scope": "Default-disabled M43/M46 removal controls; qualification flag true in synthetic tests only",
+  "mocked_pass": 6,
+  "failures_preserved": [
+    {
+      "capture": "initial-true.tap",
+      "pass": 4,
+      "fail": 1,
+      "correction": "Busy Modal confirm text becomes Processing; corrected fixture selector only, no product change"
+    }
+  ],
+  "limitations": [
+    "No backend/API/browser/provider/producer/scheduler activation or real-stage acceptance",
+    "Existing mutation qualification gate remains false by default; compile-time flag is not evidence of producer qualification"
+  ]
+}

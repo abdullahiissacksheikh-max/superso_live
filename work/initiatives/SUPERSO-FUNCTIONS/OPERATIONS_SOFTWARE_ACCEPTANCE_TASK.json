@@ -1,0 +1,49 @@
+{
+  "id": "A13-OPERATIONS-SOFTWARE-ACCEPTANCE",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval: targeted source inventory/native guarded oracle contract submitted, no operational action",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:37:32.734898+00:00",
+      "reviewer": "/root",
+      "scope": "documentation contract only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:37:32.734898+00:00",
+      "scope": "Reviewed documentation deliverable only, not proposed oracle implementation or operation"
+    }
+  ],
+  "author": "build_recovery",
+  "scope": [
+    "NEW OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md",
+    "own task/evidence only"
+  ],
+  "acceptance": [
+    "Targeted actual maintenance primitive inventory and precise missing software seams",
+    "Standalone native guarded published-orphan oracle contract and disjoint ownership proposal",
+    "Software vs host qualification vs restricted composition distinguished; no operation executed"
+  ],
+  "dependencies": [
+    "Permitted gateway cleanup/reconcile, accounting reconcile, deletion cleanup, control retention and metadata/schema only"
+  ],
+  "restrictions": [
+    "No held assembly/W10/proof/sourceguard/Authcandidate or heldoutput access",
+    "No tests/host/provider/cleanup/deletion/PG/network/runtime/crypto operations"
+  ],
+  "updated_at": "2026-12-12T12:37:32.734898+00:00",
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/OPERATIONS_SOFTWARE_ACCEPTANCE_EVIDENCE.json"
+  ],
+  "implementation_evidence": [
+    "work/initiatives/SUPERSO-FUNCTIONS/OPERATIONS_SOFTWARE_ACCEPTANCE_EVIDENCE.json"
+  ],
+  "next_action": "Writer/obligation audit active; oracle software release requires exact supported source scope and independently reviewed lock completeness",
+  "blockers": [],
+  "independent_reviewer": "/root",
+  "review_evidence": "REVIEW-OPERATIONS-SOFTWARE-ACCEPTANCE.json"
+}

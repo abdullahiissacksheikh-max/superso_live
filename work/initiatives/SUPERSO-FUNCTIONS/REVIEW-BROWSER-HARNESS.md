@@ -1,0 +1,9 @@
+# Browser harness scope review
+
+Reviewer: root. Pure harness/contract checks passed; actual browser acceptance remains BLOCKED/UNVERIFIED. Initial four contract methods and four event methods passed, then BRC01 correction independently passed five browser methods (including four mocked process paths) and four preserved event methods. Node syntax passed. No browser launch was repeated during review.
+
+Reviewed strict bounded anonymous input, loopback origins, generated identity-only login, no dotenv/owner browser profile, existing Chrome with sandbox enabled, fresh cookie context, blocked external requests and parent localhost-only OS sandbox. Reports are whitelisted case names/counters only, with no credentials, traces, screenshots or exception payloads. Parent uses a timeout/bounded stdout and closes its own pipes. BRC01 corrected owned Node process-group TERM/KILL cleanup and write/timeout/report failure handling.
+
+Important remaining boundary: pinned Playwright launches Chrome detached on this host. Node-group cleanup alone does not prove forced cleanup of a distinct Chrome group when Node crashes before its normal browser.close. No complete descendant cleanup guarantee is approved. Actual initial Chrome launch failed OS_PERMISSION with unknown subcause before any browser case; Staging browser did not start. No sandbox relaxation, unsandboxed retry or profile reuse occurred. Full browser lifecycle/visual/accessibility/state checks remain unresolved until an authorized compatible browser environment and complete ownership supervision are qualified. This review does not turn mocked cleanup or pure contract checks into live browser proof.
+
+Root later added a separate restricted-regression selection boundary to the shared harness. That delta requires independent review and does not alter this limited browser assessment. The two separate restricted verifications remain unresolved without retry, rephrasing, reassignment or reconstruction.

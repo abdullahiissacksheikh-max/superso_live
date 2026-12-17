@@ -1,0 +1,46 @@
+{
+  "decision": "SCOPED_PASS",
+  "archive_sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+  "archive_bytes": 314136,
+  "members": 721,
+  "content_bytes": 1500977,
+  "source_count": 189,
+  "tool_files": 132,
+  "library_resolution": [
+    179,
+    46
+  ],
+  "test_resolution": [
+    182,
+    46
+  ],
+  "mock_counts": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "frozen_run_artifacts_checked": 1119,
+  "validator_sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+  "metadata_summary_failure_preserved": true,
+  "archive_expected_member_hashes_equal": true,
+  "encoding_metadata_equal": true,
+  "no_extract_or_SDK_rerun": true,
+  "reviewer": "qa_recovery",
+  "review_scope": "Actual author compile/mock/pack evidence review plus separately authorized independent new npm archive in-memory structural/member-hash validation",
+  "author_evidence_sha256": "e59254f66f07e90aeb7b4a6a157ffb2de689b8f68756eba0152ebc398ed26829",
+  "author_run": ".run/functions/sdk-current-source-d046cjo3",
+  "exact_plan_source_allowlist_equal": true,
+  "source_tool_modes_equal": true,
+  "stage_configs_finite_and_types_empty": true,
+  "findings": [],
+  "execution": "Only reviewed validator and standard-library metadata/hash operations; no extraction, staging, SDK/compiler/test rerun, SDK JS load, npm/network/publish or held work. Validator child wrapped exact installed OS profile.",
+  "limits": [
+    "Existing seven mocks are recorded author execution, not independently rerun.",
+    "Profile wrapping/clean environment and Node identity reconciled from command/ledger evidence; no new network-denial exercise or external binary qualification.",
+    "Private npm0.5.2 artifact only; no current Flutter/coordinatedSDK/browser/framework/platform/device/stage/runtime/publication/full17task acceptance.",
+    "Single archive encoding metadata inspected; no repeat-build reproducibility claim."
+  ]
+}

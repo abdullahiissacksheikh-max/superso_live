@@ -1,0 +1,62 @@
+{
+  "task": "IMP08-AUTH-SUBJECT-NATIVE",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T10:38:19.544703+00:00",
+  "decisions": "work/initiatives/SUPERSO-FUNCTIONS/AUTH_SUBJECT_METADATA_DECISIONS.json",
+  "scope": "Unregistered native supplied-TX Check/Read/Snapshot reader only; no broker Runtime/action registration",
+  "source_sha256": {
+    "backend/internal/modules/auth/service/functions_subject_metadata.go": "d7c79ab681f10178be866780c770a19b8ed9abd38c1e7992f42fe370f6e250ed",
+    "backend/internal/modules/auth/service/functions_subject_metadata_test.go": "dae69debdaa93dab9b40e4891f0e1798aefb9421a9eea12c4c7a07adb034722d"
+  },
+  "verification": {
+    "test_pass": 50,
+    "test_fail": 0,
+    "test_skip": 0,
+    "race_exit": 0,
+    "package_pass": true,
+    "source_unchanged": true,
+    "vet": "Not run; explicit -vet=off exact allowlist under current restrictions"
+  },
+  "command": "go test -vet=off -race -count=1 -json ./internal/modules/auth/service -run ^TestFunctionsSubjectNative",
+  "capture": ".run/functions/auth-subject-native-author/race-frozen.jsonl",
+  "source_before": ".run/functions/auth-subject-native-author/source-frozen-before.json",
+  "source_after": ".run/functions/auth-subject-native-author/source-frozen-after.json",
+  "preserved_failed_captures": [
+    ".run/functions/auth-subject-native-author/race-initial.jsonl",
+    ".run/functions/auth-subject-native-author/race-corrected.jsonl"
+  ],
+  "fixture_corrections": [
+    "Apply actual Auth001-004 then Extauth004 then remaining Auth migrations because auth005 alters auth_otps",
+    "Use native-storable2048B public_id over64B boundary;1MiB fixture was rejected by native BTree index before reader, no index/constraint disabled"
+  ],
+  "guarantee_boundary": {
+    "reader": "scope application/caller/nonzero IDs/known env syntax; actual active native project+environment/admin/user with model.IdentityVerifiedSQL; bounded explicit id/public_id projection; SQL-only bounded current snapshot",
+    "runtime_required": "Actual original key+subject/application actor/current tenant/config/grants/lease before+after sameTX; reader scope not standalone credential; Database pointer not proof arbitraryTx ownership",
+    "replay": "Check eligibility ignores changed public_id; Snapshot per-current-TX guard excludes no authorization check but is not semantic operation identity; historical original encrypted projection may replay after current checks",
+    "privacy": "No full AuthUser or contact/name/provider/role/rawmetadata/password/token selected or returned. Provider-sensitive verification evaluated inside SQL only. Identifiers linkable personal data."
+  },
+  "tests": [
+    "Native restricted SQL column role permits reader but not full user row",
+    "Provider-sensitive email/phone/Google/Facebook active and unverified cases",
+    "Actual project environment mismatch/relabel, foreign project/user, user move, status/archive/admin fences",
+    "NULL and empty preserved; UTF8 byte limits; Cc/Cf/Zl/Zp denial; no trim/normalization; encoded output512B",
+    "Current alias snapshot changes incl bounded-invalid/oversize marker; old detached projection retained; current committed disable denied",
+    "Missing/malformed scope, owner/trigger/service/no subject/key/project, nil DB/Tx/receiver and canceled context"
+  ],
+  "infrastructure": "Self-owned disposable PG via current first-party testutil with child LC_ALL=C; synthetic data and scopes. No API/provider/login/billing/network call. Runtime qualifiers not exercised.",
+  "independent_review": {
+    "reviewer": "pending root assignment",
+    "decision": "open; no self-approval"
+  },
+  "remaining_gates": [
+    "Independent candidate reader review",
+    "Actual current Runtime/adapter sameTX seam and exact action/schema/grant integration not implemented by this slice",
+    "Canonical six-action allowlist unchanged; no fullAuth/broker/runtime/stage acceptance"
+  ],
+  "restrictions": [
+    "No H01 auth retries",
+    "No W10/nativeassembly/blocked source-bound or vet checks",
+    "No broad ./.../provider/sharedDB/Production activity"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-HELPER-REVIEW",
+  "status": "done",
+  "assigned_specialist": "root-independent-review",
+  "author": "qa_recovery",
+  "scope": "Five-plus-one assembly diff, test preparation helper, exact pure-jsdom policy; synthetic helper tests and parse-only Node check, no App/SDK or real staging execution",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:29:58.571434+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:29:58.571434+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:45:43.431964+00:00",
+      "decision": "Root cold review completed; source-static App review separately accepted, concrete workflow release recorded by author task"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Bounded helper and concrete stage verification only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Bounded helper and concrete stage verification only"
+    }
+  ],
+  "requirements": [
+    "New assembler only exactfiveproduction+one test and caps/pins preserved",
+    "Test helper failclosed transport before SDK import, staged bundle input binding and pinned pureJSdom policy",
+    "Independent synthetic helper cases, exact source/hash invariance, no imports/execution of App/SDK/native tools"
+  ],
+  "next_action": "Continue separate actual environment, browser, runtime, coordinated release and client qualification gates",
+  "updated_at": "2026-12-12T17:58:25.773729+00:00",
+  "cold_synthetic_evidence": {
+    "python_distinct": 23,
+    "node_primitive_distinct": 4,
+    "syntax_check": 0,
+    "run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+    "scope": "First-party synthetic helpers only; no App/SDK execution in these checks",
+    "report_write": "Separate report command was not dispatched; no report file claimed"
+  },
+  "independent_reviewer": "root",
+  "independent_review": "EXTERNAL_REACT_FLOW_CASE9_INDEPENDENT_REVIEW.json",
+  "accepted_scope": "Bounded helper and concrete stage verification only",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

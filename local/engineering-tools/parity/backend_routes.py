@@ -214,22 +214,28 @@ class Backend:
         main_go = main_go.resolve()
         pkg = self.package(main_go.parent)
         src = strip_comments(main_go.read_text())
-        calls = re.findall(r'^\s*(\w+)\.(Register\w*)\(\s*app\s*,', src, re.M)
+        # Follow /v1 subrouters too. Leave dashboard and private routers out.
+        roots = {'app': ''}
+        roots.update(re.findall(r'^\s*(\w+)\s*:=\s*app\.Group\("(/v1(?:/[^"]*)?)"\)', src, re.M))
+        calls = [(alias, fn, roots[var]) for alias, fn, var in
+                 re.findall(r'^\s*(\w+)\.(Register\w*)\(\s*(\w+)\s*,', src, re.M)
+                 if var in roots]
         if not calls:
             raise ParseError('no SDK registrars found in main.go')
         self.registrars = []
-        for alias, fn in calls:
+        for alias, fn, prefix in calls:
             d = self.import_dir(pkg, main_go, alias)
             other = self.package(d)
             if fn not in other.funcs:
                 raise ParseError(f'{alias}.{fn} not found in {d}')
             func = other.funcs[fn]
             self.registrars.append(f'{alias}.{fn} ({func.file.relative_to(self.root)})')
-            env = {func.params[0][0]: ('router', '')}
+            env = {func.params[0][0]: ('router', prefix)}
             self.exec_func(other, func, env)
         # Direct registrations on app inside main.go itself.
         main = pkg.funcs.get('main')
         if main:
+            self.visited_files.add(main_go)
             self.exec_block(pkg, main, self.statements(main.body), {'app': ('router', '')}, main.body_offset, only_direct=True)
         return self.routes
 

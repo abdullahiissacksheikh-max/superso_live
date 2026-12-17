@@ -31,7 +31,7 @@ func (h *IntegrationHandler) ListIntegrations(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	integrations, err := h.svc.ListIntegrations(c.Context(), projectID, developerID)
+	integrations, err := h.svc.ListIntegrations(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -53,7 +53,7 @@ func (h *IntegrationHandler) GetIntegration(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid integration provider")
 	}
 
-	i, err := h.svc.GetIntegration(c.Context(), projectID, developerID, provider)
+	i, err := h.svc.GetIntegration(c.UserContext(), projectID, developerID, provider)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -79,7 +79,7 @@ func (h *IntegrationHandler) UpsertResend(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	i, err := h.svc.UpsertResend(c.Context(), projectID, developerID, &req)
+	i, err := h.svc.UpsertResend(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -105,7 +105,7 @@ func (h *IntegrationHandler) UpsertAfricasTalking(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	i, err := h.svc.UpsertAfricasTalking(c.Context(), projectID, developerID, &req)
+	i, err := h.svc.UpsertAfricasTalking(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -123,7 +123,7 @@ func (h *IntegrationHandler) VerifyHormuud(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	i, err := h.svc.VerifyHormuud(c.Context(), projectID, developerID)
+	i, err := h.svc.VerifyHormuud(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -149,7 +149,7 @@ func (h *IntegrationHandler) UpsertHormuud(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	i, err := h.svc.UpsertHormuud(c.Context(), projectID, developerID, &req)
+	i, err := h.svc.UpsertHormuud(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -175,7 +175,7 @@ func (h *IntegrationHandler) UpsertGoogleIntegration(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	i, err := h.svc.UpsertGoogleIntegration(c.Context(), projectID, developerID, &req)
+	i, err := h.svc.UpsertGoogleIntegration(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -201,7 +201,7 @@ func (h *IntegrationHandler) UpsertFacebookIntegration(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	i, err := h.svc.UpsertFacebookIntegration(c.Context(), projectID, developerID, &req)
+	i, err := h.svc.UpsertFacebookIntegration(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -223,7 +223,7 @@ func (h *IntegrationHandler) DeleteIntegration(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid integration id")
 	}
 
-	if err := h.svc.DeleteIntegration(c.Context(), projectID, developerID, integrationID); err != nil {
+	if err := h.svc.DeleteIntegration(c.UserContext(), projectID, developerID, integrationID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "integration deleted", nil)

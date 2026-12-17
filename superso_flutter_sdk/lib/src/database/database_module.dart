@@ -68,7 +68,7 @@ DatabaseDocumentReference parseDocumentReference(String path) {
 /// Collections are also created implicitly on first document insert; this
 /// module is for explicit management. Exposed at `superso.database.collections`.
 class CollectionsModule {
-  /// Creates a collections module bound to [client].
+  /// Creates a collections module bound to `client`.
   const CollectionsModule(this._client);
 
   final SupersoHttpClient _client;
@@ -173,7 +173,7 @@ class CollectionsModule {
 /// subsequent operation is always the `docId` field of the returned document,
 /// never a value computed on the client.
 class DocumentsModule {
-  /// Creates a documents module bound to [client].
+  /// Creates a documents module bound to `client`.
   const DocumentsModule(this._client);
 
   final SupersoHttpClient _client;
@@ -360,7 +360,7 @@ DatabasePage<DatabaseDocument<Map<String, dynamic>>> toPage(
 /// Every terminal method ([get], [count], [exists]) issues the request through
 /// the shared client; the builder itself never constructs HTTP calls.
 class QueryBuilder {
-  /// Creates a builder scoped to [collection].
+  /// Creates a builder scoped to `collection`.
   QueryBuilder(this._client, this._collection);
 
   final SupersoHttpClient _client;

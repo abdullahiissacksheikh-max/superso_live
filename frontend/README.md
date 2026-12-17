@@ -40,3 +40,20 @@ and the same PostgreSQL `admins` accounts.
 
 See the [implementation and rollout report](../docs/internal/ADMIN_CONTROLLED_DEVELOPER_ACCESS_REPORT.md)
 for secure first-owner setup at `/admin/setup`, session behavior, and verification.
+
+## Disposable dashboard and SDK qualification
+
+Run the following command from the integration checkout root on macOS. The [stage fixture](../local/engineering-tools/qualify-stages.py) requires Go, local PostgreSQL tools, Node 20 or later, Dart, Chrome, sandbox-exec, installed frontend and SDK build dependencies, and locally cached npm and Dart dependencies. The [browser test](tests/dashboard-roles/verify.mjs) uses the locked Playwright Core package, installed offline in a fresh private directory.
+
+```sh
+env -i HOME="$HOME" PATH="$PATH" LC_ALL=C GOPROXY=off python3 -B local/engineering-tools/qualify-stages.py --sdk-applications --dashboard-roles
+```
+
+The opt-in runs the same backend binary with isolated development and staging databases. Both use synthetic projects with the development project environment. The frontend is built from the checked-out source with a relative API URL and the Functions UI enabled. The browser uses separate contexts for an anonymous visitor, a platform administrator, and two developers. Browser logins travel through a private pipe. The runner blocks external network traffic and retains fixed check labels and hashes in the JSON report.
+
+- The visitor is redirected to sign in. The administrator sees the fixture developers. Developers cannot open the administration UI, list developers through the API, or read the other developer's project. A cross-project rule write must fail and leave the target unchanged.
+- Each SDK first prepares its own management plan. The parent checks its project, digest, scope and command set. The developer leaves without approving, returns, acknowledges by keyboard, and confirms the exact plan. The SDK applies it separately. The existing owner checks for deletion, restoration and reopening remain in place.
+- Both developers change their own shared collection's update permission from authenticated to denied, save and reload the draft, activate it, and verify it after reload. They create and reload a legacy index definition. The Functions screen must report no qualified runtime and disable creation.
+- The JavaScript and Dart clients independently verify that a signed-in reader can still read, both an authenticated update and a guest read receive HTTP 403, and the original document is unchanged. The normal cross-stage session and restore checks run afterward.
+
+The expected successful run reports 132 checks. Desktop light and narrow dark browser contexts cover these workflows. Leaving the confirmation page tests non-approval. It does not cancel an applied operation. The index check covers saved metadata. Physical index creation, real devices, live provider calls, worker execution and shared-stage qualification require separate evidence.

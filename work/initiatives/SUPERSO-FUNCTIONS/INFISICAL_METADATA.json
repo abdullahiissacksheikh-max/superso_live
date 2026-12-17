@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-12-11T16:18:06.919683+00:00",
+  "project_id": "87ce25b8-d9b0-44f9-b212-4fb14d11f9b4",
+  "project_name": "Superso Live",
+  "project_slug": "superso-live-1-r0-l",
+  "verified_environment_slugs": [
+    "dev",
+    "staging",
+    "prod"
+  ],
+  "authentication": "Explicit existing authenticated login profile; inherited generic TOKEN isolated only in child process under current owner authorization. Global credentials unchanged.",
+  "initial_failures": [
+    "Inherited TOKEN produced auth_required403",
+    "Guessed superso-live slug returned404; actual project discovered through metadata list"
+  ],
+  "secret_reads": 0,
+  "credential_changes": 0,
+  "production_secret_reads": 0,
+  "limits": "Metadata authentication is not scoped secret-read authorization or stage isolation qualification"
+}

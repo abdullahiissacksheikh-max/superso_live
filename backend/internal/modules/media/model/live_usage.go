@@ -26,7 +26,8 @@ type LiveUsage struct {
 	TotalBandwidthBytes int64 `db:"total_bandwidth_bytes" json:"total_bandwidth_bytes"`
 
 	// Health
-	TotalErrors int64 `db:"total_errors" json:"total_errors"`
+	TotalErrors          int64 `db:"total_errors"           json:"total_errors"`
+	TotalDroppedPackets  int64 `db:"total_dropped_packets"  json:"total_dropped_packets"` // F03/F07
 
 	UpdatedAt time.Time `db:"updated_at" json:"updated_at"`
 }

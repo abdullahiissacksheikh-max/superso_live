@@ -1,0 +1,129 @@
+{
+  "id": "WORKER-CONTROL-CONFIG",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    {
+      "status": "approval",
+      "decision": "Puredecoder+synthetictests frozen for independent source review; only standalonegofmt, no activation/execution",
+      "at": "2026-12-14T15:48:47.009765+00:00"
+    },
+    {
+      "status": "in-progress",
+      "decision": "Correct64bytecredentialbound/casefolduniqueness and isolatedkeyID/countboundary assertions; noexecution"
+    },
+    {
+      "status": "approval",
+      "decision": "64bytebasename/casefolduniqueness/keyIDalphabet corrections plus3isolatedauthoredcases frozen; noexecution",
+      "at": "2026-12-14T15:51:09.369008+00:00"
+    }
+  ],
+  "ownership": [
+    "NEW backend/internal/modules/functions/workerconfig/control_config.go",
+    "NEW backend/internal/modules/functions/workerconfig/control_config_test.go",
+    "WORKER_CONTROL_CONFIG_TASK.json"
+  ],
+  "scope": "Pure bounded closed data-only config decoder derived from inert worker-control example; no activation/env/files/credentials/network",
+  "acceptance": [
+    "Numeric private/loopback address, explicitboundedport",
+    "Nonproduction inertstageonly, exactsafeTLS/registry/denyflags and basename refs",
+    "Duplicate/unknown/missing/null/placeholders denied; explicitpoollimits",
+    "Synthetic tests authored, independent source review; no held workerconfig verification"
+  ],
+  "verification": {
+    "standalone_pinned_gofmt": "exit0 exactly2newownedGo files aftercorrection",
+    "Go_module_compile_tests_vet": "NOT_RUN",
+    "held_workerconfig_acceptance": "UNRESOLVED, not retried",
+    "runtime_files_env_credentials_network_DB": "NOT_ACCESSED"
+  },
+  "independent_reviewer": "root",
+  "template_sha256": "3480fc34ed16ec5b97f1b63fbdaee590b1ff88b15f341cdf31d4b4f3f6e9388c",
+  "source_freeze": {
+    "backend/internal/modules/functions/workerconfig/control_config.go": {
+      "sha256": "dd1514d829c17868d589e0d2468300e2039051c87bcf0d61ba15217126d3f03f",
+      "bytes": 11472,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/workerconfig/control_config_test.go": {
+      "sha256": "bc32d0574db90736024fefb8e1ab9ff86e7dd0b94413365f9622a574e738df9d",
+      "bytes": 11155,
+      "mode": 420
+    }
+  },
+  "authored_test_methods": 11,
+  "authored_test_names": [
+    "TestControlConfigPureDisabledPositive",
+    "TestControlConfigAllFieldsExplicitRequired",
+    "TestControlConfigUnknownDuplicateAndAliases",
+    "TestControlConfigNumericPrivateListenOnly",
+    "TestControlConfigNonproductionAndUnsafeFlagsDenied",
+    "TestControlConfigBasenamesAndPlaceholdersOnly",
+    "TestControlConfigExplicitResourceAndReplayLimits",
+    "TestControlConfigJSONBoundsAndEncoding",
+    "TestControlConfigCredential64ByteBoundAndCaseFoldCollisions",
+    "TestControlConfigDedicatedKeyIDAlphabetAndLength",
+    "TestControlConfigEveryIntegerBoundRejectsNumericOverflow"
+  ],
+  "schema_decision": {
+    "schema": "superso.functions.worker-control-config/1",
+    "required_status": "DISABLED_DATA_ONLY_PENDING_BOOTSTRAP",
+    "purpose": "Pure bounded data only; template plan is not silently accepted/rendered/activated",
+    "stage": "Only development/staging; inert declaration, not actual environment authorization",
+    "listen": "Canonical numeric RFC1918/IPv6ULA/loopback only, no DNS/zone/mappedIPv4/wildcard/linklocal/public; integerport1024..65535",
+    "references": "ASCII alnum-leading simple basenames1..64bytes, no paths/traversal/placeholders/options; credential/reference names distinct under ASCII casefold for case-insensitive filesystems",
+    "stage_refs": "expected_target_record = worker-control-<stage>-database-target.json; role_policy_ref = worker-control-<stage>-role-policy.json; contents/authority must be checked later",
+    "security_flags": "ExactTLS1.3/verifiedclientcertificate/registryfunctions_workers+leafDERidentity/currentrevocation/REFUSE_CLAIMS_AND_SUCCESS; migrations/keyreuse/publicproxy must explicitfalse; health remains pendingmarker notroute",
+    "limits": "Requiredbuild/execution/readiness integer0..64 each/sum<=64; replaywindowinteger1..60; no defaultqualification orpositivecapacityinferred",
+    "parser": "Input1..16384B validUTF8; tokenbudget256/depth8; exactclosedcase-sensitive requiredkeys allobjects includingfalse/zero; duplicates/aliases/unknown/missing/null/multipleJSON/nonASCII/control/placeholdersdenied; no partialvalueonerror",
+    "required_interfaces": "Exact5namesset Cipher/Qualifications/Assignments/Successes/Teardown, no duplicates; names notproofinterfacesinstalled",
+    "dedicated_key_id": "Independent1..64byte [A-Za-z0-9_-] alphabet, includingleadingunderscore/hyphen; no basename/dot rule reuse; placeholdersstilldenied"
+  },
+  "template_migration": [
+    "Leave config/functions/worker-control.example.json unchanged and inert. Existing schema worker-control-plan/1 and DISABLED_UNRENDERED_TEMPLATE_PENDING_CLI are intentionally rejected.",
+    "A future separately reviewed renderer must emit new configschema and disabledstatus, explicitly replace stage/IP/keyID placeholders, and convert port stringplaceholder to JSONinteger. No decoder environment substitution.",
+    "Replace @CREDENTIALS_DIRECTORY@/file paths with simplebasenames; later private bootstrap binds these to a verified protecteddirectory. No directory selection/pathresolution in decoder.",
+    "ExpectedDBtarget/rolepolicy refs become exactstage-bound basenames; signedreceiptindex also safe basename. Actualreference contents/signatures/nativeauthority and leastprivilege isolation are mandatory futurechecks, not asserted by decode.",
+    "Limits/denyflags/interfaces remain explicit; zero slots are retained as disabled data. Ports below1024 require new reviewed schema decision, not silent fallback.",
+    "No CLI/server/main/registration, TLSloading, DBconnection/migration, proxy, pool, secret/key load or qualification is installed."
+  ],
+  "open_integration_dependencies": [
+    "Independent source/security review and separately authorized puredecoder checks remain pending",
+    "Held workerconfig verification/module/compiler/tests and all prior holds remain unresolved",
+    "Protectedrenderer/credentialdirectory/fileownership/noalias loader/reference signature and DBtarget/rolepolicy validator",
+    "Currentnativekey/registry/revocation/interfacequalification/bootstrap wiring and owner-approved environment release",
+    "No currentHTTPhealthroute or installedservice/daemon; actualsoftware/runtime/stage/release gates remain open"
+  ],
+  "next_action": "Independent root correctedsource review; no execution/activation approval implied",
+  "integration_correction_before": ".run/functions/worker-control-config-before-vam51avr",
+  "prior_source_freeze": {
+    "backend/internal/modules/functions/workerconfig/control_config.go": {
+      "sha256": "9004c46452708af3d093e5dc6659b0ffb368e1a526cfce77535bd3b1626c433e",
+      "bytes": 10768,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/workerconfig/control_config_test.go": {
+      "sha256": "c47159341636fbd99f7cf57bbccef2cbc3f9b27a16e187a443399aff8970b84d",
+      "bytes": 8540,
+      "mode": 420
+    }
+  },
+  "integration_correction": {
+    "original_snapshots": ".run/functions/worker-control-config-before-vam51avr",
+    "findings": [
+      "Credential/reference names max64bytes to match protectedreader",
+      "All filename/reference uniqueness uses ASCIIcasefold",
+      "DedicatedkeyID separate1..64 [A-Za-z0-9_-] predicate"
+    ],
+    "new_authored_methods": 3,
+    "assertions": [
+      "Eachvariablecredentialbasename64accepted65denied",
+      "Crosscategorycaseonlycollisionsdenied",
+      "KeyIDalphabet/lengthboundaries",
+      "All5integercount/port/replaybound endpoints, below/above, giantdigits/exponent/fractional tokens denied"
+    ],
+    "digit_review": "ExplicitGo int fields with JSONunmarshal rejects overflow/float/exponent; bounds port1024..65535, replay1..60, eachslots0..64 and totalsum<=64 (small bounded operands, nooverflow)",
+    "execution": "NOT_RUN exceptstandalone2ownedfilegofmt0",
+    "independent_review": "rootpending"
+  }
+}

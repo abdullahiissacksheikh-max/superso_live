@@ -1,7 +1,15 @@
 # Engineering rules for people and agents
 
 ## Start every session
-Read [PROJECT_INDEX](PROJECT_INDEX.md), [PROJECT_STATUS](PROJECT_STATUS.md), [ACTIVE_WORK](work/ACTIVE_WORK.md), [HANDOVER](work/HANDOVER.md) and the active task record. Inspect Git branch, status, recent commits and relevant diffs. Reconcile the checkpoint with reality.
+1. Confirm Git root is `~/Desktop/superso_live`; read this file and applicable agent instructions.
+2. Read [PROJECT_INDEX](PROJECT_INDEX.md), then [PROJECT_STATUS](PROJECT_STATUS.md).
+3. Find relevant [ACTIVE_WORK](work/ACTIVE_WORK.md), [HANDOVER](work/HANDOVER.md) and task record; inspect branch, status, recent commits and relevant diffs.
+4. Load only the relevant service, architecture, security, environment and [tool references](docs/engineering/tools/README.md); reconcile evidence with the checkpoint.
+5. Establish authorized scope and disjoint file ownership; register a new task as pending or resume its existing record before implementation.
+6. Execute the lifecycle below, verify, obtain independent review and update affected knowledge/handover. A short feature request still requires this startup sequence. This is a rule, not proof every AI client automatically loads it.
+
+## Documentation placement and protection
+Follow [documentation policy](docs/engineering/documentation-policy.md): search/update existing canonical knowledge before creating a file. New root Markdown needs documented justification and explicit owner approval unless required by an established convention. Use existing service/task/initiative/release categories. Protected knowledge and historical evidence must not be permanently deleted without separate explicit owner authorization. Safe moves require reference checks, preservation and disposition evidence; do not silently rewrite historical results. Run the read-only documentation checker before closing documentation changes. Policies/local validation are not remote CI enforcement.
 
 ## Workspace boundary (owner rule, 2026-12-04) — applies to Claude, Codex and every agent
 - `~/Desktop/superso_live` is the only active and authoritative Superso project. Work exclusively within it.
@@ -39,3 +47,12 @@ Infisical and testmail availability does not authorize secret retrieval or live 
 
 ## Mandatory product promotion workflow
 Every future product feature follows [the canonical SDLC and promotion gates](docs/engineering/sdlc.md#official-feature-and-update-workflow-owner-mission-2026-12-04): register the task and impact analysis → Development implementation and tests → same-candidate Staging E2E/regression/security and independent review → owner release approval → separately authorized Production deployment and smoke/monitoring. Record implementation, verification and deployment independently. No direct Production experimentation or silent Production fallback. Documentation-only tasks do not deploy; a documented rule is not automated enforcement.
+
+## Reuse authentication; assess both SDKs
+Every feature/fix/backend change records JS and Flutter SDK impact independently (no change/patch/minor/major) using [release rules](docs/operations/release.md#mandatory-sdk-impact-assessment). Reuse qualified GitHub/OIDC/publisher authentication; do not repeatedly log in or create credentials. Authentication never grants release/production/provider-cost authority. Production secret references and deployment privileges remain denied until separately scoped and qualified; never use owner fallback or global passwordless sudo.
+
+## Reuse established operational knowledge
+Discover indexed knowledge first; reuse established solutions; verify only changed/unresolved conditions; implement only genuine gaps. For an authorized Production release use the [authoritative Master Runbook](docs/operations/SUPERSO_PRODUCTION_INFRASTRUCTURE_MASTER_RUNBOOK.md) via the [operations index](docs/operations/README.md). Existing operator-driven deployment has historical success; unattended automation is separate. Do not investigate/rebuild the VPS or alter Miftax for routine Superso work. Reuse owner-described Infisical tooling only under exact credential authority/safety; otherwise owner-controlled password entry. Flutter publication already works by its owner-confirmed method; automation is optional. npm OIDC awaits its first genuine release, not a test version. Keep genuine security/release gates; optional automation must not block unrelated work. Update affected canonical knowledge/evidence/handover after every actual system change.
+
+## Official SDK skills
+Assess backend, JS SDK, Flutter SDK, JS skill and Flutter skill impact independently. Published SDK contract changes require targeted corresponding skill synchronization and archive verification before release completion. Follow [living skill policy](docs/engineering/sdk-skills.md) and [canonical sources/distribution](skills/README.md); skill-only corrections increment skill revision, never force an SDK version bump.

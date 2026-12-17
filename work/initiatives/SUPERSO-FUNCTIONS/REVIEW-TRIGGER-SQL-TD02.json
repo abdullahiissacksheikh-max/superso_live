@@ -1,0 +1,38 @@
+{
+  "id": "TD02",
+  "status": "passed",
+  "reviewer": "root",
+  "author": "result_delivery",
+  "finding": "Deferred final_graph rechecked known-row no-op as new admission after running/terminal transition, despite BEFORE guard already enforcing known immutability.",
+  "correction": "Deferred creation validation now only handles NULL-to-known proof; existing immutable BEFORE guard unchanged.",
+  "independent_evidence": {
+    "id": "TD02",
+    "reviewer": "root",
+    "scope": "Only SQL synthetic metadata lifecycle/no-op cases, no custody/ReadSource/AES/blocked tests/vet",
+    "fixture_correction": "Child-process LC_ALL=C matches existing canonical harness; prior startup log reports postmaster became multithreaded and requests valid LC_ALL. No global locale/configuration or source/test changes.",
+    "prior_startup_failure": ".run/functions/td02-fixture-diagnostic-pkui1ip1/owned-pg-startup.log",
+    "work": ".run/functions/td02-locale-c-review-6ginjpj_",
+    "exit_code": 0,
+    "passed_tests": [
+      "TestTriggerProof011KnownNoopAfterLifecycleDoesNotRevalidateCreation/queued",
+      "TestTriggerProof011KnownNoopAfterLifecycleDoesNotRevalidateCreation/running",
+      "TestTriggerProof011KnownNoopAfterLifecycleDoesNotRevalidateCreation/canceled",
+      "TestTriggerProof011KnownNoopAfterLifecycleDoesNotRevalidateCreation"
+    ],
+    "failed_tests": [],
+    "skipped_tests": [],
+    "source_before": {
+      "backend/internal/modules/functions/migrations/011_trigger_admission_proof.sql": "99ac9eb8ce0b7c4a5d68884cb78e8b732029b0d5558e26afd5567af713928459",
+      "backend/internal/modules/functions/migrations/011_trigger_admission_proof_test.go": "a06b54a46ed05769a898f5e32adb96394fe2b1379304bfd8876380f063e51d05"
+    },
+    "source_after": {
+      "backend/internal/modules/functions/migrations/011_trigger_admission_proof.sql": "99ac9eb8ce0b7c4a5d68884cb78e8b732029b0d5558e26afd5567af713928459",
+      "backend/internal/modules/functions/migrations/011_trigger_admission_proof_test.go": "a06b54a46ed05769a898f5e32adb96394fe2b1379304bfd8876380f063e51d05"
+    },
+    "phase1_approval": false,
+    "source_unchanged": true
+  },
+  "phase1_approval": false,
+  "remaining": "Final source-bound preflight and affected vet unresolved; no retry, registration or consumer activation",
+  "updated_at": "2026-12-12T10:20:36.059433+00:00"
+}

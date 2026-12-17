@@ -16,4 +16,10 @@ Status: **proposed**; remote branch protection and deployment permissions are un
 Protect `main` (PR required, checks required, no force push or deletion); restrict who can merge; protected deployment environment with owner approval; secret scanning.
 
 ## Current observations
-`main` carries a large uncommitted change set (AUTH VNEXT). Proposed: owner arranges for it to live on its own branch before other implementation starts.
+Historical4December observation: `main` carried uncommitted AUTH VNEXT work; the owner was advised to isolate it. Current Git/release state is recorded in the active task checkpoint, not inferred from this dated observation.
+
+## Persistent authentication and release authority
+
+Use existing account `abdullahiissacksheikh-max`, GitHub CLI and SSH configuration. [Read-only qualification](../../work/initiatives/OPS-READINESS/release-automation-evidence.md) separates CLI/SSH authentication, workflow configuration and actual release execution. A successful existing session should be reused; do not recreate keys, reset credentials, reinstall tools or request login again without an actual failure. Status output must be sanitized; never use token-print commands or put private keys in evidence. Missing/different scope is not permission to fall back to owner credentials.
+
+A push does not authorize a production deployment or SDK publication. Preserve reviewed-PR/branch policy and record exact approved commit. Remote protections/environment reviewers must be observed separately; documented rules are not enforcement. No push, dispatch or remote setting was changed by this mission.

@@ -52,7 +52,7 @@ func getSvcEnv(t *testing.T) *env {
 			svcErr = err
 			return
 		}
-		authz.SetDefault(&authz.Checker{Store: authz.NewStore(db), Roles: dbService.NewDatabaseServices(db).Roles})
+		authz.SetDefault(&authz.Checker{Store: fixturePolicyStore(t, base), Roles: dbService.NewDatabaseServices(db).Roles})
 		akRepo := apiKeyRepository.NewAPIKeyRepository(db)
 		app := fiber.New(fiber.Config{DisableStartupMessage: true})
 		notifRoutes.RegisterSDKNotificationRoutes(app,
@@ -101,7 +101,7 @@ func (st *svcTenant) reportOnly(t *testing.T, e *env, service string) {
 
 func (st *svcTenant) adminRole(t *testing.T, e *env, policy string, admin *user) {
 	t.Helper()
-	if err := authz.NewStore(e.db).SetPolicy(context.Background(), st.ProjectID, policy,
+	if err := fixturePolicyStore(t, e).SetPolicy(context.Background(), st.ProjectID, policy,
 		map[string]interface{}{"role": map[string]interface{}{"collection": "members", "field": "role", "in": []interface{}{"admin"}}}, "test"); err != nil {
 		t.Fatalf("set policy: %v", err)
 	}

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"strings"
 	"sync"
@@ -54,6 +55,8 @@ type clientMsg struct {
 
 // BroadcastRequest is a request to deliver an event to all channel subscribers.
 type BroadcastRequest struct {
+	mediaCtx  context.Context // bounded authorization and cancellation for media only
+	completed chan error      // internal durable-outbox dispatch acknowledgement, never client supplied.
 	ProjectID uuid.UUID
 	Channel   string
 	Event     string
@@ -64,6 +67,12 @@ type BroadcastRequest struct {
 	// collection-lifecycle events). Subscribers admitted under an ownership
 	// rule receive an event only when their read rule allows this document.
 	Doc *DocResource
+
+	// AudienceUserIDs is an optional audience predicate. When non-empty only
+	// authenticated subscribers whose user ID appears in this set receive the
+	// event. Anonymous and non-matching connections are silently skipped.
+	// Use this for role-scoped and personally addressed events (F04).
+	AudienceUserIDs []string
 
 	// Audit context — optional. Set by Dispatcher for client-originated publishes,
 	// and by the service layer for server-originated broadcasts.
@@ -208,9 +217,10 @@ func (h *Hub) tryAcquireAuthSlot() bool {
 func (h *Hub) releaseAuthSlot() { <-h.dbAuthSlots }
 
 type databaseAuthEntry struct {
-	allowed  bool
-	filtered bool // allowed only per document (ownership rule)
-	expires  time.Time
+	stateVersion string
+	allowed      bool
+	filtered     bool // allowed only per document (ownership rule)
+	expires      time.Time
 }
 
 func databaseAuthKey(c *Client, channel string, now time.Time) (string, bool) {
@@ -237,10 +247,11 @@ func (h *Hub) cachedDatabaseEntry(c *Client, channel string) (allowed, filtered,
 	if !ok {
 		return false, false, true // malformed: always denied
 	}
+	stateVersion := h.databaseStateVersion(c.ProjectID)
 	h.dbAuthCacheMu.Lock()
 	defer h.dbAuthCacheMu.Unlock()
 	e, hit := h.dbAuthCache[key]
-	if !hit || now.After(e.expires) {
+	if !hit || now.After(e.expires) || e.stateVersion != stateVersion {
 		return false, false, false
 	}
 	return e.allowed, e.filtered, true
@@ -258,6 +269,14 @@ func (h *Hub) databaseReadAllowed(c *Client, channel string) bool {
 // databaseReadDecision is databaseReadAllowed plus whether the subscriber is
 // admitted only per document (filtered).
 func (h *Hub) databaseReadDecision(c *Client, channel string) (bool, bool) {
+	return h.databaseReadDecisionState(c, channel, false)
+}
+func (h *Hub) databaseReadDecisionState(c *Client, channel string, stateChecked bool) (bool, bool) {
+	if !stateChecked && !h.databaseCollectionActive(c.ProjectID, channel) {
+		return false, false
+	}
+	stateVersion := h.databaseStateVersion(c.ProjectID)
+
 	if allowed, filtered, known := h.cachedDatabaseEntry(c, channel); known {
 		return allowed, filtered
 	}
@@ -303,8 +322,11 @@ func (h *Hub) databaseReadDecision(c *Client, channel string) (bool, bool) {
 	if len(h.dbAuthCache) > 10000 { // bound memory; entries are cheap to recompute
 		h.dbAuthCache = map[string]databaseAuthEntry{}
 	}
-	h.dbAuthCache[key] = databaseAuthEntry{allowed: allowed, filtered: filtered, expires: now.Add(databaseAuthTTL)}
+	h.dbAuthCache[key] = databaseAuthEntry{allowed: allowed, filtered: filtered, expires: now.Add(databaseAuthTTL), stateVersion: stateVersion}
 	h.dbAuthCacheMu.Unlock()
+	if stateVersion != h.databaseStateVersion(c.ProjectID) {
+		return false, false
+	}
 	return allowed, filtered
 }
 
@@ -340,19 +362,59 @@ func (h *Hub) databaseReadAllowedCached(c *Client, channel string) bool {
 func (h *Hub) runDatabaseDelivery(ch chan BroadcastRequest) {
 	for req := range ch {
 		h.deliver(req)
+		if req.completed != nil {
+			req.completed <- nil
+		}
 	}
 }
 
+// MediaChannelAuthorizer decides whether a client may subscribe to a session's
+// media channel. projectID and sessionID identify the channel; userID is nil
+// for anonymous (API-key-only) connections.
+// Return true to allow; false to deny. Called off the Hub event loop so
+// database I/O is acceptable.
+type MediaChannelAuthorizer func(ctx context.Context, projectID, sessionID uuid.UUID, userID *string) bool
+
+// SetMediaChannelAuthorizer installs the per-session subscription check.
+// Without one every media.* subscription is allowed (fail open: backward compatible
+// with pre-F02 deployments and with the test harness before wiring).
+func (h *Hub) SetMediaChannelAuthorizer(fn MediaChannelAuthorizer) {
+	h.mediaAuthzMu.Lock()
+	h.mediaAuthz = fn
+	h.mediaAuthzMu.Unlock()
+}
+
+// mediaChannelAllowed calls the authorizer off the event loop.
+// Returns true when no authorizer is installed (fail open).
+func (h *Hub) mediaChannelAllowed(ctx context.Context, c *Client, sessionID uuid.UUID) bool {
+	return h.mediaIdentityAllowed(ctx, c.ProjectID, sessionID, c.EffectiveUserID(time.Now()))
+}
+func (h *Hub) mediaIdentityAllowed(ctx context.Context, projectID, sessionID uuid.UUID, user *string) bool {
+	h.mediaAuthzMu.RLock()
+	fn := h.mediaAuthz
+	h.mediaAuthzMu.RUnlock()
+	if fn == nil {
+		return true
+	}
+	return fn(ctx, projectID, sessionID, user)
+}
+
 type Hub struct {
+	// Media channel subscription authorization (F02).
+	mediaAuthz   MediaChannelAuthorizer
+	mediaAuthzMu sync.RWMutex
+
 	// Database read authorization for database:* channels (ARCH-04).
-	dbAuthz       DatabaseReadAuthorizer
-	dbFilter      DatabaseFilterAuthorizer
-	dbAuthzMu     sync.RWMutex
-	dbAuthCache   map[string]databaseAuthEntry
-	dbAuthCacheMu sync.Mutex
-	dbInflight    map[string]chan struct{} // singleflight per decision key (guarded by dbAuthCacheMu)
-	dbAuthSlots   chan struct{}            // bounds concurrent background rule lookups
-	dbDeliver     []chan BroadcastRequest  // per-project shards, ordered within a project
+	dbAuthz         DatabaseReadAuthorizer
+	dbFilter        DatabaseFilterAuthorizer
+	dbStateGuard    DatabaseCollectionStateGuard
+	dbStateVersions map[uuid.UUID]string
+	dbAuthzMu       sync.RWMutex
+	dbAuthCache     map[string]databaseAuthEntry
+	dbAuthCacheMu   sync.Mutex
+	dbInflight      map[string]chan struct{} // singleflight per decision key (guarded by dbAuthCacheMu)
+	dbAuthSlots     chan struct{}            // bounds concurrent background rule lookups
+	dbDeliver       []chan BroadcastRequest  // per-project shards, ordered within a project
 
 	// Connection registry — protected by clientsMu.
 	clients   map[*Client]struct{}
@@ -429,6 +491,8 @@ func (h *Hub) Audit(ev *AuditEvent) {
 // serialised here and wrapped in write locks so that concurrent HTTP reads
 // (ListConnections, ListChannels, etc.) always see a consistent snapshot.
 func (h *Hub) run() {
+	// Allocate only shards that actually receive Media traffic.
+	var media [8]chan BroadcastRequest
 	for {
 		select {
 		case c := <-h.register:
@@ -556,11 +620,30 @@ func (h *Hub) run() {
 			}
 
 		case req := <-h.broadcast:
+			if strings.HasPrefix(req.Channel, "media.") {
+				index := projectShard(req.ProjectID, len(media))
+				if media[index] == nil {
+					media[index] = make(chan BroadcastRequest, 512)
+					go h.runMediaDelivery(media[index])
+				}
+				select {
+				case media[index] <- req:
+				default:
+					if req.completed != nil {
+						req.completed <- errors.New("realtime media delivery queue full")
+					}
+					slog.Warn("realtime: media delivery queue full", "event", req.Event)
+				}
+				continue
+			}
 			if _, _, isDatabase, _ := databaseChannelTarget(req.Channel); isDatabase {
 				shard := h.dbDeliver[projectShard(req.ProjectID, len(h.dbDeliver))]
 				select {
 				case shard <- req:
 				default:
+					if req.completed != nil {
+						req.completed <- errors.New("realtime delivery queue full")
+					}
 					slog.Warn("realtime: database delivery queue full; event dropped",
 						"channel", req.Channel, "event", req.Event)
 				}
@@ -580,6 +663,31 @@ func (h *Hub) Broadcast(req BroadcastRequest) {
 	default:
 		slog.Warn("realtime: broadcast queue full; event dropped",
 			"channel", req.Channel, "event", req.Event)
+	}
+}
+
+// BroadcastDatabaseAndWait acknowledges a dispatch attempt after current
+// ownership/rule filtering, not receipt by disconnected or slow clients. Queue
+// pressure and cancellation remain retryable in the durable outbox. Repeated
+// attempts carry the same event ID in their payload.
+func (h *Hub) BroadcastDatabaseAndWait(ctx context.Context, req BroadcastRequest) error {
+	if _, _, database, _ := databaseChannelTarget(req.Channel); !database {
+		return errors.New("database channel required")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	req.completed = make(chan error, 1)
+	select {
+	case h.broadcast <- req:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	select {
+	case err := <-req.completed:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
 	}
 }
 
@@ -801,7 +909,7 @@ func (h *Hub) DisconnectClient(projectID uuid.UUID, clientID string) bool {
 // ── Internal helpers ──────────────────────────────────────────────────────────
 
 // deliver sends an event to all subscribers of the requested channel.
-// Called only from the run() goroutine (via the broadcast channel).
+// Called from the Hub loop or an ordered authorization shard.
 // Acquires channelsMu for a read-only subscriber snapshot, then releases the
 // lock before actually sending — keeping the critical section minimal.
 func (h *Hub) deliver(req BroadcastRequest) {
@@ -831,11 +939,60 @@ func (h *Hub) deliver(req BroadcastRequest) {
 	// a rule change, a role revocation or an expired access token takes
 	// effect on the next event, not only at subscribe time (ARCH-04).
 	_, _, isDatabase, _ := databaseChannelTarget(req.Channel)
+	if isDatabase && !h.databaseCollectionActive(req.ProjectID, req.Channel) {
+		return
+	}
 	decided := map[string]bool{}
+	mediaID := uuid.Nil
+	if raw, ok := strings.CutPrefix(req.Channel, "media."); ok {
+		sid, err := uuid.Parse(raw)
+		if err != nil || sid == uuid.Nil || sid.String() != raw || req.mediaCtx == nil {
+			return
+		}
+		mediaID = sid
+	}
+
+	// Build audience set for role-scoped events (F04 event authorization).
+	var audienceSet map[string]struct{}
+	if len(req.AudienceUserIDs) > 0 {
+		audienceSet = make(map[string]struct{}, len(req.AudienceUserIDs))
+		for _, uid := range req.AudienceUserIDs {
+			audienceSet[uid] = struct{}{}
+		}
+	}
 
 	var delivered int64
 	for _, c := range subsCopy {
 		if c.ID == req.ExcludeID {
+			continue
+		}
+		uid := c.EffectiveUserID(time.Now())
+		if audienceSet != nil {
+			if uid == nil {
+				continue
+			}
+			if _, ok := audienceSet[*uid]; !ok {
+				continue
+			}
+		}
+		if mediaID != uuid.Nil {
+			// An earlier subscription is not proof of current membership.
+			// Scope decisions to this event only. Recheck expiry after I/O.
+			identity := ""
+			if uid != nil {
+				identity = *uid
+			}
+			allowed, known := decided[identity]
+			if !known {
+				allowed = h.mediaIdentityAllowed(req.mediaCtx, c.ProjectID, mediaID, uid)
+				decided[identity] = allowed
+			}
+			if req.mediaCtx.Err() != nil {
+				return
+			}
+			if allowed && c.sendCurrentMedia(req.mediaCtx, msg, uid) {
+				delivered++
+			}
 			continue
 		}
 		if isDatabase {
@@ -846,7 +1003,7 @@ func (h *Hub) deliver(req BroadcastRequest) {
 			allowed, seen := decided[identity]
 			if !seen {
 				var filtered bool
-				allowed, filtered = h.databaseReadDecision(c, req.Channel)
+				allowed, filtered = h.databaseReadDecisionState(c, req.Channel, true)
 				if allowed && filtered {
 					allowed = h.databaseDocAllowed(c, req.Channel, req.Doc)
 				}

@@ -1,0 +1,47 @@
+{
+  "updated_at": "2026-12-11T17:19:07.083133+00:00",
+  "status": "approval",
+  "assigned_specialist": "sdk (resource/security role)",
+  "independent_reviewer": "pending root assignment",
+  "implementation": "implemented local private accounting primitive",
+  "verification": {
+    "command": "go test -race -count=1 -json ./internal/modules/functions/ownerrate",
+    "cwd": "backend",
+    "passed_test_subtest_results": 9,
+    "failed": 0,
+    "skipped": 0,
+    "log": ".run/functions/owner-rate-tests.jsonl",
+    "vet": "go vet ./internal/modules/functions/ownerrate passed"
+  },
+  "counter_design": {
+    "operations": [
+      "internal_owner_rate_read",
+      "internal_owner_rate_mutation"
+    ],
+    "rows_per_project_max": 2,
+    "rolling_window_seconds": 60,
+    "read_limit": 120,
+    "mutation_limit": 30,
+    "payload_or_secret_storage": false,
+    "max_timestamp_entries": [
+      120,
+      30
+    ],
+    "environment_relabel": "one row retagged, budget retained",
+    "owner_change": "project budget retained",
+    "lock_order": "project FOR UPDATE then private counter FOR UPDATE; transaction commit before domain handler/admission advisory lock",
+    "bounds": "5s context,3s statement,1s lock timeout"
+  },
+  "author_correction": "Initial null/empty persisted-state test caught retained struct defaults; decoder now starts from a zero-value window and malformed prior state fails closed. Final race run passes.",
+  "integration_dependency": "Root final native project Delete now atomically removes exact two private operation namespaces under project lock; private-only cleanup and unrelated-replay FK rollback exercised by author fixture. Per-route native JWT-first HTTP limiter wiring and independent review still pending.",
+  "stage_verification": {
+    "development": "not performed",
+    "staging": "not performed"
+  },
+  "release": "not authorized/performed",
+  "files_sha256": {
+    "backend/internal/modules/functions/ownerrate/README.md": "3c1a73a3c510247b6a7061f4913b85cf557bde0b04431ecf248e86c3820d7b06",
+    "backend/internal/modules/functions/ownerrate/ownerrate_test.go": "0d8888dac20678215f4c2656e47d2f1fa3cbc823ecaad9dac7e7d4448e1543f3",
+    "backend/internal/modules/functions/ownerrate/ownerrate.go": "4cdd8b8314a2dae9433bff44b61b7087d83b6704a93db53d2aef14f21ed4c9b3"
+  }
+}

@@ -69,7 +69,7 @@ export function ModeBadge({ mode }: { mode: EnforcementMode }) {
   );
 }
 
-export default function PolicySettings({
+function ProjectPolicySettings({
   projectId,
   title,
   description,
@@ -89,16 +89,20 @@ export default function PolicySettings({
 
   const load = useCallback(() => {
     setLoadErr(null);
-    securityService
-      .listPolicies(projectId)
-      .then(setPolicies)
-      .catch((e) => setLoadErr(policyErrorMessage(e, 'Failed to load policies')));
+    const refreshed = securityService.listPolicies(projectId).then((latest) => {
+      setPolicies(latest);
+      return true;
+    }).catch((e) => {
+      setLoadErr(policyErrorMessage(e, 'Failed to load policies'));
+      return false;
+    });
     if (service) {
       securityService
         .getModes(projectId)
         .then((m) => setMode(m[service] ?? 'enforced'))
         .catch(() => setMode(null));
     }
+    return refreshed;
   }, [projectId, service]);
 
   useEffect(() => {
@@ -157,6 +161,10 @@ export default function PolicySettings({
   );
 }
 
+export default function PolicySettings(props: Parameters<typeof ProjectPolicySettings>[0]) {
+  return <ProjectPolicySettings key={props.projectId} {...props} />;
+}
+
 function PolicyRow({
   projectId,
   spec,
@@ -168,20 +176,19 @@ function PolicyRow({
   spec: PolicyRowSpec;
   current: PolicyView | undefined;
   collections: string[];
-  onSaved: () => void;
+  onSaved: () => Promise<boolean>;
 }) {
   const stored = (current?.expression ?? false) as PolicyExpr;
-  const [draft, setDraft] = useState<PolicyExpr>(stored);
+  const [edit, setEdit] = useState<{ value: PolicyExpr; version: number } | null>(null);
+  const draft = edit?.value ?? stored;
+  const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [status, setStatus] = useState('');
 
   const storedJson = JSON.stringify(stored);
-  // Follow the server value after save/reset.
-  useEffect(() => {
-    setDraft(JSON.parse(storedJson) as PolicyExpr);
-  }, [storedJson]);
-  const dirty = JSON.stringify(draft) !== storedJson;
+  const dirty = edit !== null && JSON.stringify(draft) !== storedJson;
+  const writable = current !== undefined && Number.isSafeInteger(current.version) && current.version >= 0;
   const invalid = validateExpr(parseExpr(draft), 'service').length > 0;
 
   const run = async (action: () => Promise<unknown>, done: string, fallback: string) => {
@@ -190,9 +197,11 @@ function PolicyRow({
     setStatus('');
     try {
       await action();
+      setEdit(null);
       setStatus(done);
-      onSaved();
+      await onSaved();
     } catch (e) {
+      setConflict((e as { code?: string })?.code === 'VERSION_CONFLICT');
       setErr(policyErrorMessage(e, fallback));
     } finally {
       setBusy(false);
@@ -213,22 +222,22 @@ function PolicyRow({
       <ExpressionPicker
         label={spec.label}
         value={draft}
-        onChange={(v) => setDraft(v ?? false)}
+        onChange={(v) => current && setEdit({ value: v ?? false, version: edit?.version ?? current.version })}
         mode="service"
         collections={collections}
-        disabled={busy}
+        disabled={busy || !writable || conflict}
       />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <button
           type="button"
           style={{ ...btn(true), opacity: !dirty || invalid || busy ? 0.6 : 1 }}
-          disabled={!dirty || invalid || busy}
-          onClick={() => run(() => securityService.setPolicy(projectId, spec.name, draft), 'Saved.', 'Failed to save policy')}
+          disabled={!dirty || invalid || busy || !writable || conflict}
+          onClick={() => run(() => securityService.setPolicy(projectId, spec.name, draft, edit!.version), 'Saved.', 'Failed to save policy')}
         >
           {busy ? 'Saving…' : 'Save'}
         </button>
-        {dirty && (
-          <button type="button" style={btn(false)} disabled={busy} onClick={() => { setDraft(stored); setErr(null); }}>
+        {dirty && !conflict && (
+          <button type="button" style={btn(false)} disabled={busy} onClick={() => { setEdit(null); setErr(null); }}>
             Discard
           </button>
         )}
@@ -236,10 +245,19 @@ function PolicyRow({
           <button
             type="button"
             style={btn(false)}
-            disabled={busy}
-            onClick={() => run(() => securityService.resetPolicy(projectId, spec.name), 'Reset to default.', 'Failed to reset policy')}
+            disabled={busy || conflict || !writable}
+            onClick={() => run(() => securityService.resetPolicy(projectId, spec.name, edit?.version ?? current.version), 'Reset to default.', 'Failed to reset policy')}
           >
             Reset to default
+          </button>
+        )}
+        {conflict && (
+          <button type="button" style={btn(false)} disabled={busy} onClick={async () => {
+            setBusy(true);
+            if (await onSaved()) { setConflict(false); setEdit(null); setErr(null); }
+            setBusy(false);
+          }}>
+            Reload and discard local edits
           </button>
         )}
         <span role="status" style={{ fontSize: 'var(--text-xs)', color: 'var(--status-success-fg)' }}>{status}</span>

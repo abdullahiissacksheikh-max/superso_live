@@ -1,0 +1,101 @@
+{
+  "at": "2026-12-12T18:09:53.342845+00:00",
+  "status": "approval",
+  "frozen_classification_sha256": "d343af3b4931a097bd3ad78edc9effb528173869ccfc479dc58d4f5d1728be28",
+  "control": ".run/functions/flutter-binary-metadata-corrected-fc0530b4633e",
+  "artifacts": {
+    "target-3-preflight.json": {
+      "sha256": "2211abd7c5df24e81a2ce0a11ecd462377ac687e9566be40e1ddb34a9b2ed7da",
+      "bytes": 732
+    },
+    "frozen-classification.json": {
+      "sha256": "d343af3b4931a097bd3ad78edc9effb528173869ccfc479dc58d4f5d1728be28",
+      "bytes": 7401
+    },
+    "child-2-result.json": {
+      "sha256": "8280bcc4735119ada8da89ab61b38d7bda669d1b8830c676d2cce81839c5bdde",
+      "bytes": 91
+    },
+    "target-4-preflight.json": {
+      "sha256": "6330c062f9b0d311401ae31593486fc8cec031d557347af03b8ea42577eb7b04",
+      "bytes": 884
+    },
+    "child-2-before.json": {
+      "sha256": "5e132f269bf571232587deb942c72f40c3fffcfa23eed35ebd59626ea3f33e4c",
+      "bytes": 877
+    },
+    "target-2-preflight.json": {
+      "sha256": "e1f029a6f389c9009cf925b3366732db92cb89f56a94fb4ea1954ea5c3857b25",
+      "bytes": 701
+    },
+    "child-1-before.json": {
+      "sha256": "c4826f90d027c7c068459a1fd049fa377033e49dae06f5acc8a9671b832189a1",
+      "bytes": 867
+    },
+    "child-4-result.json": {
+      "sha256": "1a68b5478cff80c20cf1adabeec03923a1e70c16dead86d879f95710aefd0a5e",
+      "bytes": 798
+    },
+    "child-1-result.json": {
+      "sha256": "8280bcc4735119ada8da89ab61b38d7bda669d1b8830c676d2cce81839c5bdde",
+      "bytes": 91
+    },
+    "target-1-preflight.json": {
+      "sha256": "d38bb800e0e611da2fa85ed0b9c6a7033ce65047fc2a206c33ebac6b52b46554",
+      "bytes": 681
+    },
+    "child-4-before.json": {
+      "sha256": "2bffca9f7623c7795559e556f8d4ab701090385ac021927f858f68e869c77ac3",
+      "bytes": 968
+    },
+    "child-3-before.json": {
+      "sha256": "828b1869a1bb3cf1b682ad454f391e8fc7c11baf13b7e476725d240f749c77d3",
+      "bytes": 892
+    },
+    "release.json": {
+      "sha256": "db5eaecb6b1946160d530c6a95479a2754bda1cac8de2a726cc62b5e38356794",
+      "bytes": 356
+    },
+    "child-3-result.json": {
+      "sha256": "8280bcc4735119ada8da89ab61b38d7bda669d1b8830c676d2cce81839c5bdde",
+      "bytes": 91
+    },
+    "preflight.json": {
+      "sha256": "a896795dae2ec5a6465ff0230737aa34adb701c31738f8bc486c94eb87a71a05",
+      "bytes": 1697
+    }
+  },
+  "classification_summary": {
+    "host_machine": "arm64",
+    "dart": "Mach-O arm64 executable",
+    "dartaotruntime": "Mach-O arm64 executable",
+    "flutter_tester": "Mach-O arm64 executable",
+    "FlutterMacOS": "Mach-O universal dynamically-linked library, x86_64 and arm64"
+  },
+  "OS_filetool": {
+    "path": "/usr/bin/file",
+    "sha256": "d1fee5edf3c39243cca0c4a0afc94816c55feb032ad5eaeb6d8170d8c7aa64ce",
+    "bytes": 534480,
+    "mode": "0o755",
+    "mtime_ns": 1775463057000000000,
+    "device": 16777234,
+    "inode": 1152921500312571332,
+    "regular_nofollow": true
+  },
+  "public_magic": {
+    "path": "/usr/share/file/magic.mgc",
+    "sha256": "38fc8af9d342a3a1d32a626195314a913ee255d8cbd259067d665ea55735b7c0",
+    "bytes": 7273344,
+    "mode": "0o644",
+    "mtime_ns": 1775463057000000000,
+    "device": 16777234,
+    "inode": 1152921500312576667,
+    "regular_nofollow": true
+  },
+  "source_output_hashes_verified_before_classification": true,
+  "before_after_hashes_metadata_equal": true,
+  "child_exit0_stderr0_count": 4,
+  "copied_binary_execution": false,
+  "original_mapping_failure": ".run/functions/flutter-binary-metadata-2a2c93636eff/failure.json",
+  "remaining": "Independent datareview; no runtime/signature/privacy/ACL/startup/client/KVM qualification"
+}

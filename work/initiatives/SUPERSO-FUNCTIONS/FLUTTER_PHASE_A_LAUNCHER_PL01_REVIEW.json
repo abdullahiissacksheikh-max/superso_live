@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-12T19:27:25.215768+00:00",
+  "id": "PL01",
+  "reviewer": "root",
+  "status": "in-progress",
+  "candidate_sha256": "2198b9d2361d49419b835b0e4d147c0bbfa3c6163339070493a653995cf5db3e",
+  "scope": "First-party phase-A launcher source review only",
+  "finding": "regular() opens a fixed pathname before validating regular-file type, without O_NONBLOCK. A substituted FIFO can stall parent preflight outside child timeout.",
+  "correction": "Use readonly O_NOFOLLOW|O_NONBLOCK before fstat type/bounds checks; preserve old source. Add bounded pure synthetic regressions with no child or main invocation.",
+  "execution": "NO_PROFILE_PARSE_OR_PROBE",
+  "next_action": "Review corrected frozen launcher and finite synthetic tests; then root may separately release initial true only. No retries or policy widening after an attempted failed phase."
+}

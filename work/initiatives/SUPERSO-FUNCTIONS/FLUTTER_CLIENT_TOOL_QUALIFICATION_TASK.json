@@ -1,0 +1,23 @@
+{
+  "id": "IMP11-FLUTTER-CLIENT-TOOL-QUALIFICATION",
+  "status": "in-progress",
+  "assigned_specialist": "root",
+  "scope": "Read-only canonicalinstalledFlutter/Dart launcher/cache/lock behavior and approvedtoolkit workflows; establish safe ownedoutputs/toolstate/profile design before any startup",
+  "requirements": [
+    "Onlyexactinstalledtool scripts/metadata andcanonicalEngineeringToolkitdocs; no global/userconfiguration/credential/oldproject reads",
+    "No Flutter/Dart/version/help/doctor/pub/analyze/test/process startup or cachewrite until sourcepolicy reviewed",
+    "HOME unchanged; no skip-lock/update/safety-bypass tricks or blind profile relaxation",
+    "Distinguish trustedclienttool qualification from tenantserverDart/Firecracker and existingheldbrowser/native gates"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:10:36.229446+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:10:55.696822+00:00"
+    }
+  ],
+  "next_action": "Inspectexactknowninstalledlaunchers and existingcanonicalworkflow references progressively"
+}

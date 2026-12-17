@@ -1,0 +1,1005 @@
+{
+  "updated_at": "2026-12-12T12:16:08.784831+00:00",
+  "scope": "Saved metadata evidence packet for owner GET operations only; not endpoint acceptance or current product verification",
+  "source_metadata": {
+    "ENDPOINT_IMPLEMENTATION.json": "177d560fd5dd3a7b72c210feea441cc8e0b1a78250f4475257767b03ed6873d5",
+    "TEST_EXECUTION.json": "67bc47231b213c1436befe173a23eebd08d7091f4b260b2f2167a60f07477a52"
+  },
+  "historical_capture": {
+    "record": "PERMITTED_CANDIDATE_2223_110.json",
+    "scope": "Exact archived source only; subsequent code excluded; nativeassembly excluded/fullbackend unresolved",
+    "api_checks": 110,
+    "same_binary": "46f622ba847a27911ce1cf5082b4f1998ba930a93da0d9ec3440fa3fd5677d94"
+  },
+  "owner_read_count": 34,
+  "rows": [
+    {
+      "id": "M02",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions",
+      "purpose": "List functions",
+      "response_schema": "Function[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions empty durable list",
+        "Functions anonymous denied",
+        "Functions no-store",
+        "Functions unknown query denied",
+        "Functions unrelated project denied"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M03",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}",
+      "purpose": "Get function",
+      "response_schema": "Function",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M06",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/runtimes",
+      "purpose": "List qualified runtimes",
+      "response_schema": "Runtime[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions no unqualified runtime advertised"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M07",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/runtimes/{runtimeId}",
+      "purpose": "Get runtime capabilities",
+      "response_schema": "Runtime",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions unavailable runtime fails closed"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M10",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/sources",
+      "purpose": "List source revisions",
+      "response_schema": "Source[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M11",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/sources/{sourceId}",
+      "purpose": "Get source metadata",
+      "response_schema": "Source",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M14",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/builds",
+      "purpose": "List builds",
+      "response_schema": "Build[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M15",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/builds/{buildId}",
+      "purpose": "Get build",
+      "response_schema": "Build",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M16",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/builds/{buildId}/logs",
+      "purpose": "Read build logs",
+      "response_schema": "LogPage",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-LOG-READERS.md; REVIEW-LOG-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M19",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/versions",
+      "purpose": "List immutable versions",
+      "response_schema": "Version[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M20",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/versions/{versionId}",
+      "purpose": "Get version metadata",
+      "response_schema": "Version",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M22",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/configurations",
+      "purpose": "List config revisions",
+      "response_schema": "Configuration[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M23",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/configurations/{configurationId}",
+      "purpose": "Get configuration",
+      "response_schema": "Configuration",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M25",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/deployments",
+      "purpose": "List deployments",
+      "response_schema": "Deployment[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M26",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/deployments/{deploymentId}",
+      "purpose": "Get deployment",
+      "response_schema": "Deployment",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M30",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/retention",
+      "purpose": "Get retention policy",
+      "response_schema": "Retention",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-RETENTION.md",
+      "partial_spec_references": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions effective retention defaults",
+        "Functions retention policy persisted"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M33",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/executions",
+      "purpose": "List owner execution history",
+      "response_schema": "Execution[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M34",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/executions/{executionId}",
+      "purpose": "Get owner execution status",
+      "response_schema": "Execution",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M35",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/executions/{executionId}/result",
+      "purpose": "Get owner result",
+      "response_schema": "ExecutionResult",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-reviewed-native-result",
+      "declared_registration": "not registered",
+      "declared_review_only": "REVIEW-NATIVE-RESULTS.md",
+      "partial_spec_references": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M36",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/executions/{executionId}/logs",
+      "purpose": "Read owner execution logs",
+      "response_schema": "LogPage",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-LOG-READERS.md; REVIEW-LOG-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M40",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/triggers",
+      "purpose": "List triggers",
+      "response_schema": "Trigger[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-TRIGGERS.md and REVIEW-TRIGGERS-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions native trigger list"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M41",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/triggers/{triggerId}",
+      "purpose": "Get trigger",
+      "response_schema": "Trigger",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-TRIGGERS.md and REVIEW-TRIGGERS-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions native trigger detail"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M45",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/triggers/{triggerId}/schedule",
+      "purpose": "Get schedule",
+      "response_schema": "Schedule",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-TRIGGERS.md and REVIEW-TRIGGERS-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions native schedule detail"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M47",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/triggers/{triggerId}/deliveries",
+      "purpose": "Inspect deliveries",
+      "response_schema": "Delivery[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-TRIGGERS.md and REVIEW-TRIGGERS-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions tombstoned delivery history"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M48",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/secrets",
+      "purpose": "List secret metadata",
+      "response_schema": "Secret[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions secret metadata static routing"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M50",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/secrets/{secretId}",
+      "purpose": "Get secret metadata",
+      "response_schema": "Secret",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M52",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/secrets/{secretId}/versions",
+      "purpose": "List secret version metadata",
+      "response_schema": "SecretVersion[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "Scoped local review; common rate/policy/qualified gateway and complete endpoint acceptance remain pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M55",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/quotas",
+      "purpose": "Get project limits",
+      "response_schema": "Quotas",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-QUOTAS.md",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions effective initial quota"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M57",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/usage",
+      "purpose": "Get bounded usage",
+      "response_schema": "Usage",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-reviewed-native-slice",
+      "declared_registration": "Owner static route registered in isolated candidate;008 integration regression corrections ongoing",
+      "declared_review_only": "REVIEW-ANALYTICS-INTEGRATION.md",
+      "partial_spec_references": [
+        "REVIEW-NATIVE-ANALYTICS.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions exact covered usage",
+        "Functions unknown analytics history unavailable",
+        "Functions analytics environment override denied"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M58",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/metrics",
+      "purpose": "Get bounded metrics",
+      "response_schema": "Metrics",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-reviewed-native-slice",
+      "declared_registration": "Owner static route registered in isolated candidate;008 integration regression corrections ongoing",
+      "declared_review_only": "REVIEW-ANALYTICS-INTEGRATION.md",
+      "partial_spec_references": [
+        "REVIEW-NATIVE-ANALYTICS.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions exact covered metrics"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M59",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/audit",
+      "purpose": "Read owner audit history",
+      "response_schema": "Audit[]",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native Core opt-in; default off",
+      "declared_review_only": "Scoped local checks/reviews; complete enabling, custody, cleanup and runtime adapters remain open.",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions native audit static routing",
+        "Functions retention enqueue audited"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M60",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/operations/{operationId}",
+      "purpose": "Get purge/retention operation",
+      "response_schema": "Operation",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native Core opt-in; default off",
+      "declared_review_only": "Scoped local checks/reviews; complete enabling, custody, cleanup and runtime adapters remain open.",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [
+        "Functions unknown operation denied",
+        "Functions retention cleanup pending not erased",
+        "Functions retention foreign origin denied",
+        "Functions durable operation detail"
+      ],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M61",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/deployments/{deploymentId}/logs",
+      "purpose": "Read readiness/deployment logs",
+      "response_schema": "LogPage",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-locally-independently-reviewed-slice",
+      "declared_registration": "Native main opt-in; default off",
+      "declared_review_only": "REVIEW-LOG-READERS.md; REVIEW-LOG-HTTP.md",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    },
+    {
+      "id": "M62",
+      "method": "GET",
+      "path": "/api/v1/projects/{projectId}/functions/{functionId}/sources/{sourceId}/content",
+      "purpose": "Download owned source revision",
+      "response_schema": "Binary",
+      "expected_http_status": 200,
+      "current_metadata_state": "candidate-local-contract-slice",
+      "declared_registration": "Native main opt-in; default off; qualified gateway/build policy hooks absent => deny",
+      "declared_review_only": "Root transport author tests; separate independently reviewed buildplane service; complete endpoint stage acceptance pending",
+      "partial_spec_references": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "saved_check_labels_semantic_match": [],
+      "label_limit": "Labels matched to endpoint purpose from saved capture only; not independent per-route assertion/source verification. Unlisted cases are unverified, not absent by inference.",
+      "missing_full_acceptance": [
+        "Current same-candidate implementation/projection/status/typederror checks",
+        "Per-route unauthenticated, wrong-owner, cross-project/environment and resource ancestry negatives",
+        "Declared query/cursor/byte/retention/qualification boundaries and regression checks as applicable",
+        "Independent current-source integration plus real isolated Development and Staging"
+      ],
+      "development_verified": false,
+      "staging_verified": false,
+      "full_endpoint_accepted": false
+    }
+  ]
+}

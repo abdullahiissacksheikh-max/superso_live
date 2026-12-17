@@ -8,9 +8,11 @@ package sdkstoragehandler
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"strconv"
 	"strings"
+	"superso.io/core/internal/modules/storage/uploadhttp"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
@@ -35,8 +37,12 @@ func sdkProjectID(c *fiber.Ctx) uuid.UUID {
 	return extMiddleware.GetProjectID(c)
 }
 
-func sdkUserID(c *fiber.Ctx) *string {
-	if v, ok := c.Locals("sdk_user_id").(string); ok && v != "" {
+func uploadOwner(c *fiber.Ctx) *string {
+	if id, ok := c.Locals(extMiddleware.LocalUserID).(string); ok && id != "" {
+		return &id
+	}
+	if key := extMiddleware.GetAPIKey(c); key != nil {
+		v := "key:" + key.ID.String()
 		return &v
 	}
 	return nil
@@ -48,7 +54,7 @@ func sdkUserID(c *fiber.Ctx) *string {
 // GET /v1/storage/buckets
 func (h *SDKStorageHandler) ListBuckets(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	buckets, err := h.svcs.ListBuckets(c.Context(), pid)
+	buckets, err := h.svcs.ListBuckets(c.UserContext(), pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to list buckets")
 	}
@@ -73,7 +79,7 @@ func (h *SDKStorageHandler) CreateBucket(c *fiber.Ctx) error {
 	if req.Name == "" {
 		return response.Error(c, fiber.StatusBadRequest, "bucket name is required")
 	}
-	bucket, err := h.svcs.CreateBucket(c.Context(), pid, req)
+	bucket, err := h.svcs.CreateBucket(c.UserContext(), pid, req)
 	if err != nil {
 		if err == storageerrors.ErrBucketNameTaken {
 			return response.Error(c, fiber.StatusConflict, err.Error())
@@ -95,7 +101,7 @@ func (h *SDKStorageHandler) UpdateBucket(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	bucket, err := h.svcs.UpdateBucket(c.Context(), id, pid, req)
+	bucket, err := h.svcs.UpdateBucket(c.UserContext(), id, pid, req)
 	if err != nil {
 		if err == storageerrors.ErrBucketNotFound {
 			return response.Error(c, fiber.StatusNotFound, err.Error())
@@ -113,7 +119,7 @@ func (h *SDKStorageHandler) DeleteBucket(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid bucket id")
 	}
-	if err := h.svcs.DeleteBucket(c.Context(), id, pid); err != nil {
+	if err := h.svcs.DeleteBucket(c.UserContext(), id, pid); err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
 	return response.Success(c, fiber.StatusOK, "bucket deleted", fiber.Map{"deleted": true})
@@ -127,7 +133,7 @@ func (h *SDKStorageHandler) GetBucket(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid bucket id")
 	}
-	bucket, err := h.svcs.GetBucket(c.Context(), id, pid)
+	bucket, err := h.svcs.GetBucket(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, "bucket not found")
 	}
@@ -295,7 +301,7 @@ func (h *SDKStorageHandler) UploadFile(c *fiber.Ctx) error {
 		mimeType = "application/octet-stream"
 	}
 
-	file, err := h.svcs.UploadFile(c.Context(), pid, req,
+	file, err := h.svcs.UploadFile(c.UserContext(), pid, req,
 		fileHeader.Filename, mimeType, fileHeader.Size, f, nil)
 	if err != nil {
 		slog.Warn("[storage sdk] upload failed after provider/persistence step",
@@ -305,7 +311,8 @@ func (h *SDKStorageHandler) UploadFile(c *fiber.Ctx) error {
 		case storageerrors.ErrBucketNotFound:
 			return response.Error(c, fiber.StatusNotFound, err.Error())
 		case storageerrors.ErrFileSizeExceeded, storageerrors.ErrFileTypeNotAllowed,
-			storageerrors.ErrBucketQuotaExceeded, storageerrors.ErrBucketInactive:
+			storageerrors.ErrBucketQuotaExceeded, storageerrors.ErrBucketInactive,
+			storageerrors.ErrInvalidPath:
 			return response.Error(c, fiber.StatusBadRequest, err.Error())
 		case storageerrors.ErrProviderNotConfigured, storageerrors.ErrProviderNotEnabled:
 			return response.Error(c, fiber.StatusBadRequest, "storage provider not configured")
@@ -350,7 +357,7 @@ func (h *SDKStorageHandler) ListFiles(c *fiber.Ctx) error {
 	if limit <= 0 || limit > 100 {
 		limit = 20
 	}
-	files, total, err := h.svcs.ListFiles(c.Context(), pid, bucketID, limit, offset)
+	files, total, err := h.svcs.ListFiles(c.UserContext(), pid, bucketID, limit, offset)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to list files")
 	}
@@ -367,7 +374,7 @@ func (h *SDKStorageHandler) GetFile(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	file, err := h.svcs.GetFile(c.Context(), id, pid)
+	file, err := h.svcs.GetFile(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, "file not found")
 	}
@@ -382,7 +389,7 @@ func (h *SDKStorageHandler) DeleteFile(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	if err := h.svcs.DeleteFile(c.Context(), id, pid, nil); err != nil {
+	if err := h.svcs.DeleteFile(c.UserContext(), id, pid, nil); err != nil {
 		return response.Error(c, fiber.StatusNotFound, "file not found")
 	}
 	return response.Success(c, fiber.StatusOK, "file deleted", fiber.Map{"deleted": true})
@@ -401,25 +408,90 @@ func (h *SDKStorageHandler) InitiateUpload(c *fiber.Ctx) error {
 	if req.FileName == "" || req.TotalSize <= 0 {
 		return response.Error(c, fiber.StatusBadRequest, "file_name and total_size are required")
 	}
-	userID := sdkUserID(c)
-	upload, err := h.svcs.InitiateUpload(c.Context(), pid, req, userID)
+	userID := uploadOwner(c)
+	if userID == nil {
+		return response.Error(c, 401, "upload identity required")
+	}
+	upload, err := h.svcs.InitiateUpload(c.UserContext(), pid, req, userID)
 	if err != nil {
-		return response.Error(c, fiber.StatusBadRequest, err.Error())
+		return uploadhttp.Failure(c, err)
 	}
 	return response.Success(c, fiber.StatusCreated, "upload initiated", upload)
 }
 
-// GetUpload returns the status of a chunked upload session.
-// GET /v1/storage/uploads/:uploadId
-func (h *SDKStorageHandler) GetUpload(c *fiber.Ctx) error {
+// CreateFileToken creates a time-limited signed-URL access token for a private file.
+// POST /v1/storage/files/:fileId/tokens
+func (h *SDKStorageHandler) CreateFileToken(c *fiber.Ctx) error {
 	pid := sdkProjectID(c)
-	id, err := uuid.Parse(c.Params("uploadId"))
+	fileID, err := uuid.Parse(c.Params("fileId"))
 	if err != nil {
-		return response.Error(c, fiber.StatusBadRequest, "invalid upload id")
+		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	upload, err := h.svcs.GetUpload(c.Context(), id, pid)
+	var req storagedto.CreateAccessTokenRequest
+	if err := c.BodyParser(&req); err != nil {
+		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
+	}
+	req.FileID = fileID
+	if req.ExpiresIn <= 0 {
+		req.ExpiresIn = 3600
+	}
+	const maxExpiresIn = 7 * 24 * 60 * 60 // 7 days
+	if req.ExpiresIn > maxExpiresIn {
+		req.ExpiresIn = maxExpiresIn
+	}
+	token, err := h.svcs.CreateAccessToken(c.UserContext(), pid, req, nil)
+	if errors.Is(err, storageerrors.ErrFileNotFound) {
+		return response.Error(c, fiber.StatusNotFound, err.Error())
+	}
 	if err != nil {
-		return response.Error(c, fiber.StatusNotFound, "upload session not found")
+		slog.Error("storage: create access token failed", "project", pid, "error", err)
+		return response.Error(c, fiber.StatusInternalServerError, "could not create access token")
 	}
-	return response.Success(c, fiber.StatusOK, "upload loaded", upload)
+	token.SignedURL = c.BaseURL() + token.SignedURL
+	return response.Success(c, fiber.StatusCreated, "token created", token)
+}
+
+// DownloadByToken redeems an access token. The token is the only credential,
+// so the route takes no API key.
+// GET /v1/storage/files/download?token=…
+func (h *SDKStorageHandler) DownloadByToken(c *fiber.Ctx) error {
+	// Fiber also routes HEAD here; a link preview must not spend a download.
+	if c.Method() != fiber.MethodGet {
+		return c.SendStatus(fiber.StatusMethodNotAllowed)
+	}
+	d, err := h.svcs.RedeemAccessToken(c.UserContext(), c.Query("token"), c.IP())
+	if errors.Is(err, storageerrors.ErrAccessTokenNotFound) || errors.Is(err, storageerrors.ErrFileNotFound) {
+		return response.Error(c, fiber.StatusNotFound, "download link is invalid or no longer available")
+	}
+	if err != nil {
+		slog.Error("storage: token download failed", "error", err)
+		return response.Error(c, fiber.StatusBadGateway, "file is temporarily unavailable")
+	}
+	return SendDelivery(c, d)
+}
+
+// SendDelivery writes an authorized file delivery to the client.
+func SendDelivery(c *fiber.Ctx, d *storageservice.Delivery) error {
+	c.Set("Cache-Control", "private, no-store")
+	c.Set("Referrer-Policy", "no-referrer")
+	if d.Body == nil {
+		return c.Redirect(d.RedirectURL, fiber.StatusFound)
+	}
+	// Uploaded content is untrusted: never let it render in the API's origin.
+	c.Set("X-Content-Type-Options", "nosniff")
+	c.Set("Content-Security-Policy", "sandbox; default-src 'none'")
+	c.Attachment(d.File.Name)
+	c.Set("Content-Type", d.File.MimeType)
+	return c.SendStream(d.Body, int(d.File.SizeBytes))
+}
+
+func (h *SDKStorageHandler) Upload(action storageservice.UploadAction) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		pid := sdkProjectID(c)
+		actor := uploadOwner(c)
+		if actor == nil {
+			return response.Error(c, 401, "upload identity required")
+		}
+		return uploadhttp.Handle(c, h.svcs, pid, actor, action)
+	}
 }

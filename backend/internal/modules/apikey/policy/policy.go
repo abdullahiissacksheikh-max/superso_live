@@ -96,6 +96,23 @@ func IsExpired(expiresAt *time.Time, now time.Time) bool {
 
 // HasPermission applies the documented hierarchy delete ⊇ write ⊇ read.
 func HasPermission(perms []string, required string) bool {
+	// Functions scopes are exact and additive: legacy hierarchy alone never
+	// authorizes execution, and a scope alone never replaces legacy access.
+	legacy := ""
+	switch required {
+	case "functions:invoke":
+		legacy = "write"
+	case "functions:read-execution":
+		legacy = "read"
+	}
+	if legacy != "" {
+		for _, p := range perms {
+			if p == required {
+				return HasPermission(perms, legacy)
+			}
+		}
+		return false
+	}
 	rank := map[string]int{"read": 1, "write": 2, "delete": 3}
 	need, ok := rank[required]
 	if !ok {

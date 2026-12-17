@@ -1,0 +1,114 @@
+{
+  "task": "IMP09-DG03-SOURCE-DOWNLOAD-VISIT",
+  "status": "approval",
+  "updated_at": "2026-12-12T16:48:53.377927+00:00",
+  "scope": "StageB Sources.download/controller/localREADpresentation only; notwholeeditor or StageC",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "b773f002fb8f4c1ad04e23c6e3063b8023993dffbcbd0385dab4b0b67f882843",
+    "frontend/tests/functions/source-download-visit.test.tsx": "4ef0e77af12568bf0f7f7b0dd6d638175a130b7a9da2e3076924bdb9f10498b2"
+  },
+  "implementation": [
+    "Actualrouterlocation observer+p/f/env readvisit; newestrequestsequence, ownedAbortController andalive/current checks afterGET beforeURL andclick",
+    "Selectedrow canonicalnonzeroID andproject/function/environment ancestry beforeGET; existingAbortSignal forwarded, no API/service edit",
+    "OnlycurrentvalidBlob metadata (nonempty/max10MiB source archive) obtains ownedURL; no Blobtext/bytes/stream/digest/ZIP/header access. URL revoke attempted in finally even clickthrows orvisit supersedes",
+    "READerrors captured in localvisit-tagged tuple viaapprovedpurecaptureProblem, independentofmutationActionStatus/pendingkeys; stale/abortederrorsignored, no mutationrun/keyforGET",
+    "No wholeSourcesPanelremount/editorreset; source editor input/packaging/hash/upload/build/handoff bytes preserved by inverseproof"
+  ],
+  "verification": [
+    {
+      "capture": ".run/functions/source-download-visit-author/new-tests-final.tap",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/create-guidance.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/direct-error-correlation.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-final.tsbuildinfo"
+    }
+  ],
+  "proof_manifest": ".run/functions/source-download-visit-author/frozen-source.json",
+  "preserved_author_fixture_failure": {
+    "capture": ".run/functions/source-download-visit-author/new-tests-first.tap",
+    "result": "9pass/1fixturefailure: navigateinsideURLstub queuedratherthancommittedrouteupdate; correctedfixtureforcesactualcommittedscopechangebeforeURLreturn, codealreadyguardedcurrentvisit. Originalfailurepreserved."
+  },
+  "history": "Prior StageA144independentsnapshot validfororiginalLifecycle; new142mockcounts are scopedauthor evidence, notcanonicalspec/platform acceptance.",
+  "limits": [
+    "Independent QA pending, no selfapproval",
+    "StageCresultguard stillunreleased/unimplemented",
+    "RawAxios/BlobID gap unchanged: only actualApiErroroptionalID, no rawheader/bodyfallback",
+    "No actualbrowser/OSdownload/API/DB/provider/network/SDK/backend/heldMetric/native action",
+    "Clientabort is best-effort; no guarantee priorclickeddownload retracts or Blobmemory iszeroized; no serverdrain/globalRSS qualification"
+  ]
+}

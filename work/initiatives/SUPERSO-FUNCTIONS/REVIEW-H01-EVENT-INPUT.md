@@ -1,0 +1,18 @@
+# H01 SignedEvent input helper review
+
+Independent reviewer: `qa_recovery`; author: root; 2026-12-12. Verdict: **scoped pure helper passed**. Reviewed event.go, event_test.go and the subsequently frozen README against H01_EVENT_INPUT_TASK.json and the approved mapping design. All three final author hashes match; both Go hashes stayed unchanged across review/testing. No author source/test was edited by this reviewer.
+
+MapSignedEvent validates the bounded raw envelope before decoding, requires exactly event_type/data with case-sensitive semantic JSON field names, rejects duplicate/escaped-duplicate/unknown fields and invalid UTF-8/surrogates, and reuses the existing finite/depth32 JSON validator. Event type is a string with at most100 Unicode code points; empty is correctly permitted by the stated canonical schema. Data retains its own256KiB/depth bound. The complete mapped envelope, including event_type, is independently checked at256KiB after actual JSON encoding. Raw whitespace/body has a separate320KiB cap. Individual maxima do not bypass the complete bound.
+
+The decoder uses json.Number, preserving large integer precision and number spelling rather than converting values to float64. Output follows the existing sorted-key JSON input convention; it is not a replacement for authenticating the exact original raw signed bytes. Returned event type and mutable input bytes detach from caller storage, errors return no partial projection, and no secret/authentication/tenant/admission result is created.
+
+Two new independent reviewer cases in `httpingress/event_recovery_review_test.go` passed:
+
+- Exact full-envelope output for reordered/escaped JSON keys, HTML/U+2028 escaping, integer9007199254740993, negative zero and exponent notation; caller-body clearing and one result mutation cannot change detached event type or another result.
+- Raw envelope/data individually fit, but JSON escaping expands the final input beyond256KiB; the helper rejects with ErrInvalid and an empty projection.
+
+Independent `go test -race -count=1 -json ./internal/modules/functions/httpingress` passed **49 test/subtest events, zero fail/skip**, `.run/functions/h01-event-input-independent.jsonl`. This is26 existing signature events +21 new author event-input events +2 new reviewer events, not49 new tests. `go vet` for the same package exited0, `.run/functions/h01-event-input-independent-vet.log`. Reviewer fixture SHA256 `bb05f87aed6a82b5138dd071f5632b2531fb90e9cfb0d7f84c6a7b13d2be8b96`.
+
+Final author fingerprints: event.go `7bca2d1e6e901dfdfb97169b7caba07e26f44f2b21f1c7cd30bf168df888d9e5`; event_test.go `f2ee09aa2b3f0f62fba467f5e729bfe28e909185648501515e3f6428a4c22782`; README `27cf1cbaa3325e947376102c751a2d4c2a5ae733573366cbfdba8da5574dcc52`.
+
+No blocking defect found within this slice. The README accurately requires caller authentication first and distinguishes the mapper's320KiB bound from unchanged Verify's256KiB limit. Native transport/authentication integration must separately reconcile those limits and reauthenticate under admission; neither parsing first nor treating mapped input as signed raw bytes is approved. Public HTTP registration, body/inflight/attempt budgets, secret/current key policy, deduplication, immutable source proof, durable encrypted admission and runtime/producer qualification remain open. This new helper postdates2223/110 and has no integrated-candidate approval. No DB/server/network/provider/tenant/VM, W10/workerengine blocked read, nativeassembly or whole-backend/restricted verification was accessed or run. Both verification restrictions remain unresolved.

@@ -1,0 +1,49 @@
+{
+  "id": "IMP09-DG04-VERSION-PREPARE-HANDOFF-PLAN",
+  "status": "approval",
+  "decision": "Prefer a route-state version draft into the existing deployments route; root design approval required before code.",
+  "implementation_authorized": false,
+  "facts": [
+    "VersionsPanel currently selects an ID and LifecycleInspection reads M20, validating id/project/function/environment.",
+    "DeploymentsPanel already owns explicit M24 preparation with version_id/configuration_id and Idempotency-Key, followed by separate readiness/activation controls.",
+    "FunctionsWorkspace already routes versions and deployments; its current project/function/path key does not by itself fence environment and same-path location visits.",
+    "Existing service version accepts AbortSignal; prepareDeployment uses existing M24. No endpoint/service/model addition is required."
+  ],
+  "proposed_files": [
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx",
+    "NEW frontend/tests/functions/version-prepare-handoff.test.tsx"
+  ],
+  "excluded_changes": [
+    "ConfigurationPanels.tsx",
+    "FunctionsWorkspace route definitions",
+    "service/models/SDK/backend/canonical contracts",
+    "shared hook API expansion"
+  ],
+  "guards": [
+    "Source link exists only under a successful current M20 result matching selected ID and project/function/environment.",
+    "Closed shallow route-state record contains only kind=functions.prepare-from-version/1 and projectId/functionId/environment/versionId; no configuration, object, redirect, authority or automatic-action field.",
+    "Destination compares hint scope with current trusted workspace and requires a canonical nonzero UUID version; invalid state is ignored safely and never reported as a server error.",
+    "Key destination draft workspace by project/function/environment and actual location visit identity; test same-path push/replace and Back/Forward A-B-A, not only pathname or a memoized location-key cache.",
+    "New visit starts with empty configuration and no old confirmation/error/selection. Hint initializes an unverified version draft once; asynchronous read completion never writes either draft input.",
+    "Fresh M20 read validates current draft version and ancestry; matching result required before Prepare. Version edits immediately invalidate validation and clear configuration; old reads/callbacks cannot affect current visit.",
+    "No prepare/activate mutation on navigation, render, effect, read completion or readiness; explicit user submit with current validated version and chosen configuration only.",
+    "Preserve intent-bound idempotency and busy fencing; a changed scope/version/configuration is a new intent. Uncertain retry of unchanged intent retains its key.",
+    "Preparation is accepted/preparing only; existing explicit ready-state activation confirmation remains separate. M20 does not establish physical/runtime qualification."
+  ],
+  "acceptance_tests": [
+    "Source action absent for loading/error/foreign/stale M20 and available only for current valid version.",
+    "Untrusted missing/array/unknown-key/malformed/wrong-scope state cannot seed configuration, redirect, invoke mutation or fabricate diagnostics.",
+    "New location at same route, project/function/environment changes and A-B-A reset before requests; ignored AbortSignal and late success/error cannot overwrite current draft or metadata.",
+    "Editing while validation is pending preserves user input; changing version clears configuration and disables Prepare until matching fresh M20.",
+    "No mutation until explicit valid submit; exact existing M24 version/configuration and Idempotency-Key, no duplicate busy submit, stable unchanged-intent retry.",
+    "Accepted response must match current project/function/environment/version/configuration before success claim; no implicit activation or reuse of a stale confirmation.",
+    "Existing lifecycle inspection/logs/readiness and request-ID behavior remain intact; affected mocked suite and app TypeScript pass after author freeze."
+  ],
+  "verification": "Documentation/static inspection only; no code/tests/API/browser/network executed for this plan.",
+  "limitations": [
+    "ConfigurationPanels was not read; configuration author owns it concurrently.",
+    "Future mocked capture waits for coordinated source freeze; no browser/shared-stage/real-runtime or full workflow acceptance.",
+    "All existing unrelated restricted verifications remain unresolved and are neither retried nor used by this proposal."
+  ],
+  "independent_reviewer": "root pending"
+}

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 
+	"superso.io/core/internal/modules/media/dto"
 	mediaerr "superso.io/core/internal/modules/media/errors"
 	"superso.io/core/internal/modules/media/model"
 	"superso.io/core/internal/modules/media/repository"
@@ -19,12 +20,20 @@ const (
 	SelfRequestScreen      = "request-screen"
 	SelfCancelRequest      = "cancel-request"
 	SelfStopScreenShare    = "stop-screen-share"
+	// F05 opt-in succession: a participant offered the host role may accept or decline.
+	SelfAcceptSuccession  = "accept-succession"
+	SelfDeclineSuccession = "decline-succession"
+	// F06 calling lifecycle: a recipient accepts or declines an incoming call invite.
+	SelfAcceptCall  = "accept-call"
+	SelfDeclineCall = "decline-call"
 )
 
 // SelfActions lists every participant self-service action.
 var SelfActions = []string{
 	SelfRequestStage, SelfCancelStageRequest, SelfAcceptStageInvite, SelfDeclineStageInvite,
 	SelfRequestCamera, SelfRequestMicrophone, SelfRequestScreen, SelfCancelRequest, SelfStopScreenShare,
+	SelfAcceptSuccession, SelfDeclineSuccession,
+	SelfAcceptCall, SelfDeclineCall,
 }
 
 // SelfInput carries optional self-service parameters.
@@ -135,6 +144,25 @@ func (s *MediaServices) SelfService(ctx context.Context, sess *model.LiveSession
 		f := false
 		u = repository.ParticipantUpdate{ScreenShareActive: &f}
 		events = []string{EvScreenShareStopped, EvParticipantMediaState}
+	case SelfAcceptSuccession:
+		// The participant accepts the host-succession offer (F05 opt-in succession).
+		// Requires a session host update in addition to participant role change.
+		if !p.SuccessionOffered {
+			return nil, mediaerr.New(mediaerr.CodeInvalidState, "no succession offer is pending for this participant")
+		}
+		return s.completeSuccession(ctx, sess, p, true)
+	case SelfDeclineSuccession:
+		if !p.SuccessionOffered {
+			return nil, mediaerr.New(mediaerr.CodeInvalidState, "no succession offer is pending for this participant")
+		}
+		u = repository.ParticipantUpdate{ClearSuccessionOffered: true}
+		events = []string{EvSuccessionDeclined}
+	case SelfAcceptCall:
+		// Accept a pending call invite (F06). Dispatches the event and transition outside the tx.
+		return &SelfResult{}, s.AcceptCall(ctx, sess, p)
+	case SelfDeclineCall:
+		// Decline a pending call invite (F06).
+		return &SelfResult{}, s.DeclineCall(ctx, sess, p)
 	default:
 		return nil, mediaerr.New(mediaerr.CodeNotFound, "unknown action")
 	}
@@ -181,9 +209,93 @@ func (s *MediaServices) SelfService(ctx context.Context, sess *model.LiveSession
 	if action == SelfCancelRequest {
 		extra["request_type"] = in.RequestType
 	}
+	// Stage-request events are scoped to privileged participants (F04 event
+	// authorization). EvParticipantStateChanged is always broadcast so the
+	// requester and all observers see the state transition.
+	privilegedEvents := map[string]bool{
+		EvRequestedStage:   true,
+		EvCancelledRequest: true,
+	}
 	for _, ev := range events {
-		s.emitParticipant(sess, res.Participant, ev, &actor, extra)
+		if privilegedEvents[ev] {
+			privData := map[string]interface{}{}
+			for k, v := range extra {
+				privData[k] = v
+			}
+			privData["participant_id"] = res.Participant.ID
+			s.enrichOne(ctx, res.Participant)
+			privData["participant"] = dto.ToParticipant(res.Participant, sess.HostParticipantID, false)
+			s.emitToPrivileged(ctx, sess, ev, privData)
+		} else {
+			s.emitParticipant(sess, res.Participant, ev, &actor, extra)
+		}
 	}
 	s.auditSession(ctx, sess, res.Participant, "participant."+action, actor, in.Reason, nil)
 	return res, nil
+}
+
+// OfferSuccession marks p as the pending host-succession candidate and
+// emits succession.offered on the session channel (F05).
+func (s *MediaServices) OfferSuccession(ctx context.Context, sess *model.LiveSession, p *model.LiveParticipant) (*model.LiveParticipant, error) {
+	u := repository.ParticipantUpdate{SetSuccessionOffered: true}
+	updated, err := s.store.UpdateParticipant(ctx, sess.ID, p.ID, u)
+	if err != nil {
+		return nil, internal(err, "offer succession")
+	}
+	// succession.offered is personally addressed — only the offered participant
+	// receives it (F04 event authorization).
+	var audienceIDs []string
+	if p.UserID != nil {
+		audienceIDs = []string{p.UserID.String()}
+	}
+	extraData := map[string]interface{}{
+		"offered_participant_id": p.ID,
+		"participant_id":         updated.ID,
+		"session_id":             sess.ID,
+	}
+	if len(audienceIDs) > 0 {
+		s.emitToUsers(sess.ProjectID, sess.ID, EvSuccessionOffered, extraData, audienceIDs)
+	} else {
+		s.emit(sess.ProjectID, sess.ID, EvSuccessionOffered, extraData)
+	}
+	return updated, nil
+}
+
+// completeSuccession finalises an accepted succession offer: promotes the
+// participant to owner and updates the session's host pointer (F05).
+func (s *MediaServices) completeSuccession(ctx context.Context, sess *model.LiveSession, p *model.LiveParticipant, accepted bool) (*SelfResult, error) {
+	if !accepted {
+		// Decline path falls through the normal SelfService update.
+		return nil, nil
+	}
+	role := model.ClassroomRoleOwner
+	var updated *model.LiveParticipant
+	err := s.store.Tx(ctx, func(tx *repository.Store) error {
+		locked, err := tx.LockSession(ctx, sess.ID)
+		if err != nil {
+			return err
+		}
+		// If the host returned before the cohost accepted, the succession offer
+		// was cancelled — reject the stale accept.
+		if locked.HostLeftAt == nil {
+			return mediaerr.New(mediaerr.CodeInvalidState, "host has returned; succession offer is no longer valid")
+		}
+		u := repository.ParticipantUpdate{ClassroomRole: &role, ClearSuccessionOffered: true}
+		var e2 error
+		if updated, e2 = tx.UpdateParticipant(ctx, sess.ID, p.ID, u); e2 != nil {
+			return e2
+		}
+		if e2 = tx.SetSessionHost(ctx, sess.ID, &p.ID); e2 != nil {
+			return e2
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, internal(err, "accept succession")
+	}
+	sess.HostParticipantID = &updated.ID
+	s.emitParticipant(sess, updated, EvSuccessionAccepted, nil, map[string]interface{}{
+		"new_host_participant_id": updated.ID,
+	})
+	return &SelfResult{Participant: updated}, nil
 }

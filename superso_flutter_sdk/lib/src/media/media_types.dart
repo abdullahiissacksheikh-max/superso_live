@@ -1799,3 +1799,573 @@ class MediaSettings {
   /// The complete decoded payload.
   final Map<String, dynamic> raw;
 }
+
+// ── F04 capability discovery ──────────────────────────────────────────────────
+
+/// Feature flags included in a `MediaCapabilitiesResponse` (`GET /media/capabilities`).
+@immutable
+class MediaCapabilityFeatures {
+  /// Creates feature flags.
+  const MediaCapabilityFeatures({
+    required this.raw,
+    this.voiceRooms = false,
+    this.webrtc = false,
+    this.waitingRoom = false,
+    this.breakoutRooms = false,
+    this.screenShare = false,
+    this.attendance = false,
+    this.speakerQueue = false,
+    this.optInSuccession = false,
+  });
+
+  /// Decodes from JSON.
+  factory MediaCapabilityFeatures.fromJson(Map<String, dynamic> json) =>
+      MediaCapabilityFeatures(
+        raw: json,
+        voiceRooms: _bool(json, 'voice_rooms'),
+        webrtc: _bool(json, 'webrtc'),
+        waitingRoom: _bool(json, 'waiting_room'),
+        breakoutRooms: _bool(json, 'breakout_rooms'),
+        screenShare: _bool(json, 'screen_share'),
+        attendance: _bool(json, 'attendance'),
+        speakerQueue: _bool(json, 'speaker_queue'),
+        optInSuccession: _bool(json, 'opt_in_succession'),
+      );
+
+  /// Whether voice rooms are enabled.
+  final bool voiceRooms;
+
+  /// Whether WebRTC publishing is enabled.
+  final bool webrtc;
+
+  /// Whether the waiting room feature is enabled.
+  final bool waitingRoom;
+
+  /// Whether breakout rooms are enabled.
+  final bool breakoutRooms;
+
+  /// Whether screen sharing is enabled.
+  final bool screenShare;
+
+  /// Whether attendance tracking is enabled.
+  final bool attendance;
+
+  /// Whether the speaker queue is enabled.
+  final bool speakerQueue;
+
+  /// Whether opt-in host succession (F05) is enabled.
+  final bool optInSuccession;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+/// Numeric limits included in a `MediaCapabilitiesResponse`.
+@immutable
+class MediaCapabilityLimits {
+  /// Creates limits.
+  const MediaCapabilityLimits({
+    required this.raw,
+    this.maxSessions,
+    this.maxPublishersPerSession,
+    this.maxParticipantsPerSession,
+    this.maxSessionDurationSec,
+    this.maxVideoBitrateKbps,
+    this.maxAudioBitrateKbps,
+  });
+
+  /// Decodes from JSON.
+  factory MediaCapabilityLimits.fromJson(Map<String, dynamic> json) =>
+      MediaCapabilityLimits(
+        raw: json,
+        maxSessions: _int(json, 'max_sessions'),
+        maxPublishersPerSession: _int(json, 'max_publishers_per_session'),
+        maxParticipantsPerSession: _int(json, 'max_participants_per_session'),
+        maxSessionDurationSec: _int(json, 'max_session_duration_sec'),
+        maxVideoBitrateKbps: _int(json, 'max_video_bitrate_kbps'),
+        maxAudioBitrateKbps: _int(json, 'max_audio_bitrate_kbps'),
+      );
+
+  /// Concurrent live sessions cap (0 = unlimited).
+  final int? maxSessions;
+
+  /// Publishers per session cap.
+  final int? maxPublishersPerSession;
+
+  /// Participants per session cap.
+  final int? maxParticipantsPerSession;
+
+  /// Maximum session duration in seconds.
+  final int? maxSessionDurationSec;
+
+  /// Maximum video bitrate in kbps.
+  final int? maxVideoBitrateKbps;
+
+  /// Maximum audio bitrate in kbps.
+  final int? maxAudioBitrateKbps;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+/// Response from `GET /media/capabilities`.
+@immutable
+class MediaCapabilitiesResponse {
+  /// Creates a capabilities response.
+  const MediaCapabilitiesResponse({
+    required this.features,
+    required this.limits,
+    required this.raw,
+  });
+
+  /// Decodes from JSON.
+  factory MediaCapabilitiesResponse.fromJson(Map<String, dynamic> json) =>
+      MediaCapabilitiesResponse(
+        features: MediaCapabilityFeatures.fromJson(_map(json['features'])),
+        limits: MediaCapabilityLimits.fromJson(_map(json['limits'])),
+        raw: json,
+      );
+
+  /// Feature flags for this project.
+  final MediaCapabilityFeatures features;
+
+  /// Numeric limits for this project.
+  final MediaCapabilityLimits limits;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+// ── F08 Placement ─────────────────────────────────────────────────────────
+
+/// A node placement record for a live session.
+class SessionPlacement {
+  /// Creates a session placement.
+  const SessionPlacement({
+    required this.sessionId,
+    required this.nodeId,
+    required this.assignedAt,
+    required this.raw,
+  });
+
+  /// Decodes from JSON.
+  factory SessionPlacement.fromJson(Map<String, dynamic> json) =>
+      SessionPlacement(
+        sessionId: (json['session_id'] as String?) ?? '',
+        nodeId: (json['node_id'] as String?) ?? '',
+        assignedAt: (json['assigned_at'] as String?) ?? '',
+        raw: json,
+      );
+
+  /// Session this placement belongs to.
+  final String sessionId;
+
+  /// Node this session is placed on.
+  final String nodeId;
+
+  /// ISO-8601 timestamp when placement was assigned.
+  final String assignedAt;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+// ── F09 Processing jobs ───────────────────────────────────────────────────
+
+/// A recording consent record.
+class RecordingConsent {
+  /// Creates a recording consent.
+  const RecordingConsent({
+    required this.sessionId,
+    required this.participantId,
+    required this.consentState,
+    required this.raw,
+  });
+
+  /// Decodes from JSON.
+  factory RecordingConsent.fromJson(Map<String, dynamic> json) =>
+      RecordingConsent(
+        sessionId: (json['session_id'] as String?) ?? '',
+        participantId: (json['participant_id'] as String?) ?? '',
+        consentState: (json['consent_state'] as String?) ?? '',
+        raw: json,
+      );
+
+  /// Session this consent belongs to.
+  final String sessionId;
+
+  /// Participant this consent belongs to.
+  final String participantId;
+
+  /// The consent state: `'granted'`, `'denied'` or `'pending'`.
+  final String consentState;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+/// A processing job record.
+class ProcessingJob {
+  /// Creates a processing job.
+  const ProcessingJob({
+    required this.id,
+    required this.sessionId,
+    required this.jobType,
+    required this.state,
+    required this.raw,
+  });
+
+  /// Decodes from JSON.
+  factory ProcessingJob.fromJson(Map<String, dynamic> json) => ProcessingJob(
+        id: (json['id'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        jobType: (json['job_type'] as String?) ?? '',
+        state: (json['state'] as String?) ?? '',
+        raw: json,
+      );
+  /// Source object reference supplied by the API.
+  Object? get sourceRef => raw['source_ref'];
+  /// Authorized result reference, when available.
+  Object? get resultRef => raw['result_ref'];
+  /// Failure description when returned by the API.
+  String? get errorMessage => raw['error_message'] as String?;
+
+  /// Unique job identifier.
+  final String id;
+
+  /// Session this job belongs to.
+  final String sessionId;
+
+  /// Job type, e.g. `'record_composite'`.
+  final String jobType;
+
+  /// Current state: `'pending'`, `'claimed'`, `'running'`, `'done'`,
+  /// `'failed'` or `'cancelled'`.
+  final String state;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+// ── F10 Viewer leases ─────────────────────────────────────────────────────
+
+/// A viewer lease granting CDN access.
+class ViewerLease {
+  /// Creates a viewer lease.
+  const ViewerLease({
+    required this.leaseToken,
+    required this.sessionId,
+    required this.deliveryType,
+    required this.expiresAt,
+    required this.raw,
+  });
+
+  /// Decodes from JSON.
+  factory ViewerLease.fromJson(Map<String, dynamic> json) => ViewerLease(
+        leaseToken: (json['lease_token'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        deliveryType: (json['delivery_type'] as String?) ?? '',
+        expiresAt: (json['expires_at'] as String?) ?? '',
+        raw: json,
+      );
+
+  /// The opaque token for CDN auth.
+  final String leaseToken;
+
+  /// Session this lease was issued for.
+  final String sessionId;
+
+  /// Delivery type: `'hls'` or `'dash'`.
+  final String deliveryType;
+
+  /// ISO-8601 expiry timestamp.
+  final String expiresAt;
+
+  /// The complete decoded payload.
+  final Map<String, dynamic> raw;
+}
+
+// ── F11 Regional scaling ──────────────────────────────────────────────────────
+
+/// A configured regional scaling node group (F11).
+class MediaRegion {
+  /// Creates a `MediaRegion` from the supplied fields.
+  const MediaRegion({
+    required this.id,
+    required this.projectId,
+    required this.name,
+    required this.displayName,
+    required this.admissionMode,
+    required this.relayEnabled,
+    required this.maxRelayHops,
+    required this.raw,
+  });
+
+  /// Decodes a response object returned by the Media API.
+  factory MediaRegion.fromJson(Map<String, dynamic> json) => MediaRegion(
+        id: (json['id'] as String?) ?? '',
+        projectId: (json['project_id'] as String?) ?? '',
+        name: (json['name'] as String?) ?? '',
+        displayName: json['display_name'] as String?,
+        admissionMode: (json['admission_mode'] as String?) ?? 'preferred',
+        relayEnabled: (json['relay_enabled'] as bool?) ?? false,
+        maxRelayHops: (json['max_relay_hops'] as int?) ?? 1,
+        raw: json,
+      );
+
+  /// Stable identifier assigned by the server.
+  final String id;
+  /// Owning project identifier.
+  final String projectId;
+  /// Name used to identify this resource.
+  final String name;
+  /// Optional human-readable label.
+  final String? displayName;
+
+  /// `'preferred'` | `'required'` | `'disabled'`
+  final String admissionMode;
+  /// Whether relay is enabled for this region.
+  final bool relayEnabled;
+  /// Maximum permitted relay hops.
+  final int maxRelayHops;
+  /// Original response fields, including unknown extensions.
+  final Map<String, dynamic> raw;
+}
+
+// ── F12 E2EE key announcement ─────────────────────────────────────────────────
+
+/// A participant's announced public key for E2EE key agreement (F12).
+/// The server is a zero-knowledge relay: it stores public keys only.
+class E2EEKey {
+  /// Creates a `E2EEKey` from the supplied fields.
+  const E2EEKey({
+    required this.id,
+    required this.sessionId,
+    required this.participantId,
+    required this.epoch,
+    required this.publicKey,
+    required this.algorithm,
+    required this.createdAt,
+    required this.raw,
+  });
+
+  /// Decodes a response object returned by the Media API.
+  factory E2EEKey.fromJson(Map<String, dynamic> json) => E2EEKey(
+        id: (json['id'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        participantId: (json['participant_id'] as String?) ?? '',
+        epoch: (json['epoch'] as int?) ?? 0,
+        publicKey: (json['public_key'] as String?) ?? '',
+        algorithm: (json['algorithm'] as String?) ?? 'x25519',
+        createdAt: (json['created_at'] as String?) ?? '',
+        raw: json,
+      );
+
+  /// Optional short-lived attestation returned by listE2EEKeys. Verify before use.
+  String? get membership => _str(raw, 'membership');
+
+  /// Stable identifier assigned by the server.
+  final String id;
+  /// Parent Media session identifier.
+  final String sessionId;
+  /// Participant that announced the key.
+  final String participantId;
+  /// Key generation used for this announcement.
+  final int epoch;
+  /// Public key advertised by the participant.
+  final String publicKey;
+
+  /// `'x25519'` | `'p-256'`
+  final String algorithm;
+  /// Server creation timestamp.
+  final String createdAt;
+  /// Original response fields, including unknown extensions.
+  final Map<String, dynamic> raw;
+}
+
+// ── F12 RTMP ingest ───────────────────────────────────────────────────────────
+
+/// A live RTMP ingest source attached to a session.
+class RtmpSource {
+  /// Creates a `RtmpSource` from the supplied fields.
+  const RtmpSource({
+    required this.id,
+    required this.sessionId,
+    required this.name,
+    required this.streamKeyPrefix,
+    required this.state,
+    this.ingestUrl,
+    this.streamKey,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  /// Decodes a response object returned by the Media API.
+  factory RtmpSource.fromJson(Map<String, dynamic> json) => RtmpSource(
+        id: (json['id'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        name: (json['name'] as String?) ?? '',
+        streamKeyPrefix: (json['stream_key_prefix'] as String?) ?? '',
+        state: (json['state'] as String?) ?? '',
+        ingestUrl: json['ingest_url'] as String?,
+        streamKey: json['stream_key'] as String?,
+        createdAt: (json['created_at'] as String?) ?? '',
+        updatedAt: (json['updated_at'] as String?) ?? '',
+      );
+
+  /// Stable identifier assigned by the server.
+  final String id;
+  /// Parent Media session identifier.
+  final String sessionId;
+  /// Name used to identify this resource.
+  final String name;
+  /// Display prefix identifying the stream key.
+  final String streamKeyPrefix;
+  /// Current server-reported lifecycle state.
+  final String state;
+  /// Ingest endpoint when supplied by the server.
+  final String? ingestUrl;
+
+  /// Only present on creation or key regeneration.
+  final String? streamKey;
+  /// Server creation timestamp.
+  final String createdAt;
+  /// Last server update timestamp.
+  final String updatedAt;
+}
+
+// ── F12 AI pipeline ───────────────────────────────────────────────────────────
+
+/// An AI processing job attached to a session.
+class AIJob {
+  /// Creates a `AIJob` from the supplied fields.
+  const AIJob({
+    this.raw = const {},
+    required this.id,
+    required this.sessionId,
+    required this.purpose,
+    required this.provider,
+    required this.state,
+    required this.createdAt,
+    required this.updatedAt,
+    this.finishedAt,
+  });
+
+  /// Decodes a response object returned by the Media API.
+  factory AIJob.fromJson(Map<String, dynamic> json) => AIJob(
+        raw: Map.unmodifiable(json),
+        id: (json['id'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        purpose: (json['purpose'] as String?) ?? '',
+        provider: (json['provider'] as String?) ?? '',
+        state: (json['state'] as String?) ?? '',
+        createdAt: (json['created_at'] as String?) ?? '',
+        updatedAt: (json['updated_at'] as String?) ?? '',
+        finishedAt: json['finished_at'] as String?,
+      );
+  /// Original response fields, including unknown extensions.
+  final Map<String, dynamic> raw;
+  /// Owning project identifier.
+  String? get projectId => raw['project_id'] as String?;
+  /// Authorized result reference, when available.
+  Object? get resultRef => raw['result_ref'];
+  /// Additional attributes reported by the service.
+  Object? get metadata => raw['metadata'];
+  /// Processing start timestamp, when available.
+  String? get startedAt => raw['started_at'] as String?;
+  /// Failure description when returned by the API.
+  String? get errorMessage => raw['error_message'] as String?;
+
+  /// Stable identifier assigned by the server.
+  final String id;
+  /// Parent Media session identifier.
+  final String sessionId;
+  /// Requested AI operation.
+  final String purpose;
+  /// Provider selected for this operation.
+  final String provider;
+  /// Current server-reported lifecycle state.
+  final String state;
+  /// Server creation timestamp.
+  final String createdAt;
+  /// Last server update timestamp.
+  final String updatedAt;
+  /// Completion timestamp for a terminal job.
+  final String? finishedAt;
+}
+
+// ── F12 SIP telephony ─────────────────────────────────────────────────────────
+
+/// A SIP telephony leg attached to a session.
+class SipLeg {
+  /// Creates a `SipLeg` from the supplied fields.
+  const SipLeg({
+    required this.id,
+    required this.sessionId,
+    required this.direction,
+    required this.phoneNumber,
+    required this.state,
+    required this.provider,
+    required this.createdAt,
+    this.displayName,
+    this.updatedAt,
+    this.carrierRef,
+    this.metadata = const {},
+  });
+
+  /// Decodes a response object returned by the Media API.
+  factory SipLeg.fromJson(Map<String, dynamic> json) => SipLeg(
+        id: (json['id'] as String?) ?? '',
+        sessionId: (json['session_id'] as String?) ?? '',
+        direction: (json['direction'] as String?) ?? '',
+        phoneNumber: (json['phone_number'] as String?) ?? '',
+        displayName: json['display_name'] as String?,
+        state: (json['state'] as String?) ?? '',
+        provider: ((json['carrier_provider'] ?? json['provider']) as String?) ?? '',
+        updatedAt: json['updated_at'] as String?,
+        carrierRef: json['carrier_ref'] as String?,
+        metadata: (json['metadata'] as Map?)?.cast<String, dynamic>() ?? const {},
+        createdAt: (json['created_at'] as String?) ?? '',
+      );
+
+  /// Stable identifier assigned by the server.
+  final String id;
+  /// Parent Media session identifier.
+  final String sessionId;
+  /// Inbound or outbound call direction.
+  final String direction;
+  /// Phone number associated with this leg.
+  final String phoneNumber;
+  /// Optional human-readable label.
+  final String? displayName;
+  /// Current server-reported lifecycle state.
+  final String state;
+  /// Provider selected for this operation.
+  final String provider;
+  /// Server creation timestamp.
+  final String createdAt;
+  /// Last server update timestamp.
+  final String? updatedAt;
+  /// Optional reference assigned by the carrier.
+  final String? carrierRef;
+  /// Additional attributes reported by the service.
+  final Map<String, dynamic> metadata;
+  /// Connected duration in milliseconds, when reported.
+  int? get connectedMilliseconds => metadata['connected_ms'] as int?;
+}
+
+/// Status of server-side capture, including paused and incomplete output.
+class RecordingStatus {
+  /// Decodes a response object returned by the Media API.
+  RecordingStatus.fromJson(Map<String, dynamic> data)
+      : recording = data['recording'] == true,
+        paused = data['paused'] == true,
+        partial = data['partial'] == true;
+
+  /// Whether recording is active.
+  final bool recording;
+  /// Whether capture is paused.
+  final bool paused;
+  /// Whether the reported capture is incomplete.
+  final bool partial;
+}

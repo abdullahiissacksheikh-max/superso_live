@@ -30,7 +30,7 @@ func (h *CommonHandler) Logout(c *fiber.Ctx) error {
 	if req.RefreshToken == "" {
 		return badRequest(c, "refresh_token is required")
 	}
-	_ = h.sessionSvc.Revoke(c.Context(), req.RefreshToken)
+	_ = h.sessionSvc.Revoke(c.UserContext(), req.RefreshToken)
 	return ok(c, "Logged out successfully", nil, nil)
 }
 
@@ -47,7 +47,7 @@ func (h *CommonHandler) Refresh(c *fiber.Ctx) error {
 		return badRequest(c, "refresh_token is required")
 	}
 
-	access, refresh, expiresIn, err := h.sessionSvc.Refresh(c.Context(), projectID, req.RefreshToken)
+	access, refresh, expiresIn, err := h.sessionSvc.Refresh(c.UserContext(), projectID, req.RefreshToken)
 	if err != nil {
 		if err == extErrors.ErrSessionExpired || err == extErrors.ErrSessionNotFound {
 			return unauthorized(c, err.Error())
@@ -72,7 +72,7 @@ func (h *CommonHandler) Me(c *fiber.Ctx) error {
 		return unauthorized(c, "invalid access token")
 	}
 
-	user, err := h.userSvc.GetByID(c.Context(), userID, projectID)
+	user, err := h.userSvc.GetByID(c.UserContext(), userID, projectID)
 	if err != nil {
 		return notFound(c, err.Error())
 	}
@@ -93,7 +93,7 @@ func (h *CommonHandler) UpdateProfile(c *fiber.Ctx) error {
 		return badRequest(c, "invalid request body")
 	}
 
-	user, err := h.userSvc.UpdateProfile(c.Context(), userID, projectID, &req)
+	user, err := h.userSvc.UpdateProfile(c.UserContext(), userID, projectID, &req)
 	if err != nil {
 		return domainError(c, err)
 	}
@@ -109,7 +109,7 @@ func (h *CommonHandler) DeleteAccount(c *fiber.Ctx) error {
 		return unauthorized(c, "invalid access token")
 	}
 
-	if err := h.userSvc.Delete(c.Context(), userID, projectID, h.sessionSvc); err != nil {
+	if err := h.userSvc.Delete(c.UserContext(), userID, projectID, h.sessionSvc); err != nil {
 		return notFound(c, err.Error())
 	}
 	return ok(c, "Account deleted", nil, nil)

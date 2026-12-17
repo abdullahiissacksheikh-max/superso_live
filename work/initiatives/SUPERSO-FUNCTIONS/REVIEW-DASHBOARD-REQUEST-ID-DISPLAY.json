@@ -1,0 +1,88 @@
+{
+  "id": "REVIEW-DASHBOARD-REQUEST-ID-DISPLAY",
+  "updated_at": "2026-12-12T13:37:06.048216+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_UI_SOFTWARE_REVIEW_PASS",
+  "findings": [],
+  "author_manifest": ".run/functions/request-id-display-author/frozen-source.json",
+  "source2_sha256_before": {
+    "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91"
+  },
+  "source2_sha256_after": {
+    "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91"
+  },
+  "source_drift": [],
+  "reviewer_fixture": {
+    "path": "frontend/tests/functions/request-id-display-recovery-review.test.tsx",
+    "sha256": "83111f59bb8c2ae0a05aab259c3a04d5de2c83802c53574f47afaae7ff1b636d"
+  },
+  "affected_existing_test_hashes": {
+    "frontend/tests/functions/ui.test.tsx": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4",
+    "frontend/tests/functions/dashboard_closure_recovery_review.test.tsx": "ad0d5e9e81c6b542698cd6b565b7716f22b8a1f091cdb1fce7a28ece5a5904b9"
+  },
+  "run_directory": ".run/functions/request-id-display-qa-gti1r3p_",
+  "verification": {
+    "mocked_tests": {
+      "display-author": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "display-reviewer": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "existing-author": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "existing-reviewer": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    "total_pass": 70,
+    "test_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "app_typescript_exit": 0,
+    "typescript_capture": ".run/functions/request-id-display-qa-gti1r3p_/typescript.log",
+    "build_info": "owned run/app.tsbuildinfo; original frontend tsconfig.app.json"
+  },
+  "independent_cases": [
+    "New resource scope has no prior requestId already in layout phase before passive load reset",
+    "Same-scope refreshed request error wins over late previous error",
+    "A-B-A action visit rejects old response ID and stale manual setter",
+    "Same uncertain intent keeps original mutation UUID while diagnostic response ID can change; new intent masks ID and gets new key",
+    "Ordinary Error with lookalike requestId never inherits prior valid ID; manual empty string clears alert"
+  ],
+  "source_review": [
+    "Only ApiError.requestId captured; no details/config/audit/execution-ID fallback",
+    "ErrorState uses escaped React code/text with existing alert, muted token, pre-wrap/overflowWrap; no copy/focus behavior",
+    "Loading/success/new scope/new run/manual string setter clear requestId; existing visit and AbortSignal fences preserved",
+    "useAction setError remains string-only and is stable per visit; stale setter cannot mutate a later visit"
+  ],
+  "historical_boundary": "Old six-file dashboard hash snapshot is historical after intentional shared.tsx replacement. It was not edited or represented as current full-candidate verification. Existing47+11 fixture contents remain unchanged.",
+  "limits": [
+    "Mocked React/router/jsdom only; no actual browser/CORS/session/backend/provider/network/install/SDK execution",
+    "No all20x7/accessibility/theme/device/shared-stage or full request-ID integration acceptance",
+    "No held native oracle lookup/static-review delegation or workerconfig71458/other held verification retried",
+    "No author source edits; root owns task integration/closure"
+  ]
+}

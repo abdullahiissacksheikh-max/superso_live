@@ -1,0 +1,44 @@
+{
+  "id": "D40502",
+  "status": "done",
+  "scope": [
+    "frontend/src/services/functions.service.ts",
+    "frontend/tests/functions/detail-reads.test.ts"
+  ],
+  "owner": "root",
+  "acceptance": "M11/M23/M41/M50 typed shared dashboard reads; scoped mock URL, signal and denial checks, independent review. No live claims.",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T04:10:31.874977+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T04:10:31.875162+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T04:12:21.805417+00:00"
+    ],
+    {
+      "status": "approval",
+      "at": "2026-12-14T08:59:05.474559+00:00"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-14T08:59:05.474559+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-14T08:59:05.474559+00:00"
+    }
+  ],
+  "updated_at": "2026-12-14T08:59:05.474559+00:00",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/D40502-wm5km99w",
+  "review": "REVIEW-D40502.md",
+  "test": ".run/functions/D40502-wm5km99w/test.tap, one mock pass, stderr empty. Shell wrapper hit a read-only variable after runner completed. No fresh browser or shared stage.",
+  "hashes": {
+    "frontend/src/services/functions.service.ts": "2617c7c3e2aa2bada9420069ee6ce643af632479e4f15cb2ece075db4ff90055",
+    "frontend/tests/functions/detail-reads.test.ts": "8fc643d945b2943cd72aad529c0a1053f4a3201ef2a3a1aa7ebd922b56a7ac7b"
+  }
+}

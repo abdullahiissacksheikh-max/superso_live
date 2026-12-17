@@ -1,0 +1,41 @@
+{
+  "id": "IMP11-FLUTTER-CURRENT-ARCHIVE-VALIDATION",
+  "status": "done",
+  "assigned_specialist": "root-independent-review",
+  "scope": "Independentsource/writer/profile/artifactledger review and separatelyreleased boundedinmemoryFluttervalidator for exactb3c11f...sourcearchive; no extraction/Dart/Flutter startup",
+  "requirements": [
+    "60current/source/copied/after identities,67frozenrunfilehashes, packageidentity/version andprofiledwriteroutcome",
+    "ExactarchiveSHA/size/60safeordinaryUSTARmembers matchingallsourcebytes/modes/uidgidmtime andzeroextras",
+    "No rerunwriter, no packagecode/framework/test/consumer/host/registry claim"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:07:30.300601+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:08:39.237366+00:00",
+      "decision": "Root read exactsource-onlywriter/metadata. Release exactb3c11f archive boundedinmemoryvalidator+ledger reconciliation, no extraction/toolstartup."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:10:36.229446+00:00",
+      "decision": "Exactnewarchive/rootreview independentmetadata+inmemoryvalidator completed; source-only acceptance submitted"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:10:36.229446+00:00",
+      "decision": "Independent60source/current/copy/after and67runledger hashes/modes/ordinaryUSTARmemberhash/identity/profiledwriter review passed; noextraction/Dartstartup"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:10:36.229446+00:00",
+      "decision": "BoundedcurrentFlutterSOURCEartifact accepted; analyzer/ninecase/clientplatform/serverDart/sharedstage/registry gatesremainopen"
+    }
+  ],
+  "next_action": "Qualifytool/cache/startup/IPC for permittedclientanalysis/nineFunctions mocks; sourcearchive aloneisnotcompiledSDK",
+  "independent_reviewer": "root",
+  "independent_review": "REVIEW-FLUTTER-CURRENT-SOURCE-CANDIDATE.json",
+  "updated_at": "2026-12-12T16:10:36.229446+00:00"
+}

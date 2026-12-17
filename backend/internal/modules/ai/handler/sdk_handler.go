@@ -97,7 +97,7 @@ func (h *SDKAIHandler) Chat(c *fiber.Ctx) error {
 		"ip", ip,
 	)
 
-	resp, err := h.svc.Chat(c.Context(), pid, req, ip, appVersion)
+	resp, err := h.svc.Chat(c.UserContext(), pid, req, ip, appVersion)
 	if err != nil {
 		slog.Warn("ai sdk: chat failed", "project_id", pid, "error", err)
 		return mapSDKErr(c, err)

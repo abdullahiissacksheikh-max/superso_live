@@ -1,0 +1,9 @@
+# Audit filters independent review
+
+2026-12-12 — qa_recovery. **DG02 scoped frontend review passed; no findings.** Root-authored Audit source was independently reviewed. [Evidence](REVIEW-AUDIT-FILTERS.json) records frozen2file hashes and the common capture. No author source changed.
+
+UI fields match actual M59: exact outcome/status, action-or-audit-ID substring and created_at sort. No actor/resource/request/time query is invented. UTF-8 scalar-equivalent32/100 bounds, NUL/unpaired-surrogate rejection and raw untrimmed/non-normalized strings match native validation. Applied summary is escaped text. Draft edits do not query; valid Apply/identical Apply/Clear reset pagination without mixed old cursor. Refresh uses applied values even if the draft differs. Project remount and existing resource guards fence A→B→A, late pages/errors and actual request IDs.
+
+Fresh capture passed89 mocked cases and app TypeScript, zero failures/skips/cancellations: eight Audit-focused (five author+three independent), nine Overview-focused and72 common affected cases. Independent Audit cases use actual shared-client in-memory mapping, escaped/unmodified queries, draft-versus-applied refresh, invalid search scalars and unsupported sort denial. Four author and nine protected M33/request-ID/Configuration hashes stayed unchanged during capture. Root's historical wrong-path preparation failure remains documented, not a product defect.
+
+Configuration editing was released only after capture completed. Subsequent changes are outside this snapshot. These are mocked UI/client observations, not real M59 backend/browser integration, full UI19/privacy/accessibility/theme or shared-stage/runtime/release acceptance. No169backend rerun, generic fixture/oracle/delegation/worker-config recovery or other held operation ran. Root owns task integration.

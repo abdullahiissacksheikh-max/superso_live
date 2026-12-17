@@ -1,0 +1,42 @@
+{
+  "id": "IMP09-PROJECT-RESPONSE-SCOPE",
+  "status": "done",
+  "files": [
+    "frontend/src/pages/projects/ProjectLayout.tsx",
+    "frontend/tests/functions/project-layout-identity.test.tsx"
+  ],
+  "history": [
+    [
+      "pending",
+      "2026-12-14T09:55:25.383133+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T09:55:25.383133+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T09:55:56.415133+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T09:56:19.522484+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T09:56:19.522484+00:00"
+    ]
+  ],
+  "scope": "Reject a project response for a different route ID before publishing outlet context. Preserve visit fencing and existing same-project behavior.",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/project-response-scope-ha283apq",
+  "updated_at": "2026-12-14T09:56:19.522484+00:00",
+  "hashes": {
+    "frontend/src/pages/projects/ProjectLayout.tsx": "7a3a2e33ef98cba39505897e39b361f2127e75eb640898ab02d90a20bba39b0d",
+    "frontend/tests/functions/project-layout-identity.test.tsx": "184dc9db62a291c5e643e1b3fafd33fc715e4e288e5cd02b80389398a4614802"
+  },
+  "tap_sha256": "17aeb3708b2ea283ecd2d0699f1d275229c399115add9e94c3e745b40a313c4d",
+  "evidence": "5/5 finite jsdom cases, empty stderr, no act warnings. No real API/browser or stage claim.",
+  "reviewer": "sdk_review",
+  "review": "REVIEW-PROJECT-RESPONSE-SCOPE.md",
+  "limits": "Bounded source and mock scope. Saved TAP metadata does not embed source fingerprints; independent review records observed source and TAP hashes. Frozen bundle supersession not requested."
+}

@@ -1,0 +1,245 @@
+{
+  "task": "IMP13-PG-FIXTURE-OWNERSHIP-LEDGER",
+  "status": "approval; PG04 source correction independent review pending",
+  "work": ".run/functions/pg-ledger-author-dryi7ygg",
+  "source_freeze": ".run/functions/pg04-author-md57461x/frozen-source.json",
+  "source_freeze_sha256": "fef027ea69367690cb7fb1f7eec910c04648a1c1154dc771521a502d8c3c120b",
+  "files": {
+    "backend/internal/modules/functions/migrations/testutil/cluster.go": {
+      "sha256": "7b6bd15bfd1b006c3c14fb58f87217be2964b5b40e7ee55b652e06a015a93629",
+      "bytes": 26063,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/ownership_ledger_test.go": {
+      "sha256": "be3ba6eafdeeea64e5d2a3a10c2ed4245e646603c5dc7f1dcd79238c7e92fe83",
+      "bytes": 17391,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go": {
+      "sha256": "923480e5003eb37e25679e132c263376e3326350503a1805161a1ab01ec78443",
+      "bytes": 2395,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_unsupported.go": {
+      "sha256": "68294a15bb2a7e7811ada32957a51628bfeb22c5047685505623361bcb0e0a9f",
+      "bytes": 631,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_linux.go": {
+      "sha256": "b732381669981a3f4bb5bec1b69d96184afa5bae3246c87c23e93e454ebcfb29",
+      "bytes": 1212,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_proc.go": {
+      "sha256": "9a55b7ca2f8fef4a5011bbb12b96554a7079f5d195865d9d179f6ef4badbbff3",
+      "bytes": 4518,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_identity_test.go": {
+      "sha256": "0d1586462720ae8defedb06ac97558caf42f915dc2434f08f0d87df0eff89eb0",
+      "bytes": 6093,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/tool_versions.go": {
+      "sha256": "b69be8e2fbff28e75e6cc9ee1db1eab6983e585ac724ce644882208736cfd744",
+      "bytes": 2087,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/migrations/testutil/tool_versions_test.go": {
+      "sha256": "966fab95e8913245571dbd449c1bc316cb395374e7eed73de7cb45d72d465293",
+      "bytes": 3855,
+      "mode": 420
+    }
+  },
+  "verification": {
+    "standalone_gofmt": "exit0 on exactlycluster/tool_versions/tool_versions_test ownedGo files",
+    "Go_module_compiler_tests_CGo": "NOT_RUN; priorholdsunchanged",
+    "actual_PG_versions_providers_processes_DB": "NOT_RUN"
+  },
+  "proposal": ".run/functions/pg-ledger-author-dryi7ygg/PROPOSAL.json",
+  "independent_review": "root pending",
+  "prior_helper_source_sha256": "4ae2faeba6c9da08e0c011e14accafcd95ff12acbe97205c813e53bae31312cf",
+  "PG01": {
+    "finding": "Owned dirs/nonce alone did not bind PIDfile/process before signaling",
+    "preserved_before": ".run/functions/pg-ledger-author-dryi7ygg/PG01-before",
+    "provider_contract": ".run/functions/pg-ledger-author-dryi7ygg/PG01_PROVIDER_CONTRACT.md",
+    "PID_binding": "Max4096B owned0600 single-link regular nofollow/nonblocking PIDfile, exact PG16 owned data/socket/port/noTCP/ready, cached PID/start/inode check and postobservation reread",
+    "process_binding": "ExactPID UID first; kernel executable path next; argv only after both; exact start/UID/executable/fixed-D-k vector, metadata/path recheck; no argv persistence",
+    "stop_binding": "Validated receipt persisted before stop; -t10 plus12s context/1s WaitDelay/4KiB streams; unknown/error preserves; no raw postmaster PID kill",
+    "providers": [
+      "process_darwin_cgo.go darwin&&cgo systemlibproc",
+      "process_unsupported.go !darwin||!cgo deny startup; no fallback"
+    ],
+    "original12_methods_preserved": true,
+    "original9_bodies_byte_exact": true,
+    "authorized3_fixture_adaptations": [
+      "TestFixtureOwnershipLedgerUncertainStopPreservesEverything",
+      "TestFixtureOwnershipLedgerConfirmedStopAllowsOwnedRemoval",
+      "TestFixtureOwnershipLedgerRemainingPIDFilePreventsRemoval"
+    ],
+    "all_original_assertions_retained": "Static manual review; valid synthetic PID/provider setup, fake successful stop removes only synthetic PIDfile, stronger poststop callback assertion added",
+    "new_methods": 8,
+    "methods_authored": 20,
+    "executed": false,
+    "remaining": "No Go/CGo/ps/libproc/PG/provider execution. Module-boundary verification remains unresolved."
+  },
+  "previous_evidence": ".run/functions/pg04-author-md57461x/PG0203-before/PG_FIXTURE_OWNERSHIP_LEDGER_EVIDENCE.json",
+  "PG02_PG03": {
+    "status": "approval; PG02/PG03 SOURCE ONLY, no compile/provider/tests/DB execution",
+    "scope": "Linux exactPID proc support and independently pinned OS birth vs PostgreSQL startup epoch; PG01 ownership/stop checks retained",
+    "source_files": {
+      "backend/internal/modules/functions/migrations/testutil/cluster.go": {
+        "sha256": "9d7884c8ad30d50cb83e5a6f957a653872d322b4309946f03dacafe3e4be93c7",
+        "bytes": 25592,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/ownership_ledger_test.go": {
+        "sha256": "be3ba6eafdeeea64e5d2a3a10c2ed4245e646603c5dc7f1dcd79238c7e92fe83",
+        "bytes": 17391,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go": {
+        "sha256": "923480e5003eb37e25679e132c263376e3326350503a1805161a1ab01ec78443",
+        "bytes": 2395,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/process_unsupported.go": {
+        "sha256": "68294a15bb2a7e7811ada32957a51628bfeb22c5047685505623361bcb0e0a9f",
+        "bytes": 631,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/process_linux.go": {
+        "sha256": "b732381669981a3f4bb5bec1b69d96184afa5bae3246c87c23e93e454ebcfb29",
+        "bytes": 1212,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/process_proc.go": {
+        "sha256": "9a55b7ca2f8fef4a5011bbb12b96554a7079f5d195865d9d179f6ef4badbbff3",
+        "bytes": 4518,
+        "mode": 420
+      },
+      "backend/internal/modules/functions/migrations/testutil/process_identity_test.go": {
+        "sha256": "0d1586462720ae8defedb06ac97558caf42f915dc2434f08f0d87df0eff89eb0",
+        "bytes": 6093,
+        "mode": 420
+      }
+    },
+    "preserved_PG01": ".run/functions/pg0203-author-y0362iur/PG01-before",
+    "PG02": {
+      "Linux_support": "linux build tag independent of cgo; exactPID /proc status owner first, readlink exe second, stat birth ticks, cmdline only after approvedowner+exe, then recheck owner/exe/birth; no list/env/ps fallback",
+      "Linux_legacy": "New(t) still selects PG tools from PATH; process provider no longer unconditionally skips Linux",
+      "Linux_controlled_bin": "/usr/lib/postgresql/16/bin, explicitly root-approved; no automatic fallback/download",
+      "Darwin_controlled_bin": "/opt/homebrew/Cellar/postgresql@16/16.13/bin unchanged",
+      "Unsupported": "other OS or Darwin without cgo fail closed before PG startup; no guessed executable provider",
+      "read_bounds": "status16KiB/stat4KiB/cmdline4KiB; nonblocking/no-follow regular proc reads; deleted executable mismatch denied",
+      "privacy": "No cmdline requested for wrongUID/executable; no environ read, process inventory, rawargv or providererror output persisted"
+    },
+    "PG03": {
+      "PG_identity": "Existing StartUnix JSON start_unix records PIDfile PG initialization epoch. PID/start/PIDfile inode bind independently and remain unchanged once receipt exists.",
+      "OS_identity": "New process_birth_identity opaque stable provider token: Linux starttime clock ticks from proc stat field22; Darwin kernel BSD start seconds+microseconds. process_start_unix is optional ancillary Darwin ps time and is not compared to PG epoch.",
+      "stable_first_receipt": "Two identical complete owned process observations required even without prior started receipt, plus PIDfile identity/content reread after both. Incomplete PIDfile/startup remains denied/preserved.",
+      "prestop_receipt": "Cached OS birth/ancillarystart/PID/PGepoch/PIDfile inode must each match before stop_validated record and bounded pg_ctl. No clock/skew conversion, equality, tolerance or heuristic.",
+      "Darwin_order": "ExactPID ps owner/start + kernel executable checked before argv; stable kernel BSD birth checked around repeated owned observations. KernelBSD PID+UID checked as well.",
+      "fixture_adaptations": "Existing synthetic observation adds explicit birth token; old foreignprocess case first stores validated receipt so changed OS start means changed stored identity, not a false PG-epoch comparison. Expected ledgerbin is platform-dependent."
+    },
+    "authored_tests": {
+      "existing_methods": 20,
+      "new_methods": 5,
+      "new_names": [
+        "TestFixtureProcessPG02LinuxParsers",
+        "TestFixtureProcessPG02LinuxPrivacyOrderAndStableBirth",
+        "TestFixtureProcessPG03DistinctOSBirthAndPGInitialization",
+        "TestFixtureProcessPG03FirstReceiptNeedsStableObservations",
+        "TestFixtureProcessPG03PGEpochPinnedIndependently"
+      ],
+      "executed": false,
+      "scope": "Injected observations and synthetic filesystem fixtures only; no actual proc/libproc/ps/PG calls; no tests run"
+    },
+    "verification": {
+      "standalone_gofmt": "Completed only on owned Go files, exit0",
+      "Go_module_lookup": "NOT_RUN; prior exact lookup remains held",
+      "Go_compile_link_CGo_Cheader": "NOT_RUN",
+      "Go_tests": "NOT_RUN",
+      "providers_process_inspection": "NOT_RUN",
+      "PG_DB": "NOT_RUN"
+    },
+    "public_source_references": [
+      {
+        "title": "Linux proc stat field22 birth ticks",
+        "url": "https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html"
+      },
+      {
+        "title": "Linux kernel executable symlink",
+        "url": "https://man7.org/linux/man-pages/man5/proc_pid_exe.5.html"
+      },
+      {
+        "title": "Linux status UID fields",
+        "url": "https://man7.org/linux/man-pages/man5/proc_pid_status.5.html"
+      },
+      {
+        "title": "Apple BSD info start sec/usec fields",
+        "url": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/main/bsd/sys/proc_info.h"
+      },
+      {
+        "title": "PostgreSQL16.13 PIDfile contract",
+        "url": "https://raw.githubusercontent.com/postgres/postgres/REL_16_13/src/include/utils/pidfile.h"
+      }
+    ],
+    "limitations": [
+      "Source authoring and formatting are not compatibility/runtime/provider acceptance",
+      "No OS observation/signaling atomicity or hostile sameUID isolation claimed",
+      "No existing clusters/processes touched; recovery prospective only",
+      "All prior held module/compiler/provider/DB/tests/other checks remain unresolved; no alternative mechanism attempted"
+    ],
+    "next_action": "Independent root/source reviewer review of frozen7 files; execution remains NOT_RUN and separately gated",
+    "at": "2026-12-14T03:51:06.095097+00:00"
+  },
+  "PG04": {
+    "status": "approval; PG04 source/test authoring only, NOT_RUN",
+    "finding": "PG04 directory /usr/lib/postgresql/16/bin does not establish exact16.13",
+    "scope": "Strict ledger-enabled fixtures preflight all six explicit selected tools before cluster allocation; legacy behavior unchanged",
+    "preflight_order": [
+      "Resolve required prerequisites (strict missing denies, legacy historical missing skips)",
+      "Validate explicitly supplied private0700 ledger directory",
+      "Strict only: exact selected path/name set before any version command",
+      "Strict only: each initdb/pg_ctl/pg_dump/psql/createdb/postgres --version through bounded2s helper; first failure stops",
+      "Only then MkdirTemp/initdb/start/ledger lifecycle"
+    ],
+    "version_contract": {
+      "required": "tool (PostgreSQL) 16.13 followed by LF",
+      "optional_distribution_suffix": "One nonempty parenthesized printableASCII description, max200bytes; e.g. (Homebrew) or (Ubuntu 16.13-1.pgdg24.04+1)",
+      "bounds": "Max512B version parse, exactlyoneLF, no CR/NUL/control/nonASCII/nestedparens; raw subprocess streams existing4KiB bounds",
+      "rejects": "Missing tool/error, version drift including16.130/16.13beta1, wrongtoolname, extra-line/rawdiagnostic/unknownselection/path, no later tool after failure",
+      "runtime_bounds": "Each --version context2s+WaitDelay1s, existing bounded non-raw-error helper; never prints version/rawstderr failure contents",
+      "qualification_limit": "Version string checks are not binary signature/provenance attestation. Actual commands remain unexecuted."
+    },
+    "paths": {
+      "Darwin_strict": "/opt/homebrew/Cellar/postgresql@16/16.13/bin",
+      "Linux_strict": "/usr/lib/postgresql/16/bin; exact16.13 result now mandatory",
+      "legacy": "PATH-selected original five prerequisites, no new version commands/postgres prerequisite; no downloads/fallback/configchange"
+    },
+    "authored_tests": {
+      "new_methods": 5,
+      "names": [
+        "TestFixturePG04ExactVersionAndDistributionSuffix",
+        "TestFixturePG04RejectsDriftAndMalformedVersions",
+        "TestFixturePG04ChecksAllToolsIncludingPostgres",
+        "TestFixturePG04MissingOrWrongSelectionRunsNoTools",
+        "TestFixturePG04FirstVersionFailureStopsBeforeLaterTools"
+      ],
+      "scope": "Finite in-memory tool maps/version callbacks only. No command helper, tool, process provider, PG, Go compiler or test invocation.",
+      "previous25_methods_sources_unchanged": true,
+      "executed": false
+    },
+    "preserved_before": ".run/functions/pg04-author-md57461x/PG0203-before",
+    "prior_source_freeze": ".run/functions/pg0203-author-y0362iur/frozen-source.json",
+    "prior_freeze_untouched": true,
+    "verification": {
+      "standalone_gofmt": "exit0 on exactlycluster/tool_versions/tool_versions_test ownedGo files",
+      "Go_module_compiler_tests_CGo": "NOT_RUN; priorholdsunchanged",
+      "actual_PG_versions_providers_processes_DB": "NOT_RUN"
+    },
+    "next_action": "Root independent PG04 source review; no execution or whole-task approval",
+    "at": "2026-12-14T03:55:24.528702+00:00"
+  }
+}

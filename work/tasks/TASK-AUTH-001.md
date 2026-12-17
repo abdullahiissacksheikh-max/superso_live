@@ -9,7 +9,7 @@
 - Dependencies: provider evidence for Hormuud; OAuth clients
 
 ## Objective and scope
-Canonical: [status](../../AUTH_VNEXT_STATUS.md), [mission](../../SUPERSO_AUTH_VNEXT_CODEX_MISSION.md), [handover](../../AUTH_VNEXT_RELEASE_HANDOVER.md). Out of scope for INIT-ENG-GOV-001: any change to this feature.
+Canonical: [status](../../AUTH_VNEXT_STATUS.md), [mission](../../work/initiatives/AUTH-VNEXT/mission.md), [handover](../../AUTH_VNEXT_RELEASE_HANDOVER.md). Out of scope for INIT-ENG-GOV-001: any change to this feature.
 
 ## Acceptance checklist
 Canonical per-workstream criteria are in the status file. Immediate unblock:

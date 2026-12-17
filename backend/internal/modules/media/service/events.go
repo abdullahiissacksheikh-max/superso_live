@@ -1,6 +1,8 @@
 package service
 
 import (
+	"context"
+
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/media/dto"
 	"superso.io/core/internal/modules/media/model"
@@ -12,6 +14,9 @@ import (
 // synchronisation, PostgreSQL is the source of truth.
 type Publisher interface {
 	Publish(projectID, sessionID uuid.UUID, event string, data map[string]interface{})
+	// PublishToUsers delivers a role-scoped event only to the listed user IDs
+	// (F04 event authorization / audience predicate).
+	PublishToUsers(projectID, sessionID uuid.UUID, event string, data map[string]interface{}, userIDs []string)
 }
 
 // Channel returns the realtime channel of a session.
@@ -25,9 +30,17 @@ func (h *hubPublisher) Publish(projectID, sessionID uuid.UUID, event string, dat
 	})
 }
 
+func (h *hubPublisher) PublishToUsers(projectID, sessionID uuid.UUID, event string, data map[string]interface{}, userIDs []string) {
+	h.hub.Broadcast(realtimeEngine.BroadcastRequest{
+		ProjectID: projectID, Channel: Channel(sessionID), Event: event, Data: data,
+		AudienceUserIDs: userIDs,
+	})
+}
+
 type noopPublisher struct{}
 
-func (noopPublisher) Publish(uuid.UUID, uuid.UUID, string, map[string]interface{}) {}
+func (noopPublisher) Publish(uuid.UUID, uuid.UUID, string, map[string]interface{})               {}
+func (noopPublisher) PublishToUsers(uuid.UUID, uuid.UUID, string, map[string]interface{}, []string) {}
 
 // Canonical event names — contract §10. Nothing outside this list is emitted.
 const (
@@ -114,6 +127,50 @@ const (
 	EvSpeakerQueueUpdated  = "speaker_queue.updated"
 	EvSpeakerQueuePromoted = "speaker_queue.promoted"
 	EvSpeakerQueueDone     = "speaker_queue.done"
+
+	// F05 opt-in succession
+	EvSuccessionOffered  = "succession.offered"
+	EvSuccessionAccepted = "succession.accepted"
+	EvSuccessionDeclined = "succession.declined"
+
+	// F06 calling lifecycle
+	EvCallInvited   = "call.invited"
+	EvCallAccepted  = "call.accepted"
+	EvCallDeclined  = "call.declined"
+	EvCallMissed    = "call.missed"
+	EvCallCancelled = "call.cancelled"
+
+	// F09 recording consent and processing jobs
+	EvRecordingConsentRequested = "recording.consent_requested"
+	EvRecordingConsentUpdated   = "recording.consent_updated"
+	EvRecordingStarted          = "recording.started"
+	EvRecordingStopped          = "recording.stopped"
+	EvJobCreated                = "job.created"
+	EvJobStateChanged           = "job.state_changed"
+	EvJobDone                   = "job.done"
+	EvJobFailed                 = "job.failed"
+
+	// F10 viewer leases
+	EvViewerLeaseExpiring = "viewer.lease_expiring"
+
+	// F12 E2EE key announcement
+	EvE2EEKeyAnnounced = "e2ee.key_announced"
+	EvE2EEEpochChanged = "e2ee.epoch_changed"
+
+	// F12 RTMP ingest
+	EvRtmpSourceLive  = "rtmp.source_live"
+	EvRtmpSourceEnded = "rtmp.source_ended"
+
+	// F12 AI pipeline
+	EvAIJobRequested  = "ai.job_requested"
+	EvAIJobCancelled  = "ai.job_cancelled"
+	EvAIJobCompleted  = "ai.job_completed"
+	EvAIJobFailed     = "ai.job_failed"
+
+	// F12 SIP/telephony
+	EvSipLegDialing   = "sip.leg_dialing"
+	EvSipLegConnected = "sip.leg_connected"
+	EvSipLegEnded     = "sip.leg_ended"
 )
 
 // AllEvents lists every canonical event (used by tests and the event matrix).
@@ -132,6 +189,15 @@ var AllEvents = []string{
 	EvBreakoutCreated, EvBreakoutUpdated, EvBreakoutClosed, EvBreakoutDeleted, EvBreakoutParticipantJoined, EvBreakoutParticipantLeft,
 	EvWaitingJoined, EvWaitingAdmitted, EvWaitingRejected, EvWaitingBanned,
 	EvAttendanceJoined, EvAttendanceLeft, EvSpeakerQueueUpdated, EvSpeakerQueuePromoted, EvSpeakerQueueDone,
+	EvSuccessionOffered, EvSuccessionAccepted, EvSuccessionDeclined,
+	EvCallInvited, EvCallAccepted, EvCallDeclined, EvCallMissed, EvCallCancelled,
+	EvRecordingConsentRequested, EvRecordingConsentUpdated, EvRecordingStarted, EvRecordingStopped,
+	EvJobCreated, EvJobStateChanged, EvJobDone, EvJobFailed,
+	EvViewerLeaseExpiring,
+	EvE2EEKeyAnnounced, EvE2EEEpochChanged,
+	EvRtmpSourceLive, EvRtmpSourceEnded,
+	EvAIJobRequested, EvAIJobCancelled, EvAIJobCompleted, EvAIJobFailed,
+	EvSipLegDialing, EvSipLegConnected, EvSipLegEnded,
 }
 
 // emit publishes an event with the mandatory session_id field.
@@ -142,6 +208,29 @@ func (s *MediaServices) emit(projectID, sessionID uuid.UUID, event string, data 
 	data["session_id"] = sessionID
 	s.events.Publish(projectID, sessionID, event, data)
 	s.bus.publish(Event{ProjectID: projectID, SessionID: sessionID, Event: event, Data: data, At: s.now()})
+}
+
+// emitToUsers delivers a role-scoped event only to the listed user IDs (F04).
+// Use for personally-addressed events (e.g. succession offer to a specific user).
+func (s *MediaServices) emitToUsers(projectID, sessionID uuid.UUID, event string, data map[string]interface{}, userIDs []string) {
+	if data == nil {
+		data = map[string]interface{}{}
+	}
+	data["session_id"] = sessionID
+	s.events.PublishToUsers(projectID, sessionID, event, data, userIDs)
+	s.bus.publish(Event{ProjectID: projectID, SessionID: sessionID, Event: event, Data: data, At: s.now()})
+}
+
+// emitToPrivileged delivers an event only to currently-joined hosts and
+// moderators in the session. Falls back to full broadcast on query error (F04).
+func (s *MediaServices) emitToPrivileged(ctx context.Context, sess *model.LiveSession, event string, data map[string]interface{}) {
+	hostUserIDs, err := s.store.ListPrivilegedUserIDs(ctx, sess.ID)
+	if err != nil || len(hostUserIDs) == 0 {
+		// Fall back to full broadcast — never silently drop an event.
+		s.emit(sess.ProjectID, sess.ID, event, data)
+		return
+	}
+	s.emitToUsers(sess.ProjectID, sess.ID, event, data, hostUserIDs)
 }
 
 // emitParticipant publishes a participant event: participant_id + the public

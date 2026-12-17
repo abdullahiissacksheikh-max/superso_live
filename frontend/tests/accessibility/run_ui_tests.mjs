@@ -27,7 +27,7 @@ await esbuild.build({
   format: 'esm',
   jsx: 'automatic',
   nodePaths: [resolve(frontend, 'node_modules')],
-  define: { 'import.meta.env.VITE_API_URL': 'undefined' },
+  define: { 'import.meta.env.VITE_FUNCTIONS_ENABLED': JSON.stringify(process.env.VITE_FUNCTIONS_ENABLED ?? 'false'), 'import.meta.env.VITE_API_URL': 'undefined' },
   external: ['node:*'],
   banner: { js: "import { createRequire as nodeRequire } from 'node:module'; const require = nodeRequire(import.meta.url);" },
   logLevel: 'error',

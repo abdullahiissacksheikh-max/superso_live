@@ -1,0 +1,24 @@
+{
+  "decision": "ROOT_RF02_EXTERNAL_REACT_FLOW_EXECUTION_RELEASE",
+  "authority": "Explicit parent /root NEW_TASK after independent RF02 static PASS; ONE new fresh21-case workflow only",
+  "helper_run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+  "hashes": {
+    "assemble.py": "98451eb6949056459979fb25b2456c18dd39dd54bcfac5cc2f30b94fa2354ac1",
+    "prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "approved-manifest.json": "5046487e56397475b88c1670b30d2ab255ab320b456a400dd3ca1ddc9be5fafa",
+    "test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8"
+  },
+  "App_sha256": "2d83b2b7ddd8c492daec90457bf1de322358a6aa8b0d0eb57212339e8ffcc215",
+  "tests_sha256": "19e7edb082605c815221d2e57974d7fc4bf472d074dee2b6bf49df4657bac877",
+  "source_freeze_sha256": "d01a70df4c4de0f1a619bd3c6bda72b4650ef794a57815cbe92ba3e5b3fbee3a",
+  "scope": "Exact5+1/473vendor/721SDK0395 staging, fixtureTS, testprep,21actualSDK finite-mock tests then Vite only if pass; all children exact5c358 deny-network profile, cleanenv actualHOMEunchanged, pinnedNode,180s and2MiB stream caps",
+  "stop": "First failure; no automatic retry/policy widening/fallback",
+  "exclusions": "No real services/credentials/browser/provider/tenant/held dashboardTS/DG10/metadataCLI or other held scopes",
+  "prior_runs_preserved": [
+    ".run/functions/react-current-artifact-control-case9-nv0a1dq4",
+    ".run/functions/react-current-artifact-control-flow-z_jd3_o9"
+  ],
+  "orchestrator_sha256": "e7b46e11c93c322cb6b1ea14ad4cf2c2a070974d6d489d07dbb6efb0301e9028",
+  "created_at": "2026-12-12T18:29:48.707437+00:00"
+}

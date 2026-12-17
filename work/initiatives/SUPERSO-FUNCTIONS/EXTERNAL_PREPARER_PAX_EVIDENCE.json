@@ -1,0 +1,60 @@
+{
+  "task": "EXTERNAL-PREPARER-FLUTTER-MTIME-PAX",
+  "status": "approval; source frozen pending independent extension review",
+  "source_sha256": {
+    "acceptance/functions-external/prepare.py": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "acceptance/functions-external/README.md": "5eea5c20f1026a36bbbb20708a7240ff81f2a93fc4e964bd02bbe3d1bd884587",
+    "acceptance/functions-external/test_prepare.py": "006e5db325abcf3d0d86c45b8dd2cbc3d369438cadc8087e8be9714b00bd0d8b"
+  },
+  "reviewed_before": {
+    "path": ".run/functions/external-preparer-pax-author-936_47qe/reviewed-before",
+    "sha256": {
+      "prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+      "README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+      "test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c",
+      "test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+      "test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba"
+    },
+    "scope": "Preserved reviewed30-method source/fixtures; no root fixture edits"
+  },
+  "implementation": [
+    "Flutter-only local USTARx recognized, onecanonical-lengthmtime record <=1024B/header <=1MiBtotal <=64ASCIIvaluebytes",
+    "Timestamp lexical-only/ignored; carrier boundedUTF8/NFC/nohiddencontrols, never memberpath/output/override",
+    "At most oneprefix immediatelybefore ordinaryfile/dir; rejectdangling/consecutive/global/otherkeys/GNU/sparse/link/special",
+    "Old compressed/expanded-before-metadata/headercount/memberpath/collision/JSON/no-follow/EOF/mode/manifest/marker safeguards retained",
+    "npm ordinaryUSTAR behavior unchanged"
+  ],
+  "author_verification": [
+    {
+      "scope": "Author synthetic29",
+      "path": ".run/functions/external-preparer-pax-author-936_47qe/author-tests.log",
+      "sha256": "7bf080bee2c7232ec2fd65fb4032b018a54bd599d13bfcfba626b2a145c803ac",
+      "tests": 29,
+      "exit": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "Author rerun unchanged root2",
+      "path": ".run/functions/external-preparer-pax-author-936_47qe/root-original2.log",
+      "sha256": "cd211c7ced01db311df7986daa1596c90c9559007425c9aee7d2713425e9c0b0",
+      "tests": 2,
+      "exit": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "scope": "Author rerun unchanged root4",
+      "path": ".run/functions/external-preparer-pax-author-936_47qe/root-correction4.log",
+      "sha256": "417eefa280a77fbba59c9938c9591be53ee37e0815af3d89ac9225f2835287b6",
+      "tests": 4,
+      "exit": 0,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "limits": "Synthetic tiny archives and owned fakeworktrees only; no actual retained archive validation/extraction/staging/repack/SDK/frameworkbuild or held work",
+  "qualification": "Author execution of unchangedroot fixtures is regression evidence, not independentapproval. Actualdefaultdryrun needs distinct rootrelease after independentextensionreview. No package/code trust or platform qualification follows.",
+  "original_failure": "Root initial retainedFlutter TAR_TYPE rejection and original exactarchives remain untouched",
+  "next_action": "Independent source/newsynthetic review, then distinct exactarchive defaultdryrun decision"
+}

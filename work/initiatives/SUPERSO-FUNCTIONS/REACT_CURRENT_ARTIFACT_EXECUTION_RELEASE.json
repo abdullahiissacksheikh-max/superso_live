@@ -1,0 +1,19 @@
+{
+  "updated_at": "2026-12-12T16:30:02.862458+00:00",
+  "decision": "ROOT_EXACT_LOCAL_REACT_CURRENT_ARTIFACT_EXECUTION_RELEASE",
+  "review": "REVIEW-REACT-OFFLINE-ASSEMBLER.json",
+  "helper_run": ".run/functions/react-assembler-review-nowrxfuv",
+  "assembler_sha256": "d38c043df7b2476d11d08f82aaae0d8c8350adaed8a138a6e576d2f517284dcc",
+  "wrapper_sha256": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+  "manifest_sha256": "886db2201f5b5f660286bb44383b8837517fc7db4349afe0ef60804490c0daf5",
+  "approved_inputs": "Exact4Reactconsumer+473existingpinnedvendor+7210395SDKartifactmembers; nooldSDK/lock_as_newresolution",
+  "execution_scope": [
+    "Newexclusive.run/functions/react-current-artifact-unique ownstage only, approvedhelperinmemoryvalidator+boundedwriteactualSDK/vendorinput allowed",
+    "ProfiledactualstagedTScompile--noEmit/listFiles thenprofiledVitewrapper; allchildren underunchangedrevieweddeny-networkprofile, HOMEunchanged/cleanotherenv/ownedTMPDIR/cache/emptyenv/output",
+    "ExplicitexistingpinnedengineeringRollupdarwin-arm64.node/esbuildbinary/possiblefsevents load fromstagedvendortree; noMediaaddon/interop/probe/heldwork",
+    "No applicationSDK/clienthelper invocation, browser, API/provider/network operation, SDKsourcechange/npm/install/lifecycle/publish/production",
+    "Timeout180s/logbounds, terminateonlyownedchildgroup; stop/preservefailure/noautomaticretry/nofallback",
+    "Requirecode/manifest/tool/archive/source-before/copied/after hashes, resolversonlystagedinputs, SDK0395modulegraph binding, outputledger/buildready; independentactualevidencereviewbeforeacceptance"
+  ],
+  "meaning": "TrustedfirstpartyexternalclientSTATICcompile/bundle only; no Firecracker/tenant execution/stage/published package qualification"
+}

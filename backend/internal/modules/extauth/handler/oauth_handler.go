@@ -129,16 +129,17 @@ type oauthSettings struct {
 // flow is in progress applies to it.
 func (h *OAuthHandler) settings(c *fiber.Ctx, project uuid.UUID, name string) (oauthSettings, error) {
 	var out oauthSettings
-	p, err := h.d.Providers.FindByProvider(c.Context(), project, authModel.ProviderType(name))
+	p, err := h.d.Providers.FindByProvider(c.UserContext(), project, authModel.ProviderType(name))
 	if err != nil || !p.IsEnabled {
 		return out, errors.New("provider disabled")
 	}
-	i, err := h.d.Integrations.FindByProvider(c.Context(), project, authModel.IntegrationProvider(name))
+	i, err := h.d.Integrations.FindByProvider(c.UserContext(), project, authModel.IntegrationProvider(name))
 	if err != nil || !i.Enabled || i.Status != authModel.IntegrationStatusActive {
 		return out, errors.New("integration disabled")
 	}
 	idKey, secretKey := "client_id", "client_secret_enc"
 	if name == "facebook" {
+		// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 		idKey, secretKey = "app_id", "app_secret_enc"
 	}
 	out.clientID, _ = i.Credentials[idKey].(string)
@@ -176,17 +177,17 @@ func (h *OAuthHandler) Start(name string) fiber.Handler {
 		if !slices.Contains(cfg.redirects, body.RedirectURI) || !authModel.ValidRedirectURL(body.RedirectURI) {
 			return oauthFail(c, 400, "OAUTH_REDIRECT_NOT_ALLOWED", "redirect_uri is not in this project's allowed return URLs")
 		}
-		if _, err := h.d.DB.ExecContext(c.Context(), `DELETE FROM auth_oauth_flows WHERE project_id=$1 AND expires_at<=NOW()`, project); err != nil {
+		if _, err := h.d.DB.ExecContext(c.UserContext(), `DELETE FROM auth_oauth_flows WHERE project_id=$1 AND expires_at<=NOW()`, project); err != nil {
 			return oauthFail(c, 500, "OAUTH_FAILED", "could not start sign-in")
 		}
-		if wait, err := extRepo.NewWindowLimiter(h.d.DB).ReserveWindow(c.Context(), project, "oauth_start", clientIP(c), maxOAuthStartsPerIP, oauthFlowLifetime); err != nil {
+		if wait, err := extRepo.NewWindowLimiter(h.d.DB).ReserveWindow(c.UserContext(), project, "oauth_start", clientIP(c), maxOAuthStartsPerIP, oauthFlowLifetime); err != nil {
 			return oauthFail(c, 500, "OAUTH_FAILED", "could not start sign-in")
 		} else if wait > 0 {
 			c.Set(fiber.HeaderRetryAfter, strconv.Itoa(int((wait+time.Second-1)/time.Second)))
 			return oauthFail(c, 429, "RATE_LIMITED", "too many sign-ins were started from this address; try again shortly")
 		}
 		var pending int
-		if err := h.d.DB.QueryRowContext(c.Context(), `SELECT count(*) FROM auth_oauth_flows WHERE project_id=$1`, project).Scan(&pending); err != nil {
+		if err := h.d.DB.QueryRowContext(c.UserContext(), `SELECT count(*) FROM auth_oauth_flows WHERE project_id=$1`, project).Scan(&pending); err != nil {
 			return oauthFail(c, 500, "OAUTH_FAILED", "could not start sign-in")
 		}
 		if pending >= maxPendingOAuthFlows {
@@ -197,7 +198,7 @@ func (h *OAuthHandler) Start(name string) fiber.Handler {
 		if err1 != nil || err2 != nil {
 			return oauthFail(c, 500, "OAUTH_FAILED", "could not start sign-in")
 		}
-		if _, err := h.d.DB.ExecContext(c.Context(), `INSERT INTO auth_oauth_flows
+		if _, err := h.d.DB.ExecContext(c.UserContext(), `INSERT INTO auth_oauth_flows
 			(state_hash,project_id,provider,redirect_uri,code_challenge,provider_verifier,expires_at)
 			VALUES($1,$2,$3,$4,$5,$6,NOW()+INTERVAL '10 minutes')`,
 			oauthHash(state), project, name, body.RedirectURI, body.CodeChallenge, verifier); err != nil {
@@ -224,7 +225,7 @@ func (h *OAuthHandler) Redirect(name string) fiber.Handler {
 		}
 		var project uuid.UUID
 		var verifier string
-		if err := h.d.DB.QueryRowContext(c.Context(), `SELECT project_id,provider_verifier FROM auth_oauth_flows
+		if err := h.d.DB.QueryRowContext(c.UserContext(), `SELECT project_id,provider_verifier FROM auth_oauth_flows
 			WHERE state_hash=$1 AND provider=$2 AND expires_at>NOW() AND consumed_at IS NULL`,
 			oauthHash(state), name).Scan(&project, &verifier); err != nil {
 			return oauthFail(c, 400, "OAUTH_STATE_INVALID", "sign-in link is invalid or expired")
@@ -271,7 +272,7 @@ func (h *OAuthHandler) Callback(name string) fiber.Handler {
 		}
 		var project uuid.UUID
 		var redirectURI, verifier string
-		if err := h.d.DB.QueryRowContext(c.Context(), `UPDATE auth_oauth_flows SET consumed_at=NOW()
+		if err := h.d.DB.QueryRowContext(c.UserContext(), `UPDATE auth_oauth_flows SET consumed_at=NOW()
 			WHERE state_hash=$1 AND provider=$2 AND expires_at>NOW() AND consumed_at IS NULL
 			RETURNING project_id,redirect_uri,provider_verifier`,
 			oauthHash(state), name).Scan(&project, &redirectURI, &verifier); err != nil {
@@ -286,7 +287,7 @@ func (h *OAuthHandler) Callback(name string) fiber.Handler {
 			return returnToApp(c, redirectURI, name, "error", "access_denied")
 		}
 		provider := oauthProvider{endpoints: h.d.Endpoints[name], client: h.d.HTTPClient}
-		profile, err := provider.exchange(c.Context(), name, cfg.clientID, cfg.secret, h.callbackURL(name), code, verifier)
+		profile, err := provider.exchange(c.UserContext(), name, cfg.clientID, cfg.secret, h.callbackURL(name), code, verifier)
 		if err != nil {
 			slog.Warn("oauth: provider exchange failed", "provider", name, "project", project)
 			return returnToApp(c, redirectURI, name, "error", "provider_error")
@@ -299,7 +300,7 @@ func (h *OAuthHandler) Callback(name string) fiber.Handler {
 		if err != nil {
 			return returnToApp(c, redirectURI, name, "error", "server_error")
 		}
-		result, err := h.d.DB.ExecContext(c.Context(), `UPDATE auth_oauth_flows
+		result, err := h.d.DB.ExecContext(c.UserContext(), `UPDATE auth_oauth_flows
 			SET user_id=$1, code_hash=$2, expires_at=NOW()+INTERVAL '2 minutes' WHERE state_hash=$3`,
 			userID, oauthHash(appCode), oauthHash(state))
 		if err != nil {
@@ -318,7 +319,7 @@ func (h *OAuthHandler) resolveUser(c *fiber.Ctx, project uuid.UUID, name string,
 	find := func() (uuid.UUID, bool, error) {
 		var id uuid.UUID
 		var disabled bool
-		err := h.d.DB.QueryRowContext(c.Context(), `SELECT id,disabled FROM auth_users
+		err := h.d.DB.QueryRowContext(c.UserContext(), `SELECT id,disabled FROM auth_users
 			WHERE project_id=$1 AND provider=$2 AND provider_uid=$3 AND deleted_at IS NULL`,
 			project, name, profile.ID).Scan(&id, &disabled)
 		return id, disabled, err
@@ -338,7 +339,7 @@ func (h *OAuthHandler) resolveUser(c *fiber.Ctx, project uuid.UUID, name string,
 	}
 	var metadata map[string]interface{}
 	if h.d.Identity != nil {
-		if metadata, err = h.d.Identity.ValidateCreate(c.Context(), project, nil, false); err != nil {
+		if metadata, err = h.d.Identity.ValidateCreate(c.UserContext(), project, nil, false); err != nil {
 			return uuid.Nil, "profile_required"
 		}
 	}
@@ -347,12 +348,12 @@ func (h *OAuthHandler) resolveUser(c *fiber.Ctx, project uuid.UUID, name string,
 		ProviderUID: &subject, FullName: profile.Name, Role: "user", Metadata: metadata}
 	// Claim a verified email only when no account already holds it.
 	if profile.EmailVerified && profile.Email != "" {
-		if _, findErr := h.users.FindByEmail(c.Context(), profile.Email, project); errors.Is(findErr, authErrors.ErrUserNotFound) {
+		if _, findErr := h.users.FindByEmail(c.UserContext(), profile.Email, project); errors.Is(findErr, authErrors.ErrUserNotFound) {
 			email := profile.Email
 			user.Email, user.Verified = &email, true
 		}
 	}
-	saved, err := h.users.Create(c.Context(), user)
+	saved, err := h.users.Create(c.UserContext(), user)
 	if err == nil {
 		return saved.ID, ""
 	}
@@ -384,7 +385,7 @@ func (h *OAuthHandler) Complete(name string) fiber.Handler {
 		}
 		var userID uuid.UUID
 		var challenge, redirectURI string
-		err = h.d.DB.QueryRowContext(c.Context(), `DELETE FROM auth_oauth_flows
+		err = h.d.DB.QueryRowContext(c.UserContext(), `DELETE FROM auth_oauth_flows
 			WHERE code_hash=$1 AND project_id=$2 AND provider=$3 AND user_id IS NOT NULL AND expires_at>NOW()
 			RETURNING user_id,code_challenge,redirect_uri`,
 			oauthHash(body.Code), project, name).Scan(&userID, &challenge, &redirectURI)
@@ -400,7 +401,7 @@ func (h *OAuthHandler) Complete(name string) fiber.Handler {
 		if subtle.ConstantTimeCompare([]byte(s256(body.CodeVerifier)), []byte(challenge)) != 1 || !slices.Contains(cfg.redirects, redirectURI) {
 			return invalid()
 		}
-		user, err := h.users.FindByID(c.Context(), userID, project)
+		user, err := h.users.FindByID(c.UserContext(), userID, project)
 		if err != nil || user.Disabled {
 			return oauthFail(c, 403, "ACCOUNT_DISABLED", "this account cannot sign in")
 		}
@@ -408,16 +409,16 @@ func (h *OAuthHandler) Complete(name string) fiber.Handler {
 		ip := strings.Clone(clientIP(c))
 		if h.d.Tracking != nil {
 			hints := extSvc.DeviceHints{IP: ip}
-			h.d.Tracking.InspectDevice(c.Context(), user.ID, project, ua, hints)
+			h.d.Tracking.InspectDevice(c.UserContext(), user.ID, project, ua, hints)
 			go h.d.Tracking.RecordDevice(context.Background(), user.ID, project, ua, hints)
 		}
-		access, refresh, expiry, err := h.d.Sessions.Create(c.Context(), user, ip, ua)
+		access, refresh, expiry, err := h.d.Sessions.Create(c.UserContext(), user, ip, ua)
 		if err != nil {
 			return oauthFail(c, 500, "OAUTH_FAILED", "could not complete sign-in")
 		}
-		_ = h.users.UpdateLastLogin(c.Context(), user.ID, ip)
+		_ = h.users.UpdateLastLogin(c.UserContext(), user.ID, ip)
 		if h.d.Identity != nil {
-			visible, err := h.d.Identity.Visible(c.Context(), project, user.Metadata)
+			visible, err := h.d.Identity.Visible(c.UserContext(), project, user.Metadata)
 			if err != nil {
 				visible = map[string]interface{}{}
 			}

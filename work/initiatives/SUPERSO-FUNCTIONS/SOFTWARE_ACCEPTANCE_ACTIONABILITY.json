@@ -1,0 +1,2472 @@
+{
+  "id": "SOFTWARE_ACCEPTANCE_ACTIONABILITY",
+  "updated_at": "2026-12-12T12:08:38.041950+00:00",
+  "status": "approval",
+  "decision_requested_from": "root",
+  "scope": "Independent documentation/metadata reconciliation only",
+  "classification_semantics": "Next permitted slice; multiple blockers may coexist. COORDINATED_OWNER_RELEASE renders COORDINATED/OWNER_RELEASE.",
+  "classifications": [
+    "IMPLEMENTATION_READY",
+    "DEPENDS_ON_UNFINISHED_SOFTWARE",
+    "RESTRICTED_VERIFICATION",
+    "INFRASTRUCTURE",
+    "COORDINATED_OWNER_RELEASE"
+  ],
+  "source_registers": [
+    {
+      "path": "TASK_EXECUTION.json",
+      "sha256": "5f1ee3a00808f6e26164f08c31bc6a3a765dda4406c3c2411acf6eb704e0a2a9"
+    },
+    {
+      "path": "TEST_EXECUTION.json",
+      "sha256": "67bc47231b213c1436befe173a23eebd08d7091f4b260b2f2167a60f07477a52"
+    }
+  ],
+  "inventory": {
+    "tasks": 17,
+    "specifications": 126,
+    "parent_done": 0,
+    "full_specifications_passed": 0,
+    "task_classifications": {
+      "COORDINATED_OWNER_RELEASE": 3,
+      "DEPENDS_ON_UNFINISHED_SOFTWARE": 9,
+      "RESTRICTED_VERIFICATION": 5
+    },
+    "specification_classifications": {
+      "RESTRICTED_VERIFICATION": 21,
+      "DEPENDS_ON_UNFINISHED_SOFTWARE": 70,
+      "INFRASTRUCTURE": 3,
+      "IMPLEMENTATION_READY": 31,
+      "COORDINATED_OWNER_RELEASE": 1
+    }
+  },
+  "limits": [
+    "All 17 parent tasks remain open; all 126 complete acceptance specifications remain pending. No canonical gate was advanced.",
+    "Classifications describe next work; IMPLEMENTATION_READY means an exact safe slice can be assigned now, never that its full acceptance specification passed.",
+    "The permitted 2223/110 candidate is a historical exact snapshot: 2223 test/subtest passes, one explicit Media test skip, 80 package pass and 134 separate package skip outcomes of unknown raw reason, 214 selected package terminals; only nativeassembly excluded. Do not interpret package skips as skipped tests.",
+    "Its 1365 source maps matched and 110 owned-local same-binary checks passed. Full backend remains UNRESOLVED_RESTRICTED_SCOPE; newer helpers/Auth candidates are outside that snapshot.",
+    "SDK evidence: npm initial 194=192 pass+2 path skips followed by the exact two passing in owned layout; initial compiled pre-move hashes absent. Flutter corrected 299 nonhidden passes, no failure/skip, after a preserved zero-test graph crash; analyzer 82 info, zero errors/warnings. UI 21 mocked cases, no independent prehash. None proves browser/platform/shared-stage/published-package acceptance.",
+    "Auth reader and component code exist: 51 native functional cases and 82 component security/broker/accounting cases; original scope/physical component fixtures are simulated. Required native reader vet and actual original-claim/cipher bridge remain distinct unresolved boundaries.",
+    "Six canonical actions (Database four, Storage metadata, Realtime publish) have implemented scoped adapters. Later Auth candidate remains unregistered; Media/Notifications/Payment/AI require exact contracts/native adapters. Earlier later-broker gap text describing Auth as wholly unimplemented is historical, superseded by reader/component records, not by complete Runtime approval.",
+    "Minimum resource planning, real KVM availability and measured capacity are different. Missing daemon/bootstrap/privileged launcher, native provider/readiness wiring, final-drain/meter/stop, producer and maintenance software cannot be relabeled hardware-only.",
+    "No tests, APIs, provider/network, credentials, indexes or tooling setup were run for this reconciliation. No restricted source, withheld collections or archive payloads were read."
+  ],
+  "restrictions": [
+    {
+      "id": "R-POWER",
+      "record": "POWER_RECOVERY_2026-12-12.json / RESUME_CHECKPOINT.json",
+      "state": "UNRESOLVED; initial exact message recorded, affected verification unknown"
+    },
+    {
+      "id": "R-ASSEMBLY",
+      "record": "NATIVE_ASSEMBLY_VERIFICATION_RESTRICTION.json",
+      "state": "Independent verification blocked; exact package excluded from permitted regression; no source/test/hypothesis access"
+    },
+    {
+      "id": "R-W10",
+      "record": "SUBTASKS.json: IMP04-W10-DETACHED-ARTIFACT-PROOF; latest HANDOVER.md",
+      "state": "Affected source-read and subsequent status-write dispatch gaps remain distinct; no retry or reconstruction"
+    },
+    {
+      "id": "R-SOURCE",
+      "record": "custody/TRIGGER_EXECUTION_AUTHORITY_EVIDENCE.json (existing boundary reference only)",
+      "state": "Final direct ReadSource SQL CASE guard verification unknown; affected focused tests and vet5 not repeated; 011 unregistered"
+    },
+    {
+      "id": "R-H01",
+      "record": "REVIEW-H01-SECRET-AUTH.md",
+      "state": "Independent corrected auth result collection unknown; current custody vet unresolved; author 47-case success is not independent completion"
+    },
+    {
+      "id": "R-AUTH-VET",
+      "record": "AUTH_SUBJECT_NATIVE_VET_GAP.json",
+      "state": "Current native reader functional evidence exists; required explicit auth/service vet unresolved"
+    },
+    {
+      "id": "R-AUTH-BRIDGE",
+      "record": "AUTH_CANDIDATE_DISPATCH_BOUNDARY.json",
+      "state": "No delivered authorization for original-claim/cipher bridge; not created or run; component evidence only"
+    },
+    {
+      "id": "R-BROWSER",
+      "record": "SUBTASKS.json: IMP08-DISPOSABLE-BROWSER-ACCEPTANCE / DASHBOARD_RECOVERY_REGRESSION.json",
+      "state": "Actual browser OS permission and detached ownership boundary unresolved; mocked UI evidence does not close it"
+    },
+    {
+      "id": "R-COLLECTION",
+      "record": "RESUME_CHECKPOINT.json / latest HANDOVER.md",
+      "state": "Other withheld result collections remain unknown; no alternate retrieval"
+    }
+  ],
+  "next_actions": {
+    "A01": {
+      "classification": "IMPLEMENTATION_READY",
+      "next_safe_files": [
+        "NEW local/engineering-tools/functions_acceptance_metadata.py",
+        "NEW local/engineering-tools/tests/test_functions_acceptance_metadata.py"
+      ],
+      "work": "After normal task assignment, implement a metadata-only validator for exact IDs, evidence references and lifecycle status; no source/archive payload reads, subprocesses, fixtures or network. This review does not authorize code changes.",
+      "full_gate_dependency": "Complete independently reviewed feature evidence and permitted candidate acceptance remain required."
+    },
+    "A02": {
+      "classification": "IMPLEMENTATION_READY",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/METADATA_ENDPOINT_ACCEPTANCE_MATRIX.md"
+      ],
+      "work": "Draft saved-evidence coverage for owner read endpoints: endpoint ID, current authorization/tenant checks evidenced, negative cases and missing cases. Do not run tests or declare complete endpoint acceptance.",
+      "full_gate_dependency": "Current contract/auth matrix, integration and independently reviewed same-candidate stages."
+    },
+    "A03": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/WORKER_BOOTSTRAP_CONTRACT.md"
+      ],
+      "work": "Specify missing daemon/privileged launcher/bootstrap/config loader and qualification-provider responsibilities, immutable image/key roots and fail-closed activation interface before assigning code. Do not touch held assembly/W10 files.",
+      "full_gate_dependency": "Reviewed native factory, readiness, actual approved-host isolation and lifecycle evidence."
+    },
+    "A04": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/READINESS_SUCCESS_ADAPTER_CONTRACT.md"
+      ],
+      "work": "Specify real readiness/success, stop/meter/log final-drain and reconciliation adapters; record which providers are simulated in existing tests. Code ownership/freeze release is a separate root assignment.",
+      "full_gate_dependency": "Real worker build/deploy/execution/rollback evidence; blocked proof/assembly reviews cannot be substituted."
+    },
+    "A05": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.md"
+      ],
+      "work": "Define native service producer/outbox crash atomicity, delivery identity and dedup contracts. Phase1 proof and scheduler/H01 consumers remain separate dependencies; do not activate or register 011.",
+      "full_gate_dependency": "Verified proof/source-bound guard, durable producers, scheduler/DST and authenticated signed HTTP end-to-end."
+    },
+    "A06": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/MEDIA_INTEROP_FIXTURE_SAFETY_PLAN.md"
+      ],
+      "work": "Complete already requested proposal for owned disposable DB, clean child environment, bounded protected stdin/results, loopback-only ICE/DNS/socket policy with no fallback STUN, owned group cleanup and current SDK artifact layout. No fixture, installation or native addon load.",
+      "full_gate_dependency": "Separately qualified trusted wrtc artifact and approved safe fixture implementation/execution; the historical Media skip remains open."
+    },
+    "A07": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/SDK_SKILL_RELEASE_ADDENDUM.md"
+      ],
+      "work": "Map current SDK candidate/source and five-language APIs to platform build, external app, skill/examples and programmatic integration gaps. Current npm/Flutter unit evidence is reusable scoped evidence, not complete platform compatibility.",
+      "full_gate_dependency": "Approved current wire contract, all required platform builds/stages and integration/skill review."
+    },
+    "A08": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/MEDIA_SUBJECT_METADATA_CANDIDATE.md"
+      ],
+      "work": "Propose a separately approved exact safe Media projection/visibility contract; document Notifications, Payment and AI native policy/reservation/uncertainty seams before any adapter implementation. No invented action names or paid calls.",
+      "full_gate_dependency": "New exact action approval and independently reviewed native adapters; the existing six canonical actions remain unchanged."
+    },
+    "A09": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [],
+      "work": "Wait for body-budget/frontend authors to freeze their assigned files, then assign independent bounded review. Do not read, change or test concurrent source.",
+      "full_gate_dependency": "Full screen/state/accessibility coverage, actual browser acceptance and H01 integrated authenticated admission."
+    },
+    "A10": {
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_safe_files": [],
+      "work": "Maintain exact existing unresolved verification records. No retry, rephrase, reassignment, broader suite, alternate collection or hidden-content reconstruction. Independent successful partial tests cannot close these gates.",
+      "full_gate_dependency": "Owner/system boundary resolution for the specific affected verification, followed only by separately permitted work."
+    },
+    "A11": {
+      "classification": "INFRASTRUCTURE",
+      "next_safe_files": [
+        "docs/operations/functions-worker-activation.md (existing planning reference only)"
+      ],
+      "work": "Prepare measurement/host qualification acceptance packet without host access: KVM/Firecracker/Jailer, private TLS, measured capacity, restore/teardown/alerts and stage isolation. Planning resource floors are not measurements.",
+      "full_gate_dependency": "Missing worker software must be completed as well as separately authorized infrastructure qualification."
+    },
+    "A12": {
+      "classification": "COORDINATED_OWNER_RELEASE",
+      "next_safe_files": [],
+      "work": "Root coordinates owner decisions, stage authorization, candidate release manifest, rollback and independent acceptance; no owner release or deployment permission is implied.",
+      "full_gate_dependency": "Every prerequisite task and mandatory acceptance specification must actually satisfy its criteria."
+    },
+    "A13": {
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_safe_files": [
+        "NEW work/initiatives/SUPERSO-FUNCTIONS/OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md"
+      ],
+      "work": "Enumerate remaining quota/orphan/usage maintenance, cleanup/reconciliation, alert and restore software adapters separately from measured host SLOs; assign disjoint implementation only after contract review.",
+      "full_gate_dependency": "Real measured operations, restore and revocation preservation, independently reviewed maintenance software."
+    }
+  },
+  "tasks": [
+    {
+      "id": "IMP01",
+      "title": "Approve architecture, scope and operating model",
+      "canonical_status": "in-progress",
+      "acceptance": "Owner records choices/limits/retention, operator and funding; no silent approval",
+      "classification": "COORDINATED_OWNER_RELEASE",
+      "next_action": "A12",
+      "restriction_ids": [],
+      "secondary_dependencies": [
+        "all applicable canonical dependencies"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP02",
+      "title": "Schema and tenant-aware control plane",
+      "canonical_status": "in-progress",
+      "acceptance": "Fresh/upgrade fixtures pass; no source changes outside approved integration scope; all mutations audited",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP03",
+      "title": "Private artifact and secret services",
+      "canonical_status": "in-progress",
+      "acceptance": "Wrong tenant/digest/lease fails; secret value never persisted in logs/artifacts; restore preserves revocation",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-W10",
+        "R-H01"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP04",
+      "title": "Worker identity and runtime isolation infrastructure",
+      "canonical_status": "in-progress",
+      "acceptance": "Independent review verifies controls on approved host; no public routing to worker APIs",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-W10"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP05",
+      "title": "Node and TypeScript build engine",
+      "canonical_status": "in-progress",
+      "acceptance": "Locked isolated build creates verifiable version; bad dependencies fail safely",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP06",
+      "title": "Deployment and rollback engine",
+      "canonical_status": "in-progress",
+      "acceptance": "Failed readiness leaves active deployment; one generation wins; rollback revalidates",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-W10"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP07",
+      "title": "Execution, broker and recovery engine",
+      "canonical_status": "in-progress",
+      "acceptance": "Durable202; correct200/202; stale leases fail; uncertain effects not blindly repeated; bounded fair queues",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-BRIDGE"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP08",
+      "title": "Public API contract and existing-service integration",
+      "canonical_status": "in-progress",
+      "acceptance": "Approved OpenAPI parity, full auth matrix, legacy services unchanged",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A08",
+      "restriction_ids": [
+        "R-H01",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP09",
+      "title": "Dashboard integration",
+      "canonical_status": "in-progress",
+      "acceptance": "Every screen/state/keyboard/theme/narrow view verified; mutations match backend state",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A09",
+      "restriction_ids": [
+        "R-BROWSER"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP10",
+      "title": "npm integration",
+      "canonical_status": "in-progress",
+      "acceptance": "Five exact mappings build/typecheck/test/package dry-run; no publication",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A07",
+      "restriction_ids": [],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP11",
+      "title": "Flutter integration",
+      "canonical_status": "in-progress",
+      "acceptance": "Mobile/web/desktop builds and wire fixtures pass; existing clients unchanged",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A07",
+      "restriction_ids": [],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP12",
+      "title": "Observability, quotas and operational readiness",
+      "canonical_status": "in-progress",
+      "acceptance": "Measured pool capacity, approved budgets/alarms, restore rehearsal and teardown evidence",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP13",
+      "title": "Independent security and end-to-end QA",
+      "canonical_status": "in-progress",
+      "acceptance": "Independent report with exact candidate digests; zero unresolved critical/high defects; all mandatory criteria evidenced",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A01",
+      "restriction_ids": [
+        "R-POWER",
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE",
+        "R-H01",
+        "R-BROWSER"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP14",
+      "title": "Controlled first release",
+      "canonical_status": "pending",
+      "acceptance": "Explicit release authorization and measured stage acceptance; release manifest matches tested digests",
+      "classification": "COORDINATED_OWNER_RELEASE",
+      "next_action": "A12",
+      "restriction_ids": [],
+      "secondary_dependencies": [
+        "all applicable canonical dependencies"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP15",
+      "title": "Additional Go/Python/Dart runtimes",
+      "canonical_status": "in-progress",
+      "acceptance": "Each runtime independently passes full lifecycle and negative/security cases before list enablement",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP16",
+      "title": "Durable event, schedule and signed HTTP triggers",
+      "canonical_status": "in-progress",
+      "acceptance": "Producer crash atomicity; at-least-once/dedup/DST semantics evidenced; no claim every service automatically compatible",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "secondary_dependencies": [
+        "unfinished worker/service software and complete candidate integration"
+      ],
+      "done_now": false
+    },
+    {
+      "id": "IMP17",
+      "title": "Final full-platform acceptance and handover",
+      "canonical_status": "pending",
+      "acceptance": "Every final-scope case passes against exact candidate digests; independent security+QA sign-off; all5 languages and authenticated HTTP/manual/sync/async/event/schedule flows; no unresolved mandatory criteria; first-release flag alone is insufficient",
+      "classification": "COORDINATED_OWNER_RELEASE",
+      "next_action": "A12",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-BRIDGE"
+      ],
+      "secondary_dependencies": [
+        "all applicable canonical dependencies"
+      ],
+      "done_now": false
+    }
+  ],
+  "specifications": [
+    {
+      "id": "T-UNIT",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+        "REVIEW-TRIGGER-DECODE-TD01.json"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-DB",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+        "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-INTEGRATION",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "SDK_UI_REGRESSION_CURRENT.json"
+      ],
+      "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-E2E",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "SDK_UI_REGRESSION_CURRENT.json"
+      ],
+      "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-RUNTIME",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md",
+        "REVIEW-GUEST-BUILDER.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-NPM",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A07",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "SDK_UI_REGRESSION_CURRENT.json",
+        "SDK_NPM_RECOVERY_REGRESSION.json"
+      ],
+      "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-FLUTTER",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A07",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "SDK_UI_REGRESSION_CURRENT.json",
+        "SDK_FLUTTER_RECOVERY_REGRESSION.json"
+      ],
+      "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-UI",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A09",
+      "restriction_ids": [
+        "R-BROWSER"
+      ],
+      "partial_evidence": [
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "SDK_UI_REGRESSION_CURRENT.json",
+        "DASHBOARD_RECOVERY_REGRESSION.json"
+      ],
+      "remaining_acceptance_boundary": "20 canonical workflow definitions are not 20 accepted browser workflows; mocked component tests and builds remain partial.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-AUTH",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-TENANT",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-SEC",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-ISOLATION",
+      "canonical_status": "pending",
+      "classification": "INFRASTRUCTURE",
+      "next_action": "A11",
+      "restriction_ids": [
+        "R-ASSEMBLY"
+      ],
+      "partial_evidence": [
+        "INFRASTRUCTURE.json",
+        "NATIVE-ASSEMBLY-PROPOSAL.md"
+      ],
+      "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-BUILD",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md",
+        "REVIEW-GUEST-BUILDER.md",
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-VERSION-SIGNED-IDENTITY.md",
+        "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-DEPLOY",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-READINESS-CANONICAL-IDENTITY.md"
+      ],
+      "remaining_acceptance_boundary": "Actual qualified readiness success and deployment/rollback lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-CRASH",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-NETWORK",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-TIMEOUT",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-CANCEL",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-RETRY",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-DUPLICATE",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-CONCURRENCY",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-RESOURCE",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-ROLLBACK",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-DEPLOYMENTS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual qualified readiness success and deployment/rollback lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-PERFORMANCE",
+      "canonical_status": "pending",
+      "classification": "INFRASTRUCTURE",
+      "next_action": "A11",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "INFRASTRUCTURE.json",
+        "NATIVE-ASSEMBLY-PROPOSAL.md"
+      ],
+      "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-RECOVERY",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-TRIGGERS.md"
+      ],
+      "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-COMPAT",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A07",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "SDK_UI_REGRESSION_CURRENT.json"
+      ],
+      "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-LANG-GO",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-PRIVATE-ADAPTERS.md",
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-LANG-JAVASCRIPT",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-PRIVATE-ADAPTERS.md",
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-LANG-TYPESCRIPT",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-PRIVATE-ADAPTERS.md",
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-LANG-DART",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-PRIVATE-ADAPTERS.md",
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-LANG-PYTHON",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-PRIVATE-ADAPTERS.md",
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-AUTH",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A08",
+      "restriction_ids": [
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-DATABASE",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-REALTIME",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json",
+        "REVIEW-REALTIME-RUNTIME-INTEGRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-MEDIA",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A06",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-STORAGE",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json",
+        "REVIEW-NATIVE-STORAGE-METADATA.md",
+        "STORAGE_METADATA_ST01_FINAL_SOURCE.json"
+      ],
+      "remaining_acceptance_boundary": "Current scoped nativeStorage metadata+CorebrokerSQL/AES52raceevents passed; existingotherStorageCRUD/provider/SDK andsamecandidate sharedDevelopment/Staging complete regression remainunverified. No paid/liveproviderexecution authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-NOTIFICATION",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A08",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-PAYMENT",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A08",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-REG-AI",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A08",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+        "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+      ],
+      "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M01",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M02",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M03",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M04",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M05",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M06",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M07",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M08",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M09",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M10",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M11",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M12",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-SOURCE"
+      ],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M13",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M14",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M15",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M16",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M17",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M18",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M19",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M20",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-BUILDPLANE.md",
+        "REVIEW-BUILD-HTTP.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M21",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M22",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M23",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M24",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M25",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M26",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M27",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M28",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M29",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M30",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M31",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-DEPLOYMENTS.md",
+        "REVIEW-DEPLOYMENTS-HTTP.md",
+        "REVIEW-READINESS-ENGINE.md",
+        "REVIEW-RETENTION.md"
+      ],
+      "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M32",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M33",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M34",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M35",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M36",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M37",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M38",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M39",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M40",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M41",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M42",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M43",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M44",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M45",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M46",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A05",
+      "restriction_ids": [
+        "R-SOURCE",
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M47",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-TRIGGERS.md",
+        "REVIEW-TRIGGERS-HTTP.md"
+      ],
+      "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M48",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M49",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M50",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M51",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M52",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M53",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M54",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [
+        "R-H01"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M55",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M56",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A13",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M57",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-NATIVE-ANALYTICS.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Forward covered fixtures are local evidence, not historical real usage, operational budgets or shared-stage acceptance.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M58",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-NATIVE-ANALYTICS.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Forward covered fixtures are local evidence, not historical real usage, operational budgets or shared-stage acceptance.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M59",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M60",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A02",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-A01",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-A02",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-A03",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-A04",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "REVIEW-LOG-READERS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W01",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-PRIVATE-TRANSPORT.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md"
+      ],
+      "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W02",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-PRIVATE-TRANSPORT.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md"
+      ],
+      "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W03",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-PRIVATE-TRANSPORT.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md"
+      ],
+      "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W04",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-PRIVATE-TRANSPORT.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md"
+      ],
+      "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W05",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+      ],
+      "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W06",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-SOURCE"
+      ],
+      "partial_evidence": [
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+      ],
+      "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W07",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+      ],
+      "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W08",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+      ],
+      "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W09",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A08",
+      "restriction_ids": [
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-NATIVE-BROKER-RUNTIME.md",
+        "REVIEW-BROKER-REGISTRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Separate scoped approvals; qualified remaining service adapters, real provider failure/recovery and factory wiring remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M61",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-M62",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-SOURCE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-FUNCTION-UPDATE.md",
+        "REVIEW-NATIVE-ACTIVATION.md",
+        "REVIEW-QUOTAS.md",
+        "REVIEW-DELETION.md"
+      ],
+      "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W10",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-WORKER-ENGINE.md",
+        "REVIEW-PRIVATE-TRANSPORT.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md",
+        "REVIEW-NATIVE-W10-ASSIGNMENT.md"
+      ],
+      "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W11",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A04",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "REVIEW-W11-ASSIGNED-SECRETS.md"
+      ],
+      "remaining_acceptance_boundary": "Actual key/host qualification, secret delivery in real worker and complete stage acceptance remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-W12",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A08",
+      "restriction_ids": [
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+        "REVIEW-NATIVE-BROKER-RUNTIME.md",
+        "REVIEW-BROKER-REGISTRATION.md"
+      ],
+      "remaining_acceptance_boundary": "Separate scoped approvals; qualified remaining service adapters, real provider failure/recovery and factory wiring remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-API-H01",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A09",
+      "restriction_ids": [
+        "R-H01",
+        "R-SOURCE"
+      ],
+      "partial_evidence": [
+        "REVIEW-H01-SIGNATURE.md"
+      ],
+      "remaining_acceptance_boundary": "Signature helper only: durable endpoint, replay/rotation, dedicated native trigger admission and producer lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-RUNTIME-ID",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md",
+        "REVIEW-GUEST-BUILDER.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-SCHEMA-SEMANTICS",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A10",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-VET",
+        "R-AUTH-BRIDGE"
+      ],
+      "partial_evidence": [
+        "REVIEW-FOUNDATIONS.md",
+        "REVIEW-NATIVE-AUTH-UI.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+        "REVIEW-VERSION-SIGNED-IDENTITY.md",
+        "REVIEW-TRIGGER-SQL-TD02.json"
+      ],
+      "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-SIGNED-HTTP",
+      "canonical_status": "pending",
+      "classification": "RESTRICTED_VERIFICATION",
+      "next_action": "A09",
+      "restriction_ids": [
+        "R-H01",
+        "R-SOURCE"
+      ],
+      "partial_evidence": [
+        "REVIEW-H01-SIGNATURE.md",
+        "REVIEW-TRIGGER-ADMISSION-DESIGNS.md",
+        "H01_EVENT_INPUT_TASK.json",
+        "REVIEW-H01-SECRET-AUTH.md"
+      ],
+      "remaining_acceptance_boundary": "Signature helper only: durable endpoint, replay/rotation, dedicated native trigger admission and producer lifecycle remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-BINARY",
+      "canonical_status": "pending",
+      "classification": "DEPENDS_ON_UNFINISHED_SOFTWARE",
+      "next_action": "A03",
+      "restriction_ids": [
+        "R-W10"
+      ],
+      "partial_evidence": [
+        "REVIEW-OFFLINE-NATIVE-POLICY.md",
+        "REVIEW-BUILDER-ASSIGNMENT.md",
+        "REVIEW-GUEST-BUILDER.md",
+        "REVIEW-ARTIFACT-CLOSURE.md"
+      ],
+      "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-GENERATORS",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A01",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "BASELINE_RECONCILIATION.json",
+        "REVIEW-SOURCE-SCAN.md"
+      ],
+      "remaining_acceptance_boundary": "Two baseline preservation failures are recorded drift, not a clean validator pass; current generated-doc parity still needs attributable checks.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-OPERATIONS",
+      "canonical_status": "pending",
+      "classification": "INFRASTRUCTURE",
+      "next_action": "A11",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "INFRASTRUCTURE.json",
+        "NATIVE-ASSEMBLY-PROPOSAL.md"
+      ],
+      "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-PLATFORM-FULL",
+      "canonical_status": "pending",
+      "classification": "COORDINATED_OWNER_RELEASE",
+      "next_action": "A12",
+      "restriction_ids": [
+        "R-ASSEMBLY",
+        "R-SOURCE",
+        "R-AUTH-BRIDGE",
+        "R-BROWSER"
+      ],
+      "partial_evidence": [
+        "INFRASTRUCTURE.json",
+        "NATIVE-ASSEMBLY-PROPOSAL.md"
+      ],
+      "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+      "full_gate_passed": false
+    },
+    {
+      "id": "T-DOC-PARITY",
+      "canonical_status": "pending",
+      "classification": "IMPLEMENTATION_READY",
+      "next_action": "A01",
+      "restriction_ids": [],
+      "partial_evidence": [
+        "BASELINE_RECONCILIATION.json",
+        "REVIEW-SOURCE-SCAN.md"
+      ],
+      "remaining_acceptance_boundary": "Two baseline preservation failures are recorded drift, not a clean validator pass; current generated-doc parity still needs attributable checks.",
+      "full_gate_passed": false
+    }
+  ],
+  "bounded_closure_candidates": [
+    {
+      "scope": "Pure PostgreSQL fixture locale helper",
+      "review": "REVIEW-PG-FIXTURE-LOCALE.md",
+      "verified_scope": "Three pure child-environment cases, explicit -vet=off; no database or server started.",
+      "done_work": "Bounded helper criteria met; root may close only its registered helper subtask after evidence/lifecycle linkage."
+    },
+    {
+      "scope": "Pure H01 event-input mapper",
+      "review": "REVIEW-H01-EVENT-INPUT.md",
+      "verified_scope": "Frozen helper/README plus independent 49 total scoped race events and pure package vet at that snapshot; 26 existing signature +21 author mapper +2 reviewer cases.",
+      "done_work": "Bounded helper criteria met; link exact snapshot and independent review. Authentication/admission/route remain open."
+    },
+    {
+      "scope": "Permitted regression selector and outcome sanitizer",
+      "review": "REVIEW-PERMITTED-REGRESSION-BOUNDARY.md",
+      "verified_scope": "Pure helper/CLI checks; restriction exclusion explicit; full backend unresolved.",
+      "done_work": "Bounded tooling closure candidate; retain tool impact documentation and excluded-scope reporting."
+    },
+    {
+      "scope": "Future worker activation runbook",
+      "review": "REVIEW-FUTURE-WORKER-ACTIVATION.md",
+      "verified_scope": "Independent documentation review; no host or provider qualification.",
+      "done_work": "Documentation-only subtask can close with root lifecycle reconciliation; no activation or runtime approval."
+    },
+    {
+      "scope": "Native Storage metadata adapter",
+      "review": "REVIEW-NATIVE-STORAGE-METADATA.md",
+      "verified_scope": "ST01 independent scoped actual SQL/cipher checks; current same-TX native guards corrected.",
+      "done_work": "Scoped adapter review accepted; full IMP08/T-REG-STORAGE still needs candidate integration, SDK/stage/runtime evidence."
+    },
+    {
+      "scope": "Native Realtime Runtime integration",
+      "review": "REVIEW-REALTIME-RUNTIME-INTEGRATION.md",
+      "verified_scope": "Scoped actual Hub/SQL/AES and policy/rate/replay evidence; queue acceptance is not delivery.",
+      "done_work": "Scoped adapter review accepted; no whole platform/producer/worker acceptance."
+    }
+  ],
+  "bookkeeping_findings": [
+    {
+      "finding": "Historical STATUS entry still describes the completed permitted capture/SDK reconciliation as running or pending.",
+      "action": "Root append a superseding current status using accepted reports; preserve history and do not reexecute the blocked status write."
+    },
+    {
+      "finding": "Older RESUME active-review/source-owner fields and some older subtask statuses differ from latest current_ownership/HANDOVER.",
+      "action": "Root reconcile metadata by scoped report and exact candidate; approval/in-progress must not silently become done."
+    },
+    {
+      "finding": "Bounded helper and documentation closures coexist with all-open parent tasks.",
+      "action": "Root may close only accepted child scopes after impact-matrix links and no open child criteria; keep parent acceptance pending."
+    },
+    {
+      "finding": "Body-budget/frontend work is concurrent and not covered by prior candidate evidence.",
+      "action": "Record author freeze then independent review; do not count source presence or prior snapshot as verification."
+    }
+  ],
+  "independent_review_of_this_document": "Pending root acceptance; this reviewer did not self-approve the reconciliation."
+}

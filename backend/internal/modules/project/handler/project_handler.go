@@ -44,7 +44,7 @@ func (h *ProjectHandler) Create(c *fiber.Ctx) error {
 		})
 	}
 
-	project, err := h.service.Create(c.Context(), developerID, &req)
+	project, err := h.service.Create(c.UserContext(), developerID, &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -61,7 +61,7 @@ func (h *ProjectHandler) List(c *fiber.Ctx) error {
 
 	search := c.Query("q", "")
 
-	projects, err := h.service.List(c.Context(), developerID, search)
+	projects, err := h.service.List(c.UserContext(), developerID, search)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -86,7 +86,7 @@ func (h *ProjectHandler) GetByID(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	project, err := h.service.GetByID(c.Context(), id, developerID)
+	project, err := h.service.GetByID(c.UserContext(), id, developerID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -118,7 +118,7 @@ func (h *ProjectHandler) Update(c *fiber.Ctx) error {
 		})
 	}
 
-	project, err := h.service.Update(c.Context(), id, developerID, &req)
+	project, err := h.service.Update(c.UserContext(), id, developerID, &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -138,7 +138,7 @@ func (h *ProjectHandler) Archive(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	project, err := h.service.Archive(c.Context(), id, developerID)
+	project, err := h.service.Archive(c.UserContext(), id, developerID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -187,8 +187,8 @@ func (h *ProjectHandler) setState(c *fiber.Ctx, archived bool) error {
 // Delete handles DELETE /api/v1/projects/:id[?force_external=true]
 //
 // Permanently deletes the project and all project-owned data (see
-// service.DeleteProject). If a cleanup step fails, nothing is deleted, the
-// project is left archived, and 409 PROJECT_DELETE_INCOMPLETE lists the
+// service.DeleteProject). If a cleanup step fails, the project row remains
+// archived; completed cleanup may already have removed resources. A 409 PROJECT_DELETE_INCOMPLETE lists the
 // steps; the request can be retried. force_external=true continues past a
 // failure to remove objects from the project's external storage provider
 // (those objects are then left in that provider account).
@@ -211,7 +211,7 @@ func (h *ProjectHandler) Delete(c *fiber.Ctx) error {
 		}
 		if ce, ok := service.IsCleanupIncomplete(err); ok {
 			return response.CodedErrorWithDetails(c, fiber.StatusConflict, "PROJECT_DELETE_INCOMPLETE",
-				ce.Error()+". The project is archived and nothing was deleted from the database; retry the deletion, or fix the failing step",
+				ce.Error()+". The project remains archived; completed cleanup steps may already have removed resources. Retry the deletion, or fix the failing step",
 				map[string]interface{}{"steps": ce.Steps})
 		}
 		return h.mapServiceError(c, err)
@@ -232,6 +232,10 @@ func (h *ProjectHandler) mustDeveloperID(c *fiber.Ctx) uuid.UUID {
 // mapServiceError translates domain errors to HTTP responses.
 func (h *ProjectHandler) mapServiceError(c *fiber.Ctx, err error) error {
 	switch {
+	case errors.Is(err, projectErrors.ErrProjectDeletionFenced):
+		return response.CodedError(c, fiber.StatusConflict, "PROJECT_DELETE_INCOMPLETE", projectErrors.ErrProjectDeletionFenced.Error())
+	case errors.Is(err, projectErrors.ErrFunctionsPreventRelabel):
+		return response.CodedError(c, fiber.StatusConflict, "FUNCTIONS_ENVIRONMENT_CONFLICT", projectErrors.ErrFunctionsPreventRelabel.Error())
 	case errors.Is(err, projectErrors.ErrProjectNotFound):
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, projectErrors.ErrNotProjectOwner):

@@ -1,0 +1,63 @@
+{
+  "id": "REVIEW-REQUEST-ID-TRANSPORT",
+  "updated_at": "2026-12-12T13:22:01.855519+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_FRONTEND_TRANSPORT_REVIEW_PASS",
+  "findings": [],
+  "source_sha256_before": {
+    "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+    "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+    "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de"
+  },
+  "source_sha256_after": {
+    "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+    "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+    "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de"
+  },
+  "source_drift": [],
+  "reviewer_fixture": {
+    "path": "frontend/tests/api-client/request-id-recovery-review.test.mjs",
+    "sha256": "5736fde7abfb4fab1e7d42c6e648ecc00d5c69b106f0cafd5e55573bedc4cc37"
+  },
+  "actual_author_evidence": [
+    "DASHBOARD_REQUEST_ID_GAP_TASK.json",
+    "DASHBOARD_REQUEST_ID_GAP_FINDINGS.md",
+    ".run/functions/request-id-transport-author/frozen-source.json",
+    ".run/functions/request-id-transport-author/tests-first.tap",
+    ".run/functions/request-id-transport-author/tests-final.tap",
+    ".run/functions/request-id-transport-author/typescript-first.log"
+  ],
+  "evidence_name_correction": "Root confirmed REQUEST_ID_TRANSPORT_EVIDENCE.json was a mistaken assumed filename. No replacement register was created or broader recovery/search performed.",
+  "verification": {
+    "author_tests": 12,
+    "reviewer_tests": 5,
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "test_exit": 0,
+    "app_typescript_exit": 0,
+    "run_directory": ".run/functions/request-id-qa-dgy2r9h8",
+    "test_capture": ".run/functions/request-id-qa-dgy2r9h8/tests.tap",
+    "capture_format": "Node summary reporter output; filename suffix is not a claim that raw log is TAP",
+    "typescript_capture": ".run/functions/request-id-qa-dgy2r9h8/typescript.log",
+    "source6_dashboard_hashes_still_match": true
+  },
+  "coverage": [
+    "Actual body error.details.request_id and response header sources only; no top-level/config/token/audit/URL/client-ID fallback",
+    "Two differing valid sources omit; only valid source retained when other absent/malformed",
+    "Nonempty valid UTF16/UTF8 <=128B, no Cc/Cf/Zl/Zp or whitespace-only; accepted characters preserved without normalization/trimming",
+    "Own-property body selection; malformed/inherited/array details ignored; ambiguous plain-map/array header source denied",
+    "Legacy ApiError constructors, message/code/status/instance, recognized envelopes, auth events/session handling, unknown/network/timeout/cancel identity and success defaults unchanged in scoped fixtures",
+    "Reviewer direct interceptor component seam tests plain maps before Axios normalization; no assertion about inaccessible raw network header bytes"
+  ],
+  "limits": [
+    "Optional frontend diagnostic preservation only, not backend UUID authenticity or universal availability",
+    "Backend producer/Functions NoStore/CORS work separate, not reviewed/tested by this slice",
+    "No UI rendering change or browser/CORS visibility acceptance",
+    "Prior Axios-header-normalization fixture failures historical, not product defects",
+    "No browser/network/install/SDK or six frozen dashboard source edits",
+    "No native oracle lookup/delegation/clarification or workerconfig71458/other held verification retry"
+  ]
+}

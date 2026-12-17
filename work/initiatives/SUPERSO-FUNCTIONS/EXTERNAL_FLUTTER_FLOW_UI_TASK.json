@@ -1,0 +1,43 @@
+{
+  "id": "IMP10-EXTERNAL-FLUTTER-FLOW-UI",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval"
+  ],
+  "assigned_specialist": "result_delivery",
+  "ownership": [
+    "NEW acceptance/functions-external/flutter/lib/functions_app.dart",
+    "acceptance/functions-external/flutter/lib/main.dart mount only; exact verifyFunctions preserved",
+    "NEW acceptance/functions-external/flutter/tests/flow_widget_test.dart",
+    "NEW acceptance/functions-external/flutter/README.md",
+    "EXTERNAL_FLUTTER_FLOW_UI_TASK.json",
+    "EXTERNAL_FLUTTER_FLOW_UI_EVIDENCE.json"
+  ],
+  "scope": "Official current b3c11-source-corresponding SDK explicit nonproduction client fixture; default policy empty; source and tests authored only",
+  "run": ".run/functions/external-flutter-flow-author-ghh__1yh",
+  "before_main_sha256": "c877a8ad27914ffadc8d417ff3c0a7c9342f4a9b421a9909dbd9d475bd6c65b4",
+  "restrictions": [
+    "NO Dart/Flutter/analyzer/compiler/pub/test/helper/SDKmethod/API/browser/network execution",
+    "No sourceSDK/preparer/frozenrun/backend/dashboard/native edits",
+    "Root independently reviews source before any future execution/tool qualification"
+  ],
+  "criteria": [
+    "Actual public SDK signatures/injection/dispose",
+    "Truthful null/error/accepted/cancel semantics; conditional knownterminal consistency",
+    "Current session/auth/function/execution/generation guards; stable uncertain retry keys",
+    "Meaningful realSDK+sharedclient mock widget tests authored and static freeze"
+  ],
+  "source_freeze": ".run/functions/external-flutter-flow-author-ghh__1yh/frozen-source.json",
+  "evidence": "EXTERNAL_FLUTTER_FLOW_UI_EVIDENCE.json",
+  "independent_reviewer": "Root to assign; author cannot selfapprove",
+  "verification": "NOTRUN;23 authored widget cases only",
+  "next_action": "Independent FF03 static review; actual tool/SDK/helper/plan execution not authorized"
+}

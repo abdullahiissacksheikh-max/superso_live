@@ -65,6 +65,7 @@ export interface ErrorDetail {
   code: string;
   message: string;
   retry_after?: number;
+  details?: Record<string, unknown>;
 }
 
 export interface ApiResponse<T = unknown> {

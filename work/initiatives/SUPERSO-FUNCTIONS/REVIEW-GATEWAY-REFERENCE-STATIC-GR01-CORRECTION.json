@@ -1,0 +1,20 @@
+{
+  "reviewer": "/root",
+  "updated_at": "2026-12-12T13:36:32.425978+00:00",
+  "result": "STATIC_CORRECTION_CONFIRMED_FUNCTIONAL_UNVERIFIED",
+  "finding": "GR01",
+  "scope": "Only tenant predicates/grouping in corrected new source, no SQL/test/compile/vet acceptance",
+  "verified_source_sha256": "2e5cbab3bf65f1a40ddf3debe2d1d33f133ece9a3718639de2803743d5fb544f",
+  "checks": [
+    "All six direct-reference CTEs constrain project/environment before FOR SHARE",
+    "Execution input/result predicate is parenthesized under both tenant predicates",
+    "Quota projection constrains same project/environment",
+    "Positive-only decisions/nil physical counters remain unchanged"
+  ],
+  "limitations": [
+    "No cross-project lock behavior/concurrency SQL test executed",
+    "No standalone component compilation/fixture/functional approval inferred from unrelated package builds",
+    "Held fixture API and custodyvet remain unresolved",
+    "Additional independent static-review delegation was not delivered; no QA implementation approval claimed"
+  ]
+}

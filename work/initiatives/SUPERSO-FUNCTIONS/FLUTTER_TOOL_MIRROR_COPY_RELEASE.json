@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-12T17:42:04.412953+00:00",
+  "authority": "Root explicit one actualfiniteTOOLDATACOPY release",
+  "task": "FLUTTER_TOOL_MIRROR_COPY_TASK.json",
+  "one_attempt": true,
+  "startup_allowed": false,
+  "no_retries": true,
+  "inputs": {
+    "helper_sha256": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+    "manifest_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+    "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08"
+  }
+}

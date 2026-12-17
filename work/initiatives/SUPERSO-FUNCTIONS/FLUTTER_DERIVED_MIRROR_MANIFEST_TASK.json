@@ -1,0 +1,37 @@
+{
+  "id": "IMP11-FLUTTER-DERIVED-MIRROR-MANIFEST",
+  "status": "done",
+  "assigned_specialist": "root",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:34:13.137703+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:34:13.137703+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:34:13.137703+00:00"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:35:53.910949+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:35:53.910949+00:00"
+    }
+  ],
+  "scope": "Exact saved-metadata one-record omission, no installed file access",
+  "policy_review": "REVIEW-FLUTTER-MIRROR-TEMP-PACK-OMISSION.json",
+  "manifest": "FLUTTER_TOOL_MIRROR_INPUT_MANIFEST.json",
+  "sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+  "files": 14958,
+  "bytes": 1530598939,
+  "next_action": "Independent exact delta review then separately released defaultdryrun; no copy/startup",
+  "independent_reviewer": "build_recovery",
+  "independent_review": "REVIEW-FLUTTER-DERIVED-MIRROR-MANIFEST.json",
+  "updated_at": "2026-12-12T17:35:53.910949+00:00"
+}

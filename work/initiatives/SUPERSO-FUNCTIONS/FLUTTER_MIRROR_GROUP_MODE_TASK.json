@@ -1,0 +1,47 @@
+{
+  "id": "IMP11-FLUTTER-MIRROR-GROUP-MODE-DELTA",
+  "status": "done",
+  "assigned_specialist": "root",
+  "scope": "Allow pinned0664 source regularfiles while keeping owned0700 root; reject worldwrite/special modes; retain exact originalmode",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:29:17.168776+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:29:17.168776+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:29:17.168776+00:00",
+      "decision": "Independent policy accepted;18 author synthetic cases pass, awaiting independent corrected-code review"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:30:39.868505+00:00",
+      "decision": "Independent27 synthetic cases passed exact group-mode delta"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:30:39.868505+00:00",
+      "decision": "Independent27 synthetic cases passed exact group-mode delta"
+    }
+  ],
+  "policy_review": "REVIEW-FLUTTER-MIRROR-GROUP-MODE-POLICY.json",
+  "requirements": [
+    "Exact private0700 currenteuid noalias root before descendants and READY, stable root identity",
+    "No chmod original/global sources; preserve declared file modes and source/output fingerprints",
+    "Worldwrite/specialtype denial; no claimed ACL or sameUID/runtime isolation",
+    "Unchanged reviewer25 plus new group-positive/weakenedroot negatives before real manifest command"
+  ],
+  "test_evidence": ".run/functions/flutter-mirror-author/group-mode-correction.log",
+  "source_hashes": {
+    "local/engineering-tools/functions_flutter_mirror.py": "1896e25c8c1aeb03763ac55b3f5c64470ebde562ac3466b0a44e6c357a17bad5",
+    "local/engineering-tools/tests/test_functions_flutter_mirror.py": "bacb25f65f83d38922c29483298bc4ea91040470f59f34ebdd48dd45b5d6b653"
+  },
+  "next_action": "New defaultdryrun compatibility candidate only; no real copy/startup",
+  "updated_at": "2026-12-12T17:30:39.868505+00:00",
+  "independent_reviewer": "build_recovery",
+  "independent_review": "REVIEW-FLUTTER-MIRROR-GROUP-MODE-CODE.json"
+}

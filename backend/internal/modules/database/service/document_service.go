@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/base64"
 	stderrors "errors"
 	"math/big"
@@ -72,13 +73,24 @@ type DocumentService interface {
 	SetRealtimeNotifier(n RealtimeNotifier)
 }
 
+// CollectionInitializer invokes around only when the authoritative default
+// initializer actually needs to write. No-op initialization performs no callback.
+// This internal port never authorizes a request or evaluates a duplicate engine.
+type CollectionInitializer = func(context.Context, *sql.Tx, uuid.UUID, string, func(func() error) error) error
+
+func (s *documentService) SetCollectionInitializer(fn CollectionInitializer) {
+	s.collectionInitializer = fn
+}
+
 type documentService struct {
-	docRepo      repository.DocumentRepository
-	collRepo     repository.CollectionRepository
-	settingsRepo repository.SettingsRepository
-	audit        AuditService
-	usage        UsageService
-	realtime     RealtimeNotifier
+	documentEvents        DocumentCreatedRecorder
+	docRepo               repository.DocumentRepository
+	collRepo              repository.CollectionRepository
+	settingsRepo          repository.SettingsRepository
+	audit                 AuditService
+	usage                 UsageService
+	realtime              RealtimeNotifier
+	collectionInitializer CollectionInitializer
 }
 
 func NewDocumentService(
@@ -137,22 +149,25 @@ func (s *documentService) publishDatabaseEvent(projectID uuid.UUID, eventType, c
 }
 
 func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, collection, docID string, data map[string]interface{}, createdBy *string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if docID != "" {
 		if err := validator.ValidateDocID(docID); err != nil {
-			return nil, err
+			return nil, repository.NormalizeCollectionError(err)
 		}
 	}
 
 	if err := validator.ValidateNoReservedFields(data); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	settings, _ := s.settingsRepo.Get(ctx, projectID)
 	if err := validator.ValidateDocumentSize(data, maxDocSizeKB(settings)); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	// max_collection_size (docs/database.md §13): evaluated on every create.
@@ -165,7 +180,7 @@ func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, colle
 	if limit := maxCollectionSize(settings); limit > 0 {
 		coll, err := s.collRepo.Get(ctx, projectID, collection)
 		if err != nil && !stderrors.Is(err, dbErrors.ErrCollectionNotFound) {
-			return nil, err
+			return nil, repository.NormalizeCollectionError(err)
 		}
 		if coll != nil && coll.DocumentCount >= int64(limit) {
 			return nil, dbErrors.ErrCollectionLimitReached
@@ -193,17 +208,41 @@ func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, colle
 		UpdatedBy:  createdBy,
 	}
 
-	created, err := s.docRepo.Create(ctx, doc)
+	var created *model.Document
+	var err error
+	native, docTx := s.docRepo.(repository.TransactionalDocumentCreateRepository)
+	collections, colTx := s.collRepo.(repository.LegacyCollectionRepository)
+	managed, managedTx := s.collRepo.(repository.ManagedCollectionRepository)
+	writeCtx := ctx
+	if s.documentEvents != nil {
+		if ctx.Value(externalDocumentOrigin{}) != projectID || !docTx || !colTx || !managedTx {
+			return nil, errDocumentEvents
+		}
+		var cancel context.CancelFunc
+		writeCtx, cancel = context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+	}
+	if docTx && colTx && managedTx {
+		created, err = s.createWithCollectionTx(writeCtx, projectID, collection, doc, native, collections, managed)
+	} else if docTx || colTx || managedTx {
+		return nil, stderrors.New("atomic document creation ports unavailable")
+	} else {
+		// Legacy in-memory test implementations have no SQL transaction ports. The
+		// concrete Core PostgreSQL repositories always take the atomic branch above.
+		created, err = s.docRepo.Create(ctx, doc)
+		if err == nil {
+			_, _ = s.collRepo.Upsert(ctx, projectID, collection, lastSegment(collection), nil)
+		}
+	}
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
-	// Ensure collection metadata exists
-	collName := lastSegment(collection)
-	_, _ = s.collRepo.Upsert(ctx, projectID, collection, collName, nil)
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.collRepo.UpdateCounts(context.Background(), projectID, collection)
 
 	// Audit + usage + realtime (non-blocking)
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditCreate, createdBy, model.ActorSDK, created.SizeBytes, 0)
@@ -213,6 +252,7 @@ func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, colle
 
 	// History
 	if sh, _ := s.settingsRepo.Get(ctx, projectID); sh.HistoryEnabled {
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go func() {
 			h := &model.DocumentHistory{
 				ProjectID:     projectID,
@@ -231,11 +271,103 @@ func (s *documentService) Create(ctx context.Context, projectID uuid.UUID, colle
 	return created, nil
 }
 
-func (s *documentService) Get(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {
-	doc, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
+// createWithCollectionTx records only genuine infrastructure/default changes.
+// Existing active metadata is preserved verbatim; normal data writes do not
+// rename collections, clear parent paths, or advance infrastructure revisions.
+func (s *documentService) createWithCollectionTx(ctx context.Context, p uuid.UUID, path string, doc *model.Document, documents repository.TransactionalDocumentCreateRepository, collections repository.LegacyCollectionRepository, managed repository.ManagedCollectionRepository) (*model.Document, error) {
+	var created *model.Document
+	err := collections.InProjectTx(ctx, p, func(tx *sql.Tx) error {
+		var record func(uuid.UUID) error
+		if s.documentEvents != nil {
+			var err error
+			record, err = s.documentEvents.PrepareDocumentCreated(ctx, tx, p)
+			if err != nil || record == nil {
+				return errDocumentEvents
+			}
+		}
+		if e := managed.GuardTx(ctx, tx, p, path); e != nil {
+			return e
+		}
+		current, e := managed.GetManagedTx(ctx, tx, p, path)
+		if e != nil && !stderrors.Is(e, dbErrors.ErrCollectionNotFound) {
+			return e
+		}
+		if e == nil && current == nil {
+			return stderrors.New("collection metadata lookup returned no result")
+		}
+		metadataChange := e != nil || current.IsDeleted
+		insert := func() error {
+			var e error
+			created, e = documents.CreateTx(ctx, tx, doc)
+			if e == nil && created == nil {
+				return stderrors.New("native document insert returned no result")
+			}
+			if e == nil && record != nil && (created.ProjectID != p || created.ID == uuid.Nil || record(created.ID) != nil) {
+				return errDocumentEvents
+			}
+			return e
+		}
+		if metadataChange {
+			if s.collectionInitializer == nil {
+				return stderrors.New("collection initializer unavailable")
+			}
+			return collections.RecordMutationTx(ctx, tx, p, "collections.implicit_create", path, func() error {
+				var parent *string
+				parts := strings.Split(path, "/")
+				if len(parts) > 1 {
+					v := strings.Join(parts[:len(parts)-1], "/")
+					parent = &v
+				}
+				if _, e := collections.UpsertTx(ctx, tx, p, path, lastSegment(path), parent); e != nil {
+					return e
+				}
+				if e := s.collectionInitializer(ctx, tx, p, path, func(apply func() error) error { return apply() }); e != nil {
+					return e
+				}
+				return insert()
+			})
+		}
+		inserted := false
+		if s.collectionInitializer != nil {
+			e := s.collectionInitializer(ctx, tx, p, path, func(initialize func() error) error {
+				if inserted {
+					return stderrors.New("collection initialization callback repeated")
+				}
+				return collections.RecordMutationTx(ctx, tx, p, "collections.initialize", path, func() error {
+					if e := initialize(); e != nil {
+						return e
+					}
+					if e := insert(); e != nil {
+						return e
+					}
+					inserted = true
+					return nil
+				})
+			})
+			if e != nil {
+				return e
+			}
+		}
+		if !inserted {
+			return insert()
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
+	return created, nil
+}
+
+func (s *documentService) Get(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
+	doc, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
+	if err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditRead, nil, model.ActorSDK, 0, doc.SizeBytes)
@@ -245,35 +377,39 @@ func (s *documentService) Get(ctx context.Context, projectID uuid.UUID, collecti
 }
 
 func (s *documentService) Update(ctx context.Context, projectID uuid.UUID, collection, docID string, data map[string]interface{}, updatedBy *string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateNoReservedFields(data); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	settings, _ := s.settingsRepo.Get(ctx, projectID)
 	if err := validator.ValidateDocumentSize(data, maxDocSizeKB(settings)); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	// Snapshot for history before updating — also used below as the "current
 	// value" __increment__ sentinels resolve against.
 	before, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	data = model.ResolveSentinels(data, before.Data, time.Now())
 
 	updated, err := s.docRepo.Update(ctx, projectID, collection+"/"+docID, data, updatedBy)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditUpdate, updatedBy, model.ActorSDK, updated.SizeBytes, 0)
@@ -299,24 +435,27 @@ func (s *documentService) Update(ctx context.Context, projectID uuid.UUID, colle
 }
 
 func (s *documentService) Patch(ctx context.Context, projectID uuid.UUID, collection, docID string, patch map[string]interface{}, updatedBy *string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateNoReservedFields(patch); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	settings, _ := s.settingsRepo.Get(ctx, projectID)
 	if err := validator.ValidateDocumentSize(patch, maxDocSizeKB(settings)); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	before, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	// __increment__ (documented as a PATCH-specific sentinel — docs/database.md
@@ -325,9 +464,10 @@ func (s *documentService) Patch(ctx context.Context, projectID uuid.UUID, collec
 
 	updated, err := s.docRepo.Patch(ctx, projectID, collection+"/"+docID, patch, updatedBy)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditUpdate, updatedBy, model.ActorSDK, updated.SizeBytes, 0)
@@ -352,20 +492,24 @@ func (s *documentService) Patch(ctx context.Context, projectID uuid.UUID, collec
 }
 
 func (s *documentService) Delete(ctx context.Context, projectID uuid.UUID, collection, docID string, deletedBy *string) error {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return err
+		return repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return err
+		return repository.NormalizeCollectionError(err)
 	}
 
 	before, _ := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
 
 	err := s.docRepo.SoftDelete(ctx, projectID, collection+"/"+docID, deletedBy)
 	if err != nil {
-		return err
+		return repository.NormalizeCollectionError(err)
 	}
 
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditDelete, deletedBy, model.ActorSDK, 0, 0)
@@ -393,27 +537,34 @@ func (s *documentService) Delete(ctx context.Context, projectID uuid.UUID, colle
 }
 
 func (s *documentService) GetAny(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	return s.docRepo.GetAny(ctx, projectID, collection+"/"+docID)
 }
 
 func (s *documentService) Restore(ctx context.Context, projectID uuid.UUID, collection, docID string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	doc, err := s.docRepo.Restore(ctx, projectID, collection+"/"+docID)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.collRepo.UpdateCounts(bgCtx, projectID, collection)
@@ -423,26 +574,35 @@ func (s *documentService) Restore(ctx context.Context, projectID uuid.UUID, coll
 }
 
 func (s *documentService) HardDelete(ctx context.Context, projectID uuid.UUID, collection, docID string) error {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return err
+		return repository.NormalizeCollectionError(err)
 	}
 	if err := validator.ValidateDocID(docID); err != nil {
-		return err
+		return repository.NormalizeCollectionError(err)
 	}
-	return s.docRepo.HardDelete(ctx, projectID, collection+"/"+docID)
+	return repository.NormalizeCollectionError(s.docRepo.HardDelete(ctx, projectID, collection+"/"+docID))
 }
 
 func (s *documentService) List(ctx context.Context, projectID uuid.UUID, collection string, limit, offset int) ([]*model.Document, int64, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, 0, repository.NormalizeCollectionError(err)
+	}
 	if err := validator.ValidateCollectionPath(collection); err != nil {
-		return nil, 0, err
+		return nil, 0, repository.NormalizeCollectionError(err)
 	}
 	return s.docRepo.List(ctx, projectID, collection, limit, offset)
 }
 
 func (s *documentService) History(ctx context.Context, projectID uuid.UUID, collection, docID string, limit int) ([]*model.DocumentHistory, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	doc, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	return s.docRepo.ListHistory(ctx, projectID, doc.ID, limit)
 }
@@ -459,20 +619,24 @@ func (s *documentService) History(ctx context.Context, projectID uuid.UUID, coll
 // is, tagged as a restore (not a plain update) in the audit log and history
 // so the timeline accurately shows what happened.
 func (s *documentService) RestoreVersion(ctx context.Context, projectID uuid.UUID, collection, docID string, version int64, restoredBy *string) (*model.Document, error) {
+	if err := guardCollection(ctx, s.collRepo, projectID, collection); err != nil {
+		return nil, repository.NormalizeCollectionError(err)
+	}
 	before, err := s.docRepo.Get(ctx, projectID, collection+"/"+docID)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 	h, err := s.docRepo.GetHistoryVersion(ctx, projectID, before.ID, version)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
 	updated, err := s.docRepo.Update(ctx, projectID, collection+"/"+docID, h.Data, restoredBy)
 	if err != nil {
-		return nil, err
+		return nil, repository.NormalizeCollectionError(err)
 	}
 
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		s.audit.LogDocument(bgCtx, projectID, collection, docID, model.AuditRestore, restoredBy, model.ActorDashboard, updated.SizeBytes, 0)
@@ -558,4 +722,3 @@ func lastSegment(path string) string {
 	parts := strings.Split(path, "/")
 	return parts[len(parts)-1]
 }
-

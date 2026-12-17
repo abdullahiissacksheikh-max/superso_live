@@ -29,7 +29,7 @@ import 'auth_types.dart';
 ///
 /// Exposed at `superso.auth.users`.
 class UserModule {
-  /// Creates a user module bound to [client].
+  /// Creates a user module bound to `client`.
   const UserModule(this._client);
 
   final SupersoHttpClient _client;

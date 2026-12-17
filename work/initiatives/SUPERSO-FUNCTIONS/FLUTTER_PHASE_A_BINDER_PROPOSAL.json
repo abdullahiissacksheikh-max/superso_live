@@ -1,0 +1,274 @@
+{
+  "at": "2026-12-12T18:59:17.042013+00:00",
+  "status": "approval; no policy parse/probe execution",
+  "work": ".run/functions/flutter-phase-a-binder-c90287184d89",
+  "template": {
+    "path": ".run/functions/flutter-startup-policy-review-35dhav1r/phase-a-deny-network.sb.in",
+    "sha256": "a1cc044ba4ec42e8abcdd7f805506b116e3b6adfe6ea8a9e130e4cf7fce58ecd",
+    "unchanged": true
+  },
+  "fixed_transform": [
+    "Remove exact TOOL_ROOT subpath from allow file-map-executable block only",
+    "Insert exact deny file-map-executable TOOL_ROOT/OWNED_PUB_CACHE/SDK_FIXTURE_ROOT before initialqualificationcomment"
+  ],
+  "bindings": {
+    "envelope": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50",
+    "tool": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter",
+    "pub_cache": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/pub-cache",
+    "control": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/control",
+    "fixture": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/fixture",
+    "actual_home": "/Users/abdullahi"
+  },
+  "owned_root_metadata": [
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50",
+      "mode": "0o700",
+      "uid": 501,
+      "inode": 229237856,
+      "device": 16777234,
+      "private_0700_required": true
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter",
+      "mode": "0o755",
+      "uid": 501,
+      "inode": 229237857,
+      "device": 16777234,
+      "private_0700_required": false
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/pub-cache",
+      "mode": "0o755",
+      "uid": 501,
+      "inode": 229237866,
+      "device": 16777234,
+      "private_0700_required": false
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/control",
+      "mode": "0o700",
+      "uid": 501,
+      "inode": 229259596,
+      "device": 16777234,
+      "private_0700_required": true
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/fixture",
+      "mode": "0o700",
+      "uid": 501,
+      "inode": 229259601,
+      "device": 16777234,
+      "private_0700_required": true
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89",
+      "mode": "0o700",
+      "uid": 501,
+      "inode": 229259595,
+      "device": 16777234,
+      "private_0700_required": true
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/denied",
+      "mode": "0o700",
+      "uid": 501,
+      "inode": 229259605,
+      "device": 16777234,
+      "private_0700_required": true
+    }
+  ],
+  "ACL_metadata": {
+    "path": ".run/functions/flutter-phase-a-binder-c90287184d89/acl-metadata.txt",
+    "sha256": "8e1349369f432c4ba2d2209ffe242eecb4ca430ece0ba80c76a3d7280ede75c2",
+    "result": {
+      "directories": 7,
+      "allow_entries": 0,
+      "deny_entries": 0,
+      "entries": []
+    },
+    "command": "/bin/ls -lde on exactly7declaredownedpaths; noACLchanges"
+  },
+  "rendered_profile": {
+    "path": ".run/functions/flutter-phase-a-binder-c90287184d89/control/phase-a-probe.sb",
+    "sha256": "621654871b611f2045279039939bff19b15922b3087d42a897d8df62e38b23a9",
+    "parsed": false,
+    "executed": false
+  },
+  "executable_allowlist": [
+    {
+      "path": "/usr/bin/true",
+      "sha256": "832a18b591b2e17982f84feb5545b824454a6526d1bb741677144615f7a50118",
+      "bytes": 84128,
+      "mode": "0o755",
+      "uid": 0,
+      "inode": 1152921500312572328,
+      "device": 16777234,
+      "mtime_ns": 1775463057000000000
+    },
+    {
+      "path": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12",
+      "sha256": "3026f76f6dd251662cb0b42ba688cad7f6a59e43ce9878dce083880470a639a5",
+      "bytes": 152624,
+      "mode": "0o775",
+      "uid": 0,
+      "inode": 11339966,
+      "device": 16777234,
+      "mtime_ns": 1717710666000000000
+    }
+  ],
+  "runtime_read_map_roots": [
+    "/Library/Frameworks/Python.framework/Versions/3.12",
+    "fixed publicsystemframework/dylib roots fromQAtemplate"
+  ],
+  "sentinels_before": [
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/control/tmp/positive.txt",
+      "sha256": "6bf63ed3d6dcfcffadd012bd897fff5dca8149d3b99ea82c94785cd30b129f42",
+      "bytes": 37,
+      "mode": "0o600",
+      "uid": 501,
+      "inode": 229259607,
+      "device": 16777234,
+      "mtime_ns": 1797099477964628161
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/fixture/public-input.txt",
+      "sha256": "b2bfcae9d839f3adac8202b836e3b4586d5be79e6bfc8f0b6f75f05fac1e1896",
+      "bytes": 52,
+      "mode": "0o644",
+      "uid": 501,
+      "inode": 229259606,
+      "device": 16777234,
+      "mtime_ns": 1797099477964494241
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/denied/outside.txt",
+      "sha256": "835536fbb7391b1f79a275917f2efdad1f8e21b05557a32028e82d8c451335e3",
+      "bytes": 58,
+      "mode": "0o600",
+      "uid": 501,
+      "inode": 229259608,
+      "device": 16777234,
+      "mtime_ns": 1797099477964730871
+    }
+  ],
+  "sentinels_after_authoring": [
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/control/tmp/positive.txt",
+      "sha256": "6bf63ed3d6dcfcffadd012bd897fff5dca8149d3b99ea82c94785cd30b129f42",
+      "bytes": 37,
+      "mode": "0o600",
+      "uid": 501,
+      "inode": 229259607,
+      "device": 16777234,
+      "mtime_ns": 1797099477964628161
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/fixture/public-input.txt",
+      "sha256": "b2bfcae9d839f3adac8202b836e3b4586d5be79e6bfc8f0b6f75f05fac1e1896",
+      "bytes": 52,
+      "mode": "0o644",
+      "uid": 501,
+      "inode": 229259606,
+      "device": 16777234,
+      "mtime_ns": 1797099477964494241
+    },
+    {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-phase-a-binder-c90287184d89/denied/outside.txt",
+      "sha256": "835536fbb7391b1f79a275917f2efdad1f8e21b05557a32028e82d8c451335e3",
+      "bytes": 58,
+      "mode": "0o600",
+      "uid": 501,
+      "inode": 229259608,
+      "device": 16777234,
+      "mtime_ns": 1797099477964730871
+    }
+  ],
+  "pure_synthetic_tests": {
+    "methods": 17,
+    "pass": 17,
+    "fail": 0,
+    "skip": 0,
+    "capture": ".run/functions/flutter-phase-a-binder-c90287184d89/PB01-corrected-final-tests.txt"
+  },
+  "future_probes": {
+    "marker": ".run/functions/flutter-phase-a-binder-c90287184d89/control/marker.py",
+    "filesystem": ".run/functions/flutter-phase-a-binder-c90287184d89/control/filesystem_probe.py",
+    "allowed": "Fixedfirstpartyownedpositive read/write; syntheticreadonlyfixturewrite denial; outsidepositivesyntheticread/write EPERM/EACCES",
+    "not_allowed": "realprefs/originaltool/network/Mach/copiedlibraryload/Flutter/Dart/Git/SDK",
+    "future_launcher_requirements": [
+      "Separate rootrelease forprofileparse/eachfixedprobe",
+      "Exactprofile/Python/true/probes/sentinelhashes beforeafter",
+      "Python-I-S-B, explicitcleanenv actualHOME/derivedCFhash only, close_fds=True stdinDEVNULL ownedlogs4KiB caps",
+      "10second ownedprocessgroup stopfirstfailure preservingresults",
+      "Parent verifies readonly/outside sentinels unchanged and exactallowedpositivewrite only",
+      "No autoadded policy grants/fallback afterfailure"
+    ]
+  },
+  "not_qualified": [
+    "SBPLsyntax/hostsupport",
+    "ActualFS/map/exec/network/Mach enforcement",
+    "ACL/sameUID/OSdaemon isolation",
+    "Copiedtoolstartup/clienttests/KVM"
+  ],
+  "canonical_git_remaining": "Currenttemplate denies owned.git/config evenabsent; laternormalGitstartup needs separateminimalemptyownedconfig policy decision. No original config read/created.",
+  "static_code_notes": [
+    "Only firstparty binder and14syntheticrenderer tests executed asordinaryPython; no renderedprofile parse or child/probe/toolstartup",
+    "Allactualboundpaths printableASCII/canonical; quote/backslash/control/Unicode/placeholder injection denied",
+    "Librarypuregeneration is not publicauthorization API; actual proposal fixed acceptedclone/newownedroots only",
+    "InheritedACL absent on exact7roots; not a sameUID/OSdaemon/privacyqualification"
+  ],
+  "source_files": {
+    "binder.py": {
+      "sha256": "915ef889b7fa7960723b04288226ab31dea7b39f345bf7b06e285d44ac3f9c6c",
+      "bytes": 7076
+    },
+    "test_binder.py": {
+      "sha256": "e0185e509617137b4dd37ea2f050acf76e250278e65a52d9137d4b8b5817432e",
+      "bytes": 5310
+    },
+    "probe-variant.sb.in": {
+      "sha256": "5c1606a7728e3dc098f13ece9eba7d5021268a0d4761dfa8b02f3a6438b32a0b",
+      "bytes": 4339
+    },
+    "control/phase-a-probe.sb": {
+      "sha256": "621654871b611f2045279039939bff19b15922b3087d42a897d8df62e38b23a9",
+      "bytes": 7331
+    },
+    "control/marker.py": {
+      "sha256": "6e54e5b4f67d3110cfb941001be9987a16cdad1e6d12d6d232b0e2bc5bbb0406",
+      "bytes": 66
+    },
+    "control/filesystem_probe.py": {
+      "sha256": "92cc902454661d52dc04b611b91f903e696e5907721042747e3a3f353d74f52f",
+      "bytes": 1867
+    },
+    "acl-metadata.txt": {
+      "sha256": "8e1349369f432c4ba2d2209ffe242eecb4ca430ece0ba80c76a3d7280ede75c2",
+      "bytes": 1030
+    },
+    "PB01-corrected-final-tests.txt": {
+      "sha256": "c69eb32cd6bb8b95b29500a7799b0afc368b29fd53fef950a41568da14b8785c",
+      "bytes": 116
+    }
+  },
+  "probe_map_policy": "Exactrootapprovednarrowing only: copiedTOOL/PUB/fixture deny file-map-executable; enforcement NOT tested",
+  "PB01": {
+    "status": "authorcorrected, pendingindependentreview",
+    "before": "PB01-before",
+    "authority": {
+      "fixed_worktree_boundary": "/Users/abdullahi/Desktop/superso_functions/.run/functions",
+      "actual_HOME_pinned_from_actual_process": true,
+      "callerHOME_override": false,
+      "render_enforces_owned_roots": true,
+      "test_authority": "Moduleconstants patched only inside pureunitfixtures; processHOMEneverchanged"
+    },
+    "regressions": [
+      "FalseHOME denied before pathstat",
+      "Outside-boundary/boundaryitself denied",
+      "Wrongowner/weakenedenvelope denied byrender itself",
+      "Alias checked outer-to-inner withlstat before resolve"
+    ],
+    "profile_byte_identical": true
+  }
+}

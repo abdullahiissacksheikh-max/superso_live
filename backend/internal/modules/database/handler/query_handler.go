@@ -39,7 +39,7 @@ func (h *QueryHandler) ExecuteQuery(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid query body")
 	}
 
-	result, err := h.svc.Execute(c.Context(), projectID, &req)
+	result, err := h.svc.Execute(c.UserContext(), projectID, &req)
 	if err != nil {
 		var de *dbErrors.DatabaseError
 		if dbErrors.As(err, &de) {

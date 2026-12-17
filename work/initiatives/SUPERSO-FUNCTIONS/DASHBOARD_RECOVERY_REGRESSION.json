@@ -1,0 +1,18 @@
+{
+  "scope": "Current Functions dashboard mocked React/jsdom/transport checks, not browser/stage/visual acceptance",
+  "work": ".run/functions/dashboard-regression-o8qudyi3",
+  "exit_code": 0,
+  "summary": [
+    "# tests 21",
+    "# pass 21",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "updated_at": "2026-12-12T09:23:06.854050+00:00",
+  "passed": 21,
+  "failed": 0,
+  "skipped": 0,
+  "independent_review": "REVIEW-SDK-UI-RECOVERY.md; scoped evidence passed with recorded source-attribution limits",
+  "actual_browser_acceptance": "BLOCKED separate Chrome OS_PERMISSION; no retry or relaxation",
+  "all_20_workflows_full_acceptance": false
+}

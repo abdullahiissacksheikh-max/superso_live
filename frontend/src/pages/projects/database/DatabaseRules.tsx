@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { isAxiosError } from 'axios';
+import { ApiError } from '../../../services/api';
 import { createPortal } from 'react-dom';
 import { useParams } from 'react-router-dom';
 import { databaseService } from '../../../services/database.service';
@@ -7,6 +9,17 @@ import { policyErrorMessage } from '../../../services/securityApi';
 import type { Rules, RuleExpr, RuleSet } from '../../../types/database.types';
 import ExpressionPicker from '../../../components/security/ExpressionPicker';
 import { describeExpr, parseExpr, roleCollections, validateExpr } from '../../../components/security/policyExpression';
+
+function isRuleConflict(error: unknown): boolean {
+  return (error instanceof ApiError && error.status === 409)
+    || (isAxiosError(error) && error.response?.status === 409);
+}
+
+function ruleMutationError(error: unknown, fallback: string): string {
+  return isRuleConflict(error)
+    ? 'Rules changed since this view was loaded. Reload and review the latest draft before trying again.'
+    : policyErrorMessage(error, fallback);
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SHARED STYLES
@@ -380,11 +393,11 @@ function DuplicateRuleModal({
       await databaseService.upsertRules(projectId, {
         collection: col,
         rules: sourceRules.rules,
-      });
+      }, '0');
       onCreated();
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to duplicate rules');
+      setErr(ruleMutationError(e, 'Failed to duplicate rules'));
     } finally {
       setSaving(false);
     }
@@ -478,11 +491,11 @@ function AddCollectionRulesModal({
       await databaseService.upsertRules(projectId, {
         collection: collection.trim(),
         rules: { read: false, write: false },
-      });
+      }, '0');
       onCreated();
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Failed to create rules');
+      setErr(ruleMutationError(e, 'Failed to create rules'));
     } finally {
       setSaving(false);
     }
@@ -540,6 +553,7 @@ function RulesCard({
   onDuplicate,
   collections,
   roleSources,
+  snapshotStale = false,
 }: {
   rules: Rules;
   projectId: string;
@@ -548,18 +562,30 @@ function RulesCard({
   onDuplicate: (r: Rules) => void;
   collections: string[];
   roleSources: string[];
+  snapshotStale?: boolean;
 }) {
+  const [savedRules, setSavedRules] = useState(rules);
   const [mode,      setMode]      = useState<'view' | 'edit'>('view');
   const [ruleSet,   setRuleSet]   = useState<RuleSet>({ ...rules.rules });
   const [saving,    setSaving]    = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [err,       setErr]       = useState<string | null>(null);
   const [savedMsg,  setSavedMsg]  = useState(false);
+  const [conflict, setConflict] = useState(false);
 
-  // Sync local state when the rules prop refreshes (e.g. after parent re-fetch).
+  // An open editor keeps its captured baseline so remote changes conflict
+  // instead of silently replacing local edits or changing the deployed target.
   useEffect(() => {
-    setRuleSet({ ...rules.rules });
-  }, [rules]);
+    if (mode === 'view') {
+      setSavedRules(rules);
+      setRuleSet({ ...rules.rules });
+    }
+  }, [rules, mode]);
+  const dirty = JSON.stringify(ruleSet) !== JSON.stringify(savedRules.rules);
+  const liveRevision = savedRules.live_revision !== undefined
+    ? savedRules.live_revision
+    : (savedRules.is_deployed ? String(savedRules.version) : null);
+  const draftRevision = savedRules.draft_revision ?? String(savedRules.version);
 
   const setExpr = (key: keyof RuleSet) => (v: RuleExpr | undefined) =>
     setRuleSet(r => {
@@ -573,27 +599,34 @@ function RulesCard({
   const save = async () => {
     setSaving(true);
     setErr(null);
+    setConflict(false);
     try {
-      await databaseService.upsertRules(projectId, { collection: rules.collection, rules: ruleSet });
+      const updated = await databaseService.upsertRules(projectId, { collection: savedRules.collection, rules: ruleSet }, savedRules.head_revision);
+      setSavedRules(updated);
+      setRuleSet({ ...updated.rules });
       setSavedMsg(true);
       setTimeout(() => setSavedMsg(false), 2500);
       onUpdated();
     } catch (e) {
-      setErr(policyErrorMessage(e, 'Failed to save rules'));
+      setConflict(isRuleConflict(e));
+      setErr(ruleMutationError(e, 'Failed to save rules'));
     } finally {
       setSaving(false);
     }
   };
 
   const deploy = async () => {
+    if (dirty || snapshotStale) { setErr(dirty ? 'Save the edited draft before deploying it.' : 'Reload the latest rules before deployment.'); return; }
     setDeploying(true);
     setErr(null);
+    setConflict(false);
     try {
-      await databaseService.deployRules(projectId, rules.collection);
+      await databaseService.deployRules(projectId, savedRules.collection, savedRules.head_revision);
       setMode('view');
       onUpdated();
     } catch (e) {
-      setErr(policyErrorMessage(e, 'Failed to deploy rules'));
+      setConflict(isRuleConflict(e));
+      setErr(ruleMutationError(e, 'Failed to deploy rules'));
     } finally {
       setDeploying(false);
     }
@@ -672,14 +705,14 @@ function RulesCard({
                   ROLE SOURCE
                 </span>
               )}
-              {rules.is_deployed ? (
+              {liveRevision !== null ? (
                 <span style={{
                   fontSize: '0.62rem', fontWeight: 600,
                   padding: '1px 6px', borderRadius: 4,
                   backgroundColor: '#22c55e18', color: '#22c55e',
                   border: '1px solid #22c55e30',
                 }}>
-                  ✓ LIVE
+                  {snapshotStale ? 'LAST LOADED LIVE' : '✓ LIVE'} v{liveRevision}
                 </span>
               ) : (
                 <span style={{
@@ -688,10 +721,10 @@ function RulesCard({
                   backgroundColor: '#f59e0b18', color: '#f59e0b',
                   border: '1px solid #f59e0b30',
                 }}>
-                  DRAFT
+                  {snapshotStale ? 'LAST LOADED: NO LIVE VERSION' : 'NO LIVE VERSION'}
                 </span>
               )}
-              <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>v{rules.version}</span>
+              <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>Draft v{draftRevision}{dirty ? ' · unsaved edits' : ''}</span>
             </div>
             {rules.deployed_at && (
               <div style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)', marginTop: 2 }}>
@@ -734,7 +767,8 @@ function RulesCard({
               </button>
               <button
                 onClick={deploy}
-                disabled={saving || deploying || invalid}
+                disabled={saving || deploying || invalid || dirty || snapshotStale}
+                title={dirty ? 'Save the draft before deployment' : snapshotStale ? 'Reload the latest rules before deployment' : `Deploy saved draft v${draftRevision}`}
                 style={{
                   padding: '5px 14px',
                   borderRadius: 'var(--radius-md)',
@@ -743,11 +777,11 @@ function RulesCard({
                   color: '#fff',
                   fontSize: '0.78rem',
                   fontWeight: 600,
-                  cursor: saving || deploying ? 'default' : 'pointer',
-                  opacity: saving || deploying ? 0.6 : 1,
+                  cursor: saving || deploying || dirty || snapshotStale ? 'default' : 'pointer',
+                  opacity: saving || deploying || dirty || snapshotStale ? 0.6 : 1,
                 }}
               >
-                {deploying ? 'Deploying…' : '▶ Deploy'}
+                {deploying ? 'Deploying…' : `▶ Deploy v${draftRevision}`}
               </button>
             </>
           )}
@@ -830,9 +864,16 @@ function RulesCard({
       )}
 
       {/* Error */}
+      {liveRevision !== null && savedRules.live_rules && liveRevision !== draftRevision && (
+        <details style={{ margin: '10px 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+          <summary>Active rules v{liveRevision} remain unchanged until deployment</summary>
+          <pre style={{ overflowX: 'auto', whiteSpace: 'pre-wrap' }}>{JSON.stringify(savedRules.live_rules, null, 2)}</pre>
+        </details>
+      )}
       {err && (
         <div role="alert" style={{ padding: '0 18px 12px', color: 'var(--error)', fontSize: 'var(--text-xs)' }}>
           {err}
+          {conflict && <button style={{ ...btnStyle('ghost'), marginLeft: 8 }} onClick={() => { setErr(null); setConflict(false); setMode('view'); onUpdated(); }}>Reload and discard local edits</button>}
         </div>
       )}
     </div>
@@ -845,9 +886,14 @@ function RulesCard({
 
 export default function DatabaseRules() {
   const { id: projectId } = useParams<{ id: string }>();
+  return <ProjectRules key={projectId ?? ''} projectId={projectId} />;
+}
+
+function ProjectRules({ projectId }: { projectId?: string }) {
 
   const [rules,   setRules]   = useState<Rules[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [err,     setErr]     = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
 
@@ -871,17 +917,21 @@ export default function DatabaseRules() {
       .catch(() => setPolicyExprs([]));
   }, [projectId]);
   const roleSources = collectRoleSources([
-    ...rules.flatMap((r) => RULE_KEYS.map((k) => r.rules[k])),
+    ...rules.flatMap((r) => RULE_KEYS.flatMap((k) => [r.rules[k], r.live_rules?.[k]])),
     ...policyExprs,
   ]);
 
+  const requestGeneration = useRef(0);
   const fetchRules = useCallback(() => {
     if (!projectId) return;
+    const generation = ++requestGeneration.current;
     setLoading(true);
+    setErr(null);
+    setLoadFailed(false);
     databaseService.listRules(projectId)
-      .then(setRules)
-      .catch((e) => setErr(e instanceof Error ? e.message : 'Failed to load rules'))
-      .finally(() => setLoading(false));
+      .then((items) => { if (generation === requestGeneration.current) setRules(items); })
+      .catch((e) => { if (generation === requestGeneration.current) { setLoadFailed(true); setErr(e instanceof Error ? e.message : 'Failed to load rules'); } })
+      .finally(() => { if (generation === requestGeneration.current) setLoading(false); });
   }, [projectId]);
 
   useEffect(() => { fetchRules(); }, [fetchRules]);
@@ -890,13 +940,13 @@ export default function DatabaseRules() {
     if (!projectId || !deletingRule?.collection) return;
     setDeleting(true);
     try {
-      await databaseService.deleteRules(projectId, deletingRule.collection);
+      await databaseService.deleteRules(projectId, deletingRule.collection, deletingRule.head_revision);
       setDeletingRule(null);
       // Optimistically remove from state, then re-fetch for consistency.
       setRules(prev => prev.filter(r => r.id !== deletingRule.id));
       fetchRules();
     } catch (e) {
-      setErr(policyErrorMessage(e, 'Failed to delete rules'));
+      setErr(ruleMutationError(e, 'Failed to delete rules'));
       setDeletingRule(null);
     } finally {
       setDeleting(false);
@@ -920,8 +970,8 @@ export default function DatabaseRules() {
         </button>
       </div>
 
-      {loading && <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Loading rules…</div>}
-      {err && <p role="alert" style={{ color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{err}</p>}
+      {loading && rules.length === 0 && <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Loading rules…</div>}
+      {err && <p role="alert" style={{ color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{err}{loadFailed && rules.length > 0 ? ' Showing the last loaded rules; local edits are preserved.' : ''} <button style={btnStyle('ghost')} onClick={fetchRules}>Retry refresh</button></p>}
 
       {roleSources.length > 0 && (
         <div role="note" style={{
@@ -942,7 +992,7 @@ export default function DatabaseRules() {
         </div>
       )}
 
-      {!loading && projectId && (
+      {(rules.length > 0 || !loading) && projectId && (
         <>
           {/* Default rules first */}
           {rules.filter(r => !r.collection).map(r => (
@@ -955,6 +1005,7 @@ export default function DatabaseRules() {
               onDuplicate={setDuplicatingRule}
               collections={collections}
               roleSources={roleSources}
+              snapshotStale={loadFailed || loading}
             />
           ))}
 
@@ -969,6 +1020,7 @@ export default function DatabaseRules() {
               onDuplicate={setDuplicatingRule}
               collections={collections}
               roleSources={roleSources}
+              snapshotStale={loadFailed || loading}
             />
           ))}
 

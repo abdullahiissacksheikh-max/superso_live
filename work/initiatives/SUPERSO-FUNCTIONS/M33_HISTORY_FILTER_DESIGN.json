@@ -1,0 +1,75 @@
+{
+  "id": "M33-EXECUTION-HISTORY-FILTER-DESIGN",
+  "status": "approved bounded candidate contract extension after independent design review",
+  "updated_at": "2026-12-12T14:41:46.970526+00:00",
+  "decision_owner": "/root",
+  "requirement": "Existing approved UI09 status/deployment/time filters; actual M33 currently supports only six baseline query fields",
+  "authority": "Owner-authorized implementation mission delegates safe engineering decisions; this is an explicit additive candidate contract extension, not a claim fields already exist or production/publication approval",
+  "endpoint": "Existing owner GET M33 only; no route/response/entity/SDK-method addition",
+  "query_fields": {
+    "deployment_id": "Optional canonical hyphenated nonzero UUID; case-insensitive input normalized lowercase; same-project/environment/function deployment ancestry, any historical state; nonexistent/foreign all nonrevealing404",
+    "from": "Optional only together with to; strict representable RFC3339 with at most9 fractional digits and valid numeric offset, normalized exact UTC",
+    "to": "Exclusive endpoint paired with from; from<to; same syntax/normalization"
+  },
+  "time_policy": [
+    "Filter execution admission created_at in [from,to), not execution start/terminal/event time",
+    "No borrowed31day metrics limit, no new maximum span or default history window: existing unfiltered history already allowed and bounded by limit/query deadline",
+    "Future bounds allowed; existing initial SQL snapshot still prevents future admissions from appearing. Entire future interval truthfully returns no rows",
+    "Ceil BOTH SQL bounds to microseconds with representational overflow rejection; retain exact normalized nanosecond UTC values for cursor binding",
+    "Existing snapshot is an insertion-time upper boundary, not historical freeze of mutable status"
+  ],
+  "compatibility": [
+    "Only M33 accepts the three new query keys; other catalog/management endpoints and direct service kinds reject them",
+    "Existing six query options/auth/rate/no-store/status/search/sort/environment semantics preserved",
+    "New cursor fields absent/omitted must preserve old no-filter cursor binding; new filters bound canonically and changes reject old cursor",
+    "Unknown/duplicate query keys and malformed values rejected; empty limit/new deployment_id/from/to are invalid. Existing cursor/status/search/sort/environment empty values remain absence. Parameterized SQL only.",
+    "No schema migration or generic fixture setup/API lookup required; new catalog tests reuse already approved setup/principal/seed interface only"
+  ],
+  "candidate_backend_files": [
+    "backend/internal/modules/functions/catalog/catalog.go",
+    "backend/internal/modules/functions/catalog/execution_filters.go",
+    "backend/internal/modules/functions/control/catalog_http.go",
+    "NEW focused catalog and control test files"
+  ],
+  "frontend_phase": "Remains separately gated after backend validation; no frontend writes in this release",
+  "documentation_phase": "Root preserves old canonical contract bytes before any amendment; record explicit M33 extension in canonical chapter09/OpenAPI only after compatible update/generator path is checked. No rewrite of historical verification evidence or operation-count claim",
+  "verification_limits": [
+    "Exact new catalog/pure/HTTP tests only, -vet=off; no held originalclaim/cipher/sourceguard/assembly operations",
+    "Existing catalog fixture API may be reused without retrieving generic Runner/DB definitions or recreating blocked oracle fixture",
+    "Actual browser/shared-stage/full platform gates remain separate"
+  ],
+  "independent_design_review": "REVIEW-M33-HISTORY-FILTER-DESIGN.md",
+  "proposal_baseline": {
+    "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/m33-design-baseline-1p4dqlzu/proposal.json",
+    "sha256": "d69c59062995a4d3c1cdbf3364f7f1a9ba75dab28402c8b928a0b642219aca89"
+  },
+  "required_clarifications": {
+    "MHF01": "This approved decision supersedes earlier31day/to<=snapshot recommendations. No maximum span/default/future rejection is introduced. Findings/evidence must append this pointer without erasing old recommendations.",
+    "MHF02": "Validate from<to on exact normalized UTC instants before rounding; if ceil\u00b5s(from)==ceil\u00b5s(to), authenticate/validate every ancestor then return truthful empty200. No UnixNano conversion outside its representable range; use overflow-safe timestamp/microsecond operations and reject unrepresentable derived bounds. Reject fractional precision beyond9 digits rather than silently truncating.",
+    "MHF03": "Absent filters must serialize as actual omission, not zero UUID/time structs under omitempty. Capture an actual old-encoder token fixture BEFORE production edits using only synthetic test key/scope; record old source hash/provenance. Verify against the new decoder, not a new-encoder recreation."
+  },
+  "backend_release": {
+    "author": "build_recovery",
+    "existing_files": [
+      "backend/internal/modules/functions/catalog/catalog.go",
+      "backend/internal/modules/functions/control/catalog_http.go"
+    ],
+    "new_files": [
+      "backend/internal/modules/functions/catalog/execution_filters.go",
+      "NEW focused catalog/control test files",
+      "NEW synthetic legacy-cursor fixture/capture test if needed"
+    ],
+    "preserve": [
+      "control/management_http.go global parser and other catalog-kind query semantics",
+      "No actual SDK method/response/entity/migration change",
+      "No backend source edit until actual preextension cursor capture checkpoint is preserved"
+    ],
+    "tests": "Explicit new catalog/pure/HTTP cases only with-vet=off. Reuse approved setup/principal/seed interface, never retrieve generic Runner/DB definitions or blocked oracle setup. No held proof/Auth/sourceguard/assembly tests."
+  },
+  "contract_amendment_release": "Separate exact metadata ownership decision required after baseline map review; no canonical/history artifact writes implicit here",
+  "canonical_review_clarification": {
+    "id": "M33-C01",
+    "decision": "Narrow broad empty-query prose; preserve existing optional baseline empty-as-absence semantics, no backend change",
+    "evidence": "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION.md"
+  }
+}

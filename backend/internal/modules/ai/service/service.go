@@ -194,15 +194,15 @@ func (s *aiService) TestProviderConnection(ctx context.Context, projectID uuid.U
 
 func (s *aiService) SaveLimits(ctx context.Context, projectID uuid.UUID, req aidto.SaveLimitsRequest) (*aimodel.AIUsageLimits, error) {
 	lim := &aimodel.AIUsageLimits{
-		ID:                 uuid.New(),
-		DailyTokenLimit:    req.DailyTokenLimit,
-		WeeklyTokenLimit:   req.WeeklyTokenLimit,
-		MonthlyTokenLimit:  req.MonthlyTokenLimit,
-		RequestLimit:       req.RequestLimit,
-		StreamingLimit:     req.StreamingLimit,
-		ImageLimit:         req.ImageLimit,
-		AudioLimit:         req.AudioLimit,
-		EmbeddingLimit:     req.EmbeddingLimit,
+		ID:                uuid.New(),
+		DailyTokenLimit:   req.DailyTokenLimit,
+		WeeklyTokenLimit:  req.WeeklyTokenLimit,
+		MonthlyTokenLimit: req.MonthlyTokenLimit,
+		RequestLimit:      req.RequestLimit,
+		StreamingLimit:    req.StreamingLimit,
+		ImageLimit:        req.ImageLimit,
+		AudioLimit:        req.AudioLimit,
+		EmbeddingLimit:    req.EmbeddingLimit,
 	}
 	if err := s.repo.UpsertLimits(ctx, projectID, lim); err != nil {
 		return nil, err
@@ -312,11 +312,6 @@ func (s *aiService) Chat(ctx context.Context, projectID uuid.UUID, req aidto.Cha
 		return nil, aierrors.ErrProviderAPIKeyNotSet
 	}
 
-	// 3. Enforce limits
-	if err := s.enforceLimits(ctx, projectID); err != nil {
-		return nil, err
-	}
-
 	// 4. Build client and make request
 	client, err := s.buildClient(p)
 	if err != nil {
@@ -349,30 +344,36 @@ func (s *aiService) Chat(ctx context.Context, projectID uuid.UUID, req aidto.Cha
 		MaxTokens:   maxTok,
 	}
 
-	start := time.Now()
-	chatResp, chatErr := client.Chat(ctx, clientReq)
-	latencyMs := int(time.Since(start).Milliseconds())
-
-	// 5. Log outcome regardless of success/failure
 	logEntry := &aimodel.AIUsageLog{
 		ID:         uuid.New(),
 		ProjectID:  projectID,
 		Provider:   providerName,
 		Model:      model,
-		LatencyMs:  latencyMs,
 		UserID:     req.UserID,
 		IPAddress:  ipAddress,
 		AppVersion: appVersion,
 	}
+	// 4. Reserve before dispatch.
+	if err := s.repo.ReserveUsage(ctx, logEntry); err != nil {
+		return nil, err
+	}
+	start := time.Now()
+	chatResp, chatErr := client.Chat(ctx, clientReq)
+	latencyMs := int(time.Since(start).Milliseconds())
+
+	// 5. Settle the admission even if the caller has gone away.
+	logEntry.LatencyMs = latencyMs
 	if chatErr != nil {
 		logEntry.Success = false
-		logEntry.ErrorMessage = chatErr.Error()
+		logEntry.ErrorMessage = "provider request failed"
+		if !errors.Is(chatErr, aierrors.ErrProviderAuthFailed) && !errors.Is(chatErr, aierrors.ErrProviderRateLimited) {
+			logEntry.ErrorMessage = "gateway token usage unconfirmed"
+		}
 		slog.Warn("ai: provider request failed",
 			"project_id", projectID,
 			"provider", providerName,
 			"model", model,
 			"latency_ms", latencyMs,
-			"error", chatErr.Error(),
 		)
 	} else {
 		logEntry.Success = true
@@ -382,14 +383,15 @@ func (s *aiService) Chat(ctx context.Context, projectID uuid.UUID, req aidto.Cha
 		slog.Info("ai: provider request success",
 			"project_id", projectID,
 			"provider", providerName,
-			"model", chatResp.Model,
 			"tokens_in", chatResp.TokensIn,
 			"tokens_out", chatResp.TokensOut,
 			"latency_ms", latencyMs,
 		)
 	}
-	if logErr := s.repo.InsertUsageLog(ctx, logEntry); logErr != nil {
-		slog.Error("ai: failed to insert usage log", "error", logErr)
+	finish, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	if err := s.repo.FinishUsage(finish, logEntry); err != nil {
+		return nil, errors.New("AI usage settlement unavailable")
 	}
 
 	if chatErr != nil {
@@ -434,45 +436,6 @@ func (s *aiService) buildClient(p *aimodel.AIProvider) (aiclient.Provider, error
 		ProjectField:   p.ProjectField,
 		TimeoutSeconds: p.TimeoutSeconds,
 	})
-}
-
-// enforceLimits checks daily/weekly/monthly token and request caps.
-func (s *aiService) enforceLimits(ctx context.Context, projectID uuid.UUID) error {
-	lim, found, err := s.repo.GetLimits(ctx, projectID)
-	if err != nil || !found {
-		return nil // no limits configured → allow all
-	}
-
-	now := time.Now().UTC()
-	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-	weekStart := dayStart.AddDate(0, 0, -int(now.Weekday()))
-	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-
-	if lim.DailyTokenLimit > 0 {
-		used, err := s.repo.CountTokensSince(ctx, projectID, dayStart)
-		if err == nil && used >= lim.DailyTokenLimit {
-			return aierrors.ErrDailyTokenLimitExceeded
-		}
-	}
-	if lim.WeeklyTokenLimit > 0 {
-		used, err := s.repo.CountTokensSince(ctx, projectID, weekStart)
-		if err == nil && used >= lim.WeeklyTokenLimit {
-			return aierrors.ErrWeeklyTokenLimitExceeded
-		}
-	}
-	if lim.MonthlyTokenLimit > 0 {
-		used, err := s.repo.CountTokensSince(ctx, projectID, monthStart)
-		if err == nil && used >= lim.MonthlyTokenLimit {
-			return aierrors.ErrMonthlyTokenLimitExceeded
-		}
-	}
-	if lim.RequestLimit > 0 {
-		reqs, err := s.repo.CountRequestsSince(ctx, projectID, dayStart)
-		if err == nil && reqs >= lim.RequestLimit {
-			return aierrors.ErrDailyRequestLimitExceeded
-		}
-	}
-	return nil
 }
 
 func analyticsStart(period string) time.Time {

@@ -67,6 +67,11 @@ func newClientAPI(t *testing.T) *webrtc.API {
 
 func dialSignal(t *testing.T, e *env, tn *tenant, sessionID uuid.UUID, role, ptoken string, extra ...string) *rtcClient {
 	t.Helper()
+	return dialWithICE(t, e, tn, sessionID, role, ptoken, webrtc.Configuration{}, extra...)
+}
+
+func dialWithICE(t *testing.T, e *env, tn *tenant, sessionID uuid.UUID, role, ptoken string, config webrtc.Configuration, extra ...string) *rtcClient {
+	t.Helper()
 	q := url.Values{"session_id": {sessionID.String()}, "role": {role}, "api_key": {tn.ReadKey}, "participant_token": {ptoken}}
 	for i := 0; i+1 < len(extra); i += 2 {
 		q.Set(extra[i], extra[i+1])
@@ -80,7 +85,7 @@ func dialSignal(t *testing.T, e *env, tn *tenant, sessionID uuid.UUID, role, pto
 		}
 		t.Fatalf("signal dial (%s): %v (status %d)", role, err, st)
 	}
-	pc, err := newClientAPI(t).NewPeerConnection(webrtc.Configuration{})
+	pc, err := newClientAPI(t).NewPeerConnection(config)
 	if err != nil {
 		t.Fatal(err)
 	}

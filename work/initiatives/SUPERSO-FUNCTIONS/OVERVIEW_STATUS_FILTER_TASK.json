@@ -1,0 +1,113 @@
+{
+  "id": "IMP09-OVERVIEW-STATUS-FILTER",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Existing M02 overview status control only; preserve create/runtime behavior and bound query/loadmore lifecycle",
+  "requirements": [
+    "Exact native five states and omitted All status",
+    "Initial/page2 exact status/search; no newfilters+oldcursor",
+    "Abort/fence initial and Loadmore on query/project/A-B-A/unmount",
+    "No DG03/DG08/shared/API/SDK/backend changes"
+  ],
+  "acceptance": [
+    "New meaningful in-memory mocked tests",
+    "Existing affected UI/appTS after disjoint Audit source freeze",
+    "Independent review of frozen2files; no realbrowser/stage claim"
+  ],
+  "modified_files": [
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+    "frontend/tests/functions/overview-status.test.tsx"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:00:53.702157+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:00:53.702534+00:00",
+      "decision": "Root bounded DG01 implementation approved; root owns disjoint Audit; combined checks held until Audit freeze"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:02:39.221923+00:00",
+      "decision": "7newoverview-onlymockcasesgreen; pre-regression source checkpoint; combinedchecks deferred per root Audit coordination"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:04:02.378517+00:00",
+      "decision": "7newoverview+77affectedmockedtestsPASS0fail/skip and appTSexit0 against rootfrozenAudit source; no source changes after newonly checkpoint"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:21:12.581999+00:00",
+      "decision": "Independent source/mock/appTS review PASS; immutablecombined89cases0fail/skip/cancel,4author+9protectedbeforeafter stable atcapture"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:21:12.581999+00:00",
+      "decision": "Bounded ownerUI filters integrated/reviewed; laterConfiguration edits excluded from89snapshot. Full browser/UI01/UI19/sharedstage acceptance remains open."
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/overview-status-author/new-tests-final.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/typescript.log",
+      "result": "App TypeScript noEmit exit0; owned app.tsbuildinfo"
+    },
+    {
+      "review": "REVIEW-OVERVIEW-STATUS-FILTER.json",
+      "combined_mocked_pass": 89,
+      "app_typescript_exit": 0,
+      "fail": 0,
+      "skip": 0,
+      "capture": ".run/functions/overview-audit-qa-zugbp7mg",
+      "current_protected_source_claim": false
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Complete distinct fullworkflow/browser/sharedstage gates; later software requires ownfresh verification",
+  "updated_at": "2026-12-12T15:21:12.581999+00:00",
+  "independent_review": "REVIEW-OVERVIEW-STATUS-FILTER.json"
+}

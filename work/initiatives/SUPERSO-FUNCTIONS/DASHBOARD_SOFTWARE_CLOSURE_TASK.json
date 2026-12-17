@@ -1,0 +1,84 @@
+{
+  "id": "IMP07-DASHBOARD-SOFTWARE-CLOSURE",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval:root toassignindependentQA ofsource6/47mockedcases",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "bounded task scope only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:26:34.678554+00:00",
+      "scope": "Only the registered bounded primitive/UI-defect/metadata deliverable is integrated and independently reviewed; no parent/spec or live acceptance promotion"
+    }
+  ],
+  "scope": "Existing20dashboardworkflows static/softwaredefects only; no browserruntime",
+  "ownership": [
+    "frontend/src/components/functions/**",
+    "frontend/src/pages/projects/functions/**",
+    "frontend/tests/functions/**",
+    "work/initiatives/SUPERSO-FUNCTIONS/DASHBOARD_SOFTWARE_CLOSURE_TASK.json"
+  ],
+  "acceptance": [
+    "Progressivelymap20existingUIworkflowcontracts",
+    "Reportconcretefindings/exactfilesbeforecodewrites",
+    "Fixdependencyreadycontract/focus/tenant/secret/statedefectswithoutinventedendpoints",
+    "ExistingReact/jsdom mockedtestsandsourcefreeze forindependentQA"
+  ],
+  "restrictions": "No sharedrouter/APIkey/backend/SDK edits; no browser/alternativebrowser/installs or restrictedverification; mockednotliveproof",
+  "created_at": "2026-12-12T11:55:09.759227+00:00",
+  "checkpoint": "20workflowstaticreviewcomplete; source6frozenunchanged;47mockedReactcasesPASS0fail/skip+appTypeScriptPASS. No browser/backend/stage/20x7acceptanceclaim.",
+  "ownership_extensions": [
+    "Rootapproved History-onlyshared.tsx cursorfirstpage recovery",
+    "RootapprovedOperationStatus newcomponent +Secrets/Settings exactread replacements",
+    "RootapproveddomainfocusOnReceipt only, noUIKit/sharedhookedit"
+  ],
+  "modified_files": [
+    "frontend/src/components/functions/shared.tsx",
+    "frontend/src/components/functions/OperationStatus.tsx",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx",
+    "frontend/tests/functions/ui.test.tsx",
+    "frontend/tests/functions/DASHBOARD_SOFTWARE_CLOSURE.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/DASHBOARD_SOFTWARE_CLOSURE_TASK.json",
+    "frontend/tests/functions/DASHBOARD_SOFTWARE_CLOSURE_EVIDENCE.json"
+  ],
+  "source_capture": ".run/functions/dashboard-closure-frozen-source.json",
+  "known_contract_gaps": [
+    "ApiErrorhasnorequestIDfield; no inventedrequestID",
+    "M33deployment/timefiltersneedcontract; no unsupportedquery",
+    "HistoricalmanualUI11notlivestream",
+    "Producer/runtime/Development/Staging/browser20x7/theme/mobile/zoom/actuala11yacceptancepending"
+  ],
+  "evidence": "frontend/tests/functions/DASHBOARD_SOFTWARE_CLOSURE_EVIDENCE.json",
+  "final_run": ".run/functions/dashboard-closure-final-j2ov1ag3",
+  "test_results": {
+    "captured_at": "2026-12-12T12:15:39.996924+00:00",
+    "scope": "Real React/router/jsdom software tests with mocked services; no browser or live backend/stage proof",
+    "test_counts": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    "exit": {
+      "mockedReactExit": 0,
+      "appTypeScriptExit": 0,
+      "scope": "No browser/runtime/backend/stage tests"
+    },
+    "source6_drift": [],
+    "source_capture": ".run/functions/dashboard-closure-frozen-source.json",
+    "review": "Independent QA pending",
+    "remaining": "All20x7/browser/theme/mobile/zoom/actualkeyboard+Development/Staging/serverqualification unchanged pending"
+  },
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Preserve exact source and review evidence; actual browser/shared-stage/full UI workflow acceptance remains separately open",
+  "review_evidence": "REVIEW-DASHBOARD-SOFTWARE-CLOSURE.md",
+  "updated_at": "2026-12-12T12:26:34.678554+00:00"
+}

@@ -73,6 +73,7 @@ func (p *policyState) allows(kind webrtc.RTPCodecType, source string) bool {
 
 // Conn is one client signaling connection with its PeerConnection.
 type Conn struct {
+	Epoch         int64
 	ID            uuid.UUID
 	ParticipantID uuid.UUID
 	Role          string
@@ -86,6 +87,13 @@ type Conn struct {
 	tracks  map[string]*PubTrack            // publisher: trackID → track
 	senders map[*PubTrack]*webrtc.RTPSender // subscriber: track → sender
 	labels  map[string]string               // publisher: pending trackID → source label
+
+	// Per-receiver forwarding depth (F03). Incremented by the publisher pump
+	// on each write; counts only packets that passed policy. Gives an
+	// application-layer proxy for queue depth (a large value with slow growth
+	// indicates head-of-line blocking in the subscriber's send queue).
+	ReceivedPackets atomic.Int64
+	ReceivedBytes   atomic.Int64
 }
 
 // Close asks the transport to terminate this connection (idempotent).
@@ -111,6 +119,7 @@ type PubTrack struct {
 	packets   atomic.Int64
 	bytes     atomic.Int64
 	keyframes atomic.Int64
+	dropped   atomic.Int64 // policy-dropped packets (muted, hidden, force-muted)
 }
 
 func (t *PubTrack) Source() string {
@@ -128,6 +137,10 @@ type Room struct {
 
 	mu    sync.RWMutex
 	conns map[uuid.UUID]*Conn
+
+	// recorder is set while the room is being recorded.
+	recorder  atomic.Pointer[Recorder]
+	voiceTaps sync.Map // participant UUID -> chan *rtp.Packet
 }
 
 func newRoom(s *SFU, key RoomKey, projectID uuid.UUID) *Room {
@@ -170,13 +183,18 @@ func (r *Room) publisherParticipants() []uuid.UUID {
 
 // Join registers a connection. For a subscriber, every existing track of
 // every OTHER participant is added to its PeerConnection.
-func (r *Room) Join(c *Conn, closeFn func(code, reason string)) {
+func (r *Room) Join(c *Conn, closeFn func(code, reason string)) bool {
 	c.closeFn = closeFn
 	c.tracks = map[string]*PubTrack{}
 	c.senders = map[*PubTrack]*webrtc.RTPSender{}
 	c.labels = map[string]string{}
 
 	r.mu.Lock()
+	if !r.sfu.forwardingEpoch(r.key.SessionID, c.Epoch) {
+		r.mu.Unlock()
+		c.Close("MEDIA_OWNER_CHANGED", "refresh room placement")
+		return false
+	}
 	// A participant has at most one connection per role per room. A reconnect
 	// (new socket + PeerConnection) while the previous one has not been
 	// noticed as dead yet must REPLACE it: otherwise two publisher conns of
@@ -185,6 +203,11 @@ func (r *Room) Join(c *Conn, closeFn func(code, reason string)) {
 	// lock is released; its deferred Leave detaches its tracks.
 	var superseded []*Conn
 	for id, o := range r.conns {
+		if o.Epoch != c.Epoch {
+			r.mu.Unlock()
+			c.Close("MEDIA_OWNER_CHANGED", "old room draining")
+			return false
+		}
 		if o.ParticipantID == c.ParticipantID && o.Role == c.Role && id != c.ID {
 			superseded = append(superseded, o)
 		}
@@ -213,6 +236,7 @@ func (r *Room) Join(c *Conn, closeFn func(code, reason string)) {
 	for _, t := range existing {
 		r.attach(c, t)
 	}
+	return true
 }
 
 // DisconnectSuperseded is the `disconnect` code sent to a connection that a
@@ -364,7 +388,7 @@ func (r *Room) Publish(pub *Conn, remote *webrtc.TrackRemote, receiver *webrtc.R
 	r.detach(t, subs)
 	t.info.Source = t.Source()
 	r.sfu.getHooks().TrackEnded(t.info, t.dbID, TrackStats{
-		Packets: t.packets.Load(), Bytes: t.bytes.Load(), Keyframes: int(t.keyframes.Load()),
+		Packets: t.packets.Load(), Bytes: t.bytes.Load(), Keyframes: int(t.keyframes.Load()), Dropped: t.dropped.Load(),
 	})
 }
 
@@ -388,6 +412,9 @@ func (r *Room) pump(t *PubTrack, levelExt uint8) {
 	for {
 		n, _, err := t.remote.Read(buf)
 		if err != nil {
+			if rec := r.recorder.Load(); rec != nil {
+				rec.end(t)
+			}
 			if speaking {
 				r.sfu.getHooks().SpeakingChanged(r.key.SessionID, r.projectID, pid, false, 0)
 			}
@@ -400,7 +427,8 @@ func (r *Room) pump(t *PubTrack, levelExt uint8) {
 			policy = r.sfu.policyOf(pid)
 			policyCheck = time.Now()
 		}
-		if !policy.allows(t.kind, t.Source()) {
+		if !r.sfu.forwardingEpoch(r.key.SessionID, t.owner.Epoch) || !policy.allows(t.kind, t.Source()) {
+			t.dropped.Add(1)
 			continue
 		}
 		if err := pkt.Unmarshal(buf[:n]); err != nil {
@@ -425,9 +453,27 @@ func (r *Room) pump(t *PubTrack, levelExt uint8) {
 				}
 			}
 		}
+		r.forwardLive(t, buf[:n])
+		// Only media that passed the participant's policy is recorded.
+		if rec := r.recorder.Load(); rec != nil {
+			rec.write(t, buf[:n])
+		}
+		if !isVideo && strings.EqualFold(mime, webrtc.MimeTypeOpus) {
+			r.relayVoice(pid, &pkt)
+		}
 		if _, err := t.local.Write(buf[:n]); err != nil {
 			return
 		}
+		// Update per-receiver counters (F03 instrumentation). Snapshot
+		// subs with a read lock — the hot path only does atomic increments.
+		r.mu.RLock()
+		for _, s := range r.conns {
+			if s.Role == RoleSubscriber && s.ParticipantID != pid {
+				s.ReceivedPackets.Add(1)
+				s.ReceivedBytes.Add(int64(n))
+			}
+		}
+		r.mu.RUnlock()
 	}
 }
 
@@ -568,6 +614,7 @@ func audioLevelExtID(receiver *webrtc.RTPReceiver) uint8 {
 	}
 	for _, e := range receiver.GetParameters().HeaderExtensions {
 		if e.URI == AudioLevelURI {
+			// #nosec G115 -- RTP header extension IDs are 1-255 by RFC 8285
 			return uint8(e.ID)
 		}
 	}

@@ -1,4 +1,5 @@
 import { HttpClient } from '../client/index.js';
+import { encodeSegment } from '../utils/url.js';
 import { ApiResponse } from '../types/index.js';
 import { ValidationError } from '../errors/index.js';
 import { toNotificationQuery } from './client.js';
@@ -10,9 +11,10 @@ import {
   EventListParams,
   EventStatusUpdateRequest,
   EventTemplateMappingInput,
+  EventTestRequest,
   EventUpdateRequest,
 } from './requests.js';
-import { EventHistoryResult, NotificationActionResult } from './responses.js';
+import { EventHistoryResult, EventTemplatesResult, NotificationActionResult, TriggerResult } from './responses.js';
 import { EventTemplateMapping, NotificationEvent, NotificationPage } from './types.js';
 
 /**
@@ -51,7 +53,7 @@ export class NotificationEventsModule implements INotificationEventsModule {
   /** `GET /events/:id` — docs/notification.md "Get Event". */
   get(id: string): Promise<ApiResponse<NotificationEvent>> {
     return withNotificationErrors(
-      () => this.client.get<NotificationEvent>(`/notifications/events/${encodeURIComponent(id)}`),
+      () => this.client.get<NotificationEvent>(`/notifications/events/${encodeSegment(id)}`),
       EventError
     );
   }
@@ -78,7 +80,7 @@ export class NotificationEventsModule implements INotificationEventsModule {
    */
   update(id: string, request: EventUpdateRequest): Promise<ApiResponse<NotificationEvent>> {
     return withNotificationErrors(
-      () => this.client.patch<NotificationEvent>(`/notifications/events/${encodeURIComponent(id)}`, request),
+      () => this.client.patch<NotificationEvent>(`/notifications/events/${encodeSegment(id)}`, request),
       EventError
     );
   }
@@ -86,7 +88,7 @@ export class NotificationEventsModule implements INotificationEventsModule {
   /** `DELETE /events/:id` — docs/notification.md "Delete Event". */
   delete(id: string): Promise<ApiResponse<NotificationActionResult>> {
     return withNotificationErrors(
-      () => this.client.delete<NotificationActionResult>(`/notifications/events/${encodeURIComponent(id)}`),
+      () => this.client.delete<NotificationActionResult>(`/notifications/events/${encodeSegment(id)}`),
       EventError
     );
   }
@@ -99,7 +101,7 @@ export class NotificationEventsModule implements INotificationEventsModule {
    */
   mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>> {
     return withNotificationErrors(
-      () => this.client.patch<EventTemplateMapping[]>(`/notifications/events/${encodeURIComponent(id)}/templates`, { templates }),
+      () => this.client.patch<EventTemplateMapping[]>(`/notifications/events/${encodeSegment(id)}/templates`, { templates }),
       EventError
     );
   }
@@ -112,7 +114,7 @@ export class NotificationEventsModule implements INotificationEventsModule {
    */
   updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>> {
     return withNotificationErrors(
-      () => this.client.patch<NotificationEvent>(`/notifications/events/${encodeURIComponent(id)}/status`, request),
+      () => this.client.patch<NotificationEvent>(`/notifications/events/${encodeSegment(id)}/status`, request),
       EventError
     );
   }
@@ -126,7 +128,41 @@ export class NotificationEventsModule implements INotificationEventsModule {
    */
   getHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>> {
     return withNotificationErrors(
-      () => this.client.get<EventHistoryResult>(`/notifications/events/${encodeURIComponent(id)}/history`, { query: toNotificationQuery(params) }),
+      () => this.client.get<EventHistoryResult>(`/notifications/events/${encodeSegment(id)}/history`, { query: toNotificationQuery(params) }),
+      EventError
+    );
+  }
+
+  /**
+   * `GET /events/:id/templates` — the event's current channel → template
+   * mappings (`{items, total}`). Added in 0.7.0.
+   */
+  templates(id: string): Promise<ApiResponse<EventTemplatesResult>> {
+    if (!id) {
+      throw new ValidationError('"id" is required.');
+    }
+    return withNotificationErrors(
+      () => this.client.get<EventTemplatesResult>(`/notifications/events/${encodeSegment(id)}/templates`),
+      EventError
+    );
+  }
+
+  /**
+   * `POST /events/:id/test` — test-fires an event for one recipient.
+   * Server-side: needs the project's `notifications.send` policy or a
+   * trusted server key. `recipient_id` is required. The backend does not
+   * default `dry_run`: pass `dry_run: true` to avoid real delivery.
+   * Added in 0.7.0.
+   */
+  test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>> {
+    if (!id) {
+      throw new ValidationError('"id" is required.');
+    }
+    if (!request?.recipient_id) {
+      throw new ValidationError('"recipient_id" is required.');
+    }
+    return withNotificationErrors(
+      () => this.client.post<TriggerResult>(`/notifications/events/${encodeSegment(id)}/test`, request),
       EventError
     );
   }

@@ -60,7 +60,7 @@ func (h *UsageHandler) GetMetrics(c *fiber.Ctx) error {
 	if !ok {
 		return err
 	}
-	out, err := h.svc.GetMetrics(c.Context(), projectID, developerID, c.Query("period"))
+	out, err := h.svc.GetMetrics(c.UserContext(), projectID, developerID, c.Query("period"))
 	if err != nil {
 		return smsError(c, err)
 	}
@@ -73,7 +73,7 @@ func (h *UsageHandler) sms(c *fiber.Ctx, status int, message string, run func(m 
 	if !ok {
 		return err
 	}
-	manager, err := h.svc.SMSAdmin(c.Context(), projectID, developerID)
+	manager, err := h.svc.SMSAdmin(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return smsError(c, err)
 	}
@@ -101,7 +101,7 @@ func accountWrite[T any](h *UsageHandler, c *fiber.Ctx, status int, message stri
 
 func (h *UsageHandler) GetSMSLimits(c *fiber.Ctx) error {
 	return h.sms(c, fiber.StatusOK, "sms limits retrieved", func(m *credit.Manager, p, _ uuid.UUID) (any, error) {
-		return m.GetLimits(c.Context(), p)
+		return m.GetLimits(c.UserContext(), p)
 	})
 }
 
@@ -111,17 +111,17 @@ func (h *UsageHandler) PutSMSLimits(c *fiber.Ctx) error {
 		if err := strictBody(c, &in); err != nil {
 			return nil, err
 		}
-		return m.PutLimits(c.Context(), p, d, in)
+		return m.PutLimits(c.UserContext(), p, d, in)
 	})
 }
 
 func (h *UsageHandler) ListCreditAccounts(c *fiber.Ctx) error {
 	return h.sms(c, fiber.StatusOK, "credit accounts retrieved", func(m *credit.Manager, p, _ uuid.UUID) (any, error) {
-		accounts, err := m.ListAccounts(c.Context(), p)
+		accounts, err := m.ListAccounts(c.UserContext(), p)
 		if err != nil {
 			return nil, err
 		}
-		ready, err := m.ProjectReadiness(c.Context(), p)
+		ready, err := m.ProjectReadiness(c.UserContext(), p)
 		if err != nil {
 			return nil, err
 		}
@@ -135,7 +135,7 @@ func (h *UsageHandler) GetCreditAccount(c *fiber.Ctx) error {
 		if err != nil {
 			return nil, credit.ErrAccountNotFound
 		}
-		return m.GetAccount(c.Context(), p, id)
+		return m.GetAccount(c.UserContext(), p, id)
 	})
 }
 
@@ -145,13 +145,13 @@ func (h *UsageHandler) CreateCreditAccount(c *fiber.Ctx) error {
 		if err := strictBody(c, &in); err != nil {
 			return nil, err
 		}
-		return m.CreateAccount(c.Context(), p, d, in)
+		return m.CreateAccount(c.UserContext(), p, d, in)
 	})
 }
 
 func (h *UsageHandler) UpdateCreditAccount(c *fiber.Ctx) error {
 	return accountWrite(h, c, fiber.StatusOK, "credit account saved", func(m *credit.Manager, p, d, id uuid.UUID, in credit.AccountSettings) (*credit.AccountDetail, error) {
-		return m.UpdateAccount(c.Context(), p, d, id, in)
+		return m.UpdateAccount(c.UserContext(), p, d, id, in)
 	})
 }
 
@@ -160,18 +160,18 @@ func (h *UsageHandler) AddCreditPackage(c *fiber.Ctx) error {
 		if in.ID != uuid.Nil {
 			return nil, credit.ErrInvalid
 		}
-		return m.AddPackage(c.Context(), p, d, id, in)
+		return m.AddPackage(c.UserContext(), p, d, id, in)
 	})
 }
 
 func (h *UsageHandler) PutCreditTariff(c *fiber.Ctx) error {
 	return accountWrite(h, c, fiber.StatusOK, "credit tariff saved", func(m *credit.Manager, p, d, id uuid.UUID, in credit.Tariff) (*credit.AccountDetail, error) {
-		return m.PutTariff(c.Context(), p, d, id, in)
+		return m.PutTariff(c.UserContext(), p, d, id, in)
 	})
 }
 
 func (h *UsageHandler) ReconcileCredit(c *fiber.Ctx) error {
 	return accountWrite(h, c, fiber.StatusCreated, "balance reconciliation recorded", func(m *credit.Manager, p, d, id uuid.UUID, in credit.Reconciliation) (*credit.AccountDetail, error) {
-		return m.Reconcile(c.Context(), p, d, id, in)
+		return m.Reconcile(c.UserContext(), p, d, id, in)
 	})
 }

@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/google/uuid"
 	mediaerr "superso.io/core/internal/modules/media/errors"
@@ -63,8 +64,9 @@ var rankGuarded = map[string]bool{
 
 // ModerationInput carries optional action parameters.
 type ModerationInput struct {
-	Reason string
-	Role   model.ClassroomRole // assign-role
+	Reason               string
+	Role                 model.ClassroomRole // assign-role
+	StageGrantDurationSec int               // F05: temporary stage grant (0 = no expiry)
 }
 
 // Moderate applies a host moderation action to target (contract §2 rank rules).
@@ -182,6 +184,10 @@ func (s *MediaServices) Moderate(ctx context.Context, actor Actor, sess *model.L
 		}
 		u.ParticipantState, u.PublishPermission, u.StagePromotedAt, u.ApprovedBy = &st, &pub, &now, by
 		u.ClearRequest = true
+		if in.StageGrantDurationSec > 0 {
+			exp := now.Add(time.Duration(in.StageGrantDurationSec) * time.Second)
+			u.StageExpiresAt = &exp
+		}
 		resolve = []model.RequestType{model.RequestTypeStage}
 		events = []string{EvStageApproved, EvPromoted, EvParticipantStateChanged}
 	case ActRejectStage:
@@ -203,7 +209,7 @@ func (s *MediaServices) Moderate(ctx context.Context, actor Actor, sess *model.L
 			target.ParticipantState != model.ParticipantStatePresenter && target.ParticipantState != model.ParticipantStateStage {
 			return nil, mediaerr.New(mediaerr.CodeInvalidState, "participant is not on stage")
 		}
-		u.ParticipantState, u.PublishPermission, u.StageDemotedAt = &viewer, &f, &now
+		u.ParticipantState, u.PublishPermission, u.StageDemotedAt, u.ClearStageExpiresAt = &viewer, &f, &now, true
 		if sess.SessionMode == model.SessionModeWebinar {
 			u.ScreenPermission, u.ScreenShareActive = &f, &f
 		}
@@ -215,6 +221,10 @@ func (s *MediaServices) Moderate(ctx context.Context, actor Actor, sess *model.L
 	case ActPromote:
 		u.ParticipantState, u.PublishPermission, u.StagePromotedAt, u.ApprovedBy = &st, &pub, &now, by
 		u.ClearRequest = true
+		if in.StageGrantDurationSec > 0 {
+			exp := now.Add(time.Duration(in.StageGrantDurationSec) * time.Second)
+			u.StageExpiresAt = &exp
+		}
 		resolve = []model.RequestType{model.RequestTypeStage}
 		events = []string{EvPromoted, EvParticipantStateChanged}
 	case ActAssignRole:

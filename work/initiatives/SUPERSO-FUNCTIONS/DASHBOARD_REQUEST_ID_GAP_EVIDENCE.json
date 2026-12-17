@@ -1,0 +1,63 @@
+{
+  "task": "IMP09-DASHBOARD-REQUEST-ID-CONTRACT-GAP",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T13:18:12.194499+00:00",
+  "document": "DASHBOARD_REQUEST_ID_GAP_FINDINGS.md",
+  "document_sha256": "325d8c2a34a76a9f1a0a71eef16814bbf9ed48edd6ff7ca7dc80afa1203d81b5",
+  "scope": "Source investigation plus optional bounded transport implementation; independent review pending",
+  "inspected_sources": [
+    "frontend/src/services/api.ts",
+    "frontend/src/types/admin.types.ts",
+    "frontend/tests/api-client/api.test.mjs existingconventions sourceonly",
+    "backend/pkg/response/response.go",
+    "backend/internal/modules/database/errcontext/errcontext.go",
+    "Databaseadmin/SDKroutemiddlewareinstallation",
+    "backend/internal/modules/functions/control/http.go selectedregistration/errorcode",
+    "backend/cmd/api/main.go targetedmiddlewaresearch andcors.go",
+    "canonicalFunctionsErrorEnvelope schema"
+  ],
+  "documented_compatibility": "COMPATIBILITY.md appendedsharedtransport/types overlap; nootherworktreeaccess",
+  "scope_limits": [
+    "Only approved two shared frontend files and one new test changed; frozen six Functions UI files not edited",
+    "In-memory Axios adapters only; no browser/network/listener/install/backend/SDK/DB operation",
+    "Actual Functions request-ID producer, CORS visibility and UI rendering remain separate unimplemented work",
+    "No IDs generated; no request config, credential, audit or arbitrary-detail fallback retained",
+    "App TypeScript passed; no platform/stage/live acceptance inferred"
+  ],
+  "root_decisions": [
+    "Optional localApiError.requestId +existingErrorDetail.details typing",
+    "Proposednonempty<=128UTF8byte/noCcCfZlZp displaybound withoutnormalization/UUIDassumption",
+    "Actualbody/header extractionprecedence andmismatchomission",
+    "Exact2sharedfiles+newinmemorytest release; backend/CORS/UI phase separate"
+  ],
+  "independent_review": "Pending independent review of frozen three-file implementation",
+  "source_sha256": {
+    "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+    "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+    "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de"
+  },
+  "verification": [
+    {
+      "command": "UI_TOOLS=\"$PWD/.run/functions/ui-tools/node_modules\" node --test frontend/tests/api-client/request-id.test.mjs",
+      "result": "12 passed, 0 failed, 0 skipped",
+      "capture": ".run/functions/request-id-transport-author/tests-final.tap"
+    },
+    {
+      "command": "frontend/node_modules/.bin/tsc -p frontend/tsconfig.app.json --tsBuildInfoFile .run/functions/request-id-transport-author/app.tsbuildinfo --noEmit",
+      "result": "exit 0",
+      "capture": ".run/functions/request-id-transport-author/typescript-first.log"
+    }
+  ],
+  "preserved_failures": [
+    {
+      "capture": ".run/functions/request-id-transport-author/tests-first.tap",
+      "result": "11 pass / 1 fixture failure: Axios sanitized synthetic control header to xy before interceptor"
+    },
+    {
+      "capture": ".run/functions/request-id-transport-author/tests-corrected.tap",
+      "result": "11 pass / 1 fixture failure: existing AxiosHeaders also normalized before interceptor"
+    }
+  ],
+  "fixture_correction": "Assert original malformed body/direct constructor rejection and actual Axios-visible sanitized-header behavior; no source validator weakened"
+}

@@ -1,0 +1,24 @@
+# systemd service for Superso PostgreSQL backup
+# Install: /etc/systemd/system/superso-pg-backup@.service
+# Script:  /usr/local/bin/superso-pg-backup.sh (mode 755, root-owned)
+# Usage:   systemctl start superso-pg-backup@production
+[Unit]
+Description=Superso PostgreSQL backup — %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+OnFailure=superso-pg-backup-alert@%i.service
+
+[Service]
+Type=oneshot
+User=superso-backup
+Group=superso-backup
+EnvironmentFile=/etc/superso/backup-%i.env
+Environment=RESTIC_CACHE_DIR=/var/cache/superso-backup
+CacheDirectory=superso-backup
+ExecStart=/usr/local/bin/superso-pg-backup.sh %i backup
+TimeoutStartSec=7200
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true

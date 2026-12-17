@@ -1,0 +1,47 @@
+{
+  "task": "A03-WORKER-CONFIG-DECODER",
+  "status": "approval",
+  "scope": "Pure disabled-only metadata decoder, no operational config or activation authority",
+  "source": {
+    "backend/internal/modules/functions/workerconfig/types.go": "b4e3c25139a9e44c3082e6c4f2dcb1f25c769c6ab6be73e8ce8356021b7ce8d7",
+    "backend/internal/modules/functions/workerconfig/decode.go": "2a025e60511a81b57ad5a8e0ba6d42f5ec5f58af6263ce19103dff0cd5105fdb",
+    "backend/internal/modules/functions/workerconfig/validate.go": "c44bee4b3f3ddb7ac14690d8db4f722cd07a31a603785b2f889b8d8ffb45c755",
+    "backend/internal/modules/functions/workerconfig/decode_test.go": "52afbfc718c71a79fddd35611d958b6281682a8bda238eed61d6f0e4cf5285fd",
+    "backend/internal/modules/functions/workerconfig/README.md": "ae5d230f07ed3ed9ef968c934ebc34919a9e5f82c667ae26417b3964c4c361d0",
+    "backend/internal/modules/functions/workerconfig/SCHEMA_PROPOSAL.md": "e31f09c888ae52de854b33ca3910886c09286d9b95d25290fa472e8d30f1c51b"
+  },
+  "author_verification": {
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-vet=off",
+      "-count=1",
+      "-json",
+      "./internal/modules/functions/workerconfig"
+    ],
+    "capture": ".run/functions/workerconfig-author-qyn4llng/test.jsonl",
+    "exit": 0,
+    "test_events": {
+      "pass": 97
+    },
+    "fixtures": "Trusted synthetic in-memory JSON only; no reference reads or runtime/provider operations"
+  },
+  "dependencies": "Standard library only: bytes,encoding/json,io,strconv,unicode/utf8,net/netip,net/url,strings,unicode. net packages are syntax parsing only. No external/held imports.",
+  "implemented": [
+    "Existing plan shape and UID/GID string compatibility",
+    "Four exact disabled sentinels, zero slots, false safety flags",
+    "Byte bound before token decoding; strict Unicode, duplicate/exact keys, null/depth/trailing rejection",
+    "Opaque output, cloned runtime-key getters, no retained path references, redacted String/GoString/JSON/errors",
+    "No file, environment, account, DNS, crypto, SQL, process or activation operations"
+  ],
+  "not_claimed": [
+    "Actual file/public-pin/certificate/receipt validation",
+    "Private network or host qualification",
+    "Operational loader, daemon or launcher implementation",
+    "Runtime/guest/Production/stage validation",
+    "Independent review approval"
+  ],
+  "review": "Independent reviewer required; root schema approval preceded implementation",
+  "restrictions": "All prior blocked scopes unchanged; no held source or verification retried"
+}

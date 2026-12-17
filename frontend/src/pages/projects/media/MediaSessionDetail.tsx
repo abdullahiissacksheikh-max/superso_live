@@ -3,7 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { mediaService } from '../../../services/media.service';
 import { useMediaEvents } from '../../../hooks/useMediaEvents';
 import type {
+  AIJob,
   AttendanceRecord,
+  E2EEKey,
   LiveParticipant,
   LiveSession,
   LiveTrack,
@@ -12,7 +14,9 @@ import type {
   ParticipantStatus,
   PermissionAuditEntry,
   PermissionRequest,
+  RtmpSource,
   SessionEvent,
+  SipLeg,
   SpeakerQueueEntry,
   UpdateSessionRequest,
 } from '../../../types/media.types';
@@ -26,7 +30,7 @@ import { useLatestOnly, useMediaAction } from './useMediaAction';
 
 type Tab =
   | 'overview' | 'settings' | 'participants' | 'speakers' | 'queue'
-  | 'requests' | 'permission-audit' | 'attendance' | 'timeline' | 'tracks';
+  | 'requests' | 'permission-audit' | 'attendance' | 'timeline' | 'tracks' | 'f12';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -39,6 +43,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'attendance', label: 'Attendance' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'tracks', label: 'Tracks' },
+  { id: 'f12', label: 'Recording / E2EE / RTMP / AI / SIP' },
 ];
 
 type TabProps = { projectId: string; session: LiveSession; refreshKey: number; names: Map<string, LiveParticipant> };
@@ -180,6 +185,7 @@ export default function MediaSessionDetailPage() {
       {tab === 'attendance' && <AttendanceTab {...tabProps} />}
       {tab === 'timeline' && <TimelineTab {...tabProps} />}
       {tab === 'tracks' && <TracksTab {...tabProps} />}
+      {tab === 'f12' && <F12Tab key={id + session.id} {...tabProps} />}
     </div>
   );
 }
@@ -796,6 +802,213 @@ function TracksTab({ projectId, session, refreshKey, names }: TabProps) {
       {error && <ErrBanner msg={error} />}
       <TracksTable tracks={items} names={names} />
       <Pagination offset={offset} limit={LIMIT} total={total} onChange={setOffset} />
+    </div>
+  );
+}
+
+// ── F12 — E2EE / RTMP / AI / SIP ─────────────────────────────────────────────
+
+type F12Color = string;
+
+function f12Badge(state: string): { label: string; color: F12Color } {
+  switch (state) {
+    case 'live': case 'active': case 'connected': case 'completed': return { label: state, color: 'var(--color-success, #22c55e)' };
+    case 'connecting': case 'pending': case 'dialing': case 'ringing': case 'running': return { label: state, color: 'var(--color-warn, #f59e0b)' };
+    case 'error': case 'failed': return { label: state, color: 'var(--color-danger, #ef4444)' };
+    default: return { label: state, color: 'var(--text-tertiary)' };
+  }
+}
+
+function F12Badge({ state }: { state: string }) {
+  const { label, color } = f12Badge(state);
+  return <Pill label={label} color={color} />;
+}
+
+function SectionTitle({ title }: { title: string }) {
+  return <div style={{ ...cardLabel, marginBottom: 8 }}>{title}</div>;
+}
+
+export function F12Tab({ projectId, session, refreshKey }: Pick<TabProps, 'projectId' | 'session' | 'refreshKey'>) {
+  const sid = session.id;
+  const action = useMediaAction();
+  const [revision, reload] = useState(0);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [recording, setRecording] = useState<Awaited<ReturnType<typeof mediaService.recording>>>();
+  const [jobs, setJobs] = useState<Awaited<ReturnType<typeof mediaService.processingJobs>>>([]);
+  const [e2eeKeys, setE2eeKeys] = useState<E2EEKey[]>([]);
+  const [rtmpSources, setRtmpSources] = useState<RtmpSource[]>([]);
+  const [aiJobs, setAiJobs] = useState<AIJob[]>([]);
+  const [sipLegs, setSipLegs] = useState<SipLeg[]>([]);
+
+  useEffect(() => {
+    let current = true;
+    setLoading(true);
+    Promise.allSettled([
+      mediaService.listE2EEKeys(projectId, sid),
+      mediaService.listRtmpSources(projectId, sid),
+      mediaService.listAIJobs(projectId, sid),
+      mediaService.listSipLegs(projectId, sid),
+      mediaService.recording(projectId, sid),
+      mediaService.processingJobs(projectId, sid),
+    ]).then(results => {
+      if (!current) return;
+      const [keys, sources, ai, sip, status, processing] = results;
+      setE2eeKeys(keys.status === 'fulfilled' ? keys.value.keys : []);
+      setRtmpSources(sources.status === 'fulfilled' ? sources.value.sources : []);
+      setAiJobs(ai.status === 'fulfilled' ? ai.value.jobs : []);
+      setSipLegs(sip.status === 'fulfilled' ? sip.value.legs : []);
+      setRecording(status.status === 'fulfilled' ? status.value : undefined);
+      setJobs(processing.status === 'fulfilled' ? processing.value : []);
+      setFailed(['E2EE', 'RTMP', 'AI', 'SIP', 'recording', 'processing'].filter((_, i) => results[i].status === 'rejected'));
+      setLoading(false);
+    });
+    return () => { current = false; };
+  }, [projectId, sid, refreshKey, revision]);
+
+  const refresh = () => reload(n => n + 1);
+  function command(op: 'start' | 'pause' | 'resume' | 'stop', label: string) {
+    return <button style={smallBtn()} disabled={action.busy || loading || (op === 'start' && session.status !== 'live')}
+      onClick={() => void action.run(op, label, () => mediaService.recordingAction(projectId, sid, op)).then(refresh)}>
+      {action.label(op, label)}
+    </button>;
+  }
+  if (loading) return <Loader />;
+
+  const hasAny = e2eeKeys.length > 0 || rtmpSources.length > 0 || aiJobs.length > 0 || sipLegs.length > 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {failed.length > 0 && <div role="alert">Could not load {failed.join(', ')}. <button onClick={refresh}>Retry</button></div>}
+      <div style={card}>
+        <SectionTitle title="Main room recording" />
+        <button style={smallBtn()} disabled={action.busy} onClick={refresh}>Refresh status</button>
+        <NoticeBar notice={action.notice} onDismiss={() => action.setNotice(null)} />
+        {recording && <>
+          <p>{recording.paused ? 'Paused' : recording.recording ? 'Recording' : 'Stopped'}{recording.partial && ' · Partial capture'}</p>
+          <p>Only tracks with participant consent are included.</p>
+          {recording.recording || recording.paused ? <>
+            {recording.paused ? command('resume', 'Resume recording') : command('pause', 'Pause recording')}
+            {command('stop', 'Stop recording')}
+          </> : command('start', 'Start recording')}
+        </>}
+        {jobs.map(j => <p key={j.id}>{j.job_type} <F12Badge state={j.state} /></p>)}
+      </div>
+      {!hasAny && !failed.length && <EmptyState msg="No E2EE keys, RTMP sources, AI jobs, or SIP legs for this session." />}
+
+      {e2eeKeys.length > 0 && (
+        <div style={card}>
+          <SectionTitle title={`E2EE Public Keys — ${e2eeKeys.length} participant${e2eeKeys.length !== 1 ? 's' : ''} announced`} />
+          <div style={tableWrap}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={th}>Participant</th>
+                  <th style={th}>Epoch</th>
+                  <th style={th}>Key ID</th>
+                  <th style={th}>Announced</th>
+                </tr>
+              </thead>
+              <tbody>
+                {e2eeKeys.map((k) => (
+                  <tr key={k.id}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{k.participant_id.slice(0, 8)}…</td>
+                    <td style={td}>{k.epoch}</td>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{k.id.slice(0, 8)}…</td>
+                    <td style={td}>{formatDate(k.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {rtmpSources.length > 0 && (
+        <div style={card}>
+          <SectionTitle title="RTMP Ingest Sources" />
+          <div style={tableWrap}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={th}>Name</th>
+                  <th style={th}>Stream Key Prefix</th>
+                  <th style={th}>State</th>
+                  <th style={th}>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rtmpSources.map((s) => (
+                  <tr key={s.id}>
+                    <td style={td}>{s.name}</td>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{s.stream_key_prefix}…</td>
+                    <td style={td}><F12Badge state={s.state} /></td>
+                    <td style={td}>{formatDate(s.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {aiJobs.length > 0 && (
+        <div style={card}>
+          <SectionTitle title="AI Processing Jobs" />
+          <div style={tableWrap}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={th}>Purpose</th>
+                  <th style={th}>Provider</th>
+                  <th style={th}>State</th>
+                  <th style={th}>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {aiJobs.map((j) => (
+                  <tr key={j.id}>
+                    <td style={td}>{j.purpose}</td>
+                    <td style={td}>{j.provider}</td>
+                    <td style={td}><F12Badge state={j.state} /></td>
+                    <td style={td}>{formatDate(j.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {sipLegs.length > 0 && (
+        <div style={card}>
+          <SectionTitle title="SIP / Telephony Legs" />
+          <div style={tableWrap}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr>
+                  <th style={th}>Phone</th>
+                  <th style={th}>Direction</th>
+                  <th style={th}>Provider</th>
+                  <th style={th}>State</th>
+                  <th style={th}>Created</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sipLegs.map((l) => (
+                  <tr key={l.id}>
+                    <td style={{ ...td, fontFamily: 'monospace', fontSize: 11 }}>{l.phone_number_masked}</td>
+                    <td style={td}>{l.direction}</td>
+                    <td style={td}>{l.carrier_provider}</td>
+                    <td style={td}><F12Badge state={l.state} /></td>
+                    <td style={td}>{formatDate(l.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

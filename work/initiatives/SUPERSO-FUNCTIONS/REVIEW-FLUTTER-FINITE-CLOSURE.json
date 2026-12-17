@@ -1,0 +1,25 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T17:11:56.951564+00:00",
+  "decision": "SCOPED_FINITE_FILESYSTEM_MANIFEST_METADATA_PASS",
+  "manifest_sha256": "d4bece58dfd17052bc0f2fadcff1ff8d4e9a2f168fd523043c5a0ab85c8e8a91",
+  "source_files": 14959,
+  "declared_bytes": 1530656282,
+  "public_roots": 115,
+  "symlinks": 5,
+  "current_lstat_mismatches": 0,
+  "findings": [],
+  "checks": [
+    "Frozen input plan identity",
+    "Exact finite public roots and unique file manifest/count/size/hash format",
+    "Current regular-file type/size/mode/nanosecond mtime for all14959 records",
+    "Author final enumeration/metadata stability and Git checksum/OID claims internally consistent",
+    "Accepted14 startup source fingerprints and default freshness agreement"
+  ],
+  "limitations": [
+    "No independent full source rehash or Git/tool process, mirror copying, startup/privacy/IPC qualification",
+    "Metadata stability is not atomic snapshot or independent byte verification of every file",
+    "No Flutter SDK analysis/unit/platform/stage/server-Dart/runtime acceptance"
+  ],
+  "next_action": "Author precise new owned mirror materializer and policy plan for review; no copy/startup released"
+}

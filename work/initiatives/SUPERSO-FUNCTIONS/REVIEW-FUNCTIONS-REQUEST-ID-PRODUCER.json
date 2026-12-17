@@ -1,0 +1,241 @@
+{
+  "id": "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER",
+  "updated_at": "2026-12-12T13:29:41.999007+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_BACKEND_RESPONSE_CORRELATION_REVIEW_PASS",
+  "findings": [],
+  "author_manifest": "FUNCTIONS_REQUEST_ID_PRODUCER_SOURCE.json",
+  "source7_sha256_before": {
+    "backend/pkg/response/response.go": "fbfeb15c344c59ea6c0219ff477117c13a8974f0a8e458657678b7da671ad663",
+    "backend/pkg/response/request_id.go": "ed2684f25baa15daab28fcc2f2867833351b074922bdab3de365ce67d3fc0d9c",
+    "backend/pkg/response/request_id_test.go": "d6134995170f1af8391159d07c25561eb801592a237dba9b800a12ce2f104b03",
+    "backend/internal/modules/functions/control/http.go": "0779a381b22a527469a1bf96f3fb114b0f66045b2eb081ee3e8e101e27c9f5c0",
+    "backend/internal/modules/functions/control/request_id_test.go": "df5148810b35bec82e19aac7c74de3c44ebe8b4b75c61ec38c10d5c541f52892",
+    "backend/cmd/api/cors.go": "403da8106665cf29683f87f0f3875642f35e48e07d616007006cf00f9646250c",
+    "backend/cmd/api/cors_request_id_test.go": "59a1c7c7814bb10dc20cd945a7ddd8b0c03f56c9f59ca46135b2bdff3c5a5162"
+  },
+  "source7_sha256_after": {
+    "backend/pkg/response/response.go": "fbfeb15c344c59ea6c0219ff477117c13a8974f0a8e458657678b7da671ad663",
+    "backend/pkg/response/request_id.go": "ed2684f25baa15daab28fcc2f2867833351b074922bdab3de365ce67d3fc0d9c",
+    "backend/pkg/response/request_id_test.go": "d6134995170f1af8391159d07c25561eb801592a237dba9b800a12ce2f104b03",
+    "backend/internal/modules/functions/control/http.go": "0779a381b22a527469a1bf96f3fb114b0f66045b2eb081ee3e8e101e27c9f5c0",
+    "backend/internal/modules/functions/control/request_id_test.go": "df5148810b35bec82e19aac7c74de3c44ebe8b4b75c61ec38c10d5c541f52892",
+    "backend/cmd/api/cors.go": "403da8106665cf29683f87f0f3875642f35e48e07d616007006cf00f9646250c",
+    "backend/cmd/api/cors_request_id_test.go": "59a1c7c7814bb10dc20cd945a7ddd8b0c03f56c9f59ca46135b2bdff3c5a5162"
+  },
+  "source_drift": [],
+  "reviewer_fixture_sha256": {
+    "backend/pkg/response/request_id_recovery_review_test.go": "b77469158c9ee8c11adff0155a62a37b1c74e2902d823d2b21b62ca444094b6c",
+    "backend/internal/modules/functions/control/request_id_recovery_review_test.go": "44a965dbc1ece23ea49e7ca3901a2b788272568dcaa0fd88f068f6a4adc5f372",
+    "backend/cmd/api/cors_request_id_recovery_review_test.go": "1978f17eedfe9800e7cd79b59df252619be8d231ec9e8fb8148c23c43aebd30a"
+  },
+  "run_directory": ".run/functions/request-id-producer-qa-z9uhgtxl",
+  "verification": {
+    "command": [
+      "go",
+      "test",
+      "-vet=off",
+      "-race",
+      "-count=1",
+      "-json",
+      "./pkg/response",
+      "./internal/modules/functions/control",
+      "./cmd/api",
+      "-run",
+      "^(TestResponseRequestID|TestFunctionsRequestID)"
+    ],
+    "exit": 0,
+    "terminal_counts": {
+      "pass": 29
+    },
+    "author_events": 16,
+    "reviewer_events": 13,
+    "package_terminals": [
+      {
+        "package": "superso.io/core/pkg/response",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/control",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/cmd/api",
+        "action": "pass"
+      }
+    ],
+    "events": [
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDRecoveryRejectsSpoofAndRepairsResponseHeader",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDRecoveryDoesNotCrossOptInBoundaries",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDRecoveryConcurrentSharedDetails",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/error/plain",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/error/correlated",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/coded/plain",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/coded/correlated",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/details/plain",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/details/correlated",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/auth/plain",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility/auth/correlated",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDOptInCompatibility",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/response",
+        "Test": "TestResponseRequestIDIsFreshAndDoesNotChangeSuccessPayload",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestFunctionsRequestIDRecoveryEarlyGuardErrors/missing-auth",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestFunctionsRequestIDRecoveryEarlyGuardErrors/encoded-body",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestFunctionsRequestIDRecoveryEarlyGuardErrors",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestFunctionsRequestIDPrecedesOwnerAuthentication",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestFunctionsRequestIDSurvivesRepeatedNoStoreAndNativeError",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryPreflightKeepsRequestHeaderBoundary/dashboard",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryPreflightKeepsRequestHeaderBoundary/sdk",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryPreflightKeepsRequestHeaderBoundary",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryDeniedOriginsNeverGainAllowOrigin/null",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryDeniedOriginsNeverGainAllowOrigin/https://user:pass@fixture.invalid",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryDeniedOriginsNeverGainAllowOrigin/https://fixture.invalid/path",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDRecoveryDeniedOriginsNeverGainAllowOrigin",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDCORSPreservesOriginAndCredentialBoundaries/dashboard",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDCORSPreservesOriginAndCredentialBoundaries/sdk",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDCORSPreservesOriginAndCredentialBoundaries/denied-dashboard",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/cmd/api",
+        "Test": "TestFunctionsRequestIDCORSPreservesOriginAndCredentialBoundaries",
+        "Action": "pass"
+      }
+    ],
+    "separate_vet": {
+      "command": [
+        "go",
+        "vet",
+        "./pkg/response"
+      ],
+      "exit": 0,
+      "diagnostics": 0,
+      "capture": ".run/functions/request-id-producer-qa-z9uhgtxl/response-vet.log"
+    }
+  },
+  "review_scope": [
+    "Private typed local UUID opt-in and per-request lifetime; nil ctx/idempotence/fresh request behavior",
+    "Real incoming UUID and unrelated locals ignored; overwritten error response header repaired to current ID",
+    "Default shared helpers unchanged without opt-in; detail map copy/override without caller mutation; concurrent shared-map16 requests separated",
+    "NoStore before JWT/encoded-body early errors, actual in-memory route rejection without service access; cache-control no-store",
+    "CORS exposes response header only; unchanged dashboard origin/credential and SDK origin/no-credential/request-header boundary; preflight invokes no handler",
+    "Header/body matching is diagnostic, not identity/audit/execution authority"
+  ],
+  "historical_author_failure": "Original14pass/2fail capture preserved: Expose-Headers alone was incorrectly treated as browser access. Corrected assertion uses absent Allow-Origin. Not evidence of a product permission leak. Final comment-only response.go delta included in independent frozen-source run.",
+  "limits": [
+    "In-memory Fiber only; no listener/API server/SQL/browser/provider/host credentials",
+    "No actual browser exposure/shared stage/runtime or universal application/private-worker tracing guarantee",
+    "No complete UI request-ID rendering workflow or SDK changes",
+    "Only pkg/response explicitly vetted; no custody/Auth/assembly/held vet or generic fixture lookup/delegation/workerconfig collection",
+    "No author source edits; full platform/security/release criteria remain open"
+  ]
+}

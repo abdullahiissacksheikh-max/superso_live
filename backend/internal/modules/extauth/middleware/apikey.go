@@ -51,7 +51,12 @@ func APIKeyMiddleware(repo apiKeyRepo.APIKeyRepository, requiredPermission strin
 		}
 
 		hash := hashKey(raw)
-		key, err := repo.FindByKeyHash(c.Context(), hash)
+		// SQL can keep an awaitDone goroutine briefly after Scan returns. The
+		// reusable fasthttp RequestCtx is therefore unsafe even for this
+		// synchronous lookup. Use an independent, bounded standard context.
+		lookupCtx, cancelLookup := context.WithTimeout(c.UserContext(), 3*time.Second)
+		key, err := repo.FindByKeyHash(lookupCtx, hash)
+		cancelLookup()
 		if err != nil {
 			slog.Warn("api key auth: rejected — key not found",
 				"path", c.Path(), "method", c.Method(), "reason", "invalid_key")
@@ -74,7 +79,7 @@ func APIKeyMiddleware(repo apiKeyRepo.APIKeyRepository, requiredPermission strin
 			"key_id", key.ID, "project_id", key.ProjectID, "permission", requiredPermission)
 
 		// Stamp last_used_at in the background (non-blocking).
-		// IMPORTANT: c.Context() MUST NOT be used inside the goroutine — Fiber
+		// IMPORTANT: c.UserContext() MUST NOT be used inside the goroutine — Fiber
 		// releases the request context as soon as the handler returns, causing a
 		// nil-pointer dereference. We use context.Background() with a short
 		// timeout instead. A failure to update last_used_at is not fatal.

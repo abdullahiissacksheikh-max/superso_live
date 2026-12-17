@@ -1,0 +1,27 @@
+{
+  "id": "IMP11-FLUTTER-CURRENT-SOURCE-PLAN",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "scope": "Metadata-only FlutterSDKcurrent source archive and isolatedcached analyzer/Functions mock recipe; no startup/archive/copy/test/build",
+  "ownership": [
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_PLAN.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_PLAN_TASK.json"
+  ],
+  "acceptance": [
+    "ExactauthoritativeFlutterSDK source/package/test/config/toolmetadata inventory",
+    "First bounded deterministic private source archive proposal withoutFlutter/Dart startup",
+    "Concrete safe cachedofflineclientchecksrequirements and separatehost/runtime/platform gates"
+  ],
+  "restrictions": "HOME unchanged; no actualFlutter/Dartstartup/doctor/pub/cachemutation/build/copy/archive/test/network/API/nativeaddon/browser/heldwork; no secret/globalconfig/oldprojectreads",
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_PLAN.json",
+    "sha256": "6c3fd4ebd6d46b8a310e2c6a3b5cb33465668de1ba25ce0997aabc577f94b9f2",
+    "document_sha256": "608f3b66ce4291245190d647e5323d5ebd48b456a4043d81548695e850184986"
+  },
+  "next_action": "Independent plan review; root may release only sourcearchive first, tool/cache/IPC qualification separately"
+}

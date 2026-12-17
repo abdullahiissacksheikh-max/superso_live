@@ -1,0 +1,62 @@
+{
+  "task": "IMP16-H01-BODY-BUDGET",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T12:01:38.905570+00:00",
+  "scope": "H01-specific raw body process slot+weighted-byte primitive only; unintegrated",
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/body_budget.go": "be49c5769e747253d4a9c67be67f774da09cfd32d15a7aaa5c672f54691e5b88",
+    "backend/internal/modules/functions/httpingress/body_budget_test.go": "5754100423a96c71dbc6299099aff396a9c7725c18ddcd0fb16e5bdfe4b90500"
+  },
+  "verification": {
+    "test_pass": 24,
+    "test_fail": 0,
+    "test_skip": 0,
+    "race_exit": 0,
+    "package_pass": true,
+    "source_unchanged": true,
+    "vet": "Notrun; exact -vet=off allowlist only"
+  },
+  "command": "go test -vet=off -race -count=1 -json ./internal/modules/functions/httpingress -run ^TestBodyBudget",
+  "capture": ".run/functions/h01-body-budget-author/race.jsonl",
+  "source_before": ".run/functions/h01-body-budget-author/source-before.json",
+  "source_after": ".run/functions/h01-body-budget-author/source-after.json",
+  "reuse": "Existing golang.org/x/sync/semaphore v0.17.0; dual nonblocking reservations serialized/rolled back under private mutex. No custody import/cycle, installs or module changes requested.",
+  "interface": [
+    "NewBodyBudget(positive maxConcurrent,positive maxBytes) no defaults/upfront arrays",
+    "Read(ctx,io.Reader,positive limit<=MaxEventEnvelopeBytes320KiB) reserves slot+limit+1 bytes before body allocation/read",
+    "OwnedBody.WithBytes trusted synchronous borrow; Len; Close clears fullownedbuffer and releases once; copied handles share one lifetime state"
+  ],
+  "guarantees": [
+    "Nonblocking capacity denial with no waiter queue or reader call; slotrollback when bytes unavailable",
+    "Checked limit/sentinel arithmetic and hard perread320KiB ceiling, including MaxInt rejection before reservation/allocation",
+    "Atmostlimit+1 rawbytes read; overlimit denied, no truncation or unbounded drain",
+    "Error/overflow/cancel/panic cleanup clearsownedbytes and returns credit only after activeRead returns",
+    "Context cannot interrupt arbitrary blockedReader; no hidden goroutines/automaticReader.Close. Real transport deadline/close is future adapter obligation",
+    "ConcurrentClose waits activeWithBytes callback; borrowedaliases cannotoutlivecallback or reenterlockedmethods; panic unlocks forowner deferredClose",
+    "After successful Read caller owns Close on all paths; later context cancellation never silently revokes active borrow or reuses memory credit"
+  ],
+  "tests": [
+    "Invalid/nil/typednil/context/config/MaxInt inputs; hugeexplicitconfig no arrays",
+    "Exactempty/1/8/320KiB and320KiB+1 limits, overflow cleanup",
+    "Dualreservation rollback and slot/byte saturation beforeRead",
+    "Readererrors/panic/invalidcounts and clear/reacquire; bounded100zero-progressreads; shortreads/EOFwithbytes",
+    "BlockedReader cancellation holds credit until actualreturn",
+    "Concurrentborrow/Close/copyhandle, repeatedClose, borrowerror/panic andzeroization",
+    "Concurrent16goroutine stress with activelease ceiling and reuse"
+  ],
+  "remaining_gates": [
+    "Independent primitive source/security review",
+    "Actual Fiber/fasthttp prebuffer/concurrency/request-lifetime wiring separately authorized/reviewed",
+    "No totalRSS/prefetch/parsercopy/originalsignaturelimit/APIactivation qualification"
+  ],
+  "restrictions": [
+    "No prior frozen auth/nativeReader/W10/nativeassembly changes or retries",
+    "No framework/main/routes/signature/sourceguard edits",
+    "No PG/network/tenantcode/provider/installation/index/config/MCP action"
+  ],
+  "independent_review": {
+    "reviewer": "pending root assignment",
+    "decision": "open; no self-approval"
+  }
+}

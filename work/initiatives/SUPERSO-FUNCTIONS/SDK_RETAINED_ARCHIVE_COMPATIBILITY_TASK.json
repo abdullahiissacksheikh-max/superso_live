@@ -1,0 +1,76 @@
+{
+  "id": "IMP10-11-RETAINED-ARCHIVE-COMPATIBILITY",
+  "status": "done",
+  "assigned_specialist": "root",
+  "scope": "Bounded in-memory structural validation of exact retained officialSDKcandidatearchives only; no packagecode execution/extraction/build/install/repack/network",
+  "requirements": [
+    "Verify expected retained archive SHA/length before validation",
+    "Use reviewed bounded preparer structure validators, default no output staging",
+    "Distinguish structural identity from latest SDKsource/build/runtime/registry trust",
+    "Unsupportedformat is software compatibility gap, not hostfailure; preserve originals and exact first outcomes"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:15:04.274895+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:15:19.293764+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:15:19.323198+00:00",
+      "decision": "Exactretained archive structure outcomes captured; reportreviewand compatibleformat nextstep required"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:20:22.166160+00:00",
+      "decision": "Actual retainedFlutterordinary format unsupported; exactmetadata77localmtime-onlyPAX headers identified. Approved bounded extension in separate child before future structuraldryrun; no compatibilitypassclaimed."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:24:14.346567+00:00",
+      "decision": "Separatelyreleased reviewedvalidator defaultplan againstexactretainedarchives completed; independentmetadata/provenance review required"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:33:25.830496+00:00",
+      "decision": "Independentmetadata/provenance review reconciled originalSHA/length, validatorSHA,68unique safeplannedfiles/dryrun/nooutputcreated/0stderr. No rerun."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:33:25.830496+00:00",
+      "decision": "Retainedhistoricalarchive structural defaultplan compatibility scopedaccepted; actualstaging/latestsource/platform/build/publication allseparate"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Independent result/provenance review only; no actualapply/build authorized by this check",
+  "test_results": {
+    "updated_at": "2026-12-12T15:15:19.293764+00:00",
+    "validator_sha256": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+    "results": [
+      {
+        "kind": "npm",
+        "archive": ".run/functions/sdk-verification/supersosdk-0.5.2.tgz",
+        "sha256": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704",
+        "bytes": 347112,
+        "structure": "accepted",
+        "version": "0.5.2",
+        "files": 721
+      },
+      {
+        "kind": "flutter",
+        "archive": ".run/functions/sdk-verification/superso-flutter-candidate.tar.gz",
+        "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8",
+        "bytes": 184699,
+        "structure": "rejected",
+        "code": "TAR_TYPE"
+      }
+    ],
+    "limits": "In-memory archive metadata validation only; no actual archive extracted/staged/executed, no frameworkbuild/registry/latest-source qualification"
+  },
+  "updated_at": "2026-12-12T15:33:25.830496+00:00",
+  "latest_evidence": "SDK_RETAINED_ARCHIVE_DEFAULT_PLAN.json",
+  "independent_review": "REVIEW-SDK-RETAINED-ARCHIVE-PLAN.json"
+}

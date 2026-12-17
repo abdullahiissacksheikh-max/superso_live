@@ -1,0 +1,25 @@
+{
+  "status": "in-progress; paused for separately authorized fixture-ledger work",
+  "history": [
+    "pending",
+    "in-progress"
+  ],
+  "scope": "Read-only current retention enqueue/executor reconciliation; no source/test changes",
+  "read_evidence": [
+    "SUBTASKS.json IMP02-M30-M31",
+    "REVIEW-RETENTION.md",
+    "control/retention.go",
+    "gateway/cleanup.go",
+    "deletion/cleanup.go kind dispatch",
+    "permitted retention_cleanup lexical references outside held packages"
+  ],
+  "confirmed_so_far": [
+    "M31 writes pending retention_cleanup operation atomically with policy/replay/audit",
+    "Existing historical retention review explicitly approves metadata/enqueue only",
+    "Gateway orphan cleanup is fixed quarantine temp cleanup, not function retention operation executor",
+    "Deletion Cleanup accepts function_delete rather than retention_cleanup",
+    "Permitted retention_cleanup references found enqueue/tests/owner operation read, no consumer dispatch"
+  ],
+  "limits": "Not a whole repository absence proof; no held paths/imports or proof qualification followed; no Go/DB execution",
+  "next_action": "Resume bounded reconciliation/implementation proposal after fixture-ledger source freeze; parent owns canonical registers"
+}

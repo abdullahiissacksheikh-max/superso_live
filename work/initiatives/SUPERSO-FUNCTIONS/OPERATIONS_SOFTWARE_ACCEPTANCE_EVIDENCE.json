@@ -1,0 +1,39 @@
+{
+  "task": "A13-OPERATIONS-SOFTWARE-ACCEPTANCE",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T12:35:22.014403+00:00",
+  "document": "OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md",
+  "scope": "Targeted maintenance source inventory and next native oracle contract only; no implementation",
+  "permitted_detail_reads": [
+    "gateway/cleanup.go",
+    "gateway/reconcile.go",
+    "gateway/contracts.go",
+    "accounting/reconcile.go",
+    "deletion/cleanup.go",
+    "control/retention.go",
+    "migrations/001_native_schema.sql object-reference constraints"
+  ],
+  "search_scope": "Production symbols in permitted gateway/accounting/deletion/control packages only; no repository-wide absence claim or held scope search",
+  "next_slice_proposal": "NEW custody/gateway_reference.go +new dedicated exact tests/evidence implementing existing CoreReferenceOracle; root to approve actual SQL/lock/provider/context contracts and disjoint ownership",
+  "guarantee_boundaries": [
+    "Actual primitive presence confirmed by source, not runtime/test qualification",
+    "Reachable/Held/Unknown SQL classification can advance independently from actual host/KVM",
+    "Unreferenced requires nonnil known admission/physical-lease zero plus current guarded reachability and qualified policy; missingrow/expiry/nativecountalone never physical proof",
+    "SameTX guard context and idempotent signed physical/logical settlement integration separate; no newendpoint/table/signatureprotocol invented",
+    "Pending retentionoperation is not actual purge; future maintenance loops/alerts/restore remain explicit software/integration gates",
+    "Uninspected usage/prune/operational wiring not labeled globally absent"
+  ],
+  "operations": {
+    "tests": 0,
+    "PG": 0,
+    "cleanup_or_deletion": 0,
+    "host_or_runtime": 0,
+    "provider_or_network": 0,
+    "crypto": 0
+  },
+  "independent_review": {
+    "decision": "pending root contract review; no selfapproval"
+  },
+  "unrelated_holds": "Assembly/W10/proof/sourceguard/Authcandidate and heldoutputs untouched; A01sourcecorrection remainsfrozen pendingQA readcomplete"
+}

@@ -15,7 +15,7 @@ import 'session_capture.dart';
 ///
 /// Exposed at `superso.auth.phone`.
 class PhoneModule {
-  /// Creates a phone module bound to [client].
+  /// Creates a phone module bound to `client`.
   const PhoneModule(this._client);
 
   final SupersoHttpClient _client;

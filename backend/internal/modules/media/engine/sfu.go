@@ -20,6 +20,7 @@ package engine
 import (
 	"fmt"
 	"log/slog"
+	"net"
 	"sync"
 
 	"github.com/google/uuid"
@@ -82,6 +83,7 @@ type TrackStats struct {
 	Packets   int64
 	Bytes     int64
 	Keyframes int
+	Dropped   int64 // policy-dropped packets (muted, hidden video, force-muted)
 }
 
 // Hooks are callbacks from the SFU into the service layer. They are invoked
@@ -114,11 +116,16 @@ func (k RoomKey) String() string {
 
 // SFU is the process-wide room registry.
 type SFU struct {
-	api   *webrtc.API
-	hooks Hooks
+	pushes       sync.Map // session UUID -> liveOrigin for consent-bound RTMP output
+	loopbackOnly bool
+	leased       bool
+	deadlines    sync.Map
+	api          *webrtc.API
+	hooks        Hooks
 
-	mu    sync.RWMutex
-	rooms map[RoomKey]*Room
+	mu        sync.RWMutex
+	rooms     map[RoomKey]*Room
+	recorders map[RoomKey]*Recorder // rooms being recorded
 
 	// policies are per participant, shared by every room of the session so a
 	// moderation change applies regardless of which room the client is in.
@@ -143,10 +150,14 @@ type NetworkConfig struct {
 	UDPPortMin      uint16
 	UDPPortMax      uint16
 	IncludeLoopback bool
+	LoopbackOnly    bool // Isolated single-host media qualification.
 }
 
 // NewSFU builds the SFU. cfg configures ICE transport.
 func NewSFU(hooks Hooks, cfg NetworkConfig) (*SFU, error) {
+	if cfg.LoopbackOnly && len(cfg.PublicIPs) != 0 {
+		return nil, fmt.Errorf("sfu: loopback-only conflicts with public addresses")
+	}
 	m := &webrtc.MediaEngine{}
 	if err := m.RegisterDefaultCodecs(); err != nil {
 		return nil, fmt.Errorf("sfu: register codecs: %w", err)
@@ -167,12 +178,15 @@ func NewSFU(hooks Hooks, cfg NetworkConfig) (*SFU, error) {
 			return nil, fmt.Errorf("sfu: udp port range: %w", err)
 		}
 	}
-	se.SetIncludeLoopbackCandidate(cfg.IncludeLoopback)
+	se.SetIncludeLoopbackCandidate(cfg.IncludeLoopback || cfg.LoopbackOnly)
+	if cfg.LoopbackOnly {
+		se.SetIPFilter(func(ip net.IP) bool { return ip.IsLoopback() })
+	}
 	api := webrtc.NewAPI(webrtc.WithMediaEngine(m), webrtc.WithInterceptorRegistry(reg), webrtc.WithSettingEngine(se))
 	if hooks == nil {
 		hooks = noopHooks{}
 	}
-	return &SFU{api: api, hooks: hooks, rooms: map[RoomKey]*Room{}, policies: map[uuid.UUID]*policyState{}}, nil
+	return &SFU{loopbackOnly: cfg.LoopbackOnly, api: api, hooks: hooks, rooms: map[RoomKey]*Room{}, policies: map[uuid.UUID]*policyState{}}, nil
 }
 
 // SetHooks replaces the service callbacks (wired after construction).
@@ -193,6 +207,9 @@ func (s *SFU) getHooks() Hooks {
 
 // NewPeerConnection creates a PeerConnection with the project's ICE servers.
 func (s *SFU) NewPeerConnection(ice ICEConfig) (*webrtc.PeerConnection, error) {
+	if s.loopbackOnly {
+		ice = ICEConfig{}
+	}
 	return s.api.NewPeerConnection(webrtc.Configuration{ICEServers: ice.Servers()})
 }
 
@@ -204,6 +221,7 @@ func (s *SFU) Room(key RoomKey, projectID uuid.UUID) *Room {
 		return r
 	}
 	r := newRoom(s, key, projectID)
+	r.recorder.Store(s.recorders[key])
 	s.rooms[key] = r
 	slog.Info("sfu: room created", "room", key.String())
 	return r
@@ -233,6 +251,7 @@ func (s *SFU) sessionRooms(sessionID uuid.UUID) []*Room {
 
 // CloseSession disconnects every connection of a session with code.
 func (s *SFU) CloseSession(sessionID uuid.UUID, code, reason string) {
+	s.StopPush(sessionID, uuid.Nil)
 	for _, r := range s.sessionRooms(sessionID) {
 		r.disconnectAll(code, reason)
 	}
@@ -299,6 +318,46 @@ type Stats struct {
 	Subscribers int
 }
 
+// ReceiverStats are per-subscriber forwarding counters (F03 instrumentation).
+// ReceivedPackets/Bytes count packets that passed the publisher's policy and
+// were written to the forwarding track (application-layer proxy for queue depth).
+type ReceiverStats struct {
+	ParticipantID   uuid.UUID
+	ConnectionID    uuid.UUID
+	ReceivedPackets int64
+	ReceivedBytes   int64
+}
+
+// SessionReceiverStats returns a snapshot of subscriber forwarding depth for
+// all subscriber connections in a session. Used by the observability layer.
+func (s *SFU) SessionReceiverStats(sessionID uuid.UUID) []ReceiverStats {
+	s.mu.RLock()
+	var rooms []*Room
+	for k, r := range s.rooms {
+		if k.SessionID == sessionID {
+			rooms = append(rooms, r)
+		}
+	}
+	s.mu.RUnlock()
+
+	var out []ReceiverStats
+	for _, r := range rooms {
+		r.mu.RLock()
+		for _, c := range r.conns {
+			if c.Role == RoleSubscriber {
+				out = append(out, ReceiverStats{
+					ParticipantID:   c.ParticipantID,
+					ConnectionID:    c.ID,
+					ReceivedPackets: c.ReceivedPackets.Load(),
+					ReceivedBytes:   c.ReceivedBytes.Load(),
+				})
+			}
+		}
+		r.mu.RUnlock()
+	}
+	return out
+}
+
 // ProjectStats returns live gauges of one project.
 func (s *SFU) ProjectStats(projectID uuid.UUID) Stats {
 	s.mu.RLock()
@@ -339,3 +398,15 @@ func (noopHooks) TrackStarted(TrackInfo) uuid.UUID                              
 func (noopHooks) TrackSourceChanged(TrackInfo, uuid.UUID)                        {}
 func (noopHooks) TrackEnded(TrackInfo, uuid.UUID, TrackStats)                    {}
 func (noopHooks) SpeakingChanged(uuid.UUID, uuid.UUID, uuid.UUID, bool, float64) {}
+
+func (s *SFU) SessionRecorders(id uuid.UUID) map[RoomKey]*Recorder {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := map[RoomKey]*Recorder{}
+	for k, r := range s.recorders {
+		if k.SessionID == id {
+			out[k] = r
+		}
+	}
+	return out
+}

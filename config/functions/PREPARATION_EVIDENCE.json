@@ -1,0 +1,110 @@
+{
+  "updated_at": "2026-12-11T17:44:43.715972+00:00",
+  "status": "approval",
+  "author": "sdk agent, infrastructure/DevOps/DX role",
+  "current_owner_decision": "retain current VPS8 this month EUR15.50; no buy/upgrade/repeated probe",
+  "performed": [
+    "local source/blueprint reading",
+    "authored disabled runbook/config/unit review artifacts",
+    "static JSON/INI/disabled-default checks"
+  ],
+  "not_performed": [
+    "host probe",
+    "network or remote action",
+    "install or sudo",
+    "service start",
+    "guest boot",
+    "credential retrieval",
+    "database migration",
+    "worker activation",
+    "production deployment"
+  ],
+  "checks": [
+    {
+      "path": "config/functions/activation.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "config/functions/artifact-gateway.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "config/functions/asset-pins.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "config/functions/broker.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "config/functions/pool-worker.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "config/functions/worker-control.example.json",
+      "check": "JSON syntax, disabled status and zero/unqualified defaults",
+      "result": "pass"
+    },
+    {
+      "path": "deploy/functions/systemd/superso-functions-artifact-gateway.service.in",
+      "check": "INI sections, blocked pending executable/approval, protected credentials and baseline hardening",
+      "result": "pass"
+    },
+    {
+      "path": "deploy/functions/systemd/superso-functions-broker.service.in",
+      "check": "INI sections, blocked pending executable/approval, protected credentials and baseline hardening",
+      "result": "pass"
+    },
+    {
+      "path": "deploy/functions/systemd/superso-functions-worker-control.service.in",
+      "check": "INI sections, blocked pending executable/approval, protected credentials and baseline hardening",
+      "result": "pass"
+    },
+    {
+      "path": "deploy/functions/systemd/superso-functions-worker@.service.in",
+      "check": "INI sections, blocked pending executable/approval, protected credentials and baseline hardening",
+      "result": "pass"
+    }
+  ],
+  "check_counts": {
+    "json_examples": 6,
+    "systemd_templates": 4
+  },
+  "limits": [
+    "INI parsing is not target systemd syntax/directive qualification",
+    "No current complete daemon/config loader/activation validator consumes these plans",
+    "No OP01-OP10 gate or runtime/custody/capacity/stage approval passed",
+    "Independent review pending"
+  ],
+  "source_gaps": [
+    "daemon/config/health/credential loader assembly",
+    "W01-W12 and streaming transport completion",
+    "actual qualification/custody/enrollment/rotation/revocation tooling",
+    "vsock guest-agent/result/artifact bridge",
+    "real guest image/tool/mount enforcement and pool resource-profile qualification (source propagation corrected)",
+    "narrow privileged launcher/helper under hardened policy",
+    "durable encrypted gateway and signed receipt backing",
+    "real workerengine Qualifications/Assignments/Successes/Teardown adapters",
+    "operator-only qualification harness, backup/restore/revocation journal and operational acceptance"
+  ],
+  "files_sha256": {
+    "deploy/functions/ACTIVATION_RUNBOOK.md": "7725bfde7eb693ed16b5153dc654d59d14da8b9f9e43e924cceceb36ee65bb80",
+    "deploy/functions/systemd/README.md": "9ceba124fe37ec57778ba9d228757df783354676be4af31e698c2af78b200432",
+    "deploy/functions/systemd/superso-functions-artifact-gateway.service.in": "8ee58f53134cccfe5f364736ef892e9f97d2093ed04c1e6a4e63ea9abc8d29aa",
+    "deploy/functions/systemd/superso-functions-broker.service.in": "e40e469597d69ae4b06066f2343fca6ece430cd17539129d80476a8cef3529ba",
+    "deploy/functions/systemd/superso-functions-worker-control.service.in": "306edbabb79789443733b65db59c5def91ecccb3b6f68204e83c3f4d99b85965",
+    "deploy/functions/systemd/superso-functions-worker@.service.in": "dfb135218e6ba9cd8a77e481005da5081b8062e372649cbf51dad464d3745971",
+    "config/functions/README.md": "cbf675c89434ba22dd8b9bcee0eba35f1c4e712c999ab21c3b05cf48d5a6ac1e",
+    "config/functions/activation.example.json": "43501079df2564923543a4ee0b8b92a10a3a541ecbcacee027073f61c9fb8f7d",
+    "config/functions/artifact-gateway.example.json": "cf7771aa01c5227edbc7bda00dad7a227373369e5adf07c37981735895e0de88",
+    "config/functions/asset-pins.example.json": "2354d78c8ab58ab072bf2f6a95ad432d4555f79af76df890c10d216e6b5e98d9",
+    "config/functions/broker.example.json": "91af1594b72ae59ad21902081b9c77a93b7e82f588a3ee1e2d75d9f417311f96",
+    "config/functions/pool-worker.example.json": "36f3aec15f294d5c08d15f83048cabb33d396b822652105fc4dcd612dfee5dbc",
+    "config/functions/worker-control.example.json": "3480fc34ed16ec5b97f1b63fbdaee590b1ff88b15f341cdf31d4b4f3f6e9388c"
+  }
+}

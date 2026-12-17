@@ -1,8 +1,12 @@
 package handler
 
 import (
+	"context"
+	"errors"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
+	"strconv"
+	"superso.io/core/internal/authz"
 	"superso.io/core/internal/modules/database/dto"
 	dbErrors "superso.io/core/internal/modules/database/errors"
 	"superso.io/core/internal/modules/database/model"
@@ -31,9 +35,9 @@ func (h *IndexHandler) ListIndexes(c *fiber.Ctx) error {
 	var indexes []*model.Index
 
 	if collection != "" {
-		indexes, err = h.svc.List(c.Context(), projectID, collection)
+		indexes, err = h.svc.List(c.UserContext(), projectID, collection)
 	} else {
-		indexes, err = h.svc.ListAll(c.Context(), projectID)
+		indexes, err = h.svc.ListAll(c.UserContext(), projectID)
 	}
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to list indexes")
@@ -41,7 +45,11 @@ func (h *IndexHandler) ListIndexes(c *fiber.Ctx) error {
 
 	result := make([]dto.IndexResponse, 0, len(indexes))
 	for _, idx := range indexes {
-		result = append(result, indexToResponse(idx))
+		current, err := h.freshPhysicalState(c.UserContext(), projectID, idx)
+		if err != nil {
+			return response.CodedError(c, fiber.StatusServiceUnavailable, "INDEX_STATUS_UNAVAILABLE", "index verification unavailable")
+		}
+		result = append(result, indexToResponse(current))
 	}
 	return response.Success(c, fiber.StatusOK, "indexes loaded", result)
 }
@@ -49,6 +57,10 @@ func (h *IndexHandler) ListIndexes(c *fiber.Ctx) error {
 // CreateIndex creates a new index definition.
 // POST /api/v1/projects/:projectId/database/indexes
 func (h *IndexHandler) CreateIndex(c *fiber.Ctx) error {
+	ctx, ok := indexMutationContext(c)
+	if !ok {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
@@ -78,13 +90,9 @@ func (h *IndexHandler) CreateIndex(c *fiber.Ctx) error {
 		Status:     model.IndexStatusReady,
 	}
 
-	created, err := h.svc.Create(c.Context(), projectID, idx)
+	created, err := h.svc.Create(ctx, projectID, idx)
 	if err != nil {
-		var de *dbErrors.DatabaseError
-		if dbErrors.As(err, &de) {
-			return response.Error(c, de.StatusCode, de.Message)
-		}
-		return response.Error(c, fiber.StatusInternalServerError, "failed to create index")
+		return indexMutationError(c, err, "failed to create index")
 	}
 	return response.Success(c, fiber.StatusCreated, "index created", indexToResponse(created))
 }
@@ -101,24 +109,28 @@ func (h *IndexHandler) GetIndex(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid index ID")
 	}
 
-	idx, err := h.svc.Get(c.Context(), projectID, indexID)
+	idx, err := h.svc.Get(c.UserContext(), projectID, indexID)
 	if err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "index not found")
 		}
 		return response.Error(c, fiber.StatusInternalServerError, "failed to get index")
 	}
+	idx, err = h.freshPhysicalState(c.UserContext(), projectID, idx)
+	if err != nil {
+		return response.CodedError(c, fiber.StatusServiceUnavailable, "INDEX_STATUS_UNAVAILABLE", "index verification unavailable")
+	}
 	return response.Success(c, fiber.StatusOK, "index loaded", indexToResponse(idx))
 }
 
-// UpdateIndex renames an existing index. Only `name` may be changed —
-// fields, index_type, and collection are immutable through this endpoint,
-// since changing them would require rebuilding the underlying index, which
-// this engine does not build/manage yet (see IndexService.Create's comment:
-// "we don't build PG indexes here yet"). Use Delete + Create to change an
-// index's shape.
+// UpdateIndex renames metadata only. Managed index shape and lifecycle changes
+// must use the managed index workflow.
 // PATCH /api/v1/projects/:projectId/database/indexes/:indexId
 func (h *IndexHandler) UpdateIndex(c *fiber.Ctx) error {
+	ctx, ok := indexMutationContext(c)
+	if !ok {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
@@ -136,13 +148,9 @@ func (h *IndexHandler) UpdateIndex(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "name is required")
 	}
 
-	updated, err := h.svc.Rename(c.Context(), projectID, indexID, req.Name)
+	updated, err := h.svc.Rename(ctx, projectID, indexID, req.Name)
 	if err != nil {
-		var de *dbErrors.DatabaseError
-		if dbErrors.As(err, &de) {
-			return response.Error(c, de.StatusCode, de.Message)
-		}
-		return response.Error(c, fiber.StatusInternalServerError, "failed to update index")
+		return indexMutationError(c, err, "failed to update index")
 	}
 	return response.Success(c, fiber.StatusOK, "index updated", indexToResponse(updated))
 }
@@ -150,6 +158,10 @@ func (h *IndexHandler) UpdateIndex(c *fiber.Ctx) error {
 // EnableIndex enables a disabled index.
 // POST /api/v1/projects/:projectId/database/indexes/:indexId/enable
 func (h *IndexHandler) EnableIndex(c *fiber.Ctx) error {
+	ctx, ok := indexMutationContext(c)
+	if !ok {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
@@ -159,8 +171,8 @@ func (h *IndexHandler) EnableIndex(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid index ID")
 	}
 
-	if err := h.svc.Enable(c.Context(), projectID, indexID); err != nil {
-		return response.Error(c, fiber.StatusInternalServerError, "failed to enable index")
+	if err := h.svc.Enable(ctx, projectID, indexID); err != nil {
+		return indexMutationError(c, err, "failed to enable index")
 	}
 	return response.Success(c, fiber.StatusOK, "index enabled", nil)
 }
@@ -168,6 +180,10 @@ func (h *IndexHandler) EnableIndex(c *fiber.Ctx) error {
 // DisableIndex disables an active index.
 // POST /api/v1/projects/:projectId/database/indexes/:indexId/disable
 func (h *IndexHandler) DisableIndex(c *fiber.Ctx) error {
+	ctx, ok := indexMutationContext(c)
+	if !ok {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
@@ -177,8 +193,8 @@ func (h *IndexHandler) DisableIndex(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid index ID")
 	}
 
-	if err := h.svc.Disable(c.Context(), projectID, indexID); err != nil {
-		return response.Error(c, fiber.StatusInternalServerError, "failed to disable index")
+	if err := h.svc.Disable(ctx, projectID, indexID); err != nil {
+		return indexMutationError(c, err, "failed to disable index")
 	}
 	return response.Success(c, fiber.StatusOK, "index disabled", nil)
 }
@@ -186,6 +202,10 @@ func (h *IndexHandler) DisableIndex(c *fiber.Ctx) error {
 // DeleteIndex removes an index definition.
 // DELETE /api/v1/projects/:projectId/database/indexes/:indexId
 func (h *IndexHandler) DeleteIndex(c *fiber.Ctx) error {
+	ctx, ok := indexMutationContext(c)
+	if !ok {
+		return response.Error(c, fiber.StatusUnauthorized, "authentication required")
+	}
 	projectID, err := uuid.Parse(c.Params("projectId"))
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
@@ -195,16 +215,26 @@ func (h *IndexHandler) DeleteIndex(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid index ID")
 	}
 
-	if err := h.svc.Delete(c.Context(), projectID, indexID); err != nil {
-		if isDBNotFound(err) {
-			return response.Error(c, fiber.StatusNotFound, "index not found")
-		}
-		return response.Error(c, fiber.StatusInternalServerError, "failed to delete index")
+	if err := h.svc.Delete(ctx, projectID, indexID); err != nil {
+		return indexMutationError(c, err, "failed to delete index")
 	}
 	return response.Success(c, fiber.StatusOK, "index deleted", nil)
 }
 
 // ── helpers ───────────────────────────────────────────────────────────────────
+
+// Dashboard reads qualify managed readiness using the same physical service as
+// the control plane. Legacy declarations never acquire a verification claim.
+func (h *IndexHandler) freshPhysicalState(ctx context.Context, project uuid.UUID, idx *model.Index) (*model.Index, error) {
+	if idx.ImplementationState == "legacy_definition" || idx.ImplementationState == "" || idx.State == "deleted" {
+		return idx, nil
+	}
+	managed, ok := h.svc.(dbSvc.ManagedIndexService)
+	if !ok {
+		return nil, model.ErrIndexPreparationRequired
+	}
+	return managed.Status(ctx, project, idx.ID)
+}
 
 func indexToResponse(idx *model.Index) dto.IndexResponse {
 	fields := make([]dto.IndexFieldDTO, 0, len(idx.Fields))
@@ -217,17 +247,48 @@ func indexToResponse(idx *model.Index) dto.IndexResponse {
 	}
 
 	r := dto.IndexResponse{
-		ID:          idx.ID.String(),
-		Collection:  idx.Collection,
-		Name:        idx.Name,
-		IndexType:   string(idx.IndexType),
-		Fields:      fields,
-		Status:      string(idx.Status),
-		QueryCount:  idx.QueryCount,
-		ErrorMessage: idx.ErrorMessage,
-		CreatedAt:   model.FormatTimestamp(idx.CreatedAt),
-		UpdatedAt:   model.FormatTimestamp(idx.UpdatedAt),
+		Revision:            strconv.FormatInt(idx.Revision, 10),
+		State:               idx.State,
+		ImplementationState: idx.ImplementationState,
+		Generation:          strconv.Itoa(idx.Generation),
+		PhysicalVerified:    idx.PhysicalVerified,
+		ConstraintEnforced:  idx.ConstraintEnforced,
+		ID:                  idx.ID.String(),
+		Collection:          idx.Collection,
+		Name:                idx.Name,
+		IndexType:           string(idx.IndexType),
+		Fields:              fields,
+		Status:              string(idx.Status),
+		QueryCount:          idx.QueryCount,
+		ErrorMessage:        idx.ErrorMessage,
+		CreatedAt:           model.FormatTimestamp(idx.CreatedAt),
+		UpdatedAt:           model.FormatTimestamp(idx.UpdatedAt),
 	}
 	r.LastUsedAt = model.FormatTimestampPtr(idx.LastUsedAt)
 	return r
+}
+
+func indexMutationContext(c *fiber.Ctx) (context.Context, bool) {
+	actor, ok := c.Locals("admin_id").(uuid.UUID)
+	if !ok || actor == uuid.Nil {
+		return nil, false
+	}
+	return authz.WithMutationDetails(c.UserContext(), actor.String(), "", ""), true
+}
+func indexMutationError(c *fiber.Ctx, err error, fallback string) error {
+	if errors.Is(err, model.ErrIndexVersionConflict) {
+		return response.CodedError(c, 409, "VERSION_CONFLICT", "index version conflict")
+	}
+	var de *dbErrors.DatabaseError
+	if dbErrors.As(err, &de) {
+		return response.CodedError(c, de.StatusCode, de.Code, de.Message)
+	}
+	var coded interface {
+		HTTPStatus() int
+		ErrorCode() string
+	}
+	if errors.As(err, &coded) {
+		return response.CodedError(c, coded.HTTPStatus(), coded.ErrorCode(), "configuration mutation rejected")
+	}
+	return response.Error(c, fiber.StatusInternalServerError, fallback)
 }

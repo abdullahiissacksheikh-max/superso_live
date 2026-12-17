@@ -48,6 +48,8 @@ type SessionResponse struct {
 	HostLeftAt            *time.Time              `json:"host_left_at,omitempty"`
 	HostLeaveTimeoutSec   int                     `json:"host_leave_timeout_sec"`
 	LastActivityAt        *time.Time              `json:"last_activity_at,omitempty"`
+	CapabilitySnapshot    json.RawMessage         `json:"capability_snapshot,omitempty"` // F04: frozen at creation
+	PreferredRegion       *string                 `json:"preferred_region,omitempty"`    // F11: region hint at creation
 	CreatedBy             *uuid.UUID              `json:"created_by,omitempty"`
 	CreatedAt             time.Time               `json:"created_at"`
 	UpdatedAt             time.Time               `json:"updated_at"`
@@ -81,6 +83,12 @@ func ToSession(s *model.LiveSession, showJoinToken bool) SessionResponse {
 	}
 	if showJoinToken {
 		out.JoinToken = s.JoinToken
+	}
+	if len(s.CapabilitySnapshot) > 0 {
+		out.CapabilitySnapshot = json.RawMessage(s.CapabilitySnapshot)
+	}
+	if s.PreferredRegion != nil {
+		out.PreferredRegion = s.PreferredRegion
 	}
 	return out
 }
@@ -150,6 +158,7 @@ type ParticipantResponse struct {
 	RequestReason        *string                `json:"request_reason,omitempty"`
 	StageRequestedAt     *time.Time             `json:"stage_requested_at,omitempty"`
 	InvitedAt            *time.Time             `json:"invited_at,omitempty"`
+	StageExpiresAt       *time.Time             `json:"stage_expires_at,omitempty"`
 
 	// Telemetry
 	BitrateKbps     *int     `json:"bitrate_kbps,omitempty"`
@@ -188,7 +197,7 @@ func ToParticipant(p *model.LiveParticipant, hostID *uuid.UUID, private bool) Pa
 		CanUnmute: p.CanUnmute, IsMuted: p.IsMuted, ForceMuted: p.ForceMuted, VideoHidden: p.VideoHidden,
 		IsPinned: p.IsPinned, IsSpotlighted: p.IsSpotlighted, HandRaisedAt: p.HandRaisedAt,
 		RequestType: p.RequestType, RequestReason: p.RequestReason, StageRequestedAt: p.StageRequestedAt,
-		InvitedAt:   p.InvitedAt,
+		InvitedAt: p.InvitedAt, StageExpiresAt: p.StageExpiresAt,
 		BitrateKbps: p.BitrateKbps, PacketLossPct: p.PacketLossPct, RttMs: p.RttMs, JitterMs: p.JitterMs,
 		ConnectionScore: p.ConnectionScore, ICEState: p.ICEState, DTLSState: p.DTLSState,
 		DisconnectReason: p.DisconnectReason, ReconnectCount: p.ReconnectCount,
@@ -262,6 +271,149 @@ type SpeakerQueue struct {
 	Total     int                       `json:"total"`
 }
 
+// CapabilitiesResponse describes what this SFU instance supports.
+// Clients use this to decide what features they can enable and which codecs
+// to prioritize in SDP offers.
+// Returned by GET /v1/media/capabilities (F04).
+type CapabilitiesResponse struct {
+	// SFUMode is always "forwarding" (no transcoding in this release).
+	SFUMode string `json:"sfu_mode"`
+
+	// AudioCodecs lists the MIME types the SFU will accept for audio (from
+	// Pion's default codec set).
+	AudioCodecs []string `json:"audio_codecs"`
+
+	// VideoCodecs lists the MIME types the SFU will accept for video.
+	VideoCodecs []string `json:"video_codecs"`
+
+	// Extensions are negotiated RTP header extension URIs.
+	Extensions []string `json:"extensions"`
+
+	// Features enumerates the optional capabilities this deployment has enabled.
+	Features CapabilityFeatures `json:"features"`
+
+	// Limits are the project-scoped maximums in effect.
+	Limits CapabilityLimits `json:"limits"`
+}
+
+// CapabilityFeatures lists binary feature flags.
+type CapabilityFeatures struct {
+	// TURN is true when the project has a TURN server configured (static or expiring).
+	TURN bool `json:"turn"`
+	// ExpiringTURNCredentials is true when HMAC-SHA1 short-lived credentials are in use.
+	ExpiringTURNCredentials bool `json:"expiring_turn_credentials"`
+	// WaitingRoom is true when the project allows waiting-room admission.
+	WaitingRoom bool `json:"waiting_room"`
+	// BreakoutRooms is true when breakout room moves are supported.
+	BreakoutRooms bool `json:"breakout_rooms"`
+	// SpeakerQueue is true when the speaker queue is enabled.
+	SpeakerQueue bool `json:"speaker_queue"`
+	// E2EE is false in all current deployments (DTLS-SRTP terminates at SFU).
+	E2EE bool `json:"e2ee"`
+	// ReceiverStats is true when per-subscriber forwarding counters are available.
+	ReceiverStats bool `json:"receiver_stats"`
+}
+
+// CapabilityLimits describes project-scoped resource ceilings in effect.
+type CapabilityLimits struct {
+	MaxSessions               int `json:"max_sessions"`
+	MaxPublishersPerSession   int `json:"max_publishers_per_session"`
+	MaxParticipantsPerSession int `json:"max_participants_per_session"`
+	MaxSessionDurationSec     int `json:"max_session_duration_sec"`
+}
+
+// SettingsResponse is the public read projection of MediaSettings.
+// TURN credentials (TURNUsername, TURNCredential) are intentionally excluded;
+// they are server-side relay secrets and must never appear in read responses.
+// turn_configured signals whether TURN is enabled with credentials on file.
+type SettingsResponse struct {
+	ID        uuid.UUID `json:"id"`
+	ProjectID uuid.UUID `json:"project_id"`
+
+	Enabled bool `json:"enabled"`
+
+	MaxSessions               int `json:"max_sessions"`
+	MaxPublishersPerSession   int `json:"max_publishers_per_session"`
+	MaxParticipantsPerSession int `json:"max_participants_per_session"`
+	MaxSessionDurationSec     int `json:"max_session_duration_sec"`
+	ConnectionTimeoutSec      int `json:"connection_timeout_sec"`
+
+	VoiceRoomsEnabled bool `json:"voice_rooms_enabled"`
+	WebRTCEnabled     bool `json:"webrtc_enabled"`
+
+	STUNURLs             []string `json:"stun_urls"`
+	TURNEnabled          bool     `json:"turn_enabled"`
+	TURNUrl              *string  `json:"turn_url,omitempty"`
+	TURNConfigured       bool     `json:"turn_configured"`        // true when static credentials are on file
+	TURNSecretConfigured bool     `json:"turn_secret_configured"` // true when HMAC expiring-credential secret is on file
+
+	MaxVideoBitrateKbps int    `json:"max_video_bitrate_kbps"`
+	MaxAudioBitrateKbps int    `json:"max_audio_bitrate_kbps"`
+	DefaultResolution   string `json:"default_resolution"`
+	DefaultFPS          int    `json:"default_fps"`
+	NoiseSuppression    bool   `json:"noise_suppression"`
+	EchoCancellation    bool   `json:"echo_cancellation"`
+
+	WaitingRoomDefault bool `json:"waiting_room_default"`
+	ScreenShareDefault bool `json:"screen_share_default"`
+
+	ModerationEnabled bool `json:"moderation_enabled"`
+	AnalyticsEnabled  bool `json:"analytics_enabled"`
+	AuditEnabled      bool `json:"audit_enabled"`
+	E2EEEnabled       bool `json:"e2ee_enabled"`
+
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ToSettingsResponse builds the safe public projection. It never includes
+// TURNUsername or TURNCredential.
+func ToSettingsResponse(st *model.MediaSettings) SettingsResponse {
+	r := SettingsResponse{
+		ID: st.ID, ProjectID: st.ProjectID, Enabled: st.Enabled,
+		MaxSessions: st.MaxSessions, MaxPublishersPerSession: st.MaxPublishersPerSession,
+		MaxParticipantsPerSession: st.MaxParticipantsPerSession,
+		MaxSessionDurationSec:     st.MaxSessionDurationSec, ConnectionTimeoutSec: st.ConnectionTimeoutSec,
+		VoiceRoomsEnabled: st.VoiceRoomsEnabled, WebRTCEnabled: st.WebRTCEnabled,
+		STUNURLs: st.STUNURLs, TURNEnabled: st.TURNEnabled, TURNUrl: st.TURNUrl,
+		TURNConfigured:       st.TURNEnabled && st.TURNUrl != nil && st.TURNUsername != nil && st.TURNCredential != nil,
+		TURNSecretConfigured: st.TURNEnabled && st.TURNUrl != nil && st.TURNSecret != nil && *st.TURNSecret != "",
+		MaxVideoBitrateKbps:  st.MaxVideoBitrateKbps, MaxAudioBitrateKbps: st.MaxAudioBitrateKbps,
+		DefaultResolution: st.DefaultResolution, DefaultFPS: st.DefaultFPS,
+		NoiseSuppression: st.NoiseSuppression, EchoCancellation: st.EchoCancellation,
+		WaitingRoomDefault: st.WaitingRoomDefault, ScreenShareDefault: st.ScreenShareDefault,
+		ModerationEnabled: st.ModerationEnabled, AnalyticsEnabled: st.AnalyticsEnabled,
+		AuditEnabled: st.AuditEnabled, E2EEEnabled: st.E2EEEnabled,
+		CreatedAt: st.CreatedAt, UpdatedAt: st.UpdatedAt,
+	}
+	return r
+}
+
+// E2EEKeyResponse is the public projection of an E2EE key announcement.
+type E2EEKeyResponse struct {
+	Membership    string `json:"membership,omitempty"`
+	ID            string `json:"id"`
+	SessionID     string `json:"session_id"`
+	ParticipantID string `json:"participant_id"`
+	Epoch         int    `json:"epoch"`
+	PublicKey     string `json:"public_key"`
+	Algorithm     string `json:"algorithm"`
+	CreatedAt     string `json:"created_at"`
+}
+
+// ToE2EEKeyResponse maps a model.E2EEKey to the wire shape.
+func ToE2EEKeyResponse(k *model.E2EEKey) E2EEKeyResponse {
+	return E2EEKeyResponse{
+		ID:            k.ID.String(),
+		SessionID:     k.SessionID.String(),
+		ParticipantID: k.ParticipantID.String(),
+		Epoch:         k.Epoch,
+		PublicKey:     k.PublicKey,
+		Algorithm:     k.Algorithm,
+		CreatedAt:     k.CreatedAt.UTC().Format(time.RFC3339),
+	}
+}
+
 // Overview is the live dashboard summary.
 type Overview struct {
 	ActiveSessions             int                    `json:"active_sessions"`
@@ -273,9 +425,13 @@ type Overview struct {
 	TodayParticipants          int64                  `json:"today_participants"`
 	TodayDurationSec           int64                  `json:"today_duration_sec"`
 	TodayBandwidthBytes        int64                  `json:"today_bandwidth_bytes"`
+	TodayDroppedPackets        int64                  `json:"today_dropped_packets"`
 	PeakConcurrentParticipants int                    `json:"peak_concurrent_participants"`
 	PeakConcurrentPublishers   int                    `json:"peak_concurrent_publishers"`
 	MediaEnabled               bool                   `json:"media_enabled"`
+	MinutesUsedThisMonth       int64                  `json:"minutes_used_this_month"`
+	MaxMinutesPerMonth         int64                  `json:"max_minutes_per_month"`
+	BudgetExhausted            bool                   `json:"budget_exhausted"`
 	PermissionStats            *model.PermissionStats `json:"permission_stats,omitempty"`
 	UpdatedAt                  time.Time              `json:"updated_at"`
 }

@@ -2,12 +2,8 @@ package repository_test
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"net/http/httptest"
-	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -24,38 +20,10 @@ import (
 	"superso.io/core/pkg/auth"
 )
 
-// Always start an isolated local PostgreSQL cluster: never use DATABASE_URL or
-// any existing project. A missing PostgreSQL install produces an explicit skip.
+// Reuse the owner-qualified workspace cluster; each test owns a unique schema.
+// No automatic initdb, /tmp workspace, external credentials or fallback database.
 func isolatedPostgres(t *testing.T) *database.DB {
-	t.Helper()
-	initdb, err := exec.LookPath("initdb")
-	if err != nil {
-		t.Skip("initdb unavailable: real PostgreSQL integration not run")
-	}
-	pgctl, err := exec.LookPath("pg_ctl")
-	if err != nil {
-		t.Skip("pg_ctl unavailable: real PostgreSQL integration not run")
-	}
-	// Unix socket paths must stay below PostgreSQL's 108-byte limit.
-	dir, err := os.MkdirTemp("/tmp", "superso-purge-pg-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { os.RemoveAll(dir) })
-	data := filepath.Join(dir, "data")
-	if out, err := exec.Command(initdb, "-D", data, "-A", "trust", "-U", "postgres", "--no-locale").CombinedOutput(); err != nil {
-		t.Fatalf("isolated initdb: %v: %s", err, out)
-	}
-	if out, err := exec.Command(pgctl, "-D", data, "-l", filepath.Join(dir, "postgres.log"), "-o", "-F -h '' -k "+dir, "-w", "start").CombinedOutput(); err != nil {
-		t.Fatalf("isolated pg_ctl: %v: %s", err, out)
-	}
-	t.Cleanup(func() { exec.Command(pgctl, "-D", data, "-m", "immediate", "-w", "stop").Run() })
-	db, err := sql.Open("pgx", "host="+dir+" user=postgres dbname=postgres sslmode=disable")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { db.Close() })
-	return &database.DB{DB: db}
+	return qualifiedCollectionDatabase(t, "PROG13_COLLECTIONS_TEST_DSN", "prog13_collections")
 }
 
 func TestCollectionPurgeOwnedPostgres(t *testing.T) {
@@ -70,15 +38,9 @@ func TestCollectionPurgeOwnedPostgres(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	execSQL(`CREATE TABLE projects (id uuid PRIMARY KEY, developer_id uuid NOT NULL)`)
-	schema, err := os.ReadFile("../migrations/001_database_core.sql")
-	if err != nil {
-		t.Fatal(err)
-	}
-	execSQL(string(schema))
 	owner, stranger, project, otherProject := uuid.New(), uuid.New(), uuid.New(), uuid.New()
 	execSQL(`INSERT INTO admins(id,username,email,password_hash,full_name) VALUES($1,'owner','owner@example.test','fixture','Owner'),($2,'stranger','stranger@example.test','fixture','Stranger')`, owner, stranger)
-	execSQL(`INSERT INTO projects VALUES ($1, $2), ($3, $4)`, project, owner, otherProject, stranger)
+	execSQL(`INSERT INTO projects(id,developer_id) VALUES ($1, $2), ($3, $4)`, project, owner, otherProject, stranger)
 	seed := func() {
 		execSQL(`TRUNCATE db_document_history, db_documents, db_collections, db_audit_logs CASCADE`)
 		// 701 direct documents exceeds MaxBatchSize=500. Nested rows include

@@ -1,12 +1,15 @@
 import api, { ApiError } from './api';
 import type { ApiResponse } from '../types/admin.types';
 import type {
+  AIJob,
   AttendanceRecord,
   AuditQuery,
   BreakoutRoom,
+  MediaCapabilities,
   BreakoutRoomParticipant,
   CreateSessionRequest,
   CreateVoiceRoomRequest,
+  E2EEKey,
   LiveParticipant,
   LiveSession,
   LiveTrack,
@@ -22,8 +25,10 @@ import type {
   ParticipantListQuery,
   PermissionAuditEntry,
   PermissionRequest,
+  RtmpSource,
   SessionEvent,
   SessionListQuery,
+  SipLeg,
   SpeakerQueue,
   SpeakerQueueEntry,
   UpdateSessionRequest,
@@ -117,6 +122,10 @@ export const mediaService = {
   /** PUT /settings (partial) */
   updateSettings: (projectId: string, payload: UpdateSettingsRequest) =>
     put<MediaSettings>(`${base(projectId)}/settings`, 'Failed to update settings', payload),
+
+  /** GET /capabilities (F04) — project capability profile */
+  getCapabilities: (projectId: string) =>
+    get<MediaCapabilities>(`${base(projectId)}/capabilities`, 'Failed to load capabilities'),
 
   /** GET /audit?event_type=&session_id=&limit=&offset= (admin only) */
   getAuditLogs: (projectId: string, query: AuditQuery = {}) =>
@@ -375,4 +384,40 @@ export const mediaService = {
       `${base(projectId)}/voice-rooms/${roomId}/participants/${participantId}/${action}`,
       `Failed to ${action.replace(/-/g, ' ')}`,
     ),
+
+  recording: (project: string, id: string) =>
+    get<{ recording: boolean; paused: boolean; partial: boolean }>(
+      `${sess(project, id)}/recording`, 'Failed to load recording status'),
+  recordingAction: (project: string, id: string, action: 'start' | 'pause' | 'resume' | 'stop') =>
+    api.post<ApiResponse<unknown>>(`${sess(project, id)}/recording/${action}`, {}, {
+      // Stop flushes the encoder and uploads private tracks before returning.
+      timeout: action === 'stop' ? 120_000 : 30_000,
+    }).then(({ data }) => unwrap(data, 'Recording command failed')),
+  processingJobs: (project: string, id: string) =>
+    get<{ id: string; job_type: string; state: string }[] | null>(
+      `${sess(project, id)}/jobs`, 'Failed to load processing jobs').then(rows => rows ?? []),
+
+  listE2EEKeys: (projectId: string, sessionId: string) =>
+    get<(E2EEKey)[] | null>(
+      `${sess(projectId, sessionId)}/e2ee/keys`, 'Failed to load keys',
+    ).then(rows => ({ keys: rows ?? [], total: rows?.length ?? 0 })),
+
+  listRtmpSources: (projectId: string, sessionId: string) =>
+    get<(RtmpSource)[] | null>(
+      `${sess(projectId, sessionId)}/rtmp-sources`, 'Failed to load sources',
+    ).then(rows => ({ sources: rows ?? [], total: rows?.length ?? 0 })),
+
+  listAIJobs: (projectId: string, sessionId: string) =>
+    get<(AIJob)[] | null>(
+      `${sess(projectId, sessionId)}/ai-jobs`, 'Failed to load jobs',
+    ).then(rows => ({ jobs: rows ?? [], total: rows?.length ?? 0 })),
+
+  listSipLegs: (projectId: string, sessionId: string) =>
+    get<(Omit<SipLeg, 'phone_number_masked'> & { phone_number: string })[] | null>(
+      `${sess(projectId, sessionId)}/sip/legs`, 'Failed to load legs',
+    ).then(rows => ({ legs: (rows ?? []).map(({ id, session_id, direction, state, carrier_provider, created_at, updated_at, phone_number }) => ({
+        id, session_id, direction, state, carrier_provider, created_at, updated_at,
+        phone_number_masked: '••••' + (phone_number.length > 4 ? phone_number.slice(-4) : ''),
+      })), total: rows?.length ?? 0 })),
+
 };

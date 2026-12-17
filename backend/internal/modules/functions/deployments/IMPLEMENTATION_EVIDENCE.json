@@ -1,0 +1,72 @@
+{
+  "task_id": "IMP06-DEPLOYMENT-ORCHESTRATION",
+  "status": "approval",
+  "author": "artifact_runtime",
+  "independent_reviewer": null,
+  "updated_at": "2026-12-11T20:37:45.945525+00:00",
+  "candidate": {
+    "branch": "feature/superso-functions",
+    "base_commit": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+    "sha256": {
+      "backend/internal/modules/functions/deployments/cancel.go": "ef93a0cb8e39ad3f8b944168f6b2c619ffcba173630e35f4a842dfe53f2dd0dd",
+      "backend/internal/modules/functions/deployments/contracts.go": "c6dccf63f0b882587d8f198e1146a0eb0004cd12f98edb29c70b3d25bc5c92b1",
+      "backend/internal/modules/functions/deployments/deployments_test.go": "a80742ea0ea8f2479785a6ed012caa158a40ea955f2665194e95e59db482d9c1",
+      "backend/internal/modules/functions/deployments/prepare.go": "adac2b8498bb54813782a62573cee464ae97781433607ada8889a78a39288b0f",
+      "backend/internal/modules/functions/deployments/profile.go": "b8bf9611175193a0e1243e749666ce1c384263d2576156ff5554ceaa5a6d9b5d",
+      "backend/internal/modules/functions/deployments/store.go": "1a95884a8cdd364aaebd2a57177645505f01d694047c955c5d63b8a9fd57c8b7",
+      "backend/internal/modules/functions/migrations/006_readiness_profile.sql": "a8f0b3492059d710e6cb5e94943e1550662a450852acb7bcec55aca133f56c82"
+    }
+  },
+  "checks": [
+    {
+      "command": "go test -race -count=1 -json ./internal/modules/functions/deployments",
+      "result": "passed",
+      "reported_cases": 31,
+      "top_level": null,
+      "subcases": null,
+      "evidence": ".run/functions/deployments/author-tests.jsonl",
+      "author_reported_cases": 19,
+      "reviewer_reported_cases": 12
+    },
+    {
+      "command": "go vet ./internal/modules/functions/deployments",
+      "result": "passed",
+      "evidence": ".run/functions/deployments/author-vet.log"
+    }
+  ],
+  "initial_failure": "Synthetic fixture used invalid native function state active; changed only fixture to enabled. Final run passed.",
+  "scope": [
+    "M24 prepare service",
+    "M28 rollback service",
+    "M29 cancellation service",
+    "006 immutable nullable readiness profile implementation extension"
+  ],
+  "mandatory_remaining": [
+    "independent review",
+    "root migration registration/HTTP integration",
+    "actual artifact/configuration validator and dedicated signing custody",
+    "worker strict consumption of signed profile/current authority",
+    "qualified guest readiness bridge and physical runtime evidence",
+    "native physical usage settlement adapter",
+    "bounded per-lease log writer",
+    "Development/Staging acceptance"
+  ],
+  "not_claimed": [
+    "actual tenant code execution",
+    "actual sandbox qualification",
+    "real physical teardown",
+    "live artifact or signing authority",
+    "Development or Staging",
+    "full IMP06",
+    "language runtime acceptance"
+  ],
+  "review_corrections": [
+    {
+      "finding": "DEP01",
+      "reviewer": "database",
+      "defect": "Faulty settlement could delete all original leases, making remaining-row check vacuously pass.",
+      "correction": "Each exact original lease ID/worker/generation/token/tenant/job/kind must survive with terminal finite metrics and four matching original raw usage records; original callback snapshots are copied. Missing/deleted/replaced/mutated physical authority denies and rolls back.",
+      "fresh_check": "31 full package race cases plus vet pass; includes reviewer fixture unchanged. Independent reviewer final approval pending."
+    }
+  ]
+}

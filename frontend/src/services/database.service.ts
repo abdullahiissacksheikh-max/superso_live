@@ -352,26 +352,29 @@ export const databaseService = {
     return data.data;
   },
 
-  async upsertRules(projectId: string, payload: UpsertRulesPayload): Promise<Rules> {
+  async upsertRules(projectId: string, payload: UpsertRulesPayload, expectedRevision?: string): Promise<Rules> {
     const { data } = await api.put<ApiResponse<Rules>>(
       `${base(projectId)}/rules`,
-      payload
+      payload,
+      expectedRevision === undefined ? undefined : { headers: { 'If-Match': `"${expectedRevision}"` } }
     );
     if (!data.success || !data.data) throw new Error(data.error?.message ??'Failed to save rules');
     return data.data;
   },
 
-  async deployRules(projectId: string, collection?: string): Promise<void> {
+  async deployRules(projectId: string, collection?: string, expectedRevision?: string): Promise<void> {
     const { data } = await api.post<ApiResponse<null>>(
       `${base(projectId)}/rules/deploy`,
-      { collection }
+      { collection },
+      expectedRevision === undefined ? undefined : { headers: { 'If-Match': `"${expectedRevision}"` } }
     );
     if (!data.success) throw new Error(data.error?.message ?? 'Failed to deploy rules');
   },
 
-  async deleteRules(projectId: string, collection: string): Promise<void> {
+  async deleteRules(projectId: string, collection: string, expectedRevision?: string): Promise<void> {
     const { data } = await api.delete<ApiResponse<null>>(
-      `${base(projectId)}/rules/collection/${collection}`
+      `${base(projectId)}/rules/collection/${collection}`,
+      expectedRevision === undefined ? undefined : { headers: { 'If-Match': `"${expectedRevision}"` } }
     );
     if (!data.success) throw new Error(data.error?.message ?? 'Failed to delete rules');
   },

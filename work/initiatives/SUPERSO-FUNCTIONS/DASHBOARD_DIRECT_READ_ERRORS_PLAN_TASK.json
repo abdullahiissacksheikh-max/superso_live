@@ -1,0 +1,51 @@
+{
+  "id": "IMP09-DASHBOARD-DIRECT-READ-ERRORS-PLAN",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "DG03 read-only direct ApiError correlation/readsuccess visit gap proposal; ownedtask/report only",
+  "requirements": [
+    "Actual validated ApiError RID only; preserve stringsetter/no fakeID/details",
+    "Read success/error scopedabort/alive guards incl download sideeffects",
+    "No mutation-key misuse/extraAPI/blob disclosure/held metrics/native changes",
+    "Stage exact source/test ownership afterGuidecapturefreeze"
+  ],
+  "acceptance": [
+    "Exact current catch/success/cancellation contracts mapped",
+    "Minimalsharedhook proposal ifneeded and disjoint phasedfilelist",
+    "Rootapproval before source/tests"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/DASHBOARD_DIRECT_READ_ERRORS_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/DASHBOARD_DIRECT_READ_ERRORS_PLAN.json"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:06:21.139069+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:06:21.139564+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:10:53.393617+00:00",
+      "decision": "Actualdirectcatch/readsuccess/signal/DTO gap map and minimal staged proposal submitted; no source/tests"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:20:04.820105+00:00",
+      "decision": "Rootapprovedpurefactory/localread-state/currentvisit/cleanupdesign; binerrorlimitexplicit"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:20:04.820105+00:00",
+      "decision": "Planaccepted; stagedimplementationchildren beforecode andindependentreviews required"
+    }
+  ],
+  "test_results": [],
+  "independent_reviewer": "root",
+  "next_action": "Review purecapture/readguard/staging choices, then exactsource release afterGuideQAfrozen",
+  "updated_at": "2026-12-12T16:20:04.820105+00:00",
+  "independent_review": "REVIEW-DASHBOARD-DIRECT-READ-ERRORS-PLAN.json"
+}

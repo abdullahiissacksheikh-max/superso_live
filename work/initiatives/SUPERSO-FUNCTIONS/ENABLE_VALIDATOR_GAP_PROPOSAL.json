@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-12T19:29:52.549256+00:00",
+  "status": "approval design only",
+  "scope": "Releasedcontrol/persistence/deployments symbols and source only; no heldauthority/assembly/custody/proof/workerconfig lookup",
+  "finding": "M04nativeEnableValidator remains missing in releasedservice references; nilfailsclosed. NativequalifiedActivationValidator wiring also notfound within releasedreferences (onlysyntheticassignments). No globalabsenceclaim about heldpackages.",
+  "current_source": {
+    "backend/internal/modules/functions/control/update.go": "b4d4c3da0e69175348cf3797f9f95956321f2e894a3e70e5e5fafc2ac1678d38",
+    "backend/internal/modules/functions/control/store.go": "72a17a8f2bd486165f0be385fb4a2bf9b0fec95d678f51dc520417929d6a226d",
+    "backend/internal/modules/functions/control/activation.go": "5840237b22d1b475592249f3912218c9cb6e3f129b852f13c57bbddb900c9d47",
+    "backend/internal/modules/functions/persistence/transactions.go": "cbc1b0351c62f36da4067790b56670aed0d5489d06c84a6efe809fae6d6a8f3e",
+    "backend/internal/modules/functions/deployments/contracts.go": "c6dccf63f0b882587d8f198e1146a0eb0004cd12f98edb29c70b3d25bc5c92b1"
+  },
+  "existing_contracts": {
+    "EnableValidator": "ValidateEnable(ctx,*sql.Tx,control.Principal,functionUUID,activeDeploymentUUID) error",
+    "ActivationValidator": "func(ctx,*sql.Tx,persistence.Scope,functionUUID,deploymentUUID)(revokeExisting bool,error)",
+    "M04": "10sboundedStore.Update owner/projectUPDATE\u2192functionUPDATE CAS\u2192mandatoryvalidator\u2192generation/audit/idempotency; nil/pointernil denies",
+    "M25": "control.ActivateDeployment invokes persistence.Activate; separatetransaction/pointerCAS expectsready, so cannot call it fromM04heldTX"
+  },
+  "smallest_proposal": {
+    "owned_new_files": [
+      "backend/internal/modules/functions/control/native_enable.go",
+      "backend/internal/modules/functions/control/native_enable_test.go"
+    ],
+    "existing_integration": "Root owns later qualifiedconstructor/composition assignment to Store.EnableValidator; no main/assembly edits bythisauthor",
+    "reuse": "NativeEnableValidator implements currenterroronlyinterface and invokes explicitlysupplied existingActivationValidator in actualcallerTX, with DBpointer/wiringidentity checked byrootcomposition. No parallelartifactcrypto/provider/serviceAPI invented.",
+    "SQL_guards": [
+      "Reconstruct currentnativeowner/project/env/deletionfence andfunctionactivepointer/generation/epoch underexistingproject\u2192functionlocks",
+      "Require active deployment exactsameproject/env/function/pointer andcancelnull; currentruntimequalified, verifiedchargedartifact/succeededbuild/configuration/pinnedsecrets stillusable",
+      "Snapshot onlyboundnativeauthority/provenance fields around qualificationcallback; sameTXlatecallbackmutation/deadline/revocation denies/rollbacks; no newtransaction/secondconnection/IOauthorization",
+      "Useactive state, not ready; no pointer switch/preparation/readinessjobcreation/legacyidentityadoption"
+    ],
+    "qualification_dependency": "An actualqualifiedActivationValidator implementation must beidentified/reused or separatelyimplemented in releasedscope before claimingfullnativequalification. A synthetictrue or metadataactiveflag is neverinstalled; nil/unqualifiedstill503.",
+    "revoke_result_decision": "Must notdiscard revokeExisting=true. Nonbreakingcandidate: nativeadapter applies sameTXpolicy_epoch+liveexecutioncancel fencing exactlyonce aftercurrentguard, leavinggeneration/audit/idempotency toM04. Alternativelyrootcanreleaseinterface/Store.Update decisionplumbing; reviewerfixtures wouldneedcoordinatedchanges. Chooseexplicitlybeforecode.",
+    "replay": "HistoricalM04samekeyreply staysimmutable; currentowner/projectdeleteguard before replay; replay doesnotrerunqualification/reapplyfence or reenable disabledfunction."
+  },
+  "acceptance": [
+    "NewexactnamedrealownedPG/crypto-metadatacases onlyafterexplicitcoderelease; no actualVM/guest/provider",
+    "Nil/typednil/unqualified/currentruntime/artifact/secret/policy/workerqualification deny withnorow/audit/idempotencychange",
+    "Wrongowner/project/env/function/deployment/pointer/generation/delete/archive fences; callbackmutation/currentclock/timeout negative rollback",
+    "Qualifiedcurrentpositive anddisable\u2192enable; samekeyreplay immutability/exactoncefence; true-revokedecision handledwithoutdoublecount",
+    "Useexistingapprovedcontroltestutil/migrationinvocationwithoutlookingupgenericRunner/DBdefinitions; no heldfixtures or broadsuites",
+    "Independentreviewafterauthorfreeze; host/runtime/stage acceptance separate"
+  ],
+  "not_performed": [
+    "Tests/Go/SQLexecution/API/migrations",
+    "Implementation changes",
+    "Heldsource lookup"
+  ],
+  "next": "Rootapproveexactsource/qualifiedprovider/revocationhandlingboundary; pauseforhigherpriorityFF03staticfreeze"
+}

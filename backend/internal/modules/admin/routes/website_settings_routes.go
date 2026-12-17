@@ -17,7 +17,7 @@ func RegisterWebsiteSettingsRoutes(router fiber.Router, db *database.DB, secret 
 	repo := websettings.Repository{DB: db}
 	router.Get("/website-settings/login", func(c *fiber.Ctx) error {
 		c.Set(fiber.HeaderCacheControl, "no-store")
-		result, e := repo.Public(c.Context())
+		result, e := repo.Public(c.UserContext())
 		if e != nil {
 			return response.Error(c, 503, "login presentation temporarily unavailable")
 		}
@@ -26,7 +26,7 @@ func RegisterWebsiteSettingsRoutes(router fiber.Router, db *database.DB, secret 
 	admin := router.Group("/admin/website-settings", middleware.JWTProtected(secret), middleware.SuperAdminOnly)
 	admin.Get("/", func(c *fiber.Ctx) error {
 		c.Set(fiber.HeaderCacheControl, "no-store")
-		w, e := repo.Get(c.Context())
+		w, e := repo.Get(c.UserContext())
 		if e != nil {
 			return response.Error(c, 503, "website settings temporarily unavailable")
 		}
@@ -63,7 +63,7 @@ func websiteSettingsMutation(repo websettings.Repository, operation websettings.
 		} else if req.Settings != nil {
 			return response.Error(c, 400, "this operation does not accept settings")
 		}
-		w, e := repo.Update(c.Context(), operation, req.Revision, req.Settings)
+		w, e := repo.Update(c.UserContext(), operation, req.Revision, req.Settings)
 		switch {
 		case errors.Is(e, websettings.ErrRevision), errors.Is(e, websettings.ErrNoPrevious):
 			return response.CodedError(c, 409, "SETTINGS_CONFLICT", e.Error())

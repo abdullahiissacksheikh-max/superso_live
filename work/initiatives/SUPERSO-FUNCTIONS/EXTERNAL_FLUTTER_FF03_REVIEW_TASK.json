@@ -1,0 +1,21 @@
+{
+  "id": "REVIEW-EXTERNAL-FLUTTER-FF03-STATIC",
+  "status": "approval",
+  "scope": "Independentstatic strongeridentitycorrection review only",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T19:35:55.158713+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T19:35:55.158713+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T19:35:55.158713+00:00",
+      "decision": "StaticFF03PASSED23authoredNOTRUN; exactinverse/preservation/APIpins; rootownslifecycle/anyexecutionrelease"
+    }
+  ],
+  "report": "REVIEW-EXTERNAL-FLUTTER-FF03-STATIC.json"
+}

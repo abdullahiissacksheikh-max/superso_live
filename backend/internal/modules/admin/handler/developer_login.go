@@ -8,7 +8,7 @@ import (
 )
 
 func (h *DeveloperHandler) DeveloperLoginPolicy(c *fiber.Ctx) error {
-	p, err := repository.ReadDeveloperLoginPolicy(c.Context(), h.db)
+	p, err := repository.ReadDeveloperLoginPolicy(c.UserContext(), h.db)
 	if err != nil {
 		return response.Error(c, 503, "Developer login setting unavailable")
 	}
@@ -26,7 +26,7 @@ func (h *DeveloperHandler) UpdateDeveloperLoginPolicy(c *fiber.Ctx) error {
 	if !ok {
 		return response.Error(c, 401, "Authentication required")
 	}
-	p, err := repository.SetDeveloperLoginPolicy(c.Context(), h.db, actor, *req.Enabled)
+	p, err := repository.SetDeveloperLoginPolicy(c.UserContext(), h.db, actor, *req.Enabled)
 	if err != nil {
 		return response.Error(c, 503, "Developer login setting could not be saved")
 	}

@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-12-11T16:53:41.407711+00:00",
+  "kind": "Local regression harness targeting defect; corrected before further restore rehearsal",
+  "scope": "No Production SSH or credentials involved. Full Functions acceptance not claimed.",
+  "initial_attempts": [
+    {
+      "result": "494pass,1skip,25fail",
+      "causes": "API-only OS network sandbox blocks tests that spawn own Unix-socket PostgreSQL; legacy DSN guards require /tmp and explicit database name prefixes"
+    },
+    {
+      "result": "558pass,1skip,1fail (AuthVNextUpgradeFromPre015)",
+      "cause": "Restore test invokes createdb/pg_dump/pg_restore with -h /tmp but no -p, relying on PGPORT; harness initially omitted PGPORT while owning a random-port cluster"
+    }
+  ],
+  "risk": "CLI children could connect to existing /tmp PostgreSQL default5432. That socket is present. Exact default-cluster effects were not inspected; no authorization to query/alter another mission database was inferred. Test uses a new random restore DB name, refuses existing database creation, and defers drop after successful create; upgrade migration only runs after dump+restore. Original raw failure output was not retained to avoid payload logging.",
+  "correction": "test_env now explicitly PGHOST=/tmp,PGPORT=owned random port,PGUSER=postgres; each legacy selector uses guard-compatible unique DB name. New cluster socket permissions0700. API processes remain localhost-sandboxed; native tests use canonical command in clean environment.",
+  "current_status": "Targeted upgrade/backup/restore test PASS1; both metadata stages PASS34 with binary994af526...; full current regression remains pending",
+  "history_preserved": true,
+  "additional_private_fixture_issue": "Nested Functions fixtures sanitized PG environment for initdb/CLI but pgx URL omitted port; inherited outer PGPORT caused no-such-socket within own private directory. Root now supplies explicit5432/user/socket/service-empty/passfile-empty/password-empty/options-empty and added adversarial PG env test. No alternate target socket used in this issue.",
+  "next_action": "Complete targeted guard verification, then rerun stable fixture suite after current author slices freeze"
+}

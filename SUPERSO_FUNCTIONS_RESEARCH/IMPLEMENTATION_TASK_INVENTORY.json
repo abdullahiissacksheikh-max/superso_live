@@ -1,0 +1,350 @@
+[
+  {
+    "id": "IMP01",
+    "title": "Approve architecture, scope and operating model",
+    "status": "in-progress",
+    "objective": "Approve architecture, scope and operating model",
+    "scope": "Research19/20 + owner decision record",
+    "dependencies": [],
+    "source_modules": "Research19/20 + owner decision record",
+    "database": "None",
+    "api": "Approve first-release endpoint subset",
+    "sdk": "Approve additive module plan",
+    "dashboard": "Approve existing-token integration",
+    "security": "Resolve D02/Q01\u2013Q05; name independent reviewers",
+    "tests": "Static21 review",
+    "acceptance": "Owner records choices/limits/retention, operator and funding; no silent approval",
+    "rollback": "Keep Functions disabled; revise proposal",
+    "approvals": "Owner architecture approval in a separate implementation mission"
+  },
+  {
+    "id": "IMP02",
+    "title": "Schema and tenant-aware control plane",
+    "status": "in-progress",
+    "objective": "Schema and tenant-aware control plane",
+    "scope": "backend/internal/modules/functions/{model,dto,repository,service,handler,routes,migrations}; future main registration",
+    "dependencies": [
+      "IMP01"
+    ],
+    "source_modules": "backend/internal/modules/functions/{model,dto,repository,service,handler,routes,migrations}; future main registration",
+    "database": "Core31 entities subset with dependencies from08",
+    "api": "M01\u2013M12,M19\u2013M23,M48\u2013M60 except worker-dependent mutations return unavailable",
+    "sdk": "None yet",
+    "dashboard": "None yet",
+    "security": "Owner/ancestor/env guards; safe project relabel/delete integration",
+    "tests": "T-UNIT,T-DB,T-AUTH,T-TENANT",
+    "acceptance": "Fresh/upgrade fixtures pass; no source changes outside approved integration scope; all mutations audited",
+    "rollback": "Disable Functions route flag; preserve additive tables; no down-migration deletion",
+    "approvals": "Owner approves migration application to disposable target; shared-stage application separately"
+  },
+  {
+    "id": "IMP03",
+    "title": "Private artifact and secret services",
+    "status": "in-progress",
+    "objective": "Private artifact and secret services",
+    "scope": "functions artifact gateway, vault resolver, signing service and backup tooling",
+    "dependencies": [
+      "IMP02"
+    ],
+    "source_modules": "functions artifact gateway, vault resolver, signing service and backup tooling",
+    "database": "objects,secrets,secret_versions,secret_refs; encrypted key metadata",
+    "api": "M09,M48\u2013M54,M62; W05\u2013W08,W11",
+    "sdk": "No client secret reads",
+    "dashboard": "Write-only secret workflow later",
+    "security": "Dedicated keys, scoped streams, archive validation, signature/digest verification",
+    "tests": "T-SEC,T-BUILD,T-RECOVERY",
+    "acceptance": "Wrong tenant/digest/lease fails; secret value never persisted in logs/artifacts; restore preserves revocation",
+    "rollback": "Deny new object/secret operations; quarantine uncertain uploads",
+    "approvals": "Owner approves key custody, backup/retention and storage backing"
+  },
+  {
+    "id": "IMP04",
+    "title": "Worker identity and runtime isolation infrastructure",
+    "status": "in-progress",
+    "objective": "Worker identity and runtime isolation infrastructure",
+    "scope": "new private worker-control executable, builder and runner supervisor skeletons, deployment templates",
+    "dependencies": [
+      "IMP01",
+      "IMP03"
+    ],
+    "source_modules": "new private worker-control executable, builder and runner supervisor skeletons, deployment templates",
+    "database": "workers + lease fields/jobs",
+    "api": "W01\u2013W04,W10\u2013W12 guarded private listener",
+    "sdk": "None",
+    "dashboard": "No public runtime advertised yet",
+    "security": "MicroVM qualification; cert/pool isolation; guest host-denial tests",
+    "tests": "T-ISOLATION,T-SEC,T-RESOURCE,T-NETWORK",
+    "acceptance": "Independent review verifies controls on approved host; no public routing to worker APIs",
+    "rollback": "Stop pools, revoke worker certs/epochs, disable admissions",
+    "approvals": "Owner infrastructure/security approval and independent security reviewer"
+  },
+  {
+    "id": "IMP05",
+    "title": "Node and TypeScript build engine",
+    "status": "in-progress",
+    "objective": "Node and TypeScript build engine",
+    "scope": "runtime registry/node adapters, isolated builder, artifact attestation",
+    "dependencies": [
+      "IMP02",
+      "IMP03",
+      "IMP04"
+    ],
+    "source_modules": "runtime registry/node adapters, isolated builder, artifact attestation",
+    "database": "sources,builds,versions,jobs,logs",
+    "api": "M13\u2013M20,W05\u2013W08",
+    "sdk": "None",
+    "dashboard": "Build API ready for later UI",
+    "security": "No user scripts/native deps; registry proxy; immutable signed artifacts",
+    "tests": "T-BUILD,T-RUNTIME,T-LANG-JAVASCRIPT,T-LANG-TYPESCRIPT (build portion)",
+    "acceptance": "Locked isolated build creates verifiable version; bad dependencies fail safely",
+    "rollback": "Disable runtime/build admissions; retain last valid versions",
+    "approvals": "Runtime digest qualification review"
+  },
+  {
+    "id": "IMP06",
+    "title": "Deployment and rollback engine",
+    "status": "in-progress",
+    "objective": "Deployment and rollback engine",
+    "scope": "deployment service, readiness jobs, activation CAS and reconciler",
+    "dependencies": [
+      "IMP05"
+    ],
+    "source_modules": "deployment service, readiness jobs, activation CAS and reconciler",
+    "database": "deployments,configurations,active pointers and audit",
+    "api": "M24\u2013M31,M61",
+    "sdk": "None",
+    "dashboard": "Prepare/activate/rollback contract",
+    "security": "Readiness has no real service secrets; revoked digest/config rejected",
+    "tests": "T-DEPLOY,T-ROLLBACK,T-CONCURRENCY",
+    "acceptance": "Failed readiness leaves active deployment; one generation wins; rollback revalidates",
+    "rollback": "Feature flag prevents activation; reactivate known safe retained deployment",
+    "approvals": "Owner approves deployment behavior; no production activation yet"
+  },
+  {
+    "id": "IMP07",
+    "title": "Execution, broker and recovery engine",
+    "status": "in-progress",
+    "objective": "Execution, broker and recovery engine",
+    "scope": "admission scheduler, execution supervisor, broker adapters, lease reconciler",
+    "dependencies": [
+      "IMP06"
+    ],
+    "source_modules": "admission scheduler, execution supervisor, broker adapters, lease reconciler",
+    "database": "executions,attempts,jobs,reservations,usage,service_operations,dead_letters,idempotency",
+    "api": "M32\u2013M38,A01\u2013A04,W01\u2013W04,W09\u2013W12",
+    "sdk": "Wire fixtures stable for both clients",
+    "dashboard": "Execution states ready for later UI",
+    "security": "Exact scopes; actor filtering; epoch checks; limited DB/storage/realtime grants",
+    "tests": "T-INTEGRATION,T-CRASH,T-CANCEL,T-RETRY,T-TIMEOUT,T-RESOURCE",
+    "acceptance": "Durable202; correct200/202; stale leases fail; uncertain effects not blindly repeated; bounded fair queues",
+    "rollback": "Stop admissions, revoke capabilities, drain/kill; preserve metadata for reconciliation",
+    "approvals": "Security review of principal/broker scopes before enabled adapters"
+  },
+  {
+    "id": "IMP08",
+    "title": "Public API contract and existing-service integration",
+    "status": "in-progress",
+    "objective": "Public API contract and existing-service integration",
+    "scope": "functions routes + apikey validator/policy/types; project lifecycle hooks",
+    "dependencies": [
+      "IMP07"
+    ],
+    "source_modules": "functions routes + apikey validator/policy/types; project lifecycle hooks",
+    "database": "Outbox deferred; lifecycle drain references",
+    "api": "All first-release M/A/W inventory; H and later trigger APIs unavailable",
+    "sdk": "Contract fixtures for five methods",
+    "dashboard": "API client types generated/reviewed",
+    "security": "CSRF/origin and exact-scope compatibility; default-deny legacy keys",
+    "tests": "All first-release T-API-*,T-AUTH,T-TENANT,T-COMPAT,T-REG-*",
+    "acceptance": "Approved OpenAPI parity, full auth matrix, legacy services unchanged",
+    "rollback": "Disable Functions routes; preserve original key hierarchy and old wire contracts",
+    "approvals": "Owner approves explicit additive scopes and API contract"
+  },
+  {
+    "id": "IMP09",
+    "title": "Dashboard integration",
+    "status": "in-progress",
+    "objective": "Dashboard integration",
+    "scope": "frontend pages/projects/functions, components/functions, services/functions.service.ts; future ProjectLayout/router edits",
+    "dependencies": [
+      "IMP08"
+    ],
+    "source_modules": "frontend pages/projects/functions, components/functions, services/functions.service.ts; future ProjectLayout/router edits",
+    "database": "None",
+    "api": "M01\u2013M62 per UI matrix; later capabilities disabled",
+    "sdk": "No SDK dependency",
+    "dashboard": "UI01\u2013UI20; no fake trigger success",
+    "security": "No secrets in cache; hostile text escaped; server ownership authoritative",
+    "tests": "T-UI,T-E2E dashboard portion",
+    "acceptance": "Every screen/state/keyboard/theme/narrow view verified; mutations match backend state",
+    "rollback": "Hide Functions navigation/route flag without altering existing services",
+    "approvals": "Owner UX review of concrete preview"
+  },
+  {
+    "id": "IMP10",
+    "title": "npm integration",
+    "status": "in-progress",
+    "objective": "npm integration",
+    "scope": "supersosdk/src/functions, root index and additive transport fixes",
+    "dependencies": [
+      "IMP08"
+    ],
+    "source_modules": "supersosdk/src/functions, root index and additive transport fixes",
+    "database": "None",
+    "api": "A01\u2013A04",
+    "sdk": "Five methods in10; type exports/docs/examples",
+    "dashboard": "No direct effect",
+    "security": "No management/internal surfaces; signal+timeout compose",
+    "tests": "T-NPM,T-COMPAT",
+    "acceptance": "Five exact mappings build/typecheck/test/package dry-run; no publication",
+    "rollback": "Revert optional module release; keep API backward compatible",
+    "approvals": "Owner package release approval separately"
+  },
+  {
+    "id": "IMP11",
+    "title": "Flutter integration",
+    "status": "in-progress",
+    "objective": "Flutter integration",
+    "scope": "superso_flutter_sdk/lib/src/functions and root exports",
+    "dependencies": [
+      "IMP08"
+    ],
+    "source_modules": "superso_flutter_sdk/lib/src/functions and root exports",
+    "database": "None",
+    "api": "A01\u2013A04",
+    "sdk": "Five methods in11, decoders and Future models",
+    "dashboard": "No direct effect",
+    "security": "Public scopes only; explicit cancellation distinction",
+    "tests": "T-FLUTTER,T-COMPAT",
+    "acceptance": "Mobile/web/desktop builds and wire fixtures pass; existing clients unchanged",
+    "rollback": "Revert optional module release; keep API backward compatible",
+    "approvals": "Owner package release approval separately"
+  },
+  {
+    "id": "IMP12",
+    "title": "Observability, quotas and operational readiness",
+    "status": "in-progress",
+    "objective": "Observability, quotas and operational readiness",
+    "scope": "functions metering/logging/reconciler and operator dashboards/runbooks",
+    "dependencies": [
+      "IMP07"
+    ],
+    "source_modules": "functions metering/logging/reconciler and operator dashboards/runbooks",
+    "database": "logs,usage_daily,audit,quotas,operations,cleanup",
+    "api": "M30,M31,M55\u2013M61,W03",
+    "sdk": "Safe status/errors only",
+    "dashboard": "Metrics,usage,audit and incomplete logs",
+    "security": "Bounded logs/redaction; backup revocation consistency",
+    "tests": "T-PERFORMANCE,T-CONCURRENCY,T-RECOVERY,T-RESOURCE",
+    "acceptance": "Measured pool capacity, approved budgets/alarms, restore rehearsal and teardown evidence",
+    "rollback": "Lower ceilings/stop admission; retain audit and active artifacts",
+    "approvals": "Owner/operator signs measured limits and incident ownership"
+  },
+  {
+    "id": "IMP13",
+    "title": "Independent security and end-to-end QA",
+    "status": "in-progress",
+    "objective": "Independent security and end-to-end QA",
+    "scope": "Isolated acceptance fixtures; no feature expansion",
+    "dependencies": [
+      "IMP09",
+      "IMP10",
+      "IMP11",
+      "IMP12"
+    ],
+    "source_modules": "Isolated acceptance fixtures; no feature expansion",
+    "database": "Verification fixtures only",
+    "api": "All first-release endpoints",
+    "sdk": "Both clients against same release candidate",
+    "dashboard": "Real browser candidate preview",
+    "security": "Independent SEC01\u2013SEC12 review",
+    "tests": "T-SEC,T-ISOLATION,T-E2E,T-REG-*,all required cases",
+    "acceptance": "Independent report with exact candidate digests; zero unresolved critical/high defects; all mandatory criteria evidenced",
+    "rollback": "Return candidate to implementation; no release",
+    "approvals": "Independent reviewer sign-off; no fabricated evidence"
+  },
+  {
+    "id": "IMP14",
+    "title": "Controlled first release",
+    "status": "pending",
+    "objective": "Controlled first release",
+    "scope": "Release manifest, signed artifacts, staged rollout/rollback runbook",
+    "dependencies": [
+      "IMP13"
+    ],
+    "source_modules": "Release manifest, signed artifacts, staged rollout/rollback runbook",
+    "database": "Approved additive migrations after restore/preflight",
+    "api": "Only qualified first-release capabilities exposed",
+    "sdk": "Owner-approved package versions/publication",
+    "dashboard": "Owner-approved feature flag rollout",
+    "security": "Kill switch, operator response and public boundary approved",
+    "tests": "Controlled isolated-stage acceptance then authorized rollout evidence",
+    "acceptance": "Explicit release authorization and measured stage acceptance; release manifest matches tested digests",
+    "rollback": "Stop admissions, revoke affected grants; restore known safe artifact pointer; no destructive down migrations",
+    "approvals": "Separate owner authorization for shared data migration, deployment and each publication"
+  },
+  {
+    "id": "IMP15",
+    "title": "Additional Go/Python/Dart runtimes",
+    "status": "in-progress",
+    "objective": "Additional Go/Python/Dart runtimes",
+    "scope": "Runtime adapters/toolchains and dependency profiles in05",
+    "dependencies": [
+      "IMP07",
+      "IMP12"
+    ],
+    "source_modules": "Runtime adapters/toolchains and dependency profiles in05",
+    "database": "Runtime registry definitions only",
+    "api": "No public API redesign",
+    "sdk": "Existing generic clients unchanged",
+    "dashboard": "Runtime picker lists only newly qualified definitions",
+    "security": "Native ABI/hook restrictions; per-image isolation requalification",
+    "tests": "T-RUNTIME,T-LANG-GO,T-LANG-PYTHON,T-LANG-DART,T-ISOLATION",
+    "acceptance": "Each runtime independently passes full lifecycle and negative/security cases before list enablement",
+    "rollback": "Disable new runtime digest; retain prior deployment metadata",
+    "approvals": "Owner runtime enablement after qualification; can run before IMP14 if included in release scope"
+  },
+  {
+    "id": "IMP16",
+    "title": "Durable event, schedule and signed HTTP triggers",
+    "status": "in-progress",
+    "objective": "Durable event, schedule and signed HTTP triggers",
+    "scope": "producer transaction outbox hooks per service, dispatcher, scheduler, signed ingress",
+    "dependencies": [
+      "IMP08",
+      "IMP12"
+    ],
+    "source_modules": "producer transaction outbox hooks per service, dispatcher, scheduler, signed ingress",
+    "database": "triggers,schedules,deliveries,outbox and deadletters; semantic producer transaction integration",
+    "api": "M39\u2013M47,H01",
+    "sdk": "Public five methods unchanged",
+    "dashboard": "Enable UI12/UI13 only with qualified producer",
+    "security": "Signature/replay/recursion and paid-effect safeguards",
+    "tests": "T-DUPLICATE,T-NETWORK,T-RETRY,T-REG-*,later T-API-*",
+    "acceptance": "Producer crash atomicity; at-least-once/dedup/DST semantics evidenced; no claim every service automatically compatible",
+    "rollback": "Disable triggers/scheduler ingress, retain outbox for audited reconciliation",
+    "approvals": "Owner approves each producer extension; independent event/security review"
+  },
+  {
+    "id": "IMP17",
+    "title": "Final full-platform acceptance and handover",
+    "status": "pending",
+    "objective": "Prove complete Functions scope after initial release, all five languages and triggers",
+    "scope": "Final candidate, isolated full-stack qualification, independent review, complete operator/SDK/dashboard handover",
+    "dependencies": [
+      "IMP14",
+      "IMP15",
+      "IMP16"
+    ],
+    "source_modules": "Future acceptance runners and docs; all implemented integration modules",
+    "database": "Fresh+upgrade+restore tests of all31 entities and every constraint; no unapproved shared migration",
+    "api": "All79 operations including later trigger paths; exact method/path/ID parity",
+    "sdk": "Both5-method clients against all5 language runtime adapters",
+    "dashboard": "All20 workflows and7states, including live trigger/schedule controls",
+    "security": "Requalify hostile isolation, lease/broker/secret controls and all producer/egress boundaries",
+    "tests": "ALL test inventory cases including T-PLATFORM-FULL, all language, trigger, regression and operations cases",
+    "acceptance": "Every final-scope case passes against exact candidate digests; independent security+QA sign-off; all5 languages and authenticated HTTP/manual/sync/async/event/schedule flows; no unresolved mandatory criteria; first-release flag alone is insufficient",
+    "rollback": "Disable new triggers/runtime digests and admissions; retain tested safe deployment; reconcile uncertain effects; no destructive down-migration",
+    "approvals": "Independent final platform acceptance; separate owner authorization for any deployment, publication, infrastructure spend or shared migration"
+  }
+]

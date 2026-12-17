@@ -1,0 +1,5 @@
+{"Time": "2026-12-17T02:17:21.718734+03:00", "Package": "superso.io/core/cmd/api", "Test": "TestWorkerPolicyDefaultsPreserveAll", "Action": "pass", "Elapsed": 0}
+{"Time": "2026-12-17T02:17:21.718795+03:00", "Package": "superso.io/core/cmd/api", "Test": "TestWorkerPolicyIndependentSelection", "Action": "pass", "Elapsed": 0}
+{"Time": "2026-12-17T02:17:21.718855+03:00", "Package": "superso.io/core/cmd/api", "Test": "TestWorkerPolicyRejectsUnsafeSelection", "Action": "pass", "Elapsed": 0}
+{"Time": "2026-12-17T02:17:21.720855+03:00", "Package": "superso.io/core/cmd/api", "Test": "TestDatabaseReadiness", "Action": "pass", "Elapsed": 0}
+{"Time": "2026-12-17T02:17:22.728945+03:00", "Package": "superso.io/core/cmd/api", "Action": "pass", "Elapsed": 1.621}

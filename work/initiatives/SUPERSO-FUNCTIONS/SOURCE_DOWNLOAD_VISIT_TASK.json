@@ -1,0 +1,134 @@
+{
+  "id": "IMP09-DG03-SOURCE-DOWNLOAD-VISIT",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": [
+    "LifecyclePanels.tsx SourcesPanel.download/controller/readpresentation only",
+    "NEWsource-download-visit.test.tsx"
+  ],
+  "requirements": [
+    "UseexistingdownloadSourceAbortSignal/currentrowancestry, actualroutervisit+p/f/env+latestsequence/aliveguards forsuccessanderror",
+    "No wholeSourceEditorremount/reset, no sourceZIPpackaging/hash/upload/build/handoff mutationchange",
+    "OwnobjectURLcurrent-only click andfinallyrevoke, no Blobbytes/text/preview/log/digest inspection",
+    "PurecaptureProblem onlyactualApiErrorRID; rawAxiosBlobgapnotfixedhere, no headers/bodyfallback, no mutationrun/keyforreads"
+  ],
+  "acceptance": [
+    "MeaningfulmockBlobURL/anchor/AbortSignal/invalidrow/A-B-A/late/samepath/unmount/throwcleanupcases",
+    "FreshappropriateUI/appTS/sourcefreeze/inversepreservation proof andindependentreview",
+    "No actualbrowser/HTTP/OSdownload/provider/heldwork"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:36:35.409689+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:42:42.665881+00:00",
+      "decision": "Mirrorplan checkpoint submitted; rootconfirmedexactStageBsource release afterStageA144capturefreeze"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:48:53.377927+00:00",
+      "decision": "12new+130affectedmocked=142PASS0fail/skip;appTSexit0;inverseoriginal/protectedproofgreen;sourcefrozen pendingindependentreview"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:05:17.407109+00:00",
+      "decision": "Independent162mocked/appTS review passed exact frozen Stage B; no actual download/stage claim"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:05:17.407109+00:00",
+      "decision": "Independent162mocked/appTS review passed exact frozen Stage B; no actual download/stage claim"
+    }
+  ],
+  "next_action": "Bounded download software accepted; actual browser/OS download and whole dashboard acceptance remain open",
+  "updated_at": "2026-12-12T17:05:17.407109+00:00",
+  "independent_reviewer": "result_delivery",
+  "test_results": [
+    {
+      "capture": ".run/functions/source-download-visit-author/new-tests-final.tap",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/create-guidance.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/direct-error-correlation.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/source-download-visit-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-final.tsbuildinfo"
+    }
+  ],
+  "independent_review": "SOURCE_DOWNLOAD_VISIT_INDEPENDENT_REVIEW.json"
+}

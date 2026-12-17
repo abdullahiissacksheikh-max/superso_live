@@ -32,7 +32,7 @@ func (h *Handlers) Join(c *fiber.Ctx) error {
 	if surface(c) == SurfaceAdmin {
 		return fail(c, mediaerr.New(mediaerr.CodeForbidden, "dashboard admins do not join sessions"))
 	}
-	res, err := h.svcs.Join(c.Context(), projectID(c), session(c), service.JoinInput{
+	res, err := h.svcs.Join(c.UserContext(), projectID(c), session(c), service.JoinInput{
 		UserID: userID(c), DisplayName: req.DisplayName, Password: req.Password, JoinToken: req.JoinToken,
 		ParticipantToken: req.ParticipantToken,
 		Client:           clientOf(c, req.Platform, req.SDKVersion, req.AppVersion, req.NetworkType),
@@ -44,7 +44,7 @@ func (h *Handlers) Join(c *fiber.Ctx) error {
 		Participant:      dto.ToParticipant(res.Participant, res.Session.HostParticipantID, false),
 		ParticipantToken: res.Token, ExpiresAt: res.TokenExpiry, Admission: "admitted",
 		BreakoutRoomID: res.BreakoutID,
-		ICEServers:     service.ICEServersFor(res.Settings), MediaConstraints: service.ConstraintsFor(res.Settings),
+		ICEServers:     service.ExpiringICEServersFor(res.Settings, res.Participant.ID), MediaConstraints: service.ConstraintsFor(res.Settings),
 		SignalURL: "/v1/media/signal",
 	}
 	if res.Waiting {
@@ -59,7 +59,7 @@ func (h *Handlers) Join(c *fiber.Ctx) error {
 
 // Leave records an immediate, explicit leave.
 func (h *Handlers) Leave(c *fiber.Ctx) error {
-	if err := h.svcs.Leave(c.Context(), session(c), participant(c)); err != nil {
+	if err := h.svcs.Leave(c.UserContext(), session(c), participant(c)); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "left the session", nil)
@@ -68,7 +68,7 @@ func (h *Handlers) Leave(c *fiber.Ctx) error {
 func (h *Handlers) ListSessionParticipants(c *fiber.Ctx) error {
 	limit, offset := page(c, 50)
 	f := participantFilter(c)
-	ps, total, err := h.svcs.ListParticipants(c.Context(), session(c).ID, f, limit, offset)
+	ps, total, err := h.svcs.ListParticipants(c.UserContext(), session(c).ID, f, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -96,7 +96,7 @@ func participantFilter(c *fiber.Ctx) repository.ParticipantFilter {
 func (h *Handlers) ListProjectParticipants(c *fiber.Ctx) error {
 	limit, offset := page(c, 50)
 	f := participantFilter(c)
-	ps, total, err := h.svcs.ListProjectParticipants(c.Context(), projectID(c), f, limit, offset)
+	ps, total, err := h.svcs.ListProjectParticipants(c.UserContext(), projectID(c), f, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -108,7 +108,7 @@ func (h *Handlers) ParticipantDetail(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	p, tracks, sess, err := h.svcs.ParticipantDetail(c.Context(), projectID(c), pid)
+	p, tracks, sess, err := h.svcs.ParticipantDetail(c.UserContext(), projectID(c), pid)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -121,7 +121,7 @@ func (h *Handlers) ParticipantDetail(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) ActiveSpeakers(c *fiber.Ctx) error {
-	ps, err := h.svcs.ActiveSpeakers(c.Context(), session(c).ID)
+	ps, err := h.svcs.ActiveSpeakers(c.UserContext(), session(c).ID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -130,7 +130,7 @@ func (h *Handlers) ActiveSpeakers(c *fiber.Ctx) error {
 
 func (h *Handlers) Timeline(c *fiber.Ctx) error {
 	limit, offset := page(c, 200)
-	evs, total, err := h.svcs.Timeline(c.Context(), session(c).ID, limit, offset)
+	evs, total, err := h.svcs.Timeline(c.UserContext(), session(c).ID, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -142,7 +142,7 @@ func (h *Handlers) Timeline(c *fiber.Ctx) error {
 
 func (h *Handlers) Tracks(c *fiber.Ctx) error {
 	limit, offset := page(c, 50)
-	ts, total, err := h.svcs.Tracks(c.Context(), session(c).ID, limit, offset)
+	ts, total, err := h.svcs.Tracks(c.UserContext(), session(c).ID, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -157,7 +157,7 @@ func (h *Handlers) MediaState(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	p, err := h.svcs.UpdateMediaState(c.Context(), session(c), participant(c), &req)
+	p, err := h.svcs.UpdateMediaState(c.UserContext(), session(c), participant(c), &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -175,7 +175,7 @@ func (h *Handlers) Telemetry(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	p, _, sess, err := h.svcs.ParticipantDetail(c.Context(), projectID(c), pid)
+	p, _, sess, err := h.svcs.ParticipantDetail(c.UserContext(), projectID(c), pid)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -189,7 +189,7 @@ func (h *Handlers) Telemetry(c *fiber.Ctx) error {
 			return fail(c, mediaerr.New(mediaerr.CodeParticipantMismatch, "telemetry can only be reported by the participant itself"))
 		}
 	}
-	out, err := h.svcs.UpdateTelemetry(c.Context(), p, &req)
+	out, err := h.svcs.UpdateTelemetry(c.UserContext(), p, &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -204,14 +204,15 @@ func (h *Handlers) Telemetry(c *fiber.Ctx) error {
 func (h *Handlers) Moderate(action string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		var req struct {
-			Reason string              `json:"reason"`
-			Role   model.ClassroomRole `json:"role"`
+			Reason                string              `json:"reason"`
+			Role                  model.ClassroomRole `json:"role"`
+			StageGrantDurationSec int                 `json:"stage_grant_duration_sec"`
 		}
 		if err := body(c, &req); err != nil {
 			return fail(c, err)
 		}
 		sess := session(c)
-		p, err := h.svcs.Moderate(c.Context(), actor(c), sess, participant(c), action, service.ModerationInput{Reason: req.Reason, Role: req.Role})
+		p, err := h.svcs.Moderate(c.UserContext(), actor(c), sess, participant(c), action, service.ModerationInput{Reason: req.Reason, Role: req.Role, StageGrantDurationSec: req.StageGrantDurationSec})
 		if err != nil {
 			return fail(c, err)
 		}
@@ -229,11 +230,14 @@ func (h *Handlers) Self(action string) fiber.Handler {
 			return fail(c, err)
 		}
 		sess := session(c)
-		res, err := h.svcs.SelfService(c.Context(), sess, participant(c), action, service.SelfInput{Reason: req.Reason, RequestType: req.RequestType})
+		res, err := h.svcs.SelfService(c.UserContext(), sess, participant(c), action, service.SelfInput{Reason: req.Reason, RequestType: req.RequestType})
 		if err != nil {
 			return fail(c, err)
 		}
-		out := fiber.Map{"participant": dto.ToParticipant(res.Participant, sess.HostParticipantID, private(c))}
+		out := fiber.Map{}
+		if res.Participant != nil {
+			out["participant"] = dto.ToParticipant(res.Participant, sess.HostParticipantID, private(c))
+		}
 		if res.Request != nil {
 			out["request"] = res.Request
 		}
@@ -242,7 +246,7 @@ func (h *Handlers) Self(action string) fiber.Handler {
 }
 
 func (h *Handlers) PendingRequests(c *fiber.Ctx) error {
-	rs, err := h.svcs.PendingRequests(c.Context(), session(c).ID)
+	rs, err := h.svcs.PendingRequests(c.UserContext(), session(c).ID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -254,7 +258,7 @@ func (h *Handlers) PendingRequests(c *fiber.Ctx) error {
 
 func (h *Handlers) PermissionAudit(c *fiber.Ctx) error {
 	limit, offset := page(c, 50)
-	rs, total, err := h.svcs.PermissionAudit(c.Context(), session(c).ID, limit, offset)
+	rs, total, err := h.svcs.PermissionAudit(c.UserContext(), session(c).ID, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}

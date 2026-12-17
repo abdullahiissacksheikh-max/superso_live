@@ -1,0 +1,52 @@
+{
+  "task": "IMP09-OBSERVED-RAW-ERROR-CORRELATION",
+  "author": "result_delivery",
+  "status": "approval",
+  "run": ".run/functions/observed-raw-error-author-mh83y02q",
+  "files": {
+    "frontend/src/services/api.ts": "32c4e053a7e81594be017b777d950cddc4c97f15ec430b775dd08e213e3319ee",
+    "frontend/src/components/functions/shared.tsx": "0006362e8382aeed9ce09d8f663f2257e0ddeaa6015f1bfa2fede35d635e9176",
+    "frontend/tests/api-client/observed-raw-error.test.mjs": "8eb9081fde5fb55e05a1e394ebbed63c26728cec870b3c70bb2a290e2ba869aa",
+    "frontend/tests/api-client/observed-raw-error-display.test.tsx": "c418a5fa70ccfeb78139eb6b262e15253a5436d001c1afd0c64b43b4393b9b63"
+  },
+  "implementation": {
+    "getter": "requestIdForError(unknown)",
+    "store": "module-private WeakMap<object,string> only",
+    "source": "Existing validated response-header helper on otherwise-unwrapped Axios rejection; no body fallback",
+    "clearing": "Identity deleted at every rejection interceptor entry, including no-response or wrapped reuse",
+    "preservation": "No error/body/config mutation, cloning, new property, message/status/auth/guard/idempotency changes; exact old API/shared reconstructed by removing only additions",
+    "optional_failure": "Header snapshot failure swallowed; original rejection retained"
+  },
+  "checks": {
+    "new_actual_inmemory_transport": 10,
+    "new_actual_transport_plus_mocked_UI": 4,
+    "existing_inmemory_transport": 17,
+    "finite_shared_direct_display_mocks": 38,
+    "total_distinct_pass": 69,
+    "fail": 0,
+    "skip": 0,
+    "source_unchanged_during_final_capture": true
+  },
+  "failure_history": [
+    {
+      "capture": "new-transport.tap",
+      "pass": 8,
+      "fail": 2,
+      "cause": "Author test assumed numeric42 and surrounding spaces were not normalized by Axios. Actual visible adapter header strings42/trimmedlabel are correct. Fixture-only correction adds direct component cases; no product fix.",
+      "initial_fixture": "observed-raw-error.initial.mjs",
+      "corrected_capture": "new-transport-corrected.tap"
+    }
+  ],
+  "typecheck": {
+    "status": "HELD",
+    "reason": "Root DG10 correction collection55076 unknown abort; no wholeappTS or substitute analyzer run"
+  },
+  "exclusions": [
+    "DG10/Operations/removal/corrected-source verification",
+    "WholeappTS and held gates",
+    "api.test.mjs realHTTP server",
+    "Native/backend/browser/network/provider/SDK/Flutter"
+  ],
+  "review_required": "Root independent review; author does not selfapprove",
+  "freeze_sha256": "6391444b2bb4f1e37c28f499a790ea051b01119f88ce4f514a8120f2bdcdade4"
+}

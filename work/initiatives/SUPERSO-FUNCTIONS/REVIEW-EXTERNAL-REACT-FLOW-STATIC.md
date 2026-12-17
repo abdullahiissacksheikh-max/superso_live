@@ -1,0 +1,47 @@
+# External React Functions flow static independent review
+
+Outcome: one static correctness finding requiring root decision/correction before execution release. Reviewer result_delivery did not author App/main/tests/README. **No tests, compilers, SDK module/constructor/method, build, helper, browser, API or network action executed.** Fifteen component cases are authored only, not passed evidence. Root separately reviews staging/helpers; this report does not approve them or enable targets.
+
+## Finding RF01 — known terminal execution/result contradiction
+
+App.tsx read('result') at line157 checks the returned execution ID and known terminal result enum through checkedResult, but does not compare result.state with the captured execution row when that row is already terminal. For example, after a valid status response says failed, a later same-execution succeeded result would be displayed. Terminal execution identity is immutable, as already required by the separate Stage C SC01 correction. The sync completed-invocation path already enforces equality, so the explicit result-read path is inconsistent.
+
+Require equality only when terminal.has(row.state). Preserve legitimate queued/leased/running/retry_wait snapshots followed by a terminal result: result and status are separate explicit reads, and the existing “status/result/cancel” case intentionally uses running metadata with a succeeded result. Add an authored finite mock case for known-terminal failed→succeeded and succeeded→failed rejection while preserving nonterminal→terminal progress. This is a source-level finding, not an executed reproduction or demonstrated tenant bypass. Root decision remains pending; author owns fixes.
+
+## Public SDK compatibility and identity
+
+Read only the needed public declarations under accepted0395 source-package staging `sdk-current-source-d046cjo3/sdk/dist`: root Superso declaration, configuration, Functions method/types, Auth login/types, common request/response and SupersoError declarations. Eight exact declaration identities are recorded in public-declaration-snapshot.json. No SDK implementation/method body/helper/test/build was inspected or executed; archive provenance remains the separately accepted0395 artifact evidence, not a new archive validation.
+
+App's new Superso({baseUrl,apiKey,timeoutMs}), public clear/set access/refresh token methods, auth.login LoginRequest/options, and five Functions signatures align with these declarations. FunctionCallOptions carries idempotencyKey and inherited signal; getExecution/getResult use public RequestOptions. The declared execution and result unions are used rather than management models or invented result-parent fields. AuthUser.project_id is optional in the public declaration; App rejects a mismatched supplied project while relying on the real application-key login endpoint for subject authority. It does not invent owner identities, decode tokens, or claim its checks authorize a backend request.
+
+## Static control-flow assessment
+
+Canonical main passes approvedTargets=[] and supplies no endpoint/key/token defaults. App validates a bounded supplied policy and offers no free-form endpoint field. A policy change remounts FlowWorkspace from a serialized target tuple; connection is explicit and SDK login is a separate form action. No App auth/function/status/result/cancel call is placed on mount, configuration or receipt changes. The retained verifyFunctions helper remains an exported uninvoked chain; App does not call it. This audit confirms its current presence/uninvoked role and declaration compatibility, not an independent byte comparison to an unreleased old helper source.
+
+State and mutable refs cooperate for same-event fencing. Target/key edits retire the session, clear public SDK tokens and work, and invalidate sequence; policy remount/unmount use layout cleanup. Current completion checks require mounted workspace, same session object, same auth epoch and sequence. Login retires prior work and increments auth; late login clears only the retired client's tokens. Function/input edits clear executionNow synchronously and invalidate old action context. Busy refs stop same-event duplicate mutation dispatch. Explicit local Stop aborts a signal and retires sequence without claiming server cancellation. These are static assessments awaiting finite execution, not verified timing claims.
+
+App uses in-memory form/session state and has no direct storage, logging, management-session or credential-file operations. Configure/login/disconnect clear displayed key/password/email and SDK public tokens as appropriate; memory strings/autofill/SDK internals are not claimed cryptographically erased. Transport errors render fixed text plus bounded SDK status/code, not raw message/details/header/body; result fields are separately presented as escaped React text. SDK module side effects and actual persistence behavior are not newly verified by this static review.
+
+Invocation input is JSON.parse plus bounded256KiB/depth32/scalar/finite/safe-integer validation; UI explicitly states JavaScript numeric semantics. It preserves JSON null/false/zero/empty string result values, with bounded JSON text rendering, and does not claim arbitrary-precision raw wire fidelity. Returned execution IDs/tenant/function/logical environment/state/attempt_count are checked before becoming handles. Successful completed invocation state equality is already enforced; RF01 concerns only later explicit reads from a known terminal handle.
+
+Unknown invocation/cancellation outcomes retain original intent/session/auth/body/reason/key for explicit retry. New invocation after uncertainty requires acknowledgement; changed cancellation reason requires renewed confirmation and warns prior cancellation may exist. No blind resend/polling or automatic result read follows a receipt. cancel_requested is presented distinctly from terminal state, and local wait-stop does not send cancellation. No custom HTTP client or management API appears in App/main.
+
+## Authored coverage and freeze
+
+The15 authored cases cover default empty policy/no startup requests, explicit login/application key/bearer use, sync/async bodies, null/false/zero/failure rendering, status/result/cancel semantics,409/410 privacy, uncertain same-key retries/new-intent acknowledgement, ignored abort, late login/session A–B–A, same-event edits/duplicate submit, malformed input/foreign receipt, policy remount, cancellation key/reason retry, secret logging/storage canaries, HTML escaping and focus. They are source-reviewed only. RF01 needs an additional targeted case; no other blocking source finding identified in the reviewed scope.
+
+Four source files matched the author's freeze before and after static reading: App01b417cf01d5fa5ffcabe8727bd233f1b5002cb7ad4fa87377fc318b332d1237; main507d5f435bdcf6a3b3b344a9dbb4a715b5bb2b65babb9de7d2b68dcae701cac7; flows0072d52637b9c937c9c0e3b1af576a67f9b84ad2b8a79fa638a3bedafb5fd785; README4d7e2bd1c8abb5440da7d0453d7c71d1cd3342c6db6f616fdb52b8e12fa1051b. Ledgers: `.run/functions/external-react-flow-static-review-9daq5z1f`.
+
+All execution, isolated target/credential approval, real SDK/auth/provider/backend/browser/platform/runtime/stage and release gates remain open. Existing held DG10/wholeappTS/metadata CLI/native boundaries were neither accessed nor recovered. No source/helper edits or independent fixture execution occurred.
+
+## RF01 correction — independent static recheck
+
+Final scoped static verdict: PASS after RF01 correction. This is source review only, not component/test/build/runtime acceptance or execution authorization.
+
+Author-refrozen App `cd993f95067a7ce66a253db4790b302328f642b1b39511d3098854b6f6b8c212` now checks `terminal.has(row.state) && found.state !== row.state` before publishing the result. Replacing exactly that new local found/check/set sequence with the old checkedResult/set expression recreates every byte of the original01b417 App. Thus the correction does not restrict valid queued/running→terminal progress and changes no other identity, key, input, credential or UI logic.
+
+Refrozen tests `2fe76f66676df5315714639908921005043bc252b9c21f58cfc07a003509cd0c` start with the exact original0072d5 fifteen-case bytes and append only a sixteenth case. The new authored case establishes a completed failed invocation, then supplies a same-execution succeeded result and asserts the failed status remains truthful, an error is shown, and contradictory output/success is absent. The original running→succeeded result case remains intact. This source assessment predicts intended coverage; no test has run in this review.
+
+Main507d5f and README4d7e2b match the initial review snapshot. Corrected root frozen-source manifest SHA5b8162750695793cba5f3824cc05f460757ff4992a463828c61910d2f46907d2 and the exact proof ledger are retained in RF01-static-correction.json. Original reviewer findings/report bytes are preserved as RF01-initial-review.md. Root-provided helper/wrapper/tool-policy review stays separate; this reviewer did not inspect or execute helpers or recreate the aborted root helper-report command/content.
+
+RF01 is resolved at the static source level; no remaining blocking source finding in reviewed App/main/tests/README. Sixteen cases remain authored NOT_RUN. All prior no-execution and held-boundary exclusions remain in force; root must separately authorize any finite isolated execution after its helper review.

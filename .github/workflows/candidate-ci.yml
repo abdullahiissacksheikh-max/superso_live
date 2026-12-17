@@ -1,0 +1,43 @@
+name: Platform candidate checks
+
+on:
+  push:
+    branches:
+      - 'rc/platform-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify candidate (private runners require included usage)
+    if: >-
+      github.ref_type == 'branch' &&
+      startsWith(github.ref, 'refs/heads/rc/platform-') &&
+      (github.event.repository.visibility == 'public' || vars.SUPERSO_RC_INCLUDED_RUNS == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.25.0'
+          cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.7.0'
+      - name: Verify exact revision without provider access
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          env -i HOME="$HOME" PATH="$PATH" TMPDIR="$RUNNER_TEMP" \
+            python3 -I ci/candidate-check.py --public-dependencies

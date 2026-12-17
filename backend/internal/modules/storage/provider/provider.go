@@ -84,3 +84,9 @@ type Provider interface {
 	// valid credentials. Upload and Delete will fail if this returns false.
 	IsConfigured() bool
 }
+
+// Opener is implemented by providers whose stored objects the API can read back
+// itself, for delivery or server-side processing.
+type Opener interface {
+	Open(ctx context.Context, providerID string) (io.ReadCloser, error)
+}

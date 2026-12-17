@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-12T17:40:58.285598+00:00",
+  "verdict": "PASSED saved defaultdryrun metadata consistency",
+  "reviewer": "build_recovery",
+  "helper_sha256": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+  "manifest_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+  "saved_artifacts": {
+    ".run/functions/flutter-directory-candidate-h_39u1qp/result.json": "dbb1ec1ef7906d5b3917f7e276245c293dcca432f18b3b7659586680fb429f86",
+    ".run/functions/flutter-directory-candidate-h_39u1qp/stdout.json": "397661e8ec35763b1d03d2fc1c98538bb3273145716476cea6f5b11f1c54577e",
+    ".run/functions/flutter-directory-candidate-h_39u1qp/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_files_currently_match": true,
+  "result": {
+    "dry_run": true,
+    "files": 14958,
+    "bytes": 1530598939,
+    "copy": false
+  },
+  "exit": 0,
+  "stderr_bytes": 0,
+  "apply": false,
+  "static_semantics": "Previously reviewed helper returns after Plan construction when --apply absent; materialize/copy is after that return",
+  "execution_attestation_limits": "Exact argv, profile5c358, Python -I-S-B, cleanenv and unchangedHOME are root execution attestations; these three saved artifacts do not independently include invocation/environment evidence. No stronger child/process/ACL/privacy claim inferred.",
+  "not_run_by_reviewer": [
+    "Helper/defaultdryrun",
+    "Installedsource/tool/process",
+    "Copy/startup/Git/provider/network",
+    "Held checks"
+  ],
+  "remaining": "Actualcopy/privacy/ACL/startup/client and platform acceptance separate"
+}

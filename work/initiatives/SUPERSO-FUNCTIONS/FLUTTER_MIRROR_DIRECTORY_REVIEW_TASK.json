@@ -1,0 +1,21 @@
+{
+  "id": "REVIEW-FLUTTER-MIRROR-DIRECTORY-POLICY",
+  "status": "approval",
+  "scope": "Independent directorykind delta +28synthetic regression",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:39:02.004717+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:39:02.004717+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:39:02.004717+00:00",
+      "decision": "Scoped independent PASS; root owns lifecycle integration, no actualmanifest/tool gate"
+    }
+  ],
+  "report": "REVIEW-FLUTTER-MIRROR-DIRECTORY-POLICY.json"
+}

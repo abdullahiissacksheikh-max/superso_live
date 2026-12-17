@@ -34,7 +34,7 @@ func (h *MessageLogHandler) ListLogs(c *fiber.Ctx) error {
 		limit = 200
 	}
 
-	logs, err := h.svc.ListLogs(c.Context(), projectID, developerID, limit, offset)
+	logs, err := h.svc.ListLogs(c.UserContext(), projectID, developerID, limit, offset)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

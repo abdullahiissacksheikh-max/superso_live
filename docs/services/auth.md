@@ -2,6 +2,10 @@
 
 Status: source overview reviewed 2026-12-06, `c167bce` plus existing uncommitted changes. Owner: project owner. Registration snapshots below are explicitly historical; current source and canonical AUTH records win. No runtime verification in this documentation mission.
 
+## Current evidence boundary — 7 December 2026
+
+The [release registry](../../releases/RELEASE_REGISTRY.md) records release34d0d57 and both SDK0.5.2 publications; these are existing owner release records, not fresh deployment/provider verification here. The source overview and route tables below remain dated static evidence. [Latest AUTH status](../../AUTH_VNEXT_STATUS.md#status-2026-12-07-current-supersedes-earlier-tables) governs acceptance; live billing/delivery and actual OAuth provider sign-in remain unverified.
+
 ## Overview
 Application end-user identity for each project: email/password, email and phone OTP, sessions, devices, user administration, plus owner configuration (providers, templates, policies, integrations, usage). Platform operators are a separate identity (see [platform](platform.md)).
 
@@ -169,7 +173,7 @@ Risk-based acceptance required before release: valid and invalid login; disabled
 Historical results and gate rules: [testing](../engineering/testing.md).
 
 ## Change history
-Active, unreleased feature work: [AUTH_VNEXT_STATUS.md](../../AUTH_VNEXT_STATUS.md) is canonical. The 2026-12-04 compile break was resolved fail-closed (see [ENG-015](../../work/tasks/ENG-015.md)); That fail-closed checkpoint is historical; later source includes the approved redirect/PKCE handoff. Live Google/Facebook verification remains pending.
+Chronological feature acceptance: [AUTH_VNEXT_STATUS.md](../../AUTH_VNEXT_STATUS.md) is canonical. The 2026-12-04 compile break was resolved fail-closed (see [ENG-015](../../work/tasks/ENG-015.md)); That fail-closed checkpoint is historical; later source includes the approved redirect/PKCE handoff. Live Google/Facebook verification remains pending.
 
 ## Current vNext contract additions (static review, 6 December)
 

@@ -74,6 +74,10 @@ var ErrNotFound = errors.New("media: not found")
 // ErrUniqueViolation is returned when an insert races a unique index.
 var ErrUniqueViolation = errors.New("media: unique violation")
 
+// ErrNoAvailableNode is returned when no active node is available for placement
+// (AT-17: new rooms avoid draining and offline nodes).
+var ErrNoAvailableNode = errors.New("media: no available node for placement")
+
 // scanner is satisfied by *sql.Row and *sql.Rows.
 type scanner interface {
 	Scan(dest ...interface{}) error

@@ -44,7 +44,7 @@ func (h *SavedQueryHandler) CreateSavedQuery(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	sq, err := h.svc.Create(c.Context(), projectID, &req, currentAdminID(c))
+	sq, err := h.svc.Create(c.UserContext(), projectID, &req, currentAdminID(c))
 	if err != nil {
 		var de *dbErrors.DatabaseError
 		if dbErrors.As(err, &de) {
@@ -63,7 +63,7 @@ func (h *SavedQueryHandler) ListSavedQueries(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
 
-	saved, err := h.svc.List(c.Context(), projectID)
+	saved, err := h.svc.List(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to list saved queries")
 	}
@@ -81,7 +81,7 @@ func (h *SavedQueryHandler) GetSavedQuery(c *fiber.Ctx) error {
 	if !ok {
 		return err
 	}
-	sq, err := h.svc.Get(c.Context(), projectID, id)
+	sq, err := h.svc.Get(c.UserContext(), projectID, id)
 	if err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "saved query not found")
@@ -106,7 +106,7 @@ func (h *SavedQueryHandler) RenameSavedQuery(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "name is required")
 	}
 
-	sq, err := h.svc.Rename(c.Context(), projectID, id, req.Name)
+	sq, err := h.svc.Rename(c.UserContext(), projectID, id, req.Name)
 	if err != nil {
 		var de *dbErrors.DatabaseError
 		if dbErrors.As(err, &de) {
@@ -129,7 +129,7 @@ func (h *SavedQueryHandler) SetFavoriteSavedQuery(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	sq, err := h.svc.SetFavorite(c.Context(), projectID, id, req.IsFavorite)
+	sq, err := h.svc.SetFavorite(c.UserContext(), projectID, id, req.IsFavorite)
 	if err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "saved query not found")
@@ -154,7 +154,7 @@ func (h *SavedQueryHandler) DuplicateSavedQuery(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "name is required")
 	}
 
-	sq, err := h.svc.Duplicate(c.Context(), projectID, id, req.Name, currentAdminID(c))
+	sq, err := h.svc.Duplicate(c.UserContext(), projectID, id, req.Name, currentAdminID(c))
 	if err != nil {
 		var de *dbErrors.DatabaseError
 		if dbErrors.As(err, &de) {
@@ -175,7 +175,7 @@ func (h *SavedQueryHandler) DeleteSavedQuery(c *fiber.Ctx) error {
 	if !ok {
 		return err
 	}
-	if err := h.svc.Delete(c.Context(), projectID, id); err != nil {
+	if err := h.svc.Delete(c.UserContext(), projectID, id); err != nil {
 		if isDBNotFound(err) {
 			return response.Error(c, fiber.StatusNotFound, "saved query not found")
 		}

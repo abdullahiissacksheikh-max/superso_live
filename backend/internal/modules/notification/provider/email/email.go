@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -14,9 +15,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
 	notificationprovider "superso.io/core/internal/modules/notification/provider"
 )
+
+// ErrDeliveryUnconfirmed means retrying could send a duplicate message.
+var ErrDeliveryUnconfirmed = errors.New("Resend delivery unconfirmed; reconcile before retry")
+
+func uncertain() (notificationprovider.Result, error) {
+	return notificationprovider.Result{Status: "failed", ErrorMessage: ErrDeliveryUnconfirmed.Error()}, ErrDeliveryUnconfirmed
+}
 
 const resendEndpoint = "https://api.resend.com/emails"
 
@@ -55,18 +62,13 @@ func humanizeResendError(httpStatus int, rawBody string) string {
 	_ = json.Unmarshal([]byte(rawBody), &resendErr)
 
 	name := strings.ToLower(resendErr.Name)
-	msg := resendErr.Message
-	if msg == "" {
-		msg = strings.TrimSpace(rawBody)
-	}
-
 	switch name {
 	case "validation_error":
-		return "Resend email validation error: " + msg
+		return "Resend email validation error."
 	case "missing_required_field":
-		return "Resend email request is missing a required field: " + msg
+		return "Resend email request is missing a required field."
 	case "invalid_attachment":
-		return "Invalid email attachment: " + msg
+		return "Invalid email attachment."
 	case "domain_not_found":
 		return "Email sending domain is not verified in Resend. Add and verify your domain at resend.com/domains."
 	case "domain_not_verified":
@@ -74,7 +76,7 @@ func humanizeResendError(httpStatus int, rawBody string) string {
 	case "invalid_api_key", "api_key_unauthorized":
 		return "Resend API key is invalid or has been revoked. Update it in Authentication → Integrations."
 	case "not_found":
-		return "Resend resource not found: " + msg
+		return "Resend resource not found."
 	case "rate_limit_exceeded":
 		return "Resend email rate limit exceeded. Upgrade your Resend plan or retry later."
 	case "restricted_api_key":
@@ -85,16 +87,13 @@ func humanizeResendError(httpStatus int, rawBody string) string {
 		return "Resend API authentication failed. Verify your API key in Authentication → Integrations."
 	}
 	if httpStatus == 422 {
-		return "Resend email request validation failed: " + msg
+		return "Resend email request validation failed."
 	}
 	if httpStatus == 429 {
 		return "Resend email rate limit exceeded. Upgrade your plan or retry in a few seconds."
 	}
 	if httpStatus >= 500 {
 		return fmt.Sprintf("Resend server error (HTTP %d). Retry the notification.", httpStatus)
-	}
-	if msg != "" {
-		return fmt.Sprintf("Resend email delivery failed (HTTP %d): %s", httpStatus, msg)
 	}
 	return fmt.Sprintf("Resend email delivery failed with HTTP %d.", httpStatus)
 }
@@ -128,30 +127,27 @@ func (p *ResendProvider) Send(ctx context.Context, msg notificationprovider.Mess
 	req.Header.Set("Authorization", "Bearer "+p.apiKey)
 	req.Header.Set("Content-Type", "application/json")
 
-	client := &http.Client{Timeout: 15 * time.Second}
+	client := &http.Client{Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
-		humanMsg := fmt.Sprintf("Resend email network error: %s", err.Error())
-		slog.Error("resend: http request failed", "error", err, "project", msg.ProjectID)
-		return notificationprovider.Result{Status: "failed", ErrorMessage: humanMsg}, fmt.Errorf("%s", humanMsg)
+		return uncertain()
 	}
 	defer resp.Body.Close()
-
-	respBody, _ := io.ReadAll(resp.Body)
+	const limit = 1 << 20
+	respBody, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil || len(respBody) > limit || resp.StatusCode >= 500 || resp.StatusCode == http.StatusRequestTimeout || (resp.StatusCode >= 300 && resp.StatusCode < 400) {
+		return uncertain()
+	}
 	respBodyStr := strings.TrimSpace(string(respBody))
-
 	if resp.StatusCode >= 400 {
 		humanMsg := humanizeResendError(resp.StatusCode, respBodyStr)
 		slog.Error("resend: delivery failed",
 			"status", resp.StatusCode,
-			"human_message", humanMsg,
-			"raw_body", respBodyStr,
 			"project", msg.ProjectID,
 		)
 		return notificationprovider.Result{
 			Status:       "failed",
 			ErrorMessage: humanMsg,
-			RawResponse:  respBodyStr,
 		}, fmt.Errorf("%s", humanMsg)
 	}
 
@@ -159,38 +155,13 @@ func (p *ResendProvider) Send(ctx context.Context, msg notificationprovider.Mess
 	var resendResp struct {
 		ID string `json:"id"`
 	}
-	_ = json.Unmarshal(respBody, &resendResp)
+	if err = json.Unmarshal(respBody, &resendResp); err != nil || strings.TrimSpace(resendResp.ID) == "" {
+		return uncertain()
+	}
 
-	slog.Info("resend: email sent", "provider_id", resendResp.ID, "to", msg.RecipientRef, "project", msg.ProjectID)
+	slog.Info("resend: email sent", "provider_id", resendResp.ID, "project", msg.ProjectID)
 	return notificationprovider.Result{
 		ProviderID: resendResp.ID,
 		Status:     "sent",
 	}, nil
-}
-
-// ── SMTP fallback stub ────────────────────────────────────────────────────────
-// SMTPProvider is a future-ready stub for projects that configure raw SMTP.
-// It delegates to the same interface so the service layer is unaffected.
-
-type SMTPProvider struct {
-	host     string
-	port     string
-	username string
-	password string
-	fromAddr string
-}
-
-func NewSMTPProvider(host, port, username, password, fromAddr string) *SMTPProvider {
-	return &SMTPProvider{host: host, port: port, username: username, password: password, fromAddr: fromAddr}
-}
-
-func (p *SMTPProvider) Channel() string      { return "email" }
-func (p *SMTPProvider) ProviderName() string { return "smtp" }
-
-func (p *SMTPProvider) Send(_ context.Context, msg notificationprovider.Message) (notificationprovider.Result, error) {
-	// SMTP delivery is not implemented in this revision.
-	// Projects should use Resend for production email delivery.
-	_ = uuid.Nil // satisfy import
-	errMsg := "SMTP provider is not yet implemented. Configure Resend in Authentication → Integrations for email delivery."
-	return notificationprovider.Result{Status: "failed", ErrorMessage: errMsg}, fmt.Errorf("%s", errMsg)
 }

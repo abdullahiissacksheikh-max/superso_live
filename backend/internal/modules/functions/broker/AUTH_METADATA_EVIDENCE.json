@@ -1,0 +1,53 @@
+{
+  "task": "IMP08-AUTH-SUBJECT-RUNTIME",
+  "status": "approval",
+  "scope": "Privateunregisteredcandidate only; ordinaryRuntime.Call/ValidWireCall/ParseAction six unchanged",
+  "ownership": [
+    "NEWbroker/auth_metadata.go/tests",
+    "NEWbroker/runtime_auth_metadata.go/tests",
+    "runtime.go narrowoptionalprovider/currentCall/privatecommonexecutor",
+    "operations.go explicitcheckedcandidate replay"
+  ],
+  "source_before": {
+    "backend/internal/modules/functions/broker/runtime.go": "2f8aac1a183dd72a4d4465dd34c62e5f2c21115eb0938330740f6943284398a3",
+    "backend/internal/modules/functions/broker/operations.go": "65fa5a9070d906039a17fdd5388cb1d2f962acf2911426fc48e0f7ed348dd56d",
+    "backend/internal/modules/functions/broker/runtime_configuration.go": "a4de130fa7ad19d9a86972465123115758309b3d320152a7802e47c422a0d28e",
+    "backend/internal/modules/functions/security/grants.go": "96649a093e30ef03d49ee60a4cb87f6cfb378321d67d12a16a682d2edc5b6671"
+  },
+  "restrictions": "No workerengine/W10/custody/nativeauth edits, blockedsourcebound/vet/broadsuite retry, nativeassembly/provider/network/guest/Production orcanonical/publicregistration",
+  "independent_review": "Pending; authorcannotselfapprove",
+  "ownership_extensions": [
+    "Rootapproved security/grants.go Authorize postparse privatecommonfactor only",
+    "NEWsecurity/auth_subject_candidate.go/tests literalonlyfixedcandidate",
+    "Rootapproved runtime_configuration.go authorizeWith privatecommonfactor only",
+    "Rootapproved accounting/broker_response.go privateparse corefactor only+NEWliteralAuthwrapper/SQL-onlytests; fixedsecuritycandidateActiondescriptor/shared512max"
+  ],
+  "checkpoint": "Privateunregisteredcandidate source13frozenunchanged; NEWallowlist75racePASS0FAIL/skip-vetoff. Independentcomponent/source reviewpending; fulloriginalclaim/cipherpipeline notverified/authorized and publicpromotionheld.",
+  "verification": {
+    "adapter_core": ".run/functions/auth-subject-adapter-core-author.jsonl PASS -vet=off",
+    "native_policy_initial": ".run/functions/auth-subject-native-policy-author.jsonl preserved fixtureenumfailure only",
+    "native_policy_corrected": ".run/functions/auth-subject-native-policy-corrected.jsonl19racePASS -vet=off",
+    "ownership_claim": "CurrentcomponentnativeSQL scopesSIMULATED; notactualengineownedlease orfullcipherpipelineproof",
+    "restrictions": "No blockedcustody/sourcebound/vet/W10/nativeassembly verification retry",
+    "latest_component": ".run/functions/auth-subject-component-author.jsonl57racePASS0fail -vet=off; componentScopeSIMULATEDoriginalmetadata, actualnativeSQLreaders",
+    "pending_recent": "Finalctxnil guard simplification willjoinnextnewAuthallowlist afterpermissions; noSQL/sourceboundblockedretry",
+    "accounting_initial": "auth-subject-accounting-author.jsonl preserved fixture-onlymax_storage_bytes belowexistingminimum failure",
+    "accounting_corrected": "auth-subject-accounting-corrected.jsonl18racePASS, actualSQL+synthphysicalmetadata only",
+    "final": ".run/functions/auth-subject-runtime-final-author.jsonl75racePASS0FAIL/skip;source13unchanged; -vetoff",
+    "summary": ".run/functions/auth-subject-runtime-final-summary.json"
+  },
+  "public_gates": [
+    "security.ParseAction and ValidWireCall canonical6 unchanged",
+    "Runtime.Call ordinarypublic6gate retained; candidateentryunexported",
+    "management/configurations.go rejectsAuth/callernonDB/globalParseAction: no edits, futurecanonicalM21gate",
+    "Readeroptionalnil/typednil/foreignDBdeny; networkrestrictedkeysdenywithoutfabricatedcontext"
+  ],
+  "blockers": [
+    "management/configurations.go ownerM21rejectsAuth/callernonDB andglobalParseAction: untouchedlatercanonicalgate",
+    "Originalclaim/encryptedResult fullprivatepipeline test needsrootboundarydecisionfortest-onlybridge+actualcustodyprodmethods; notexecuted",
+    "Independentreview andstablefreshnewallowlistcapturestillpending"
+  ],
+  "updated_at": "2026-12-12T11:19:56.308216+00:00",
+  "source_capture": ".run/functions/auth-subject-runtime-frozen-source.json",
+  "reviewer": "Root toassign independentreview; authornotselfapproved"
+}

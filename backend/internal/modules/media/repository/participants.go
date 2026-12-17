@@ -22,10 +22,11 @@ const participantCols = `id, session_id, project_id, user_id, role, status,
 	video_hidden, is_pinned, is_spotlighted, last_activity_at,
 	participant_state, camera_permission, microphone_permission, screen_permission, publish_permission,
 	can_unmute, force_muted, classroom_role,
-	stage_requested_at, stage_promoted_at, stage_demoted_at, screen_requested_at, screen_started_at,
+	stage_requested_at, stage_promoted_at, stage_demoted_at, stage_expires_at, screen_requested_at, screen_started_at,
 	approved_by, last_permission_change, invited_at, accepted_at, permission_updated_by,
 	request_reason, request_type, camera_requested_at, mic_requested_at,
-	joined_at, left_at, last_seen_at, duration_sec`
+	joined_at, left_at, last_seen_at, duration_sec,
+	succession_offered`
 
 func scanParticipant(sc scanner, p *model.LiveParticipant) error {
 	return sc.Scan(
@@ -42,10 +43,11 @@ func scanParticipant(sc scanner, p *model.LiveParticipant) error {
 		&p.VideoHidden, &p.IsPinned, &p.IsSpotlighted, &p.LastActivityAt,
 		&p.ParticipantState, &p.CameraPermission, &p.MicrophonePermission, &p.ScreenPermission, &p.PublishPermission,
 		&p.CanUnmute, &p.ForceMuted, &p.ClassroomRole,
-		&p.StageRequestedAt, &p.StagePromotedAt, &p.StageDemotedAt, &p.ScreenRequestedAt, &p.ScreenStartedAt,
+		&p.StageRequestedAt, &p.StagePromotedAt, &p.StageDemotedAt, &p.StageExpiresAt, &p.ScreenRequestedAt, &p.ScreenStartedAt,
 		&p.ApprovedBy, &p.LastPermissionChange, &p.InvitedAt, &p.AcceptedAt, &p.PermissionUpdatedBy,
 		&p.RequestReason, &p.RequestType, &p.CameraRequestedAt, &p.MicRequestedAt,
 		&p.JoinedAt, &p.LeftAt, &p.LastSeenAt, &p.DurationSec,
+		&p.SuccessionOffered,
 	)
 }
 
@@ -193,7 +195,7 @@ func (f ParticipantFilter) where(args []interface{}) (string, []interface{}) {
 		w += fmt.Sprintf(" AND voice_role = $%d", len(args))
 	}
 	if f.OnlyConnected {
-		w += " AND status = 'joined'"
+		w += " AND status IN ('ready', 'joined')"
 	}
 	return w, args
 }
@@ -241,7 +243,7 @@ func (s *Store) ListProjectParticipants(ctx context.Context, projectID uuid.UUID
 // with their camera on, most recent speakers first.
 func (s *Store) ListActiveSpeakers(ctx context.Context, sessionID uuid.UUID) ([]model.LiveParticipant, error) {
 	rows, err := s.q.QueryContext(ctx, `SELECT `+participantCols+` FROM live_participants
-		WHERE session_id = $1 AND status = 'joined' AND (is_speaking = TRUE OR camera_enabled = TRUE)
+		WHERE session_id = $1 AND status IN ('ready', 'joined') AND (is_speaking = TRUE OR camera_enabled = TRUE)
 		ORDER BY is_speaking DESC, last_spoke_at DESC NULLS LAST, joined_at`, sessionID)
 	if err != nil {
 		return nil, wrap("list active speakers", err)
@@ -276,9 +278,31 @@ func (s *Store) CountConnectedPrivileged(ctx context.Context, sessionID uuid.UUI
 	return n, wrap("count privileged", err)
 }
 
+// ListPrivilegedUserIDs returns the user_id strings of currently-joined
+// privileged (host-rank) participants in a session. Used for F04 event
+// authorization to scope stage-request events to moderators only.
+func (s *Store) ListPrivilegedUserIDs(ctx context.Context, sessionID uuid.UUID) ([]string, error) {
+	rows, err := s.q.QueryContext(ctx, `SELECT p.user_id FROM live_participants p
+		WHERE p.session_id = $1 AND p.status IN ('joined','ready') AND p.user_id IS NOT NULL AND `+PrivilegedSQL, sessionID)
+	if err != nil {
+		return nil, wrap("list privileged user ids", err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, wrap("scan privileged user id", err)
+		}
+		out = append(out, id.String())
+	}
+	return out, rows.Err()
+}
+
 // ParticipantUpdate is a partial update of a participant's mutable columns.
 // Only non-nil fields are written.
 type ParticipantUpdate struct {
+	ExpectedStay     *time.Time // compare-and-set guard for departure accounting
 	Status           *model.ParticipantStatus
 	Role             *model.ParticipantRole
 	IsPublisher      *bool
@@ -326,6 +350,8 @@ type ParticipantUpdate struct {
 	StageRequestedAt    *time.Time
 	StagePromotedAt     *time.Time
 	StageDemotedAt      *time.Time
+	StageExpiresAt      *time.Time
+	ClearStageExpiresAt bool // set stage_expires_at = NULL
 	ScreenRequestedAt   *time.Time
 	ScreenStartedAt     *time.Time
 	ApprovedBy          *uuid.UUID
@@ -344,6 +370,10 @@ type ParticipantUpdate struct {
 	AudioLevel  *float64
 	LastSpokeAt *time.Time
 	AddSpokeSec *int
+
+	// F05 opt-in succession
+	SetSuccessionOffered   bool // set succession_offered = true
+	ClearSuccessionOffered bool // set succession_offered = false
 }
 
 // UpdateParticipant applies u to the participant (scoped to its session) and
@@ -356,7 +386,11 @@ func (s *Store) UpdateParticipant(ctx context.Context, sessionID, id uuid.UUID, 
 		sets = append(sets, fmt.Sprintf("%s = $%d", col, len(args)))
 	}
 	if u.Status != nil {
-		add("status", *u.Status)
+		if u.ExpectedStay != nil && *u.Status == model.ParticipantStatusLeft {
+			sets = append(sets, "status=CASE WHEN status IN ('kicked','banned') THEN status ELSE 'left' END")
+		} else {
+			add("status", *u.Status)
+		}
 	}
 	if u.Role != nil {
 		add("role", *u.Role)
@@ -366,6 +400,9 @@ func (s *Store) UpdateParticipant(ctx context.Context, sessionID, id uuid.UUID, 
 	}
 	if u.ConnectionState != nil {
 		add("connection_state", *u.ConnectionState)
+		if *u.ConnectionState == "connected" && u.Status != nil && *u.Status == model.ParticipantStatusJoined {
+			sets = append(sets, "transport_seen_at=now()")
+		}
 	}
 	if u.DisplayName != nil {
 		add("display_name", *u.DisplayName)
@@ -444,6 +481,11 @@ func (s *Store) UpdateParticipant(ctx context.Context, sessionID, id uuid.UUID, 
 	} else if u.HandRaisedAt != nil {
 		add("hand_raised_at", *u.HandRaisedAt)
 	}
+	if u.ClearStageExpiresAt {
+		sets = append(sets, "stage_expires_at = NULL")
+	} else if u.StageExpiresAt != nil {
+		add("stage_expires_at", *u.StageExpiresAt)
+	}
 	times := []struct {
 		col string
 		v   *time.Time
@@ -481,9 +523,19 @@ func (s *Store) UpdateParticipant(ctx context.Context, sessionID, id uuid.UUID, 
 		args = append(args, *u.AddSpokeSec)
 		sets = append(sets, fmt.Sprintf("total_spoke_sec = total_spoke_sec + $%d", len(args)))
 	}
+	if u.SetSuccessionOffered {
+		sets = append(sets, "succession_offered = TRUE")
+	} else if u.ClearSuccessionOffered {
+		sets = append(sets, "succession_offered = FALSE")
+	}
 	sets = append(sets, "last_seen_at = NOW()")
 
-	q := `UPDATE live_participants SET ` + joinComma(sets) + ` WHERE id = $1 AND session_id = $2 RETURNING ` + participantCols
+	q := `UPDATE live_participants SET ` + joinComma(sets) + ` WHERE id = $1 AND session_id = $2`
+	if u.ExpectedStay != nil {
+		args = append(args, *u.ExpectedStay)
+		q += fmt.Sprintf(" AND connection_state <> 'disconnected' AND joined_at=$%d", len(args))
+	}
+	q += " RETURNING " + participantCols
 	out := &model.LiveParticipant{}
 	if err := scanParticipant(s.q.QueryRowContext(ctx, q, args...), out); err != nil {
 		return nil, wrap("update participant", notFound(err))
@@ -535,17 +587,99 @@ func (s *Store) ClearVoiceHosts(ctx context.Context, sessionID, keep uuid.UUID) 
 	return wrap("clear voice hosts", err)
 }
 
+// FindSuccessionCandidate returns the most-eligible active participant to
+// receive a host-succession offer (F05): co_host > moderator > teacher >
+// longest-joined. Returns nil when no eligible participant exists.
+func (s *Store) FindSuccessionCandidate(ctx context.Context, sessionID uuid.UUID) (*model.LiveParticipant, error) {
+	out := &model.LiveParticipant{}
+	err := scanParticipant(s.q.QueryRowContext(ctx, `
+		SELECT `+participantCols+` FROM live_participants
+		WHERE session_id = $1 AND status IN ('ready', 'joined') AND is_guest = FALSE AND succession_offered = FALSE
+		ORDER BY
+			CASE classroom_role
+				WHEN 'co_host'   THEN 1
+				WHEN 'moderator' THEN 2
+				WHEN 'teacher'   THEN 3
+				ELSE 4
+			END, joined_at ASC
+		LIMIT 1`, sessionID), out)
+	if err != nil {
+		if notFound(err) == ErrNotFound {
+			return nil, nil
+		}
+		return nil, wrap("find succession candidate", err)
+	}
+	return out, nil
+}
+
+// FindExpiredStageGrants returns all currently on-stage participants whose
+// stage_expires_at is in the past. Used by the stage-grant sweeper (F05).
+func (s *Store) FindExpiredStageGrants(ctx context.Context) ([]model.LiveParticipant, error) {
+	rows, err := s.q.QueryContext(ctx, `
+		SELECT `+participantCols+` FROM live_participants
+		WHERE stage_expires_at IS NOT NULL
+		  AND stage_expires_at <= NOW()
+		  AND participant_state IN ('publisher', 'presenter', 'stage')
+		  AND status IN ('ready', 'joined')`)
+	if err != nil {
+		return nil, wrap("find expired stage grants", err)
+	}
+	return collectParticipants(rows)
+}
+
+// CancelSuccessionOffers clears succession_offered on all participants in
+// the session who currently have it set. Called when the host returns so the
+// pending offer no longer triggers an unintended host transfer.
+func (s *Store) CancelSuccessionOffers(ctx context.Context, sessionID uuid.UUID) error {
+	_, err := s.q.ExecContext(ctx,
+		`UPDATE live_participants SET succession_offered = FALSE
+		 WHERE session_id = $1 AND succession_offered = TRUE`, sessionID)
+	return wrap("cancel succession offers", err)
+}
+
 // MarkAllConnectedLeft marks every `joined` participant as left. Called at
 // startup: SFU state lives in memory, so no connection survives a restart.
 func (s *Store) MarkAllConnectedLeft(ctx context.Context) (int64, error) {
-	res, err := s.q.ExecContext(ctx, `UPDATE live_participants SET status = 'left', is_publisher = FALSE,
-		connection_state = 'disconnected', left_at = COALESCE(left_at, NOW()),
-		camera_enabled = FALSE, microphone_enabled = FALSE, screen_share_active = FALSE, is_speaking = FALSE
-		WHERE status = 'joined'`)
-	if err != nil {
-		return 0, wrap("mark connected left", err)
-	}
-	return res.RowsAffected()
+	return s.closeStaleStays(ctx, uuid.Nil)
+}
+
+// A restart can only account through the last persisted observation. Never
+// bill the downtime between that observation and the recovery process.
+func (s *Store) closeStaleStays(ctx context.Context, sid uuid.UUID) (int64, error) {
+	var n int64
+	err := s.q.QueryRowContext(ctx, `WITH closed AS (
+ UPDATE live_participants SET status='left',is_publisher=false,connection_state='disconnected',
+ left_at=greatest(joined_at,least(coalesce(transport_seen_at,joined_at),now())),camera_enabled=false,microphone_enabled=false,
+ screen_share_active=false,is_speaking=false,
+ duration_sec=duration_sec+greatest(0,floor(extract(epoch from (least(coalesce(transport_seen_at,joined_at),now())-joined_at)))::int)
+ WHERE status='joined' AND connection_state='connected' AND ($1::uuid='00000000-0000-0000-0000-000000000000' OR session_id=$1)
+ RETURNING project_id,left_at,joined_at
+ ), usage AS (
+ INSERT INTO live_usage(project_id,date,total_duration_sec)
+ SELECT project_id,left_at::date,sum(floor(extract(epoch from(left_at-joined_at))))::bigint FROM closed
+ GROUP BY project_id,left_at::date ORDER BY project_id,left_at::date
+ ON CONFLICT(project_id,date) DO UPDATE SET total_duration_sec=live_usage.total_duration_sec+EXCLUDED.total_duration_sec,updated_at=now()
+ )
+ SELECT count(*) FROM closed`, sid).Scan(&n)
+	return n, wrap("close stale stays", err)
+}
+
+// FinishStay commits the daily increment with the transition. A concurrent
+// replay loses the guarded participant update and cannot add usage twice.
+func (s *Store) FinishStay(ctx context.Context, p *model.LiveParticipant, node uuid.UUID, epoch int64, u ParticipantUpdate) (out *model.LiveParticipant, err error) {
+	u.ExpectedStay = &p.JoinedAt
+	err = s.Tx(ctx, func(tx *Store) error {
+		var e error
+		out, e = tx.UpdateConnection(ctx, p.SessionID, p.ID, node, epoch, u)
+		if e != nil {
+			return e
+		}
+		if u.AddDurationSec != nil && *u.AddDurationSec > 0 {
+			return tx.IncrementUsage(ctx, out.ProjectID, UsageDurationSec, int64(*u.AddDurationSec))
+		}
+		return nil
+	})
+	return
 }
 
 // PermissionStats aggregates live permission state across a project's live sessions.
@@ -580,4 +714,12 @@ func joinComma(xs []string) string {
 		out += x
 	}
 	return out
+}
+
+func (s *Store) ObserveTransport(ctx context.Context, sid, id uuid.UUID, joined time.Time, node uuid.UUID, epoch int64) error {
+	_, err := s.q.ExecContext(ctx, `UPDATE live_participants SET transport_seen_at=now()
+ WHERE session_id=$1 AND id=$2 AND joined_at=$3 AND status='joined' AND connection_state='connected'
+ AND ($4::uuid='00000000-0000-0000-0000-000000000000' OR EXISTS
+ (SELECT 1 FROM live_placements WHERE session_id=$1 AND node_id=$4 AND epoch=$5 AND state='active' AND lease_expires_at>clock_timestamp()))`, sid, id, joined, node, epoch)
+	return err
 }

@@ -1,0 +1,51 @@
+{
+  "id": "IMP09-OBSERVED-RAW-ERROR-CORRELATION",
+  "status": "done",
+  "assigned_specialist": "result_delivery",
+  "ownership": [
+    "frontend/src/services/api.ts observed raw-error diagnostic map/getter only",
+    "shared.tsx diagnostic getter import and three lookups only",
+    "NEW api-client raw-error request-ID tests"
+  ],
+  "requirements": [
+    "Preserve original raw Axios/Blob error identity, response/body/status/config and auth events; no Blob data reads or raw header lookup in UI",
+    "Transport-only WeakMap snapshot of validated actual response header for otherwise unwrapped raw errors; no request headers/local/generated/lookalike IDs",
+    "Getter accepts ApiError or transport-observed object identity only; no new property mutation or clones, no arbitrary error/body serialization",
+    "Current visit and idempotency guards unchanged; optional diagnostics only; malformed ID omission and raw error reuse clearing",
+    "Finite actual in-memory Axios adapter tests, existing transport regression and affected component mocks/type check; independent review"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:08:05.884447+00:00"
+    },
+    {
+      "status": "in-progress",
+      "decision": "Root explicit distinct release; shared ownership notice sent Stage C author"
+    },
+    {
+      "status": "approval",
+      "decision": "Exact source/tests frozen for root independent review; appTS held and not substituted"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:19:36.310237+00:00",
+      "decision": "Bounded diagnostics accepted independently; held appTS and actual stages remain open"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:19:36.310237+00:00",
+      "decision": "Bounded diagnostics accepted independently; held appTS and actual stages remain open"
+    }
+  ],
+  "source_release": "Root explicit latest task release: api.ts map/getter/interceptor-observation only; shared diagnostic import/three ID lookups; new tests/evidence. DG10 and wholeappTS held.",
+  "next_action": "Preserve frozen diagnostic evidence; actual stages and held appTS remain open",
+  "run": ".run/functions/observed-raw-error-author-mh83y02q",
+  "evidence": "OBSERVED_RAW_ERROR_CORRELATION_EVIDENCE.json",
+  "independent_reviewer": "root",
+  "source_freeze": ".run/functions/observed-raw-error-author-mh83y02q/frozen-source.json",
+  "wholeapp_typecheck": "HELD; not run",
+  "scope_results": "69 distinct permitted cases PASS0fail/skip; initial2fixture failures retained",
+  "updated_at": "2026-12-12T17:19:36.310237+00:00",
+  "independent_review": "REVIEW-OBSERVED-RAW-ERROR-CORRELATION.json"
+}

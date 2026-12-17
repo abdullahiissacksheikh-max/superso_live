@@ -2,19 +2,30 @@
 # Superso Core — Backend Makefile
 # ============================================================
 
-.PHONY: tidy build run dev migrate
+# Project-scoped toolchain wrapper: ignores cgo flags meant for other projects.
+GO := ../local/go.sh
+
+.PHONY: tidy build test vet run dev migrate
 
 ## Install/update dependencies and generate go.sum
 tidy:
-	go mod tidy
+	$(GO) mod tidy
 
 ## Build the binary
 build:
-	go build -o bin/api ./cmd/api
+	$(GO) build -o bin/api ./cmd/api
+
+## Run all tests
+test:
+	$(GO) test ./...
+
+## Static checks
+vet:
+	$(GO) vet ./...
 
 ## Run the server
 run:
-	go run ./cmd/api
+	$(GO) run ./cmd/api
 
 ## Run with live reload (requires: go install github.com/air-verse/air@latest)
 dev:

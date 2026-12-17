@@ -1,0 +1,25 @@
+{
+  "scope": "artifactclosure W05/W08 local software after AC01/02 corrections; root default route/success assembly excluded",
+  "all15_author_hashes_match_before_after": true,
+  "source_sha256": {
+    "backend/internal/modules/functions/artifactclosure/register.go": "303d84978e2b928e7218144f83b1d69b8429d975f82afbed33f1412999fd8095",
+    "backend/internal/modules/functions/artifactclosure/upload.go": "e3a31dd9a80f9934e901acb6f181a26cac8e4524e8b0b580ae35a30012cd44df",
+    "backend/internal/modules/functions/artifactclosure/inspect_test.go": "55dbb4779e9d37418feccfaee29e1725fbb4ba9cc906901afd1b8b485c943d27",
+    "backend/internal/modules/functions/artifactclosure/authority.go": "742bce23e4d8a204324d451211d64feed1e9d685ed91356f2289eeee73e27fa2",
+    "backend/internal/modules/functions/artifactclosure/inspect.go": "72befe1f7cd1603c84b7d2d569b6ebe97409bed64c1b725d41ea371f23bf1836",
+    "backend/internal/modules/functions/artifactclosure/model.go": "de637bc22419432dd8afc42aca335aaa72ababfd67e72964390eac4d2fbd4c9f",
+    "backend/internal/modules/functions/artifactclosure/verify.go": "80fc9fa9e062ab89d3e28e72be47f7fb893bb2882b439d02cab38ebae0fe4b60",
+    "backend/internal/modules/functions/artifactclosure/README.md": "eb2af52df40d019261069ddda49c724620937159e4d0ce50685f19d42e00c1fa",
+    "backend/internal/modules/functions/custody/artifacts.go": "f65005aa08aafe94a906af5945d0a25a3ae34fda0606fd0f2c74e81b6384a3bc",
+    "backend/internal/modules/functions/custody/artifacts_test.go": "a21c07463e0e34c790d1f283df7fffae3998d1ab4b31990b0900a732f23b7341",
+    "backend/internal/modules/functions/custody/artifact_success_test.go": "34126fa632d8da0af7ca09026f195500712b51b13aa2d997f2781c92448f09f1",
+    "backend/internal/modules/functions/workerapi/artifacts_http.go": "10b7dcbfc32835f9eadc2a01bfd66f96593ffad87c3ba99232f728ec8782a9f0",
+    "backend/internal/modules/functions/workerapi/artifacts_http_test.go": "ee9bcbe51d3d592e7c5ac4765d751745298d32609471d5510d66b9fe1fd637b8",
+    "backend/internal/modules/functions/artifactclosure/logical_snapshot.go": "802a7be8ec6a7f67f485d676ff8230b66af0a365f2f148f81b2392e83e1c2c4d",
+    "backend/internal/modules/functions/custody/artifact_policy_callbacks_test.go": "2dcae7089e3618fcc516235ceb1120e65bad8b383646e94c461d1b43d6c06f56",
+    "backend/internal/modules/functions/custody/artifacts_recovery_review_test.go": "cd12afbd6cc4240520fbbce2c9d527c1e51b421f691c4a389a5e6193788dd2b7",
+    "backend/internal/modules/functions/custody/assigned_recovery_review_test.go": "fada87bb37e7634bacd9f3abd2bab1f68c92f36695bf1f6e164f2ecbfda83c8f",
+    "backend/internal/modules/functions/workerengine/custody_authority.go": "27fd4e8a9999e641d7a923d6744b5d0fbaf63d8b2f216a80276fb4fd8e1b7bc4",
+    "backend/internal/modules/functions/workerapi/server.go": "9c03f79a065dfdd4584d8b2861950997cc8ac46ced63a7094ca7a73e7c051764"
+  }
+}

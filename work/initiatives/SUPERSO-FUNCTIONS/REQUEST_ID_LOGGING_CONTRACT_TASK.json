@@ -1,0 +1,74 @@
+{
+  "id": "IMP12-REQUEST-ID-LOGGING-CONTRACT",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Source-only review of existing request logger and propagation of the new real backend-generated response.RequestID; exact code proposal before writes",
+  "requirements": [
+    "Reuse existing logging implementation, no duplicate logger/service",
+    "Only opted-in backend UUID getter; never raw incoming/outgoing header or request/config/body/token fields",
+    "No source/input/output/secrets/query strings or high-cardinality metric labels",
+    "Preserve actual status/error handling and log once despite repeated NoStore middleware",
+    "Do not change runtime/worker log proof or held verification"
+  ],
+  "acceptance": [
+    "Concrete existing source/API evidence and minimal file ownership proposal",
+    "Permitted in-memory logging tests and independent review only after separate release"
+  ],
+  "modified_files": [
+    "backend/pkg/logger/request.go",
+    "backend/pkg/logger/request_test.go"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T13:35:11.269656+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:36:12.719672+00:00",
+      "decision": "Source-only existing slog registration/Fiber error-finalization inspection; no implementation release"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:40:35.768550+00:00",
+      "decision": "Root released only NEW logger/request.go and request_test.go; root owns main registration. Exported helper RequestCompletion confirmed"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T13:41:44.009208+00:00",
+      "decision": "RequestCompletion helper implemented; exact selected in-memory logger race tests green with vet disabled; source frozen for independent review"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T13:54:05.290000+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "16raceevents/logger-onlyvet and exact3file static integration review"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T13:54:05.290000+00:00",
+      "scope": "Opted-in request completion emission only, no durable retention or operational/sharedstage acceptance"
+    }
+  ],
+  "test_results": [
+    {
+      "command": "go test -race -vet=off ./pkg/logger -run '^TestRequestCompletion' -count=1 -json",
+      "capture": ".run/functions/request-id-logging-author/tests.jsonl",
+      "test_events": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      },
+      "exit_code": 0
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Qualified deployment/log retention/monitoring acceptance remains separately open",
+  "updated_at": "2026-12-12T13:54:05.290000+00:00",
+  "proposed_source_files": [
+    "NEW backend/pkg/logger/request.go",
+    "NEW backend/pkg/logger/request_test.go",
+    "backend/cmd/api/main.go single middleware registration"
+  ],
+  "review_evidence": "REVIEW-REQUEST-ID-LOGGING.md"
+}

@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-12T17:49:33.241066+00:00",
+  "status": "proposal-awaiting-root-static-review",
+  "control": ".run/functions/flutter-copy-proposal-a73a47bcac50",
+  "output": ".run/functions/flutter-owned-tool-a73a47bcac50",
+  "output_absent": true,
+  "launcher": ".run/functions/flutter-copy-proposal-a73a47bcac50/launch_copy.py",
+  "orchestrator": ".run/functions/flutter-copy-proposal-a73a47bcac50/run_copy.py",
+  "launcher_sha256": "d3aefa38b9d632ad8109274b4b7e61faa740aa2895c775cd5f3c597c5e3e6332",
+  "orchestrator_sha256": "21388eabb03fabeb0639de463fc44d2b6dd7bfd4cc8457092ea68129d04d52eb",
+  "expected_env_keys": [
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "PATH",
+    "TMPDIR",
+    "__CF_USER_TEXT_ENCODING"
+  ],
+  "encoding_expression": "f'0x{os.getuid():X}:0:0'",
+  "inherited_encoding_value_read": false,
+  "actual_execution": false,
+  "helper_spawned": false,
+  "review_notes": [
+    "Exactly one explicit setting constructed for launcher child and helper child; hash only in runtime metadata",
+    "No arbitrary extra keys permitted; no inherited CF value read/copied",
+    "Exec replaces launcher with exact profiled orchestrator, preserving existing bounded helperprocessgroup180s/logcaps",
+    "Priorfailedcontrol/diagnostic unchanged; freshoutput nevercreated"
+  ],
+  "root_policy_reference": "Apple WebDAV_Mount.c source reviewed by root; supports compatibility policy, not attribution of observed insertion",
+  "static_syntax": "Both ASTparsed; actual assigned CONTROL/OUTPUT AST checked against freshproposal paths; no execution",
+  "LC01_correction": {
+    "old_proposal_preserved": "LC01-before",
+    "actual_ast_paths": {
+      "CONTROL": "ROOT / '.run/functions/flutter-copy-proposal-a73a47bcac50'",
+      "OUTPUT": "ROOT / '.run/functions/flutter-owned-tool-a73a47bcac50'"
+    },
+    "exact_control_output_match": true,
+    "executed": false
+  }
+}

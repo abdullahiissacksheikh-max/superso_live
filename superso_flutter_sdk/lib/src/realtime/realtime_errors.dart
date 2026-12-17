@@ -16,13 +16,11 @@ class RealtimeError extends SupersoError {
   const RealtimeError(
     String message, {
     String? errorCode,
-    int? status,
-    Object? details,
+    super.status,
+    super.details,
   }) : super(
           message: message,
-          status: status,
           code: errorCode,
-          details: details,
         );
 }
 
@@ -31,10 +29,10 @@ class RealtimeError extends SupersoError {
 class ConnectionError extends RealtimeError {
   /// Creates a connection error.
   const ConnectionError([
-    String message = 'The realtime connection failed.',
+    super.message = 'The realtime connection failed.',
     String? errorCode,
     Object? details,
-  ]) : super(message, errorCode: errorCode, details: details);
+  ]) : super(errorCode: errorCode, details: details);
 }
 
 /// A subscribe or unsubscribe request failed — channel or subscriber limits,
@@ -42,30 +40,30 @@ class ConnectionError extends RealtimeError {
 class SubscriptionError extends RealtimeError {
   /// Creates a subscription error.
   const SubscriptionError([
-    String message = 'The channel subscription request failed.',
+    super.message = 'The channel subscription request failed.',
     String? errorCode,
     Object? details,
-  ]) : super(message, errorCode: errorCode, status: 429, details: details);
+  ]) : super(errorCode: errorCode, status: 429, details: details);
 }
 
 /// A correlated request received no reply within its timeout.
 class RealtimeTimeoutError extends RealtimeError {
   /// Creates a timeout error.
   const RealtimeTimeoutError([
-    String message =
+    super.message =
         'The realtime request timed out waiting for a server response.',
     Object? details,
-  ]) : super(message, errorCode: 'TIMEOUT', details: details);
+  ]) : super(errorCode: 'TIMEOUT', details: details);
 }
 
 /// A malformed or unrecognized frame was sent or received.
 class ProtocolError extends RealtimeError {
   /// Creates a protocol error.
   const ProtocolError([
-    String message = 'A realtime protocol error occurred.',
+    super.message = 'A realtime protocol error occurred.',
     String? errorCode,
     Object? details,
-  ]) : super(message, errorCode: errorCode, status: 400, details: details);
+  ]) : super(errorCode: errorCode, status: 400, details: details);
 }
 
 /// Maps a server `error` frame to the appropriate error type.

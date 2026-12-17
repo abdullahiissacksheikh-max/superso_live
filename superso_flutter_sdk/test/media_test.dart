@@ -6,6 +6,7 @@
 // service/events.go (`AllEvents`), docs/internal/MEDIA_CANONICAL_CONTRACT.md.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -107,6 +108,8 @@ final List<RouteCase> routeCases = <RouteCase>[
   RouteCase('usage', (m) => m.usage(days: 7), 'GET', '/media/usage',
       query: const <String, String>{'days': '7'}),
   RouteCase('getSettings', (m) => m.getSettings(), 'GET', '/media/settings'),
+  RouteCase('getCapabilities', (m) => m.getCapabilities(), 'GET', '/media/capabilities'),
+  RouteCase('listRegions', (m) => m.listRegions(), 'GET', '/media/regions'),
   RouteCase(
     'updateSettings',
     (m) => m.updateSettings(moderationEnabled: false, maxSessions: 5),
@@ -233,6 +236,143 @@ final List<RouteCase> routeCases = <RouteCase>[
       query: const <String, String>{'limit': '50', 'offset': '0'}),
   RouteCase('sessions.tracks', (m) => m.sessions.tracks('s1'), 'GET',
       '/media/sessions/s1/tracks'),
+  // ── F08 Placement ──
+  RouteCase('sessions.getPlacement', (m) => m.sessions.getPlacement('s1'),
+      'GET', '/media/sessions/s1/placement'),
+  // ── F09 Consent ──
+  RouteCase(
+      'sessions.setConsent',
+      (m) => m.sessions.setConsent(
+          's1', const <String, dynamic>{'consent_state': 'granted'}),
+      'PUT',
+      '/media/sessions/s1/consent',
+      participantToken: tokenP1,
+      body: const <String, dynamic>{'consent_state': 'granted'}),
+  RouteCase('sessions.getConsent', (m) => m.sessions.getConsent('s1', participantId: 'p1'), 'GET',
+      '/media/sessions/s1/consent', participantToken: tokenP1, query: {'participant_id': 'p1'}),
+  // ── F09 Jobs ──
+  RouteCase(
+      'sessions.createJob',
+      (m) => m.sessions
+          .createJob('s1', const <String, dynamic>{'job_type': 'record_composite'}),
+      'POST',
+      '/media/sessions/s1/jobs',
+      body: const <String, dynamic>{'job_type': 'record_composite'}),
+  RouteCase('sessions.listJobs', (m) => m.sessions.listJobs('s1'), 'GET',
+      '/media/sessions/s1/jobs'),
+  RouteCase('sessions.getJob', (m) => m.sessions.getJob('s1', 'job-1'), 'GET',
+      '/media/sessions/s1/jobs/job-1'),
+  RouteCase(
+      'sessions.cancelJob',
+      (m) => m.sessions.cancelJob('s1', 'job-1'),
+      'POST',
+      '/media/sessions/s1/jobs/job-1/cancel',
+      body: const <String, dynamic>{}),
+  RouteCase('sessions.deleteJob', (m) => m.sessions.deleteJob('s1', 'job-1'),
+      'DELETE', '/media/sessions/s1/jobs/job-1'),
+  // ── F10 Viewer leases ──
+  RouteCase('sessions.startRecording', (m) => m.sessions.startRecording('s1'),
+      'POST', '/media/sessions/s1/recording/start',
+      participantToken: tokenP1, body: <String, dynamic>{}),
+  RouteCase('sessions.pauseRecording', (m) => m.sessions.pauseRecording('s1'),
+      'POST', '/media/sessions/s1/recording/pause',
+      participantToken: tokenP1, body: <String, dynamic>{}),
+  RouteCase('sessions.resumeRecording', (m) => m.sessions.resumeRecording('s1'),
+      'POST', '/media/sessions/s1/recording/resume',
+      participantToken: tokenP1, body: <String, dynamic>{}),
+  RouteCase('sessions.stopRecording', (m) => m.sessions.stopRecording('s1'),
+      'POST', '/media/sessions/s1/recording/stop',
+      participantToken: tokenP1, body: <String, dynamic>{}),
+  RouteCase('sessions.recordingStatus',
+      (m) => m.sessions.recordingStatus('s1'), 'GET',
+      '/media/sessions/s1/recording', participantToken: tokenP1),
+  RouteCase(
+      'sessions.issueViewerLease',
+      (m) => m.sessions.issueViewerLease(
+          's1', const <String, dynamic>{'delivery_type': 'hls'}),
+      'POST',
+      '/media/sessions/s1/leases',
+      participantToken: tokenP1,
+      body: const <String, dynamic>{'delivery_type': 'hls'}),
+  RouteCase(
+      'sessions.renewViewerLease',
+      (m) => m.sessions.renewViewerLease('tok-1'),
+      'POST',
+      '/media/leases/tok-1/renew',
+      body: const <String, dynamic>{}),
+  RouteCase(
+      'sessions.revokeViewerLease',
+      (m) => m.sessions.revokeViewerLease('tok-1'),
+      'POST',
+      '/media/leases/tok-1/revoke',
+      body: const <String, dynamic>{}),
+  RouteCase(
+      'sessions.streamDelivery',
+      (m) => m.sessions.streamDelivery('tok-1'),
+      'GET',
+      '/media/leases/tok-1/stream'),
+  // ── F12 E2EE key announcement ──
+  RouteCase(
+      'announceE2EEKey',
+      (m) => m.announceE2EEKey(
+            's1',
+            epoch: 0,
+            publicKey: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+          ),
+      'POST',
+      '/media/sessions/s1/e2ee/keys',
+      body: const <String, dynamic>{
+        'epoch': 0,
+        'public_key': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
+        'algorithm': 'x25519',
+      }),
+  RouteCase('listE2EEKeys', (m) => m.listE2EEKeys('s1'), 'GET',
+      '/media/sessions/s1/e2ee/keys'),
+  // ── F12 RTMP ingest ──
+  RouteCase('createRtmpSource', (m) => m.createRtmpSource('s1', name: 'obs'),
+      'POST', '/media/sessions/s1/rtmp-sources', participantToken: tokenP1,
+      body: const <String, dynamic>{'name': 'obs'}),
+  RouteCase('listRtmpSources', (m) => m.listRtmpSources('s1'), 'GET',
+      '/media/sessions/s1/rtmp-sources', participantToken: tokenP1),
+  RouteCase(
+      'regenerateStreamKey', (m) => m.regenerateStreamKey('s1', 'src-1'),
+      'POST', '/media/sessions/s1/rtmp-sources/src-1/regenerate-key', participantToken: tokenP1,
+      body: const <String, dynamic>{}),
+  RouteCase('deleteRtmpSource', (m) => m.deleteRtmpSource('s1', 'src-1'),
+      'DELETE', '/media/sessions/s1/rtmp-sources/src-1', participantToken: tokenP1),
+  // ── F12 AI pipeline ──
+  RouteCase(
+      'requestAIJob',
+      (m) => m.requestAIJob('s1', purpose: 'summary'),
+      'POST',
+      '/media/sessions/s1/ai-jobs', participantToken: tokenP1,
+      body: const <String, dynamic>{
+        'purpose': 'summary',
+        'provider': 'internal',
+      }),
+  RouteCase('listAIJobs', (m) => m.listAIJobs('s1'), 'GET',
+      '/media/sessions/s1/ai-jobs', participantToken: tokenP1),
+  RouteCase('getAIJob', (m) => m.getAIJob('s1', 'job-1'), 'GET',
+      '/media/sessions/s1/ai-jobs/job-1', participantToken: tokenP1),
+  RouteCase('processAIJob', (m) => m.processAIJob('s1', 'job-1', 'text'),
+      'POST', '/media/sessions/s1/ai-jobs/job-1/process', participantToken: tokenP1,
+      body: <String, dynamic>{'transcript': 'text'}),
+  RouteCase('cancelAIJob', (m) => m.cancelAIJob('s1', 'job-1'), 'DELETE',
+      '/media/sessions/s1/ai-jobs/job-1', participantToken: tokenP1),
+  // ── F12 SIP telephony ──
+  RouteCase(
+      'dialOut',
+      (m) => m.dialOut('s1', phoneNumber: '+12125551234'),
+      'POST',
+      '/media/sessions/s1/sip/dial', participantToken: tokenP1,
+      body: const <String, dynamic>{
+        'phone_number': '+12125551234',
+        'provider': 'internal',
+      }),
+  RouteCase('listSipLegs', (m) => m.listSipLegs('s1'), 'GET',
+      '/media/sessions/s1/sip/legs', participantToken: tokenP1),
+  RouteCase('hangupSipLeg', (m) => m.hangupSipLeg('s1', 'leg-1'), 'DELETE',
+      '/media/sessions/s1/sip/legs/leg-1', participantToken: tokenP1),
   // ── Self-service (W, P) ──
   RouteCase('permissions.requestStage',
       (m) => m.permissions.requestStage('s1', 'p1', reason: 'q'), 'POST',
@@ -275,6 +415,24 @@ final List<RouteCase> routeCases = <RouteCase>[
   RouteCase('permissions.stopScreenShare',
       (m) => m.permissions.stopScreenShare('s1', 'p1'), 'POST',
       '/media/sessions/s1/participants/p1/stop-screen-share',
+      participantToken: tokenP1),
+  // F05 opt-in succession
+  RouteCase('permissions.acceptSuccession',
+      (m) => m.permissions.acceptSuccession('s1', 'p1'), 'POST',
+      '/media/sessions/s1/participants/p1/accept-succession',
+      participantToken: tokenP1),
+  RouteCase('permissions.declineSuccession',
+      (m) => m.permissions.declineSuccession('s1', 'p1'), 'POST',
+      '/media/sessions/s1/participants/p1/decline-succession',
+      participantToken: tokenP1),
+  // F06 calling lifecycle
+  RouteCase('permissions.acceptCall',
+      (m) => m.permissions.acceptCall('s1', 'p1'), 'POST',
+      '/media/sessions/s1/participants/p1/accept-call',
+      participantToken: tokenP1),
+  RouteCase('permissions.declineCall',
+      (m) => m.permissions.declineCall('s1', 'p1'), 'POST',
+      '/media/sessions/s1/participants/p1/decline-call',
       participantToken: tokenP1),
   RouteCase('permissions.listRequests',
       (m) => m.permissions.listRequests('s1'), 'GET',
@@ -502,6 +660,8 @@ const Set<String> backendSdkRoutes = <String>{
   'GET /media/usage',
   'GET /media/settings',
   'PUT /media/settings',
+  'GET /media/capabilities',
+  'GET /media/regions',
   'GET /media/participants',
   'GET /media/participants/:participantId',
   'PATCH /media/participants/:participantId/telemetry',
@@ -603,6 +763,51 @@ const Set<String> backendSdkRoutes = <String>{
   'POST /media/voice-rooms/:roomId/participants/:participantId/reject-hand',
   'POST /media/voice-rooms/:roomId/participants/:participantId/add-moderator',
   'POST /media/voice-rooms/:roomId/participants/:participantId/remove-moderator',
+  // F05 opt-in succession
+  'POST /media/sessions/:sessionId/participants/:participantId/accept-succession',
+  'POST /media/sessions/:sessionId/participants/:participantId/decline-succession',
+  // F06 calling lifecycle
+  'POST /media/sessions/:sessionId/participants/:participantId/accept-call',
+  'POST /media/sessions/:sessionId/participants/:participantId/decline-call',
+  // F08 placement
+  'GET /media/sessions/:sessionId/placement',
+  // F09 consent
+  'PUT /media/sessions/:sessionId/consent',
+  'GET /media/sessions/:sessionId/consent',
+  // F09 jobs
+  'POST /media/sessions/:sessionId/jobs',
+  'GET /media/sessions/:sessionId/jobs',
+  'GET /media/sessions/:sessionId/jobs/:jobId',
+  'POST /media/sessions/:sessionId/jobs/:jobId/cancel',
+  'DELETE /media/sessions/:sessionId/jobs/:jobId',
+  // F10 viewer leases
+  'POST /media/sessions/:sessionId/leases',
+  'POST /media/leases/:leaseToken/renew',
+  'POST /media/leases/:leaseToken/revoke',
+  'GET /media/leases/:leaseToken/stream',
+  // F12 E2EE key announcement
+  'POST /media/sessions/:sessionId/e2ee/keys',
+  'GET /media/sessions/:sessionId/e2ee/keys',
+  // F12 RTMP ingest
+  'POST /media/sessions/:sessionId/rtmp-sources',
+  'GET /media/sessions/:sessionId/rtmp-sources',
+  'POST /media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key',
+  'DELETE /media/sessions/:sessionId/rtmp-sources/:sourceId',
+  // F12 AI pipeline
+  'POST /media/sessions/:sessionId/ai-jobs',
+  'POST /media/sessions/:sessionId/ai-jobs/:jobId/process',
+  'POST /media/sessions/:sessionId/recording/start',
+  'POST /media/sessions/:sessionId/recording/pause',
+  'POST /media/sessions/:sessionId/recording/resume',
+  'POST /media/sessions/:sessionId/recording/stop',
+  'GET /media/sessions/:sessionId/recording',
+  'GET /media/sessions/:sessionId/ai-jobs',
+  'GET /media/sessions/:sessionId/ai-jobs/:jobId',
+  'DELETE /media/sessions/:sessionId/ai-jobs/:jobId',
+  // F12 SIP telephony
+  'POST /media/sessions/:sessionId/sip/dial',
+  'GET /media/sessions/:sessionId/sip/legs',
+  'DELETE /media/sessions/:sessionId/sip/legs/:legId',
 };
 
 /// Replaces the concrete ids used by [routeCases] with route parameters.
@@ -616,6 +821,10 @@ String routePattern(RouteCase c) {
     'p2': ':participantId',
     'vp1': ':participantId',
     'vp2': ':participantId',
+    'job-1': ':jobId',
+    'tok-1': ':leaseToken',
+    'src-1': ':sourceId',
+    'leg-1': ':legId',
   };
   final segments =
       c.path.split('/').map((s) => params[s] ?? s).join('/');
@@ -623,7 +832,7 @@ String routePattern(RouteCase c) {
 }
 
 /// `service.AllEvents` from backend/internal/modules/media/service/events.go,
-/// pasted verbatim (77 names, same order).
+/// pasted verbatim (102 names, same order).
 const List<String> backendAllEvents = <String>[
   'session_started', 'session_updated', 'session_ended', 'session_archived',
   'room_empty', 'host_left', 'host_returned', 'participant_joined',
@@ -655,9 +864,54 @@ const List<String> backendAllEvents = <String>[
   'waiting.admitted', 'waiting.rejected', 'waiting.banned',
   'attendance.joined', 'attendance.left', 'speaker_queue.updated',
   'speaker_queue.promoted', 'speaker_queue.done',
+  // F05 opt-in succession
+  'succession.offered', 'succession.accepted', 'succession.declined',
+  // F06 calling lifecycle
+  'call.invited', 'call.accepted', 'call.declined', 'call.missed',
+  'call.cancelled',
+  // F09 recording consent and processing jobs
+  'recording.consent_requested', 'recording.consent_updated',
+  'recording.started', 'recording.stopped',
+  'job.created', 'job.state_changed', 'job.done', 'job.failed',
+  // F10 viewer leases
+  'viewer.lease_expiring',
+  // F12 E2EE key exchange
+  'e2ee.key_announced',
+  'e2ee.epoch_changed',
+  // F12 RTMP ingest
+  'rtmp.source_live',
+  'rtmp.source_ended',
+  // F12 AI pipeline
+  'ai.job_requested',
+  'ai.job_cancelled',
+  'ai.job_completed',
+  'ai.job_failed',
+  // F12 SIP telephony
+  'sip.leg_dialing',
+  'sip.leg_connected',
+  'sip.leg_ended',
 ];
 
 void main() {
+  test('decodes completed and failed Gateway HTTP responses', () async {
+    final rows = jsonDecode(File('test/fixtures/media-ai.json').readAsStringSync()) as List;
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      final h = harness((_) async => ok(row));
+      final job = (await h.superso.media.getAIJob(row['session_id'] as String, row['id'] as String)).data;
+      expect(job.projectId, row['project_id']);
+      expect(job.state, row['state']);
+      expect(job.startedAt, isNotNull);
+      expect(job.finishedAt, isNotNull);
+      expect(job.metadata, row['metadata']);
+      expect(job.errorMessage, row['error_message']);
+      expect(job.resultRef, row['result_ref']);
+    }
+  });
+  test('rejects unsupported transcription before HTTP admission', () {
+    final h = harness((request) async => ok({}));
+    expect(() => h.superso.media.requestAIJob('s1', purpose: 'transcription'), throwsUnsupportedError);
+    expect(h.requests, isEmpty);
+  });
   _identityOnTheWire();
   group('Media routes (verb + path + headers + body)', () {
     for (final c in routeCases) {
@@ -690,8 +944,28 @@ void main() {
           reason: 'SDK calls a route the backend does not register');
       expect(backendSdkRoutes.difference(covered), isEmpty,
           reason: 'backend route without an SDK method');
-      expect(backendSdkRoutes, hasLength(105));
+      expect(backendSdkRoutes, hasLength(142));
     });
+  });
+
+  test('recording controls select breakout and return live playlist URL', () async {
+    final h = harness((request) async => ok(<String, dynamic>{
+      'recording': true, 'paused': true, 'partial': false,
+    }));
+    final sessions = h.superso.media.sessions;
+    final leg = SipLeg.fromJson({'carrier_provider': 'local-sip', 'metadata': {'connected_ms': 1234}});
+    expect(leg.provider, 'local-sip');
+    expect(leg.connectedMilliseconds, 1234);
+    await sessions.pauseRecording('s1', breakoutRoomId: 'b1');
+    final status = await sessions.recordingDetails('s1', breakoutRoomId: 'b1');
+    expect(status.data.paused, isTrue);
+    for (final request in h.requests) {
+      expect(request.url.queryParameters, {'breakout_room_id': 'b1'});
+    }
+    expect(sessions.thumbnailUrl('token'),
+        '${sessions.playbackUrl('token')}?thumbnail=1');
+    expect(sessions.livePlaybackUrl('token'),
+        '${sessions.playbackUrl('token')}?live=master');
   });
 
   group('Participant tokens', () {
@@ -850,7 +1124,7 @@ void main() {
     });
 
     test('MediaErrorCodes lists every backend code', () {
-      expect(MediaErrorCodes.all, hasLength(32));
+      expect(MediaErrorCodes.all, hasLength(33));
       expect(MediaErrorCodes.all, contains('MEDIA_INVALID_PASSWORD'));
       expect(
         MediaErrorCodes.all.every((c) => c.startsWith('MEDIA_')),
@@ -1074,7 +1348,7 @@ void main() {
 
     test('ready frame exposes token, breakout room and media constraints',
         () {
-      final ready = MediaSignalingReady.fromFrame(<String, dynamic>{
+      final ready = MediaSignalingReady.fromFrame(const <String, dynamic>{
         'type': 'ready',
         'role': 'publisher',
         'session_id': 's1',
@@ -1105,8 +1379,8 @@ void main() {
 
   group('Realtime event catalogue', () {
     test('MediaEvents.all equals backend AllEvents exactly', () {
-      expect(backendAllEvents, hasLength(77));
-      expect(backendAllEvents.toSet(), hasLength(77));
+      expect(backendAllEvents, hasLength(105));
+      expect(backendAllEvents.toSet(), hasLength(105));
       expect(MediaEvents.all, equals(backendAllEvents.toSet()));
     });
 

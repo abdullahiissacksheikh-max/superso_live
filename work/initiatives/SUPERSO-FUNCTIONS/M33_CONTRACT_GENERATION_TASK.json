@@ -1,0 +1,97 @@
+{
+  "id": "IMP08-M33-CONTRACT-GENERATION-MAP",
+  "status": "done",
+  "assigned_specialist": "result_delivery",
+  "scope": "Source-only map canonical chapter09/OpenAPI M33 generation and preservation/update workflow; no generator execution or artifact changes",
+  "requirements": [
+    "Use current worktree only, no historical absolute source paths",
+    "Identify exact generator input/derived artifacts for M33 parameters only",
+    "Preserve historical contract bytes/evidence before any later amendment",
+    "No private worker/sourceguard/proof/assembly inference or blocked fixture API recovery"
+  ],
+  "acceptance": [
+    "Concrete minimal source update and consistency-check plan for root review",
+    "No claim generated proposed OpenAPI is fully implementation verified"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/M33_CONTRACT_GENERATION_MAP.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/M33_CONTRACT_GENERATION_TASK.json",
+    "SUPERSO_FUNCTIONS_RESEARCH/openapi.functions.proposed.json",
+    "SUPERSO_FUNCTIONS_RESEARCH/09_API_ENDPOINTS_CONTRACT.md"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T14:14:03.322466+00:00"
+    },
+    {
+      "status": "in-progress",
+      "scope": "Metadata-only generation map; no artifact changes or generator execution"
+    },
+    {
+      "status": "approval",
+      "scope": "Source/metadata-only map complete; root review before amendment or generator/check execution"
+    },
+    {
+      "status": "in-progress",
+      "scope": "Root exact metadata amendment release; staged renderer only"
+    },
+    {
+      "status": "approval",
+      "scope": "M33-only canonical/derived amendment frozen for independent semantic/parity review"
+    },
+    {
+      "status": "in-progress",
+      "scope": "M33-C01 empty-query wording correction only"
+    },
+    {
+      "status": "approval",
+      "scope": "M33-C01 corrected two-file metadata freeze; independent comparison pending"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T14:51:12.103723+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "M33-only canonical OpenAPI/derived09 amendment and scoped metadata consistency; no complete API verification/globalvalidator"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T14:51:12.103723+00:00",
+      "scope": "M33-only canonical OpenAPI/derived09 amendment and scoped metadata consistency; no complete API verification/globalvalidator"
+    }
+  ],
+  "test_results": [],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Separate UI and real browser/stage/fullplatform gates remain open; preserve historical and current identities",
+  "updated_at": "2026-12-12T14:51:12.103723+00:00",
+  "evidence": {
+    "document": "work/initiatives/SUPERSO-FUNCTIONS/M33_CONTRACT_GENERATION_MAP.md",
+    "sha256": "27150721f65a08307fe2e5006ddf913e466dc83594a564a461524973b7c8345a",
+    "method": "Targeted read-only source/JSON provenance inspection; metadata parsed directly, no generator/validator/module import/test/DB/API execution",
+    "observed_counts": {
+      "operation_ids": 79,
+      "unique_operation_ids": 79,
+      "test_spec_ids": 126,
+      "unique_test_spec_ids": 126
+    },
+    "canonical_source": "SUPERSO_FUNCTIONS_RESEARCH/openapi.functions.proposed.json M33 inline parameters/description",
+    "derived": "research_tools.py renders chapter09 from canonical OpenAPI+endpoint identity and writes six targets in write mode",
+    "historical_drift": "Current renderer8c421820... differs manifest99a73ee6...; historical metadata untouched",
+    "held_boundary": "Full validator follows SOURCE_BASELINE source paths; not executed/recommended automatically under held-source boundaries. No Runner/DB API or held output lookup."
+  },
+  "amendment_run": ".run/functions/m33-contract-amend-wq4nnk6k",
+  "amendment_evidence": {
+    "run": ".run/functions/m33-contract-amend-wq4nnk6k",
+    "report": ".run/functions/m33-contract-amend-wq4nnk6k/metadata-report.json",
+    "report_sha256": "0d01c2965c3aee6e92e77abbfd9d1030b9f8451807e547bb5c0d9c1393f41a18",
+    "canonical_hashes": {
+      "openapi.functions.proposed.json": "89ca8cb3755d0b4f3eb796c408a7b30404c0e2c2eef3932e251a4ec0c236910e",
+      "09_API_ENDPOINTS_CONTRACT.md": "c086f9b036e6a366ad34da4e5153017d806ca64b63ee6636c411e71ffb7db188"
+    },
+    "baseline_manifest_sha256": "936b0f61bc9c87ff384aee6d2bc12f06179f5a02deb0937676ce7d9c98c0e090",
+    "scope": "Proposed contract consistency only; no endpoint acceptance or full validator pass",
+    "historical_files": "Preserved exact baseline; no historical manifest/report/evidence refreshed",
+    "prior_amendment": "initial-amendment/ preserves exact initial two canonical files and metadata-report"
+  },
+  "review_evidence": "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION.md"
+}

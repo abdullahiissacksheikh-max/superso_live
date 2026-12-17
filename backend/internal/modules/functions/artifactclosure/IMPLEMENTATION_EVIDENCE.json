@@ -1,0 +1,254 @@
+{
+  "task": "NATIVE-ARTIFACT-CLOSURE-W05-W08",
+  "status": "approval",
+  "author": "build_recovery",
+  "reviewer": "qa_recovery independent re-review after AC02",
+  "created_at": "2026-12-12T04:13:16.330285+00:00",
+  "ownership": [
+    "NEW artifactclosure/**",
+    "NEW custody/artifacts.go and tests",
+    "NEW workerapi/artifacts_http.go and tests"
+  ],
+  "root_owned_dependencies": [
+    "workerapi server route registration",
+    "shared workerengine contracts/integration",
+    "existing artifact/buildplane/guestbuild source frozen pending narrow agreed patches"
+  ],
+  "acceptance": [
+    "exact W05/W08 wire unchanged",
+    "native private build Peer and current original v3 lease authority before/after IO",
+    "encrypted bounded immutable quarantine with no charge before terminal settlement",
+    "strict bounded archive plus exact canonical manifest/inventory/SBOM/provenance original source/build/profile binding",
+    "dedicated qualified scanner and signer required; nil denied",
+    "buildSuccesses delegates existing CommitVersion with exact object IDs only; old deployment untouched",
+    "defensive bytes/crypto/disposable SQL evidence and independent review"
+  ],
+  "restriction": {
+    "status": "UNRESOLVED",
+    "message": "This content can't be shown",
+    "affected_verification": "unknown; not reproduced/bypassed/reconstructed"
+  },
+  "not_claimed": [
+    "actual compiler/guest/handler/VM or Production execution",
+    "qualified production signer/scanner/host",
+    "complete platform acceptance"
+  ],
+  "design_approved_at": "2026-12-12T04:16:21.537588+00:00",
+  "design": [
+    "canonical gateway key; lease idempotency internal_worker_artifact_upload",
+    "bounded global upload semaphore configured1..4 nil denied",
+    "bounded in-memory100MiB only after native lease/reservation checks",
+    "reconstruct canonical manifest from strict ZIP and pinned provenance; no extraction",
+    "qualified scanner/sealer required; reuse parent transaction CommitVersion"
+  ],
+  "updated_at": "2026-12-12T05:45:00.656401+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/artifactclosure/register.go": "303d84978e2b928e7218144f83b1d69b8429d975f82afbed33f1412999fd8095",
+    "backend/internal/modules/functions/artifactclosure/upload.go": "e3a31dd9a80f9934e901acb6f181a26cac8e4524e8b0b580ae35a30012cd44df",
+    "backend/internal/modules/functions/artifactclosure/inspect_test.go": "55dbb4779e9d37418feccfaee29e1725fbb4ba9cc906901afd1b8b485c943d27",
+    "backend/internal/modules/functions/artifactclosure/authority.go": "742bce23e4d8a204324d451211d64feed1e9d685ed91356f2289eeee73e27fa2",
+    "backend/internal/modules/functions/artifactclosure/inspect.go": "72befe1f7cd1603c84b7d2d569b6ebe97409bed64c1b725d41ea371f23bf1836",
+    "backend/internal/modules/functions/artifactclosure/model.go": "de637bc22419432dd8afc42aca335aaa72ababfd67e72964390eac4d2fbd4c9f",
+    "backend/internal/modules/functions/artifactclosure/verify.go": "80fc9fa9e062ab89d3e28e72be47f7fb893bb2882b439d02cab38ebae0fe4b60",
+    "backend/internal/modules/functions/artifactclosure/README.md": "eb2af52df40d019261069ddda49c724620937159e4d0ce50685f19d42e00c1fa",
+    "backend/internal/modules/functions/custody/artifacts.go": "f65005aa08aafe94a906af5945d0a25a3ae34fda0606fd0f2c74e81b6384a3bc",
+    "backend/internal/modules/functions/custody/artifacts_test.go": "a21c07463e0e34c790d1f283df7fffae3998d1ab4b31990b0900a732f23b7341",
+    "backend/internal/modules/functions/custody/artifact_success_test.go": "34126fa632d8da0af7ca09026f195500712b51b13aa2d997f2781c92448f09f1",
+    "backend/internal/modules/functions/workerapi/artifacts_http.go": "10b7dcbfc32835f9eadc2a01bfd66f96593ffad87c3ba99232f728ec8782a9f0",
+    "backend/internal/modules/functions/workerapi/artifacts_http_test.go": "ee9bcbe51d3d592e7c5ac4765d751745298d32609471d5510d66b9fe1fd637b8",
+    "backend/internal/modules/functions/artifactclosure/logical_snapshot.go": "802a7be8ec6a7f67f485d676ff8230b66af0a365f2f148f81b2392e83e1c2c4d",
+    "backend/internal/modules/functions/custody/artifact_policy_callbacks_test.go": "2dcae7089e3618fcc516235ceb1120e65bad8b383646e94c461d1b43d6c06f56"
+  },
+  "dependency_go_sha256": {
+    "backend/internal/modules/functions/artifact/manifest.go": "5e163d7b7458b4283b8fa0e1fa09b0f04142bb20b13bb56671f2d5d6829f44ef",
+    "backend/internal/modules/functions/artifact/artifact_test.go": "1fa01f258c89ba95df25e55e372a7f3f0059d2c46bacd86f77ba4ef078491488",
+    "backend/internal/modules/functions/artifact/store.go": "91250d63ff58926164049d7292d4b449e1968ed64df7d3b354e5962e61d4ed16",
+    "backend/internal/modules/functions/artifact/archive.go": "102122ad589d6e8f8e6d328378c46a96e4e746d6ae3520bed55f4372eff3669f",
+    "backend/internal/modules/functions/accounting/reservation.go": "16c7d755c30be180c6368babd8340ad4d8fb0afe80609cb4864e9fbc6f53d89e",
+    "backend/internal/modules/functions/accounting/model.go": "1dc0f80a09bd3db9fe350a7f114e2302f7a4b307340ef37c00e7f2f464ccfcfd",
+    "backend/internal/modules/functions/accounting/accounting_test.go": "797eb9bf182b8a8f94172c78cddbecf3dfd6c07ecdfce439258d94193faf88aa",
+    "backend/internal/modules/functions/accounting/review_test.go": "a5f5d13d5a7ea6d76927a2d928d716f4a16ca1104d72f04ca713c83a1a61cfde",
+    "backend/internal/modules/functions/accounting/reconcile.go": "b78e654c45bb85ed1c2c90bab238f84276bb73c3213536911094d644db4af920",
+    "backend/internal/modules/functions/accounting/erasure.go": "b99af62867e64266a730f58a8e32ad826cce17d1d9c6474ace539581806fcd11",
+    "backend/internal/modules/functions/accounting/sql.go": "91452a7ec86e80d39bbf89b11eccabde395274ed0d229e4f4897387b9f9b216d",
+    "backend/internal/modules/functions/buildplane/offline_policy_test.go": "64294ff496835ab2044792dbe7867e595e7afff4a11b3fd123b392fbd0efa01e",
+    "backend/internal/modules/functions/buildplane/accounting.go": "1ff671942de30af335a42933d7c49eaf335a40c4c13c9ec2808bd53bb6d8c706",
+    "backend/internal/modules/functions/buildplane/receipts.go": "68cb30a928a62a43ed2635fc0ac0e347c16176f174584d17cd61825528f8067a",
+    "backend/internal/modules/functions/buildplane/store.go": "e97065d2f3ee7e1d2ef8fb88ab353d95c86b91d9b705b69bfe0e41859788a836",
+    "backend/internal/modules/functions/buildplane/builds.go": "76cdaa9796050992c095cdad9978caeb879408ff7549ed48d4782238b50a1831",
+    "backend/internal/modules/functions/buildplane/rate.go": "03faf28bd57c798b44f60d10eaa01853f99f36c5fe06b84e89d5e4b09d161a89",
+    "backend/internal/modules/functions/buildplane/accounting_integration_test.go": "b42a43453b7370b28679768aeaa6a2a9f4b6d1329e88be64e033aa6d3288b22a",
+    "backend/internal/modules/functions/buildplane/contracts.go": "4c2a5dda01fa0191a1b2a9316360752732dc10ca45616a654fb6c38b7cabfdf7",
+    "backend/internal/modules/functions/buildplane/offline_recovery_review_test.go": "142c9894967bf2b9fd25e2c00c38e51ce3a88ccd8171b59a4f9701c090042e57",
+    "backend/internal/modules/functions/buildplane/sources.go": "b359c40f8fb8f98cfe14f734f94f3e28f7e8c432159ed0c870da8a8c93cf00f2",
+    "backend/internal/modules/functions/buildplane/buildplane_test.go": "5ed0f1e33a2079482ed45a3fdd8dc952a659868c4cedafaedd88e212073318c9",
+    "backend/internal/modules/functions/buildplane/review_test.go": "ddf64b8bb9cc3720aa7ac8df1de086e3a32a20f9be1652465b7b682e1a766768",
+    "backend/internal/modules/functions/buildplane/offline_policy.go": "466ecc8b29a7792f7b2346fa4673da735f45c031d667c71f614b810cde4f368b",
+    "backend/internal/modules/functions/buildplane/versions.go": "2cdb7284e2cb8a47e960fffe7db9ab2b3212b4eb416b4a4bb7dcdaa26c6dc3fb",
+    "backend/internal/modules/functions/gateway/backup.go": "a0b7dd02905c9a1a8f430ee1e9e092004080d2efd7ffcafc24f5eef1308d2b13",
+    "backend/internal/modules/functions/gateway/store.go": "40822acee128fdcd77ed104d48390b3c95091e80effd8b537fdfb98ee1bcef4d",
+    "backend/internal/modules/functions/gateway/cleanup.go": "a7b3f7dd34d8bd6229ee490e57100df1623b0ce58e3dec841cfead7c49a7e213",
+    "backend/internal/modules/functions/gateway/keys.go": "8627d927da16ae2bfa6825f6d878d089255353a16f760129717450953bdbddc4",
+    "backend/internal/modules/functions/gateway/filesystem.go": "05a8f446092eebaad17b76391fa254d71f475c50571a11c0459ba89ceb55141f",
+    "backend/internal/modules/functions/gateway/contracts.go": "60f40829eda87f15c3d4a4b4c9fe8cb4f5a84e38242d70b184d9b9082f122e39",
+    "backend/internal/modules/functions/gateway/gateway_test.go": "2142c0041daa61dc29aa89bfffc34f062a470ea6cbf5ce5959171cd355b4d78c",
+    "backend/internal/modules/functions/gateway/envelope.go": "5eb4e60160fe8a3a72627fdc0c01ab774ddda2880db90679bc2306552c85f91c",
+    "backend/internal/modules/functions/gateway/reconcile_test.go": "c36437b1ac2dc64f1e16e2a8df829ad8e4a6e87e01027dbe784d0f06da127c3d",
+    "backend/internal/modules/functions/gateway/review_test.go": "39df6a91d354cc1ba5df0b4c89e6c79a305a3fd9916a107a969edf0605e3c199",
+    "backend/internal/modules/functions/gateway/reconcile.go": "44f2ae0854f0687668bcd3412366e0da83a1ff85ef44bcc7ed99b73408d019f1",
+    "backend/internal/modules/functions/workerengine/terminal.go": "dc6dcc36c3aed4847de74486326b91f36a97d3872d337944d5697ee787b642ee",
+    "backend/internal/modules/functions/workerengine/recovery.go": "172a4c4811f1d26ffbe30c1d3c6074ec4f8878d1d97c1e115bf3ba52507f79cf",
+    "backend/internal/modules/functions/workerengine/build_profile.go": "ce65f28f8e7358f21ceac18862333cc725dbaf603b0734b760b628d0a49031c9",
+    "backend/internal/modules/functions/workerengine/custody_authority.go": "27fd4e8a9999e641d7a923d6744b5d0fbaf63d8b2f216a80276fb4fd8e1b7bc4",
+    "backend/internal/modules/functions/workerengine/terminal_test.go": "fb19d7d8de24aa966ac94186c8108f7bf37b7b8f24e63d3ce560aa54dc34a7ae",
+    "backend/internal/modules/functions/workerengine/accounting_fixture_test.go": "b845fd8973aa6bc729784363128abe05064ef7fd71b47bf5ef6a259270e73439",
+    "backend/internal/modules/functions/workerengine/log_closure.go": "886ef3cd1c96e00696f21089562f7e01d13002c4dce1e41c1792858107245057",
+    "backend/internal/modules/functions/workerengine/fairness_test.go": "6df4f19557aad9261c1b8ae40458a50b800793c4aea750f1235215f57660ff68",
+    "backend/internal/modules/functions/workerengine/settlement.go": "c0a87a7336d9e3f2e33076daa1d05349283925829bddf41e6bf83d05c9159c97",
+    "backend/internal/modules/functions/workerengine/readiness_test.go": "29db82d3e9a879b93352682ea2bbefdf063c28092b78b82969074d417792ff7a",
+    "backend/internal/modules/functions/workerengine/contracts.go": "90d8ae78963ff9dd1ab69d01157f4bd42fd8603f531427c453211bf57092a926",
+    "backend/internal/modules/functions/workerengine/proof.go": "c642543b8b358d1f8b077200cfa91a13c77d795ea51caeabfa4125fff86e1ce4",
+    "backend/internal/modules/functions/workerengine/offline_recovery_review_test.go": "bcdf710a79a5c4a2e1f000538b9b7b4d5fd27172e3228b507082d60ad8fda998",
+    "backend/internal/modules/functions/workerengine/custody_authority_test.go": "ea09ac775b28ab297db916ce0d92728193d3ad136c59b101e8474ebd76597048",
+    "backend/internal/modules/functions/workerengine/claim.go": "53919c92e55f423ba91b74b97ec3a4f941c3ef6a3aced8eaa125aa1d25b59fcf",
+    "backend/internal/modules/functions/workerengine/readiness_review_test.go": "554a29b2bba63c3ca5df802a508674bcf5d2f687792bed8e690b2a6e56c7d1e0",
+    "backend/internal/modules/functions/workerengine/workerengine_test.go": "3985a75f594500f37192586c7cfa47ce3f61a15e595f99213ed88aae5165d814",
+    "backend/internal/modules/functions/workerengine/cipher.go": "88f281da51c7606cae96bc69ed34ceac2fb69d8bdbc7fe6add3c8220f1e070c4",
+    "backend/internal/modules/functions/workerengine/log_closure_test.go": "4356f09bd6af37e55fa0fc8a81e49c73e8e38277d7d9feaad49ae2436533673c",
+    "backend/internal/modules/functions/workerengine/accounting_test.go": "1bd40e38a3d9d2d76d5ac28507043021d8375f92493d7863596f04581cfb66bf",
+    "backend/internal/modules/functions/workerengine/state.go": "5c9aac193208a5411788dad39ac1abf69f6237820ef5724252b0e32b1f50fb45",
+    "backend/internal/modules/functions/workerengine/snapshot.go": "ba41f9938dca78766a8e05fafea90ca14fb9153032bd6cea06763fc8404e429c",
+    "backend/internal/modules/functions/workerengine/review_test.go": "6553c2de9fdab14d5f0e5850020cfb07c841a24b9ef37e82597ec44a2cb86903",
+    "backend/internal/modules/functions/workerengine/build_profile_test.go": "0af87af4646f2c34da7461eceaf71d01d1c17b9b3c23cc447b3ac8b9c23097f4",
+    "backend/internal/modules/functions/workerengine/log_closure_review_test.go": "9ca8cd60f883f8c1b307500578e90836c17859175439e98ee4caf38fc776d998",
+    "backend/internal/modules/functions/workerengine/readiness.go": "911b6420dddcca9b5cca4dd79a3c0e72f2fd0560dad5f2c490c4043ef482b0c5",
+    "backend/internal/modules/functions/custody/objects.go": "c5fb94c262650517ae1640692e5cbe79a0a1fa8dbb002b81edc5aa0de0a289c2",
+    "backend/internal/modules/functions/custody/transfer_budget.go": "acaefa5684923b2af6710251d5260d0dc93c8d1ac5577744dd93a56c1b707fcd",
+    "backend/internal/modules/functions/workerapi/engine_http.go": "86510f1b90b0a22510166a8a9105ae9a344c0cbb026810018fcf8246bdf863b6",
+    "backend/internal/modules/functions/workerapi/server.go": "20dce8ce52c26b316e86a4832dd5a497317e54a5a783a28d1cfa59af6fc6a661"
+  },
+  "source_fidelity": "All listed owned source/doc and separately listed Go dependency hashes unchanged before/after unfiltered capture. This is a scoped Go fingerprint capture, not a full backend/SQL/stage candidate.",
+  "checks": {
+    "ac02_scoped_author": {
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "evidence": ".run/functions/artifact-ac02-author-expanded.jsonl",
+      "scope": "unchangedQA reader/lateScanner/quota callbacks plus native terminal positive and author lateSealer/version-policy negatives; not full new candidate regression"
+    },
+    "vet": "artifactclosure,custody,workerapi PASS"
+  },
+  "initial_failures_preserved": [
+    {
+      "evidence": ".run/functions/artifactclosure-initial.log",
+      "finding": "negative quota fixture attempted a lowering-max UPDATE that DB rejected; ignored fixture Exec error caused expected denial not to occur",
+      "correction": "checked reserved_storage_bytes=0 corruption fixture; corrected negative passed"
+    },
+    {
+      "evidence": ".run/functions/artifactclosure-bounds.log",
+      "finding": "new bounds test omitted artifact import, test package compile failed",
+      "correction": "added test-only import; corrected bounds test passed"
+    }
+  ],
+  "verification_boundaries": [
+    "Actual owned disposable PostgreSQL migrations, native worker claim/proof/current authority and accounting ledger executed",
+    "Actual AES-GCM gateway source/artifact bytes written/read and signed receipt verification executed",
+    "Host/runtime/physical quota, scanner/sealer, stop/meter hooks are explicitly SIMULATED trusted fixtures, not qualified infrastructure",
+    "No source archive, guest, compiler, tenant handler, provider or VM executed",
+    "No shared-stage/Production/publication/push or credentials retrieved"
+  ],
+  "integration_requests": [
+    "Root private Options.Artifacts artifactclosure.Service +registerArtifacts under existing mTLS/current registry/rate guard after review",
+    "Root build Successes dispatcher uses closure.Store; execution results and readiness retain their adapters",
+    "Assembly injects SAME native custody.TransferBudget instance across W05/W08/W06/W07",
+    "Qualified current native gateway/runtime policies and dedicated actual scanner/sealer remain absent unless separately provisioned; nil fails closed"
+  ],
+  "remaining": [
+    "Independent review and any corrections",
+    "Actual encrypted guest output transfer/qualified worker daemon/current host guard wiring",
+    "Actual qualified scanner/sealer/signing/key/host/runtime provisioning",
+    "Physical orphan reconciliation and shared Development/Staging lifecycle acceptance",
+    "Full platform gates remain open"
+  ],
+  "historical_source_before_ac01": {
+    "backend/internal/modules/functions/artifactclosure/register.go": "0e0eacbdd8f94bbb821aaafa08d29f04977256de5b3adf05e96a8cca4cf68035",
+    "backend/internal/modules/functions/artifactclosure/upload.go": "3fbc47ce94dfd462a135bd935dc13ccc0206128a652ae4c4acda43d530d1ab38",
+    "backend/internal/modules/functions/artifactclosure/inspect_test.go": "55dbb4779e9d37418feccfaee29e1725fbb4ba9cc906901afd1b8b485c943d27",
+    "backend/internal/modules/functions/artifactclosure/authority.go": "742bce23e4d8a204324d451211d64feed1e9d685ed91356f2289eeee73e27fa2",
+    "backend/internal/modules/functions/artifactclosure/inspect.go": "72befe1f7cd1603c84b7d2d569b6ebe97409bed64c1b725d41ea371f23bf1836",
+    "backend/internal/modules/functions/artifactclosure/model.go": "de637bc22419432dd8afc42aca335aaa72ababfd67e72964390eac4d2fbd4c9f",
+    "backend/internal/modules/functions/artifactclosure/verify.go": "a2628f50c09617d72351b6bc02b762cd8a155cfb47264f50a70d49b6dc9dab95",
+    "backend/internal/modules/functions/artifactclosure/README.md": "dbf94473200635bc330b24347271e343a4312277e53341cc453353fa32f41120",
+    "backend/internal/modules/functions/custody/artifacts.go": "5a0be7d04d862b97bce3eee002a04ca31bceb3af9fec8753d7b29761c121b830",
+    "backend/internal/modules/functions/custody/artifacts_test.go": "a21c07463e0e34c790d1f283df7fffae3998d1ab4b31990b0900a732f23b7341",
+    "backend/internal/modules/functions/custody/artifact_success_test.go": "34126fa632d8da0af7ca09026f195500712b51b13aa2d997f2781c92448f09f1",
+    "backend/internal/modules/functions/workerapi/artifacts_http.go": "10b7dcbfc32835f9eadc2a01bfd66f96593ffad87c3ba99232f728ec8782a9f0",
+    "backend/internal/modules/functions/workerapi/artifacts_http_test.go": "ee9bcbe51d3d592e7c5ac4765d751745298d32609471d5510d66b9fe1fd637b8"
+  },
+  "historical_checks_before_ac01": {
+    "unfiltered_three_package_race": {
+      "artifactclosure": 35,
+      "custody": 80,
+      "workerapi": 68,
+      "total_pass": 183,
+      "fail": 0,
+      "skip": 0,
+      "evidence": ".run/functions/artifactclosure-author/three-package.jsonl"
+    },
+    "vet": "artifactclosure,custody,workerapi PASS",
+    "linux_package_compile": "amd64 + arm64 PASS; compile only, no binary executed",
+    "tracked_git_diff_check": "PASS"
+  },
+  "ac01_correction": {
+    "finding": "ReadSource/ReadArtifact lacked postIO complete accounting.Charge snapshot comparison",
+    "source_sha256": "f65005aa08aafe94a906af5945d0a25a3ae34fda0606fd0f2c74e81b6384a3bc",
+    "change": "pre/post native source/artifact Charge snapshots compare full object, charge state/bytes/origin/reference/timestamps/erasure provenance; current authority rechecked; clear returned bytes on drift. PublishArtifact Put boundary also protected.",
+    "author_checks": {
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "evidence": ".run/functions/artifact-custody-ac01-author-corrected.jsonl",
+      "scope": "unchanged QA two-branch regression +native registered output/terminal exact-once positive; not full new candidate regression",
+      "vet_custody": "PASS"
+    },
+    "independent_review": "pending QA; late Scanner source charge hypothesis not yet author-confirmed"
+  },
+  "historical_source_before_ac02": {
+    "backend/internal/modules/functions/artifactclosure/register.go": "0e0eacbdd8f94bbb821aaafa08d29f04977256de5b3adf05e96a8cca4cf68035",
+    "backend/internal/modules/functions/artifactclosure/upload.go": "3fbc47ce94dfd462a135bd935dc13ccc0206128a652ae4c4acda43d530d1ab38",
+    "backend/internal/modules/functions/artifactclosure/inspect_test.go": "55dbb4779e9d37418feccfaee29e1725fbb4ba9cc906901afd1b8b485c943d27",
+    "backend/internal/modules/functions/artifactclosure/authority.go": "742bce23e4d8a204324d451211d64feed1e9d685ed91356f2289eeee73e27fa2",
+    "backend/internal/modules/functions/artifactclosure/inspect.go": "72befe1f7cd1603c84b7d2d569b6ebe97409bed64c1b725d41ea371f23bf1836",
+    "backend/internal/modules/functions/artifactclosure/model.go": "de637bc22419432dd8afc42aca335aaa72ababfd67e72964390eac4d2fbd4c9f",
+    "backend/internal/modules/functions/artifactclosure/verify.go": "a2628f50c09617d72351b6bc02b762cd8a155cfb47264f50a70d49b6dc9dab95",
+    "backend/internal/modules/functions/artifactclosure/README.md": "dbf94473200635bc330b24347271e343a4312277e53341cc453353fa32f41120",
+    "backend/internal/modules/functions/custody/artifacts.go": "f65005aa08aafe94a906af5945d0a25a3ae34fda0606fd0f2c74e81b6384a3bc",
+    "backend/internal/modules/functions/custody/artifacts_test.go": "a21c07463e0e34c790d1f283df7fffae3998d1ab4b31990b0900a732f23b7341",
+    "backend/internal/modules/functions/custody/artifact_success_test.go": "34126fa632d8da0af7ca09026f195500712b51b13aa2d997f2781c92448f09f1",
+    "backend/internal/modules/functions/workerapi/artifacts_http.go": "10b7dcbfc32835f9eadc2a01bfd66f96593ffad87c3ba99232f728ec8782a9f0",
+    "backend/internal/modules/functions/workerapi/artifacts_http_test.go": "ee9bcbe51d3d592e7c5ac4765d751745298d32609471d5510d66b9fe1fd637b8"
+  },
+  "historical_checks_before_ac02": {
+    "unfiltered_three_package_race": {
+      "artifactclosure": 35,
+      "custody": 80,
+      "workerapi": 68,
+      "total_pass": 183,
+      "fail": 0,
+      "skip": 0,
+      "evidence": ".run/functions/artifactclosure-author/three-package.jsonl"
+    },
+    "vet": "artifactclosure,custody,workerapi PASS",
+    "linux_package_compile": "amd64 + arm64 PASS; compile only, no binary executed",
+    "tracked_git_diff_check": "PASS"
+  },
+  "ac02_correction": {
+    "finding": "late Scanner rewrites original source charge provenance after authenticated ReadSource returned",
+    "change": "Private logical snapshots capture full source+artifact accounting.Charge, full logical quota and pinned reservation; compare after every custody/scanner/sealer callback and upload boundary. Version policy callback allows only exact native artifact state/manifest/signing promotion and no accounting drift.",
+    "new_sources": [
+      "artifactclosure/logical_snapshot.go",
+      "custody/artifact_policy_callbacks_test.go"
+    ],
+    "verification": "11 scoped author cases pass; independent QA pending"
+  }
+}

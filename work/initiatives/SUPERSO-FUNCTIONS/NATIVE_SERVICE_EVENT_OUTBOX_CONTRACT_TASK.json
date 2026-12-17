@@ -1,0 +1,61 @@
+{
+  "id": "A05-NATIVE-SERVICE-EVENT-OUTBOX-CONTRACT",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "scope": [
+    "NEW NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.md",
+    "NEW NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.json",
+    "own task record only"
+  ],
+  "requirements": [
+    "Map canonical approved native producer/outbox transaction, identity/dedup/recursion/retry contracts to permitted exact existing source",
+    "Distinguish current implementation, missing native service wiring and restricted dependencies",
+    "Propose smallest standalone safe producer source ownership and acceptance without activation or test execution"
+  ],
+  "acceptance": [
+    "Exact cited contract/seams with current evidence limits",
+    "Root independent contract review before code release",
+    "No held source/proof/SQL011/fixture lookup or verification repeated"
+  ],
+  "restrictions": [
+    "Documentation/source assessment only; no author code/tests/DB/API/provider/host/install/activation",
+    "No held trigger proof/nativeassembly/W10/sourceguard/Auth candidate/SQL011/output",
+    "No generic DB/Runner fixture API definition lookup; no blocked operation recovery"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:11:16.806951+00:00",
+      "decision": "Root accepted bounded contract document; no implementation release"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:11:16.806951+00:00",
+      "decision": "Document integrated, missing software/integration decisions explicit; IMP16 and actual producer remain open"
+    }
+  ],
+  "updated_at": "2026-12-12T15:11:16.806951+00:00",
+  "independent_reviewer": "root",
+  "canonical_gates_changed": false,
+  "source_release": [
+    "backend/internal/modules/functions/orchestration/outbox.go",
+    "backend/internal/modules/functions/orchestration/README.md",
+    "backend/internal/modules/database/service/document_service.go",
+    "backend/internal/modules/database/repository/document_repository.go"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/orchestration/outbox.go": "8effbb600ae6bac78327e1aed80d38f8da5f3dc8b68ae85c385ddd88f1df9a3b",
+    "backend/internal/modules/functions/orchestration/README.md": "f252d7709193cb05633b2682416cf60dafaec5e7bcaa8677c86135807fb53b60",
+    "backend/internal/modules/database/service/document_service.go": "2a856f86c320a09cc46b0537e8023b962e3464c5ded977a9db3030a0511719ff",
+    "backend/internal/modules/database/repository/document_repository.go": "00303aec7e8223120afc6056af40e81074263c388e4b3d790e70d5afedef6602"
+  },
+  "implementation_evidence": [
+    "NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.md",
+    "NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.json"
+  ],
+  "next_action": "Supply actual approved transaction/origin/registry/budget contracts before standalone implementation; no generic-definition lookup/held verification workaround",
+  "independent_review": "REVIEW-NATIVE-SERVICE-EVENT-OUTBOX-CONTRACT.json"
+}

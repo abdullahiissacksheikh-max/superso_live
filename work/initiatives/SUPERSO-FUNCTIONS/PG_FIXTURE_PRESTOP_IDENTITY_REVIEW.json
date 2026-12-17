@@ -1,0 +1,20 @@
+{
+  "id": "PG01",
+  "timestamp": "2026-12-12T20:08:59.621752+00:00",
+  "reviewer": "root independent of qa_recovery author",
+  "status": "in-progress",
+  "reviewed_candidate": "cluster.go2348735f4dbb3af5c070015c8137d677600b4b59152506d2644938af9a8d6709;ownership_ledger_test.goea1405...",
+  "finding": "Owned directory and nonce checks do not bind postmaster.pid or actual candidate process before pg_ctl stop. The later absent-PID check cannot protect unrelated processes from a corrupted PIDfile.",
+  "required_correction": [
+    "Bounded nofollow/nonblocking owned PIDfile, official PG16 path/start/socket parsing",
+    "Exact PID owner first, kernel executable binding then owned D/k args; never log arbitraryargv or claim argv0 proves executable",
+    "Uncertain/incomplete/malformed/foreign/substituted identity preserves and never calls stop",
+    "Bounded pg_ctl stop; preserve on timeout/uncertain stop/PID or metadata",
+    "No rawPIDkill or broadprocess/tmp inventory; only provably owned prospective fixtures"
+  ],
+  "authorized_source_tests": "Preserve12 existing cases/assertions; adapt3 impossible attempted-stop fixtures with valid syntheticPID+injected observation, append meaningful negative cases. No actual process/provider/Go/PG execution.",
+  "provider_scope": "Small public-system Darwin libproc shim with exactPID observations; Linux equivalent/failclosed unsupported allowed; no new installs, no Flutter/KVM/tenant isolation qualification.",
+  "execution": "NOT_RUN; M04_MODULE_ISOLATION_LOOKUP_BOUNDARY.json held, no workaround",
+  "source_ownership": "qa_recovery only testutil helper/platformfiles/tests; root coldreview and result_delivery independentreview after freeze",
+  "old_resources": "No preexisting clusters scanned, stopped or removed."
+}

@@ -1,0 +1,37 @@
+{
+  "task_id": "TRIGGERS-M39-M47",
+  "author": "artifact_runtime",
+  "status": "approval",
+  "updated_at": "2026-12-11T18:30:18.415369+00:00",
+  "files": {
+    "cron.go": "98c4aa85ec6f616a27305e8b5076f99351789030c56f2da8487160254097381f",
+    "engine.go": "b2d647782c7dc672fa10a6989a18ab4a979d0d6e6ac7928d6b8c9d59405d37db",
+    "metadata.go": "2c090a2fc305ea796edbb0ea14f0120f36a566ec092256847797f35f3aec4f70",
+    "model.go": "d1bc7706bdaea237f869eddcbcd02e3d41fffde29234c4d47de67e8075904f5f",
+    "read.go": "f7625ce8b727521fe18a149092c7c1ac9a8f50c4deee5e502adf387ea639daa1",
+    "retry.go": "aa0477b8902af054442dcac41380c2e43641743d472f753ebee28a43fdb0ee5d",
+    "store.go": "a9db3489b431c77cd65122308c205b6a48f43f7aecd35b7daf7142df6c153f1e",
+    "triggers_test.go": "967a72f5c241aec8b3f594d0f56fcbe9f6fd371aa4710de361f024677a1d4ba1"
+  },
+  "verification": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/triggers",
+      "result": "PASS",
+      "cases": 9
+    },
+    {
+      "command": "go vet ./internal/modules/functions/triggers",
+      "result": "PASS"
+    }
+  ],
+  "independent_reviewer": null,
+  "limitations": [
+    "No actual qualified transactional execution adapter",
+    "No real producer normalization/qualification",
+    "Resource filters and input-template resolution require native adapters",
+    "H01 signed HTTP unavailable",
+    "No scheduler polling integration",
+    "No runtime/provider execution",
+    "No Development/Staging acceptance"
+  ]
+}

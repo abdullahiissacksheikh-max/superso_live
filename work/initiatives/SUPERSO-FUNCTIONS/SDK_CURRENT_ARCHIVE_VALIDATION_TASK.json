@@ -1,0 +1,42 @@
+{
+  "id": "IMP10-SDK-CURRENT-ARCHIVE-VALIDATION",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "scope": "Independent actual current private npm candidate metadata/provenance review and exact new archive ordinary-USTAR in-memory validator/member-hash comparison",
+  "ownership": [
+    "SDK_CURRENT_ARCHIVE_VALIDATION_TASK.json",
+    "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.md",
+    "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json"
+  ],
+  "restrictions": [
+    "No extraction/staging/SDK rerun/library load/build/npm/network/publication/held work",
+    "Hashes/member paths/metadata only; no source or archive payload dump"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:55:47.510798+00:00",
+      "decision": "Independentexact189source/132tool/copy-after-current/resolutionledgers/7mockpass/721memberhash/profile/config/marker/archiveaudit reconciled; validatoraccepted noextraction"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:55:47.510798+00:00",
+      "decision": "Boundedprivatecurrent-source npm candidate/artifact locallyaccepted; notfullSDK/platform/React/Flutter/sharedstage/registry/coordrelease"
+    }
+  ],
+  "independent_decision": "qa_recovery before parent closure",
+  "updated_at": "2026-12-12T15:55:47.510798+00:00",
+  "decision": "Independent scoped pass recorded; root parent integration/lifecycle decision pending",
+  "results": {
+    "archive_members": 721,
+    "exact_member_hashes_match": true,
+    "author_mock_pass": 7,
+    "review": "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json"
+  },
+  "independent_reviewer": "qa_recovery",
+  "independent_review": "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json",
+  "next_action": "PlanactualexternalReactartifactconsumption and independentFluttercurrent-source recipe; no publish/versionchange"
+}

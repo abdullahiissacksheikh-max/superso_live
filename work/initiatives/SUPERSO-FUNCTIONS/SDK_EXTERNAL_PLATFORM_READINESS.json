@@ -1,0 +1,161 @@
+{
+  "task": "IMP10-11-EXTERNAL-PLATFORM-READINESS",
+  "status": "approval for bounded documentation inventory only",
+  "document": "SDK_EXTERNAL_PLATFORM_READINESS.md",
+  "document_sha256": "1b40fc083b939f67c6892b95ea2e57f3dbc39cdcae7151e48c50196ae8ac6f6c",
+  "source_metadata_hashes": {
+    "acceptance/functions-external/README.md": "0e198a7e593fe1b17325b53dfcb83a678c772e3a844ba39fa4220eb3f722d979",
+    "acceptance/functions-external/prepare.py": "a1d0c27897994cfb00d67a201ed6f00892e42eb2680bc6ef15a2f0bce993169e",
+    "acceptance/functions-external/react/package.json": "90e04ce8d58e6d8b46ca6dddf6228ff8af2059ac15e7b782fdd2d60adb25bb04",
+    "acceptance/functions-external/react/tsconfig.json": "4608cc49c33b207ae6a18352803aae3486e843391e805fce435f0a385dd33edf",
+    "acceptance/functions-external/react/index.html": "b43453b73bd66735947a4dff57872c328c77b4d669955c1f0c73c0877eebd9e4",
+    "acceptance/functions-external/react/src/main.tsx": "98daf406c1629429bfebb527c50094e457372755f93b14ddf9d219361a25274f",
+    "acceptance/functions-external/flutter/lib/main.dart": "c877a8ad27914ffadc8d417ff3c0a7c9342f4a9b421a9909dbd9d475bd6c65b4",
+    "acceptance/functions-external/SDK_IMPLEMENTATION_EVIDENCE.json": "18b5631a499c943ed8ba7ac389063dc49e715358d19a993e8c8ed14b31d27241",
+    "supersosdk/package.json": "72f88d42bc36a2c0a00950da9c4447927f16d5816be15291d595b29680a3ef6c",
+    "superso_flutter_sdk/pubspec.yaml": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391",
+    ".run/functions/sdk-verification/react-current/package.json": "7573ceccdb728b0882b9932865b3e1d9874336f1d4d5d764a34cc5f53474c351",
+    ".run/functions/sdk-verification/react-current/package-lock.json": "77dda8ac144f99da2f6bef994d5f99138354ffa214faa74b695bc8f45d124699",
+    ".run/functions/sdk-verification/react-current/node_modules/supersosdk/package.json": "72f88d42bc36a2c0a00950da9c4447927f16d5816be15291d595b29680a3ef6c",
+    ".run/functions/sdk-verification/flutter-app/pubspec.yaml": "f3e9e3bff0b8a51c702cb5d82a8d6762ac459f7906a245aa81214981ebda5946",
+    ".run/functions/sdk-verification/flutter-app/pubspec.lock": "8efc1e5989ef54c074a2943adacc20f7862690b08d225696e48849f4b3dfbebf"
+  },
+  "candidate_versions": {
+    "npm_repository_and_installed_candidate": "0.5.2",
+    "flutter_repository_and_path_candidate": "0.7.0",
+    "current_skills": "0.7.0r3",
+    "publication": "No published Functions/version claim"
+  },
+  "artifact_identity": {
+    "npm": {
+      "path": ".run/functions/sdk-verification/supersosdk-0.5.2.tgz",
+      "bytes": 347112,
+      "sha256": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704"
+    },
+    "flutter": {
+      "path": ".run/functions/sdk-verification/superso-flutter-candidate.tar.gz",
+      "bytes": 184699,
+      "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8"
+    },
+    "android_apk": {
+      "path": ".run/functions/sdk-verification/flutter-app/build/app/outputs/flutter-apk/app-debug.apk",
+      "bytes": 143958144,
+      "sha256": "383379563822fba43d2a5d22e40911bf26ee026b7d16559ebba4fd7ca0f02601"
+    }
+  },
+  "current_cli_queries": [
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "exit": 0,
+      "version": "24.7.0"
+    },
+    {
+      "command": [
+        "node",
+        "--help"
+      ],
+      "exit": 0,
+      "scope": "Help only; version/no-addons flags documented, no addon probe"
+    },
+    {
+      "command": [
+        "xcodebuild",
+        "-version"
+      ],
+      "exit": 0,
+      "version": "16.4 build16F6"
+    },
+    {
+      "command": [
+        "xcodebuild",
+        "-help"
+      ],
+      "exit": 0,
+      "scope": "Help only; derived-data/cache/automatic-resolution/provisioning flags inventoried, no action"
+    },
+    {
+      "command": [
+        "xcrun",
+        "--version"
+      ],
+      "exit": 0,
+      "version": "70"
+    },
+    {
+      "command": [
+        "clang",
+        "--version"
+      ],
+      "exit": 0,
+      "version": "Apple17.0.0 arm64-apple-darwin25.4.0"
+    },
+    {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "exit": 0,
+      "version": "Temurin21.0.13.1+2"
+    },
+    {
+      "command": [
+        "adb",
+        "version"
+      ],
+      "exit": 0,
+      "version": "1.0.41/35.0.2-12147458; no devices/daemon action"
+    }
+  ],
+  "availability_only": {
+    "flutter": "/opt/homebrew/share/flutter/bin/flutter",
+    "dart": "/opt/homebrew/share/flutter/bin/dart",
+    "not_on_PATH": [
+      "sdkmanager",
+      "cmake",
+      "ninja"
+    ],
+    "limitation": "Flutter/Dart version/help not run because startup shared-cache mutation not qualified. Historical3.38.5/3.10.4 are not current proof."
+  },
+  "historical_evidence": "SDK_IMPLEMENTATION_EVIDENCE.json remains unchanged and dated2026-12-11; retained artifact identity is not latest-source/build/runtime/registry verification",
+  "not_executed": [
+    "npm commands/Home incident operations",
+    "prepare.py, builds, installs, dependency resolution or cache modification",
+    "Flutter/Dart startup/doctor",
+    "device/browser/runtime/tenant function/API/provider/network/signing/publication",
+    "held acceptance/source/outputs or generic oracle fixture API"
+  ],
+  "next_proposals": [
+    "Fresh isolated React compile/bundle against exact retained candidate with already-verified dependencies and network denied; root execution/source release first",
+    "Qualify immutable/offline Flutter CLI startup before any Flutter command",
+    "Then isolated offline web and separately unsigned native debug builds; missing cache fails, no downloads",
+    "Separate actual browser/devices/stage/runtime/published-package and Linux/Windows host gates"
+  ],
+  "review": "Independent review required; no platform acceptance advanced",
+  "prior_readiness_freeze": {
+    "document_sha256": "30525fc85845b2e50ce76fcced8c7a8c9ae6cdce54c13b25f5bde8d24ad4efd6",
+    "json_sha256": "9e3a629684a6ed8f72d1fa5719708fa757a6960cdb2a20eb12a866ebb08cacd8"
+  },
+  "proposed_preparer": {
+    "files": [
+      "acceptance/functions-external/prepare.py",
+      "acceptance/functions-external/README.md",
+      "NEW acceptance/functions-external/test_prepare.py"
+    ],
+    "status": "proposal only; root release required",
+    "behavior": "Explicit prebuilt archives/fresh output; default validate/plan no writes; --apply bounded staging only; no subprocess/build/install/network/signing/Flutter create",
+    "limits_proposed": {
+      "compressed_per_archive": 16777216,
+      "expanded_stream_per_archive": 134217728,
+      "regular_content_total": 67108864,
+      "files": 10000,
+      "file_bytes": 8388608,
+      "path_utf8_bytes": 1024,
+      "path_depth": 20
+    },
+    "safety": "No-follow exclusive owned output; reject links/special entries/unsafe paths/collisions/ambiguous identity; deterministic relative-path/hash manifest; preserve all captures",
+    "tests": "Pure stdlib synthetic in-memory/tiny-temp archives only, no subprocess or held verification"
+  }
+}

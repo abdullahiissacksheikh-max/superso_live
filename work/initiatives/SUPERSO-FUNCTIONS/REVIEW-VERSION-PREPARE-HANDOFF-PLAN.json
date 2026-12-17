@@ -1,0 +1,19 @@
+{
+  "reviewer": "root",
+  "decision": "SCOPED_DESIGN_PASS_EXACT_LIFECYCLE_SOURCE_RELEASE",
+  "updated_at": "2026-12-12T15:33:25.830496+00:00",
+  "plan_sha256": "f0e034e5ad7c236d8b8099eb7bb5bfe2af1cad4f01861962212332dc9bbee4b0",
+  "choice": "Existingdeploymentsroute +closedversiononlyuntrustedhint; freshM20verification and manualexplicitM24, noautomaticmutation",
+  "scope": [
+    "LifecyclePanels.tsx only",
+    "NEW version-prepare-handoff.test.tsx"
+  ],
+  "source_release": "Rootconfiguration114capture completeandfrozen; laterLifecycleedits explicitlyexcluded",
+  "requirements": [
+    "Exactsameproject/function/environment/routervisit; A-B-A/samepathpushreplace newvisit; currentrouteidentitynotinputnonce",
+    "Canonical nonzeroUUIDcasehandling; nevernewfilter/oldvalidation or oldconfigurationcarry",
+    "LateGETcannotassignoverdraft; versionedit immediatelyclearconfig/invalidateverification",
+    "Explicit currentvalidatedversion+userconfiguration only; intentreplay preserved, wrongscope/mismatchedacceptedresponse notsuccess",
+    "No newendpoint/service/SDK/sharedhook/ConfigPanel edits; ordinarybackendauthority/readiness/activation remainseparate"
+  ]
+}

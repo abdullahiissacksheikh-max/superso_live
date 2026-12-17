@@ -1,0 +1,26 @@
+{
+  "id": "REVIEW-FLUTTER-MIRROR-GROUP-MODE-POLICY",
+  "status": "approval",
+  "scope": "Independent policy-only review of proposed preservation of group-write regular SDK/cache files in fresh private mirror",
+  "excluded": [
+    "Real manifest/source reads or commands",
+    "Copy/tool startup",
+    "Helper production edits"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:28:07.352775+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:28:07.352775+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:28:07.352775+00:00",
+      "decision": "Policy-only approved with explicit private-root assertions; root owns any source change/new synthetic proof and lifecycle integration"
+    }
+  ],
+  "report": "REVIEW-FLUTTER-MIRROR-GROUP-MODE-POLICY.json"
+}

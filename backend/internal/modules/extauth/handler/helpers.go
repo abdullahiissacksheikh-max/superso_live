@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"strconv"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	authErrors "superso.io/core/internal/modules/auth/errors"
@@ -200,10 +201,10 @@ func domainError(c *fiber.Ctx, err error) error {
 
 // clientIP extracts the real client IP (respects X-Forwarded-For).
 func clientIP(c *fiber.Ctx) string {
-	return c.IP()
+	return strings.Clone(c.IP())
 }
 
 // clientUA extracts the User-Agent header.
 func clientUA(c *fiber.Ctx) string {
-	return c.Get("User-Agent")
+	return strings.Clone(c.Get("User-Agent"))
 }

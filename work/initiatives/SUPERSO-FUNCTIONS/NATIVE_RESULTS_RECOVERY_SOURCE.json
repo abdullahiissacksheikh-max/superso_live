@@ -1,0 +1,16 @@
+{
+  "scope": "native encrypted Results scoped independent review; M38+transfer changes excluded",
+  "two_frozen_author_hashes_match_before_after": true,
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/results.go": "72bca80cfe8a85abd485a6144a1857b063c70a82ccb2d63ec4582dc0edc2a8bb",
+    "backend/internal/modules/functions/custody/results_test.go": "8dbc8aee6fa063f39d9705f5e81b9ac135747d1ee17ea450febde195f7516e72",
+    "backend/internal/modules/functions/custody/results_recovery_review_test.go": "55c4f5edd3b97d58d0af7e72c4ef84df39ec5e630a9f16f4441cbe3bb134819b",
+    "backend/internal/modules/functions/custody/objects.go": "c5fb94c262650517ae1640692e5cbe79a0a1fa8dbb002b81edc5aa0de0a289c2",
+    "backend/internal/modules/functions/custody/input.go": "1c19c733bd734e40e4247bb91ffb5485bab3f5cd38e2250cdea3c49e45f310e7",
+    "backend/internal/modules/functions/workerengine/claim.go": "53919c92e55f423ba91b74b97ec3a4f941c3ef6a3aced8eaa125aa1d25b59fcf",
+    "backend/internal/modules/functions/workerengine/terminal.go": "dc6dcc36c3aed4847de74486326b91f36a97d3872d337944d5697ee787b642ee",
+    "backend/internal/modules/functions/workerengine/settlement.go": "c0a87a7336d9e3f2e33076daa1d05349283925829bddf41e6bf83d05c9159c97",
+    "backend/internal/modules/functions/nativeauth/native.go": "918cd7f109092f331d08d538ab4be8c19ea861af66ee1edafa270d6e0e78905e",
+    "backend/internal/modules/functions/application/http.go": "ad5f01336b00e62d43b339dec9e5176cac28c54e43892bf385d03caed2956c9c"
+  }
+}

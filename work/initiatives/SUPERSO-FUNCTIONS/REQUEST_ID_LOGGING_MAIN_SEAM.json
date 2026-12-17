@@ -1,0 +1,9 @@
+{
+  "updated_at": "2026-12-12T13:41:31.324166+00:00",
+  "owner": "/root",
+  "file": "backend/cmd/api/main.go",
+  "change": "Single logger.RequestCompletion middleware registration before existing recover",
+  "unchanged": "No startup/configuration/migration, origin/credential, default feature flag, recover policy or service registration change",
+  "validation": "pending logger implementation freeze and permitted isolated tests/review",
+  "scope": "Source registration only; main/API process never started"
+}

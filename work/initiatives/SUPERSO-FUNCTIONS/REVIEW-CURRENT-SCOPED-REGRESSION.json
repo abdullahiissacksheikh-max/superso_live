@@ -1,0 +1,118 @@
+{
+  "id": "REVIEW-CURRENT-SCOPED-REGRESSION",
+  "updated_at": "2026-12-12T15:12:05.741387+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_EVIDENCE_REVIEW_PASS",
+  "findings": [],
+  "review_type": "Independent report/hash/outcome reconciliation only; no independent test execution",
+  "run_directory": ".run/functions/current-scoped-regression-z46xp5d7",
+  "command_exact_match": true,
+  "command": [
+    "/usr/local/go/bin/go",
+    "test",
+    "-vet=off",
+    "-race",
+    "-count=1",
+    "-json",
+    "./internal/modules/functions/catalog",
+    "./internal/modules/functions/control",
+    "./pkg/response",
+    "./pkg/logger",
+    "./cmd/api",
+    "./internal/modules/functions/httpingress",
+    "./internal/modules/functions/guestbridge",
+    "./internal/modules/functions/logcapture",
+    "-run",
+    "^(TestM33History|TestResponseRequestID|TestFunctionsRequestID|TestRequestCompletion|TestBodyBudget|TestGuestLogInputClosure$|TestGuestInputFinalizationBindsAndClearsCapture$|TestRecoveryGuestLogClosureGuardsAndOrder$|TestRecoveryGuestInputExactRemainingBinding$|TestRecoveryGuestInputRejectsUnfinishedUTF8AtEOF$)"
+  ],
+  "selected_source_count": 127,
+  "selected_package_count": 8,
+  "selected_sources_before_after_current_identical": true,
+  "selected_source_counts_by_directory": {
+    "backend/cmd/api": 10,
+    "backend/internal/modules/functions/catalog": 8,
+    "backend/internal/modules/functions/control": 59,
+    "backend/internal/modules/functions/guestbridge": 24,
+    "backend/internal/modules/functions/httpingress": 10,
+    "backend/internal/modules/functions/logcapture": 8,
+    "backend/pkg/logger": 4,
+    "backend/pkg/response": 4
+  },
+  "source_scope": "Literal Go files in eight selected directories; no dependency body interpretation or exhaustive compiled graph/module provenance",
+  "test_events": {
+    "pass": 169,
+    "fail": 0,
+    "skip": 0
+  },
+  "unique_test_outcomes": 169,
+  "package_terminals": [
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/internal/modules/functions/control"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/pkg/response"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/pkg/logger"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/internal/modules/functions/httpingress"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/cmd/api"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/internal/modules/functions/guestbridge"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/internal/modules/functions/catalog"
+    },
+    {
+      "Action": "pass",
+      "Package": "superso.io/core/internal/modules/functions/logcapture"
+    }
+  ],
+  "counts_by_package": {
+    "superso.io/core/internal/modules/functions/catalog": 34,
+    "superso.io/core/internal/modules/functions/control": 29,
+    "superso.io/core/pkg/response": 13,
+    "superso.io/core/pkg/logger": 16,
+    "superso.io/core/internal/modules/functions/httpingress": 25,
+    "superso.io/core/cmd/api": 11,
+    "superso.io/core/internal/modules/functions/guestbridge": 16,
+    "superso.io/core/internal/modules/functions/logcapture": 25
+  },
+  "sanitized_terminal_events_count": 177,
+  "sanitized_terminal_events_sha256": "b56e2dc68a97954fe488be4661fb3e1b0fb2e44b088280bc773d4f8d8f0442db",
+  "sanitized_field_allowlist": [
+    "Action",
+    "Package",
+    "Test"
+  ],
+  "capture_file_sha256": {
+    "report.json": "066b2b28d9af4e035d25ae3261d4d77747ada87b2225978c49a019c8d7ca4263",
+    "selected-source-before.json": "c95ff85120269dd14e35ccd1055d57ab33fe6009e14307b2def7b448feefbda1",
+    "selected-source-after.json": "c95ff85120269dd14e35ccd1055d57ab33fe6009e14307b2def7b448feefbda1",
+    "test.jsonl": "da35e10d3a24975e53c03a00027e39aecd0945cae6a0bf111786735f93a00104",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr_bytes": 0,
+  "task_report_consistent": true,
+  "legacy_capture_not_selected": true,
+  "reviewer_check_correction": "Initial static assertion matched $-anchored Go families against full subtest paths; corrected to parent-name selection inherited by children. No product/capture failure or rerun.",
+  "limits": [
+    "Finite positive allowlist, not complete eight-package suites or full backend",
+    "Compiled dependency hashes not exhaustive; go.mod/toolchain/process/cleanup not independently audited",
+    "Exit0 is saved authorrun evidence corroborated by terminal outputs; no rerun/process/API/DB/browser/provider/host operation",
+    "No raw Output/process fields retained and no held collection/source contents interpreted",
+    "No nativeassembly/sourceguard/Auth/SQL011/oracle fixture/delegation/workerconfig/old held verification retried",
+    "Parent17/spec126/fullplatform/sharedstage/runtime/release gates remain open; later changes excluded"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "REVIEW-RETENTION-PLANNER-CONTRACT",
+  "status": "approval",
+  "reviewer": "result_delivery",
+  "author": "build_recovery",
+  "ownership": [
+    "NEW RETENTION_PLANNER_CONTRACT_REVIEW_TASK.json",
+    "NEW REVIEW-RETENTION-PLANNER-CONTRACT.md/json"
+  ],
+  "scope": "Only exact .md/.json proposal; no implementation reads",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "restrictions": [
+    "No held source/module/oracle/custody/proof/assembly/CLI/patch/Clang or runtime recovery",
+    "No tests/Go/DB/OS/provider/SDK execution"
+  ],
+  "decision": "SCOPED_CONTRACT_PASS; implementation not reviewed",
+  "report": "REVIEW-RETENTION-PLANNER-CONTRACT.md/json"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "REVIEW-FLUTTER-DERIVED-MIRROR-MANIFEST",
+  "status": "approval",
+  "scope": "Exact saved-metadata delta and byte hash pin",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:35:02.334138+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:35:02.334138+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:35:02.334138+00:00",
+      "decision": "Independent exact delta PASS; root owns lifecycle integration; no helper/copy/startup run"
+    }
+  ],
+  "report": "REVIEW-FLUTTER-DERIVED-MIRROR-MANIFEST.json"
+}

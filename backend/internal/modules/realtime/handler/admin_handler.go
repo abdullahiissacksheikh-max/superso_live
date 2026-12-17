@@ -32,7 +32,7 @@ func (h *AdminHandler) GetOverview(c *fiber.Ctx) error {
 		return err
 	}
 
-	overview, err := h.svcs.GetOverview(c.Context(), projectID)
+	overview, err := h.svcs.GetOverview(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load overview")
 	}
@@ -85,7 +85,7 @@ func (h *AdminHandler) ListChannels(c *fiber.Ctx) error {
 		return err
 	}
 
-	channels, err := h.svcs.ListChannels(c.Context(), projectID)
+	channels, err := h.svcs.ListChannels(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load channels")
 	}
@@ -112,7 +112,7 @@ func (h *AdminHandler) CreateChannel(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "channel name is required")
 	}
 
-	ch, err := h.svcs.CreateChannel(c.Context(), projectID, req)
+	ch, err := h.svcs.CreateChannel(c.UserContext(), projectID, req)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -181,7 +181,7 @@ func (h *AdminHandler) GetUsage(c *fiber.Ctx) error {
 		days = 30
 	}
 
-	usage, err := h.svcs.GetUsage(c.Context(), projectID, days)
+	usage, err := h.svcs.GetUsage(c.UserContext(), projectID, days)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load usage")
 	}
@@ -205,7 +205,7 @@ func (h *AdminHandler) GetAudit(c *fiber.Ctx) error {
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
 
-	entries, total, err := h.svcs.GetAudit(c.Context(), projectID, limit, offset)
+	entries, total, err := h.svcs.GetAudit(c.UserContext(), projectID, limit, offset)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load audit logs")
 	}
@@ -227,7 +227,7 @@ func (h *AdminHandler) GetSettings(c *fiber.Ctx) error {
 		return err
 	}
 
-	settings, err := h.svcs.GetSettings(c.Context(), projectID)
+	settings, err := h.svcs.GetSettings(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load settings")
 	}
@@ -247,7 +247,7 @@ func (h *AdminHandler) UpdateSettings(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	settings, err := h.svcs.UpdateSettings(c.Context(), projectID, &req)
+	settings, err := h.svcs.UpdateSettings(c.UserContext(), projectID, &req)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to update settings")
 	}

@@ -1,0 +1,18 @@
+{
+  "decision": "SCOPED_STATIC_DELTA_PASS",
+  "reviewer": "result_delivery",
+  "source_sha256": {
+    "backend/internal/modules/functions/control/native_enable.go": "e978ee8cfa1abc85ccf1ca2f3b3a4e822efb7941d167dfd2e8793d004e659948",
+    "backend/internal/modules/functions/control/native_enable_test.go": "9e02e9c76faeea202657c5282425b53ef66ae579d83449832ff0b8cc35f07024",
+    ".run/functions/native-enable-adapter-author/frozen-source.json": "b35f6584c4cbef1911f0c311c6af8fddb8b408f5654c9d2995a43347cbdb2416",
+    "backend/internal/modules/functions/control/update_review_test.go": "c072c715de301b12309d7853587303f0224613c9f1013562e8ff9784da4fc4b4"
+  },
+  "source_inverse_exact": true,
+  "root_test_binding_inverse_exact": true,
+  "findings": [],
+  "top_methods_authored": 5,
+  "named_subcases_authored": 22,
+  "execution": "NOTRUN; no Go/module/PG/OS/provider checks",
+  "report_sha256": "adaa81285927406df71c0566bf3bf3c73a7d80255b3ed88962eae92408b73b1b",
+  "prior_review_preserved": "REVIEW-NATIVE-ENABLE-ADAPTER-STATIC.md/json"
+}

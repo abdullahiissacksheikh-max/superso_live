@@ -1,0 +1,57 @@
+{
+  "id": "FLUTTER-CLIENT-BINARY-METADATA",
+  "status": "done",
+  "scope": "Ownedclone4exactbinary data hashes/regularpath +OSfileclassification only",
+  "ownership": [
+    "NEW task/evidence/report/control only"
+  ],
+  "requirements": [
+    "Verify originalmanifest/outputledger/currentownedhash without originalsource access",
+    "Explicitpublicregularmagic +pinnedOSfile/profile beforeafter",
+    "Perchildclean6keyenv actualHOME/constructedCF;10second/logbound",
+    "No copiedbinary execution/headerdump/runtimeprobe/userconfig/network"
+  ],
+  "acceptance": [
+    "Captured4architecture classifications withsource/outputprovenance",
+    "Host uname.machine metadata; runtime/privacy/signature/KVM notqualified"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T18:06:24.313086+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:06:24.313086+00:00"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T18:07:42.614236+00:00",
+      "decision": "Exactfourthmanifestmapping missing; stopbeforeOSfileclassification; noalternativepathsearch/retry/copiedbinaryexecute"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:09:26.138737+00:00",
+      "decision": "Rootcorrected omittedxcframeworkintermediate fromsavemetadata; separatelyreleasedonenewdataonlyclassificationcandidate. OriginalKeyError preserved asrequestmappingerror,notinfrastructureincompatibility."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T18:09:26.423140+00:00",
+      "decision": "4copiedbinarydataclassifications exit0/stderr0,tool/magic/profile/binaryhashesstable; no copiedbinaryexecute. Awaitindependentmetadatareview."
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T18:20:46.162442+00:00",
+      "decision": "Architecture data evidence independently accepted only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T18:20:46.162442+00:00",
+      "decision": "Architecture data evidence independently accepted only"
+    }
+  ],
+  "evidence": "FLUTTER_CLIENT_BINARY_METADATA_EVIDENCE.json",
+  "updated_at": "2026-12-12T18:20:46.162442+00:00",
+  "independent_reviewer": "root",
+  "independent_review": "FLUTTER_CLIENT_BINARY_METADATA_INDEPENDENT_REVIEW.json"
+}

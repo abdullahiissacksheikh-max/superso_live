@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-06",
+  "scope": "Import safety is separately checked by validator; these are actual CLI read-only check invocations",
+  "unchanged": true,
+  "artifact_files_compared": 63,
+  "commands": [
+    {
+      "command": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3 -B SUPERSO_FUNCTIONS_RESEARCH/research_tools.py --check",
+      "returncode": 0,
+      "stderr": "",
+      "stdout_sha256": "b148c79cc58c5b1c21e6863608f2f87be4619c9ea089a87e435b1db572f5d8de"
+    },
+    {
+      "command": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3 -B SUPERSO_FUNCTIONS_RESEARCH/validate_research.py --check",
+      "returncode": 0,
+      "stderr": "",
+      "stdout_sha256": "f2392803e794c68053b6b3d81cb490683eb358b438270fafdd6cb3614f28b748"
+    }
+  ],
+  "changed_files": []
+}

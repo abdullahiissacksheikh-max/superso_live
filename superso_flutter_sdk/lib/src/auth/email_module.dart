@@ -17,7 +17,7 @@ import 'session_capture.dart';
 /// documented and kept so callers can use whichever reads more clearly in
 /// their codebase.
 class EmailModule {
-  /// Creates an email module bound to [client].
+  /// Creates an email module bound to `client`.
   const EmailModule(this._client);
 
   final SupersoHttpClient _client;

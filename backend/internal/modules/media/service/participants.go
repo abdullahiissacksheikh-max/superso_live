@@ -113,6 +113,30 @@ func (s *MediaServices) Join(ctx context.Context, projectID uuid.UUID, sess *mod
 				if locked.RoomLocked {
 					return mediaerr.New(mediaerr.CodeRoomLocked, "the room is locked")
 				}
+				// F07 — participant capacity gate: block HTTP join when the room
+				// is already FULL of connected (joined) participants.  Participants
+				// in the "ready" (pre-WebSocket) state are not counted here because
+				// WebSocket-level capacity is enforced by PrepareConnection.
+				if locked.MaxParticipants > 0 {
+					n, err := tx.CountParticipants(ctx, locked.ID, model.ParticipantStatusJoined)
+					if err != nil {
+						return err
+					}
+					if n >= locked.MaxParticipants {
+						return mediaerr.New(mediaerr.CodeSessionFull, "this session has reached its participant limit")
+					}
+				}
+				// F07 — monthly budget gate: block join when the project has
+				// exceeded its configured minute quota for the current month.
+				if st.MaxMinutesPerMonth > 0 {
+					used, err := tx.MonthlyMinutesUsed(ctx, projectID)
+					if err != nil {
+						return err
+					}
+					if used >= st.MaxMinutesPerMonth {
+						return mediaerr.New(mediaerr.CodeBudgetExhausted, "monthly media minute budget exhausted")
+					}
+				}
 			}
 			p, err = s.createParticipant(ctx, tx, locked, in, isOwner)
 			if err != nil {
@@ -182,6 +206,9 @@ func (s *MediaServices) Join(ctx context.Context, projectID uuid.UUID, sess *mod
 	}
 	res.Token, res.TokenExpiry = s.tokens.Issue(res.Participant.ID, sess.ID, projectID)
 	s.enrichOne(ctx, res.Participant)
+	if !res.Waiting && IsPrivileged(res.Session, res.Participant) {
+		s.afterPrivilegedPresent(ctx, res.Session)
+	}
 	if newlyWaiting {
 		s.emitParticipant(res.Session, res.Participant, EvWaitingJoined, nil,
 			map[string]interface{}{"entry": dto.ToWaitingEntry(res.WaitingEntry)})
@@ -313,6 +340,7 @@ type ConnectInput struct {
 
 // ConnectPlan is a validated connection.
 type ConnectPlan struct {
+	Epoch       int64
 	Session     *model.LiveSession
 	Participant *model.LiveParticipant
 	Token       string
@@ -403,10 +431,20 @@ func (s *MediaServices) PrepareConnection(ctx context.Context, in ConnectInput) 
 	if in.Role == engine.RolePublisher && !MayPublish(sess, p) {
 		return nil, mediaerr.New(mediaerr.CodePublishNotAllowed, "you are not allowed to publish in this session")
 	}
+	epoch, err := s.localEpoch(ctx, sess.ID)
+	if err != nil {
+		return nil, err
+	}
 	seatLimit := capOf(sess.MaxParticipants, st.MaxParticipantsPerSession)
 	pubLimit := capOf(sess.MaxPublishers, st.MaxPublishersPerSession)
 	now := time.Now()
 	s.connMu.Lock()
+	if s.Clustered() {
+		if v, ok := s.owned.Load(sess.ID); !ok || v != epoch || s.stopping.Load() {
+			s.connMu.Unlock()
+			return nil, mediaerr.New(mediaerr.CodeConflict, "room ownership changed")
+		}
+	}
 	cs := s.conns[p.ID]
 	hasSeat := cs != nil && cs.occupiesSeat(now)
 	hasPub := cs != nil && cs.occupiesPublisherSlot(now)
@@ -422,7 +460,7 @@ func (s *MediaServices) PrepareConnection(ctx context.Context, in ConnectInput) 
 		}
 	}
 	if cs == nil {
-		cs = &connState{sessionID: sess.ID}
+		cs = &connState{sessionID: sess.ID, epoch: epoch}
 		s.conns[p.ID] = cs
 	}
 	cs.reservedUntil = now.Add(reservationTTL)
@@ -434,7 +472,7 @@ func (s *MediaServices) PrepareConnection(ctx context.Context, in ConnectInput) 
 	if timeout < 15*time.Second {
 		timeout = 15 * time.Second
 	}
-	return &ConnectPlan{Session: sess, Participant: p, Token: token, Room: room, ICE: iceConfig(st),
+	return &ConnectPlan{Epoch: epoch, Session: sess, Participant: p, Token: token, Room: room, ICE: iceConfig(st),
 		Constraints: mediaConstraints(st), IdleTimeout: timeout}, nil
 }
 
@@ -472,9 +510,37 @@ func (s *MediaServices) ConnectionOpened(ctx context.Context, plan *ConnectPlan,
 	if err := s.checkNotRemoved(ctx, s.store, fresh, fp); err != nil {
 		return err
 	}
+	if fp.Status == model.ParticipantStatusWaiting {
+		return mediaerr.New(mediaerr.CodeNotAdmitted, "waiting for admission")
+	}
+	if role == engine.RolePublisher && !MayPublish(fresh, fp) {
+		return mediaerr.New(mediaerr.CodePublishNotAllowed, "publishing permission changed")
+	}
+	if s.Clustered() && !s.store.OwnsPlacement(ctx, fresh.ID, s.node, plan.Epoch) {
+		return mediaerr.New(mediaerr.CodeConflict, "room ownership changed")
+	}
+	if !IsPrivileged(fresh, fp) {
+		assignment, e := s.store.ActiveAssignment(ctx, fresh.ID, fp.ID)
+		if e != nil {
+			return internal(e, "recheck room assignment")
+		}
+		actual := uuid.Nil
+		if assignment != nil {
+			actual = assignment.BreakoutRoomID
+		}
+		if actual != plan.Room.BreakoutID {
+			return mediaerr.New(mediaerr.CodeInBreakout, "room assignment changed")
+		}
+	}
 	plan.Session, plan.Participant = fresh, fp
 	sess, p := plan.Session, plan.Participant
 	s.connMu.Lock()
+	if s.Clustered() {
+		if v, ok := s.owned.Load(sess.ID); !ok || v != plan.Epoch || s.stopping.Load() {
+			s.connMu.Unlock()
+			return mediaerr.New(mediaerr.CodeConflict, "room ownership changed")
+		}
+	}
 	cs := s.conns[p.ID]
 	if cs == nil {
 		cs = &connState{sessionID: sess.ID}
@@ -488,6 +554,7 @@ func (s *MediaServices) ConnectionOpened(ctx context.Context, plan *ConnectPlan,
 	wasPending := cs.pendingLeave
 	cs.pendingLeave = false
 	cs.reservedUntil = time.Time{}
+	cs.epoch = plan.Epoch
 	cs.total++
 	if role == engine.RolePublisher {
 		cs.publishers++
@@ -512,11 +579,13 @@ func (s *MediaServices) ConnectionOpened(ctx context.Context, plan *ConnectPlan,
 			u.IncReconnect = true
 		}
 	}
-	updated, err := s.store.UpdateParticipant(ctx, sess.ID, p.ID, u)
+	updated, err := s.store.UpdateConnection(ctx, sess.ID, p.ID, s.node, plan.Epoch, u)
 	if err != nil {
 		slog.Error("media: connection open — update participant failed", "participant_id", p.ID, "error", err)
-		return nil
+		s.ConnectionClosed(sess.ID, p.ID, role, "MEDIA_OWNER_CHANGED", plan.Epoch)
+		return mediaerr.New(mediaerr.CodeConflict, "connection could not be registered")
 	}
+	plan.Participant = updated
 	if !first || wasConnected {
 		return nil
 	}
@@ -561,10 +630,10 @@ var LeaveGrace = 10 * time.Second
 
 // ConnectionClosed unregisters a signaling connection. serverCode is the
 // server-initiated close code ("" when the client closed).
-func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, role, serverCode string) {
+func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, role, serverCode string, openedEpoch int64) {
 	s.connMu.Lock()
 	cs := s.conns[participantID]
-	if cs == nil {
+	if cs == nil || cs.sessionID != sessionID || cs.epoch != openedEpoch || cs.total < 1 {
 		s.connMu.Unlock()
 		return
 	}
@@ -573,6 +642,14 @@ func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, rol
 		cs.publishers--
 	}
 	total, pubs := cs.total, cs.publishers
+	epoch := cs.epoch
+	if serverCode == "MEDIA_OWNER_CHANGED" {
+		if total <= 0 {
+			delete(s.conns, participantID)
+		}
+		s.connMu.Unlock()
+		return
+	}
 	grace := LeaveGrace
 	switch serverCode {
 	case "MEDIA_BREAKOUT_MOVED", "MEDIA_BREAKOUT_CLOSED":
@@ -583,7 +660,7 @@ func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, rol
 	if total <= 0 {
 		delete(s.conns, participantID)
 		if grace > 0 {
-			ncs := &connState{sessionID: sessionID, pendingLeave: true}
+			ncs := &connState{sessionID: sessionID, pendingLeave: true, epoch: epoch}
 			ncs.leaveTimer = time.AfterFunc(grace, func() {
 				s.connMu.Lock()
 				cur := s.conns[participantID]
@@ -593,7 +670,7 @@ func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, rol
 				}
 				delete(s.conns, participantID)
 				s.connMu.Unlock()
-				s.recordLeave(bg(), sessionID, participantID, "network")
+				s.recordLeave(bg(), sessionID, participantID, "network", epoch)
 			})
 			s.conns[participantID] = ncs
 		}
@@ -602,7 +679,7 @@ func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, rol
 
 	if total > 0 {
 		if pubs <= 0 && role == engine.RolePublisher {
-			if _, err := s.store.UpdateParticipant(bg(), sessionID, participantID, repository.ParticipantUpdate{IsPublisher: boolPtr(false)}); err != nil {
+			if _, err := s.store.UpdateConnection(bg(), sessionID, participantID, s.node, epoch, repository.ParticipantUpdate{IsPublisher: boolPtr(false)}); err != nil {
 				warn("UpdateParticipant", err)
 			}
 		}
@@ -618,12 +695,12 @@ func (s *MediaServices) ConnectionClosed(sessionID, participantID uuid.UUID, rol
 		case "MEDIA_SESSION_ENDED":
 			reason = "session_ended"
 		}
-		s.recordLeave(bg(), sessionID, participantID, reason)
+		s.recordLeave(bg(), sessionID, participantID, reason, epoch)
 	}
 }
 
 // recordLeave finalises a participant's departure.
-func (s *MediaServices) recordLeave(ctx context.Context, sessionID, participantID uuid.UUID, reason string) {
+func (s *MediaServices) recordLeave(ctx context.Context, sessionID, participantID uuid.UUID, reason string, epoch ...int64) {
 	sess, err := s.store.GetSession(ctx, sessionID)
 	if err != nil {
 		return
@@ -632,11 +709,10 @@ func (s *MediaServices) recordLeave(ctx context.Context, sessionID, participantI
 	if err != nil || p.ConnectionState == "disconnected" {
 		return // unknown, or this departure was already recorded
 	}
-	s.stopSpeaking(ctx, sess, p)
 	now := s.now()
 	dur := 0
 	if p.ConnectionState == "connected" {
-		dur = int(now.Sub(p.JoinedAt).Seconds())
+		dur = max(0, int(now.Sub(p.JoinedAt).Seconds()))
 	}
 	u := repository.ParticipantUpdate{
 		IsPublisher: boolPtr(false), ConnectionState: strPtr("disconnected"), LeftAt: &now,
@@ -648,11 +724,18 @@ func (s *MediaServices) recordLeave(ctx context.Context, sessionID, participantI
 		left := model.ParticipantStatusLeft
 		u.Status = &left
 	}
-	updated, err := s.store.UpdateParticipant(ctx, sessionID, participantID, u)
+	node := uuid.Nil
+	var ownerEpoch int64
+	if len(epoch) > 0 {
+		node = s.node
+		ownerEpoch = epoch[0]
+	}
+	updated, err := s.store.FinishStay(ctx, p, node, ownerEpoch, u)
 	if err != nil {
 		return
 	}
-	s.usage(sess.ProjectID, repository.UsageDurationSec, int64(dur))
+	s.stopSpeaking(ctx, sess, p)
+
 	// Every connected stay produced an attendance "joined" row; close it with
 	// a matching row even when the stay was shorter than a second.
 	if sess.AttendanceEnabled && p.ConnectionState == "connected" {
@@ -918,4 +1001,12 @@ func parseUA(s string) (browser, version, os, device string) {
 	}
 	info := ua.Parse(s)
 	return info.Browser, info.BrowserVersion, info.OS, info.DeviceType
+}
+
+// ObserveTransport is invoked only after an authenticated signaling ping.
+func (s *MediaServices) ObserveTransport(plan *ConnectPlan) {
+	ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+	defer cancel()
+	p := plan.Participant
+	warn("observe transport", s.store.ObserveTransport(ctx, p.SessionID, p.ID, p.JoinedAt, s.node, plan.Epoch))
 }

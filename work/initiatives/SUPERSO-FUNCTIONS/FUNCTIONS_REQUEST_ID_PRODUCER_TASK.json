@@ -1,0 +1,96 @@
+{
+  "id": "IMP09-FUNCTIONS-REQUEST-ID-PRODUCER",
+  "status": "done",
+  "assigned_specialist": "/root",
+  "scope": "Implement opt-in backend UUID error correlation through existing shared response helpers, Functions owner NoStore middleware and CORS exposure; no public endpoint or authentication change",
+  "requirements": [
+    "Reuse existing response helpers and authentication",
+    "No invented endpoint or client-generated diagnostic IDs",
+    "Keep header/body correlation real and scoped; preserve other modules/parallel worktree",
+    "No API process, database, browser or provider calls",
+    "Only response.EnsureRequestID opt-in creates backend UUID, ignoring inbound correlation header; repeated opt-in is idempotent",
+    "Existing response helpers add optional request_id details only on opted-in requests, preserving nonopted envelopes and caller maps",
+    "Functions owner NoStore invokes opt-in before auth/rate/body errors; actual header/body match",
+    "CORS exposes only X-Request-ID; origin/credential/request-header policies unchanged",
+    "No nativeassembly/custody/Auth/sourceguard or generic migration API lookup/fixture execution"
+  ],
+  "acceptance": [
+    "Actual Fiber in-memory HTTP response/error/idempotence/auth-before-route/CORS behavior with trusted fixtures, no API listener/DB",
+    "Existing nonopted response compatibility and no caller details mutation",
+    "Independent review required; no real browser/stage/runtime acceptance inferred"
+  ],
+  "modified_files": [
+    "backend/pkg/response/response.go",
+    "backend/pkg/response/request_id.go",
+    "backend/pkg/response/request_id_test.go",
+    "backend/internal/modules/functions/control/http.go",
+    "backend/internal/modules/functions/control/request_id_test.go",
+    "backend/cmd/api/cors.go",
+    "backend/cmd/api/cors_request_id_test.go"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T13:12:57.483735+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:12:57.483735+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T13:25:54.159117+00:00",
+      "reviewer": "qa_recovery requested; no selfapproval"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T13:35:02.097519+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "29raceevents/3selectedpackages plus separate response-only vet; exact7sourcehashes unchanged"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T13:35:02.097519+00:00",
+      "scope": "Bounded opt-in owner error producer/header/CORS software only; no UI/browser/shared-stage/full-tracing acceptance"
+    }
+  ],
+  "test_results": [
+    {
+      "report": ".run/functions/request-id-producer-author-5gp8x7g9/report.json",
+      "pass": 14,
+      "fail": 2,
+      "skip": 0,
+      "scope": "Preserved initial CORS test expectation failure, not an observed permission leak"
+    },
+    {
+      "report": ".run/functions/request-id-producer-corrected-kj931ahy/report.json",
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "scope": "Corrected assertion: unmatched origin has no Allow-Origin, regardless of Expose-Headers metadata; no production origin/credential change"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "updated_at": "2026-12-12T13:35:02.097519+00:00",
+  "root_design_decision": {
+    "at": "2026-12-12T13:17:45.483111+00:00",
+    "rationale": "Existing CodedErrorWithDetails field permits UUID; minimal shared response opt-in plus existing NoStore ordering provides actual owner error IDs and header visibility without replacing auth or adding endpoints",
+    "private_worker_or_application_guarantee": false
+  },
+  "limitations": [
+    "In-memory Fiber only; no browser/sharedstage/APIprocess/DB/runtime execution",
+    "Owner NoStore opt-in only; no universal privateworker/application tracing claim",
+    "One final response.go comment clarification after authorrun; independent reviewer must test exact frozen source"
+  ],
+  "next_action": "Independent UI display review; existing request-log correlation and full live-stage/browser tracing remain separately open",
+  "review_evidence": "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md",
+  "independent_results": {
+    "pass": 29,
+    "fail": 0,
+    "skip": 0,
+    "author_events": 16,
+    "reviewer_events": 13,
+    "report": ".run/functions/request-id-producer-qa-z9uhgtxl",
+    "vet": "pkg/response only, exit0/no diagnostics"
+  }
+}

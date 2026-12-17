@@ -1,0 +1,78 @@
+# UNRENDERED REVIEW TEMPLATE. No referenced command currently constitutes a
+# qualified runnable service. Do not install/enable on the existing VPS.
+# @...@ placeholders and absent approved manifests MUST block activation.
+[Unit]
+Description=Qualified isolated Functions pool worker %i
+Documentation=file:/@REVIEWED_ACTIVATION_RUNBOOK_PATH@
+Requires=superso-functions-launcher@%i.service
+After=network-online.target superso-functions-launcher@%i.service
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/workers/%i/activation.json
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/workers/%i/activation.pub
+
+[Service]
+Type=exec
+User=%i
+Group=@ROLE_UNIX_GROUP@
+UMask=0077
+WorkingDirectory=/var/lib/superso-functions-workers/%i
+StateDirectory=superso-functions-workers/%i
+StateDirectoryMode=0700
+RuntimeDirectory=superso-functions-workers/%i
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/libexec/superso/functions-worker check /etc/superso-functions/@DEPLOYMENT_STAGE@/workers/%i
+ExecStart=/usr/libexec/superso/functions-worker run /etc/superso-functions/@DEPLOYMENT_STAGE@/workers/%i
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+Delegate=no
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=@PRIVATE_CONTROL_CIDR@
+DevicePolicy=closed
+InaccessiblePaths=-/etc/superso-functions/launchers
+ReadOnlyPaths=/etc/superso-functions/@DEPLOYMENT_STAGE@
+ReadWritePaths=/var/lib/superso-functions-workers/%i /run/superso-functions-workers/%i
+MemoryAccounting=yes
+CPUAccounting=yes
+TasksAccounting=yes
+IOAccounting=yes
+MemoryMax=@MEASURED_ROLE_MEMORY_MAX@
+CPUQuota=@MEASURED_ROLE_CPU_QUOTA_PERCENT@
+TasksMax=@QUALIFIED_ROLE_HOST_TASK_LIMIT@
+LimitNOFILE=@QUALIFIED_ROLE_FD_LIMIT@
+LimitCORE=0
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+# Five files on a read-only mount. %i is the dedicated worker UID.
+# Type=exec does not assert readiness.
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

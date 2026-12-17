@@ -22,12 +22,17 @@ export function useMediaAction() {
   const [state, setState] = useState<ActionState>({ pending: null, notice: null });
   const bound = useRef<Bound | null>(null);
   if (bound.current === null) {
-    const runner = new ActionRunner(setState, (text) => window.confirm(text));
-    bound.current = { runner, run: runner.run.bind(runner) as ActionRunner['run'], setNotice: (n) => runner.setNotice(n) };
+    bound.current = {
+      runner: new ActionRunner(setState, text => window.confirm(text)),
+      run: (key, label, fn, opts) => bound.current!.runner.run(key, label, fn, opts),
+      setNotice: n => bound.current!.runner.setNotice(n),
+    };
   }
   useEffect(() => {
-    const r = bound.current?.runner;
-    return () => r?.dispose();
+    // StrictMode replays setup after cleanup while retaining the same refs.
+    const r = new ActionRunner(setState, text => window.confirm(text));
+    bound.current!.runner = r;
+    return () => r.dispose();
   }, []);
   const b = bound.current;
   return {

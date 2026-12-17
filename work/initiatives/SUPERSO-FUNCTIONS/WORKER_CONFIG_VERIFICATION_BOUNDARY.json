@@ -1,0 +1,19 @@
+{
+  "id": "WORKER-CONFIG-INDEPENDENT-COLLECTION-71458",
+  "status": "UNRESOLVED",
+  "updated_at": "2026-12-12T12:35:57.775561+00:00",
+  "observed_response": "aborted before dispatch",
+  "stated_reason": null,
+  "affected_action": "Root attempted collection of independent workerconfig race-test/package-vet subprocess session71458 via write_stdin",
+  "session_id": 71458,
+  "result": "UNKNOWN_UNCOLLECTED",
+  "scope": "Independent workerconfig test/vet acceptance collection only; author97passes remain separate historical/scoped evidence",
+  "restrictions": [
+    "Do not poll71458 again",
+    "Do not read its output/report through another route",
+    "Do not rerun/reassign/rephrase the same verification to recover acceptance",
+    "Preserve source and existing author evidence; source review alone is not independent test approval"
+  ],
+  "next_action": "Keep affected acceptance unresolved; continue unrelated permitted metadata/operations/software work",
+  "security_reason_inferred": false
+}

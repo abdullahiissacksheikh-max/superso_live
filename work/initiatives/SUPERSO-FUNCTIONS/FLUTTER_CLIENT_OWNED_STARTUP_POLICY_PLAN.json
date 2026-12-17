@@ -1,0 +1,146 @@
+{
+  "task": "IMP11-FLUTTER-CLIENT-OWNED-STARTUP-POLICY",
+  "status": "approval; inert policy design, no qualification or execution",
+  "references": {
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.md": "bcd671d8d641be60cac89b7025d2f890b2c0ad8ac024d2ae719588c8669459cc",
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.json": "8ecb912e0767514e44d1cbe447bb1a2664ef23c2a22a722d2b7e47f127cc6ae3",
+    "FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.md": "366b45f718db3596f268a99c33b731091cf5842d53f0703d2149a763353700fb",
+    "FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.json": "47a01497c5f77689b88580ccb5c6c802fdbf845a6c1302a9adfbf4fd222be894",
+    "FLUTTER_TOOL_FINITE_CLOSURE.md": "9cf1063507b795ecb6f5aaf543665a3c764e7b9ea8d5d67438faeb21e3be53f3",
+    "FLUTTER_TOOL_FINITE_CLOSURE.json": "d4bece58dfd17052bc0f2fadcff1ff8d4e9a2f168fd523043c5a0ab85c8e8a91",
+    "REVIEW-FLUTTER-FINITE-CLOSURE.json": "32b6c6641eb7c8d1fb5ef4f3030cfa554d40e578a8d3df195497f09ddb620da1",
+    "REVIEW-FLUTTER-DERIVED-MIRROR-MANIFEST.json": "5573c3f9e144779dc5cbbe2f51e61cec158c1879945a51724dab5ca0864eca81",
+    "REVIEW-FLUTTER-MIRROR-GROUP-MODE-POLICY.json": "653ae386f826885d5b1ddb7f8cf949e0b90da9bfc134d7f38756fbff57b06664",
+    "REVIEW-FLUTTER-MIRROR-DIRECTORY-POLICY.json": "06ae2e735b4a4180414e81a7075ce69434831129fbb890c0a65246b7d57d49c8"
+  },
+  "derived_manifest_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+  "derived_scope": "14958regularfiles/1530598939bytes; exact saved metadata delta reviewed, not startup proof. Parent-reported mirror helper06ad remains data-copy proposal, no copy/startup authorized by this task.",
+  "templates": {
+    ".run/functions/flutter-startup-policy-review-35dhav1r/phase-a-deny-network.sb.in": "a1cc044ba4ec42e8abcdd7f805506b116e3b6adfe6ea8a9e130e4cf7fce58ecd",
+    ".run/functions/flutter-startup-policy-review-35dhav1r/phase-b-loopback.delta.sb.in": "58cc7bee5fe4022eaa9e295a526a751fe14781a9ab2dcb43a74c93bfe2e25a4f",
+    ".run/functions/flutter-startup-policy-review-35dhav1r/policy-parameters.json": "b8505cb8c3f29c64b527df44670df0b19c37206d67a3bb0386a344dccfffdbdd"
+  },
+  "parameters": {
+    "schema": "flutter-owned-startup-policy-parameters/1",
+    "status": "unbound inert template; no renderer/profile execution release",
+    "uid_observed_without_preferences": 501,
+    "CF_encoding_derived": "0x1F5:0:0",
+    "never_read_inherited_CF_setting": true,
+    "roots": {
+      "TOOL_ROOT": "Future canonical tool subtree in a fresh private owned mirror envelope; exact value from reviewed copy READY ledger",
+      "OWNED_PUB_CACHE": "Future115identity/version-preserving public dependency copy inside owned mirror, not original Home global cache",
+      "CONTROL_ROOT": "Fresh0700 owned control, precreated logs/tmp/config/analytics subdirectories",
+      "SDK_FIXTURE_ROOT": "Fresh0700 approved public SDK/client fixture; mutableonly.dart_tool/build/test-results",
+      "ACTUAL_HOME": "Actual inherited HOME value retained unchanged; not probed or substituted",
+      "ORIGINAL_FLUTTER_ROOT": "/opt/homebrew/share/flutter denied at runtime; resolved aliases must also remain outside all positives"
+    },
+    "binding_requirements": [
+      "Each owned root must be exact fresh/canonical/owned/private0700 with reviewed ACL/no symlink escape; no overlapping forbidden source/pref roots",
+      "Literal metadata-only ancestors never imply directory-list/data read on Home/workspace",
+      "Reject quotes/backslashes/control/NUL/relative/dotdot/unreviewed aliases before rendering; controlled literal filter generation only, no freeform injected SBPL",
+      "Resolved system/Git/probe runtime code and exact exec lists are independently reviewed before render; no broad filesystem/process/Mach grant",
+      "No actual profiles are rendered here; operation/filter syntax and host support remain unqualified"
+    ],
+    "environment": {
+      "HOME": "actual unchanged",
+      "PATH": "Exact reviewed tool/bin plus resolved trusted system Git/utilities; no ambient discovery",
+      "TMPDIR": "CONTROL_ROOT/tmp",
+      "XDG_CONFIG_HOME": "CONTROL_ROOT/config",
+      "PUB_CACHE": "OWNED_PUB_CACHE readonly initial phase",
+      "FLUTTER_SUPPRESS_ANALYTICS": "true",
+      "GIT_CONFIG_NOSYSTEM": "1",
+      "GIT_CONFIG_GLOBAL": "/dev/null",
+      "__CF_USER_TEXT_ENCODING": "0x1F5:0:0",
+      "LC_ALL": "C",
+      "TZ": "UTC"
+    },
+    "omit_environment": [
+      "NODE_OPTIONS",
+      "NODE_PATH",
+      "PYTHONPATH",
+      "PYTHONHOME",
+      "SSH_AUTH_SOCK",
+      "GIT_DIR",
+      "GIT_WORK_TREE",
+      "GIT_INDEX_FILE",
+      "GIT_CONFIG_COUNT",
+      "GIT_CONFIG_PARAMETERS",
+      "FLUTTER_PREBUILT_ENGINE_VERSION",
+      "FLUTTER_REALM",
+      "FLUTTER_TOOL_ARGS",
+      "FLUTTER_ALREADY_LOCKED",
+      "auth/proxy/provider/npm variables",
+      "unreviewed Dart/Flutter flags"
+    ],
+    "not_guaranteed": [
+      "SBPL syntax/operations/host compatibility; no parse/probe performed",
+      "Copied snapshot relocation and missing tracked worktree files",
+      "CF setting is source-supported avoidance of one encoding preference path, not actual insertion-cause proof or universal preference isolation",
+      "SameUID/ACL/inheritedFD/Mach-rights/OSdaemon/globalresource limitations",
+      "Canonical port0 tester needs independent narrow-loopback policy decision; no Chrome/browser workaround"
+    ]
+  },
+  "read_allowsets": [
+    "Finite ownedTOOL_ROOT/PUB_CACHE/control/SDKfixture inputs only; no readthrough original absoluteURI or globalcache",
+    "Metadata-only exact ancestors, never Home/workspace directory data/listing",
+    "Public system framework/dylib assets and independentlyreviewed exact probe/Git/runtime code paths, no whole/usr/Library/optHomebrew",
+    "Originalinstalledtool/Homeprefs/settings/analytics/globalGitconfig/cache/credentials denied including metadata; no actual paths inspected"
+  ],
+  "write_allowsets": [
+    "Canonical owned engine.stamp/realm/cachelock/.upgrade_lock/version metadata only; no manual changes or tool snapshot/stamp bypass",
+    "Ownedcontrol logs/tmp/config/analytics",
+    "OwnedSDKfixture .dart_tool/build/test-results",
+    "Only declared nonpersistent device exception /dev/null; no other outsideownedroot writes"
+  ],
+  "environment": {
+    "HOME": "actual unchanged",
+    "PATH": "Exact reviewed tool/bin plus resolved trusted system Git/utilities; no ambient discovery",
+    "TMPDIR": "CONTROL_ROOT/tmp",
+    "XDG_CONFIG_HOME": "CONTROL_ROOT/config",
+    "PUB_CACHE": "OWNED_PUB_CACHE readonly initial phase",
+    "FLUTTER_SUPPRESS_ANALYTICS": "true",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+    "__CF_USER_TEXT_ENCODING": "0x1F5:0:0",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "CF_reference": {
+    "primary": "https://github.com/apple-oss-distributions/webdavfs/blob/main/WebDAVPlugin/WebDAV_Mount.c",
+    "supporting": "https://github.com/opensource-apple/CF/blob/master/CFRuntime.c",
+    "provided_by_parent": "AttemptMount formats currentgetuid as __CF_USER_TEXT_ENCODING=0x%X:0:0; CF initializes user-default encoding early",
+    "observed_UID_constant": "0x1F5:0:0",
+    "no_inherited_value_or_preferences_read": true,
+    "limits": "Provided public source explanation, no network lookup/actual insertion-cause trace or universal preferences isolation proof."
+  },
+  "future_probe_sequence": [
+    "Root independent inert-template/readset/execset review; render only after real owned roots/ACL/sourcehashes/expected params are bound, save renderedSHA. No parsing currently.",
+    "Separately release one fixed firstparty Python -I -S -B marker child under phaseA profile; exact resolved interpreter/stdlib/publicdylibs reviewed first. ActualHOMEunchanged/CFcurrentUID before exec. Exit0 would prove profile application only.",
+    "Separately approved fixed primitive probe reads/writes nonsecret ownedcontrol/fixture sentinels, exercises only declared cachemetadata/lock fixtures, and expects EPERM/EACCES on a fresh synthetic denied sentinel outsideallallowsets. Never probe actualuserprefs/globalcache/originaltool even negatively. Parent verifies POSIX/ACL would otherwisepermit and deniedsentinel unchanged.",
+    "No network/Mach probe without additional exact release. Optional firstparty phaseA negative-loopback probe uses only an ownercontrolled loopback listener/nonsecret payload, never externalDNS/provider; absent such probe do not claim functionaldenial.",
+    "After mirrorcopy/relocation/privateconfig/Gitclosure separately reviewed, propose exact canonical TOOL_ROOT/bin/flutter --no-version-check --suppress-analytics --help under a NEWreviewed profile with exact normal launcher/Dart/Git/systemutility exec literals. No direct snapshot/fakeHOME/version/stamp overrides/skiplocks/bootstrap/pub/doctor. Help cannotprove analyze/test/cache/readiness behavior; stopfirstfailure/noautomaticretry.",
+    "Functional SDKclientanalyze/test is a later separatelyreviewed command and fixture. Testerloopback phaseB needs independent endpoint/port/childsignal/VMservice/DDS decision; do not add allowances after a failure."
+  ],
+  "loopback_limits": [
+    "Canonical tester bindport0 means fixedport/session-exclusive isolation is not established by address filter. InertphaseB has no endpoint default.",
+    "Loopback:* ifownerlateraccepts exposes otherlocalservices, not only ownedpeer. Exactportpair firstpartyprobe canqualify its expressedfilter, not prove canonicalport0 works.",
+    "No external/DNS/wildcardnetwork/Mach allow and no Chrome/browser or priorheld workflow workaround."
+  ],
+  "security_limits": [
+    "Mode0700 alone does notdisprove inheritedACL grants; futurefreshroot ACLmetadata mustrejectunexpected access without readinguserdata or changingglobalACL.",
+    "SameUID outside-sandbox processes canmutate/read roots; require ownership/freeze/hashstability, not isolation claim. No CPU/memory/VM/tenant isolation.",
+    "close_fds and explicitstdin/devnull/stdout-stderr ownedlogs only; no extraFDs or assumed Mach-rights cleanup.",
+    "OSdaemons are not automatically confinedbychildfilter. DefaultdenyMachlookups, no preference-daemon grant; alreadyheld rights/deputy effects remain qualification limits.",
+    "Global filesystem absence cannotbeproved byscoped manifests; no original/config/header/toolprocess inspected here.",
+    "Template grammar/operations/runtime/JIT/systemlibrary needs unparsed/unqualified; do not guessbroadgrants to obtainpass.",
+    "Copiedsnapshot absoluteURIs and missingtrackedworktreefiles remain unqualified; Gitconfig/hooks/credentials excluded, no fabricatedremote/history or cachefreshness."
+  ],
+  "not_performed": [
+    "Profile render/parse/probe",
+    "Tool/binary/header/startup/help/version/Git/pub/analyze/test",
+    "Copy/cache/config/stampwrite or source reinventory",
+    "Network/MachIPC/browser/SDK/tenant/provider/held work",
+    "Any userprefs/settings/analytics/globalGitconfig/cache/originaltool existence/contentread"
+  ],
+  "next_action": "Root independent policy design review and concrete firstparty qualification release; policy is not acceptance."
+}

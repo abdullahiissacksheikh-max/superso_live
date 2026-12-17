@@ -1,0 +1,14 @@
+{
+  "decision": "SCOPED_CONTRACT_PASS",
+  "reviewer": "result_delivery",
+  "source_sha256": {
+    "work/initiatives/SUPERSO-FUNCTIONS/RETENTION_PLANNER_CONTRACT_PROPOSAL.md": "be3f9de129465502bb51cb82e0328e7904173658f70aede662ec3ae47bb1e19d",
+    "work/initiatives/SUPERSO-FUNCTIONS/RETENTION_PLANNER_CONTRACT_PROPOSAL.json": "a8074c6c8c3718cd8fb12e55ce5ad8c08a0e0c4b6961a5c9c04c41dd35c45ad6"
+  },
+  "report_sha256": "cd7b6283791ba9159f6428f8c4d10027f2b9e4f474eac486e36deeaab9f7a300",
+  "findings": [],
+  "implementation_read": false,
+  "tests_tools_provider_execution": false,
+  "held_source_recovery": false,
+  "full_retention_consumer_or_erasure_acceptance": false
+}

@@ -11,7 +11,7 @@ import (
 // ── Waiting room ──────────────────────────────────────────────────────────────
 
 func (h *Handlers) WaitingQueue(c *fiber.Ctx) error {
-	q, err := h.svcs.WaitingQueue(c.Context(), session(c))
+	q, err := h.svcs.WaitingQueue(c.UserContext(), session(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -25,7 +25,7 @@ func (h *Handlers) WaitingEntry(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	e, err := h.svcs.WaitingEntry(c.Context(), session(c).ID, eid)
+	e, err := h.svcs.WaitingEntry(c.UserContext(), session(c).ID, eid)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -51,7 +51,7 @@ func (h *Handlers) DecideWaiting(decision string) fiber.Handler {
 		if err := body(c, &req); err != nil {
 			return fail(c, err)
 		}
-		e, err := h.svcs.DecideWaiting(c.Context(), actor(c), session(c), eid, decision, req.Reason)
+		e, err := h.svcs.DecideWaiting(c.UserContext(), actor(c), session(c), eid, decision, req.Reason)
 		if err != nil {
 			return fail(c, err)
 		}
@@ -60,7 +60,7 @@ func (h *Handlers) DecideWaiting(decision string) fiber.Handler {
 }
 
 func (h *Handlers) AdmitAll(c *fiber.Ctx) error {
-	n, err := h.svcs.AdmitAll(c.Context(), actor(c), session(c))
+	n, err := h.svcs.AdmitAll(c.UserContext(), actor(c), session(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -70,7 +70,7 @@ func (h *Handlers) AdmitAll(c *fiber.Ctx) error {
 // ── Breakout rooms ────────────────────────────────────────────────────────────
 
 func (h *Handlers) ListBreakoutRooms(c *fiber.Ctx) error {
-	rs, err := h.svcs.BreakoutRooms(c.Context(), session(c).ID)
+	rs, err := h.svcs.BreakoutRooms(c.UserContext(), session(c).ID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -82,7 +82,7 @@ func (h *Handlers) GetBreakoutRoom(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	r, err := h.svcs.BreakoutRoom(c.Context(), session(c).ID, rid)
+	r, err := h.svcs.BreakoutRoom(c.UserContext(), session(c).ID, rid)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -94,7 +94,7 @@ func (h *Handlers) CreateBreakoutRoom(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	r, err := h.svcs.CreateBreakoutRoom(c.Context(), actor(c), session(c), req.Title)
+	r, err := h.svcs.CreateBreakoutRoom(c.UserContext(), actor(c), session(c), req.Title)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -110,7 +110,7 @@ func (h *Handlers) RenameBreakoutRoom(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	r, err := h.svcs.RenameBreakoutRoom(c.Context(), actor(c), session(c), rid, req.Title)
+	r, err := h.svcs.RenameBreakoutRoom(c.UserContext(), actor(c), session(c), rid, req.Title)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -122,14 +122,14 @@ func (h *Handlers) CloseBreakoutRoom(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	if err := h.svcs.CloseBreakoutRoom(c.Context(), actor(c), session(c), rid); err != nil {
+	if err := h.svcs.CloseBreakoutRoom(c.UserContext(), actor(c), session(c), rid); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "breakout room closed", nil)
 }
 
 func (h *Handlers) CloseAllBreakoutRooms(c *fiber.Ctx) error {
-	n, err := h.svcs.CloseAllBreakoutRooms(c.Context(), actor(c), session(c))
+	n, err := h.svcs.CloseAllBreakoutRooms(c.UserContext(), actor(c), session(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -141,7 +141,7 @@ func (h *Handlers) DeleteBreakoutRoom(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	if err := h.svcs.DeleteBreakoutRoom(c.Context(), actor(c), session(c), rid); err != nil {
+	if err := h.svcs.DeleteBreakoutRoom(c.UserContext(), actor(c), session(c), rid); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "breakout room deleted", nil)
@@ -152,7 +152,7 @@ func (h *Handlers) MoveToBreakout(c *fiber.Ctx) error {
 	if err != nil {
 		return fail(c, err)
 	}
-	a, err := h.svcs.MoveToBreakout(c.Context(), actor(c), session(c), rid, participant(c))
+	a, err := h.svcs.MoveToBreakout(c.UserContext(), actor(c), session(c), rid, participant(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -160,7 +160,7 @@ func (h *Handlers) MoveToBreakout(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) ReturnFromBreakout(c *fiber.Ctx) error {
-	if err := h.svcs.ReturnFromBreakout(c.Context(), actor(c), session(c), participant(c)); err != nil {
+	if err := h.svcs.ReturnFromBreakout(c.UserContext(), actor(c), session(c), participant(c)); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "participant returned to the main session", nil)
@@ -169,7 +169,7 @@ func (h *Handlers) ReturnFromBreakout(c *fiber.Ctx) error {
 // ── Speaker queue & attendance ────────────────────────────────────────────────
 
 func (h *Handlers) SpeakerQueue(c *fiber.Ctx) error {
-	q, err := h.svcs.SpeakerQueue(c.Context(), session(c).ID)
+	q, err := h.svcs.SpeakerQueue(c.UserContext(), session(c).ID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -186,7 +186,7 @@ func (h *Handlers) JoinSpeakerQueue(c *fiber.Ctx) error {
 	if req.ParticipantID == uuid.Nil {
 		return fail(c, mediaerr.New(mediaerr.CodeValidationFailed, "participant_id is required"))
 	}
-	p, err := h.svcs.ParticipantInSession(c.Context(), session(c).ID, req.ParticipantID)
+	p, err := h.svcs.ParticipantInSession(c.UserContext(), session(c).ID, req.ParticipantID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -199,7 +199,7 @@ func (h *Handlers) JoinSpeakerQueue(c *fiber.Ctx) error {
 			return fail(c, mediaerr.New(mediaerr.CodeParticipantMismatch, "you can only join the queue as yourself"))
 		}
 	}
-	e, err := h.svcs.JoinSpeakerQueue(c.Context(), session(c), p, req.Reason)
+	e, err := h.svcs.JoinSpeakerQueue(c.UserContext(), session(c), p, req.Reason)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -207,7 +207,7 @@ func (h *Handlers) JoinSpeakerQueue(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) LeaveSpeakerQueue(c *fiber.Ctx) error {
-	if err := h.svcs.LeaveSpeakerQueue(c.Context(), actor(c), session(c), participant(c)); err != nil {
+	if err := h.svcs.LeaveSpeakerQueue(c.UserContext(), actor(c), session(c), participant(c)); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "left the speaker queue", nil)
@@ -218,7 +218,7 @@ func (h *Handlers) PromoteSpeaker(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	e, err := h.svcs.PromoteNextSpeaker(c.Context(), actor(c), session(c), req.EntryID)
+	e, err := h.svcs.PromoteNextSpeaker(c.UserContext(), actor(c), session(c), req.EntryID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -231,7 +231,7 @@ func (h *Handlers) EndSpeakerTurn(remove bool) fiber.Handler {
 		if err != nil {
 			return fail(c, err)
 		}
-		if err := h.svcs.EndSpeakerTurn(c.Context(), actor(c), session(c), eid, remove); err != nil {
+		if err := h.svcs.EndSpeakerTurn(c.UserContext(), actor(c), session(c), eid, remove); err != nil {
 			return fail(c, err)
 		}
 		msg := "speaker turn ended"
@@ -251,14 +251,14 @@ func (h *Handlers) SpeakerPriority(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	if err := h.svcs.SetSpeakerPriority(c.Context(), actor(c), session(c), eid, req.Priority); err != nil {
+	if err := h.svcs.SetSpeakerPriority(c.UserContext(), actor(c), session(c), eid, req.Priority); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "priority updated", nil)
 }
 
 func (h *Handlers) AttendanceSummary(c *fiber.Ctx) error {
-	s, err := h.svcs.AttendanceSummary(c.Context(), session(c).ID)
+	s, err := h.svcs.AttendanceSummary(c.UserContext(), session(c).ID)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -267,7 +267,7 @@ func (h *Handlers) AttendanceSummary(c *fiber.Ctx) error {
 
 func (h *Handlers) AttendanceEvents(c *fiber.Ctx) error {
 	limit, offset := page(c, 200)
-	evs, total, err := h.svcs.AttendanceEvents(c.Context(), session(c).ID, limit, offset)
+	evs, total, err := h.svcs.AttendanceEvents(c.UserContext(), session(c).ID, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}

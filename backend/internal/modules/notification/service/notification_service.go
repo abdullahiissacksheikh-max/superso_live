@@ -2091,6 +2091,7 @@ func (s *NotificationServices) Broadcast(ctx context.Context, projectID uuid.UUI
 	)
 
 	// ── Async delivery ────────────────────────────────────────────────────────
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go func() {
 		bgCtx := context.Background()
 		sentCount := 0
@@ -3729,6 +3730,7 @@ func (s *NotificationServices) sendPushToUser(
 
 		// Async analytics — one goroutine per device to avoid blocking the loop
 		failed := sendErr != nil
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go func() {
 			bgCtx := context.Background()
 			a := &notificationmodel.NotificationAnalytics{
@@ -4473,10 +4475,7 @@ func (s *NotificationServices) processQueueItem(ctx context.Context, item *notif
 
 	// delivery helper: mark queue item as failed, schedule retry, update log
 	fail := func(sendErr error, providerName, providerID string) (*notificationdto.SendNotificationResponse, error) {
-		status := notificationmodel.QueueStatusFailed
-		if attempts < item.MaxAttempts {
-			status = notificationmodel.QueueStatusPending
-		}
+		status := deliveryFailureStatus(sendErr, attempts, item.MaxAttempts)
 		delay := retryDelaySecs(attempts)
 		next := time.Now().Add(time.Duration(delay) * time.Second)
 		now := time.Now()
@@ -5250,4 +5249,12 @@ func (s *NotificationServices) pushProviderToResponse(pp *notificationmodel.Noti
 		resp.TokenURI = v
 	}
 	return resp
+}
+
+// An ambiguous provider receipt requires reconciliation before any manual resend.
+func deliveryFailureStatus(err error, attempts, limit int) string {
+	if attempts < limit && !errors.Is(err, emailprovider.ErrDeliveryUnconfirmed) {
+		return notificationmodel.QueueStatusPending
+	}
+	return notificationmodel.QueueStatusFailed
 }

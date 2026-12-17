@@ -19,10 +19,10 @@ class StorageError extends SupersoError {
   /// Creates a storage error.
   const StorageError(
     String message, {
-    int? status,
-    String? code,
-    Object? details,
-  }) : super(message: message, status: status, code: code, details: details);
+    super.status,
+    super.code,
+    super.details,
+  }) : super(message: message);
 }
 
 /// A bucket operation failed — e.g. `BUCKET_NAME_TAKEN`, or the bucket is
@@ -30,10 +30,10 @@ class StorageError extends SupersoError {
 class BucketError extends StorageError {
   /// Creates a bucket error.
   const BucketError([
-    String message = 'The bucket operation failed.',
+    super.message = 'The bucket operation failed.',
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'BUCKET_ERROR', details: details);
+  ]) : super(status: status, code: 'BUCKET_ERROR', details: details);
 }
 
 /// An upload failed for a reason other than quota or malformed multipart —
@@ -41,10 +41,10 @@ class BucketError extends StorageError {
 class UploadError extends StorageError {
   /// Creates an upload error.
   const UploadError([
-    String message = 'The file upload failed.',
+    super.message = 'The file upload failed.',
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'UPLOAD_ERROR', details: details);
+  ]) : super(status: status, code: 'UPLOAD_ERROR', details: details);
 }
 
 /// The bucket's delivery provider is not configured, not enabled, or returned
@@ -55,10 +55,10 @@ class UploadError extends StorageError {
 class StorageProviderError extends StorageError {
   /// Creates a provider error.
   const StorageProviderError([
-    String message = 'The storage provider is unavailable.',
+    super.message = 'The storage provider is unavailable.',
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'PROVIDER_ERROR', details: details);
+  ]) : super(status: status, code: 'PROVIDER_ERROR', details: details);
 }
 
 /// `413 QUOTA_EXCEEDED` — the upload would push a limited bucket's used bytes
@@ -66,10 +66,9 @@ class StorageProviderError extends StorageError {
 class QuotaExceededError extends StorageError {
   /// Creates a quota error.
   const QuotaExceededError([
-    String message = 'This upload would exceed the bucket quota.',
+    super.message = 'This upload would exceed the bucket quota.',
     Object? details,
   ]) : super(
-          message,
           status: 413,
           code: 'QUOTA_EXCEEDED',
           details: details,
@@ -81,11 +80,10 @@ class QuotaExceededError extends StorageError {
 class MultipartError extends StorageError {
   /// Creates a multipart error.
   const MultipartError([
-    String message = 'The multipart upload request was malformed.',
+    super.message = 'The multipart upload request was malformed.',
     int? status,
     Object? details,
   ]) : super(
-          message,
           status: status,
           code: 'MULTIPART_ERROR',
           details: details,

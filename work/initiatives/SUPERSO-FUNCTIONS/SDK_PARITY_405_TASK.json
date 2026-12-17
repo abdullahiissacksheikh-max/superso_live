@@ -1,0 +1,31 @@
+{
+  "id": "REVIEW-SDK-PARITY-405",
+  "status": "approval",
+  "reviewer": "result_delivery",
+  "scope": "Independent static dualSDK public parity against four application operations; only SDK source paths named by software2 manifest",
+  "ownership": [
+    "NEW SDK_PARITY_405_TASK.json",
+    "NEW REVIEW-SDK-PARITY-405.md"
+  ],
+  "criteria": [
+    "Endpoint/method and200/202 semantics",
+    "Wire/publictyping andidempotency parity",
+    "Concrete findings or explicit unresolvedscope"
+  ],
+  "restrictions": [
+    "NoGit/patch/tree/status/inventory operations",
+    "NoSDK/tests/compiler/network/credential execution",
+    "All prior heldchecks preserved"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "checkpoint": "Static namedSDK source review complete; report records runtime-decoding parity finding SP01, no execution",
+  "source_hashes_match_software2": true,
+  "decision": "Changes required SP01 response-validation parity; endpoint/body/idempotency otherwise aligned",
+  "report": "REVIEW-SDK-PARITY-405.md",
+  "report_sha256": "d45fd1bd3baea8255cffa282eb738fbb451b3d616152ce91bb1a52abd485ea09",
+  "execution": "NONE; static only"
+}

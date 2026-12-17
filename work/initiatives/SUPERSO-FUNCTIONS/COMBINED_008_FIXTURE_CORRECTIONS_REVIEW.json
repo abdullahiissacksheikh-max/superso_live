@@ -1,0 +1,36 @@
+{
+  "updated_at": "2026-12-12T06:50:07.634563+00:00",
+  "status": "passed",
+  "reviewer": "root (not fixturecorrectionauthor)",
+  "scope": "Only three obsolete testfixtures rejected by008; no production sourceorobserverchanges",
+  "source_sha256": {
+    "backend/internal/modules/functions/catalog/catalog_test.go": "eb8cf5f7c5ba36dda632dcd58625edfbc4e40f127bf71e18b3099a0f2d680ddc",
+    "backend/internal/modules/functions/deployments/review_test.go": "2070f08a9955a4a474c4fc1171e55d0c1fc659cf70383cf33a3703dc18f8b0c0",
+    "backend/internal/modules/functions/logs/logs_test.go": "9e65e7bd0351d5bd12f9907d97f7a8837c92b8ffe83b060b70996b12985212ed"
+  },
+  "failed_candidate": "CANDIDATE_REGRESSION_1978_FAILED_2026-12-12.json",
+  "corrected": {
+    "catalog": "actualDBtime strictlyafterverifiedsignedsnapshot instead offutureevent",
+    "deployments": "exactearly23514+zeroMeter+fulltuplerollback;replacement/token stillreachnativeCancelguard",
+    "logs": "truthful terminal_at andcoalescedimmutable finish/closure instants;allexistingassertionsretained"
+  },
+  "tests": [
+    {
+      "capture": ".run/functions/catalog-008-fixture-independent-correction.jsonl",
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "capture": ".run/functions/deployment-logs-008-fixtures-independent-corrected.jsonl",
+      "pass": 15,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "vet": {
+    "capture": ".run/functions/008-fixture-correction-independent-vet.txt",
+    "exit_code": 0
+  },
+  "whole_candidate": "Correctedunfilteredrerun76814RUNNING;notacceptedfromscopedtests"
+}

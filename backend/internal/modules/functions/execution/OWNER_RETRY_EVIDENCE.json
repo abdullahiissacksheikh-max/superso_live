@@ -1,0 +1,73 @@
+{
+  "task": "M38-native-owner-retry",
+  "status": "approval",
+  "owner": "result_delivery",
+  "ownership": [
+    "execution/owner_retry.go",
+    "execution/owner_retry_test.go",
+    "execution/admission.go: insertAdmission helper refactor only",
+    "control/owner_retry_http.go",
+    "control/owner_retry_http_test.go"
+  ],
+  "scope": "Owner-only new linked execution after eligible fully drained terminal source and current native admission; never impersonates application subject or reopens source.",
+  "acceptance": [
+    "Explicit duplicate-risk acknowledgement",
+    "Current real owner/project/function/source/input ancestry",
+    "Seven-day source-input TTL and fully settled physical history or pristine canceled/timed_out",
+    "M38 exact scoped idempotent replay, separate committed attempts before IO",
+    "Current admission/runtime/grants/rates/quota plus encrypted input verification and post-IO checks",
+    "Independent review pending"
+  ],
+  "dependencies": [
+    "Existing native authority and admission",
+    "TransactionalInputPublisher.VerifyInputAtKey",
+    "Native reservation and four-meter physical rollup markers",
+    "Root route registration after independent review"
+  ],
+  "verification": {
+    "command": "go test -race -json -count=1 ./internal/modules/functions/execution ./internal/modules/functions/application ./internal/modules/functions/nativeauth ./internal/modules/functions/control",
+    "passed_test_and_subtest_count": 288,
+    "fail_count": 0,
+    "skip_count": 0,
+    "by_package": {
+      "superso.io/core/internal/modules/functions/application": 21,
+      "superso.io/core/internal/modules/functions/control": 179,
+      "superso.io/core/internal/modules/functions/execution": 85,
+      "superso.io/core/internal/modules/functions/nativeauth": 3
+    },
+    "new_owner_retry_test_count": 9,
+    "log": ".run/functions/owner-retry-integrated-author.jsonl",
+    "vet": "Four packages PASS"
+  },
+  "runtime": "No guest/tenant code, provider, shared-stage or production execution authorized",
+  "design": "Preflight current native owner/function/source scope, free strict M38 cached Accepted plus immutable new child SQL binding. Fresh terminal <=7d source must have validated settled reservation and complete physical four-meter lease history or pristine unstarted cancellation/timeout. Preflight commits independent inputAttempts before cipher IO. Main transaction holds original global fence, reuses admissionChecks and verifies existing charged input under current owner/fid with active MAC key; exact post-IO old input metadata/quota snapshot, source, owner/active policy/qualification/deadline checks precede new owner admission and retry_of link.",
+  "initial_failure": "First 4-way fresh-concurrency fixture exceeded the legitimate 3-request attempt burst before idempotency cache existed. Corrected to 2-way concurrency (single execution assertion retained), matching existing input-admission semantics; other first-run tests passed. Historical terminal tool session88031 output retained.",
+  "shared_refactor": "insertAdmission signature/callers unchanged; wrapper delegates insertAdmissionFor(...,inputOperation(p)). Only new owner M38 may pass alternative operation.",
+  "reviewer": "Root to assign independent nonauthor review",
+  "updated_at": "2026-12-12T04:26:41.418135+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/execution/owner_retry.go": "3944dcbca51aa9041ad379549b24b01cab5e132cd7324ec0c2b5675b402e0d20",
+    "backend/internal/modules/functions/execution/owner_retry_test.go": "be2dd6d4f5e9e1b22434b1b3a9290977759d4d934303afc6cf02cb5761fdf811",
+    "backend/internal/modules/functions/execution/admission.go": "36103d8b3ff9551c6b92072530e8b4e7e37061d0d23f14c2147c548731282f5f",
+    "backend/internal/modules/functions/control/owner_retry_http.go": "5329a1e3533c432d16c4e0d51e96560812d342ab44c758ad44b0fd5a4f22a733",
+    "backend/internal/modules/functions/control/owner_retry_http_test.go": "5ddce6bcaea8aacebc4b91147c6e45c2e4d04327fb5eac100c4f4daf584ceb61"
+  },
+  "limits": [
+    "Runtime/host/cipher-input qualifier in M38 fixtures is explicitly SIMULATED; native claim, terminal settlement, usage rollup and admission use real owned disposable PostgreSQL",
+    "No tenant/guest/compiler/provider or shared/production operation",
+    "Actual encrypted result/input custody has separate author/independent evidence; new M38 full actual-cipher pipeline assembly remains independent integration gate",
+    "Independent review and root route registration remain open; no full implementation/runtime/stage acceptance claim",
+    "Previous unidentified content-display rejection remains unresolved and was never reproduced/bypassed/reconstructed"
+  ],
+  "root_registration": "After independent review, add registerOwnerRetry(router, executionPlane) immediately after registerOwnerExecutions(router, executionPlane) in control/http.go; no registration edit made by this specialist.",
+  "analytics_fixture_correction": {
+    "authorization": "root explicitly released owner_retry_test.go fixture only",
+    "changes": "Each historical state imported before008, current real observer installed before Retry assertion; wrapper setup unchanged default All; no product retry source change",
+    "source_sha256": {
+      "execution/execution_test.go": "0166720424f347cda2e7577235cbe9f90bdb8cbc40c0664726f734f1fab93821",
+      "execution/owner_retry_test.go": "f6ce0292926830c15a2de0cb8a6992a7101f27b4a225c48147461a584079fddb"
+    },
+    "verification": ".run/functions/trigger-neutral-admission-helper-refrozen.jsonl:97execution racePASS/0FAIL/skip +vet",
+    "review": "independent review pending for fixture delta; original failure evidence retained"
+  }
+}

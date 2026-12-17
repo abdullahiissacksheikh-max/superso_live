@@ -30,11 +30,25 @@ type CreateSessionRequest struct {
 	ScheduledAt         *time.Time              `json:"scheduled_at,omitempty"`
 	ExpiresAt           *time.Time              `json:"expires_at,omitempty"`
 	Metadata            map[string]interface{}  `json:"metadata,omitempty"`
+	// OptInSuccession (F05): when true, the server offers the host role to the
+	// next-eligible participant when the host leaves, instead of relying solely
+	// on the host-leave timeout to end the session.
+	OptInSuccession *bool `json:"opt_in_succession,omitempty"` // default: false
 	// HostUserID designates the owning end user when a trusted server creates
 	// the session on a user's behalf (no end-user JWT on the request). The
 	// user becomes the session host on first join. Ignored when the request
 	// carries an end-user JWT (that user is the owner).
 	HostUserID *uuid.UUID `json:"host_user_id,omitempty"`
+	// F06 calling lifecycle — only effective when session_mode is "call".
+	// InviteSubjects is the list of end-user IDs to ring. The session is
+	// created immediately; invites are committed and notifications dispatched
+	// asynchronously so that the response is not gated on delivery.
+	InviteSubjects []string `json:"invite_subjects,omitempty"`
+	// CallRingDeadlineSec overrides the default 60-second ring deadline.
+	// 0 (or omitted) keeps the default.
+	CallRingDeadlineSec int `json:"call_ring_deadline_sec,omitempty"`
+	// PreferredRegion is a region name hint for admission routing (F11).
+	PreferredRegion string `json:"preferred_region,omitempty"`
 }
 
 // UpdateSessionRequest is a partial update of a session's configuration.
@@ -167,6 +181,7 @@ type UpdateSettingsRequest struct {
 	TURNUrl                   *string   `json:"turn_url,omitempty"`
 	TURNUsername              *string   `json:"turn_username,omitempty"`
 	TURNCredential            *string   `json:"turn_credential,omitempty"`
+	TURNSecret                *string   `json:"turn_secret,omitempty"` // HMAC shared secret for expiring credentials; never echoed back
 	MaxVideoBitrateKbps       *int      `json:"max_video_bitrate_kbps,omitempty"`
 	MaxAudioBitrateKbps       *int      `json:"max_audio_bitrate_kbps,omitempty"`
 	DefaultResolution         *string   `json:"default_resolution,omitempty"`
@@ -178,4 +193,6 @@ type UpdateSettingsRequest struct {
 	ModerationEnabled         *bool     `json:"moderation_enabled,omitempty"`
 	AnalyticsEnabled          *bool     `json:"analytics_enabled,omitempty"`
 	AuditEnabled              *bool     `json:"audit_enabled,omitempty"`
+	MaxMinutesPerMonth        *int64    `json:"max_minutes_per_month,omitempty"`
+	E2EEEnabled               *bool     `json:"e2ee_enabled,omitempty"`
 }

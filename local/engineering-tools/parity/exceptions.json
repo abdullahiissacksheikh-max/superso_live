@@ -191,6 +191,78 @@
       "status": "approved",
       "reason": "Compatibility alias of PATCH /v1/notifications/events/:id/templates (same handler); both SDKs use PATCH.",
       "basis": "closure route review 2026-12-08 (NOTIFICATION_ROUTE_CLASSIFICATION.md); owner approved 2026-12-08 (\"Approve release\")"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/storage/files/download",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "url-transport",
+      "status": "pending-owner-decision",
+      "reason": "Redeem the signed URL returned by createToken without attaching SDK authorization.",
+      "basis": "docs/storage.md signed download"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/media/leases/:p/segments/:p",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "url-transport",
+      "status": "pending-owner-decision",
+      "reason": "HLS player resolves media segments through the signed playlist.",
+      "basis": "docs/media.md worker and playback protocols"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/media/worker/claim",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "server-worker",
+      "status": "pending-owner-decision",
+      "reason": "Trusted customer worker HTTP protocol. Do not expose worker credentials in end-user clients.",
+      "basis": "docs/media.md worker and playback protocols"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/media/worker/jobs/:p/fail",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "server-worker",
+      "status": "pending-owner-decision",
+      "reason": "Trusted customer worker HTTP protocol. Do not expose worker credentials in end-user clients.",
+      "basis": "docs/media.md worker and playback protocols"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/media/worker/jobs/:p/finish",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "server-worker",
+      "status": "pending-owner-decision",
+      "reason": "Trusted customer worker HTTP protocol. Do not expose worker credentials in end-user clients.",
+      "basis": "docs/media.md worker and playback protocols"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/media/worker/jobs/:p/start",
+      "diffs": [
+        "backend_minus_js",
+        "backend_minus_flutter"
+      ],
+      "disposition": "server-worker",
+      "status": "pending-owner-decision",
+      "reason": "Trusted customer worker HTTP protocol. Do not expose worker credentials in end-user clients.",
+      "basis": "docs/media.md worker and playback protocols"
     }
   ],
   "dynamic_url_exceptions": [

@@ -1,0 +1,12 @@
+go version go1.25.13 darwin/arm64
+API build passed
+worker build passed
+vet passed
+realtime engine passed
+
+> supersosdk@0.7.0 typecheck
+> tsc --noEmit && tsc --noEmit -p tsconfig.test.json
+
+8 VP8 frames sent through JS encoded transform -> Dart authenticated decrypt/re-encrypt -> JS plaintext equality across two epochs
+52ba96a29f2f04e4714b937b37980111cb69e064ead6c83f38b67d8d78a906b5  api-check
+f2a07abfcbb4d1827a3f8bdb78407d834542f86ade88fe682cee04530897119d  worker-check

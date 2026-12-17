@@ -1,0 +1,124 @@
+{
+  "task": "W09-W12-native-broker",
+  "status": "approval",
+  "owner": "result_delivery",
+  "ownership": [
+    "new broker/capability*.go/tests",
+    "new broker/runtime*.go/tests",
+    "new broker/operations*.go/tests",
+    "new workerapi/broker_http.go/tests",
+    "broker/DESIGN-NATIVE-BROKER.md"
+  ],
+  "frozen_dependencies": [
+    "broker/database.go",
+    "workerengine shared authority/proof/state",
+    "root private server registry"
+  ],
+  "acceptance": [
+    "Exact canonical W09/W12 wire without new credential fields",
+    "Dedicated Ed25519 short-lived current-key-qualified capability and native current effect authority",
+    "Current layered exact grants and real actor plus existing guarded database adapter/rules/stable IDs",
+    "Durable intent and exact operation+hash replay with encrypted known result",
+    "Pending/uncertain effects never blindly resent; honest crash/revocation windows",
+    "Actual bounded durable call/outstanding/response quotas, no terminal/log reservation theft",
+    "Independent review and native qualification remain open"
+  ],
+  "dependencies_pending_design_review": [
+    "Native capability-bound authority seam because canonical W09 carries no raw lease proof",
+    "Durable broker response reservation/custody accounting separate from execution-reservation/1 terminal/log bytes",
+    "Native terminal handling of persisted broker uncertainty"
+  ],
+  "design": "DESIGN-NATIVE-BROKER.md",
+  "verification": {
+    "command": "go test -race -json -count=1 ./internal/modules/functions/brokercap ./internal/modules/functions/accounting ./internal/modules/functions/broker ./internal/modules/functions/custody ./internal/modules/functions/migrations ./internal/modules/functions/workerapi",
+    "log": ".run/functions/native-broker-integrated-author.jsonl",
+    "all_case_passes": 281,
+    "all_case_failures": [
+      "TestDisposableFreshUpgradeConstraintsAndRestore",
+      "TestReviewUsageRejectsLeaseKindDifferentFromOwningJob",
+      "TestReviewUsageRejectsSameProjectDifferentFunctionExecutionLease",
+      "TestArtifactRecoveryScannerCannotRewriteOriginalSourceCharge",
+      "TestReviewCipherLogReadRejectsPhysicalLeaseKindMismatch",
+      "TestResultsReadRejectsCurrentCustodyAndAncestryChanges/unknown_charge",
+      "TestResultsReadRejectsCurrentCustodyAndAncestryChanges",
+      "TestResultsFailureProjectionAndExpiry",
+      "TestResultsExpiryAndKeyExpiryDuringCipherIO/payload",
+      "TestResultsExpiryAndKeyExpiryDuringCipherIO"
+    ],
+    "failed_packages": [
+      "superso.io/core/internal/modules/functions/migrations",
+      "superso.io/core/internal/modules/functions/custody"
+    ],
+    "skip_count": 0,
+    "new_broker_prefixed_case_passes": 78,
+    "new_broker_prefixed_case_failures": [],
+    "full_six_package_result": "FAILED; preserved existing008-integration fixture and active artifact-security findings, no exclusions",
+    "vet": "All six packages PASS",
+    "owned_source_snapshot": ".run/functions/native-broker-owned-source-capture.json",
+    "owned_source_changes_during_observed_capture": [],
+    "source_note": "18 owned files held unchanged throughout author command; hash snapshot taken while capture ran and matched after completion. This is scoped evidence, not full backend frozen candidate proof."
+  },
+  "restrictions": "No production,paid/provider,guest,tenant code or unknown rejected verification reproduction/bypass/reconstruction",
+  "design_review": "Root approved A native capability seam, B additive durable direct response holds and actual encrypted custody, C root native terminal uncertainty preservation. Scope expanded to new pure brokercap package and RESPONSE_HOLD_EVIDENCE.json ownership; shared database.go/engine/registry remain frozen.",
+  "fingerprint_semantics": "Bind stable execution/configuration/actor/service/action/resource/canonical UseNumber input; exclude attempt/generation/capability nonce so automatic attempt replay can return the original known outcome. Original attempt remains audit ancestry.",
+  "reviewer": "Root to assign independent schema/ledger/custody/runtime/HTTP reviewers",
+  "updated_at": "2026-12-12T05:43:32.264937+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/brokercap/capability.go": "01f3b16db784ba3126da0afc1bd424d82431ce4f673fd91855dcc19f44981825",
+    "backend/internal/modules/functions/brokercap/transaction.go": "c063843f1ca37fe158059b3b1b6d8aa1278708724749754f952cd93aef3512fe",
+    "backend/internal/modules/functions/brokercap/capability_test.go": "f9b5569c5efec70e335e2c3b4bc3a5f95fd2ece0f6ede052e4a8eec2c2a99801",
+    "backend/internal/modules/functions/broker/runtime_contract.go": "4a04a78a3bb7849c43ab42389cb382904602734d5075566ca8af0068633c615e",
+    "backend/internal/modules/functions/broker/operations_keys.go": "fa6dc01fd8306a46ef1ab84d33aa06d9d4cc669bc0d32fbdb0ea8f3bbe85d3fb",
+    "backend/internal/modules/functions/broker/runtime_configuration.go": "a4de130fa7ad19d9a86972465123115758309b3d320152a7802e47c422a0d28e",
+    "backend/internal/modules/functions/broker/runtime.go": "7fc283b6b40e7122c172caf1ce5a89ef18a42d75a3c7c1e482372fd9735d8ff8",
+    "backend/internal/modules/functions/broker/operations.go": "b4bf9ac5b353576caec9475400deef54105297d22b7d434aadf2d61eb59fe24d",
+    "backend/internal/modules/functions/broker/operations_test.go": "f519e089cf53f9abef5e40c74e1f93d967669c33de05918ee824a6583aab630a",
+    "backend/internal/modules/functions/accounting/broker_response.go": "224f9152a9a6531ec8c52e318beb3730ec35cb2c34acc20e318fa8bb24a145c7",
+    "backend/internal/modules/functions/accounting/broker_response_test.go": "839b83217c17c7d3f0055fca6d90becd7be71c7dc08e8181bce2184b7037faa8",
+    "backend/internal/modules/functions/custody/broker_results.go": "7b352f35e64800b5001fadf4e54c7fb0c37da5ea4362eec1275612425e9698ae",
+    "backend/internal/modules/functions/custody/broker_results_test.go": "498f1196e7478074404287ef13d3d5da6efcf0c1a1638027606fb589d53e9fc6",
+    "backend/internal/modules/functions/custody/broker_results_pipeline_test.go": "192e946ff464c467e4d29d21564aa5b0269d95032faa8860372e2754a48b0121",
+    "backend/internal/modules/functions/migrations/009_broker_response_holds.sql": "34797d197312e43a5b432c10fe852fd830502a445be372fa81828931067885a1",
+    "backend/internal/modules/functions/migrations/009_broker_response_holds_test.go": "9b3f394550ceed68e31aa50366b0b799411cf308bc6eb7d2934a54e2a076a10e",
+    "backend/internal/modules/functions/workerapi/broker_http.go": "0292e1fd885361e1eda4c4c9460abdcd6c6c786dcbedcc2aeece4a594f195b45",
+    "backend/internal/modules/functions/workerapi/broker_http_test.go": "655f95d0ee5ad9e0dc7e30fa6c85c8207591c3c62db1d7189a3f4d8654a4d4c4"
+  },
+  "runtime_claim": "Actual owned PostgreSQL, native Rules/Documents fouractions, Ed25519 and AES-GCM verified. Host/runtime/key/physical-quota qualification explicitly simulated; no tenant/guest/provider/shared-stage/production execution.",
+  "remaining_gates": [
+    "Independent nonauthor review and any corrections",
+    "Root009 registration and private Broker option/mTLS route assembly after review",
+    "Real dedicated signing/MAC/key custody, project/environment/admitted/current ceilings and host/runtime qualified policy providers (missing defaults fail closed)",
+    "Qualified pending-effect/physical-orphan reconciliation; unresolved known holds remain reserved and cannot be purged or blindly resent",
+    "Current whole-package008 fixture/artifact review failures must be corrected by their owners before combined regression can pass",
+    "Fresh complete source-invariant backend/stage/runtime/release acceptance remains root gate"
+  ],
+  "review_corrections": {
+    "status": "approval",
+    "reviewer": "root + build_recovery; no self approval",
+    "findings": {
+      "BRH01": "Full-column native quota/current object/reservation/operation snapshot before/after all encrypted IO, before settlement baseline; bounded101 operation/2reservation sentinels and1MiB snapshot cap",
+      "BRH02": "Finite nonfuture DB-clock creation and settlement; settlement >=creation; invalid nonfinite settlement rejected as unknown",
+      "BR02": "Full canonical configuration, effective policy/current actor/auth/scope/maxBytes revalidated after fingerprint callback before intent/replay commit",
+      "BR03": "Same full currentCall revalidation after cached-result cipher read before plaintext exposure/commit"
+    },
+    "source_sha256": {
+      "custody/broker_results.go": "4a9eaec9eec0b203fdfe966d14886a3d88cb5eec8a56f00efb736cc2204bb7c9",
+      "accounting/broker_response.go": "87abfce5d5d4becb4c5519861746bf7247a675546c72bf762fc91710724765fa",
+      "broker/operations.go": "616c53daddef2032380be626eb711993e42a1b2b683e8603bb2413f5091bdd0f"
+    },
+    "verification": {
+      "unchanged_independent_regressions": ".run/functions/native-broker-three-findings-author.jsonl:12PASS; .run/functions/native-broker-BR02-BR03-author.jsonl:2PASS",
+      "vet": "broker/accounting/custody/execution PASS",
+      "independent_response_hold_report": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-BROKER-RESPONSE-HOLDS.md:44racePASS+vet3 (reviewer report;runtime operations excluded)",
+      "final_broker_scope": {
+        "capture": ".run/functions/native-broker-refrozen-corrections-author.jsonl",
+        "packages": 5,
+        "race_test_subtest_passes": 99,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "pending": "Root independent operations BR02/BR03 rerun; full backend regression still not verified; previous integrated FAILED capture preserved",
+    "source_capture": ".run/functions/native-broker-corrections-source-capture.json"
+  }
+}

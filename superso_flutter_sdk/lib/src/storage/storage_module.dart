@@ -177,7 +177,8 @@ class UploadFileOptions {
         if (path != null) 'path': path!,
         if (visibility != null) 'visibility': visibility!.wireValue,
         if (metadata != null) 'metadata': jsonEncode(metadata),
-        if (tags != null) 'tags': jsonEncode(tags),
+        // The backend splits this field on commas.
+        if (tags != null) 'tags': tags!.join(','),
       };
 }
 
@@ -185,7 +186,7 @@ class UploadFileOptions {
 ///
 /// Exposed at `superso.storage.bucket`.
 class BucketModule {
-  /// Creates a bucket module bound to [client].
+  /// Creates a bucket module bound to `client`.
   const BucketModule(this._client);
 
   final SupersoHttpClient _client;
@@ -273,7 +274,7 @@ class BucketModule {
 /// only under the Admin Dashboard API. The SDK route table has no
 /// `X-API-Key` equivalent, so shipping the method would ship a guaranteed 404.
 class FileModule {
-  /// Creates a file module bound to [client].
+  /// Creates a file module bound to `client`.
   const FileModule(this._client);
 
   final SupersoHttpClient _client;
@@ -412,20 +413,40 @@ class FileModule {
 
   static StorageFile _file(Object? data) => StorageFile.fromJson(
       data as Map<String, dynamic>? ?? const <String, dynamic>{});
+
+  /// `POST /v1/storage/files/:fileId/tokens` —
+  /// Creates a time-limited signed-URL access token for a private file.
+  /// Needs the `storage.manage` policy, which trusted server keys pass by default.
+  ///
+  /// [expiresIn] is in seconds (default 3600).
+  Future<ApiResponse<StorageSignedToken>> createToken(
+    String fileId, {
+    int expiresIn = 3600,
+    int? maxDownloads,
+    List<String>? ipWhitelist,
+  }) {
+    final body = <String, dynamic>{'expires_in': expiresIn};
+    if (maxDownloads != null) body['max_downloads'] = maxDownloads;
+    if (ipWhitelist != null && ipWhitelist.isNotEmpty) {
+      body['ip_whitelist'] = ipWhitelist;
+    }
+    return withStorageErrors(
+      () => _client.post<StorageSignedToken>(
+        '/storage/files/${encodeSegment(fileId)}/tokens',
+        body: body,
+        decoder: (data) => StorageSignedToken.fromJson(
+          data as Map<String, dynamic>? ?? const <String, dynamic>{},
+        ),
+      ),
+      uploadError,
+    );
+  }
 }
 
-/// Chunked/resumable upload sessions, for files over 100 MB.
-///
-/// Exposed at `superso.storage.uploads`.
-///
-/// Only session initiation and status polling are implemented, because
-/// `POST /v1/storage/uploads` and `GET /v1/storage/uploads/:uploadId` are the
-/// only two chunked-upload routes registered under the SDK API. Per-chunk
-/// transport, resume, and cancel are not documented anywhere — not even under
-/// the Admin API — so no methods are exposed for them rather than fabricating
-/// an undocumented contract.
+/// Sequential resumable sessions. Use the returned chunk size, then call
+/// [status] to resume at the first unacknowledged zero-based index.
 class ChunkedUploadModule {
-  /// Creates a chunked-upload module bound to [client].
+  /// Creates a chunked-upload module bound to `client`.
   const ChunkedUploadModule(this._client);
 
   final SupersoHttpClient _client;
@@ -439,6 +460,9 @@ class ChunkedUploadModule {
     required String mimeType,
     required int totalSize,
     required int chunkSize,
+    String? path,
+    List<String>? tags,
+    Map<String, dynamic>? metadata,
   }) {
     if (totalSize <= 0) {
       throw const ValidationError('Superso: totalSize must be positive.');
@@ -455,6 +479,9 @@ class ChunkedUploadModule {
           'mime_type': mimeType,
           'total_size': totalSize,
           'chunk_size': chunkSize,
+          if (path != null) 'path': path,
+          if (tags != null) 'tags': tags,
+          if (metadata != null) 'metadata': metadata,
         },
         decoder: _session,
       ),
@@ -473,6 +500,42 @@ class ChunkedUploadModule {
       uploadError,
     );
   }
+
+  /// Uploads one part. Replaying identical bytes at the same index is safe.
+  Future<ApiResponse<UploadSession>> putPart(
+      String uploadId, int index, Uint8List bytes) {
+    if (index < 0 || bytes.isEmpty || bytes.length > 2097152) {
+      throw const ValidationError('Invalid upload part');
+    }
+    return withStorageErrors(
+      () => _client.put<UploadSession>(
+        '/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(index.toString())}',
+        body: <String, dynamic>{'data': base64Encode(bytes)},
+        decoder: _session,
+      ),
+      uploadError,
+    );
+  }
+
+  /// Commits the file once and returns the same file ID on a retry.
+  Future<ApiResponse<UploadSession>> complete(String uploadId) =>
+      withStorageErrors(
+        () => _client.post<UploadSession>(
+          '/storage/uploads/${encodeSegment(uploadId)}/complete',
+          decoder: _session,
+        ),
+        uploadError,
+      );
+
+  /// Releases the reservation and discards staged bytes.
+  Future<ApiResponse<UploadSession>> abort(String uploadId) =>
+      withStorageErrors(
+        () => _client.delete<UploadSession>(
+          '/storage/uploads/${encodeSegment(uploadId)}',
+          decoder: _session,
+        ),
+        uploadError,
+      );
 
   /// Polls [status] until the session reaches a terminal state.
   ///

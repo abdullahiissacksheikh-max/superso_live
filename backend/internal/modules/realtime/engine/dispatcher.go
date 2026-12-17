@@ -1,8 +1,11 @@
 package engine
 
 import (
+	"context"
 	"strings"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // Dispatcher routes inbound client messages to the appropriate Hub action.
@@ -86,10 +89,64 @@ func (d *Dispatcher) onSubscribe(c *Client, msg InboundMessage) {
 		return
 	}
 
+	// media.<sessionId> channels: check the installed authorizer (F02).
+	// Without an authorizer, subscriptions are allowed (fail open).
+	if strings.HasPrefix(channel, "media.") {
+		sid, err := uuid.Parse(strings.TrimPrefix(channel, "media."))
+		if err != nil || sid == uuid.Nil {
+			c.Send(OutboundMessage{Type: "error", Code: "CHANNEL_INVALID", Message: "invalid media channel: expected media.<sessionId>", ID: msg.ID})
+			return
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		allowed := d.hub.mediaChannelAllowed(ctx, c, sid)
+		cancel()
+		if !allowed {
+			c.Send(OutboundMessage{Type: "error", Code: "ACCESS_DENIED", Message: "not a participant in this session", ID: msg.ID})
+			d.hub.Audit(&AuditEvent{
+				ProjectID:    c.ProjectID,
+				EventType:    "SUBSCRIBED",
+				ConnectionID: c.ID,
+				Channel:      channel,
+				UserID:       c.UserID,
+				ActorType:    "sdk_client",
+				IPAddress:    c.IPAddress,
+				UserAgent:    c.UserAgent,
+				Result:       "failure",
+				Message:      "media channel denied: not a participant",
+			})
+			return
+		}
+	}
+
 	// database:* channels follow the collection's read rules, exactly like
 	// the database REST API (ARCH-04): a subscription must never expose
 	// documents the same caller cannot read.
 	if _, _, isDatabase, _ := databaseChannelTarget(channel); isDatabase {
+		// A managed collection check must run off-loop for EVERY subscribe, even
+		// when a rule allow is cached. These markers are private Go fields and
+		// cannot be supplied through client JSON.
+		if d.hub.hasDatabaseStateGuard() && !msg.databaseStateChecked {
+			if !d.hub.tryAcquireAuthSlot() {
+				c.Send(OutboundMessage{Type: "error", Code: "BUSY", Message: "server busy, retry subscribe", ID: msg.ID})
+				return
+			}
+			go func() {
+				defer d.hub.releaseAuthSlot()
+				msg.databaseStateAllowed = d.hub.databaseReadAllowed(c, channel)
+				msg.databaseStateGeneration = d.hub.databaseStateVersion(c.ProjectID)
+				msg.databaseStateChecked = true
+				select {
+				case d.hub.inbound <- clientMsg{client: c, msg: msg}:
+				default:
+					c.Send(OutboundMessage{Type: "error", Code: "BUSY", Message: "server busy, retry subscribe", ID: msg.ID})
+				}
+			}()
+			return
+		}
+		if msg.databaseStateChecked && (!msg.databaseStateAllowed || msg.databaseStateGeneration != d.hub.databaseStateVersion(c.ProjectID)) {
+			c.Send(OutboundMessage{Type: "error", Code: "ACCESS_DENIED", Message: "collection state changed or access denied", ID: msg.ID})
+			return
+		}
 		// Never evaluate rules on the event loop: on a cache miss, decide in
 		// the background and re-enqueue this subscribe; the loop handles it
 		// again with the cached decision (and drops it if the client has

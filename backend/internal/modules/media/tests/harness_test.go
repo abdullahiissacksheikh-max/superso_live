@@ -17,6 +17,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -76,17 +77,28 @@ type recorder struct {
 }
 
 type recordedEvent struct {
-	ProjectID uuid.UUID
-	SessionID uuid.UUID
-	Event     string
-	Data      map[string]interface{}
+	ProjectID       uuid.UUID
+	SessionID       uuid.UUID
+	Event           string
+	Data            map[string]interface{}
+	AudienceUserIDs []string // nil = broadcast; non-nil = scoped (F04)
 }
 
 func (r *recorder) Publish(projectID, sessionID uuid.UUID, event string, data map[string]interface{}) {
 	r.mu.Lock()
-	r.evs = append(r.evs, recordedEvent{projectID, sessionID, event, data})
+	r.evs = append(r.evs, recordedEvent{ProjectID: projectID, SessionID: sessionID, Event: event, Data: data})
 	r.mu.Unlock()
 	r.hub.Broadcast(realtimeEngine.BroadcastRequest{ProjectID: projectID, Channel: "media." + sessionID.String(), Event: event, Data: data})
+}
+
+func (r *recorder) PublishToUsers(projectID, sessionID uuid.UUID, event string, data map[string]interface{}, userIDs []string) {
+	r.mu.Lock()
+	r.evs = append(r.evs, recordedEvent{ProjectID: projectID, SessionID: sessionID, Event: event, Data: data, AudienceUserIDs: userIDs})
+	r.mu.Unlock()
+	r.hub.Broadcast(realtimeEngine.BroadcastRequest{
+		ProjectID: projectID, Channel: "media." + sessionID.String(), Event: event, Data: data,
+		AudienceUserIDs: userIDs,
+	})
 }
 
 // events returns recorded events of a session (optionally filtered by name).
@@ -195,7 +207,7 @@ func setupEnv(dsn string) (*env, error) {
 		return nil, fmt.Errorf("migrations: %w", err)
 	}
 
-	svcs, err := mediaService.NewMediaServices(db, testJWTSecret, mediaEngine.NetworkConfig{IncludeLoopback: true})
+	svcs, err := mediaService.NewMediaServices(db, testJWTSecret, mediaEngine.NetworkConfig{LoopbackOnly: true})
 	if err != nil {
 		return nil, err
 	}
@@ -313,12 +325,13 @@ func mustExec(t *testing.T, e *env, q string, args ...interface{}) {
 
 // req is a single HTTP call description.
 type req struct {
-	Method string
-	Path   string
-	Body   interface{}
-	APIKey string
-	Bearer string
-	PToken string // X-Media-Participant-Token
+	Method  string
+	Path    string
+	Body    interface{}
+	APIKey  string
+	Bearer  string
+	PToken  string            // X-Media-Participant-Token
+	Headers map[string]string // extra headers (e.g. X-Rtmp-Secret)
 }
 
 // resp is a decoded response envelope.
@@ -376,9 +389,46 @@ func do(t *testing.T, e *env, rq req) *resp {
 	if rq.PToken != "" {
 		hr.Header.Set("X-Media-Participant-Token", rq.PToken)
 	}
+	for k, v := range rq.Headers {
+		hr.Header.Set(k, v)
+	}
 	res, err := e.client.Do(hr)
 	if err != nil {
 		t.Fatalf("%s %s: %v", rq.Method, rq.Path, err)
+	}
+	defer res.Body.Close()
+	raw, _ := io.ReadAll(res.Body)
+	out := &resp{Status: res.StatusCode, Raw: string(raw)}
+	_ = json.Unmarshal(raw, out)
+	return out
+}
+
+// formReq is a form-encoded HTTP request (for AT Voice webhook simulation).
+type formReq struct {
+	Method  string
+	Path    string
+	Form    map[string]string
+	Headers map[string]string
+}
+
+// doForm sends a application/x-www-form-urlencoded request (for AT webhook tests).
+func doForm(t *testing.T, e *env, rq formReq) *resp {
+	t.Helper()
+	form := url.Values{}
+	for k, v := range rq.Form {
+		form.Set(k, v)
+	}
+	hr, err := http.NewRequest(rq.Method, e.base+rq.Path, strings.NewReader(form.Encode()))
+	if err != nil {
+		t.Fatalf("new form request: %v", err)
+	}
+	hr.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	for k, v := range rq.Headers {
+		hr.Header.Set(k, v)
+	}
+	res, err := e.client.Do(hr)
+	if err != nil {
+		t.Fatalf("%s %s (form): %v", rq.Method, rq.Path, err)
 	}
 	defer res.Body.Close()
 	raw, _ := io.ReadAll(res.Body)

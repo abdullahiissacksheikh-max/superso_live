@@ -51,7 +51,7 @@ func (h *DeveloperHandler) failure(c *fiber.Ctx, err error) error {
 	return response.Error(c, 500, "operation failed")
 }
 func (h *DeveloperHandler) transaction(c *fiber.Ctx, fn func(*sql.Tx) error) error {
-	tx, e := h.db.BeginTx(c.Context(), nil)
+	tx, e := h.db.BeginTx(c.UserContext(), nil)
 	if e != nil {
 		return e
 	}
@@ -62,7 +62,7 @@ func (h *DeveloperHandler) transaction(c *fiber.Ctx, fn func(*sql.Tx) error) err
 	return tx.Commit()
 }
 func record(c *fiber.Ctx, tx *sql.Tx, target uuid.UUID, action string) error {
-	_, e := tx.ExecContext(c.Context(), `INSERT INTO admin_access_audit(actor_id,target_id,action) VALUES($1,$2,$3)`, c.Locals("admin_id"), target, action)
+	_, e := tx.ExecContext(c.UserContext(), `INSERT INTO admin_access_audit(actor_id,target_id,action) VALUES($1,$2,$3)`, c.Locals("admin_id"), target, action)
 	return e
 }
 func (h *DeveloperHandler) target(c *fiber.Ctx, tx *sql.Tx) (uuid.UUID, error) {
@@ -71,7 +71,7 @@ func (h *DeveloperHandler) target(c *fiber.Ctx, tx *sql.Tx) (uuid.UUID, error) {
 		return uuid.Nil, sql.ErrNoRows
 	}
 	var role string
-	e = tx.QueryRowContext(c.Context(), `SELECT role FROM admins WHERE id=$1 FOR UPDATE`, id).Scan(&role)
+	e = tx.QueryRowContext(c.UserContext(), `SELECT role FROM admins WHERE id=$1 FOR UPDATE`, id).Scan(&role)
 	if e != nil {
 		return uuid.Nil, e
 	}
@@ -97,7 +97,7 @@ var errDeactivated = errors.New("deactivated accounts cannot be re-enabled")
 
 func (h *DeveloperHandler) Stats(c *fiber.Ctx) error {
 	var total, enabled, disabled, recent int
-	e := h.db.QueryRowContext(c.Context(), `SELECT count(*),count(*) FILTER(WHERE status='active' AND deactivated_at IS NULL),count(*) FILTER(WHERE status<>'active' OR deactivated_at IS NOT NULL),count(*) FILTER(WHERE created_at>=NOW()-INTERVAL '30 days') FROM admins WHERE role<>'super_admin'`).Scan(&total, &enabled, &disabled, &recent)
+	e := h.db.QueryRowContext(c.UserContext(), `SELECT count(*),count(*) FILTER(WHERE status='active' AND deactivated_at IS NULL),count(*) FILTER(WHERE status<>'active' OR deactivated_at IS NOT NULL),count(*) FILTER(WHERE created_at>=NOW()-INTERVAL '30 days') FROM admins WHERE role<>'super_admin'`).Scan(&total, &enabled, &disabled, &recent)
 	if e != nil {
 		return h.failure(c, e)
 	}
@@ -122,10 +122,10 @@ func (h *DeveloperHandler) List(c *fiber.Ctx) error {
 	status := c.Query("status")
 	where := `role<>'super_admin' AND ($1='' OR full_name ILIKE '%'||$1||'%' OR email ILIKE '%'||$1||'%' OR username ILIKE '%'||$1||'%') AND ($2='' OR ($2='deactivated' AND deactivated_at IS NOT NULL) OR (status::text=$2 AND deactivated_at IS NULL))`
 	var total int
-	if e := h.db.QueryRowContext(c.Context(), `SELECT count(*) FROM admins WHERE `+where, q, status).Scan(&total); e != nil {
+	if e := h.db.QueryRowContext(c.UserContext(), `SELECT count(*) FROM admins WHERE `+where, q, status).Scan(&total); e != nil {
 		return h.failure(c, e)
 	}
-	rows, e := h.db.QueryContext(c.Context(), `SELECT id FROM admins WHERE `+where+` ORDER BY created_at DESC,id LIMIT $3 OFFSET $4`, q, status, size, (page-1)*size)
+	rows, e := h.db.QueryContext(c.UserContext(), `SELECT id FROM admins WHERE `+where+` ORDER BY created_at DESC,id LIMIT $3 OFFSET $4`, q, status, size, (page-1)*size)
 	if e != nil {
 		return h.failure(c, e)
 	}
@@ -145,7 +145,7 @@ func (h *DeveloperHandler) List(c *fiber.Ctx) error {
 	}
 	out := []dto.AdminResponse{}
 	for _, id := range ids {
-		a, e := h.repo.FindByID(c.Context(), id)
+		a, e := h.repo.FindByID(c.UserContext(), id)
 		if e != nil {
 			return h.failure(c, e)
 		}
@@ -158,7 +158,7 @@ func (h *DeveloperHandler) Detail(c *fiber.Ctx) error {
 	if e != nil {
 		return h.failure(c, sql.ErrNoRows)
 	}
-	a, e := h.repo.FindByID(c.Context(), id)
+	a, e := h.repo.FindByID(c.UserContext(), id)
 	if e != nil {
 		return h.failure(c, sql.ErrNoRows)
 	}
@@ -181,7 +181,7 @@ func (h *DeveloperHandler) Create(c *fiber.Ctx) error {
 	}
 	id := uuid.New()
 	e = h.transaction(c, func(tx *sql.Tx) error {
-		_, e := tx.ExecContext(c.Context(), `INSERT INTO admins(id,full_name,username,email,phone,password_hash,role) VALUES($1,$2,$3,$4,$5,$6,'developer')`, id, strings.TrimSpace(req.FullName), strings.TrimSpace(req.Username), strings.ToLower(strings.TrimSpace(req.Email)), strings.TrimSpace(req.Phone), hash)
+		_, e := tx.ExecContext(c.UserContext(), `INSERT INTO admins(id,full_name,username,email,phone,password_hash,role) VALUES($1,$2,$3,$4,$5,$6,'developer')`, id, strings.TrimSpace(req.FullName), strings.TrimSpace(req.Username), strings.ToLower(strings.TrimSpace(req.Email)), strings.TrimSpace(req.Phone), hash)
 		if e != nil {
 			return e
 		}
@@ -190,7 +190,7 @@ func (h *DeveloperHandler) Create(c *fiber.Ctx) error {
 	if e != nil {
 		return h.operationError(c, e)
 	}
-	a, e := h.repo.FindByID(c.Context(), id)
+	a, e := h.repo.FindByID(c.UserContext(), id)
 	if e != nil {
 		return h.failure(c, e)
 	}
@@ -218,7 +218,7 @@ func (h *DeveloperHandler) Edit(c *fiber.Ctx) error {
 		if e != nil {
 			return e
 		}
-		_, e = tx.ExecContext(c.Context(), `UPDATE admins SET full_name=$1,username=$2,email=$3,phone=$4,updated_at=NOW() WHERE id=$5`, strings.TrimSpace(r.FullName), strings.TrimSpace(r.Username), strings.ToLower(strings.TrimSpace(r.Email)), strings.TrimSpace(r.Phone), id)
+		_, e = tx.ExecContext(c.UserContext(), `UPDATE admins SET full_name=$1,username=$2,email=$3,phone=$4,updated_at=NOW() WHERE id=$5`, strings.TrimSpace(r.FullName), strings.TrimSpace(r.Username), strings.ToLower(strings.TrimSpace(r.Email)), strings.TrimSpace(r.Phone), id)
 		if e != nil {
 			return e
 		}
@@ -242,7 +242,7 @@ func (h *DeveloperHandler) Status(c *fiber.Ctx) error {
 			return e
 		}
 		var dead bool
-		e = tx.QueryRowContext(c.Context(), `SELECT deactivated_at IS NOT NULL FROM admins WHERE id=$1`, id).Scan(&dead)
+		e = tx.QueryRowContext(c.UserContext(), `SELECT deactivated_at IS NOT NULL FROM admins WHERE id=$1`, id).Scan(&dead)
 		if e != nil {
 			return e
 		}
@@ -253,7 +253,7 @@ func (h *DeveloperHandler) Status(c *fiber.Ctx) error {
 		if *r.Enabled {
 			status, action = "active", "developer_enabled"
 		}
-		_, e = tx.ExecContext(c.Context(), `UPDATE admins SET status=$1,session_version=session_version+1,updated_at=NOW() WHERE id=$2`, status, id)
+		_, e = tx.ExecContext(c.UserContext(), `UPDATE admins SET status=$1,session_version=session_version+1,updated_at=NOW() WHERE id=$2`, status, id)
 		if e != nil {
 			return e
 		}
@@ -270,7 +270,7 @@ func (h *DeveloperHandler) Deactivate(c *fiber.Ctx) error {
 		if e != nil {
 			return e
 		}
-		_, e = tx.ExecContext(c.Context(), `UPDATE admins SET status='inactive',deactivated_at=COALESCE(deactivated_at,NOW()),session_version=session_version+1,updated_at=NOW() WHERE id=$1`, id)
+		_, e = tx.ExecContext(c.UserContext(), `UPDATE admins SET status='inactive',deactivated_at=COALESCE(deactivated_at,NOW()),session_version=session_version+1,updated_at=NOW() WHERE id=$1`, id)
 		if e != nil {
 			return e
 		}
@@ -304,7 +304,7 @@ func (h *DeveloperHandler) ResetPassword(c *fiber.Ctx) error {
 		if e = record(c, tx, id, "password_reset_initiated"); e != nil {
 			return e
 		}
-		_, e = tx.ExecContext(c.Context(), `UPDATE admins SET password_hash=$1,must_change_password=true,session_version=session_version+1,updated_at=NOW() WHERE id=$2`, hash, id)
+		_, e = tx.ExecContext(c.UserContext(), `UPDATE admins SET password_hash=$1,must_change_password=true,session_version=session_version+1,updated_at=NOW() WHERE id=$2`, hash, id)
 		if e != nil {
 			return e
 		}
@@ -320,7 +320,7 @@ func (h *DeveloperHandler) Audit(c *fiber.Ctx) error {
 	if e != nil {
 		return h.failure(c, sql.ErrNoRows)
 	}
-	rows, e := h.db.QueryContext(c.Context(), `SELECT id,actor_id,target_id,action,created_at FROM admin_access_audit WHERE target_id=$1 ORDER BY created_at DESC,id DESC LIMIT 100`, id)
+	rows, e := h.db.QueryContext(c.UserContext(), `SELECT id,actor_id,target_id,action,created_at FROM admin_access_audit WHERE target_id=$1 ORDER BY created_at DESC,id DESC LIMIT 100`, id)
 	if e != nil {
 		return h.failure(c, e)
 	}

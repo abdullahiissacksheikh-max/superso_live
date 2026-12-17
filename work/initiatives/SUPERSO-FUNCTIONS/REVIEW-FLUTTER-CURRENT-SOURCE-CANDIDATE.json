@@ -1,0 +1,23 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T16:08:39.380569+00:00",
+  "decision": "SCOPED_FLUTTER_SOURCE_ARTIFACT_PASS",
+  "source_before_copy_after_current_equal": true,
+  "source_files": 60,
+  "lib_Dart_files": 56,
+  "frozen_run_files": 67,
+  "archive_sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e",
+  "archive_bytes": 181080,
+  "members": 60,
+  "content_bytes": 753887,
+  "package_version": "0.7.0",
+  "validator_sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+  "ordinary_sorted_ustar_0644_uid_gid_mtime0": true,
+  "profile_writer_exit": 0,
+  "findings": [],
+  "limits": [
+    "Source-only currentclientpackage; noFlutter/Dartstartup/analysis/nineunitcases/platform/serverDart/runtime/sharedstage/registry proof",
+    "No writer rerun/extraction/staging/SDKcodeexecution/network/heldwork",
+    "Historicalexecutionenvironment/noDartstartup record corroboratedwriter source/command, notreconstructedprocess telemetry"
+  ]
+}

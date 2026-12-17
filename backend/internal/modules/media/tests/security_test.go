@@ -1,6 +1,8 @@
 package tests
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"sync"
@@ -110,6 +112,180 @@ func TestKeyScopes(t *testing.T) {
 	}
 	if strings.Contains(r.Raw, "simulcast") || strings.Contains(r.Raw, "adaptive_bitrate") {
 		t.Fatalf("removed settings still exposed: %s", r.Raw)
+	}
+}
+
+// TestSettingsCredentialRedaction: GET and PUT /settings must never return
+// turn_username or turn_credential regardless of whether TURN is configured.
+// This prevents static relay secrets from reaching SDK clients. (F02)
+func TestSettingsCredentialRedaction(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+
+	// Write TURN config (requires delete/admin key).
+	r := do(t, e, req{
+		Method: "PUT", Path: sdk("/settings"), APIKey: a.DeleteKey,
+		Body: map[string]any{
+			"turn_enabled":    true,
+			"turn_url":        "turn:turn.example.com:3478",
+			"turn_username":   "secretuser",
+			"turn_credential": "secretpass",
+		},
+	})
+	expect(t, r, 200, "")
+
+	// Read settings back — credentials must be absent.
+	for _, key := range []string{a.ReadKey, a.WriteKey, a.DeleteKey} {
+		r := do(t, e, req{Method: "GET", Path: sdk("/settings"), APIKey: key})
+		expect(t, r, 200, "")
+		if strings.Contains(r.Raw, "secretuser") || strings.Contains(r.Raw, "secretpass") {
+			t.Fatalf("settings read exposed TURN credentials (key scope %q): %s", key, r.Raw)
+		}
+		if strings.Contains(r.Raw, "turn_username") || strings.Contains(r.Raw, "turn_credential") {
+			t.Fatalf("settings read contains credential field names: %s", r.Raw)
+		}
+		if !strings.Contains(r.Raw, `"turn_configured":true`) {
+			t.Fatalf("settings read missing turn_configured flag: %s", r.Raw)
+		}
+	}
+
+	// Update settings response also must not expose credentials.
+	r2 := do(t, e, req{
+		Method: "PUT", Path: sdk("/settings"), APIKey: a.DeleteKey,
+		Body: map[string]any{"max_sessions": 5},
+	})
+	expect(t, r2, 200, "")
+	if strings.Contains(r2.Raw, "secretuser") || strings.Contains(r2.Raw, "secretpass") {
+		t.Fatalf("settings update exposed TURN credentials: %s", r2.Raw)
+	}
+}
+
+// TestTURNSecretRedaction: setting a TURN secret must never expose it in GET
+// or PUT /settings responses. The turn_secret_configured flag should be true.
+func TestTURNSecretRedaction(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+
+	r := do(t, e, req{
+		Method: "PUT", Path: sdk("/settings"), APIKey: a.DeleteKey,
+		Body: map[string]any{
+			"turn_enabled": true,
+			"turn_url":     "turn:turn.example.com:3478",
+			"turn_secret":  "supersecret-hmac-key",
+		},
+	})
+	expect(t, r, 200, "")
+
+	for _, key := range []string{a.ReadKey, a.WriteKey, a.DeleteKey} {
+		r := do(t, e, req{Method: "GET", Path: sdk("/settings"), APIKey: key})
+		expect(t, r, 200, "")
+		if strings.Contains(r.Raw, "supersecret-hmac-key") {
+			t.Fatalf("settings read exposed TURN secret value (key scope %q): %s", key, r.Raw)
+		}
+		// "turn_secret" as a JSON key (not the flag "turn_secret_configured")
+		if strings.Contains(r.Raw, `"turn_secret":`) {
+			t.Fatalf("settings read contains turn_secret field name (key scope %q): %s", key, r.Raw)
+		}
+		if !strings.Contains(r.Raw, `"turn_secret_configured":true`) {
+			t.Fatalf("settings read missing turn_secret_configured flag: %s", r.Raw)
+		}
+	}
+}
+
+// TestCapabilitiesEndpoint: GET /capabilities returns the SFU feature set
+// and project limits; validates shape, security and AT-05 compliance (F04).
+func TestCapabilitiesEndpoint(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+
+	r := do(t, e, req{Method: "GET", Path: sdk("/capabilities"), APIKey: a.ReadKey})
+	expect(t, r, 200, "")
+
+	// sfu_mode must be "forwarding"
+	if !strings.Contains(r.Raw, `"sfu_mode":"forwarding"`) {
+		t.Fatalf("capabilities missing sfu_mode=forwarding: %s", r.Raw)
+	}
+	// E2EE must be false
+	if !strings.Contains(r.Raw, `"e2ee":false`) {
+		t.Fatalf("capabilities must claim e2ee=false (transport security only): %s", r.Raw)
+	}
+	// TURN secret must NOT appear in capabilities (check for JSON key form with colon).
+	if strings.Contains(r.Raw, `"turn_secret":`) || strings.Contains(r.Raw, `"turn_username":`) || strings.Contains(r.Raw, `"turn_credential":`) {
+		t.Fatalf("capabilities must not expose TURN secrets: %s", r.Raw)
+	}
+	// Codec lists must be present
+	if !strings.Contains(r.Raw, "audio/opus") {
+		t.Fatalf("capabilities missing audio codecs: %s", r.Raw)
+	}
+	if !strings.Contains(r.Raw, "video/VP8") {
+		t.Fatalf("capabilities missing video codecs: %s", r.Raw)
+	}
+
+	// API key scope: read key is sufficient; write not required
+	r2 := do(t, e, req{Method: "GET", Path: sdk("/capabilities"), APIKey: a.WriteKey})
+	expect(t, r2, 200, "")
+}
+
+// TestCapabilitySnapshotOnSession: a session created after F04 carries an
+// immutable capability_snapshot field that the client can use to determine
+// what features are available for that session's lifetime.
+func TestCapabilitySnapshotOnSession(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	owner := newUser(t, e, a, "Owner")
+
+	r := do(t, e, req{Method: "POST", Path: sdk("/sessions"), APIKey: a.WriteKey, Bearer: owner.Token, Body: map[string]any{"title": "SnapshotTest"}})
+	expect(t, r, 201, "")
+
+	// The session response must include capability_snapshot with sfu_mode
+	if !strings.Contains(r.Raw, `"capability_snapshot"`) {
+		t.Fatalf("session response missing capability_snapshot: %s", r.Raw)
+	}
+	if !strings.Contains(r.Raw, `"sfu_mode":"forwarding"`) {
+		t.Fatalf("capability_snapshot missing sfu_mode in session response: %s", r.Raw)
+	}
+	// E2EE must be false in the snapshot
+	if !strings.Contains(r.Raw, `"e2ee":false`) {
+		t.Fatalf("capability_snapshot must claim e2ee=false: %s", r.Raw)
+	}
+	// TURN secrets must NOT be in the snapshot
+	if strings.Contains(r.Raw, `"turn_secret":`) || strings.Contains(r.Raw, `"turn_credential":`) {
+		t.Fatalf("capability_snapshot must not expose TURN secrets: %s", r.Raw)
+	}
+}
+
+// TestMediaChannelSubscriptionScope: the MediaChannelAllowed authorizer (F02)
+// only admits participants who have joined a private session; outsiders are denied.
+func TestMediaChannelSubscriptionScope(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	owner := newUser(t, e, a, "Owner")
+	outsider := newUser(t, e, a, "Outsider") // same project, never joins
+
+	privSess := createLiveSession(t, e, a, owner, map[string]any{"visibility": "private"})
+	mustJoin(t, e, a, privSess.ID, owner, nil)
+
+	// Owner (admitted participant) must be allowed.
+	uid := owner.ID.String()
+	if !e.svcs.MediaChannelAllowed(context.Background(), a.ProjectID, privSess.ID, &uid) {
+		t.Fatal("owner (joined participant) must be allowed on private session channel")
+	}
+
+	// Outsider (same project, never joined) must be denied.
+	oid := outsider.ID.String()
+	if e.svcs.MediaChannelAllowed(context.Background(), a.ProjectID, privSess.ID, &oid) {
+		t.Fatal("outsider must not be allowed on private session channel")
+	}
+
+	// Anonymous (nil userID) must be denied for private session.
+	if e.svcs.MediaChannelAllowed(context.Background(), a.ProjectID, privSess.ID, nil) {
+		t.Fatal("anonymous client must not be allowed on private session channel")
+	}
+
+	// Wrong project must be denied even for the owner.
+	wrongProject := uuid.New()
+	if e.svcs.MediaChannelAllowed(context.Background(), wrongProject, privSess.ID, &uid) {
+		t.Fatal("wrong-project request must be denied")
 	}
 }
 
@@ -403,5 +579,535 @@ func TestMalformedAndForeignIDs(t *testing.T) {
 				t.Fatalf("%s: response leaks %q: %s", c.name, leak, r.Raw)
 			}
 		}
+	}
+}
+
+// TestSuccessionActions verifies the F05 opt-in succession self-actions.
+//
+//   - accept-succession returns INVALID_STATE when no offer is pending
+//   - decline-succession returns INVALID_STATE when no offer is pending
+//   - accept-succession works when succession_offered is set directly via
+//     the service (direct OfferSuccession call)
+func TestSuccessionActions(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	owner := newUser(t, e, a, "Owner")
+	cohost := newUser(t, e, a, "CoHost")
+	s := createLiveSession(t, e, a, owner, nil)
+	mustJoin(t, e, a, s.ID, owner, nil)
+	jco := mustJoin(t, e, a, s.ID, cohost, nil)
+
+	// Without a pending offer, both succession actions must return INVALID_STATE (409).
+	r := do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-succession", s.ID, jco.Participant.ID),
+		APIKey: a.WriteKey, Bearer: cohost.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/decline-succession", s.ID, jco.Participant.ID),
+		APIKey: a.WriteKey, Bearer: cohost.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+
+	// Another user cannot call another participant's self-action.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-succession", s.ID, jco.Participant.ID),
+		APIKey: a.WriteKey, Bearer: owner.Token,
+	})
+	expect(t, r, 403, "MEDIA_PARTICIPANT_MISMATCH")
+}
+
+// TestCallActions verifies the F06 calling lifecycle self-actions.
+// Without a pending invite, accept-call and decline-call return
+// MEDIA_INVALID_STATE (409). A foreign participant gets MEDIA_PARTICIPANT_MISMATCH (403).
+func TestCallActions(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	caller := newUser(t, e, a, "Caller")
+	callee := newUser(t, e, a, "Callee")
+
+	// Create a call session (mode=call) without invite subjects.
+	s := createLiveSession(t, e, a, caller, map[string]any{"session_mode": "call"})
+	jcaller := mustJoin(t, e, a, s.ID, caller, nil)
+	jcallee := mustJoin(t, e, a, s.ID, callee, nil)
+
+	// Without a pending invite, accept-call must return INVALID_STATE.
+	r := do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-call", s.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, Bearer: callee.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+
+	// Without a pending invite, decline-call must return INVALID_STATE.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/decline-call", s.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, Bearer: callee.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+
+	// A foreign user cannot call another participant's accept-call.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-call", s.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, Bearer: caller.Token,
+	})
+	expect(t, r, 403, "MEDIA_PARTICIPANT_MISMATCH")
+
+	// A foreign user cannot call another participant's decline-call.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/decline-call", s.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, Bearer: caller.Token,
+	})
+	expect(t, r, 403, "MEDIA_PARTICIPANT_MISMATCH")
+	_ = jcaller
+}
+
+// TestStageGrantExpiry verifies that a temporary stage grant (stage_grant_duration_sec > 0)
+// is automatically revoked by the stage-grant sweeper when it passes its expiry (F05).
+func TestStageGrantExpiry(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	speaker := newUser(t, e, a, "Speaker")
+
+	// Create a live session and join both users.
+	s := createLiveSession(t, e, a, host, nil)
+	jhost := mustJoin(t, e, a, s.ID, host, nil)
+	jspeaker := mustJoin(t, e, a, s.ID, speaker, nil)
+
+	// Speaker requests stage.
+	r := do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/request-stage", s.ID, jspeaker.Participant.ID),
+		APIKey: a.WriteKey, PToken: jspeaker.Token,
+	})
+	expect(t, r, 200, "")
+
+	// Host approves with a 1-second grant duration.
+	r = moderate(t, e, a, s.ID, jspeaker.Participant.ID, host, "approve-stage", map[string]any{
+		"stage_grant_duration_sec": 1,
+	})
+	expect(t, r, 200, "")
+
+	// Verify speaker is now on stage.
+	var pdata struct {
+		ParticipantState string `json:"participant_state"`
+		StageExpiresAt   string `json:"stage_expires_at,omitempty"`
+	}
+	r2 := do(t, e, req{
+		Method: "GET",
+		Path:   sdk("/sessions/%s/participants/%s", s.ID, jspeaker.Participant.ID),
+		APIKey: a.WriteKey, Bearer: host.Token,
+	})
+	expect(t, r2, 200, "")
+	r2.into(t, &pdata)
+	if pdata.ParticipantState != "publisher" && pdata.ParticipantState != "stage" && pdata.ParticipantState != "presenter" {
+		t.Fatalf("expected speaker on stage, got participant_state=%q", pdata.ParticipantState)
+	}
+	if pdata.StageExpiresAt == "" {
+		t.Fatal("expected stage_expires_at to be set after temporary grant")
+	}
+
+	// Fast-forward the expiry in the DB so the sweeper will pick it up immediately.
+	_, err := e.db.ExecContext(context.Background(),
+		`UPDATE live_participants SET stage_expires_at = NOW() - INTERVAL '1 second'
+		 WHERE id = $1`, jspeaker.Participant.ID)
+	if err != nil {
+		t.Fatalf("fast-forward stage_expires_at: %v", err)
+	}
+
+	// Run the sweeper once — it should demote the participant.
+	e.svcs.SweepStageGrantsOnce(t)
+
+	// Verify speaker has been demoted.
+	r3 := do(t, e, req{
+		Method: "GET",
+		Path:   sdk("/sessions/%s/participants/%s", s.ID, jspeaker.Participant.ID),
+		APIKey: a.WriteKey, Bearer: host.Token,
+	})
+	expect(t, r3, 200, "")
+	var pdata2 struct {
+		ParticipantState string `json:"participant_state"`
+		StageExpiresAt   string `json:"stage_expires_at,omitempty"`
+	}
+	r3.into(t, &pdata2)
+	if pdata2.ParticipantState != "viewer" {
+		t.Errorf("expected viewer after expiry, got %q", pdata2.ParticipantState)
+	}
+	if pdata2.StageExpiresAt != "" {
+		t.Errorf("expected stage_expires_at cleared after expiry, got %q", pdata2.StageExpiresAt)
+	}
+	_ = jhost
+}
+
+// TestBudgetExhausted verifies that a project with max_minutes_per_month=1
+// blocks new joins once the usage row exceeds the quota (F07).
+func TestBudgetExhausted(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "BudgetHost")
+
+	// Set a 1-minute monthly budget.
+	r := do(t, e, req{
+		Method: "PUT", Path: adm(a, "/settings"),
+		Bearer: a.AdminJWT,
+		Body:   map[string]any{"max_minutes_per_month": int64(1)},
+	})
+	expect(t, r, 200, "")
+
+	// First join succeeds (usage is zero, 0 < 1).
+	s := createLiveSession(t, e, a, host, nil)
+	jhost := mustJoin(t, e, a, s.ID, host, nil)
+	_ = jhost
+
+	// Inject 2 minutes of usage into live_usage for the current month.
+	_, err := e.db.ExecContext(context.Background(), `
+		INSERT INTO live_usage (project_id, date, total_duration_sec)
+		VALUES ($1, CURRENT_DATE, 120)
+		ON CONFLICT (project_id, date) DO UPDATE SET total_duration_sec = live_usage.total_duration_sec + 120`,
+		a.ProjectID)
+	if err != nil {
+		t.Fatalf("inject usage: %v", err)
+	}
+
+	// A new participant trying to join should be blocked.
+	newcomer := newUser(t, e, a, "Newcomer")
+	_, rJoin := join(t, e, a, s.ID, newcomer, nil)
+	expect(t, rJoin, 402, "MEDIA_BUDGET_EXHAUSTED")
+}
+
+// TestWebinarPresetDefaults verifies that creating a webinar session applies
+// the preset defaults: max_publishers=1, screen_share_enabled=false,
+// waiting_room=true (F05 webinar preset).
+func TestWebinarPresetDefaults(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "WebinarHost")
+
+	// Create a webinar session with no overrides — should get preset defaults.
+	r := do(t, e, req{
+		Method: "POST", Path: sdk("/sessions"),
+		APIKey: a.WriteKey,
+		Bearer: host.Token,
+		Body:   map[string]any{"title": "My Webinar", "session_mode": "webinar"},
+	})
+	expect(t, r, 201, "")
+
+	var sess struct {
+		ID                uuid.UUID `json:"id"`
+		MaxPublishers     int       `json:"max_publishers"`
+		ScreenShareEnabled bool     `json:"screen_share_enabled"`
+		WaitingRoom       bool      `json:"waiting_room"`
+	}
+	r.into(t, &sess)
+	if sess.MaxPublishers != 1 {
+		t.Errorf("webinar preset: expected max_publishers=1, got %d", sess.MaxPublishers)
+	}
+	if sess.ScreenShareEnabled {
+		t.Errorf("webinar preset: expected screen_share_enabled=false, got true")
+	}
+	if !sess.WaitingRoom {
+		t.Errorf("webinar preset: expected waiting_room=true, got false")
+	}
+
+	// Caller-supplied values must override the preset.
+	r2 := do(t, e, req{
+		Method: "POST", Path: sdk("/sessions"),
+		APIKey: a.WriteKey,
+		Bearer: host.Token,
+		Body: map[string]any{
+			"title":               "Webinar Override",
+			"session_mode":        "webinar",
+			"max_publishers":      5,
+			"screen_share_enabled": true,
+			"waiting_room":        false,
+		},
+	})
+	expect(t, r2, 201, "")
+	var sess2 struct {
+		MaxPublishers      int  `json:"max_publishers"`
+		ScreenShareEnabled bool `json:"screen_share_enabled"`
+		WaitingRoom        bool `json:"waiting_room"`
+	}
+	r2.into(t, &sess2)
+	if sess2.MaxPublishers != 5 {
+		t.Errorf("webinar override: expected max_publishers=5, got %d", sess2.MaxPublishers)
+	}
+	if !sess2.ScreenShareEnabled {
+		t.Errorf("webinar override: expected screen_share_enabled=true, got false")
+	}
+	if sess2.WaitingRoom {
+		t.Errorf("webinar override: expected waiting_room=false, got true")
+	}
+}
+
+// TestCallAcceptIdempotency (AT-10): once an invite is accepted, a second
+// accept-call from the same participant returns MEDIA_INVALID_STATE.
+func TestCallAcceptIdempotency(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	caller := newUser(t, e, a, "Caller")
+	callee := newUser(t, e, a, "Callee")
+
+	// Create a call session with the callee as invitee.
+	r := do(t, e, req{
+		Method: "POST", Path: sdk("/sessions"),
+		APIKey: a.WriteKey, Bearer: caller.Token,
+		Body: map[string]any{
+			"title": "Test Call", "session_mode": "call",
+			"invite_subjects": []string{callee.ID.String()},
+		},
+	})
+	expect(t, r, 201, "")
+	var sess struct{ ID uuid.UUID `json:"id"` }
+	r.into(t, &sess)
+
+	// Start the session so participants can join.
+	r = do(t, e, req{
+		Method: "POST", Path: sdk("/sessions/%s/start", sess.ID),
+		APIKey: a.WriteKey, Bearer: caller.Token,
+	})
+	expect(t, r, 200, "")
+
+	mustJoin(t, e, a, sess.ID, caller, nil)
+	jcallee := mustJoin(t, e, a, sess.ID, callee, nil)
+
+	// First accept — must succeed.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-call", sess.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, PToken: jcallee.Token,
+	})
+	expect(t, r, 200, "")
+
+	// Second accept — invite already consumed; must return MEDIA_INVALID_STATE.
+	r = do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-call", sess.ID, jcallee.Participant.ID),
+		APIKey: a.WriteKey, PToken: jcallee.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+}
+
+// TestHostReturnCancelsSuccession (AT-12 race): when the host returns before
+// the cohost accepts a succession offer, accepting must return
+// MEDIA_INVALID_STATE — not silently transfer host authority.
+func TestHostReturnCancelsSuccession(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	cohost := newUser(t, e, a, "CoHost")
+
+	s := createLiveSession(t, e, a, host, map[string]any{"opt_in_succession": true})
+	mustJoin(t, e, a, s.ID, host, nil)
+	jco := mustJoin(t, e, a, s.ID, cohost, nil)
+
+	// Make the cohost eligible for succession.
+	expect(t, moderate(t, e, a, s.ID, jco.Participant.ID, host, "assign-role", map[string]any{"role": "co_host"}), 200, "")
+
+	// Simulate host departure: set host_left_at and directly set succession_offered.
+	// (In production this flows through SFU WebSocket disconnect + afterLeave.)
+	mustExec(t, e, `UPDATE live_sessions SET host_left_at = NOW() WHERE id = $1`, s.ID)
+	mustExec(t, e, `UPDATE live_participants SET succession_offered = TRUE WHERE id = $1`, jco.Participant.ID)
+
+	// Verify the succession offer is active.
+	var offered bool
+	if err := e.db.QueryRowContext(context.Background(), `SELECT succession_offered FROM live_participants WHERE id = $1`, jco.Participant.ID).Scan(&offered); err != nil || !offered {
+		t.Fatal("expected succession_offered=true")
+	}
+
+	// Host returns by rejoining — afterPrivilegedPresent cancels the offer.
+	mustJoin(t, e, a, s.ID, host, nil)
+
+	// Verify the succession offer was cancelled.
+	if err := e.db.QueryRowContext(context.Background(), `SELECT succession_offered FROM live_participants WHERE id = $1`, jco.Participant.ID).Scan(&offered); err != nil || offered {
+		t.Fatal("expected succession_offered=false after host returned")
+	}
+
+	// Cohost attempts to accept the now-stale offer — must get MEDIA_INVALID_STATE.
+	r := do(t, e, req{
+		Method: "POST",
+		Path:   sdk("/sessions/%s/participants/%s/accept-succession", s.ID, jco.Participant.ID),
+		APIKey: a.WriteKey, Bearer: cohost.Token,
+	})
+	expect(t, r, 409, "MEDIA_INVALID_STATE")
+}
+
+// TestEndedSessionRefusesJoin (AT-12): a session that has ended must refuse
+// any subsequent join attempt.
+func TestEndedSessionRefusesJoin(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	u := newUser(t, e, a, "Latecomer")
+
+	s := createLiveSession(t, e, a, host, nil)
+	mustJoin(t, e, a, s.ID, host, nil)
+
+	// End the session via the API.
+	r := do(t, e, req{
+		Method: "POST", Path: sdk("/sessions/%s/end", s.ID),
+		APIKey: a.WriteKey, Bearer: host.Token,
+	})
+	expect(t, r, 200, "")
+
+	// A new user trying to join must get MEDIA_SESSION_ENDED (409 conflict).
+	_, rj := join(t, e, a, s.ID, u, nil)
+	expect(t, rj, 409, "MEDIA_SESSION_ENDED")
+}
+
+// TestKickedTokenIsInvalidatedForAllActions (AT-13): once a participant is
+// kicked, their participant_token must be rejected for every action.
+func TestKickedTokenIsInvalidatedForAllActions(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	u := newUser(t, e, a, "User")
+
+	s := createLiveSession(t, e, a, host, nil)
+	mustJoin(t, e, a, s.ID, host, nil)
+	ju := mustJoin(t, e, a, s.ID, u, nil)
+
+	// Kick the user.
+	expect(t, moderate(t, e, a, s.ID, ju.Participant.ID, host, "kick", nil), 200, "")
+
+	// All privileged actions using the stale participant token must be rejected.
+	// (Leave is intentionally idempotent and succeeds for already-removed participants.)
+	tokenActions := []req{
+		{Method: "POST", Path: sdk("/sessions/%s/participants/%s/request-stage", s.ID, ju.Participant.ID), APIKey: a.WriteKey, PToken: ju.Token},
+		{Method: "PATCH", Path: sdk("/sessions/%s/participants/%s/media-state", s.ID, ju.Participant.ID), APIKey: a.WriteKey, PToken: ju.Token, Body: map[string]any{"camera_enabled": true}},
+	}
+	for i, c := range tokenActions {
+		r := do(t, e, c)
+		if r.Status != 403 {
+			t.Fatalf("action %d: kicked token should be rejected (403), got %d %s", i, r.Status, r.Raw)
+		}
+	}
+
+	// Rejoining using the same user JWT must also be blocked.
+	_, rj := join(t, e, a, s.ID, u, nil)
+	expect(t, rj, 403, "MEDIA_KICKED")
+}
+
+// TestBannedTokenIsInvalidatedForAllActions (AT-13 extended): once a participant
+// is banned, their participant_token is permanently rejected for all privileged
+// actions and signaling, and they cannot rejoin with either their user JWT or token.
+func TestBannedTokenIsInvalidatedForAllActions(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	u := newUser(t, e, a, "User")
+
+	s := createLiveSession(t, e, a, host, nil)
+	mustJoin(t, e, a, s.ID, host, nil)
+	ju := mustJoin(t, e, a, s.ID, u, nil)
+
+	// Ban the user.
+	expect(t, moderate(t, e, a, s.ID, ju.Participant.ID, host, "ban", nil), 200, "")
+
+	// All privileged actions using the stale participant token must be rejected.
+	tokenActions := []req{
+		{Method: "POST", Path: sdk("/sessions/%s/participants/%s/request-stage", s.ID, ju.Participant.ID), APIKey: a.WriteKey, PToken: ju.Token},
+		{Method: "PATCH", Path: sdk("/sessions/%s/participants/%s/media-state", s.ID, ju.Participant.ID), APIKey: a.WriteKey, PToken: ju.Token, Body: map[string]any{"camera_enabled": true}},
+	}
+	for i, c := range tokenActions {
+		r := do(t, e, c)
+		if r.Status != 403 {
+			t.Fatalf("action %d: banned token should be rejected (403), got %d %s", i, r.Status, r.Raw)
+		}
+	}
+
+	// WebSocket signaling with the stale token must be blocked.
+	st := wsStatus(t, e, "/v1/media/signal?session_id="+s.ID.String()+"&role=subscriber&api_key="+a.ReadKey+"&participant_token="+ju.Token)
+	if st != 403 {
+		t.Fatalf("banned participant reached signaling: %d", st)
+	}
+
+	// Rejoining via user JWT must be permanently blocked.
+	_, rj := join(t, e, a, s.ID, u, nil)
+	expect(t, rj, 403, "MEDIA_BANNED")
+}
+
+// TestConcurrentBreakoutModeration (AT-09): concurrent host moderation actions
+// (move participants into a breakout room) converge to a consistent state without
+// duplicating participants or producing stale data.
+func TestConcurrentBreakoutModeration(t *testing.T) {
+	e := getEnv(t)
+	a := newTenant(t, e)
+	host := newUser(t, e, a, "Host")
+	var guests [5]*endUser
+	for i := range guests {
+		guests[i] = newUser(t, e, a, "Guest")
+	}
+
+	s := createLiveSession(t, e, a, host, nil)
+	mustJoin(t, e, a, s.ID, host, nil)
+
+	// Pre-join all guests.
+	js := make([]*joinDTO, len(guests))
+	for i, g := range guests {
+		js[i] = mustJoin(t, e, a, s.ID, g, nil)
+	}
+
+	// Create a breakout room.
+	r := do(t, e, req{Method: "POST", Path: sdk("/sessions/%s/breakout-rooms", s.ID), APIKey: a.WriteKey, Bearer: host.Token, Body: map[string]any{"title": "Room A"}})
+	expect(t, r, 201, "")
+	var brResp struct {
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal([]byte(r.Raw), &brResp); err != nil {
+		t.Fatalf("cannot unmarshal breakout room: %v", err)
+	}
+	brID := brResp.Data.ID
+	if brID == "" {
+		brID = brResp.ID
+	}
+	if brID == "" {
+		t.Fatalf("breakout room has no id; body: %s", r.Raw)
+	}
+
+	// Concurrently move all guests into the breakout room.
+	var wg sync.WaitGroup
+	errs := make(chan string, len(guests))
+	for i := range guests {
+		wg.Add(1)
+		go func(pid string) {
+			defer wg.Done()
+			r := do(t, e, req{
+				Method: "POST",
+				Path:   sdk("/sessions/%s/breakout-rooms/%s/participants/%s/move", s.ID, brID, pid),
+				APIKey: a.WriteKey, Bearer: host.Token,
+			})
+			if r.Status != 200 && r.Status != 409 {
+				errs <- r.Raw
+			}
+		}(js[i].Participant.ID.String())
+	}
+	wg.Wait()
+	close(errs)
+	for msg := range errs {
+		t.Fatalf("unexpected error during concurrent move: %s", msg)
+	}
+
+	// Verify the breakout room participant list is consistent: at most len(guests).
+	r2 := do(t, e, req{Method: "GET", Path: sdk("/sessions/%s/breakout-rooms/%s", s.ID, brID), APIKey: a.ReadKey})
+	expect(t, r2, 200, "")
+	var brState map[string]any
+	if err := json.Unmarshal([]byte(r2.Raw), &brState); err != nil {
+		t.Fatalf("cannot unmarshal breakout room state: %v", err)
+	}
+	participants, _ := brState["participants"].([]any)
+	if len(participants) > len(guests) {
+		t.Fatalf("breakout has %d participants; expected at most %d (duplicates?)", len(participants), len(guests))
 	}
 }

@@ -17,6 +17,7 @@ const sessionCols = `id, project_id, title, description, type, status, visibilit
 	ended_reason, archived_at, host_left_at, host_leave_timeout_sec, last_activity_at,
 	peak_publishers, peak_participants, total_participants, duration_sec,
 	session_mode, attendance_enabled, allow_self_unmute, topic,
+	capability_snapshot, opt_in_succession, preferred_region,
 	created_by, created_at, updated_at`
 
 func scanSession(sc scanner, s *model.LiveSession) error {
@@ -28,6 +29,7 @@ func scanSession(sc scanner, s *model.LiveSession) error {
 		&s.EndedReason, &s.ArchivedAt, &s.HostLeftAt, &s.HostLeaveTimeoutSec, &s.LastActivityAt,
 		&s.PeakPublishers, &s.PeakParticipants, &s.TotalParticipants, &s.DurationSec,
 		&s.SessionMode, &s.AttendanceEnabled, &s.AllowSelfUnmute, &s.Topic,
+		&s.CapabilitySnapshot, &s.OptInSuccession, &s.PreferredRegion,
 		&s.CreatedBy, &s.CreatedAt, &s.UpdatedAt,
 	)
 }
@@ -63,13 +65,18 @@ func (s *Store) CreateSession(ctx context.Context, in *model.LiveSession) (*mode
 	if in.SessionMode == "" {
 		in.SessionMode = model.SessionModeConference
 	}
+	var capSnap interface{}
+	if len(in.CapabilitySnapshot) > 0 {
+		capSnap = in.CapabilitySnapshot
+	}
 	q := `INSERT INTO live_sessions (
 			project_id, title, description, type, status, visibility, password_hash,
 			voice_room, room_type, allow_listeners_to_speak, require_hand_raise,
 			max_publishers, max_participants, waiting_room, room_locked, screen_share_enabled,
 			guest_allowed, metadata, scheduled_at, expires_at, host_leave_timeout_sec,
-			session_mode, attendance_enabled, allow_self_unmute, topic, created_by
-		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)
+			session_mode, attendance_enabled, allow_self_unmute, topic, capability_snapshot,
+			opt_in_succession, preferred_region, created_by
+		) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29)
 		RETURNING ` + sessionCols
 	out := &model.LiveSession{}
 	err := scanSession(s.q.QueryRowContext(ctx, q,
@@ -77,7 +84,8 @@ func (s *Store) CreateSession(ctx context.Context, in *model.LiveSession) (*mode
 		in.VoiceRoom, in.RoomType, in.AllowListenersToSpeak, in.RequireHandRaise,
 		in.MaxPublishers, in.MaxParticipants, in.WaitingRoom, in.RoomLocked, in.ScreenShareEnabled,
 		in.GuestAllowed, meta, in.ScheduledAt, in.ExpiresAt, in.HostLeaveTimeoutSec,
-		in.SessionMode, in.AttendanceEnabled, in.AllowSelfUnmute, in.Topic, in.CreatedBy,
+		in.SessionMode, in.AttendanceEnabled, in.AllowSelfUnmute, in.Topic, capSnap,
+		in.OptInSuccession, in.PreferredRegion, in.CreatedBy,
 	), out)
 	return out, wrap("create session", err)
 }

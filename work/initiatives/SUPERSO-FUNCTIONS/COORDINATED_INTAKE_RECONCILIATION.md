@@ -1,0 +1,34 @@
+# Functions and Programmable Backend intake
+
+All six delivered Functions artifacts matched their pinned SHA-256 values and mode 0400. This includes the original bundle, sidecar, detached review and 405-file patch plus the ProjectLayout successor archive and manifest. All five successor members matched the embedded manifest. Both predecessor hashes matched the delivered original overlay and independent review. The saved TAP records five local mock passes. The independent review links the TAP and source through separate digests.
+
+## Immutable inputs
+
+- Core base `ceae0d359e3d7c0721fc16dd54b6307204ed96dd`. Dedicated JavaScript base `395ee80cb61c3e909e03196db0f4270d29fd8445`.
+- Programmable maintainer checkpoint `/Users/abdullahi/Desktop/superso_live/.run/programmable-platform/functions-intake/coordination-checkpoint.json`, SHA-256 `64a7a31eca604dae2c194eb7f8f13a03615ac8daeb1c92057bafeab4e21b4af8`. Its six ordered archives, 459-path source manifest and eight evidence objects matched. `64e13361` identifies the earlier Core binary digest prefix. It is distinct from the base commit. Its previous SDK and Core evidence applies to the recorded candidates.
+- Functions input precedence is original patch, 27-file overlay, then two-file ProjectLayout successor. The successor has pinned prior and current identities for both files. Intake used the exact files under `superso_live/.run/functions-intake-20261214` and `superso_live/.run/project-layout-intake-20261214`. The recorded 423-path Functions union and six overlaps come from the maintainer's comparison. No held Git replay or composed tree calculation was performed.
+
+## Source reconciliation for an authorized disposable workspace
+
+| Shared file | Preserve and reconcile | Required combined checks |
+|---|---|---|
+| `backend/cmd/api/main.go` | Retain Programmable startup, preflight, catalog and worker ownership. Add opt-in Functions catalog selection through the existing assembly, available consistently to preflight and migration execution. Keep application, dashboard and private worker registration separate. Review Functions lifecycle ordering against project index cleanup and assess global request logging and multipart budget changes. | Flag off and on, preflight without side effects, indexed archive/delete/retry, execution drain, request limits and shutdown. |
+| `backend/cmd/api/cors.go` | Expose server-issued request IDs while preserving dashboard credentials and `If-Match`, existing SDK origin policy, and rejection of browser Origins at management endpoints. | Dashboard CAS and SDK preflight, denial of browser management, response correlation and legacy envelope behavior. |
+| `backend/internal/modules/project/handler/project_handler.go` | Keep scoped owner checks, revision fences, optional external storage behavior and the structured cleanup result. Add precise mappings for `PROJECT_DELETE_INCOMPLETE` and `FUNCTIONS_ENVIRONMENT_CONFLICT`. Keep Functions drain and project lifecycle checks in the service transaction. | Relabel and drain conflicts, partial cleanup retry, retained index cleanup and no force override of internal work. |
+| `frontend/src/routes/AppRoutes.tsx` | Preserve management approval links. Add gated Functions routes inside authorized project layout. Forward-port the two delivered successor files as review inputs after matching their predecessors. | Direct links, disabled flag, A–B–A visits, mismatched responses, UUID case handling, owner detail reads and stale navigation. |
+| `supersosdk/src/client/HttpClient.ts` | Use dedicated SDK preimage `3b53cb70195dd2e7fe3e199abb4a8a7f9b53c571`. Integrate reviewed Functions status and envelope validation on the four exact runtime route and method pairs. Preserve URL/header behavior, typed failures and non-Functions behavior. Keep timeout and caller cancellation active through body reading and always clear listeners. | Accepted 202 and completed 200, body timeout, abort and listener cleanup, malformed receipts, idempotency behavior and existing service regressions. |
+| `supersosdk/src/errors/SupersoError.ts` | Use dedicated SDK preimage `64362ca5a235b9096ad923d7cfcf8c6388aeea03`. Retain nested backend codes, valid retry delay parsing, legacy fallback, class codes and permission details. Add only required Functions behavior. | Nested and legacy envelopes, invalid retry delay, Functions errors and existing callers. |
+
+The SDK preimages in the original Functions patch are from Core. Use the dedicated JavaScript baseline for both overlapping SDK files. Review the shared Flutter HTTP transport, package exports, native API-key lookup, shared dashboard adapter and response diagnostics as adjacent impacts.
+
+Retain the Programmable Backend ledger entry `database_005` separately from `database_005_rule_revisions`, and keep `database_006_managed_collections`, `database_007_physical_indexes`, `database_008_project_index_maintenance` and management/policy catalogs. Functions migration names 001–010 remain distinct and ordered, including 008 via the analytics extension. Keep `011_trigger_admission_proof.sql` unregistered. Registration, ordering and recovery need separate review before any change to that decision.
+
+Preserve the 49 management operations and opaque management grant policy. Carry forward the four application operations and five SDK methods with explicit mutation idempotency. Keep the 62 dashboard owner operations within the dashboard/session boundary. Preserve Functions read/invoke scopes, tenant ancestry, private worker identity and native service restrictions. Retain the Flutter runtime response checks and disabled mutation retry. Confirm paired SDK exports, types, error parity and both packages on the composed candidate. Functions programmable plan/apply parity remains an explicit contract gap.
+
+## Owner actions and holds
+
+1. Authorize composition of these exact pinned inputs in a separately owned disposable workspace, using both committed bases and the verified archive ordering. Keep both active worktrees and Universal Media unchanged.
+2. Supply documented dispositions via the existing tooling or security review process for the held expected-tree and Go module-isolation operations, and identify the approved Flutter execution route. Preserve the explicit native-assembly filter and historical unidentified output hold. See [verification disposition request](VERIFICATION_DISPOSITION_REQUEST.md).
+3. Authorize exact disposable test targets and a qualified Linux/KVM worker and Flutter environment. After local review, designate protected backup/recovery and approve stage-specific Development then Staging steps. The existing 011 registration, shared migrations, coordinated SDK release and Production remain separately gated.
+
+This is read-only intake and reconciliation evidence. No new packages, SDK versions, migration, patch application, commit, merge or deployment.

@@ -1,0 +1,96 @@
+{
+  "task": "IMP09-VERSION-PREPARE-HANDOFF-IMPLEMENTATION",
+  "status": "approval",
+  "updated_at": "2026-12-12T15:43:08.636200+00:00",
+  "scope": "LifecyclePanels Version/Deployment visit/handoff/validation flow only, newmocktests; no service/shared/config/backend changes",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "85e3f54858f6add4db9f71c6218ab688dd5f6c3708f0f1dfbd4b420b8d058703",
+    "frontend/tests/functions/version-prepare-handoff.test.tsx": "c658531cc9d22d6c6a67f42bc309e28d91df5a2fd2a5dea40e42bd743d906f03"
+  },
+  "implementation": [
+    "Source Link only after canonical scoped current M20; closed5field untrusted version-only state; invalid hints ignored without read/error/config seed",
+    "Actual router location-object observations drive monotonically fresh child visits, including samepathpush/replace and Back/Forward repeated historykeys; project/function/environment scope changes retire draft",
+    "Hint initializes version once unverified; fresh destination M20 only updates readstate, never draft; version edit clears config and invalidates verification, same-event stale submit guarded",
+    "Explicit M24 only current verified canonicalversion+usercanonicalconfiguration; busy/intent key preserved; acceptedresponse scope/version/config/ID and knownstate verified before success",
+    "All actual6 Deployment states accepted for replay per root canonical clarification; no preparing-only rule/no autoactivation; notice requestaccepted+inspectstate",
+    "Empty/invalid drafts have no fabricated verification refresh display; ordinary build/deploy inspection preserved, legacy-shaped versionmetadata cannot offerhandoff"
+  ],
+  "root_decisions": [
+    "General M24 Deployment schema permits knownlaterreplaystates; preparingexample is notconst",
+    "Ordinary noncanonical legacyshaped inspection kept separate from strict newhandoff boundary",
+    "Root owns canonical latestselection oldfixture correction; no author existingtest edits"
+  ],
+  "verification": [
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/new-tests-frozen.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/existing-author-frozen.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/existing-reviewer-frozen.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/request-id-display-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/m33-filters-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/audit-filters-frozen.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/overview-status-frozen.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/configuration-draft-frozen.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/version-prepare-handoff-author/typescript-frozen.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-frozen.tsbuildinfo"
+    }
+  ],
+  "protected_manifest": ".run/functions/version-prepare-handoff-author/frozen-source.json",
+  "historical_scope": "Previous independentConfig114 snapshot remains valid for original Lifecycle/legacyfixture candidate, not newhandoff acceptance. ProtectedConfig2source hashes unchanged. Oldfixture rootbackup/provenance preserved separately.",
+  "author_captures": "All own test/typecheck commands passed; final109 recaptured after hiding null-draft timestamp. Earliercaptures preserved, not substituted for finalsource.",
+  "limits": [
+    "Independent QA still pending; no implementation selfapproval",
+    "No browser/Development/Staging/runtime/provider/fullworkflow qualification",
+    "No API/network/install/DB/backend/SDK/privateW10/nativeassembly/held checks",
+    "No rawcredentials/real token data; synthetic static metadata/router fixtures only",
+    "ConfigurationPanel/SecretsPanel/services/shared/request-ID/Audit/Overview/M33 protectedhashes stable"
+  ]
+}

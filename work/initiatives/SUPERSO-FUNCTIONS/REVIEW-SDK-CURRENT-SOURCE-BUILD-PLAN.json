@@ -1,0 +1,43 @@
+{
+  "reviewer": "qa_recovery",
+  "status": "completed scoped design/evidence review",
+  "scope": "Two separate decisions: trivial sandbox-profile probe evidence; corrected current-source SDK build recipe after author freeze",
+  "preconditions": {
+    "decision": "SCOPED_EVIDENCE_PASS",
+    "policy_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+    "policy": "(version 1)\n(allow default)\n(deny network*)\n",
+    "saved_stdout_bytes": 36,
+    "saved_stdout_exact_static_marker": true,
+    "saved_stderr_bytes": 0,
+    "recorded_exit": 0,
+    "task_result_equal": true,
+    "no_retry": true,
+    "limits": "Profile application to trivial first-party Node marker command only. No network attempt/negative test, SDK/compiler/browser/tenant execution, filesystem isolation or hostile-runtime qualification."
+  },
+  "recipe": {
+    "decision": "SCOPED_DESIGN_PASS_CONDITIONAL_EXECUTION_RELEASE",
+    "document_sha256": "ce1eea895a6ca4467e321a18cb60f8a8bb4f942aed8a3a4a4041d89d55e2f777",
+    "json_sha256": "06f7be69e503e2b2194778f607404cb71ab88444997376dd1fd3d9ab3560c3b1",
+    "source_inventory_unique_relative_ts_paths": 178,
+    "SB01_original_two_metadata_hashes_verified": true,
+    "execution_performed": false,
+    "blocking_design_findings": []
+  },
+  "review_execution": "Read only bounded task/result/profile/stdout/stderr evidence; no probe, compiler, SDK test, extraction, install or network operation.",
+  "required_execution_gates": [
+    "Root explicit execution ownership/release, including normal SDK root/helper Media JavaScript dependency load but no held Media fixture/interop/addon/probe/browser activity.",
+    "Exclusive owned run; fixed approved source snapshot with per-file paths/modes/lengths/hashes and no-follow/regular-file checks; original and staged byte equality before/after.",
+    "Freeze actual Node identity and complete required TypeScript5.9.3 compiler/builtin declarations at execution start. Existing four leaf hashes plus package metadata are not complete tooltree provenance; older observed Node version is not a substitute for current binary identity.",
+    "Wrap every proposed compiler/test/pack child in the exact reviewed installed OS network-deny profile, with actual HOME unchanged, clean approved remaining environment, owned TMPDIR and no npm/config/env/credential loading. No unsandboxed fallback. The trivial probe did not exercise a denied request.",
+    "Use stage-only configs with empty automatic types and finite exact test files; audit --listFiles to staged source/approved compiler libs. Stop on missing/extra resolution, drift or compile failure; do not install/repair/fallback.",
+    "Run only exact emitted Functions mock-test file; require all seven intended cases pass with no skip/failure and preserve outputs. No broader wildcard or inferred platform/runtime acceptance.",
+    "Approve/audit trusted stdlib pack step: no lifecycle/subprocess fallback, bounded regular emitted-file allowlist, deterministic USTAR/gzip, package version unchanged, manifest/archive digests. Exclude test output/config/logs/source.",
+    "New archive validation via inert npm validator is separately released, as are any consumer staging/extraction/framework builds. None is implied by the recipe."
+  ],
+  "limits": [
+    "Recipe source/config/tool/test claims reviewed as authored metadata; no SDK source payload or held Media internals were inspected.",
+    "No source snapshot, compiler, test, pack, dependency resolution or artifact outcome exists from this review.",
+    "Success would cover only a private npm0.5.2 current-source milestone; current Flutter, React/framework/device/platform, actual service/runtime/stage, registry/publication/skills and owner release remain independent."
+  ],
+  "findings": []
+}

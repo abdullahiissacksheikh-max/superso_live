@@ -10,7 +10,8 @@ import (
 var ErrPasswordPolicy = errors.New("password does not meet the project password policy")
 
 const (
-	CodeMissingAPIKey            = "MISSING_API_KEY"
+	CodeMissingAPIKey = "MISSING_API_KEY"
+	// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 	CodeInvalidAPIKey            = "INVALID_API_KEY"
 	CodeInsufficientPerms        = "INSUFFICIENT_PERMISSIONS"
 	CodeIPNotAllowed             = "IP_NOT_ALLOWED"
@@ -25,6 +26,7 @@ const (
 	CodeInvalidAccessToken   = "INVALID_ACCESS_TOKEN"
 	CodeTokenProjectMismatch = "TOKEN_PROJECT_MISMATCH"
 
+	// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 	CodeInvalidCredentials = "INVALID_CREDENTIALS"
 	CodeAccountDisabled    = "ACCOUNT_DISABLED"
 	CodeAccountNotFound    = "ACCOUNT_NOT_FOUND"
@@ -35,10 +37,11 @@ const (
 	CodeEmailNotVerified   = "EMAIL_NOT_VERIFIED"
 	CodePhoneNotVerified   = "PHONE_NOT_VERIFIED"
 
-	CodeSessionNotFound      = "SESSION_NOT_FOUND"
-	CodeSessionExpired       = "SESSION_EXPIRED"
-	CodeSessionRevoked       = "SESSION_REVOKED"
-	CodeDeviceLimitReached   = "DEVICE_LIMIT_REACHED"
+	CodeSessionNotFound    = "SESSION_NOT_FOUND"
+	CodeSessionExpired     = "SESSION_EXPIRED"
+	CodeSessionRevoked     = "SESSION_REVOKED"
+	CodeDeviceLimitReached = "DEVICE_LIMIT_REACHED"
+	// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 	CodeRefreshTokenReplayed = "REFRESH_TOKEN_REPLAYED"
 
 	CodeOTPNotFound    = "OTP_NOT_FOUND"

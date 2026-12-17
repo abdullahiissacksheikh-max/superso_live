@@ -1,3 +1,7 @@
+import FunctionsProjectSettings from '../pages/projects/functions/FunctionsProjectSettings';
+import { FunctionsProjectPanel } from '../pages/projects/functions/FunctionsWorkspace';
+import FunctionsOverview from '../pages/projects/functions/FunctionsOverview';
+import FunctionDetails from '../pages/projects/functions/FunctionDetails';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from '../store/authStore';
 import ProtectedRoute from './ProtectedRoute';
@@ -90,6 +94,7 @@ import PaymentGateways from '../pages/projects/payment/PaymentGateways';
 import PaymentTransactions from '../pages/projects/payment/PaymentTransactions';
 import PaymentLogs from '../pages/projects/payment/PaymentLogs';
 import PaymentAnalytics from '../pages/projects/payment/PaymentAnalytics';
+import ManagementApproval from '../pages/management/ManagementApproval';
 import AILayout from '../pages/projects/ai/AILayout';
 import AIOverview from '../pages/projects/ai/AIOverview';
 import AIProviders from '../pages/projects/ai/AIProviders';
@@ -136,6 +141,10 @@ export default function AppRoutes() {
         {/* Dashboard */}
         <Route path="/dashboard" element={<Dashboard />} />
 
+        <Route path="/dashboard/management/authorize" element={<ManagementApproval kind="authorization" />} />
+        <Route path="/dashboard/management/approve" element={<ManagementApproval kind="plan" />} />
+        <Route path="/dashboard/projects/:id/management/plans/:planId" element={<ManagementApproval kind="plan" />} />
+
         {/* Account management */}
         <Route path="/dashboard/profile" element={<Profile />} />
         <Route path="/dashboard/change-password" element={<ChangePassword />} />
@@ -146,6 +155,7 @@ export default function AppRoutes() {
           {/* Default: redirect to overview */}
           <Route index element={<Navigate to="overview" replace />} />
           <Route path="overview" element={<ProjectOverview />} />
+          {import.meta.env.VITE_FUNCTIONS_ENABLED === "true" && <><Route path="functions" element={<FunctionsOverview />} /><Route path="functions/new" element={<FunctionsOverview createInitially />} /><Route path="functions/settings" element={<FunctionsProjectSettings />} /><Route path="functions/audit" element={<FunctionsProjectPanel panel="audit" />} /><Route path="functions/secrets" element={<FunctionsProjectPanel panel="secrets" />} /><Route path="functions/metrics" element={<FunctionsProjectPanel panel="metrics" />} /><Route path="functions/:functionId/*" element={<FunctionDetails />} /></>}
           <Route path="analytics" element={<ProjectAnalytics />} />
           <Route path="api-keys" element={<ProjectApiKeys />} />
           <Route path="settings" element={<ProjectSettings />} />

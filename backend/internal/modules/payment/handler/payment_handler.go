@@ -81,7 +81,7 @@ func (h *PaymentHandler) SaveGateway(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	gw, err := h.svc.SaveGateway(c.Context(), pid, req)
+	gw, err := h.svc.SaveGateway(c.UserContext(), pid, req)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -96,7 +96,7 @@ func (h *PaymentHandler) GetGateway(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	gw, err := h.svc.GetGateway(c.Context(), pid)
+	gw, err := h.svc.GetGateway(c.UserContext(), pid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -111,7 +111,7 @@ func (h *PaymentHandler) ListGateways(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	gws, err := h.svc.ListGateways(c.Context(), pid)
+	gws, err := h.svc.ListGateways(c.UserContext(), pid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -130,7 +130,7 @@ func (h *PaymentHandler) UpdateGatewayStatus(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	if err := h.svc.UpdateGatewayStatus(c.Context(), pid, req); err != nil {
+	if err := h.svc.UpdateGatewayStatus(c.UserContext(), pid, req); err != nil {
 		return mapErr(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "Gateway status updated", nil)
@@ -144,7 +144,7 @@ func (h *PaymentHandler) CheckGatewayHealth(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	gw, err := h.svc.CheckGatewayHealth(c.Context(), pid)
+	gw, err := h.svc.CheckGatewayHealth(c.UserContext(), pid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -159,7 +159,7 @@ func (h *PaymentHandler) DeleteGateway(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	if err := h.svc.DeleteGateway(c.Context(), pid); err != nil {
+	if err := h.svc.DeleteGateway(c.UserContext(), pid); err != nil {
 		return mapErr(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "Gateway deleted", nil)
@@ -179,7 +179,7 @@ func (h *PaymentHandler) GetTransaction(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid transaction id")
 	}
-	t, err := h.svc.GetTransaction(c.Context(), pid, tid)
+	t, err := h.svc.GetTransaction(c.UserContext(), pid, tid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -201,7 +201,7 @@ func (h *PaymentHandler) ListTransactions(c *fiber.Ctx) error {
 		Limit:     limit,
 		Offset:    offset,
 	}
-	txs, total, err := h.svc.ListTransactions(c.Context(), pid, f)
+	txs, total, err := h.svc.ListTransactions(c.UserContext(), pid, f)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -230,7 +230,7 @@ func (h *PaymentHandler) ListLogs(c *fiber.Ctx) error {
 		Limit:     limit,
 		Offset:    offset,
 	}
-	logs, total, err := h.svc.ListLogs(c.Context(), pid, f)
+	logs, total, err := h.svc.ListLogs(c.UserContext(), pid, f)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -250,7 +250,7 @@ func (h *PaymentHandler) GetAnalytics(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	a, err := h.svc.GetAnalytics(c.Context(), pid)
+	a, err := h.svc.GetAnalytics(c.UserContext(), pid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -265,7 +265,7 @@ func (h *PaymentHandler) GetCallbackHosts(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	hosts, err := h.svc.GetCallbackHosts(c.Context(), pid)
+	hosts, err := h.svc.GetCallbackHosts(c.UserContext(), pid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -286,7 +286,7 @@ func (h *PaymentHandler) SetCallbackHosts(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	hosts, err := h.svc.SetCallbackHosts(c.Context(), pid, body.Hosts)
+	hosts, err := h.svc.SetCallbackHosts(c.UserContext(), pid, body.Hosts)
 	if err != nil {
 		if errors.Is(err, paymenterrors.ErrCallbackHostNotAllowed) {
 			return response.CodedError(c, fiber.StatusUnprocessableEntity, "INVALID_CALLBACK_HOST", "callback hosts must be host names such as shop.example.com or *.example.com (at most 20)")

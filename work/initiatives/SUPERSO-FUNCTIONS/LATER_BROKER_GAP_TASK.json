@@ -1,0 +1,61 @@
+{
+  "id": "LATER-BROKER-IMPLEMENTATION-GAPS",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval: root contract and next-adapter ownership decision",
+    "in-progress: root requested exact minimal bound-subject metadata candidate contract",
+    "approval: minimal exact caller-only Auth metadata candidate submitted to root; not canonical/action-enabled"
+  ],
+  "author": "build_recovery",
+  "scope": [
+    "NEW LATER_BROKER_IMPLEMENTATION_GAPS.md",
+    "this task JSON only",
+    "NEW AUTH_SUBJECT_METADATA_CANDIDATE.md documentation only"
+  ],
+  "acceptance": [
+    "exact approved action inventory mapped to actual native guarded APIs",
+    "smallest dependency-ready adapter ownership proposal with permission/idempotency/billing boundaries",
+    "isolated nonbillable fixture seams; no invented management contracts"
+  ],
+  "dependencies": [
+    "canonical24 and broker action appendix",
+    "actual current native services; no missing parallel checkpoint assumptions"
+  ],
+  "restrictions": [
+    "No source/provider/network/privateindex activity",
+    "No W10/nativeassembly/blocked source-bound reads or checks",
+    "No frozen H01 auth retries"
+  ],
+  "updated_at": "2026-12-12T10:19:05.876682+00:00",
+  "result": "Six exact approved actions have current adapters. Later families lack separately approved exact actions/resources/DTO/policies; recommend bound-subject readonly Auth candidate after canonical contract decision.",
+  "source_sha256": {
+    "work/initiatives/SUPERSO-FUNCTIONS/LATER_BROKER_IMPLEMENTATION_GAPS.md": "37899dd203fb0ea534bd42393b4279b1441fce092b257d94a8242bdff5c32b04",
+    "work/initiatives/SUPERSO-FUNCTIONS/AUTH_SUBJECT_METADATA_CANDIDATE.md": "50e56b9b5e08803dbe2dd53c43c6ace4cd31fc870b90ea282a87a3fa364fb990"
+  },
+  "next_action": "Root engineering contract decision then independent review and precise coordinated source release; six-action canonical allowlist unchanged",
+  "verification": {
+    "new_tests": 0,
+    "servers": 0,
+    "provider_calls": 0,
+    "network_calls": 0,
+    "source_writes": 0,
+    "independent_review": "pending root"
+  },
+  "blockers": [
+    "No exact approved later-family broker action schema/resource/output/actor contract supplied",
+    "Auth GetUser owner-only API is not reusable via owner impersonation",
+    "Other families require native guard/budget/dedup qualification; AI current limits may allow on lookup failure"
+  ],
+  "candidate": {
+    "service": "auth",
+    "action": "auth.subject.metadata",
+    "resource": "auth/subjects/self",
+    "input": "{}",
+    "output": "id UUID +nullable public_id only",
+    "mode": "caller only; actual original application key+subject",
+    "max_output_bytes": 512,
+    "status": "proposed/notapproved"
+  }
+}

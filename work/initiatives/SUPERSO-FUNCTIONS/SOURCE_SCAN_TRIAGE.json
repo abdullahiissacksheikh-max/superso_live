@@ -1,0 +1,1381 @@
+{
+  "scope": "Copy of current modified and nonignored untracked worktree source only; active author edits may follow. Default binary/archive limitations apply; not security approval.",
+  "scanner_exit_code": 1,
+  "files_scanned": 428,
+  "finding_count": 195,
+  "classification_counts": {
+    "public opaque synthetic fixture storage locator, not authentication material": 3,
+    "nonsecret source SHA256 fingerprint": 191,
+    "prose interface names; no credential value": 1
+  },
+  "findings": [
+    {
+      "RuleID": "generic-api-key",
+      "File": "backend/internal/modules/functions/deletion/deletion_test.go",
+      "StartLine": 261,
+      "EndLine": 261,
+      "classification": "public opaque synthetic fixture storage locator, not authentication material"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "backend/internal/modules/functions/accounting/accounting_test.go",
+      "StartLine": 99,
+      "EndLine": 99,
+      "classification": "public opaque synthetic fixture storage locator, not authentication material"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "backend/internal/modules/functions/accounting/accounting_test.go",
+      "StartLine": 309,
+      "EndLine": 309,
+      "classification": "public opaque synthetic fixture storage locator, not authentication material"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "backend/internal/modules/functions/gateway/EVIDENCE.json",
+      "StartLine": 21,
+      "EndLine": 21,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "backend/internal/modules/functions/gateway/EVIDENCE.json",
+      "StartLine": 54,
+      "EndLine": 54,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-GATEWAY.md",
+      "StartLine": 46,
+      "EndLine": 46,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-GATEWAY.md",
+      "StartLine": 62,
+      "EndLine": 62,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-GATEWAY.md",
+      "StartLine": 82,
+      "EndLine": 82,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "deploy/functions/ACTIVATION_RUNBOOK.md",
+      "StartLine": 83,
+      "EndLine": 83,
+      "classification": "prose interface names; no credential value"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 3,
+      "EndLine": 3,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 4,
+      "EndLine": 4,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 11,
+      "EndLine": 11,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 21,
+      "EndLine": 21,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 36,
+      "EndLine": 36,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 37,
+      "EndLine": 37,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 57,
+      "EndLine": 57,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 62,
+      "EndLine": 62,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 63,
+      "EndLine": 63,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 70,
+      "EndLine": 70,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 73,
+      "EndLine": 73,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 79,
+      "EndLine": 79,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 112,
+      "EndLine": 112,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 127,
+      "EndLine": 127,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 129,
+      "EndLine": 129,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 180,
+      "EndLine": 180,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 185,
+      "EndLine": 185,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 186,
+      "EndLine": 186,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 239,
+      "EndLine": 239,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 240,
+      "EndLine": 240,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 253,
+      "EndLine": 253,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 299,
+      "EndLine": 299,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 300,
+      "EndLine": 300,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 301,
+      "EndLine": 301,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 302,
+      "EndLine": 302,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 304,
+      "EndLine": 304,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 307,
+      "EndLine": 307,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 308,
+      "EndLine": 308,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 309,
+      "EndLine": 309,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 312,
+      "EndLine": 312,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 320,
+      "EndLine": 320,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 332,
+      "EndLine": 332,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 333,
+      "EndLine": 333,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 372,
+      "EndLine": 372,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 373,
+      "EndLine": 373,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 389,
+      "EndLine": 389,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 463,
+      "EndLine": 463,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 466,
+      "EndLine": 466,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 468,
+      "EndLine": 468,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 469,
+      "EndLine": 469,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 475,
+      "EndLine": 475,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 477,
+      "EndLine": 477,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 664,
+      "EndLine": 664,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 705,
+      "EndLine": 705,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 733,
+      "EndLine": 733,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 741,
+      "EndLine": 741,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 775,
+      "EndLine": 775,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 778,
+      "EndLine": 778,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 783,
+      "EndLine": 783,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 810,
+      "EndLine": 810,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 816,
+      "EndLine": 816,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 855,
+      "EndLine": 855,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 856,
+      "EndLine": 856,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 857,
+      "EndLine": 857,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 858,
+      "EndLine": 858,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 859,
+      "EndLine": 859,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 860,
+      "EndLine": 860,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 861,
+      "EndLine": 861,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 865,
+      "EndLine": 865,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 893,
+      "EndLine": 893,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 898,
+      "EndLine": 898,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 903,
+      "EndLine": 903,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 911,
+      "EndLine": 911,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 926,
+      "EndLine": 926,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 927,
+      "EndLine": 927,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 928,
+      "EndLine": 928,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 929,
+      "EndLine": 929,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 930,
+      "EndLine": 930,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 931,
+      "EndLine": 931,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 932,
+      "EndLine": 932,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 933,
+      "EndLine": 933,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1012,
+      "EndLine": 1012,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1013,
+      "EndLine": 1013,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1014,
+      "EndLine": 1014,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1015,
+      "EndLine": 1015,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1017,
+      "EndLine": 1017,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 14,
+      "EndLine": 14,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 15,
+      "EndLine": 15,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 22,
+      "EndLine": 22,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 27,
+      "EndLine": 27,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 132,
+      "EndLine": 132,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 135,
+      "EndLine": 135,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 138,
+      "EndLine": 138,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 139,
+      "EndLine": 139,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 142,
+      "EndLine": 142,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 173,
+      "EndLine": 173,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 193,
+      "EndLine": 193,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 198,
+      "EndLine": 198,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 218,
+      "EndLine": 218,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 278,
+      "EndLine": 278,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 286,
+      "EndLine": 286,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 331,
+      "EndLine": 331,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 348,
+      "EndLine": 348,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 349,
+      "EndLine": 349,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 350,
+      "EndLine": 350,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 351,
+      "EndLine": 351,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 354,
+      "EndLine": 354,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 355,
+      "EndLine": 355,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 360,
+      "EndLine": 360,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 361,
+      "EndLine": 361,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 362,
+      "EndLine": 362,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 363,
+      "EndLine": 363,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 364,
+      "EndLine": 364,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 365,
+      "EndLine": 365,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 366,
+      "EndLine": 366,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 386,
+      "EndLine": 386,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 390,
+      "EndLine": 390,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 397,
+      "EndLine": 397,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 398,
+      "EndLine": 398,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 401,
+      "EndLine": 401,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 405,
+      "EndLine": 405,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 407,
+      "EndLine": 407,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 416,
+      "EndLine": 416,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 418,
+      "EndLine": 418,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 419,
+      "EndLine": 419,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 429,
+      "EndLine": 429,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 438,
+      "EndLine": 438,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 444,
+      "EndLine": 444,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 472,
+      "EndLine": 472,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 614,
+      "EndLine": 614,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 645,
+      "EndLine": 645,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/REGRESSION_CANDIDATE_SOURCE.json",
+      "StartLine": 647,
+      "EndLine": 647,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 15,
+      "EndLine": 15,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 25,
+      "EndLine": 25,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 26,
+      "EndLine": 26,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 40,
+      "EndLine": 40,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 57,
+      "EndLine": 57,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 87,
+      "EndLine": 87,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 88,
+      "EndLine": 88,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 89,
+      "EndLine": 89,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 90,
+      "EndLine": 90,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 91,
+      "EndLine": 91,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 94,
+      "EndLine": 94,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 98,
+      "EndLine": 98,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 99,
+      "EndLine": 99,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 100,
+      "EndLine": 100,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 101,
+      "EndLine": 101,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 102,
+      "EndLine": 102,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 103,
+      "EndLine": 103,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 107,
+      "EndLine": 107,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 127,
+      "EndLine": 127,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 141,
+      "EndLine": 141,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 142,
+      "EndLine": 142,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 152,
+      "EndLine": 152,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 159,
+      "EndLine": 159,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 160,
+      "EndLine": 160,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 202,
+      "EndLine": 202,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 203,
+      "EndLine": 203,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 227,
+      "EndLine": 227,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 304,
+      "EndLine": 304,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 305,
+      "EndLine": 305,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 308,
+      "EndLine": 308,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 313,
+      "EndLine": 313,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 314,
+      "EndLine": 314,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 320,
+      "EndLine": 320,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 323,
+      "EndLine": 323,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 324,
+      "EndLine": 324,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 326,
+      "EndLine": 326,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 348,
+      "EndLine": 348,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 349,
+      "EndLine": 349,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 353,
+      "EndLine": 353,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 357,
+      "EndLine": 357,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 448,
+      "EndLine": 448,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 459,
+      "EndLine": 459,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 599,
+      "EndLine": 599,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 684,
+      "EndLine": 684,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 726,
+      "EndLine": 726,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 748,
+      "EndLine": 748,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "work/initiatives/SUPERSO-FUNCTIONS/CANDIDATE_909_SOURCE.json",
+      "StartLine": 749,
+      "EndLine": 749,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1026,
+      "EndLine": 1026,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1030,
+      "EndLine": 1030,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1031,
+      "EndLine": 1031,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1046,
+      "EndLine": 1046,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1047,
+      "EndLine": 1047,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1078,
+      "EndLine": 1078,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1079,
+      "EndLine": 1079,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1080,
+      "EndLine": 1080,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1081,
+      "EndLine": 1081,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1083,
+      "EndLine": 1083,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1141,
+      "EndLine": 1141,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1142,
+      "EndLine": 1142,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1143,
+      "EndLine": 1143,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1144,
+      "EndLine": 1144,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1146,
+      "EndLine": 1146,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1209,
+      "EndLine": 1209,
+      "classification": "nonsecret source SHA256 fingerprint"
+    },
+    {
+      "RuleID": "generic-api-key",
+      "File": "SUPERSO_FUNCTIONS_RESEARCH/SOURCE_BASELINE.json",
+      "StartLine": 1367,
+      "EndLine": 1367,
+      "classification": "nonsecret source SHA256 fingerprint"
+    }
+  ],
+  "independent_review": "pending",
+  "exclusions_added": false,
+  "secrets_or_matches_in_report": false
+}

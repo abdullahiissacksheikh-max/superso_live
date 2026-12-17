@@ -1,0 +1,83 @@
+{
+  "schema": "superso.functions.author-evidence/1",
+  "updated_at": "2026-12-11T19:17:29Z",
+  "status": "approval",
+  "independent_approval": false,
+  "review_findings_corrected": [
+    "GW01",
+    "GW02",
+    "GW03",
+    "GW04",
+    "GW05"
+  ],
+  "reviewer": "sdk (independent re-review pending)",
+  "source_sha256": {
+    "backup.go": "a0b7dd02905c9a1a8f430ee1e9e092004080d2efd7ffcafc24f5eef1308d2b13",
+    "cleanup.go": "a7b3f7dd34d8bd6229ee490e57100df1623b0ce58e3dec841cfead7c49a7e213",
+    "contracts.go": "60f40829eda87f15c3d4a4b4c9fe8cb4f5a84e38242d70b184d9b9082f122e39",
+    "envelope.go": "5eb4e60160fe8a3a72627fdc0c01ab774ddda2880db90679bc2306552c85f91c",
+    "filesystem.go": "05a8f446092eebaad17b76391fa254d71f475c50571a11c0459ba89ceb55141f",
+    "gateway_test.go": "2142c0041daa61dc29aa89bfffc34f062a470ea6cbf5ce5959171cd355b4d78c",
+    "keys.go": "8627d927da16ae2bfa6825f6d878d089255353a16f760129717450953bdbddc4",
+    "review_test.go": "5b6e234a6fa2f6820f30b9a399c5e2357c6119297675e769757fe198453ac0fc",
+    "store.go": "40822acee128fdcd77ed104d48390b3c95091e80effd8b537fdfb98ee1bcef4d"
+  },
+  "validation": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/gateway",
+      "exit_code": 0,
+      "passed_test_subtest_cases": 24,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "command": "go vet ./internal/modules/functions/gateway",
+      "exit_code": 0
+    }
+  ],
+  "storage_format": 2,
+  "gateway_actual_fs_author_tests": 19,
+  "historical_author_checkpoint": {
+    "schema": "superso.functions.author-evidence/1",
+    "updated_at": "2026-12-11T18:44:00Z",
+    "status": "approval",
+    "reviewer": null,
+    "independent_approval": false,
+    "scope": "private encrypted filesystem custody software; no live qualification",
+    "source_sha256": {
+      "backup.go": "aa5e4991b7ba22ebb484f99a486d538b3939fa1d63a40bf468f5199c3f108b21",
+      "cleanup.go": "5db56ecfef66bbe76d14bbf3ea8799568971b70f370d197fb3997cbe19f4948a",
+      "contracts.go": "06ef19183ca474f34a2b8f157667c857bad627837c7b77cc5dcc1d1a5c966f36",
+      "envelope.go": "edda271c226fe130517fd3869919eb02e08bb7973b2d64f618b27254c4061187",
+      "filesystem.go": "05a8f446092eebaad17b76391fa254d71f475c50571a11c0459ba89ceb55141f",
+      "gateway_test.go": "e9a399c6814048538c7de264076f90777dd4d14bb028d987212a8d34026dae6a",
+      "keys.go": "63cd61641e66ccb5c940d57a8acb42daf2a2e1f6cc6da4e85bcd026767654144",
+      "store.go": "2112fa17a0220077502fa0a29ec0fa0cada3babf808f85935663c8a5e1483482"
+    },
+    "validation": [
+      {
+        "command": "go test -race -count=1 ./internal/modules/functions/gateway ./internal/modules/functions/buildplane ./internal/modules/functions/application",
+        "exit_code": 0,
+        "passed_test_subtest_cases": 58,
+        "skipped": 0,
+        "failed": 0
+      },
+      {
+        "command": "go vet ./internal/modules/functions/gateway",
+        "exit_code": 0
+      }
+    ],
+    "gateway_actual_fs_tests": 12,
+    "live_host_qualification": false,
+    "native_quota_adapter": false,
+    "native_authority_attestor": false,
+    "public_or_private_http_registration": false,
+    "production_access": false
+  },
+  "live_host_qualification": false,
+  "native_quota_adapter": false,
+  "native_authority_attestor": false,
+  "published_orphan_reconciler": false,
+  "public_or_private_http_registration": false,
+  "production_access": false
+}

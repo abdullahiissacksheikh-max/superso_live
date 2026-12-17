@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 
 	"github.com/google/uuid"
@@ -111,6 +112,9 @@ func (s *MediaServices) UpdateSettings(ctx context.Context, actor Actor, req *dt
 	if req.TURNCredential != nil {
 		cur.TURNCredential = req.TURNCredential
 	}
+	if req.TURNSecret != nil {
+		cur.TURNSecret = req.TURNSecret
+	}
 	setB(req.TURNEnabled, &cur.TURNEnabled)
 	if cur.TURNEnabled && (cur.TURNUrl == nil || *cur.TURNUrl == "") {
 		return nil, invalid("turn_url is required when turn_enabled is true")
@@ -124,6 +128,13 @@ func (s *MediaServices) UpdateSettings(ctx context.Context, actor Actor, req *dt
 	setB(req.ModerationEnabled, &cur.ModerationEnabled)
 	setB(req.AnalyticsEnabled, &cur.AnalyticsEnabled)
 	setB(req.AuditEnabled, &cur.AuditEnabled)
+	setB(req.E2EEEnabled, &cur.E2EEEnabled)
+	if req.MaxMinutesPerMonth != nil {
+		if *req.MaxMinutesPerMonth < 0 {
+			return nil, invalid("max_minutes_per_month must be >= 0")
+		}
+		cur.MaxMinutesPerMonth = *req.MaxMinutesPerMonth
+	}
 
 	out, err := s.store.UpsertSettings(ctx, cur)
 	if err != nil {
@@ -160,6 +171,50 @@ func mediaConstraints(st *model.MediaSettings) engine.MediaConstraints {
 	}
 }
 
+// Capabilities returns the SFU feature set and project-scoped limits (F04).
+// The response is deterministic given the same settings and SFU build, so
+// callers may cache it for the session duration.
+func (s *MediaServices) Capabilities(ctx context.Context, projectID uuid.UUID) (*dto.CapabilitiesResponse, error) {
+	st, err := s.Settings(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	return capabilitiesFromSettings(st)
+}
+
+// capabilitySnapshotJSON serialises a CapabilitiesResponse to JSON for
+// storage in live_sessions.capability_snapshot.
+func (s *MediaServices) capabilitySnapshotJSON(st *model.MediaSettings) ([]byte, error) {
+	caps, err := capabilitiesFromSettings(st)
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(caps)
+}
+
+// capabilitiesFromSettings is the pure, context-free part of Capabilities().
+func capabilitiesFromSettings(st *model.MediaSettings) (*dto.CapabilitiesResponse, error) {
+	turnConfigured := st.TURNEnabled && st.TURNUrl != nil && *st.TURNUrl != ""
+	expiringCreds := turnConfigured && st.TURNSecret != nil && *st.TURNSecret != ""
+	return &dto.CapabilitiesResponse{
+		SFUMode:     "forwarding",
+		AudioCodecs: []string{"audio/opus", "audio/PCMU", "audio/PCMA", "audio/G722"},
+		VideoCodecs: []string{"video/VP8", "video/VP9", "video/H264", "video/AV1"},
+		Extensions:  []string{engine.AudioLevelURI},
+		Features: dto.CapabilityFeatures{
+			TURN: turnConfigured, ExpiringTURNCredentials: expiringCreds,
+			WaitingRoom: true, BreakoutRooms: true, SpeakerQueue: true,
+			E2EE: st.E2EEEnabled, ReceiverStats: true,
+		},
+		Limits: dto.CapabilityLimits{
+			MaxSessions:               st.MaxSessions,
+			MaxPublishersPerSession:   st.MaxPublishersPerSession,
+			MaxParticipantsPerSession: st.MaxParticipantsPerSession,
+			MaxSessionDurationSec:     st.MaxSessionDurationSec,
+		},
+	}, nil
+}
+
 // ── Overview / usage / audit reads ───────────────────────────────────────────
 
 // Overview returns the live dashboard summary of a project.
@@ -180,14 +235,22 @@ func (s *MediaServices) Overview(ctx context.Context, projectID uuid.UUID) (*dto
 	if err != nil {
 		return nil, internal(err, "load permission stats")
 	}
+	monthlyUsed, err := s.store.MonthlyMinutesUsed(ctx, projectID)
+	if err != nil {
+		return nil, internal(err, "load monthly usage")
+	}
 	sfu := s.sfu.ProjectStats(projectID)
 	return &dto.Overview{
 		ActiveSessions: sfu.Sessions, ActivePublishers: sfu.Publishers, ActiveSubscribers: sfu.Subscribers,
 		LiveSessions: live, TodaySessions: u.TotalSessions, TodayPublishers: u.TotalPublishers,
 		TodayParticipants: u.TotalParticipants, TodayDurationSec: u.TotalDurationSec,
-		TodayBandwidthBytes: u.TotalBandwidthBytes, PeakConcurrentParticipants: u.PeakConcurrentParticipants,
+		TodayBandwidthBytes: u.TotalBandwidthBytes, TodayDroppedPackets: u.TotalDroppedPackets,
+		PeakConcurrentParticipants: u.PeakConcurrentParticipants,
 		PeakConcurrentPublishers: u.PeakConcurrentPublishers, MediaEnabled: st.Enabled,
-		PermissionStats: perm, UpdatedAt: s.now(),
+		MinutesUsedThisMonth: monthlyUsed,
+		MaxMinutesPerMonth:   st.MaxMinutesPerMonth,
+		BudgetExhausted:      st.MaxMinutesPerMonth > 0 && monthlyUsed >= st.MaxMinutesPerMonth,
+		PermissionStats:      perm, UpdatedAt: s.now(),
 	}, nil
 }
 

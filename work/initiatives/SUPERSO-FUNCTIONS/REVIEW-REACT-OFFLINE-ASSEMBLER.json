@@ -1,0 +1,106 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T16:28:03.526486+00:00",
+  "decision": "SCOPED_REACT_ASSEMBLER_HELPER_PASS",
+  "run_directory": ".run/functions/react-assembler-correction-review-sflyzjj7",
+  "source_sha256_before": {
+    "assemble.py": "d38c043df7b2476d11d08f82aaae0d8c8350adaed8a138a6e576d2f517284dcc",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "test_assemble.py": "c829e359798dffb6a80a2fea73d6d2ba41ecce22b3ccc7020981a1fac96ed1a4",
+    "test_wrapper_primitives_author.mjs": "b8bd0793bb4e75a1135a2ff0cdd881d6c97a739723d594e27b12c092ad6dcb8d",
+    "approved-manifest.json": "886db2201f5b5f660286bb44383b8837517fc7db4349afe0ef60804490c0daf5",
+    "README.md": "49d26100953eb9faa9deee5b461e9a88256f92793c8fcf43d17c1f2dded719fd"
+  },
+  "source_sha256_after": {
+    "assemble.py": "d38c043df7b2476d11d08f82aaae0d8c8350adaed8a138a6e576d2f517284dcc",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "test_assemble.py": "c829e359798dffb6a80a2fea73d6d2ba41ecce22b3ccc7020981a1fac96ed1a4",
+    "test_wrapper_primitives_author.mjs": "b8bd0793bb4e75a1135a2ff0cdd881d6c97a739723d594e27b12c092ad6dcb8d",
+    "approved-manifest.json": "886db2201f5b5f660286bb44383b8837517fc7db4349afe0ef60804490c0daf5",
+    "README.md": "49d26100953eb9faa9deee5b461e9a88256f92793c8fcf43d17c1f2dded719fd"
+  },
+  "unchanged": true,
+  "root_fixture_sha256": "5e079eb5ad42462ce54cfb485427dc05dbccd89a54d8e2b6afe33dd9d80a4ca6",
+  "outcomes": [
+    {
+      "name": "python19",
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+        "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+        "-I",
+        "-S",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-assembler-review-nowrxfuv",
+        "-p",
+        "test_assemble.py",
+        "-v"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "author-node6",
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+        "/opt/homebrew/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-assembler-review-nowrxfuv/test_wrapper_primitives_author.mjs"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "root-node3",
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+        "/opt/homebrew/bin/node",
+        "--test",
+        "--test-reporter=tap",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-assembler-root-review-iastu_w2/test_wrapper_primitives.mjs"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "syntax-only",
+      "command": [
+        "/usr/bin/sandbox-exec",
+        "-f",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+        "/opt/homebrew/bin/node",
+        "--check",
+        "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-assembler-review-nowrxfuv/build-current.mjs"
+      ],
+      "exit": 0
+    }
+  ],
+  "synthetic_methods": 28,
+  "python_methods": 19,
+  "author_Node_primitives": 6,
+  "independent_unchanged_Node_primitives": 3,
+  "Node_wrapper_syntax_only": true,
+  "findings_resolved": [
+    "RA01exactownedroot markerparent permitted; strictdescendant/realpath/pathcanonical/nofollow/exclusiveguards preserved"
+  ],
+  "prior_failure": "REVIEW-REACT-OFFLINE-ASSEMBLER-INITIAL.json",
+  "root_preparation_error": "First inline orchestration had SyntaxError andbefore; Python parsedno statements, no helpers/tests/sourcewrites occurred. Corrected orchestration only, originalterminal history preserved.",
+  "source_review": [
+    "Fixedinputprefixes/manifesthash/exactSDK0395layout+memberhashes/nofollow/regular/nlink1/caps/exclusiveoutput/source-recheckbeforeREADY",
+    "Onlyexplicitstagedesbuild0755, rest0644; no legacySDK/lock_as_newresolution/links/configdiscovery",
+    "WrapperfullfilehashbeforeViteimport, graphboundstostage/currentSDK, ownedenv/cache/outdirs, noinlinethirdpartyplugin/envdiscovery, staticfailuremarkers",
+    "CompletewriteExclusive correction inspectedsynthetically; 19Python/9NodeandstaticNodechecknotactualViteAPI/nativebinary/realinput execution"
+  ],
+  "limits": [
+    "No realconsumer/vendor/SDKstaging/extraction/framework/nativeModuleload/compiler/build/browser/network orheldwork",
+    "Separateexactexecutionreleaseandindependentactualartifactreviewrequired",
+    "Localfirstpartyengineeringhelper only, notpublictenant/Firecrackerisolation orstageruntimequalification"
+  ]
+}

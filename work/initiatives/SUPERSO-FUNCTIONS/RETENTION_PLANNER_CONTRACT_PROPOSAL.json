@@ -1,0 +1,211 @@
+{
+  "id": "M31-READONLY-RETENTION-PLANNER-PROPOSAL",
+  "status": "approval designonly; sourceNOTreleased",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T20:25:17.364063+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T20:25:17.364063+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T20:25:17.364063+00:00",
+      "decision": "Concrete internalboundedmetadata contract submitted forrootreview; no implementation/tests"
+    }
+  ],
+  "sources_proposed": [
+    "backend/internal/modules/functions/control/retention_plan.go",
+    "backend/internal/modules/functions/control/retention_plan_test.go"
+  ],
+  "existing_source_changes": "None. No route/HTTP/SDK/schema/table/workercomposition edits. Types+method innewGo file; rootregisters laterwork separately.",
+  "canonical_refs": [
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/06_BUILD_AND_DEPLOYMENT_ENGINE.md",
+      "section": "State machines and activation; version allocation/retention",
+      "lines": [
+        23,
+        29
+      ],
+      "supports": "Versions exist only after successfulattestedcommit; monotonicallyunique perfunctionnumber; last5successes plusactive/inflight; neverdeletereachable; artifacts30dminimum; asyncidempotent removal"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/08_DATABASE_SCHEMA.md",
+      "section": "functions_objects",
+      "lines": [
+        82,
+        100
+      ],
+      "supports": "Approvednullableunreferenced_at; source/artifact30d afterunreference; reachableobjectsretained"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/08_DATABASE_SCHEMA.md",
+      "section": "functions_versions",
+      "lines": [
+        143,
+        159
+      ],
+      "supports": "Immutableversionmetadata; last5successes plusactive/inflight; unreferenced30d"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/09_API_ENDPOINTS_CONTRACT.md",
+      "section": "M30/M31",
+      "lines": [
+        469,
+        492
+      ],
+      "supports": "Exacttwofieldpolicy and safe reachabilitycleanupenqueue only"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/openapi.functions.proposed.json",
+      "section": "components.schemas.RetentionPut,Retention,Operation",
+      "supports": "Policy7..90days/2..20versions; existingoperationpending/draining/purging/succeeded/failed, no plannedstate"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "section": "Physical project deletion takes precedence over normal retention",
+      "lines": [
+        25,
+        28
+      ],
+      "supports": "Separatephysicalprojectdeletionoverride, archive/fence/drain/alltenantpurge; no retentionbypass"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/26_INFRASTRUCTURE_OPERATIONS_QUALIFICATION.md",
+      "section": "OP04,OP09 and Retention/restore/owner gates",
+      "lines": [
+        10,
+        15,
+        28,
+        29
+      ],
+      "supports": "Orphan24h and lifecycle races distinct; backup/erasurejournal/legal operationalapproval separatefromsoftware"
+    },
+    {
+      "path": "SUPERSO_FUNCTIONS_RESEARCH/08_DATABASE_SCHEMA.md",
+      "section": "functions_deployments/functions_executions",
+      "lines": [
+        276,
+        304
+      ],
+      "supports": "Deploymentactive/inflight+last5others30d;executioninput/result7d metadata30d. HistoricalmetadataFKs are notautomaticperpetualbyteauthority."
+    }
+  ],
+  "supersession": "Refines initial RETENTION_CLEANUP_GAP_RECONCILIATION age hypothesis: approved08ALREADYdeclaresobjects.unreferenced_at andafter-unreference clock. DoNOT inventnewagefield or assert fieldabsence. Actualwritermaintenance/currentgraph remainsunreviewed/held, notprovenmissingglobally.",
+  "service_contract": {
+    "method": "(*control.Store).PlanRetentionCleanup(ctx,p Principal,operationID uuid.UUID,options RetentionPlanOptions)(RetentionPlan,error)",
+    "authority": "Existingnativeowner Principal andcurrentDBprojectowner/env/deleteguard onEVERYcall; operation resourceID suppliesfunction; no fakeowner/servicekey or callermanufacturedfunction/env",
+    "options": {
+      "Limit": "requiredint1..100, no default",
+      "BeforeVersionNumber": "int64;0firstpage,positivecontinuation;negativeinvalid;strict<number keyset",
+      "ExpectedStamp": "niliff firstpage; requiredwithpositiveBefore; copiedvalue, not anauthcredential"
+    },
+    "transaction": "10smaxclampedcontext,3slocktimeout; project\u2192function\u2192operation locks asM31; SELECTonly, no metadata/operation/bytes/audit/quota change; ReadCommittedwrite-capableTX solelytoacquire nativeFORUPDATElocks",
+    "operation": "Exactcurrenttenant retention_cleanup/resourcefunction andstatepending; anyotherstate/kind rejected afterowner/isolationguard, no completedclaim",
+    "policy": "Readlatestcurrentfunctionpolicy notoldqueuedrequest; useexistingstoredRetention/{ }default decoder, no rewrite; boundrawpolicy512B thenstrictdecode; corruptoversize\u2192ErrUnavailable",
+    "continuation": "ExpectedStamp mustmatchfreshgeneration/epoch/effectivepolicySHA/versionhead/protectedwindowSHA/project/env/function/operation; mismatchErrConflict. Refobservationsremainperpage, notacross-pagecompletegraph snapshot.",
+    "bounded_output": "Atmost20protectedIDs+100versionrows; internalcanonicalrepresentationcap128KiB; fixedenums/IDs/scalars only; no unboundedmetadata payload"
+  },
+  "bounded_result_schema": {
+    "ProjectID": "UUID",
+    "Environment": "development|production",
+    "FunctionID": "UUID fromoperationresource",
+    "OperationID": "UUID",
+    "OperationState": "literalpending",
+    "ObservedAt": "currentSQLclock UTC; no clientclock",
+    "EffectivePolicy": "existingRetention{unreferenced_days,successful_versions}",
+    "Stamp": {
+      "ProjectID/FunctionID/OperationID": "UUID",
+      "Environment": "knownenv",
+      "Generation/PolicyEpoch": "nonnegativeint64",
+      "EffectivePolicySHA256": "64lowerhex overcanonicaleffectiveRetention",
+      "VersionHeadNumber": "maxscopedversionnumberor0",
+      "SuccessfulWindowSHA256": "64lowerhex overorderedprotectedID/number/buildmetadata tuple"
+    },
+    "ProtectedSuccessfulVersionIDs": "orderedUUIDarray0..20, recomputedgloballyeachpage",
+    "Versions": "array0..Limit; rowschema below",
+    "HasMore": "bool fromLimit+1 sentinelrow",
+    "NextBeforeVersionNumber": "optionalpositiveint64 lastreturnednumber iffHasMore; no subtract/overflow",
+    "ReferenceEvaluation": "literalpartial",
+    "AgeEvaluation": "literalnot_evaluated",
+    "DeletionEligibility": "NOTPRESENT/no analogous can_delete field"
+  },
+  "version_row_schema": {
+    "VersionID/BuildID/ArtifactObjectID": "scopednativeUUIDs only",
+    "Number": "positiveint64",
+    "BuildSuccessMetadata": "bool (nativeb.statesucceeded), notcryptographic/hostqualification",
+    "StoredUnreferencedAt": "optionalexistingobjects.unreferenced_at UTC metadata; not proofcurrentlyunreferenced; invalid/nonfinite/future\u2192ErrUnavailable",
+    "Protection": "protected|unknown only",
+    "KnownReasons": "subsetordered4enum below;0..4",
+    "UnknownChecks": "fixed3enum below; no privateuserdata"
+  },
+  "known_reason_enum": [
+    "successful_version_window",
+    "active_deployment",
+    "preparing_or_ready_deployment",
+    "nonterminal_execution"
+  ],
+  "unknown_check_enum": [
+    "reference_graph_partial",
+    "unreference_epoch_unverified",
+    "physical_settlement_not_checked"
+  ],
+  "ordering_and_rules": [
+    "VersionpageORDERBYnumberDESC; schemaunique(function_id,number), notcreated_at. FetchLimit+1(max101), return<=100",
+    "Protectedwindow usesnewestNsame-tenant/functionversionrows whosematchingparentbuildhasstatesucceeded; no runtimeapprovalfilter (revocationdoesnotdiscardretainedhistory). N=effective successful_versions,2..20. Non-successmetadata cannotconsumewindow andremainsunknownunlessanotherpositiveprotection. Invalidancestry\u2192ErrUnavailable",
+    "Activefunctionpointerprotectsversionevenfunctiondisabled; directpreparing/readydeploymentsandqueued/leased/running/retry_waitexecutionsprotecttheirpinnedversions",
+    "Anyknownreason=>protected. No knownreason=>unknown, NEVERunreferenced/unreachable/eligible. Fullreferencegraph notqueried/replaced",
+    "Allrows retainunknownchecks; source/buildobjects,dedupaliases/outbox/broker/logs/retainedrollback,strongvsweakhistory,physicalleases/reservations/holds requireapprovedcompletegraph later",
+    "Storagekey,artifactbytes,manifest,proof,secret/configvalues,credentials andactualworkerdata notqueried/returned; no callbacks/oracle/proof interface invented",
+    "No agecutoffcomparisoninthisslice. unreferenced_at existscanonically but currentwritermaintenance andfreshunreachability areunqualified here. created_atneverusedas unreferenceclock",
+    "Superseded/historicaldeploymentrows alone are not classifiedaseligibleorstrong: their retention/reference classification remainsunknownuntilapprovedcompletegraph. Currentpreparing/readyrollbackcandidateprotectsitsversion."
+  ],
+  "full_consumer_dependency_split": {
+    "directly_implementable_without_held_reads": [
+      "Thisplanner:currentpolicy/opguards/order/protectedmetadata/directknownrefs/bounds; no oraclecallback",
+      "Purepolicy/protectwindow evaluator and synthetic tests overtheseexplicitmetadatafacts; no eraseauthorization",
+      "Laterboundedpendingoperationdiscovery/SQLonly planloop canreuseplannerafterrootrelease; leavingoperationspending, notinventingclaim/progress/successstate",
+      "Agearithmetic overapprovedunreferenced_at canbedesigned/testedafterrootresolvesminimum-policyinteraction; not proofthatstampwriterinterlockisimplemented"
+    ],
+    "requires_contract_or_held_dependency_release": [
+      "ExistingCorecomplete reachability/admissionhold/referencewriters and stronglyretainedrollback/dedup/physicalleases/unsettledreservation matrix: doNOT substitute a newgenericoracle/provider or reconstructheldfixture",
+      "Actualcustody/erasure/signedsettlement/publicinterfaces andkeys/source holds: no fakeProve/queueddelete success or inventedproofwire",
+      "Maintaining/resetting existingunreferenced_at atomicallywithreferencechanges pluscrash/retryreferenceguard; currentimplementation notinspected, so nofieldabsence/tableadditionclaim",
+      "Realconsumerclaim/lease/operationprogress/retry and asynchronousidempotent perobjectsettlement needapprovedinternalcontract; operationcurrentlyonlyM60projectionpending isnotthatprotocol"
+    ],
+    "software_not_KVM": [
+      "AllSQLplanner/policy/dispatcher/reference-age/writer/operation-state/proofverificationintegration are softwarework, notblockedmerelybyKVM",
+      "Actualphysicalguestdrain/host/storagepolicy/runtime/stage/backupqualification separate; notpreconditionfornon-destructiveplannerdevelopment"
+    ]
+  },
+  "remaining_policy_decision": "06specifies supersededartifacts30dminimum, whileM31policypermits7..90; rootmustdefineperkindfloor/overrideinterpretation oramendcontractbeforephysicaleligibility. Thisplanneronlyreportseffectiveconfiguredpolicy, neverselectsa destructivecutoff.",
+  "acceptance_before_completion": [
+    "Rootsourcecontractapproval thenexact2fileauthoring; frozenstaticreviewbeforetests",
+    "TestsuseapprovedNewWithLedgerfixtureonlyafterhelper/moduleverification/exactrelease; no heldtest/moduleworkaround",
+    "Owner/project/env/function/kind/state/archive/deletefence isolation; latestM31policywinsolderoperation; stored{}defaultsno writes; invalidpolicyboundeddeny",
+    "1/100limits,+1hasmore,keysetdescendingnumberswithreversedtimestamps/gaps;2/20protectedwindows; non-successruntime-revocation/unknownmetadata cases",
+    "Knownactive/preparing/ready/nonterminalexecution protections; unknown graph/epoch/settlement nevereligible; no agefromcreatedAt",
+    "Policy/generation/epoch/versionhead/window changebetweenpages\u2192ErrConflict; freshownercheckevenexpectedstamp",
+    "BeforeafterDB operation/policy/audit/quota/object/versions unchanged; no physicalbytes touched or operationcompletion",
+    "Independentreviewandexplicitlyboundedclaim; fullM31worker/OP/stage/release gatesremainopen"
+  ],
+  "not_performed": [
+    "Productsourcechanges",
+    "Go/compiler/tests/DB/modulequery/OSprobes",
+    "HeldMetrics/proof/custody/sourceproof/nativeassembly/workerconfig/credentials",
+    "New consumer/oracle/proof APIs or tables"
+  ],
+  "at": "2026-12-12T20:27:34.242663+00:00",
+  "native_schema_evidence": {
+    "path": "backend/internal/modules/functions/migrations/001_native_schema.sql",
+    "declaration_line": 66,
+    "index_line": 1042,
+    "declaration": "unreferenced_at timestamptz",
+    "index": "functions_c024 ON functions_objects(state,unreferenced_at)",
+    "scope": "ExactnativeFunctionsSQLsourceonly; noDBcatalog/query/migration/test/modulelookup",
+    "runtime_database_presence": "Notqueried; nativebasesourcepresenceconfirmed, notashared/liveDBclaim"
+  },
+  "current_checkpoint_scheduling": "Nativeadapterstaticreview/source-onlychecks and allGo/PGtestholds areseparate; no testexecution followsfromthisproposal."
+}

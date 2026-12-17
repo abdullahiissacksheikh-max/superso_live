@@ -1,0 +1,20 @@
+{
+  "schema": "superso.infrastructure/v1",
+  "project_id": "12345678-1234-4123-8123-123456789abc",
+  "base_url": "https://example.invalid/v1",
+  "collections": [
+    {
+      "path": "tasks"
+    }
+  ],
+  "rules": [
+    {
+      "scope": "ref:tasks",
+      "rules": {
+        "read": "owner",
+        "write": "owner"
+      },
+      "deploy": true
+    }
+  ]
+}

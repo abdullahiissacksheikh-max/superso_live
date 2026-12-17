@@ -1,0 +1,15 @@
+# Backend request-ID producer independent review
+
+2026-12-12 — qa_recovery. **Scoped backend response-correlation review passed; no findings.** [Evidence](REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.json) contains all seven frozen hashes before/after, exact selectors and reviewer fixtures. The final comment-only response.go change is included in the independently tested snapshot. No author source changed.
+
+EnsureRequestID opts in through an unexported typed request-local key, creates a backend UUID independently of inbound headers and unrelated locals, and is idempotent within that request. RequestID does not infer identity from headers. Shared error helpers preserve nonopted behavior; opted-in details are shallow-copied before the request_id key is replaced. Nested diagnostic/policy values are not mutated. Error helpers restore the actual header to match the body ID. No generated diagnostic value becomes authorization, execution or audit proof.
+
+Functions NoStore sets correlation before the registered JWT/encoded-body/rate chain. Actual in-memory missing-auth and encoded-body rejection retain matching header/body IDs and no-store without reaching the absent service. Existing auth/status/helper behavior remains. This demonstrates the tested middleware paths; it does not establish every module/private-worker/application path or a universal tracing contract.
+
+CORS now exposes X-Request-ID while preserving origin, credentials and allowed incoming-header policies. Allowed origins retain their existing credential boundary; malformed SDK/unmatched dashboard origins do not gain Allow-Origin. Expose-Headers alone grants no response access. Preflight tests confirm no route handler runs and response exposure does not add X-Request-ID to allowed request headers. These are Fiber header observations, not actual browser acceptance.
+
+Independent exact new families passed **29 race-test/subtest events** (16 author plus13 reviewer), zero failure/skip, all three package terminals passed, with `-vet=off`. New cases independently cover a valid UUID spoof, unrelated locals, overwritten response header, pooled opt-in/plain request isolation, sixteen concurrent requests sharing a caller detail map, early errors, denied origins and preflight request-header boundaries. Separate explicitly permitted `go vet ./pkg/response` passed with no diagnostics; no other package vet was attempted. Outputs are retained in `.run/functions/request-id-producer-qa-z9uhgtxl`.
+
+The original14pass/2fail author capture remains historical: its denied-origin assertion incorrectly treated exposed-header metadata alone as browser access. The corrected test checks absence of Allow-Origin; it is not a product permission-leak finding. No old broad test was repeated.
+
+No API listener/server, SQL, actual browser, provider/host operation or credential access occurred. No held oracle lookup/delegation, workerconfig collection, custody/Auth/sourceguard/assembly test or vet was used. UI rendering, actual browser/CORS visibility, shared-stage/runtime and full release/platform acceptance remain separate gates.

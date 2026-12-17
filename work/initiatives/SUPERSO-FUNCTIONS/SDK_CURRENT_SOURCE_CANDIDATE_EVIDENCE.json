@@ -1,0 +1,107 @@
+{
+  "task": "IMP10-SDK-CURRENT-SOURCE-PRIVATE-CANDIDATE",
+  "status": "approval; frozen scoped candidate awaiting independent artifact/evidence review",
+  "run": ".run/functions/sdk-current-source-d046cjo3",
+  "input_counts": {
+    "src_TS": 178,
+    "library_TS_with_index": 179,
+    "all_source_metadata_test_files": 189,
+    "complete_installed_TypeScript_files": 132
+  },
+  "tool_identity": {
+    "Node_version": "v24.7.0",
+    "Node": {
+      "invoked": "/opt/homebrew/bin/node",
+      "resolved": "/opt/homebrew/Cellar/node/24.7.0/bin/node",
+      "sha256": "fe1c0128a4c0163b034ec06b8b290494830ccb49922b5ce9ca4edf497a083e5f",
+      "bytes": 86104016
+    },
+    "TypeScript": "5.9.3",
+    "profile": {
+      "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+      "sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08"
+    }
+  },
+  "scope": [
+    "OfficialcurrentSDKsource stage only; no production source edits or npm lifecycle/install/cache",
+    "189 nofollow source/metadata/test inputs before/copied/after exacthash matches",
+    "Complete132-file installedTS tree before/after equal, Node/profile/configs unchanged",
+    "All compiler/test/pack children wrapped reviewed sandbox-exec profile, no fallback",
+    "ActualHOME unchanged; explicitotherenv/PATH/locale+ownedTMPDIR; no envconfig/credential read",
+    "Production resolver179 stagedTS+46pinned builtin declarations; scopedtest resolver182stagedTS+46pinned builtin declarations; unexpectedpaths0",
+    "Existing7Functions/sharedtransport mocks only, ordinarySDKMediaJS load explicitlyrootauthorized; no Media test/interop/addon/probe/browser",
+    "StructuredESM/CJS stage marker files; no source-script evaluation",
+    "TrustedstdlibUSTAR privatepack only after compile/audit/mock success; no archivevalidator/extraction/consumer/frameworkbuild"
+  ],
+  "functional_results": {
+    "library_compile": 0,
+    "scoped_test_compile": 0,
+    "Functions_mock_tests": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "pack_child_exit": 0,
+    "library_output_files": 717,
+    "test_output_files": 182
+  },
+  "artifact": {
+    "archive": "archives/supersosdk-0.5.2-private.tgz",
+    "sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+    "bytes": 314136,
+    "member_count": 721,
+    "regular_content_bytes": 1500977,
+    "encoding": "Sorted ordinary USTAR, fixed uid/gid0,0644,mtime0; single gzip,mtime0,emptyfilename"
+  },
+  "artifact_location": ".run/functions/sdk-current-source-d046cjo3/archives/supersosdk-0.5.2-private.tgz",
+  "ledgers": {
+    "input-snapshot.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/input-snapshot.json",
+      "sha256": "21b392151ea80810fe71939732590742eb73d4f99cc84968d834ec8ecd0fc2a7"
+    },
+    "compile-resolution.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/compile-resolution.json",
+      "sha256": "475f526b0f7c1df77d829eaf8aecd601218928d6cbebe2d818a757e0aa1eece7"
+    },
+    "test-compile-resolution.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/test-compile-resolution.json",
+      "sha256": "ebd7bac1350eccbd9d263cbf682fa52916d71b59dd64c8d113672dd8d0d3147a"
+    },
+    "functions-test-summary.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/functions-test-summary.json",
+      "sha256": "7f36b1175d1a8ec07f2281b9b5e936cbcdef0949e957b7c77220e6279b9b2cfb"
+    },
+    "private-archive-ledger.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/private-archive-ledger.json",
+      "sha256": "461d4293793b7c9fa0a55d6f07e6277edceaed939b6081344002634174b69132"
+    },
+    "final-ledgers.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/final-ledgers.json",
+      "sha256": "837dfca0929cfd92253ddd365940453880305365013290f5c1bda4482f3a29d6"
+    },
+    "frozen-artifacts.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/frozen-artifacts.json",
+      "sha256": "17017426169344eb2faf88df68bfd195d9db18c69edc009f7ed3d91f4ddc8921"
+    },
+    "metadata-summary-correction.json": {
+      "path": ".run/functions/sdk-current-source-d046cjo3/metadata-summary-correction.json",
+      "sha256": "5e5bc17bf70176275bd4c94cf9c0789494ee37afbeb850f303c73f83502fe012"
+    }
+  },
+  "failure_preservation": {
+    "metadata_only_exit1": "Initial summary parser expected TAP # lines; Node24 human reporter used\u2139. Original savedstdout was parsed without rerunning SDKtests; exactnote retained metadata-summary-correction.json.",
+    "SDK_compiler_test_pack_failures": 0
+  },
+  "not_claimed": [
+    "Actual newarchive structural/readback validation (not invoked)",
+    "Actualexternalconsumer staging/install/build",
+    "Fluttercurrent-source freshness or coordinatedSDKsamecandidate acceptance",
+    "Registry/packagepublication/skillrelease",
+    "API/runtime/provider/Development/Staging/browser/device/tenant/host qualification",
+    "Any held acceptance/globalfilesystem audit"
+  ],
+  "next_action": "Independent frozen artifact/evidence review; distinct release required before newarchivevalidator or consumer/framework step"
+}

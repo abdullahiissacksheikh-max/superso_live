@@ -6,7 +6,18 @@
 - Included tasks:
 - Affected services:
 - API changes and breaking changes:
-- SDK compatibility (JS, Flutter, evidence):
+- JS SDK impact (no change / patch / minor / major; reason and contract evidence):
+- Flutter SDK impact (no change / patch / minor / major; reason and contract evidence):
+- SDK compatibility (old/new JS and Flutter tests, error/realtime/auth contracts):
+- Canonical SDK source manifest and release-repository commit(s):
+- Existing publication workflow/ref/environment and actual run head_sha:
+- Authentication verified independently of publishing authorization:
+- Backend availability / SDK publication order and consumer migration:
+- JS skill impact / target published SDK / skill revision / validation and archive SHA:
+- Flutter skill impact / target published SDK / skill revision / validation and archive SHA:
+- Required skill synchronization complete against exact published package (or explicitly pending):
+- Package inspection / dry-run and fresh-install evidence:
+- Owner approval for each push / workflow dispatch / SDK publication:
 - Consumer migration requirements:
 - Development evidence:
 - Staging evidence:

@@ -1,0 +1,70 @@
+{
+  "task": "guest-offline-builder",
+  "status": "approval",
+  "author": "artifact_runtime",
+  "independent_reviewer": null,
+  "updated_at": "2026-12-11T22:38:33.662706+00:00",
+  "branch": "feature/superso-functions",
+  "base_commit": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "source_sha256": {
+    "backend/internal/modules/functions/guestbuild/build_test.go": "4ec07237827058ac69e685527c8f5c3525460a52ad0f4eecd97d9dc064e97d82",
+    "backend/internal/modules/functions/guestbuild/contracts.go": "131ce6e8d899721b14c54f466b1401910aec7f2183486c5eb086ac0b0a8217fe",
+    "backend/internal/modules/functions/guestbuild/dependencies.go": "26e4fa953ddabc7bd153032c667b396bfc5eb80d109aaf87fc619fc31b4b8a0a",
+    "backend/internal/modules/functions/guestbuild/engine.go": "45c4716187f7686430766b042bdf731de7c44d7f6b36bba1f9810bea8df5f1de",
+    "backend/internal/modules/functions/guestbuild/files.go": "0c69f413b03acd008d5980453be80b289bda1e8a32c60a2d02e1082fe9fa6a0c",
+    "backend/internal/modules/functions/guestbuild/generate.go": "99558dd3e354f00413316791988cb93aa515506a481b63943af802d7fc7bda80",
+    "backend/internal/modules/functions/guestbuild/native_linux.go": "1d617bd5820ad928de7bdd5256e7a0f80060dc05e6c439482dec28ad356e11cb",
+    "backend/internal/modules/functions/guestbuild/native_other.go": "26048bc4f583291a0d3e1733a86ee0c8cc4aa567114f4c86eaa0fb1ce4f12cd8",
+    "backend/internal/modules/functions/guestbuild/native_other_test.go": "3544d2c063ca4e8424e81ece64e689939a7fabd4bdd7d16f437f1501848bb408",
+    "backend/internal/modules/functions/guestbuild/output.go": "98625582a863149b873cb0f3e81fc41856ab4cf5797b8f0bdff1c4deb17008b3",
+    "backend/internal/modules/functions/guestbuild/policy.go": "b9930ef16f5d48f29de7b94ed43151f38b5b3944304b1d1ebacf06d9b087c05a",
+    "backend/cmd/functions-guest-builder/main.go": "e7cb78e2a6c84f92008934fe30f02fdecb2c724e0d615ae6e2f3a7b4263e75fd"
+  },
+  "checks": {
+    "race_reported_cases": 40,
+    "race_failures": 0,
+    "race_skips": 0,
+    "native_vet": "passed",
+    "linux_amd64_vet": "passed",
+    "linux_amd64_cli_crossbuild": "passed",
+    "linux_arm64_cli_crossbuild": "passed",
+    "race_reported_cases_after_GBU01": 40,
+    "historical_initial_race_reported_cases": 37,
+    "race_testcase_skips": 0,
+    "cli_package_test_note": "No CLI test files (Go package-level skip); CLI source vetted/cross-built separately, never executed."
+  },
+  "evidence": ".run/functions/guestbuild-author/",
+  "execution_limits": [
+    "Unit engine uses private FAKE executor/trusted ZIP and tiny non-runnable ELF metadata fixtures only",
+    "No dependency manager/compiler/handler/module import/CLI binary/VM/provider executed on host",
+    "Crossbuild compiles authored platform CLI only, never tenant fixtures"
+  ],
+  "initial_author_corrections": [
+    "Temporary Go struct compile error while adding exact request provenance corrected",
+    "Cache-tampering test initially ignored failed write to readonly fixture; chmod/write errors now checked and final regression passed",
+    "TS emitted ESM package boundary moved before syntax-only check (source-level correction, no claimed failing real Node run)",
+    "Original source tree now checked after every step, fixed Go VCS/sumdb offline policy and original graph validation"
+  ],
+  "mandatory_remaining": [
+    "independent final correction review",
+    "actual qualified Linux/KVM guest/image/tool/cache provisioning",
+    "new engine-policy composite native admission/attestor/worker binding (legacy profile hashes reject)",
+    "qualified operator signing custody",
+    "private artifact/provenance transport and independent NativeCore/gateway verification/sealing/signing",
+    "scanner/license/SBOM qualification",
+    "real five-language full lifecycle and limits/cancel/crash/isolation evidence",
+    "Development/Staging full acceptance",
+    "full IMP/platform release gates"
+  ],
+  "source_unchanged_during_final_checks": true,
+  "candidate_source_capture": ".run/functions/guestbuild-author/candidate-source.json",
+  "review_corrections": [
+    {
+      "finding": "GBU01",
+      "reviewer": "database",
+      "correction": "Python requirements repeated regex capture lost earlier allowed hashes. Parser now preserves sorted unique entire allowed --hash token set; no selected wheel digest claimed from that set.",
+      "check": "Full package race/vet/crossbuild repeated; reviewer test unmodified."
+    }
+  ],
+  "evidence_after_GBU01": ".run/functions/guestbuild-author/gbu01-tests.jsonl"
+}

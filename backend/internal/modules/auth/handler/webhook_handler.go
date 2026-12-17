@@ -30,7 +30,7 @@ func (h *WebhookHandler) ListWebhooks(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	webhooks, err := h.svc.List(c.Context(), projectID, developerID)
+	webhooks, err := h.svc.List(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -52,7 +52,7 @@ func (h *WebhookHandler) GetWebhook(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid webhook id")
 	}
 
-	w, err := h.svc.Get(c.Context(), webhookID, projectID, developerID)
+	w, err := h.svc.Get(c.UserContext(), webhookID, projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -89,7 +89,7 @@ func (h *WebhookHandler) CreateWebhook(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "at least one event type is required")
 	}
 
-	created, err := h.svc.Create(c.Context(), projectID, developerID, req.URL, req.Secret, req.Description, req.Events)
+	created, err := h.svc.Create(c.UserContext(), projectID, developerID, req.URL, req.Secret, req.Description, req.Events)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -125,7 +125,7 @@ func (h *WebhookHandler) UpdateWebhook(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "url is required")
 	}
 
-	updated, err := h.svc.Update(c.Context(), webhookID, projectID, developerID, req.URL, req.Secret, req.Description, req.Events, req.Enabled)
+	updated, err := h.svc.Update(c.UserContext(), webhookID, projectID, developerID, req.URL, req.Secret, req.Description, req.Events, req.Enabled)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -147,7 +147,7 @@ func (h *WebhookHandler) DeleteWebhook(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid webhook id")
 	}
 
-	if err := h.svc.Delete(c.Context(), webhookID, projectID, developerID); err != nil {
+	if err := h.svc.Delete(c.UserContext(), webhookID, projectID, developerID); err != nil {
 		return mapAuthError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "webhook deleted", nil)
@@ -171,7 +171,7 @@ func (h *WebhookHandler) ListWebhookDeliveries(c *fiber.Ctx) error {
 		}
 	}
 
-	deliveries, err := h.svc.ListDeliveries(c.Context(), webhookID, limit)
+	deliveries, err := h.svc.ListDeliveries(c.UserContext(), webhookID, limit)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

@@ -1,0 +1,35 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T17:54:01.736449+00:00",
+  "decision": "SCOPED_EXTERNAL_REACT_CANDIDATE_MOCK_WORKFLOW_PASS",
+  "evidence": "EXTERNAL_REACT_FLOW_CASE9_EXECUTION_EVIDENCE.json",
+  "source_files_current": 480,
+  "tool_files_current": 1835,
+  "frozen_files_verified": 1232,
+  "TS_inputs": 241,
+  "SDK_declarations": 176,
+  "test_bundle_inputs": 196,
+  "artifact_bound_SDK_modules": 179,
+  "Vite_modules": 192,
+  "virtual_modules": 15,
+  "jsdom_modules": 937,
+  "mock_tests": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "all_five_children_exit": 0,
+  "outputs": 3,
+  "output_bytes": 316033,
+  "findings": [],
+  "checker_correction": "Initial metadata checker joined relative test-tool paths to repository instead of pinned toolroot. Corrected saved metadata audit only; no staging/compiler/bundle/SDK execution rerun. Original FileNotFound terminal retained.",
+  "limitations": [
+    "Candidate official SDK methods used only finite synthetic fetch/DOM fixtures; no actualbrowser/accounts/API/provider/Development/Staging/runtime/publishedregistry qualification",
+    "Defaulttargetpolicyempty; no actualtarget approval or production readiness",
+    "Configuredprofile/environment evidence, not OS tracing or functional network-denial exercise",
+    "Held dashboardappTS/DG10 and all other held verification excluded; reviewer did not rerun compiler/bundler/SDKmethods"
+  ]
+}

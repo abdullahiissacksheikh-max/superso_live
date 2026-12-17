@@ -1,0 +1,35 @@
+{
+  "status": "in-progress",
+  "owner": "root",
+  "scope": "native encrypted transactional inputs and log writer/reader; no provisioned production policy or host",
+  "updated_at": "2026-12-11T22:40:48.030005+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/input.go": "d681099fb4602b7924c4559654735975bdcf871578194ed69c744804d877592d",
+    "backend/internal/modules/functions/custody/input_test.go": "81c1fe6658e52e3601dd16d9969b1aac323cc1438e67f83c134ec1bb45739f48",
+    "backend/internal/modules/functions/custody/logs.go": "a4ad7c4bccfa119e7c8c1bcda9572b83031cbe4067d43cd216a2d59176625cbc",
+    "backend/internal/modules/functions/custody/logs_test.go": "e493d5a31520210bf626e06ad319aa8ffe4e1c241fc95aeced628ba5c4473b40",
+    "backend/internal/modules/functions/custody/objects.go": "c5fb94c262650517ae1640692e5cbe79a0a1fa8dbb002b81edc5aa0de0a289c2"
+  },
+  "tests": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/custody",
+      "scope": "inputs only before logs fixtures",
+      "result": "PASS",
+      "log": ".run/functions/native-cipher-input-author.log"
+    },
+    {
+      "command": "go test -race -count=1 -run TestEncryptedLog ./internal/modules/functions/custody",
+      "result": "PASS",
+      "log": ".run/functions/native-cipher-logs-author.log"
+    }
+  ],
+  "initial_failures": [
+    "First author run failed8 input cases: wrong gateway storage key prefix and fixture epoch1 while schema epoch0. Corrected canonical private/ path and accepted nonnegative current epoch. Original terminal RTK recall2339c3acf4df1670 preserved."
+  ],
+  "limits": [
+    "Actual AES-GCM files and PostgreSQL verified with explicitly simulated host/key/physicalquota policy",
+    "Native MACkey provisioning/rotation policy, gateway host attestation and physical orphanquota adapter not qualified",
+    "No runtime execution, shared Development/Staging or production proof",
+    "Independent input review active; independent log custody review pending"
+  ]
+}

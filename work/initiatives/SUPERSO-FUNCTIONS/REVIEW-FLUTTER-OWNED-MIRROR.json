@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "author_source_sha256": "ea549cfc6944326965e0f2b89edd29d3fa650b07be26f37b86f25ee6829334f0",
+  "author_tests_sha256": "dedeb51ffbcc301be33f7f2b0186bd0643c368330fcb938fa3cddf80873e86e3",
+  "review_fixture_sha256": "6fc9261abef47a0ee342a89aecc791f55a6368b3d7dd06bfb42723c9bb722d24",
+  "findings": {
+    "FM01": "Nested .git bypasses installed prefixes",
+    "FM02": "All bin/cache descendants accepted",
+    "FM03": "Git pack arbitrary filename/depth accepted",
+    "FM04": "Public package .git/config accepted",
+    "FM05": "Source path inode swap during fsync still ready",
+    "FM06": "CLI follows synthetic manifest symlink; stat/read not nofollow bounded single descriptor",
+    "FM07": "Output path replaced with source hardlink during fsync still ready",
+    "FM08": "Source symlink lstat/readlink follows replaced parent outside declared prefix; helper marks READY"
+  },
+  "captures": [
+    ".run/functions/flutter-mirror-independent/before.txt",
+    ".run/functions/flutter-mirror-independent/inode-before.txt",
+    ".run/functions/flutter-mirror-independent/manifest-alias-before.txt",
+    ".run/functions/flutter-mirror-independent/output-inode-before.txt"
+  ],
+  "scope": "Synthetic filesystem only. No real installed source/manifest/tool accessed or copied. No startup/provider/network. Review approval pending author correction and unchanged regression.",
+  "prior_findings_corrected": [
+    "FM01",
+    "FM02",
+    "FM03",
+    "FM04",
+    "FM05",
+    "FM06",
+    "FM07",
+    "FM08"
+  ],
+  "corrected_source_sha256": "1a04d0b74d2dae9ae989b5f108c60701f9395882059d17b84aadf79cc24cf9e1",
+  "corrected_unchanged_results": {
+    "methods": 24,
+    "passed": 24,
+    "capture": ".run/functions/flutter-mirror-independent/corrected.txt"
+  },
+  "additional_fixture": {
+    "path": "local/engineering-tools/tests/test_functions_flutter_mirror_additional_review.py",
+    "sha256": "24738c0eaf36d00a33709dc0a8abc8122525090183405928b3f7becf9c68b455",
+    "capture": ".run/functions/flutter-mirror-independent/link-parent-before.txt"
+  },
+  "approval": "Independent bounded synthetic helper review PASSED; root owns task lifecycle integration, no actual-copy/startup approval",
+  "final_results": {
+    "methods": 25,
+    "pass": 25,
+    "fail": 0,
+    "skip": 0,
+    "capture": ".run/functions/flutter-mirror-independent/fm08-corrected.txt"
+  },
+  "source_freeze": ".run/functions/flutter-mirror-independent/frozen-review.json",
+  "frozen_review_sha256": "2e099bfe9f53ed5d5d80e778bc90a471612c34f8e88106d2711e8ff286fb1fc0"
+}

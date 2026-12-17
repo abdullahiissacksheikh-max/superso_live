@@ -1,0 +1,83 @@
+{
+  "id": "IMP11-FLUTTER-OWNED-MIRROR-IMPLEMENTATION",
+  "status": "done",
+  "assigned_specialist": "root",
+  "ownership": [
+    "NEW local/engineering-tools/functions_flutter_mirror.py",
+    "NEW local/engineering-tools/tests/test_functions_flutter_mirror.py",
+    "NEW FLUTTER_OWNED_MIRROR_IMPLEMENTATION_TASK.json"
+  ],
+  "scope": "Inert finite manifest materializer: synthetic fixtures only before independent helper review; no real tool copy/launch",
+  "requirements": [
+    "Default dryrun, explicit apply requires fresh direct child .run/functions, no reuse/overwrites/hardlinks or source writes",
+    "Only exact approved installed root and115 public package roots; finite unique regular files/closed internal symlinks; manifest caps and no config/hooks/logs/prefs/credentials",
+    "Per-file SHA256/type/size/mode/mtime validation before and after copy with independent output inodes and unchanged original bytes; preserve normal truthful file metadata",
+    "Derived tool package_config rebases declared package roots only to ownedmirror, retains version/language/packageUri provenance and truthful changedmtime; no version/stamp/lock fabrication",
+    "No subprocess/tool/imported package code/network/globalconfig; no actual real input copy before independent helper+policy review"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:13:44.465482+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:13:44.465482+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:19:36.310237+00:00",
+      "decision": "Inert materializer implemented;16 synthetic cases passed; real installed tool not copied"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:22:51.899007+00:00",
+      "decision": "Independent FM01\u201307 findings confirmed; author correction of strict path policy and source/output/manifest inode binding"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:23:06.054429+00:00",
+      "decision": "FM01\u201307 corrected; unchanged16 author synthetic cases passed; unchanged reviewer fixture awaits independent run"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:25:13.569318+00:00",
+      "decision": "FM08 independent source symlink-parent alias reproduced; fd-relative nofollow link validation required"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:25:21.401842+00:00",
+      "decision": "FM08 corrected with retained nofollow parentfd, relative linkstat/readlink and reopened parent identity;16 author tests pass"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:26:41.896198+00:00",
+      "decision": "25 independent synthetic methods passed; FM01\u201308 corrected; inert helper scope only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:26:41.896198+00:00",
+      "decision": "25 independent synthetic methods passed; FM01\u201308 corrected; inert helper scope only"
+    }
+  ],
+  "next_action": "Separately release real manifest defaultdryrun compatibility; no actual copy/startup/client qualification",
+  "independent_reviewer": "build_recovery",
+  "updated_at": "2026-12-12T17:26:41.896198+00:00",
+  "source_hashes": {
+    "local/engineering-tools/functions_flutter_mirror.py": "1a04d0b74d2dae9ae989b5f108c60701f9395882059d17b84aadf79cc24cf9e1",
+    "local/engineering-tools/tests/test_functions_flutter_mirror.py": "dedeb51ffbcc301be33f7f2b0186bd0643c368330fcb938fa3cddf80873e86e3"
+  },
+  "test_evidence": ".run/functions/flutter-mirror-author/initial.log",
+  "review_findings": [
+    "FM01 nested installed Git prefix bypass",
+    "FM02 unreviewed cache subtree accepted",
+    "FM03 arbitrary Git pack filename accepted",
+    "FM04 public package Git config accepted",
+    "FM05 source path inode replacement not detected",
+    "FM06 CLI manifest alias/non-fd bounded read",
+    "FM07 output path source-hardlink replacement not detected",
+    "FM08 source link parent alias followed by direct path metadata"
+  ],
+  "correction_evidence": ".run/functions/flutter-mirror-author/fm08-correction.log",
+  "independent_review": "REVIEW-FLUTTER-OWNED-MIRROR.json"
+}

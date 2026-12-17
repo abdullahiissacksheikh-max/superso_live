@@ -1,0 +1,13 @@
+{
+  "Runtime": "id <- functions_runtimes.runtime_key; internal UUID never returned; runtime_id lookup WHERE runtime_key = wire value",
+  "Function": "runtime_id <- default runtime_key; active_deployment_id nullable; generation stored; enabled agrees with state",
+  "Build": "version_id lookup successful version by build_id, omit before success; cancel_requested <- cancel_requested_at IS NOT NULL",
+  "Version": "artifact_id <- object_id; runtime_id <- joined runtime_key; sha256 <- object sha256",
+  "Configuration": "grants <- normalized grant rows; secrets <- secret_refs (metadata only); retry_policy <- configuration JSON",
+  "Deployment": "generation <- activation_generation, omit until activated; cancel_requested <- cancel_requested_at IS NOT NULL",
+  "Execution": "cancel_requested <- cancel_requested_at IS NOT NULL; deadline_at/attempt_count stored; optional error_code omitted when NULL",
+  "Schedule": "revision is stored CAS token; expected_revision is request-only",
+  "SecretVersion": "purged_at nullable; encrypted material never returned by management APIs",
+  "Quotas": "storage_bytes measured committed object bytes; reserved_storage_bytes separate internal admission counter; expected_revision request-only",
+  "ExecutionResult": "materialized from terminal execution + encrypted result object; explicit null output on successful JSON null; errors exclude output;410 after result expiry"
+}

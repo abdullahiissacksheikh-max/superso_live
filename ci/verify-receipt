@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+kind=${1:?}
+rev=${2:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+case "$kind" in
+ flutter) checks='flutter-analyze flutter-tests sdk-parity' ;;
+ migrations) checks='pg18-disposable restore apply-twice schema-ledger rollback functions-011-excluded' ;;
+ *) exit 2 ;;
+esac
+receipt=$(mktemp)
+trap 'rm -f "$receipt"' EXIT
+printf '%s\n%s\n%s\n' "$kind" "$rev" "$checks" >"$receipt"
+openssl dgst -sha256 -verify "$REVIEWER_PUBLIC_KEY" -signature "$RECEIPTS/$rev.$kind.sig" "$receipt"

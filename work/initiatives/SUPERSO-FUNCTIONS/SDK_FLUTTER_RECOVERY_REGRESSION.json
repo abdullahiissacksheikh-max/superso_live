@@ -1,0 +1,27 @@
+{
+  "test_exit": 0,
+  "correction": "Copied existing resolved package_graph.json to owned fixture; no dependency resolution or SDK source change. Initial missing-graph tool crash preserved, zero tests counted from it.",
+  "graph_sha256": "feb6ca32cce2cbdc36335af563ddde0fa899b411da57a7b080299d1b43a44c48",
+  "test_counts": {
+    "success": 299,
+    "failure": 0,
+    "error": 0
+  },
+  "done": [
+    {
+      "success": true,
+      "type": "done",
+      "time": 4771
+    }
+  ],
+  "analyzer_counts": {
+    "ERROR": 0,
+    "WARNING": 0,
+    "INFO": 82
+  },
+  "skipped_tests": 0,
+  "scope": "Official unpublished candidate Flutter SDK local unit/analyzer test in an owned copy; no platform compilation/shared stage/runtime acceptance",
+  "updated_at": "2026-12-12T09:22:11.181507+00:00",
+  "work": ".run/functions/flutter-sdk-regression-6lgdl9j4",
+  "independent_review": "REVIEW-SDK-UI-RECOVERY.md; scoped evidence passed with recorded source-attribution limits"
+}

@@ -1,0 +1,818 @@
+{
+  "task": "IMP11-FLUTTER-CURRENT-SOURCE-PLAN",
+  "status": "approval; documentation only",
+  "lib_filenames": [
+    "lib/src/ai/ai.dart",
+    "lib/src/ai/ai_module.dart",
+    "lib/src/auth/auth.dart",
+    "lib/src/auth/auth_decoders.dart",
+    "lib/src/auth/auth_module.dart",
+    "lib/src/auth/auth_types.dart",
+    "lib/src/auth/device_module.dart",
+    "lib/src/auth/email_module.dart",
+    "lib/src/auth/oauth_module.dart",
+    "lib/src/auth/otp.dart",
+    "lib/src/auth/password_module.dart",
+    "lib/src/auth/phone_module.dart",
+    "lib/src/auth/profile_module.dart",
+    "lib/src/auth/session_capture.dart",
+    "lib/src/auth/session_module.dart",
+    "lib/src/auth/tokens_module.dart",
+    "lib/src/auth/user_module.dart",
+    "lib/src/client/superso_http_client.dart",
+    "lib/src/config/superso_config.dart",
+    "lib/src/database/database.dart",
+    "lib/src/database/database_errors.dart",
+    "lib/src/database/database_filters.dart",
+    "lib/src/database/database_module.dart",
+    "lib/src/database/database_types.dart",
+    "lib/src/errors/superso_error.dart",
+    "lib/src/functions/functions.dart",
+    "lib/src/functions/functions_module.dart",
+    "lib/src/functions/functions_types.dart",
+    "lib/src/interfaces/sdk_module.dart",
+    "lib/src/media/media.dart",
+    "lib/src/media/media_errors.dart",
+    "lib/src/media/media_events.dart",
+    "lib/src/media/media_module.dart",
+    "lib/src/media/media_signaling.dart",
+    "lib/src/media/media_state_control.dart",
+    "lib/src/media/media_tokens.dart",
+    "lib/src/media/media_types.dart",
+    "lib/src/notification/notification.dart",
+    "lib/src/notification/notification_module.dart",
+    "lib/src/notification/notification_types.dart",
+    "lib/src/payment/payment.dart",
+    "lib/src/payment/payment_module.dart",
+    "lib/src/payment/payment_types.dart",
+    "lib/src/realtime/realtime.dart",
+    "lib/src/realtime/realtime_errors.dart",
+    "lib/src/realtime/realtime_module.dart",
+    "lib/src/realtime/realtime_socket.dart",
+    "lib/src/realtime/realtime_types.dart",
+    "lib/src/storage/storage.dart",
+    "lib/src/storage/storage_errors.dart",
+    "lib/src/storage/storage_module.dart",
+    "lib/src/storage/storage_types.dart",
+    "lib/src/types/common.dart",
+    "lib/src/utils/mime.dart",
+    "lib/src/utils/url.dart",
+    "lib/superso_flutter_sdk.dart"
+  ],
+  "lib_symlinks_not_followed": [],
+  "metadata": {
+    "pubspec.yaml": {
+      "sha256": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391",
+      "bytes": 1249
+    },
+    "pubspec.lock": {
+      "sha256": "2aa8a403f2703f5c717f32ae391cd861d4172a9a2a6412c82ea0f5e5166b3bbc",
+      "bytes": 7431
+    },
+    "analysis_options.yaml": {
+      "sha256": "dc0ee56c208adbffd2d6488a99d71bd87476d12b17e66e2020aa02f01936d729",
+      "bytes": 2767
+    },
+    "LICENSE": {
+      "sha256": "214a41266fb31156a77d20b36dd1395e129b1f4685ce18f20ba1d93869cb3820",
+      "bytes": 1064
+    },
+    "README.md": {
+      "sha256": "0207e04a8e59fc708ddae3e60af4079100391a0d3ce1245ae6ace2fe6196f463",
+      "bytes": 25595
+    },
+    "CHANGELOG.md": {
+      "sha256": "cca80a9153ca211d821bfb3cdfab9cbed1b45cda3ab5b4ef14b0c0ed39f6436d",
+      "bytes": 52710
+    },
+    "test/functions_test.dart": {
+      "sha256": "6aea163b3492162f4787ede8bb72a527ad527fb08f435b4b091fc7aeffb9d125",
+      "bytes": 8915
+    },
+    "lib/src/client/superso_http_client.dart": {
+      "sha256": "6a4a0719c2c665cdd94d21a481cc0ae84efde93d82281b0ff3d23eb804776c38",
+      "bytes": 16751
+    }
+  },
+  "lock_packages": {
+    "async": {
+      "source": "hosted",
+      "version": "2.13.1"
+    },
+    "boolean_selector": {
+      "source": "hosted",
+      "version": "2.1.2"
+    },
+    "characters": {
+      "source": "hosted",
+      "version": "1.4.0"
+    },
+    "clock": {
+      "source": "hosted",
+      "version": "1.1.2"
+    },
+    "collection": {
+      "source": "hosted",
+      "version": "1.19.1"
+    },
+    "crypto": {
+      "source": "hosted",
+      "version": "3.0.8"
+    },
+    "fake_async": {
+      "source": "hosted",
+      "version": "1.3.3"
+    },
+    "flutter": {
+      "source": "sdk",
+      "version": "0.0.0"
+    },
+    "flutter_lints": {
+      "source": "hosted",
+      "version": "4.0.0"
+    },
+    "flutter_test": {
+      "source": "sdk",
+      "version": "0.0.0"
+    },
+    "http": {
+      "source": "hosted",
+      "version": "1.7.0"
+    },
+    "http_parser": {
+      "source": "hosted",
+      "version": "4.1.3"
+    },
+    "leak_tracker": {
+      "source": "hosted",
+      "version": "11.0.2"
+    },
+    "leak_tracker_flutter_testing": {
+      "source": "hosted",
+      "version": "3.0.10"
+    },
+    "leak_tracker_testing": {
+      "source": "hosted",
+      "version": "3.0.2"
+    },
+    "lints": {
+      "source": "hosted",
+      "version": "4.0.0"
+    },
+    "matcher": {
+      "source": "hosted",
+      "version": "0.12.17"
+    },
+    "material_color_utilities": {
+      "source": "hosted",
+      "version": "0.11.1"
+    },
+    "meta": {
+      "source": "hosted",
+      "version": "1.17.0"
+    },
+    "path": {
+      "source": "hosted",
+      "version": "1.9.1"
+    },
+    "sky_engine": {
+      "source": "sdk",
+      "version": "0.0.0"
+    },
+    "source_span": {
+      "source": "hosted",
+      "version": "1.10.2"
+    },
+    "stack_trace": {
+      "source": "hosted",
+      "version": "1.12.1"
+    },
+    "stream_channel": {
+      "source": "hosted",
+      "version": "2.1.4"
+    },
+    "string_scanner": {
+      "source": "hosted",
+      "version": "1.4.1"
+    },
+    "term_glyph": {
+      "source": "hosted",
+      "version": "1.2.2"
+    },
+    "test_api": {
+      "source": "hosted",
+      "version": "0.7.7"
+    },
+    "typed_data": {
+      "source": "hosted",
+      "version": "1.4.0"
+    },
+    "vector_math": {
+      "source": "hosted",
+      "version": "2.2.0"
+    },
+    "vm_service": {
+      "source": "hosted",
+      "version": "15.4.0"
+    },
+    "web": {
+      "source": "hosted",
+      "version": "1.1.1"
+    },
+    "web_socket": {
+      "source": "hosted",
+      "version": "1.0.1"
+    },
+    "web_socket_channel": {
+      "source": "hosted",
+      "version": "3.0.3"
+    }
+  },
+  "workspace_package_config": {
+    "sha256": "a55edf9a3b2ee45b0e722919e6c3656807d13ce8b29346185ed0520bda839b79",
+    "configVersion": 2,
+    "generator": "pub",
+    "generatorVersion": "3.10.4",
+    "package_count": 34,
+    "packages": [
+      {
+        "name": "async",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "boolean_selector",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "characters",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "clock",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "collection",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "crypto",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "fake_async",
+        "languageVersion": "3.3",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "flutter",
+        "languageVersion": "3.8",
+        "packageUri": "lib/",
+        "root_role": "installed-Flutter-SDK"
+      },
+      {
+        "name": "flutter_lints",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "flutter_test",
+        "languageVersion": "3.8",
+        "packageUri": "lib/",
+        "root_role": "installed-Flutter-SDK"
+      },
+      {
+        "name": "http",
+        "languageVersion": "3.5",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "http_parser",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "leak_tracker",
+        "languageVersion": "3.2",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "leak_tracker_flutter_testing",
+        "languageVersion": "3.2",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "leak_tracker_testing",
+        "languageVersion": "3.2",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "lints",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "matcher",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "material_color_utilities",
+        "languageVersion": "2.17",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "meta",
+        "languageVersion": "3.5",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "path",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "sky_engine",
+        "languageVersion": "3.8",
+        "packageUri": "lib/",
+        "root_role": "installed-Flutter-SDK"
+      },
+      {
+        "name": "source_span",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "stack_trace",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "stream_channel",
+        "languageVersion": "3.3",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "string_scanner",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "term_glyph",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "test_api",
+        "languageVersion": "3.5",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "typed_data",
+        "languageVersion": "3.5",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "vector_math",
+        "languageVersion": "3.1",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "vm_service",
+        "languageVersion": "3.5",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "web",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "web_socket",
+        "languageVersion": "3.4",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "web_socket_channel",
+        "languageVersion": "3.3",
+        "packageUri": "lib/",
+        "root_role": "external-package-cache-reference"
+      },
+      {
+        "name": "superso_flutter_sdk",
+        "languageVersion": "3.3",
+        "packageUri": "lib/",
+        "root_role": "self-relative"
+      }
+    ],
+    "references_followed": false
+  },
+  "document": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_PLAN.md",
+    "sha256": "608f3b66ce4291245190d647e5323d5ebd48b456a4043d81548695e850184986"
+  },
+  "archive_input_allowlist": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "lib/src/ai/ai.dart",
+    "lib/src/ai/ai_module.dart",
+    "lib/src/auth/auth.dart",
+    "lib/src/auth/auth_decoders.dart",
+    "lib/src/auth/auth_module.dart",
+    "lib/src/auth/auth_types.dart",
+    "lib/src/auth/device_module.dart",
+    "lib/src/auth/email_module.dart",
+    "lib/src/auth/oauth_module.dart",
+    "lib/src/auth/otp.dart",
+    "lib/src/auth/password_module.dart",
+    "lib/src/auth/phone_module.dart",
+    "lib/src/auth/profile_module.dart",
+    "lib/src/auth/session_capture.dart",
+    "lib/src/auth/session_module.dart",
+    "lib/src/auth/tokens_module.dart",
+    "lib/src/auth/user_module.dart",
+    "lib/src/client/superso_http_client.dart",
+    "lib/src/config/superso_config.dart",
+    "lib/src/database/database.dart",
+    "lib/src/database/database_errors.dart",
+    "lib/src/database/database_filters.dart",
+    "lib/src/database/database_module.dart",
+    "lib/src/database/database_types.dart",
+    "lib/src/errors/superso_error.dart",
+    "lib/src/functions/functions.dart",
+    "lib/src/functions/functions_module.dart",
+    "lib/src/functions/functions_types.dart",
+    "lib/src/interfaces/sdk_module.dart",
+    "lib/src/media/media.dart",
+    "lib/src/media/media_errors.dart",
+    "lib/src/media/media_events.dart",
+    "lib/src/media/media_module.dart",
+    "lib/src/media/media_signaling.dart",
+    "lib/src/media/media_state_control.dart",
+    "lib/src/media/media_tokens.dart",
+    "lib/src/media/media_types.dart",
+    "lib/src/notification/notification.dart",
+    "lib/src/notification/notification_module.dart",
+    "lib/src/notification/notification_types.dart",
+    "lib/src/payment/payment.dart",
+    "lib/src/payment/payment_module.dart",
+    "lib/src/payment/payment_types.dart",
+    "lib/src/realtime/realtime.dart",
+    "lib/src/realtime/realtime_errors.dart",
+    "lib/src/realtime/realtime_module.dart",
+    "lib/src/realtime/realtime_socket.dart",
+    "lib/src/realtime/realtime_types.dart",
+    "lib/src/storage/storage.dart",
+    "lib/src/storage/storage_errors.dart",
+    "lib/src/storage/storage_module.dart",
+    "lib/src/storage/storage_types.dart",
+    "lib/src/types/common.dart",
+    "lib/src/utils/mime.dart",
+    "lib/src/utils/url.dart",
+    "lib/superso_flutter_sdk.dart",
+    "pubspec.yaml"
+  ],
+  "archive_input_planning_hashes": {
+    "CHANGELOG.md": {
+      "sha256": "cca80a9153ca211d821bfb3cdfab9cbed1b45cda3ab5b4ef14b0c0ed39f6436d",
+      "bytes": 52710
+    },
+    "LICENSE": {
+      "sha256": "214a41266fb31156a77d20b36dd1395e129b1f4685ce18f20ba1d93869cb3820",
+      "bytes": 1064
+    },
+    "README.md": {
+      "sha256": "0207e04a8e59fc708ddae3e60af4079100391a0d3ce1245ae6ace2fe6196f463",
+      "bytes": 25595
+    },
+    "lib/src/ai/ai.dart": {
+      "sha256": "fff76bbca2b5d04e62473bec6ee6b9055e5861a0db0e34c5de66eac0dcdc3be7",
+      "bytes": 72
+    },
+    "lib/src/ai/ai_module.dart": {
+      "sha256": "361cab489d9e07b9921785e60005822932d1e3aedbbc4cb2900a9831bf0d3347",
+      "bytes": 19596
+    },
+    "lib/src/auth/auth.dart": {
+      "sha256": "fd30913791026e0a090bfe431d6c4cf0d913a28b1dd202976c93b0b4cb209cc2",
+      "bytes": 742
+    },
+    "lib/src/auth/auth_decoders.dart": {
+      "sha256": "1989b3b889c4186648a4ef1af9eea6011832a6e9bee059abdb9628bda2dac899",
+      "bytes": 2305
+    },
+    "lib/src/auth/auth_module.dart": {
+      "sha256": "1f3724b96d9ae681bad41955b07f818b019d2f97a12f8fbf15b6a8cae58c37e6",
+      "bytes": 7893
+    },
+    "lib/src/auth/auth_types.dart": {
+      "sha256": "461baa4ae77208a4e718ae71f738af7313bbae9ea49b6e38e68cc0d1541cd598",
+      "bytes": 17419
+    },
+    "lib/src/auth/device_module.dart": {
+      "sha256": "ba0a18ae818b37494d9cfe33e65df1c758b29aeb8b0c97db114705e4d42872ce",
+      "bytes": 4484
+    },
+    "lib/src/auth/email_module.dart": {
+      "sha256": "d6ce9ac71344c5a9a487da9ef46d37c4cdca06675d84bee2bca06705dc0fc6e5",
+      "bytes": 4679
+    },
+    "lib/src/auth/oauth_module.dart": {
+      "sha256": "a9302f0a7323e0ee3ab1638037e548183d54aa72958d63b6bb364265bbc9a385",
+      "bytes": 5138
+    },
+    "lib/src/auth/otp.dart": {
+      "sha256": "2dd89366af0827f31212cc09be12c10ea2bd01894c432c650138378e38c950df",
+      "bytes": 972
+    },
+    "lib/src/auth/password_module.dart": {
+      "sha256": "22bdb4688b55eb2d76b3b72818ba674dc7dc57c0aa26259cc2c29765317747a1",
+      "bytes": 1855
+    },
+    "lib/src/auth/phone_module.dart": {
+      "sha256": "1f33948ca547aa60c43c05e2014823cebc6fffd9d467a69e64836e5476d3ebdc",
+      "bytes": 3216
+    },
+    "lib/src/auth/profile_module.dart": {
+      "sha256": "54a2dc5b4c75a58920f7d4caad3e2633e9cc89fd7f8285e114d64f966c851dd0",
+      "bytes": 956
+    },
+    "lib/src/auth/session_capture.dart": {
+      "sha256": "6bd1a9ee4f7de1274276915186d4ff3e03e96cd6b580ab3b06e557f0fe5abc7b",
+      "bytes": 2372
+    },
+    "lib/src/auth/session_module.dart": {
+      "sha256": "8714595333d229a78b940c0fe0c9599bb6a2837c9282c18ffa2e573087a6e329",
+      "bytes": 4856
+    },
+    "lib/src/auth/tokens_module.dart": {
+      "sha256": "addf4c941f89bce8283149101df9bd852411841c82cb8431935e609fc561a36f",
+      "bytes": 1855
+    },
+    "lib/src/auth/user_module.dart": {
+      "sha256": "03683e1c8c8530dec272c30b08b68a93bc31057ba9d0f765565c754070cf61ee",
+      "bytes": 4073
+    },
+    "lib/src/client/superso_http_client.dart": {
+      "sha256": "6a4a0719c2c665cdd94d21a481cc0ae84efde93d82281b0ff3d23eb804776c38",
+      "bytes": 16751
+    },
+    "lib/src/config/superso_config.dart": {
+      "sha256": "763e658eba5222c1ca0efbbceb4008b25f038d07990e12bef45d17dd0f7f45d0",
+      "bytes": 14631
+    },
+    "lib/src/database/database.dart": {
+      "sha256": "3f7fc579f925eac004e37a012594911259d207c1f4258e73bafe06b6fb724e55",
+      "bytes": 177
+    },
+    "lib/src/database/database_errors.dart": {
+      "sha256": "591d2e932bdf1f1898ae5134756fed0e5fefc156f1d9936d424033cc770349c9",
+      "bytes": 6773
+    },
+    "lib/src/database/database_filters.dart": {
+      "sha256": "1f29932762d31601a3e2410feb48d0ef881f1a2b240164bee137b7c4b8875c3b",
+      "bytes": 4374
+    },
+    "lib/src/database/database_module.dart": {
+      "sha256": "9d3f57900f80676379599c277968f82fcbe9d92eae78d5dcc14af82811597a1c",
+      "bytes": 20105
+    },
+    "lib/src/database/database_types.dart": {
+      "sha256": "64e8dda7900a5c83a4c0c33aecb78a51c5765c950d3efff90e54379700b61e6d",
+      "bytes": 17053
+    },
+    "lib/src/errors/superso_error.dart": {
+      "sha256": "4272c552439f83ddeb0c19970128e4a428fb96f7133a89543d83a82857ca2f6e",
+      "bytes": 15051
+    },
+    "lib/src/functions/functions.dart": {
+      "sha256": "686f06aafcdd41b3117a72fe954d7b93f65ef01f51d53c1d52795fce6071aaa8",
+      "bytes": 63
+    },
+    "lib/src/functions/functions_module.dart": {
+      "sha256": "54283c8771089b9b9dfc810d0e58ea377b12ce933e64381dd60a8cafb55643f6",
+      "bytes": 5130
+    },
+    "lib/src/functions/functions_types.dart": {
+      "sha256": "04cb420b082897538d5a1f616f395af0dfdb864403052b63a5bae52ef51353ef",
+      "bytes": 9078
+    },
+    "lib/src/interfaces/sdk_module.dart": {
+      "sha256": "bcefde72faa8b1361b42af6f63b56fa3f224b555c6cfee24084ed40dda9d1dc7",
+      "bytes": 1341
+    },
+    "lib/src/media/media.dart": {
+      "sha256": "81c943b5a5c2bf8d7cf8069405ac1ad81e65cf785a3ba9a86c6cf755ef2f4455",
+      "bytes": 255
+    },
+    "lib/src/media/media_errors.dart": {
+      "sha256": "f8efbf3b51b0a421829cbc9547e6858b2e0030a198ce2c4f694bb14aa55dc978",
+      "bytes": 8295
+    },
+    "lib/src/media/media_events.dart": {
+      "sha256": "c3fcf1fe0ca6874b3a8053418a91211370b3747f774c0e1d98df67c2206b0abe",
+      "bytes": 13006
+    },
+    "lib/src/media/media_module.dart": {
+      "sha256": "5013df21a5c56532eda2f9bb1c75373b99ec6996230a13e7635b999e9567067a",
+      "bytes": 71989
+    },
+    "lib/src/media/media_signaling.dart": {
+      "sha256": "7b78a295facee1c58ef450b4b40765df8e0c23e26ca0070bf1d9f08b54fb25ee",
+      "bytes": 30466
+    },
+    "lib/src/media/media_state_control.dart": {
+      "sha256": "ce430a6becd03e7a7b99930b68d012ede594b372a3cfacb1789a3fd4a973c429",
+      "bytes": 17056
+    },
+    "lib/src/media/media_tokens.dart": {
+      "sha256": "8a8c03db1f8860b7382f689643a6b753d5f9408c0f9d7bd97d16ad79d354efd7",
+      "bytes": 3535
+    },
+    "lib/src/media/media_types.dart": {
+      "sha256": "05dfc35dfa0f463900a70d8fadee98127f202d4c4d39fe742701f5aed1a1431d",
+      "bytes": 52979
+    },
+    "lib/src/notification/notification.dart": {
+      "sha256": "f3f3d506462d593d30c116c117d1ba9425ba3a1ed3e895c7ba0ee039796fdb31",
+      "bytes": 126
+    },
+    "lib/src/notification/notification_module.dart": {
+      "sha256": "1bb988dcce63dbf8b2319a31f80676459ace24893f51ebec3345d82452aac366",
+      "bytes": 60744
+    },
+    "lib/src/notification/notification_types.dart": {
+      "sha256": "2522de57465ecd7149fe4bcd39ae18dd1256b98ce6111bbd9ff6203e66135ee4",
+      "bytes": 46869
+    },
+    "lib/src/payment/payment.dart": {
+      "sha256": "04e08e9172745d3e82ef61ec9226a368e583ead429a0b233538a21d882168916",
+      "bytes": 111
+    },
+    "lib/src/payment/payment_module.dart": {
+      "sha256": "f715ac5db6b07cc8160f8e903ebea622679dde8bd24859a16ed0edd53075e29d",
+      "bytes": 27077
+    },
+    "lib/src/payment/payment_types.dart": {
+      "sha256": "9f8a5dcd761f3ba9dde728056789fafdaeb2cab7f9bdf010b3377a8ac777b8a3",
+      "bytes": 22120
+    },
+    "lib/src/realtime/realtime.dart": {
+      "sha256": "407c9278f95573c86fe75f5397a8444c40bddfcb1ca54c189641694a493d6e83",
+      "bytes": 242
+    },
+    "lib/src/realtime/realtime_errors.dart": {
+      "sha256": "9e0352541aab64a1cde2db571258f2d6654d8529b24df39bf12b62641cee653c",
+      "bytes": 4872
+    },
+    "lib/src/realtime/realtime_module.dart": {
+      "sha256": "7bc1fca81677f5e8d5fc53be8b83810aadf4590b5aa6cd42e7d16a628468d141",
+      "bytes": 17735
+    },
+    "lib/src/realtime/realtime_socket.dart": {
+      "sha256": "199d45fd0488bbe36ee8d903a2c8e252ea26c211d913050d1b6a538210b9df05",
+      "bytes": 13049
+    },
+    "lib/src/realtime/realtime_types.dart": {
+      "sha256": "abd28559367b4ab7c9aa176ca503cd19a0d626a739489ca5a0fa75abeb95974f",
+      "bytes": 13486
+    },
+    "lib/src/storage/storage.dart": {
+      "sha256": "8b9c22b8aae72c7546d9f03db77f0ed3b5309203c11a89162970aa07e299e2ff",
+      "bytes": 141
+    },
+    "lib/src/storage/storage_errors.dart": {
+      "sha256": "478e28db7527569037905f8b64ec1a74a7cff8ec8eba489842383732fb0a50b9",
+      "bytes": 5453
+    },
+    "lib/src/storage/storage_module.dart": {
+      "sha256": "d5ae1169bb2bc4999b6ac10fdd2aaffd1fecef039148ea464ee6f593a79572b6",
+      "bytes": 19626
+    },
+    "lib/src/storage/storage_types.dart": {
+      "sha256": "9b621f94e7007f4d86eb66f697c8c75b45591866abfac74992045468e4b0ccb0",
+      "bytes": 30096
+    },
+    "lib/src/types/common.dart": {
+      "sha256": "513f867e185b5b842b16163cce3b091bebfc97c1c329cf1ea5694b30fb605077",
+      "bytes": 7087
+    },
+    "lib/src/utils/mime.dart": {
+      "sha256": "6c52d4fc94b1a7d365bd4851ebebf03df6142c6336bd60ddd15eb12a2ec97cd4",
+      "bytes": 3560
+    },
+    "lib/src/utils/url.dart": {
+      "sha256": "f5a8e69902601c30e9164a4e512b7aa4bd0012f2deb7676d0015f8f1f66e90c1",
+      "bytes": 2053
+    },
+    "lib/superso_flutter_sdk.dart": {
+      "sha256": "fdb2cab7b7f98551adc2aa810155430e05bc28f3b3731690f5dffdc83a782b25",
+      "bytes": 8231
+    },
+    "pubspec.yaml": {
+      "sha256": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391",
+      "bytes": 1249
+    }
+  },
+  "cached_installed_tool_metadata": {
+    "Flutter_version": "3.38.5",
+    "Dart_version": "3.10.4",
+    "version_metadata_file": {
+      "path": "/opt/homebrew/share/flutter/bin/cache/flutter.version.json",
+      "sha256": "d7a750731cead19d1c5f931a5ca0a3a4dee1fb3829f3713465abd478b405537c"
+    },
+    "Dart_version_file_sha256": "3984285e92ba29f19a128d68785c8104705a588b5ec9bbc9a23efbe0c6efc37c",
+    "Dart_binary": {
+      "path": "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+      "bytes": 3812160,
+      "sha256": "49264c97764fac8b29b6b423eef5cc3a323b784555371316a8f8101aede8ef37"
+    },
+    "Flutter_tools_snapshot": {
+      "path": "/opt/homebrew/share/flutter/bin/cache/flutter_tools.snapshot",
+      "bytes": 44005200,
+      "sha256": "a5bd6a2421fc485ae7aaee029ce0a5b5d7de598dcfc76af2d8f81f06e9bb03dc"
+    },
+    "exact_unavailable_metadata_path": "bin/cache/artifacts/engine/darwin-arm64/flutter_tester",
+    "scope": "Read-only file/version identity only; no executable startup, no absence elsewhere or cache-completeness claim"
+  },
+  "proposals": {
+    "first_release": "Fresh bounded deterministic USTAR/gzip source archive, exact56lib+4rootmetadata, no Flutter/Dart startup",
+    "first_archive_excludes": [
+      "pubspec.lock",
+      "analysis_options.yaml",
+      "test",
+      "example",
+      ".dart_tool",
+      "build",
+      "platforms",
+      "globalcache",
+      "env/credentials",
+      "unrelatedsource"
+    ],
+    "later_client_inputs": [
+      "Exactfulllib",
+      "pubspec.yaml",
+      "pubspec.lock",
+      "analysis_options.yaml",
+      "LICENSE",
+      "README.md",
+      "CHANGELOG.md",
+      "ONLYtest/functions_test.dart"
+    ],
+    "client_mock_case_count": 9,
+    "new_archive_or_client_checks_executed": false
+  },
+  "functional_gates": [
+    "Installed immutable tool/startup/cache/no-globalreadwrite qualification",
+    "Root release exact public dependency cache trees; no reference following or wholecachecopy now",
+    "OwnedPUB_CACHE and reviewedstagepackageconfig rebasing, exact34-package closure",
+    "ActualHOME unchanged, safeotherenv/ownedTMPDIR, no credential/globalconfig reads",
+    "ClientrunnerIPC+outboundnetworkdeny profile qualified separately; Nodeprofile not automaticFlutterapproval",
+    "Confirm exacttargeted analyzer/no-fetch and fluttertest--no-pubCLIshape before commands",
+    "Explicit normalSDKMediaDartlibraryload permission; noMedia fixtures/plugins/addons/probes",
+    "Independent source/archive/tool/client evidence review; platform/serverruntime/publication separate"
+  ],
+  "not_performed": [
+    "Flutter/Dart startup/help/version/doctor/pub/analyze/test/build",
+    "Sourcecopy/archivecreation/extraction",
+    "Dependencycache/sourceURI following/globalconfig/secretreads",
+    "Network/API/device/browser/SDKpublish/heldwork"
+  ],
+  "review": "Root/independent plan review and exact source-archive release before execution; functional gates remain pending"
+}

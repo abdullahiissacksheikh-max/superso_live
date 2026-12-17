@@ -1,0 +1,47 @@
+# Candidate only — resumable uploads in JS and Flutter
+
+Use local or S3 buckets with a permitted MIME type and sufficient size and quota. Cloudinary requires its existing direct upload flow. The SDK property is `storage.uploads` in JS and Dart. The authenticated user owns the upload, or the originating API key for anonymous writes. Use that identity throughout. A project owner can list and inspect project uploads through the admin API. Admin mutations apply only to admin-originated sessions. Resume SDK sessions with the original identity.
+
+1. Call `create` with bucket ID, file name, MIME type, total size and requested chunk size. Use snake_case request keys in JS and camelCase named arguments in Dart. The server reserves the full size against ordinary and concurrent uploads. Respect the bucket file limit. There are at most 10,000 parts.
+2. Use the returned `chunk_size` (at most 2,097,152 bytes) even when you requested more. Call `putPart(id, index, bytes)` sequentially from zero with Uint8Array or Uint8List. Only the last part can be shorter. The HTTP payload is a JSON object with a standard base64 string in `data`.
+3. On interruption, call `status(id)` and resume at `uploaded_chunks` (Dart `uploadedChunks`). Repeating identical bytes at an acknowledged index is safe. A conflicting replay or a gap fails.
+4. Call `complete(id)` once all bytes are acknowledged. Retry after a lost response or temporary provider failure. Only a complete session returns a file ID. To abandon unfinished work, call `abort(id)` (terminal failed status). Expiry and abort release quota. The worker retries outstanding provider cleanup. Drain active files and cleanup intents before switching destinations.
+
+Use read scope for status and write scope plus storage.write for mutations. Use the returned signed download URL directly. Keep the URL private. Never log it.
+
+### JavaScript
+
+With a configured runtime client, a private bucket ID and a nonempty Uint8Array, keep the returned ID until successful completion. The same loop works after a restart when you have the ID and the same original bytes.
+
+```js
+const uploads = client.storage.uploads
+const { data: session } = await uploads.create({
+  bucket_id: bucketId, file_name: 'clip.bin', mime_type: 'application/octet-stream',
+  total_size: bytes.length, chunk_size: 1048576, metadata: { source: 'browser' }
+})
+const { data: state } = await uploads.status(session.id)
+for (let i = state.uploaded_chunks; i < state.total_chunks; i++) {
+  await uploads.putPart(session.id, i, bytes.slice(i * state.chunk_size, (i + 1) * state.chunk_size))
+}
+const { data: completed } = await uploads.complete(session.id)
+```
+
+### Flutter
+
+Use a Uint8List. Restore the saved ID for an interrupted upload and call status before continuing.
+
+```dart
+final uploads = client.storage.uploads;
+final session = (await uploads.create(
+  bucketId: bucketId, fileName: 'clip.bin', mimeType: 'application/octet-stream',
+  totalSize: bytes.length, chunkSize: 1048576, metadata: {'source': 'flutter'},
+)).data;
+final state = (await uploads.status(session.id)).data;
+for (var i = state.uploadedChunks; i < state.totalChunks; i++) {
+  final end = (i + 1) * state.chunkSize;
+  await uploads.putPart(session.id, i, bytes.sublist(i * state.chunkSize, end > bytes.length ? bytes.length : end));
+}
+final completed = (await uploads.complete(session.id)).data;
+```
+
+Progress is already expressed as a percentage. A complete session has a non-null file ID. Read the file with `storage.file.get` for its checksum, metadata object and list of tags. If a session is expired or failed, create another session. Never resume with different bytes.

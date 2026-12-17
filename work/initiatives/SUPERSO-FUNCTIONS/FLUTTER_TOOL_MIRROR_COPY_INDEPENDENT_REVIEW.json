@@ -1,0 +1,23 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T17:57:34.915200+00:00",
+  "decision": "SCOPED_FINITE_TOOL_DATA_COPY_PASS",
+  "regular_files_independently_hashed": 14958,
+  "exact_nonderived_fingerprints": 14957,
+  "derived_package_config_packages": 102,
+  "closed_symlinks": 5,
+  "extra_files": [
+    "MIRROR_READY.json"
+  ],
+  "all_evidence_hashes_current": true,
+  "private_owned_root": "0700",
+  "findings": [],
+  "scope": "Data/provenance only; no copied code executed",
+  "limitations": [
+    "No ACL/sameUID/hostile isolation or startup/architecture/client qualification",
+    "Profile/environment invocation corroborated from frozen launch records, not OS syscall tracing",
+    "Original public source config read only for declared field comparison; no original tool/Git process or user settings/credentials read",
+    "No atomic filesystem snapshot claim"
+  ],
+  "exact_declared_rootURI_mapping_checked": 102
+}

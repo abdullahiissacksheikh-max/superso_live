@@ -1,0 +1,56 @@
+{
+  "id": "IMP08-AUTH-SUBJECT-BROKER-SEAM",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval:root review of exactDOCONLYseam and current-key perimeter decision"
+  ],
+  "assigned_specialist": "result_delivery",
+  "scope": [
+    "DOCONLY exact existing broker Runtime fresh/replay/current actor seam mapping",
+    "Propose disjoint new adapter files, no shared source/action registration"
+  ],
+  "dependencies": [
+    "AUTH_SUBJECT_METADATA_DECISIONS.json",
+    "REVIEW-AUTH-SUBJECT-METADATA-DESIGN.md"
+  ],
+  "requirements": [
+    "Only real bound application user, caller mode, current tenant/project/key/account/policy; no fake owner/service subject",
+    "Exact {} input and id+nullable public_id<=512B; historical operation snapshot replay after current authorization; no credentials/contact/name/provider/rawmetadata",
+    "No current six-action allowlist/dispatcher/API/SDK/nativeassembly/W10 modification or provider calls"
+  ],
+  "acceptance": [
+    "Actual isolated SQL tests for native reader or exact concrete seam proposal as assigned",
+    "Independent security/source review; default failclosed; no unsupported sameTX claim",
+    "Use -vet=off and exact new allowlist; no affected source-bound/custody/vet requests"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/AUTH_SUBJECT_BROKER_SEAM.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/AUTH_SUBJECT_BROKER_SEAM_TASK.json"
+  ],
+  "implementation_evidence": [
+    {
+      "document": "work/initiatives/SUPERSO-FUNCTIONS/AUTH_SUBJECT_BROKER_SEAM.md",
+      "sha256": "ca5eb114f3c3ca36f8b7ff9988f170bc7b369425decfeff904ead5d4f65c0783",
+      "method": "Static allowedbroker/runtime+operations and rootexpanded nativeauth/apikeypolicy/authroute/middleware source mapping; sharednativeDTO communicated byauthor"
+    }
+  ],
+  "test_results": [
+    {
+      "scope": "ThisDOCONLYtask",
+      "result": "No tests executed; no vet/broad/affectedverification"
+    }
+  ],
+  "independent_reviewer": "Root design/source boundary review pending",
+  "blockers": [
+    "Rootexactsourceownershiprelease and privatecandidate grant/dispatcher test seam decision; currentcanonical6 stays unchanged",
+    "Rootprivate Runtime/currentCall/key+subjectSnapshot/readclosure/knownreplay helper release",
+    "Coordinatedcanonicalaction/grant allowlist remains six; noauthregistration",
+    "Native+adapter+runtime independentreview and laterstageacceptance"
+  ],
+  "next_action": "Awaitexactsharedsourceownership/privatecandidatepathapproval beforecode",
+  "updated_at": "2026-12-12T10:53:25.097802+00:00",
+  "checkpoint": "Rootapprovedreadhierarchy/networkcandidate-onlydeny and nativeReaderindependentreview51 reported. ExactnextwavefilelistreturnedbeforeGoedits; privateunregisteredcandidate vs global6gate decision pending.",
+  "network_read_decision_reference": "AUTH_SUBJECT_METADATA_DECISIONS.json; rootapprovedHasPermission(read)+denycurrentnonemptyIP/domainlists absentgenuineevidence"
+}

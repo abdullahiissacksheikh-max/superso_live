@@ -1,10 +1,12 @@
 import { HttpClient } from '../client/index.js';
+import { encodeSegment } from '../utils/url.js';
 import { ApiResponse } from '../types/index.js';
 import { toStorageQuery } from './client.js';
 import { UploadError, withStorageErrors } from './errors.js';
 import { IFileModule } from './interfaces.js';
 import { UploadableFile } from './multipart.js';
-import { ListFilesParams, UploadFileOptions } from './requests.js';
+import { CreateTokenOptions, ListFilesParams, UploadFileOptions } from './requests.js';
+import { StorageSignedToken } from './types.js';
 import { ListFilesResult, StorageActionResult } from './responses.js';
 import { StorageFile } from './types.js';
 import { UploadService } from './upload.js';
@@ -45,7 +47,7 @@ export class FileModule implements IFileModule {
   list(bucketId: string, params?: ListFilesParams): Promise<ApiResponse<ListFilesResult>> {
     return withStorageErrors(
       () =>
-        this.client.get<ListFilesResult>(`/storage/buckets/${encodeURIComponent(bucketId)}/files`, {
+        this.client.get<ListFilesResult>(`/storage/buckets/${encodeSegment(bucketId)}/files`, {
           query: toStorageQuery(params),
         }),
       UploadError
@@ -55,7 +57,7 @@ export class FileModule implements IFileModule {
   /** `GET /v1/storage/files/:fileId` (read scope) — docs/storage.md "File operations". */
   get(fileId: string): Promise<ApiResponse<StorageFile>> {
     return withStorageErrors(
-      () => this.client.get<StorageFile>(`/storage/files/${encodeURIComponent(fileId)}`),
+      () => this.client.get<StorageFile>(`/storage/files/${encodeSegment(fileId)}`),
       UploadError
     );
   }
@@ -63,7 +65,23 @@ export class FileModule implements IFileModule {
   /** `DELETE /v1/storage/files/:fileId` (write scope) — docs/storage.md "Delete file". Removes from both provider and database; broadcasts `file.deleted`. */
   delete(fileId: string): Promise<ApiResponse<StorageActionResult>> {
     return withStorageErrors(
-      () => this.client.delete<StorageActionResult>(`/storage/files/${encodeURIComponent(fileId)}`),
+      () => this.client.delete<StorageActionResult>(`/storage/files/${encodeSegment(fileId)}`),
+      UploadError
+    );
+  }
+
+  /**
+   * `POST /v1/storage/files/:fileId/tokens` (write scope) —
+   * Creates a time-limited signed-URL access token for a private file.
+   * Needs the `storage.manage` policy, which trusted server keys pass by default.
+   * Returns a `StorageSignedToken` including the signed URL.
+   */
+  createToken(fileId: string, options?: CreateTokenOptions): Promise<ApiResponse<StorageSignedToken>> {
+    const body: Record<string, unknown> = { expires_in: options?.expiresIn ?? 3600 };
+    if (options?.maxDownloads !== undefined) body['max_downloads'] = options.maxDownloads;
+    if (options?.ipWhitelist?.length) body['ip_whitelist'] = options.ipWhitelist;
+    return withStorageErrors(
+      () => this.client.post<StorageSignedToken>(`/storage/files/${encodeSegment(fileId)}/tokens`, body),
       UploadError
     );
   }

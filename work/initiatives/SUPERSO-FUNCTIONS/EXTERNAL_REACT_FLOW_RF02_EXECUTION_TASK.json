@@ -1,0 +1,46 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-RF02-EXECUTION",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    }
+  ],
+  "ownership": [
+    "NEW fresh .run/functions/react-current-artifact-* stage/control",
+    "EXTERNAL_REACT_FLOW_RF02_EXECUTION_TASK.json",
+    "EXTERNAL_REACT_FLOW_RF02_EXECUTION_RELEASE.json",
+    "EXTERNAL_REACT_FLOW_RF02_EXECUTION_EVIDENCE.json"
+  ],
+  "scope": "One root released exact21 actualSDK finite-mock workflow, fixture-only TS+Vite; no source edits, real services/browser/provider/tenant code/held checks",
+  "independent_reviewer": "root",
+  "acceptance": [
+    "Exact released source/helper/profile pins stable",
+    "Fresh exclusive stage/control",
+    "Five bounded profiled stages stop first failure",
+    "21pass0fail0skip before Vite",
+    "Source/tool/module/output ledgers frozen for independent review"
+  ],
+  "release_authority": "Parent /root NEW_TASK RF02 independent static PASS and one fresh21-case workflow release",
+  "run": ".run/functions/react-current-artifact-885293f19cab404a",
+  "control_run": ".run/functions/react-current-artifact-control-rf02-3jqh_8il",
+  "orchestrator_sha256": "e7b46e11c93c322cb6b1ea14ad4cf2c2a070974d6d489d07dbb6efb0301e9028",
+  "updated_at": "2026-12-12T18:50:22.372460+00:00",
+  "evidence": "EXTERNAL_REACT_FLOW_RF02_EXECUTION_EVIDENCE.json",
+  "next_action": "Independent root finite artifact/evidence review; preserve frozen run",
+  "final_summary": ".run/functions/react-current-artifact-control-rf02-3jqh_8il/final-summary.json",
+  "independent_review": "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

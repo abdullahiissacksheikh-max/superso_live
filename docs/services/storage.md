@@ -99,3 +99,5 @@ Historical results and gate rules: [testing](../engineering/testing.md).
 
 ## Change history
 See `git log -- backend/internal/modules/storage`. No per-service release history is recorded.
+
+On macOS, local downloads and Media segments use bounded reads through the Storage Engine to avoid the file descriptor fast path under sandbox restrictions. The normal stream owner closes the reader. Linux retains its existing transfer path. TestStorageEngineIntegration checks delivery and TestStorageDeliveryQualification decodes lease-authorized HLS through FFmpeg on loopback. Keep the sandbox enabled and suppress player diagnostics containing lease URLs.

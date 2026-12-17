@@ -1,5 +1,7 @@
 # Superso SDK 0.5.2 candidate skill addendum
 
+> Historical candidate guidance: this addendum predates the released OAuth handoff and SDK0.5.2. Its 501/disabled/unpublished descriptions are preserved history, not current instructions. Use [auth service](docs/services/auth.md), [release registry](releases/RELEASE_REGISTRY.md) and [current provider handover](AUTH_VNEXT_RELEASE_HANDOVER.md#live-provider-verification-still-open-after-release-34d0d57) for later evidence; this file does not update installed skills.
+
 This is a local release-review addendum for the two supplied v0.5.1 SDK skill archives. It does not alter the installed or archived skills and must not be published before backend rollout and owner review.
 
 ## Both official SDKs

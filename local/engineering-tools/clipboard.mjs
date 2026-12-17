@@ -18,7 +18,7 @@ export class MacOSSyntheticClipboard {
     if (!this.#initiated || this.#platform !== 'darwin' || !synthetic(value)) throw policyError('SYNTHETIC_MACOS_ONLY');
     const script = `ObjC.import('AppKit'); var p=$.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType($('${value}'), $.NSPasteboardTypeString); Number(p.changeCount);`;
     const { stdout } = await this.#execute('/usr/bin/osascript', ['-l', 'JavaScript', '-e', script], { timeout: 3000 });
-    const generation = Number(stdout.trim()); if (!Number.isSafeInteger(generation)) throw policyError('CLIPBOARD_WRITE_FAILED'); return generation;
+    const counter = stdout.trim(); const generation = Number(counter); if (!/^[0-9]+$/.test(counter) || !Number.isSafeInteger(generation)) throw policyError('CLIPBOARD_WRITE_FAILED'); return generation;
   }
   async clearIfOwned(generation) {
     if (!Number.isSafeInteger(generation) || generation < 0) throw policyError('INVALID_CLIPBOARD_GENERATION');

@@ -1,0 +1,96 @@
+{
+  "task": "IMP10-11-EXTERNAL-PREPARER-SAFETY",
+  "status": "corrected source freeze; independent review pending",
+  "source_sha256": {
+    "acceptance/functions-external/prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+    "acceptance/functions-external/README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+    "acceptance/functions-external/test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c"
+  },
+  "before_sha256": {
+    "prepare.py": "a1d0c27897994cfb00d67a201ed6f00892e42eb2680bc6ef15a2f0bce993169e",
+    "README.md": "0e198a7e593fe1b17325b53dfcb83a678c772e3a844ba39fa4220eb3f722d979"
+  },
+  "preserved_originals": ".run/functions/external-preparer-author-i28xfrat/before",
+  "author_verification": {
+    "command": [
+      "python3",
+      "-B",
+      "acceptance/functions-external/test_prepare.py",
+      "-v"
+    ],
+    "capture": ".run/functions/external-preparer-author-i28xfrat/author-tests-frozen.log",
+    "capture_sha256": "dc197e2fab77e142d4213afb0412a2a67b67a73b14533abf8e8c055f3f9e5fd0",
+    "exit": 0,
+    "tests": 21,
+    "failed": 0,
+    "skipped": 0,
+    "fixtures": "Only new tiny synthetic USTAR/gzip archives and self-owned temporary worktrees. Lowered boundary probes verify limit ordering; approved constants tested separately."
+  },
+  "behavior": [
+    "No import-time I/O/action; default dry-run validation creates nothing",
+    "Explicit prebuilt regular no-follow in-worktree archives, fresh direct-child output only",
+    "Compressed and expanded bounds before tar metadata parsing; strict single-gzip EOF and USTAR-only types/termination",
+    "Reject unsupported PAX/GNU/sparse/link/special/traversal/alias/collision forms",
+    "Strict package JSON and bounded scalar YAML identity; no code-trust/authentication inference",
+    "Preserve exact archives, sanitized modes, relative official SDK dependencies, deterministic manifest and success-only staging marker",
+    "No subprocess/network/build/install/Flutter create/dependency resolution/cleanup command"
+  ],
+  "limitations": [
+    "Real existing candidate archive compatibility has not been checked or extracted; unsupported format may require an explicit decision",
+    "No SDK/framework/browser/device/platform/live stage or published artifact verification",
+    "POSIX anchored/no-follow filesystem support required; unsupported platforms fail closed",
+    "Failure can retain a fresh incomplete output without an accepted marker; no old destination is reused",
+    "Package identity/hashes do not qualify untrusted code, registry trust, host isolation or activation"
+  ],
+  "review": "Root independent correction review/fresh reviewer cases required; no full platform gate advancement",
+  "restrictions": "All prior held scopes/outputs/tests/vet unchanged; no actual Home/npm/quarantine/addon/browser/worker/oracle/Auth/sourceguard operation",
+  "prior_freeze": {
+    "source": {
+      "acceptance/functions-external/prepare.py": "5cdf2512adce1a41944ef13e33ed982d4b93a418e2b186dacdd708f624cb0398",
+      "acceptance/functions-external/README.md": "a6bd9780e36f8f5f5d5f83788ba674d203265d8d4b7274113d857e14480087ab",
+      "acceptance/functions-external/test_prepare.py": "fc6382f6d8dfb1292c73a95a660295c9f76c0c7468040e7207eadc78dddb8a4b"
+    },
+    "evidence_sha256": "0cecfebc5be5621c9885d93153628f6f6256b23c547e5dc1f7c4ea3b7f7a1a79",
+    "directory": ".run/functions/external-preparer-author-i28xfrat/initial-freeze",
+    "author_21pass_capture": ".run/functions/external-preparer-author-i28xfrat/author-tests-frozen.log"
+  },
+  "corrections": {
+    "findings": [
+      "EP01",
+      "EP02"
+    ],
+    "root_evidence": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-EXTERNAL-PREPARER-INITIAL.json; original failing2 capture remains root-owned and unchanged",
+    "accurate_initial_observation": "Both negative cases were accepted and failed assertions; initial RecursionError narrative was corrected by root. No prior observed parser crash is claimed.",
+    "implemented": [
+      "Predecode iterative depth<=64/node<=40000 scan inside1MiB byte limit",
+      "Finite numeric parsing, <=1024-character numeric tokens, bounded numeric/parser failures",
+      "Iterative rejection of lone surrogate keys/values; valid scalar pairs accepted"
+    ],
+    "captures": [
+      {
+        "scope": "Author synthetic24 (includes original21)",
+        "capture": ".run/functions/external-preparer-author-i28xfrat/EP01-EP02-author.log",
+        "sha256": "ecae454a9edabd630294c0e9cd8c91446b5c52091f47a2b9aa88828a7b42c9b9",
+        "tests": 24,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "Author rerun of unchanged root2 regression fixtures",
+        "capture": ".run/functions/external-preparer-author-i28xfrat/EP01-EP02-unchanged-root.log",
+        "sha256": "cd211c7ced01db311df7986daa1596c90c9559007425c9aee7d2713425e9c0b0",
+        "tests": 2,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "root_fixture": {
+      "path": "acceptance/functions-external/test_prepare_root_review.py",
+      "sha256": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+      "unchanged": true
+    },
+    "qualification": "Only trusted synthetic pure JSON/archive/tmp fixtures. Author rerun of reviewer fixtures is not independent approval."
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "IMP13-PG-FIXTURE-OWNERSHIP-LEDGER",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    {
+      "status": "approval",
+      "decision": "Source/tests frozen for root independent review; no execution",
+      "at": "2026-12-12T19:53:08.555955+00:00"
+    },
+    "in-progress",
+    {
+      "status": "approval",
+      "at": "2026-12-12T20:11:37.865106+00:00",
+      "decision": "PG01 source/provider/pure-test correction frozen; no execution"
+    },
+    {
+      "status": "in-progress",
+      "decision": "Owner resumed PG02 Linux + PG03 separate OS birth/PG epoch source authoring only"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T03:51:06.095097+00:00",
+      "decision": "PG02 Linux and PG03 separate OS birth/PG epoch source/test authoring frozen; only standalone gofmt, no execution"
+    },
+    {
+      "status": "in-progress",
+      "decision": "PG04 strict selected-tools exact16.13 preflight beforecluster, sourceauthoring only"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T03:55:24.528702+00:00",
+      "decision": "PG04 strictsix-tool exact16.13 preflight frozen; source/testauthoring+gofmt only"
+    }
+  ],
+  "ownership": [
+    "backend/internal/modules/functions/migrations/testutil/cluster.go",
+    "NEW helper-only ownership_ledger_test.go",
+    "NEW .run/functions/pg-ledger-author-*",
+    "PG_FIXTURE_OWNERSHIP_LEDGER_TASK.json",
+    "PG_FIXTURE_OWNERSHIP_LEDGER_EVIDENCE.json",
+    "NEW backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/process_unsupported.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/process_linux.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/process_proc.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/process_identity_test.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/tool_versions.go",
+    "NEW backend/internal/modules/functions/migrations/testutil/tool_versions_test.go"
+  ],
+  "scope": "Optional explicit private0700 per-fixture ledger+nonce marker before initdb/pg_ctl; ownership-safe pre-start cleanup; no Go/PG test execution before independent review",
+  "independent_reviewer": "build_recovery",
+  "acceptance": [
+    "Preserve default New signature/callers and no ambientDSN fallback",
+    "Explicit opt-in private owned ledger dir; exact pinned PG16.13 tools",
+    "Durable exclusive initial identity before subprocess plus start-attempt event before pg_ctl",
+    "Parent/data/socket UID/dev/inode/nonce binding; no secrets/DSN in ledger",
+    "Stop cleanup registered before start; uncertain shutdown retains data",
+    "Synthetic helper-only tests authored and independent review before execution"
+  ],
+  "verification": "NOT_RUN except standalone ownedfilegofmt",
+  "work": ".run/functions/pg-ledger-author-dryi7ygg",
+  "before_sha256": "4ae2faeba6c9da08e0c011e14accafcd95ff12acbe97205c813e53bae31312cf",
+  "evidence": "PG_FIXTURE_OWNERSHIP_LEDGER_EVIDENCE.json",
+  "source_freeze": ".run/functions/pg04-author-md57461x/frozen-source.json",
+  "next_action": "Both source reviews passed. Execution requires separate module and platform gate resolution. No workaround or probe.",
+  "PG01": {
+    "finding": "Owned dirs/nonce alone did not bind PIDfile/process before signaling",
+    "preserved_before": ".run/functions/pg-ledger-author-dryi7ygg/PG01-before",
+    "provider_contract": ".run/functions/pg-ledger-author-dryi7ygg/PG01_PROVIDER_CONTRACT.md",
+    "PID_binding": "Max4096B owned0600 single-link regular nofollow/nonblocking PIDfile, exact PG16 owned data/socket/port/noTCP/ready, cached PID/start/inode check and postobservation reread",
+    "process_binding": "ExactPID UID first; kernel executable path next; argv only after both; exact start/UID/executable/fixed-D-k vector, metadata/path recheck; no argv persistence",
+    "stop_binding": "Validated receipt persisted before stop; -t10 plus12s context/1s WaitDelay/4KiB streams; unknown/error preserves; no raw postmaster PID kill",
+    "providers": [
+      "process_darwin_cgo.go darwin&&cgo systemlibproc",
+      "process_unsupported.go !darwin||!cgo deny startup; no fallback"
+    ],
+    "original12_methods_preserved": true,
+    "original9_bodies_byte_exact": true,
+    "authorized3_fixture_adaptations": [
+      "TestFixtureOwnershipLedgerUncertainStopPreservesEverything",
+      "TestFixtureOwnershipLedgerConfirmedStopAllowsOwnedRemoval",
+      "TestFixtureOwnershipLedgerRemainingPIDFilePreventsRemoval"
+    ],
+    "all_original_assertions_retained": "Static manual review; valid synthetic PID/provider setup, fake successful stop removes only synthetic PIDfile, stronger poststop callback assertion added",
+    "new_methods": 8,
+    "methods_authored": 20,
+    "executed": false,
+    "remaining": "No Go/CGo/ps/libproc/PG/provider execution. Module-boundary verification remains unresolved."
+  },
+  "PG02_PG03_work": ".run/functions/pg0203-author-y0362iur",
+  "PG02_PG03_proposal": ".run/functions/pg0203-author-y0362iur/PROPOSAL.json",
+  "PG04_work": ".run/functions/pg04-author-md57461x",
+  "PG04_proposal": ".run/functions/pg04-author-md57461x/PROPOSAL.json",
+  "updated_at": "2026-12-14T03:56:42.324794+00:00",
+  "current_static_review": [
+    "REVIEW-PG0203-STATIC.md",
+    "REVIEW-PG04-STATIC.md"
+  ]
+}

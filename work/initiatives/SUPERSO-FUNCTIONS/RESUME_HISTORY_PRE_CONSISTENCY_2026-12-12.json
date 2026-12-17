@@ -1,0 +1,247 @@
+{
+  "updated_at": "2026-12-12T11:36:56.633422+00:00",
+  "workspace": "/Users/abdullahi/Desktop/superso_functions",
+  "branch": "feature/superso-functions",
+  "git_head": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "committed": false,
+  "pushed": false,
+  "production_modified": false,
+  "published": false,
+  "captured_broad_candidate": {
+    "evidence": "CANDIDATE_REGRESSION_1988_METADATA_110.json",
+    "backend_pass": 1988,
+    "backend_skip": 1,
+    "metadata_checks": 110,
+    "source_unchanged": true,
+    "source_file_count": 1245,
+    "scope": "Independently reviewed frozen snapshot; disposable local API stages, not shared stages or later source proof",
+    "prior_evidence_preserved": [
+      "CANDIDATE_REGRESSION_1978_FAILED_2026-12-12.json",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ]
+  },
+  "latest_independent_slices": [
+    "REVIEW-APPLICATION-HTTP.md",
+    "REVIEW-BUILD-HTTP.md",
+    "REVIEW-BUILDER-ASSIGNMENT.md",
+    "REVIEW-BUILDPLANE.md",
+    "REVIEW-CATALOG.md",
+    "REVIEW-CIPHER-LOG-PIPELINE.md",
+    "REVIEW-DELETION.md",
+    "REVIEW-DEPLOYMENTS-HTTP.md",
+    "REVIEW-DEPLOYMENTS.md",
+    "REVIEW-EXECUTION-ADMISSION.md",
+    "REVIEW-FOUNDATIONS.md",
+    "REVIEW-FUNCTION-UPDATE.md",
+    "REVIEW-GATEWAY-RECONCILE.md",
+    "REVIEW-GATEWAY.md",
+    "REVIEW-GUEST-BRIDGE.md",
+    "REVIEW-GUEST-BUILDER.md",
+    "REVIEW-INPUT-ADMISSION.md",
+    "REVIEW-LOG-CLOSURE.md",
+    "REVIEW-LOG-HTTP.md",
+    "REVIEW-LOG-POLICY-CAPTURE.md",
+    "REVIEW-LOG-READERS.md",
+    "REVIEW-NATIVE-ACTIVATION.md",
+    "REVIEW-NATIVE-ANALYTICS.md",
+    "REVIEW-NATIVE-AUTH-UI.md",
+    "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+    "REVIEW-NATIVE-CIPHER-INPUT.md",
+    "REVIEW-NATIVE-CIPHER-LOGS.md",
+    "REVIEW-NATIVE-INTEGRATION.md",
+    "REVIEW-NATIVE-RESULTS.md",
+    "REVIEW-OFFLINE-NATIVE-POLICY.md",
+    "REVIEW-OWNER-EXECUTION.md",
+    "REVIEW-OWNER-RETRY.md",
+    "REVIEW-PERSISTENCE-FENCE.md",
+    "REVIEW-PRIVATE-ADAPTERS.md",
+    "REVIEW-PRIVATE-MODES-BRIDGE.md",
+    "REVIEW-PRIVATE-OBJECT-TRANSFER.md",
+    "REVIEW-PRIVATE-TRANSPORT.md",
+    "REVIEW-QUOTAS.md",
+    "REVIEW-READINESS-ENGINE.md",
+    "REVIEW-RETENTION.md",
+    "REVIEW-RUNTIME-VALIDATION.md",
+    "REVIEW-SOURCE-SCAN.md",
+    "REVIEW-STAGE-HARNESS.md",
+    "REVIEW-SUPERVISOR-RESOURCES.md",
+    "REVIEW-SUPERVISOR.md",
+    "REVIEW-SYNC-WAITER.md",
+    "REVIEW-TRIGGERS-HTTP.md",
+    "REVIEW-TRIGGERS.md",
+    "REVIEW-USAGE-ROLLUPS.md",
+    "REVIEW-W03-APPEND.md",
+    "REVIEW-W11-ASSIGNED-SECRETS.md",
+    "REVIEW-WORKER-ENGINE.md",
+    "REVIEW-WORKER-RATE.md",
+    "REVIEW-CANDIDATE-1988-110.md",
+    "REVIEW-VERSION-SIGNED-IDENTITY.md",
+    "REVIEW-VERSION-IDENTITY-REGISTRATION.md",
+    "REVIEW-NATIVE-TRIGGER-ADMISSION.md"
+  ],
+  "active_reviews": {
+    "root": "StorageST01authorcorrected22racePASS;QAindependentreviewactive. BrowserBRC01staticcleanupfindingauthorcorrecting. TriggerTNI01scopedreviewpassed.",
+    "build_recovery": "BRC01ownedbrowserprocessgroupcleanupcorrection; no realbrowserretry; laterRealtimeacceptanceproposal beforecode",
+    "result_delivery": "ActualW10resolverapprovedauthorwork; narrowcheckedauthorityhelper authorized; no nativeassemblyfiles",
+    "qa_recovery": "SeparateStorageST01correction independentreview+originalDBbrokercompat; affectednativeassemblyreview remainsblocked"
+  },
+  "source_owners": {
+    "root": "Storage newnative model/repo/service/broker+runtimeoptionaldispatch+operationreplaycap andcustody/storage_metadata_pipeline_test.go; currentlyfrozenST01forQA; statusregisters",
+    "build_recovery": "stageharness+newbrowserrunner/contracttests BRC01 correction; Realtimeproposal docs only pendingdesignapproval",
+    "result_delivery": "newcustody/assignments*, workerengine/assignment_scope*+proof.go, narrowcustody_authority checkedhelper, managementneutralTXconfigreader",
+    "qa_recovery": "Storage reviewerfixture+report; no nativeassemblyfiles/tests"
+  },
+  "must_not_do": [
+    "access other worktree uncommitted files/processes/config",
+    "execute guest adapter or tenant source on Mac/Production",
+    "silently use containers as public hostile isolation",
+    "apply shared/Production migrations",
+    "publish/push-trigger releases",
+    "mark skipped/mocked/unexecuted runtime gates passed"
+  ],
+  "next_root_actions": [
+    "CollectStorageST01independentcorrectionreview; preservefailedcapture",
+    "ReviewBRC01browsergroupcleanup correction; actualbrowserOSqualificationunverified",
+    "Complete actualW10nativeassignment resolver andprivateproofdelivery software withindependentreview",
+    "ApproveboundednativeRealtimeacceptance design andimplementwithoutnativeassemblyactivation",
+    "Freezealllatestsource andrun freshfullregression/ownedlocalstage checks withnewretainedoutcomemetadata",
+    "SharedrealDevelopment/Staging/programmableintegration/Firecracker/release gates remainopen; no restrictedreviewretry"
+  ],
+  "genuine_runtime_blocker": "No separately isolated authorized qualified Linux/KVM host. Current Contabo VPS retained this month, no nested virtualization; no more investigation/purchase/Production changes authorized.",
+  "full_platform_done": false,
+  "last_root_checks": {
+    "log_reader_core": "63 independent racecases+vet afterLR01/02/03; registered007 candidate",
+    "native_log_http_author": "10racecases, sourcefrozenpendingSDKreview",
+    "private_adapters": "37independentraces+vet/staticcompiles, PA01/02corrected",
+    "tracked_git_diff_check": "passed; untracked source not covered",
+    "power_recovery": "10cancelcachealiascases+5v3reviewerfixturecasespassed; currentclaimboundreviewpending",
+    "trigger_affected_regression": "340raceevents+10TNI01targetedrefresh;0fail/skip;vet3;corrected9hashesmatched;scopedreviewpassed;actualproviders/events/runtimeopen",
+    "version010": "Independent16functional persistence/rollback +38separateintegrationraceevents andvetpassed",
+    "storage": "15fullbrokerregression+8nativeSQL/AESauthorcases; ST01independentreviewfoundpostcipherbucketmutation; sameTXguard+DBbindingcorrection22authorracepasses,awaitingreview",
+    "browser": "8puretestmethods+syntax passed; realChromelaunchOS_PERMISSION,exactsubcauseUNKNOWN,0cases;no retry orweakening. BRC01descendantcleanup correctionpending"
+  },
+  "active_tool_sessions": {},
+  "closure_limits": "Earlier76 scoped logclosure checks independentreviewpassed; actualfinaldrain provider remains absent, no runtime delivery claim.",
+  "next_actions": [
+    "Read latest handover plus detailed child records before newwork. All current authorfilesheld; no hidden result retrieval or blocked request reassignment.",
+    "Maintain separation: Authcandidatecomponent82, reader51functional, H01mapper49, TD01pure6, TD02SQL4, PGlocale3 are bounded evidence\u2014not wholeplatform/Runtime/sharedstage proof.",
+    "Do notcreate/run heldoriginalclaim/cipherbridge, broaden testselector overblockedcustody/source cases, retryheldvet orcollectwithheldoutputviaanotherroute.",
+    "M21/globalParseAction/ValidWireCall/six publicactions unchanged; privatecandidate is not ordinarySDK/worker/managementavailability.",
+    "All17whole tasks/126fullspecs andrealDevelopment/Staging/KVM/browser/Media/programmaticintegration/dualSDK/Productionrelease remainopen."
+  ],
+  "fresh_sdk_ui_regression": "SDK_UI_REGRESSION_CURRENT.json:194npm,310Flutter,21ReactfixturechecksPASS; initialisolatednpmoutpath caused2skips correctedlayout then194no skips",
+  "remaining_software_gates": [
+    "Actual originallease-bound W10 assignment SQL/cipher consumer +private retainedsignedproof delivery",
+    "Real keycustody/hostattestation/gatewayphysicalquota/orphanreference/reconciler providers and workerbootstrap/daemon",
+    "NativeFirecrackerlauncher/currentimages/toolchaincache qualification on separateauthorizedhost",
+    "Native finaldrain/secret-awarestreamredaction/physicalmetering and scheduleroperational integration",
+    "Nativebroker Realtime/Storage firstrelease actions and laterAuth/Media/Notification/Payment/AI adapters",
+    "Schedule native admission TNI01 review correction; H01 nativeadmission/event mapping/service+database transactionalproducers",
+    "Project drain/purge batching and actual operational restore integration",
+    "Actual dashboardbrowser/20workflows\u00d77states andexternalSDK realuserlogin/platformacceptance/officialskills",
+    "Programmaticworkstream integration andreal shared Development/Staging acceptance",
+    "126completecanonicalgates/17wholeimplementation tasks remainopen"
+  ],
+  "recovery_record": "POWER_RECOVERY_2026-12-12.json",
+  "verification_restriction": {
+    "verification": "UNRESOLVED",
+    "lifecycle_status": "blocked",
+    "owner_reported_terminal_message": "This content can't be shown",
+    "affected_command_or_test": "unknown to owner and not identifiable in saved canonical checkpoint",
+    "no_bypass": true,
+    "action": "Do not reproduce, bypass, reconstruct hidden content or infer approval. Continue explicitly permitted independent implementation and defensive verification."
+  },
+  "security_restriction_current": {
+    "status": "UNRESOLVED",
+    "owner_reported_message": "This content can't be shown",
+    "affected_verification": "UNKNOWN; neither owner nor checkpoint identifies it",
+    "action": "No retry, bypass or reconstruction; continue separately permitted defensive software/tests/review",
+    "owner_latest_clarification": "Current conversation following power recovery"
+  },
+  "active_command": {
+    "status": "completed",
+    "tool_session": 76814,
+    "work": ".run/functions/combined-recovery-corrected-917xhbdh",
+    "source_files": 1245,
+    "source_freeze": "released after independent evidence review; subsequent changes require new verification",
+    "evidence": "CANDIDATE_REGRESSION_1988_METADATA_110.json",
+    "prior_failed": "CANDIDATE_REGRESSION_1978_FAILED_2026-12-12.json",
+    "resume": "Do not poll closed tool session or restart completed capture."
+  },
+  "additional_verification_restrictions": [
+    {
+      "status": "UNRESOLVED",
+      "lifecycle_status": "blocked",
+      "scope": "nativeassembly independent verification",
+      "exact_triggering_operation": "UNKNOWN; review turn stopped by cybersecurity filter",
+      "observed_message": "This content was flagged for possible cybersecurity risk.",
+      "reviewer": "qa_recovery",
+      "action": "No retry, rephrase, reassignment, reconstruction or pending hypothesis investigation. NA01 author correction retained; independent approval not obtained. Continue separate permitted tasks.",
+      "updated_at": "2026-12-12T07:24:51.269242+00:00"
+    }
+  ],
+  "current_capture": {
+    "session": 81135,
+    "pointer": ".run/functions/CURRENT_COMBINED_CAPTURE.json",
+    "work": ".run/functions/permitted-current-7wq8em7s",
+    "status": "COMPLETED independently reviewed; archived exact permitted source; no running command",
+    "restriction": "nativeassembly explicitly excluded; whole backend unresolved",
+    "evidence": "PERMITTED_CANDIDATE_2223_110.json"
+  },
+  "source_freeze": "Private Auth candidate13Go files frozen at .run/functions/auth-subject-runtime-frozen-source.json; independent COMPONENT review active, not full originalclaim/cipher proof.",
+  "npm_prefix_incident": {
+    "targeted_correction": "Four conclusively new package roots quarantined with verified backup; three preexisting manifests untouched.",
+    "evidence": "NPM_PREFIX_INCIDENT.json",
+    "remaining": "Unknown preinstall manifest baseline unresolved."
+  },
+  "current_sdk_checks": {
+    "npm": {
+      "status": "completed;194distinct local unitcases passed across192+2parity followup",
+      "evidence": "SDK_NPM_RECOVERY_REGRESSION.json",
+      "independent_review": "qa_recovery active"
+    },
+    "flutter": {
+      "status": "Completed299local unitcases/zero skip/fail; analyzer0errors/0warnings/82infos; initialfixturemissinggraphcrashpreserved",
+      "evidence": "SDK_FLUTTER_RECOVERY_REGRESSION.json",
+      "independent_review": "pending"
+    }
+  },
+  "current_ownership": {
+    "root": "Status/integration; no running owned command; all boundaries preserved",
+    "result_delivery": "Authcandidate13source frozen/component82independentpasses, fullRuntimeblocked; triggerproof13frozen withfinalSourceguardunverified/011unregistered",
+    "build_recovery": "AuthnativeReader functional51independentpasses/currentvetblocked; H01secretAuth47author/currentindependentcollection+vetblocked; sourceheld",
+    "qa_recovery": "Component82/source review complete; all scoped reports saved; no authorcodewrites"
+  },
+  "active_commands": {
+    "root_running": [],
+    "uncollected_exited_root": [
+      {
+        "session": 35647,
+        "operation": "Context7 PUBLIC source query result collection",
+        "status": "UNVERIFIED; poll aborted before dispatch; no alternate retrieval/retry"
+      }
+    ],
+    "unresolved_independent_collection": [
+      {
+        "session": 21954,
+        "operation": "NEW auth-only independent selected test result",
+        "status": "Unknown; no retry/alternate collection"
+      }
+    ]
+  },
+  "child_task_records": [
+    "H01_EVENT_INPUT_TASK.json",
+    "H01_SECRET_AUTH_TASK.json",
+    "PG_FIXTURE_LOCALE_TASK.json",
+    "AUTH_SUBJECT_NATIVE_TASK.json",
+    "AUTH_SUBJECT_RUNTIME_TASK.json",
+    "AUTH_SUBJECT_METADATA_DECISIONS.json"
+  ],
+  "toolkit_v2": "TOOLKIT_V2_DISCOVERY.json; CLIverified/no index/config/browser/MCP restart; publiclibraryresolution worked, exactpublicsource outputcollectionunverified",
+  "verification_boundaries": "Latest work/HANDOVER.md and REVIEW-H01-SECRET-AUTH.md preserve exact observed aborts/unknown reasons; no hidden content reconstructed, no skipped tests converted to pass",
+  "additional_boundary_records": [
+    "AUTH_CANDIDATE_DISPATCH_BOUNDARY.json",
+    "AUTH_SUBJECT_NATIVE_VET_GAP.json",
+    "REVIEW-H01-SECRET-AUTH.md"
+  ]
+}

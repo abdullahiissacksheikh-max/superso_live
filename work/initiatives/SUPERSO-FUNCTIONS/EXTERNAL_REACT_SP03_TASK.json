@@ -1,0 +1,41 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-SP03",
+  "status": "done",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T09:03:41.369621+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T09:03:41.369621+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T09:03:41.369621+00:00"
+    ],
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-14T09:06:33.069591+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-14T09:06:33.069591+00:00"
+    }
+  ],
+  "scope": "Current archived SDK and previously reviewed application, local TypeScript, finite mocked transport and Vite only.",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-sp03-helper-ty8p2tj4",
+  "pins": {
+    "approved-manifest.json": "6355d3955d8646384cb1175d4a68bdfe06d373c3a4dfc98a862e3169ee9cd3d7",
+    "assemble.py": "9825c33588877e74db99c02821440a40f651e26d8fe9da323e9c98713375e3de",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    "test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8"
+  },
+  "testing": "Fresh isolated stage created. All five children exited successfully; 23 mock tests, checked resolver graph and Vite build, with independent saved evidence audit.",
+  "control_run": "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-sp03-control-xznrevjh",
+  "run": ".run/functions/react-current-artifact-sp03-xznrevjh",
+  "evidence": "EXTERNAL_REACT_SP03_EVIDENCE.json",
+  "review": "REVIEW-REACT-SP03-EXECUTION.md"
+}

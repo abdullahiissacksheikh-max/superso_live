@@ -1,0 +1,143 @@
+name: Superso candidate qualification
+on:
+  workflow_dispatch:
+    inputs:
+      fixture_signature:
+        required: true
+        type: string
+      flutter_signature:
+        required: true
+        type: string
+      migration_signature:
+        required: true
+        type: string
+      candidate:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: superso-qualification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Reject exposed secrets
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/leaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/leaks.tar.gz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/leaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner .
+      - name: Require exact dispatched revision
+        env:
+          REV: ${{ inputs.candidate }}
+        run: |
+          test "$REV" = "$GITHUB_SHA"
+          test "$GITHUB_REF_PROTECTED" = true
+      - name: Offline release control regressions
+        run: python3 -B ci/test_qualification.py
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.26.12'
+          cache: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.24.0'
+      - name: Backend
+        env:
+          REVIEW_KEY: ${{ vars.QUALIFICATION_PUBLIC_KEY }}
+          FIXTURES: ${{ inputs.fixture_signature }}
+          ROLE_SPEC_B64: ${{ vars.QUALIFICATION_ROLE_SPEC_B64 }}
+          ROLE_SPEC_SHA256: ${{ vars.QUALIFICATION_ROLE_SPEC_SHA256 }}
+          SUPERSO_CATALOG_DRILL: "1"
+        working-directory: backend
+        run: |
+          echo "$REVIEW_KEY" > "$RUNNER_TEMP/reviewer.pem"
+          echo "$FIXTURES" | base64 -d > "$RUNNER_TEMP/fixtures.sig"
+          pg_bin="$(pg_config --bindir)"
+          export PATH="$pg_bin:$PATH"
+          go mod verify
+          go build ./...
+          go vet ./...
+          go test -count=1 -json ./... > "$RUNNER_TEMP/tests.jsonl"
+          python3 ../ci/qualification.py tests "$RUNNER_TEMP/tests.jsonl" "$GITHUB_SHA" "$RUNNER_TEMP/reviewer.pem" "$RUNNER_TEMP/fixtures.sig"
+          mkdir -p ../bundle
+          for command in cmd/*; do
+            test -d "$command"
+            if [ "$command" = cmd/functions-fixture ]; then continue; fi
+            go build -trimpath -o "../bundle/${command##*/}" "./$command"
+          done
+          printf '%s' "$ROLE_SPEC_B64" | base64 -d > "$RUNNER_TEMP/roles.json"
+          python3 -I ../deploy/functions/systemd/render.py "$RUNNER_TEMP/roles.json" "$ROLE_SPEC_SHA256" ../bundle ../bundle/units
+          cp ../deploy/production/*.service ../bundle/units/
+      - name: Dashboard
+        working-directory: frontend
+        run: |
+          npm ci
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit esbuild@0.28.2 jsdom@29.1.1
+          export UI_TOOLS="$RUNNER_TEMP/ui/node_modules"
+          mapfile -t suites < <(find tests -name 'run*tests.mjs' | sort)
+          test "${#suites[@]}" -ge 10
+          for suite in "${suites[@]}"; do node "$suite"; done
+          node --experimental-strip-types --test tests/notification/queue.test.mjs
+          npm run build
+          cp -R dist ../bundle/dashboard
+      - name: Install pinned Flutter from reviewed archive
+        env:
+          SDK_URL: ${{ vars.FLUTTER_ARCHIVE_URL }}
+          SDK_SHA: ${{ vars.FLUTTER_ARCHIVE_SHA256 }}
+        run: |
+          [[ "$SDK_URL" == https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/* ]]
+          [[ "$SDK_SHA" =~ ^[a-f0-9]{64}$ ]]
+          curl -fsS "$SDK_URL" -o "$RUNNER_TEMP/flutter.tar.xz"
+          echo "$SDK_SHA  $RUNNER_TEMP/flutter.tar.xz" | sha256sum -c
+          tar -xJf "$RUNNER_TEMP/flutter.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Flutter contracts
+        working-directory: superso_flutter_sdk
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: JS contracts
+        working-directory: supersosdk
+        run: |
+          npm ci
+          npm test
+      - name: Require signed Flutter and disposable migration receipts
+        env:
+          REVIEW_KEY: ${{ vars.QUALIFICATION_PUBLIC_KEY }}
+          SIG_FLUTTER: ${{ inputs.flutter_signature }}
+          SIG_MIGRATIONS: ${{ inputs.migration_signature }}
+        run: |
+          export RECEIPTS="$RUNNER_TEMP" REVIEWER_PUBLIC_KEY="$RUNNER_TEMP/review.pem"
+          echo "$REVIEW_KEY" > "$REVIEWER_PUBLIC_KEY"
+          echo "$SIG_FLUTTER" | base64 -d > "$RECEIPTS/$GITHUB_SHA.flutter.sig"
+          echo "$SIG_MIGRATIONS" | base64 -d > "$RECEIPTS/$GITHUB_SHA.migrations.sig"
+          bash ci/verify-receipt flutter "$GITHUB_SHA"
+          bash ci/verify-receipt migrations "$GITHUB_SHA"
+      - name: Package exact revision
+        run: |
+          echo "$GITHUB_SHA" >bundle/REVISION
+          test -z "$(find bundle ! -type f ! -type d -print -quit)"
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner bundle
+          python3 ci/qualification.py pack bundle "$GITHUB_SHA"
+          sha256sum release.tar.gz >release.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        id: artifact
+        with:
+          name: quarantine-superso-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            release.tar.gz
+            release.sha256
+            provenance.txt
+          if-no-files-found: error
+          retention-days: 14
+    outputs:
+      artifact: ${{ steps.artifact.outputs.artifact-id }}

@@ -1,0 +1,26 @@
+{
+  "id": "ACT-SW01-NATIVE-CONTROL-BINDING",
+  "status": "approval",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:46:49.741985+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:46:49.741985+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T15:50:08.286935+00:00"
+    ]
+  ],
+  "scope": "New workerbootstrap control assembly and synthetic tests. Bind existing native SQL and AES custody to private worker control; caller supplies protected credentials and real policy dependencies. No live services.",
+  "source": {
+    "backend/internal/modules/functions/workerbootstrap/control.go": "32c7671be96067f732522d1d37913a36abe20f00b5d66fa8a6aa542097a8a22c",
+    "backend/internal/modules/functions/workerbootstrap/control_test.go": "63165c36b5450dcd413d31f9c97a6a7270472bda80bbb676379dbc7cf4e33e16"
+  },
+  "updated_at": "2026-12-14T15:50:08.286935+00:00",
+  "verification": "Pinned standalone gofmt only. Go test/compile and actual PostgreSQL and worker execution unrun.",
+  "independent_review": "REVIEW-WORKER-NATIVE-CONTROL.md"
+}

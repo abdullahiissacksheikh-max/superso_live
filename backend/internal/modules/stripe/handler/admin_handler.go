@@ -96,7 +96,7 @@ func (h *AdminStripeHandler) CheckGatewayHealth(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	health, err := h.svc.CheckGatewayHealth(c.Context(), pid)
+	health, err := h.svc.CheckGatewayHealth(c.UserContext(), pid)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -117,7 +117,7 @@ func (h *AdminStripeHandler) SaveGateway(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	gw, err := h.svc.SaveGateway(c.Context(), pid, req)
+	gw, err := h.svc.SaveGateway(c.UserContext(), pid, req)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -132,7 +132,7 @@ func (h *AdminStripeHandler) GetGateway(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	gw, err := h.svc.GetGateway(c.Context(), pid)
+	gw, err := h.svc.GetGateway(c.UserContext(), pid)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -154,7 +154,7 @@ func (h *AdminStripeHandler) UpdateGatewayStatus(c *fiber.Ctx) error {
 	if req.Status != "active" && req.Status != "inactive" {
 		return response.Error(c, fiber.StatusBadRequest, "status must be 'active' or 'inactive'")
 	}
-	if err := h.svc.UpdateGatewayStatus(c.Context(), pid, req.Status); err != nil {
+	if err := h.svc.UpdateGatewayStatus(c.UserContext(), pid, req.Status); err != nil {
 		return mapAdminErr(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "Stripe gateway status updated", nil)
@@ -171,7 +171,7 @@ func (h *AdminStripeHandler) ListPaymentIntents(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := adminPagination(c)
-	pis, err := h.svc.ListPaymentIntents(c.Context(), pid, limit, offset)
+	pis, err := h.svc.ListPaymentIntents(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -190,7 +190,7 @@ func (h *AdminStripeHandler) GetPaymentIntent(c *fiber.Ctx) error {
 	if piID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "payment intent id is required")
 	}
-	pi, err := h.svc.GetPaymentIntent(c.Context(), pid, piID)
+	pi, err := h.svc.GetPaymentIntent(c.UserContext(), pid, piID)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -208,7 +208,7 @@ func (h *AdminStripeHandler) ListCustomers(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := adminPagination(c)
-	customers, err := h.svc.ListCustomers(c.Context(), pid, limit, offset)
+	customers, err := h.svc.ListCustomers(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -227,7 +227,7 @@ func (h *AdminStripeHandler) GetCustomer(c *fiber.Ctx) error {
 	if customerID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "customer id is required")
 	}
-	customer, err := h.svc.GetCustomer(c.Context(), pid, customerID)
+	customer, err := h.svc.GetCustomer(c.UserContext(), pid, customerID)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -245,7 +245,7 @@ func (h *AdminStripeHandler) ListSetupIntents(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := adminPagination(c)
-	sis, err := h.svc.ListSetupIntents(c.Context(), pid, limit, offset)
+	sis, err := h.svc.ListSetupIntents(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -264,7 +264,7 @@ func (h *AdminStripeHandler) GetSetupIntent(c *fiber.Ctx) error {
 	if siID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "setup intent id is required")
 	}
-	si, err := h.svc.GetSetupIntent(c.Context(), pid, siID)
+	si, err := h.svc.GetSetupIntent(c.UserContext(), pid, siID)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -282,7 +282,7 @@ func (h *AdminStripeHandler) ListCheckoutSessions(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := adminPagination(c)
-	sessions, err := h.svc.ListCheckoutSessions(c.Context(), pid, limit, offset)
+	sessions, err := h.svc.ListCheckoutSessions(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -301,7 +301,7 @@ func (h *AdminStripeHandler) GetCheckoutSession(c *fiber.Ctx) error {
 	if csID == "" {
 		return response.Error(c, fiber.StatusBadRequest, "checkout session id is required")
 	}
-	cs, err := h.svc.GetCheckoutSession(c.Context(), pid, csID)
+	cs, err := h.svc.GetCheckoutSession(c.UserContext(), pid, csID)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}
@@ -319,7 +319,7 @@ func (h *AdminStripeHandler) ListRefunds(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := adminPagination(c)
-	refunds, err := h.svc.ListRefunds(c.Context(), pid, limit, offset)
+	refunds, err := h.svc.ListRefunds(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return mapAdminErr(c, err)
 	}

@@ -1,0 +1,178 @@
+{
+  "id": "A01-ACCEPTANCE-METADATA-TOOL",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval:18unittests+currentmetadata-onlycheck; root independentreview pending",
+    "in-progress: root AM01/AM02; QA readcomplete received before source release",
+    "approval: AM01/AM02/AM03 authorcorrections refrozen;27exactmethods inclunchanged reviewerfixtures pass; independentrefresh pending",
+    "in-progress: rootAM01 clarification approval->blocked; soleblockedresume remainsin-progress",
+    "approval: finalAM01approval-blocked clarification+AM02/AM03 frozen;27exactmethods+CLIgreen, independentcorrectionrefresh pending",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:43:24.161391+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "corrected27pureunittestmethods+seveninputCLI andtooldocreview"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:43:24.161391+00:00",
+      "scope": "Corrected metadata-only tool/API, tests, canonicaltoolinventory andindependentreviewintegrated; no parent/spec gates promoted"
+    }
+  ],
+  "author": "build_recovery",
+  "scope": [
+    "NEW local/engineering-tools/functions_acceptance_metadata.py",
+    "NEW local/engineering-tools/tests/test_functions_acceptance_metadata.py",
+    "own task/evidence only"
+  ],
+  "acceptance": [
+    "Exact authoritative17task/126spec/79endpoint IDs and classification partitions",
+    "Lifecycle/scoped-vs-full metadata consistency, safe reference/source-register declarations",
+    "Seven explicit JSON inputs only; nofollow bounded regularfiles, strict duplicate/UTF8/finite/depth/number rejection",
+    "Deterministic safe-ID/reason reports and pure function interface forA02",
+    "Synthetic temp metadata tests + actual current metadata check; no acceptance inference or payload/ref traversal"
+  ],
+  "dependencies": [
+    "Root approved exactseven input files and purevalidate_bundle API",
+    "Canonical inventories + live execution/endpoint registers + actionability snapshot"
+  ],
+  "restrictions": [
+    "No product/source/archive/heldoutput/secret reference reads",
+    "No subprocess/network/PG/API/install/index/provider/MCP action bytool",
+    "No automatic evidence traversal/stat/hash or historicalregister rewrite"
+  ],
+  "updated_at": "2026-12-12T12:43:24.161391+00:00",
+  "modified_files": [
+    "local/engineering-tools/functions_acceptance_metadata.py",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py",
+    "work/initiatives/SUPERSO-FUNCTIONS/ACCEPTANCE_METADATA_TOOL_EVIDENCE.json"
+  ],
+  "source_sha256": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "57b60057bd77c122b0697bf1eaf6d0a1aa1fe22de1c2927ab6d73d46f36cb9f2",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "fa29b3a78e4c6fe1054fbc29536624f921d293252b41510a082fdac9a2ba3aba"
+  },
+  "test_results": [
+    {
+      "unit_methods": 18,
+      "failure": 0,
+      "error": 0,
+      "exit": 0,
+      "current_metadata": {
+        "metadata_valid": true,
+        "product_acceptance_inferred": false,
+        "acceptance_incomplete": true,
+        "snapshot_current": true,
+        "snapshot_date": "2026-12-12T12:08:38.041950+00:00",
+        "record_counts": {
+          "endpoints": 79,
+          "specifications": 126,
+          "tasks": 17
+        },
+        "issues": {
+          "UNSAFE_REFERENCE_TO_FOLLOW": 16
+        },
+        "cli_exit": 0,
+        "source_unchanged_during_unit_and_cli": true
+      }
+    },
+    {
+      "suites": {
+        "author": {
+          "methods": 22,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        },
+        "root": {
+          "methods": 2,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        },
+        "qa": {
+          "methods": 3,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        }
+      },
+      "real_current_metadata": {
+        "metadata_valid": true,
+        "product_acceptance_inferred": false,
+        "acceptance_incomplete": true,
+        "snapshot_current": true,
+        "snapshot_date": "2026-12-12T12:08:38.041950+00:00",
+        "record_counts": {
+          "endpoints": 79,
+          "specifications": 126,
+          "tasks": 17
+        },
+        "diagnostics": {
+          "UNSAFE_REFERENCE_TO_FOLLOW": 16
+        },
+        "cli_exit": 0,
+        "source_unchanged": true
+      },
+      "capture_prefix": ".run/functions/acceptance-metadata-author/AM01-AM03-",
+      "reviewer_files_unchanged": true
+    },
+    {
+      "suites": {
+        "author": {
+          "methods": 22,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        },
+        "root": {
+          "methods": 2,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        },
+        "qa": {
+          "methods": 3,
+          "failures": 0,
+          "errors": 0,
+          "skips": 0,
+          "passed": true
+        }
+      },
+      "real_current_metadata": {
+        "metadata_valid": true,
+        "acceptance_incomplete": true,
+        "product_acceptance_inferred": false,
+        "snapshot_current": true,
+        "snapshot_date": "2026-12-12T12:08:38.041950+00:00",
+        "record_counts": {
+          "endpoints": 79,
+          "specifications": 126,
+          "tasks": 17
+        },
+        "diagnostics": {
+          "UNSAFE_REFERENCE_TO_FOLLOW": 16
+        },
+        "cli_exit": 0,
+        "source_unchanged": true
+      },
+      "capture_prefix": ".run/functions/acceptance-metadata-author/AM-final-",
+      "reviewer_files_unchanged": true
+    }
+  ],
+  "next_action": "Use fixed7input metadata checker without evidence/source traversal; complete productacceptance remains separate",
+  "blockers": [
+    "Independent A01tool review",
+    "Metadata validity is never completefeature/platform/stage/runtime approval",
+    "All unrelated restricted verification/heldsource remain unresolved anduntouched"
+  ],
+  "independent_reviewer": "qa_recovery",
+  "review_evidence": "REVIEW-ACCEPTANCE-METADATA-TOOL.md",
+  "root_correction_review": "REVIEW-ACCEPTANCE-METADATA-ROOT-CORRECTION.json"
+}

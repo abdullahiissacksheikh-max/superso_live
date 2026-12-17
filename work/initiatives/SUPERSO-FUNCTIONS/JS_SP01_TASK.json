@@ -1,0 +1,54 @@
+{
+  "id": "JS_SP01",
+  "status": "done",
+  "scope": [
+    "supersosdk/src/functions/functions.ts",
+    "supersosdk/src/client/HttpClient.ts",
+    "supersosdk/tests/functions-contract.test.ts"
+  ],
+  "owner": "root",
+  "acceptance": "Validate canonical successful envelope, identity, execution/result metadata and status pairings without public API changes; preserve typed failures, finite isolated SDK regressions and independent review",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T04:10:31.872775+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T04:10:31.873339+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T04:11:46.082610+00:00"
+    ],
+    {
+      "status": "in-progress",
+      "at": "2026-12-14T08:59:05.474559+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T08:59:05.474559+00:00"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-14T08:59:53.436839+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-14T08:59:53.436839+00:00"
+    }
+  ],
+  "updated_at": "2026-12-14T08:59:53.436839+00:00",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/JS_SP01-8g5rq_z_",
+  "hashes": {
+    "supersosdk/src/client/HttpClient.ts": "c6a4d432ee1874e5d46b113c7d5ba065b737ed693418cffe3073a6b1cb124882",
+    "supersosdk/src/functions/functions.ts": "817ea952db2e57e84088bd48d111f284316b562913a6c6d15ebdba25dd950190",
+    "supersosdk/tests/functions-contract.test.ts": "9d431b7af203f61e3e3fdc1656a90d3c65591812d773c821ef7e0f98fd2654bb"
+  },
+  "tests": "12/12 mock cases, pinned SDK build and test compile pass, no unexpected TypeScript inputs",
+  "reviewer": "result_delivery",
+  "review": "REVIEW-JS-SP03.md",
+  "candidate": ".run/functions/js-sp03-5uyk4b35",
+  "limits": "Scoped required fields, execution identity, and HTTP status. Additive response fields tolerated. Empty error code checked in source; no direct test for that condition. Full SDK regression, external app, and shared environments open.",
+  "archive": "c67c0331f629da8a60188209cdf970bc89d3312491b8b159d4770e7b223af159"
+}

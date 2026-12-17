@@ -1,0 +1,26 @@
+{
+  "schema": "superso.functions.artifact-gateway-plan/1",
+  "status": "DISABLED_UNRENDERED_TEMPLATE_PENDING_IMPLEMENTATION",
+  "deployment_stage": "@EXPLICIT_STAGE@",
+  "listen": { "numeric_private_or_loopback_ip": "@PRIVATE_NUMERIC_IP@", "port": "@PRIVATE_PORT@" },
+  "tls": {
+    "server_certificate_file": "@CREDENTIALS_DIRECTORY@/server-cert.pem",
+    "server_private_key_file": "@CREDENTIALS_DIRECTORY@/server-key.pem",
+    "client_ca_file": "@CREDENTIALS_DIRECTORY@/gateway-client-ca.pem",
+    "minimum_version": "TLS1.3",
+    "require_verified_client_certificate": true
+  },
+  "durable_storage_policy_ref": "@QUALIFIED_ENCRYPTED_PRIVATE_STORAGE_POLICY@",
+  "envelope_wrapping_key_reference": "@DEDICATED_CUSTODY_REFERENCE_NOT_KEY_BYTES@",
+  "object_receipt_signer_reference": "@DEDICATED_GATEWAY_RECEIPT_SIGNER_NOT_WORKER_KEY@",
+  "artifact_manifest_signer_reference": "@SEPARATE_ARTIFACT_SIGNER_CUSTODY_REFERENCE@",
+  "online_job_lease_ancestry_verification": true,
+  "quarantine_source_bytes_max": 10485760,
+  "multipart_metadata_bytes_max": 65536,
+  "artifact_binary_bytes_max": 104857600,
+  "object_receipt_ttl_seconds_max": 3600,
+  "orphan_reconciliation_deadline_seconds": 86400,
+  "backup_catalog_ref": "@ENCRYPTED_OBJECT_AND_DATABASE_BACKUP_CATALOG@",
+  "public_delivery_or_cdn_enabled": false,
+  "implementation": "PENDING_DURABLE_ENCRYPTED_GATEWAY_AND_RECOVERY_NOT_LOCAL_CAS_QUALIFICATION"
+}

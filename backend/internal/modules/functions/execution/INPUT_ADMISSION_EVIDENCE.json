@@ -1,0 +1,59 @@
+{
+  "task": "transactional-input-admission",
+  "status": "approval",
+  "author": "database specialist",
+  "updated_at": "2026-12-11T21:45:40.113205+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/application/application_test.go": "01ebab5ae4426463dd51ed31093efa9f25403c31eaa0c865d2f95bdefed41e14",
+    "backend/internal/modules/functions/application/contracts.go": "45f996ef6a72784a33bf3e92ad9207907f02c722baf6dc863f7ecd6145919df2",
+    "backend/internal/modules/functions/application/http.go": "26b78ba371bd409de2170fc52759db3c5fbd16ae25088b8c2f6a6715fc32b305",
+    "backend/internal/modules/functions/application/input_fixture_test.go": "5cf6951b2188a4c05ba0d08a8b91302af5276085869d22d58df264d3947e9b2f",
+    "backend/internal/modules/functions/execution/accounting_test.go": "422fb4e44eb9033306b655cbe750f480c7f7c18cfe83d2387b61b31fd77681fd",
+    "backend/internal/modules/functions/execution/admission.go": "87395396450d0a10cf5da17bcd7f368092164962bc2ca10cf8b81a0b6a9dc72e",
+    "backend/internal/modules/functions/execution/cancellation.go": "acfeaa8e16641e4f7a952ba623953a1f368bee5eee69cc16c44507b4fafc35ab",
+    "backend/internal/modules/functions/execution/execution_test.go": "ac922a628c0c448f3d04a07ffd944bc2f28cb24c633b57cbdbac13c2f5e76e4f",
+    "backend/internal/modules/functions/execution/input_admission.go": "131ac7bc88adbdcea3e60aa634946861ca5aa33f2f6294b0a320d187195067f4",
+    "backend/internal/modules/functions/execution/input_admission_test.go": "493c9aa0d17ec3e36951fc340145e22fc24974114b181f017228b0644910e6aa",
+    "backend/internal/modules/functions/execution/input_attempt.go": "6b86d265d6e1495268cf9618ef1f13ab5f05cc245e7d90cdb698969220abbedf",
+    "backend/internal/modules/functions/execution/input_cache.go": "7a4691887629c6b1ba2a2d331b94f07ab12208c7f488176bd06d40f533dc9557",
+    "backend/internal/modules/functions/execution/input_contract.go": "48ea2fb58064d47fc877c708e82f1181b79f90528b24c97a42ff270a6d4df535",
+    "backend/internal/modules/functions/execution/input_fixture_test.go": "582e002929102725b0a10ec68b90f9f45d99710e33296e146f0f14cc272fca96",
+    "backend/internal/modules/functions/execution/model.go": "4ca6f2fcac713cab8b711babca8659e25db2f0ac078b5834f927b8f0e543ba1d",
+    "backend/internal/modules/functions/execution/rates.go": "a456ae2748bcc36fb030337164f3339adddfe91cbb664a0e240c9ef7a8e93375",
+    "backend/internal/modules/functions/execution/recovery.go": "bc58ee80db6f43234de98704e6f723003f0ea72b40bf5793d6912318e4fbf781",
+    "backend/internal/modules/functions/execution/reservations.go": "6157e4a496160a5bfb13447532de299f6c4326ae068d0030a67e1d720acc25e4",
+    "backend/internal/modules/functions/execution/reservations_test.go": "1722786941d06e5a10ca12c6c18e053791fb33d0aba522032bdc5369bac79b6c",
+    "backend/internal/modules/functions/execution/store.go": "9d6cbe77453e9ce8dbceea000c289d84322ff1aaecedc8abe72d0b2a700866f7",
+    "backend/internal/modules/functions/execution/unavailable_test.go": "904d3a7b048b308b4cbaa513311d4213bd94512eede378acbde6057a58c048c9"
+  },
+  "checks": {
+    "race": {
+      "pass": 93
+    },
+    "packages": {
+      "execution": 44,
+      "nativeauth": 3,
+      "workerapi": 25,
+      "application": 21
+    },
+    "vet": "passed all4"
+  },
+  "evidence": ".run/functions/transactional-input-integrated.jsonl",
+  "independent_reviewer": null,
+  "public_wire": "unchanged A01-A04",
+  "private_namespace": "internal_input_attempt_bucket",
+  "canonical_numbers": "UseNumber preserves lexical large integers;1,1.0,1e0 distinct",
+  "native_adapter": "absent; nil/mismatched DB publisher unavailable; old InputCustody ignored",
+  "mandatory_remaining": [
+    "independent security review",
+    "actual qualified encrypted input/result/MAC custody adapter",
+    "physical orphan/quota/admission lock latency qualification",
+    "integrated Development/Staging worker/runtime/SDK acceptance"
+  ],
+  "not_claimed": [
+    "real encrypted custody",
+    "real provider/tenant code execution",
+    "runtime or infrastructure qualification",
+    "complete IMP/platform"
+  ]
+}

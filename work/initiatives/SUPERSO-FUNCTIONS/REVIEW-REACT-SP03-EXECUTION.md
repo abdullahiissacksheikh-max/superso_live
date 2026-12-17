@@ -1,0 +1,17 @@
+# Independent React SP03 saved-execution audit
+
+Scoped evidence audit passes for the saved SP03 candidate. Reviewer: qa_recovery. This audit read metadata, raw TAP and explicit finite ledger paths, and recomputed hashes; it did not execute a compiler, SDK method, bundler, test, browser, provider or held check. The reviewer previously authored the RF03 application; this decision covers the root-authored SP03 artifact workflow/evidence only, not independent reapproval of that application’s implementation.
+
+Evidence: `EXTERNAL_REACT_SP03_EVIDENCE.json`, SHA `fe46a0f007868ea253fa64ad5d1c6b1587e8748058025b34a4135bc631b463d8`; identical to control `capture-result.json`. Stage `.run/functions/react-current-artifact-sp03-xznrevjh`; control `.run/functions/react-sp03-control-xznrevjh`.
+
+All five saved child records (assembly, TypeScript, test preparation, finite SDK mocks, Vite) report exit0 and no timeout/stop. Their exact stdout/stderr hashes and lengths match the saved files; all stderr files are empty. Raw TAP independently recounts **23 pass**, zero fail/skip/cancel/todo, and no act warnings. This is a recount of the recorded run, not new independent execution.
+
+The before/after maps agree for480 source inputs and1835 test-tool files, and every current finite input matches its recorded hash/size/mode. Five helper pins match the release and current files. All1203 assembly files match the ready ledger. All721 staged SDK members match the approved SP03 archive member map, bound to private archive `c67c0331f629da8a60188209cdf970bc89d3312491b8b159d4770e7b223af159` (315477bytes). No archive extraction or SDK payload dump was performed. The manifest is `6355d3955d8646384cb1175d4a68bdfe06d373c3a4dfc98a862e3169ee9cd3d7`.
+
+The raw TypeScript resolver output matches241 staged ledger entries, including176 SDK declarations, with no unexpected path. The test bundle ledger binds196 inputs/179 SDK modules to staged hashes. The937 observed jsdom modules match the pinned tool policy. Vite binds192 disk inputs/179 SDK modules and records15 virtual IDs. Its3 output hashes/sizes match actual files, totaling318460bytes; this is the SP03 total, not the older RF03 bundle total.
+
+One actionable bookkeeping discrepancy: `EXTERNAL_REACT_SP03_TASK.json.testing` still says “No stage created, execution and independent pin/delta review pending.” Its later stage/evidence fields and the saved results establish that this text is stale. Root should reconcile it with this scoped review; this reviewer did not edit the task or promote its lifecycle.
+
+Scope remains first-party offline fixture compile/build and official SDK methods against finite synthetic fetch/DOM responses. Recorded children use the known network-denying profile, clean environment keys, unchanged HOME, owned temporary paths and bounded180-second/2MiB-stream policy. These are configured-run records, not OS tracing, a fresh network-denial exercise or an attestation of hostile isolation. `--test-force-exit` is the existing jsdom runner convention, not proof that no asynchronous work remains. Current hash reconciliation corroborates the saved before/after records; no independent pre-compilation observer is invented.
+
+No actual browser, account/login service, external API, provider, shared Development/Staging, tenant runtime, five-language/KVM qualification, released registry package or coordinated release is verified. All existing held scopes remain excluded and unresolved. No whole-platform or parent acceptance follows.

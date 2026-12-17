@@ -1,0 +1,87 @@
+{
+  "id": "REVIEW-ACCEPTANCE-METADATA-TOOL",
+  "status": "passed",
+  "updated_at": "2026-12-12T12:42:12.182462+00:00",
+  "reviewer": "qa_recovery",
+  "scope": "Exact seven-input metadata helper, safe loader/diagnostics, lifecycle/acceptance distinction and tooling documentation only",
+  "findings": [
+    {
+      "id": "AM03",
+      "state": "corrected and independently verified",
+      "problem": "Report.as_dict returns acceptance_incomplete=false when invalid/unreadable input yields no records. any(empty) confuses absence of evidence with complete acceptance.",
+      "reproduction": "Reviewer synthetic empty allowlist, malformed tasks JSON and mocked CLI load error; 3 failures in one unittest method",
+      "evidence": ".run/functions/acceptance-metadata-qa-before.txt",
+      "limits": "metadata_valid and product_acceptance_inferred correctly false; this is a contradictory completeness flag, not proof product execution was authorized",
+      "correction": "Report.as_dict now requires valid metadata and exact unique expected222 record coverage, as well as absence of incomplete record flags, before acceptance_incomplete could be false. Invalid/empty/missing/duplicate/partial metadata stays incomplete.",
+      "corrected_source_sha256": "57b60057bd77c122b0697bf1eaf6d0a1aa1fe22de1c2927ab6d73d46f36cb9f2",
+      "unchanged_reviewer_fixture_passed": true
+    }
+  ],
+  "root_findings": [
+    {
+      "id": "AM01",
+      "status": "Corrected; blocked supported for task/spec/audit, in-progress or approval may block, blocked resumes only in-progress; no pass shortcut. Root and author fixtures passed independently."
+    },
+    {
+      "id": "AM02",
+      "status": "Corrected; inventory tasks/specifications require exact int token type and17/126, rejecting float and bool. Root fixtures passed independently."
+    }
+  ],
+  "reviewer_fixture": {
+    "path": "local/engineering-tools/tests/test_functions_acceptance_metadata_recovery_review.py",
+    "sha256": "1e319fc583a7d390b605dfaa4e0b224ea65490fc525e187209e4234c5e868ca8"
+  },
+  "candidate_capture_limit": "Author AM01/AM02 correction was released after independent source read. Distinct AM03 reproduction observed transitional tool SHA8e9ed2f99a1f78453d4674f506bed20fa7f982d2431272815601033b9eb5b3c5, not represented as original frozen-source proof. Final corrected freeze and before/after hashes required.",
+  "other_reviewer_checks": "Synthetic regular file mutation during read denied; embedded evidence/source/globs never opened/resolved/expanded; canary absent from sanitized output.",
+  "restrictions": "No product/held source, evidence payload, archive, actual API/DB/provider/browser or blocked collection used; workerconfig71458 remains unknown/uncollected.",
+  "independent_decision": "SCOPED_METADATA_TOOL_REVIEW_PASS; author task lifecycle remains root-owned",
+  "source_sha256_before": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "57b60057bd77c122b0697bf1eaf6d0a1aa1fe22de1c2927ab6d73d46f36cb9f2",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "fa29b3a78e4c6fe1054fbc29536624f921d293252b41510a082fdac9a2ba3aba",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_recovery_review.py": "1e319fc583a7d390b605dfaa4e0b224ea65490fc525e187209e4234c5e868ca8",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_root_review.py": "85a64cbab14e423391567578daacbf4c170f88f4887b18bf0239d1369cfd3ff3"
+  },
+  "source_sha256_after": {
+    "local/engineering-tools/functions_acceptance_metadata.py": "57b60057bd77c122b0697bf1eaf6d0a1aa1fe22de1c2927ab6d73d46f36cb9f2",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata.py": "fa29b3a78e4c6fe1054fbc29536624f921d293252b41510a082fdac9a2ba3aba",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_recovery_review.py": "1e319fc583a7d390b605dfaa4e0b224ea65490fc525e187209e4234c5e868ca8",
+    "local/engineering-tools/tests/test_functions_acceptance_metadata_root_review.py": "85a64cbab14e423391567578daacbf4c170f88f4887b18bf0239d1369cfd3ff3"
+  },
+  "source_drift": [],
+  "final_verification": {
+    "unittest_methods": 27,
+    "author_methods": 22,
+    "root_reviewer_methods": 2,
+    "qa_reviewer_methods": 3,
+    "failures": 0,
+    "errors": 0,
+    "skip": 0,
+    "exit": 0,
+    "capture": ".run/functions/acceptance-metadata-qa-d39u7fmn/final-unittest.txt",
+    "cli_exit": 0,
+    "cli_capture": ".run/functions/acceptance-metadata-qa-d39u7fmn/final-cli.json",
+    "cli_metadata_valid": true,
+    "cli_product_acceptance_inferred": false,
+    "cli_acceptance_incomplete": true,
+    "cli_snapshot_current": true,
+    "cli_records": 222,
+    "cli_counts": {
+      "endpoints": 79,
+      "specifications": 126,
+      "tasks": 17
+    },
+    "cli_warning_counts": {
+      "UNSAFE_REFERENCE_TO_FOLLOW": 16
+    }
+  },
+  "tool_documentation": {
+    "file": "docs/engineering/tools/README.md",
+    "section": "Functions acceptance metadata checker",
+    "section_sha256": "6640cb1b4dea59de640f8ccd5d34fde81c6d9e05bbde1efc6a8b80e1b651f66d",
+    "review": "Pass: exact noargument CLI, fixed inputs, no reference traversal, metadata-only exits and task/review boundary correctly documented"
+  },
+  "loader_review": "Only seven fixed JSON files under explicit permitted/script root; absolute directory-FD walk with O_NOFOLLOW/O_DIRECTORY, final nonblocking regular/nlink1 bounded file read, byte count and postread identity/timestamp checks. Synthetic mutation case rejects. No reference open/resolve/glob/hash follows declared data.",
+  "parser_output_review": "Per-file1MiB, depth32/nodes40000/string65536B and numeric bounds; strict UTF8/duplicate keys/nonfinite/unpaired-surrogate rejection. Diagnostics contain compiled document aliases/closed IDs/enums/reason codes/validated date, not loaded values or path exception text.",
+  "acceptance_review": "Metadata currentness and closed record views are not implementation/independent/stage/runtime/release proof. All full task/spec declarations unsupported by current schema; endpoint scoped flags do not promote full acceptance. packets rejects invalid reports; valid snapshot warnings must be retained by callers.",
+  "review_only_coordination_note": "One collaboration wait returned aborted-before-dispatch with no content; it was not retried. Author independently delivered final freeze in a direct message. No held result collection or workerconfig71458 was accessed."
+}

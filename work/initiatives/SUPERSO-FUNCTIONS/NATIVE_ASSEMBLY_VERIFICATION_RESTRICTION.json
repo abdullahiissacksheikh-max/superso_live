@@ -1,0 +1,10 @@
+{
+  "status": "UNRESOLVED",
+  "lifecycle_status": "blocked",
+  "scope": "nativeassembly independent verification",
+  "exact_triggering_operation": "UNKNOWN; review turn stopped by cybersecurity filter",
+  "observed_message": "This content was flagged for possible cybersecurity risk.",
+  "reviewer": "qa_recovery",
+  "action": "No retry, rephrase, reassignment, reconstruction or pending hypothesis investigation. NA01 author correction retained; independent approval not obtained. Continue separate permitted tasks.",
+  "updated_at": "2026-12-12T07:24:51.269242+00:00"
+}

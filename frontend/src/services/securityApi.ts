@@ -15,10 +15,12 @@ export interface Envelope<T> {
   error?: { code?: string; message?: string };
 }
 
+type WriteOptions = { headers: Record<string, string> };
+
 export interface HttpLike {
   get<T>(url: string): Promise<{ data: T }>;
-  put<T>(url: string, body?: unknown): Promise<{ data: T }>;
-  delete<T>(url: string): Promise<{ data: T }>;
+  put<T>(url: string, body?: unknown, config?: WriteOptions): Promise<{ data: T }>;
+  delete<T>(url: string, config?: WriteOptions): Promise<{ data: T }>;
 }
 
 /** Policy names defined by Core (authz.PolicyNames). */
@@ -48,6 +50,16 @@ export const ENFORCED_SERVICES = ['notifications', 'storage', 'ai'] as const;
 export type EnforcedService = (typeof ENFORCED_SERVICES)[number];
 export type EnforcementMode = 'report_only' | 'enforced';
 export type SecurityModes = Record<EnforcedService, EnforcementMode>;
+
+export type VersionedModes = Record<EnforcedService, { mode: EnforcementMode; version: string }>;
+
+function revisionHeader(version?: string | number): WriteOptions | undefined {
+  if (version === undefined) return undefined;
+  if ((typeof version === 'number' && !Number.isSafeInteger(version)) || !/^(0|[1-9][0-9]*)$/.test(String(version))) {
+    throw new Error('Invalid security configuration revision');
+  }
+  return { headers: { 'If-Match': '"' + version + '"' } };
+}
 
 export interface RoleReviewItem {
   collection: string;
@@ -79,23 +91,33 @@ export function createSecurityApi(http: HttpLike) {
       const { data } = await http.get<Envelope<PolicyView[]>>(`${base(projectId)}/policies`);
       return unwrap(data, 'Failed to load policies') ?? [];
     },
-    async setPolicy(projectId: string, name: string, expression: ExpressionJson): Promise<{ name: string; expression: ExpressionJson }> {
+    async setPolicy(projectId: string, name: string, expression: ExpressionJson, version?: number): Promise<{ name: string; expression: ExpressionJson }> {
       const { data } = await http.put<Envelope<{ name: string; expression: ExpressionJson }>>(
         `${base(projectId)}/policies/${enc(name)}`,
-        { expression },
+        { expression }, revisionHeader(version),
       );
       return unwrap(data, 'Failed to save policy');
     },
-    async resetPolicy(projectId: string, name: string): Promise<void> {
-      const { data } = await http.delete<Envelope<null>>(`${base(projectId)}/policies/${enc(name)}`);
+    async resetPolicy(projectId: string, name: string, version?: number): Promise<void> {
+      const { data } = await http.delete<Envelope<null>>(`${base(projectId)}/policies/${enc(name)}`, revisionHeader(version));
       unwrap(data, 'Failed to reset policy');
     },
     async getModes(projectId: string): Promise<SecurityModes> {
       const { data } = await http.get<Envelope<SecurityModes>>(`${base(projectId)}/modes`);
       return unwrap(data, 'Failed to load enforcement modes');
     },
-    async setMode(projectId: string, service: EnforcedService, mode: EnforcementMode): Promise<void> {
-      const { data } = await http.put<Envelope<unknown>>(`${base(projectId)}/modes/${enc(service)}`, { mode });
+    async getVersionedModes(projectId: string): Promise<VersionedModes> {
+      const { data } = await http.get<Envelope<VersionedModes>>(`${base(projectId)}/modes?versioned=1`);
+      const modes = unwrap(data, 'Failed to load enforcement modes');
+      for (const service of ENFORCED_SERVICES) {
+        const view = modes?.[service];
+        if (!view || !['enforced', 'report_only'].includes(view.mode) || typeof view.version !== 'string' ||
+            !/^(0|[1-9][0-9]*)$/.test(view.version)) throw new Error('Missing versioned enforcement modes');
+      }
+      return modes;
+    },
+    async setMode(projectId: string, service: EnforcedService, mode: EnforcementMode, version?: string): Promise<void> {
+      const { data } = await http.put<Envelope<unknown>>(`${base(projectId)}/modes/${enc(service)}`, { mode }, revisionHeader(version));
       unwrap(data, 'Failed to change enforcement mode');
     },
     async roleSourceReview(projectId: string): Promise<RoleReviewItem[]> {
@@ -148,6 +170,8 @@ export function policyErrorMessage(err: unknown, fallback: string): string {
     case 'INVALID_POLICY':
     case 'INVALID_RULES':
       return `Invalid expression: ${msg}`;
+    case 'VERSION_CONFLICT':
+      return 'This setting has changed. Reload the current value before making another change.';
     case 'UNKNOWN_POLICY':
       return 'This policy is not known to the server (the backend may need updating).';
     default:

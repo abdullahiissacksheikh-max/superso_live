@@ -1,0 +1,40 @@
+{
+  "status": "candidate-implementation-approved; no action registration or public availability",
+  "engineering_decision_owner": "root",
+  "updated_at": "2026-12-12T10:51:59.561987+00:00",
+  "source_contract": "AUTH_SUBJECT_METADATA_CANDIDATE.md",
+  "independent_design_review": "REVIEW-AUTH-SUBJECT-METADATA-DESIGN.md",
+  "decisions": {
+    "action": "auth.subject.metadata",
+    "resource": "exact auth/subjects/self",
+    "input": "exact empty JSON object",
+    "output": "only current bound user id and nullable public_id; actual marshaled output<=512bytes; identifiers are linkable personal data, never authentication credentials",
+    "replay": "Existing immutable operation snapshot semantics: successful replay returns original encrypted projection, after current original application actor/key/subject/tenant/config/grants/active-verified-account checks. New logical operation required for a fresh read; never change operation IDs merely to resend an uncertain effect.",
+    "account": "Explicit stricter active+provider-sensitive verified native identity for this new candidate only; existing /me behavior unchanged",
+    "public_id": "NULL preserved; no invented native alphabet, trim, casefold, normalization or repair. Present text valid UTF8<=64bytes; reject Unicode Cc/Cf/Zl/Zp. Empty remains empty if native data permits. Bounded SQL projection before allocation; no contact/name/provider/role/rawmetadata/timestamps/secrets.",
+    "authority": "Current real application actor with actual original key+subject only, caller mode. Owner/service/trigger/null subject denied per action; unused caller grant does not globally block execution. Runtime owns fresh/replay tx+current actor checks; domain reader receives actual sameTX, never a new connection/fake owner/arbitrary guest identity. No false standalone sql.Tx owningDB guarantee.",
+    "deployment": "Canonical six-action allowlist and dispatcher remain unchanged. New candidate domain reader/adapter unregistered until explicit contract/integration/security/stage/coordinated release gates pass; no public SDK/endpoints added.",
+    "snapshot": "Separate SnapshotFunctionsSubject on actual supplied Runtime tx for current-call NativePolicySHA fence, not semantic operation identity. Native current subject/eligibility and bounded projection metadata only; no unbounded column/full model. Does not compare past cached public_id across operations.",
+    "key_authorization": "Native reader scope key UUID/hash is NOT key authorization. Root Runtime must enforce exact actual native hierarchical auth/read policy in addition to existing original invoke-status/current actor checks and compose its bounded current key/policy identity into NativePolicySHA.",
+    "network_policy": "Candidate failclosed for nonempty current API-key IP/domain restrictions absent genuine retained original ClientIP/Origin/Referer evidence. Never use supervisor/worker headers, last-used hints, fabricated contexts or guessed scopes.",
+    "read_policy": "Use exact policy.HasPermission(currentPermissions,\"read\") native hierarchy with current project/key status/expiry, alongside all original Functions invocation/actor/grant/lease checks."
+  },
+  "implementation_ownership": {
+    "build_recovery": [
+      "NEW auth/service/functions_subject_metadata.go",
+      "NEW dedicated service/functions_subject_metadata_test.go/fixtures/evidence"
+    ],
+    "result_delivery": [
+      "NEW functions/broker/auth_metadata.go",
+      "NEW dedicated auth_metadata_test.go/evidence"
+    ],
+    "root": [
+      "Future shared Runtime/dispatcher/canonical action registration ONLY after candidate review; no shared source authorized now"
+    ]
+  },
+  "blockers": [
+    "Native adapter full Runtime current-authority seam must be implemented/reviewed before exposure",
+    "No full broker/service/runtime/stage acceptance follows standalone candidate tests"
+  ],
+  "next_action": "Publish exact Go-only DTO/interface coordination, implement unregistered candidate files with synthetic disposableSQL tests; independent review"
+}

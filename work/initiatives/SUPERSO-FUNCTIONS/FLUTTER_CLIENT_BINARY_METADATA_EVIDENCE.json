@@ -1,0 +1,161 @@
+{
+  "at": "2026-12-12T18:09:26.423140+00:00",
+  "status": "approval",
+  "scope": "Architecture data classification only; no copiedbinary load/execute",
+  "control": ".run/functions/flutter-binary-metadata-corrected-fc0530b4633e",
+  "host_machine": "arm64",
+  "OS_filetool": {
+    "path": "/usr/bin/file",
+    "sha256": "d1fee5edf3c39243cca0c4a0afc94816c55feb032ad5eaeb6d8170d8c7aa64ce",
+    "bytes": 534480,
+    "mode": "0o755",
+    "mtime_ns": 1775463057000000000,
+    "device": 16777234,
+    "inode": 1152921500312571332,
+    "regular_nofollow": true
+  },
+  "public_magic": {
+    "path": "/usr/share/file/magic.mgc",
+    "sha256": "38fc8af9d342a3a1d32a626195314a913ee255d8cbd259067d665ea55735b7c0",
+    "bytes": 7273344,
+    "mode": "0o644",
+    "mtime_ns": 1775463057000000000,
+    "device": 16777234,
+    "inode": 1152921500312576667,
+    "regular_nofollow": true
+  },
+  "profile": {
+    "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+    "sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+    "bytes": 44,
+    "mode": "0o644",
+    "mtime_ns": 1797089692887523509,
+    "device": 16777234,
+    "inode": 229117858,
+    "regular_nofollow": true
+  },
+  "manifest_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+  "output_ledger_sha256": "2ab70468c2128b80e279eeb50257c54801ac8d65e154c6c0c3e6a17ae44f42fa",
+  "results": [
+    {
+      "source_metadata_path": "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dart",
+      "owned_path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/dart-sdk/bin/dart",
+      "source_manifest_sha256": "49264c97764fac8b29b6b423eef5cc3a323b784555371316a8f8101aede8ef37",
+      "output_ledger_sha256": "49264c97764fac8b29b6b423eef5cc3a323b784555371316a8f8101aede8ef37",
+      "before": {
+        "sha256": "49264c97764fac8b29b6b423eef5cc3a323b784555371316a8f8101aede8ef37",
+        "bytes": 3812160,
+        "mode": "0o755",
+        "mtime_ns": 1765467134000000000,
+        "device": 16777234,
+        "inode": 229253211,
+        "regular_nofollow": true
+      },
+      "exit": 0,
+      "classification": "Mach-O 64-bit executable arm64",
+      "stderr_bytes": 0,
+      "after": {
+        "sha256": "49264c97764fac8b29b6b423eef5cc3a323b784555371316a8f8101aede8ef37",
+        "bytes": 3812160,
+        "mode": "0o755",
+        "mtime_ns": 1765467134000000000,
+        "device": 16777234,
+        "inode": 229253211,
+        "regular_nofollow": true
+      }
+    },
+    {
+      "source_metadata_path": "/opt/homebrew/share/flutter/bin/cache/dart-sdk/bin/dartaotruntime",
+      "owned_path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/dart-sdk/bin/dartaotruntime",
+      "source_manifest_sha256": "06095c63cc092bd100778590bf918b5fd99f75c82cbcd5bc6211f1176dc99775",
+      "output_ledger_sha256": "06095c63cc092bd100778590bf918b5fd99f75c82cbcd5bc6211f1176dc99775",
+      "before": {
+        "sha256": "06095c63cc092bd100778590bf918b5fd99f75c82cbcd5bc6211f1176dc99775",
+        "bytes": 4604944,
+        "mode": "0o755",
+        "mtime_ns": 1765467134000000000,
+        "device": 16777234,
+        "inode": 229253212,
+        "regular_nofollow": true
+      },
+      "exit": 0,
+      "classification": "Mach-O 64-bit executable arm64",
+      "stderr_bytes": 0,
+      "after": {
+        "sha256": "06095c63cc092bd100778590bf918b5fd99f75c82cbcd5bc6211f1176dc99775",
+        "bytes": 4604944,
+        "mode": "0o755",
+        "mtime_ns": 1765467134000000000,
+        "device": 16777234,
+        "inode": 229253212,
+        "regular_nofollow": true
+      }
+    },
+    {
+      "source_metadata_path": "/opt/homebrew/share/flutter/bin/cache/artifacts/engine/darwin-x64/flutter_tester",
+      "owned_path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/artifacts/engine/darwin-x64/flutter_tester",
+      "source_manifest_sha256": "afdabcea58543bb2f7ae89656bcb6e38af1306aa6f360e2bb7b4b5e7348a52e3",
+      "output_ledger_sha256": "afdabcea58543bb2f7ae89656bcb6e38af1306aa6f360e2bb7b4b5e7348a52e3",
+      "before": {
+        "sha256": "afdabcea58543bb2f7ae89656bcb6e38af1306aa6f360e2bb7b4b5e7348a52e3",
+        "bytes": 60841472,
+        "mode": "0o755",
+        "mtime_ns": 1765467131000000000,
+        "device": 16777234,
+        "inode": 229254236,
+        "regular_nofollow": true
+      },
+      "exit": 0,
+      "classification": "Mach-O 64-bit executable arm64",
+      "stderr_bytes": 0,
+      "after": {
+        "sha256": "afdabcea58543bb2f7ae89656bcb6e38af1306aa6f360e2bb7b4b5e7348a52e3",
+        "bytes": 60841472,
+        "mode": "0o755",
+        "mtime_ns": 1765467131000000000,
+        "device": 16777234,
+        "inode": 229254236,
+        "regular_nofollow": true
+      }
+    },
+    {
+      "source_metadata_path": "/opt/homebrew/share/flutter/bin/cache/artifacts/engine/darwin-x64/FlutterMacOS.xcframework/macos-arm64_x86_64/FlutterMacOS.framework/Versions/A/FlutterMacOS",
+      "owned_path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/artifacts/engine/darwin-x64/FlutterMacOS.xcframework/macos-arm64_x86_64/FlutterMacOS.framework/Versions/A/FlutterMacOS",
+      "source_manifest_sha256": "6387975889b0781667253c2720c71d473eef6f3e6588ddfdeb42c412b10afd28",
+      "output_ledger_sha256": "6387975889b0781667253c2720c71d473eef6f3e6588ddfdeb42c412b10afd28",
+      "before": {
+        "sha256": "6387975889b0781667253c2720c71d473eef6f3e6588ddfdeb42c412b10afd28",
+        "bytes": 93071984,
+        "mode": "0o755",
+        "mtime_ns": 1765468743000000000,
+        "device": 16777234,
+        "inode": 229254212,
+        "regular_nofollow": true
+      },
+      "exit": 0,
+      "classification": "Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit dynamically linked shared library x86_64] [arm64]\n/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/artifacts/engine/darwin-x64/FlutterMacOS.xcframework/macos-arm64_x86_64/FlutterMacOS.framework/Versions/A/FlutterMacOS (for architecture x86_64):\tMach-O 64-bit dynamically linked shared library x86_64\n/Users/abdullahi/Desktop/superso_functions/.run/functions/flutter-owned-tool-a73a47bcac50/flutter/bin/cache/artifacts/engine/darwin-x64/FlutterMacOS.xcframework/macos-arm64_x86_64/FlutterMacOS.framework/Versions/A/FlutterMacOS (for architecture arm64):\tMach-O 64-bit dynamically linked shared library arm64",
+      "stderr_bytes": 0,
+      "after": {
+        "sha256": "6387975889b0781667253c2720c71d473eef6f3e6588ddfdeb42c412b10afd28",
+        "bytes": 93071984,
+        "mode": "0o755",
+        "mtime_ns": 1765468743000000000,
+        "device": 16777234,
+        "inode": 229254212,
+        "regular_nofollow": true
+      }
+    }
+  ],
+  "tool_magic_profile_before_after_equal": true,
+  "binary_before_after_equal": true,
+  "original_mapping_failure_preserved": true,
+  "mapping_correction": "Rootrequest omittedxcframeworkintermediate; no infrastructureincompatibility/securityrestriction inferred",
+  "not_proven": [
+    "runtimecompatibility",
+    "isolation/privacy/ACL",
+    "signaturetrust",
+    "KVM",
+    "Flutter/Dartstartup",
+    "clienttests"
+  ]
+}

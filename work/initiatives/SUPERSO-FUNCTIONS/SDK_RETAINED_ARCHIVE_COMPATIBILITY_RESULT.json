@@ -1,0 +1,24 @@
+{
+  "updated_at": "2026-12-12T15:15:19.293764+00:00",
+  "validator_sha256": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+  "results": [
+    {
+      "kind": "npm",
+      "archive": ".run/functions/sdk-verification/supersosdk-0.5.2.tgz",
+      "sha256": "f250d97212df5818ceace58beec6a21afd331a048a01905cd606d0656d304704",
+      "bytes": 347112,
+      "structure": "accepted",
+      "version": "0.5.2",
+      "files": 721
+    },
+    {
+      "kind": "flutter",
+      "archive": ".run/functions/sdk-verification/superso-flutter-candidate.tar.gz",
+      "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8",
+      "bytes": 184699,
+      "structure": "rejected",
+      "code": "TAR_TYPE"
+    }
+  ],
+  "limits": "In-memory archive metadata validation only; no actual archive extracted/staged/executed, no frameworkbuild/registry/latest-source qualification"
+}

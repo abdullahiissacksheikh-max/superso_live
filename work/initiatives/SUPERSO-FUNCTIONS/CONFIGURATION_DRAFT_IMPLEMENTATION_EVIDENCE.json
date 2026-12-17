@@ -1,0 +1,93 @@
+{
+  "task": "IMP09-CONFIGURATION-DRAFT-IMPLEMENTATION",
+  "status": "approval",
+  "updated_at": "2026-12-12T15:28:32.715205+00:00",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "f680995b1e7dcc534fa7028460c608b51ceab2569ee3e2fcfbe03ee73a692868",
+    "frontend/tests/functions/configuration-draft.test.tsx": "fa9fed164e57b5d11ab56db5c59d3e733b1b1e17786895658ab3f5a8e38e78f6"
+  },
+  "scope": "ConfigurationPanel/wrapper/value-validation helpers only plus new metadata tests; no SecretsPanel/service/shared changes",
+  "implementation": [
+    "Exact required fields and nested shapes validated; complete detached draft built before one setDraft",
+    "Full env/ref/grant/limit/invocation/retry semantic preservation; no partial erase/default on unsupportedload",
+    "Supported loadedretry readonly with actualpolicy disclosure; newdraftnone1none; anonymous/unknown/currentunsupportedclass denied",
+    "Knownproject/function/environment keyedinner, alive/rowancestry checks; history oldscope aborts and foreigncurrentrows unavailable; A-B-A no oldref resurrection",
+    "Synchronous saving ref prevents same-event load overwriting in-flight snapshot; existing useAction replay/key behavior retained",
+    "Server alone qualifies actual current keys/refs/grants/actionresources; no secretvalue method or new actionname added"
+  ],
+  "verification": [
+    {
+      "capture": ".run/functions/configuration-draft-author/new-tests-final.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/existing-author-final.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/existing-reviewer-final.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/request-id-display-final.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/m33-filters-final.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/audit-filters-final.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/overview-status-final.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/typescript-frozen.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-frozen.tsbuildinfo"
+    }
+  ],
+  "protected_source_manifest": ".run/functions/configuration-draft-author/frozen-source.json",
+  "preserved_author_failures": [
+    {
+      "capture": ".run/functions/configuration-draft-author/typescript-first.log",
+      "result": "Initial grant array inference TypeScript error; corrected contextual FunctionsGrant map typing"
+    },
+    {
+      "capture": ".run/functions/configuration-draft-author/new-tests-first.tap",
+      "result": "10pass/1fixturefailure: expectedresetonsamescope; corrected fixture to actual scope transitions, preserving earliercapture"
+    }
+  ],
+  "history": "Prior qa overview/audit89 snapshot historical for its original configsource; final95is newauthor evidence only",
+  "limits": [
+    "No independent implementation approval yet",
+    "No actualbrowser/Development/Staging/fullworkflow/platform claim",
+    "No provider/network/install/API/DB/backend/SDK/native/held work",
+    "No actual secretvalue read; refs are synthetic metadata; no capability qualification bypass",
+    "No unrelated existing source edited; readonlyretry not an editable policy feature"
+  ]
+}

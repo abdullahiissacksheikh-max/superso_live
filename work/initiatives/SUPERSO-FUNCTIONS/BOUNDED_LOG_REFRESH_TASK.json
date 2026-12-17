@@ -1,0 +1,50 @@
+{
+  "id": "IMP09-DG09-BOUNDED-LOG-REFRESH",
+  "status": "done",
+  "assigned_specialist": "root",
+  "ownership": [
+    "frontend/src/components/functions/shared.tsx Logs only",
+    "NEW frontend/tests/functions/bounded-log-refresh.test.tsx"
+  ],
+  "requirements": [
+    "Explicit opt-in five-second first-page replacement, at most twelve requests per start; no append, cursor continuation polling or deduplication claims",
+    "Stop on complete/error/hidden/unmount/scope or actual router visit change; abort outstanding read, discard late completions",
+    "Manual historical pagination retained; starting resets to first page, no background or startup polling; no transport or shared hooks change",
+    "Fresh mocked timer/visibility/scope/abort/error/count tests, app TypeScript, inverse preservation and independent review"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:59:26.504266+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:59:26.504266+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:01:42.314010+00:00",
+      "decision": "Fresh finite mocked suites and app TypeScript passed; source frozen for independent review"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:07:41.412974+00:00",
+      "decision": "Independent175mocked/appTS exact frozen bounded Logs scope accepted"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:07:41.412974+00:00",
+      "decision": "Independent175mocked/appTS exact frozen bounded Logs scope accepted"
+    }
+  ],
+  "independent_reviewer": "result_delivery",
+  "source_before_sha256": "07bb764275feec0fe4ffc788d0ba90579d7422e70093bc7e3f3ae948c423432b",
+  "restrictions": [
+    "No browser/API/worker/provider/native log execution or held verification",
+    "No durable streaming/tail or whole UI acceptance claim"
+  ],
+  "next_action": "Bounded mocked software accepted; actual browser/log/backend/shared-stage acceptance remains open",
+  "evidence": "BOUNDED_LOG_REFRESH_EVIDENCE.json",
+  "updated_at": "2026-12-12T17:07:41.412974+00:00",
+  "independent_review": "BOUNDED_LOG_REFRESH_INDEPENDENT_REVIEW.json"
+}

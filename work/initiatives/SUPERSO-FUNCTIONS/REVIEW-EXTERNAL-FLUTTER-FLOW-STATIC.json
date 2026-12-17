@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-12T18:13:50.957422+00:00",
+  "verdict": "PASSED static-only FF01 correction review",
+  "reviewer": "build_recovery",
+  "source": {
+    "acceptance/functions-external/flutter/lib/functions_app.dart": "3d54e6e2ed56c8e48c4bb452da333fba57f7ebf21b6390e3ac0a5e9fd7924145",
+    "acceptance/functions-external/flutter/lib/main.dart": "62a1ab51ff3212c6eb8c14288f57df1171ad7993c560c7b7635d65c2d6102257",
+    "acceptance/functions-external/flutter/tests/flow_widget_test.dart": "28bbea7656e4dc4e5d3b98c0cf99c7b0edd02f4d412d19492de4929bd58209bf",
+    "acceptance/functions-external/flutter/README.md": "990840204ca3a4d388ef7a2f00f72d4c5a10cbadb37f8cd315e7039196299597"
+  },
+  "stable_source_freeze": true,
+  "SDK_public_source_hashes": {
+    "pubspec.yaml": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391",
+    "lib/superso_flutter_sdk.dart": "fdb2cab7b7f98551adc2aa810155430e05bc28f3b3731690f5dffdc83a782b25",
+    "lib/src/functions/functions.dart": "686f06aafcdd41b3117a72fe954d7b93f65ef01f51d53c1d52795fce6071aaa8",
+    "lib/src/functions/functions_module.dart": "54283c8771089b9b9dfc810d0e58ea377b12ce933e64381dd60a8cafb55643f6",
+    "lib/src/functions/functions_types.dart": "04cb420b082897538d5a1f616f395af0dfdb864403052b63a5bae52ef51353ef",
+    "lib/src/types/common.dart": "513f867e185b5b842b16163cce3b091bebfc97c1c329cf1ea5694b30fb605077",
+    "lib/src/config/superso_config.dart": "763e658eba5222c1ca0efbbceb4008b25f038d07990e12bef45d17dd0f7f45d0",
+    "lib/src/client/superso_http_client.dart": "6a4a0719c2c665cdd94d21a481cc0ae84efde93d82281b0ff3d23eb804776c38",
+    "lib/src/auth/auth_module.dart": "1f3724b96d9ae681bad41955b07f818b019d2f97a12f8fbf15b6a8cae58c37e6",
+    "lib/src/auth/auth_types.dart": "461baa4ae77208a4e718ae71f738af7313bbae9ea49b6e38e68cc0d1541cd598",
+    "lib/src/errors/superso_error.dart": "4272c552439f83ddeb0c19970128e4a428fb96f7133a89543d83a82857ca2f6e"
+  },
+  "selected11match_accepted_ledger": true,
+  "accepted_ledger_path": ".run/functions/flutter-current-source-90w95cth/source-archive-ledger.json",
+  "accepted_ledger_sha256": "37b493051043d1735359e9b5275082558d862d8ef20ebe513e2229ee25c7faa8",
+  "accepted_archive_sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e",
+  "main_exact_inverse": true,
+  "original_main_sha256": "c877a8ad27914ffadc8d417ff3c0a7c9342f4a9b421a9909dbd9d475bd6c65b4",
+  "verifyFunctions_exact_sha256": "eb9037b821b56704c36e501b4efb2fae0a6352dc622604c3604585e3203491b9",
+  "static_checks": [
+    "Official Superso/functions five publicmethods/auth.login signatures checked against actual candidate0.7.0 source",
+    "RequestOptions cancelToken/disableRetry, RetryPolicy.none, token clearers and async Superso.dispose match",
+    "SDK shared SupersoHttpClient MockClient injection; no production custom runtimeHTTP/newdependency/service mocks",
+    "Defaultempty exacttuplepolicy, memoryonlycontrollers/tokens, explicit login/actions, generation/session/subject/function/execution fences",
+    "Uncertain sameintent body/key retained; localstop distinct server cancellation; null/false/zero/failure preserved",
+    "Dart records/patterns/sealed class usage compatible in language generation with>=3.3; no analyzer/compiler proof",
+    "16 authored widget methods only, no executedcase pass inferred"
+  ],
+  "findings": [
+    {
+      "id": "FF01",
+      "status": "corrected-static-review",
+      "original_trace": "After known terminal failed for executionX, Refreshstatus may accept matchingIDs running/succeeded and overwrite _execution. Later conditional _checkedResult uses overwritten state and can accept success contradicting earlier known failed terminal state.",
+      "execution_reproduction": "Not run; source-level controlflow review only"
+    }
+  ],
+  "execution": {
+    "Dart_Flutter_analyzer_compiler_pub_tests": false,
+    "SDK_methods_or_modules": false,
+    "helper_sourcecopy_browser_API_network": false
+  },
+  "remaining": "Static source acceptance only. All20widgetmethods remain authored/unexecuted; staging/helper/tool/analyzer/compiler/client/privacy/runtime gates separate.",
+  "author_frozen_source_sha256": "4a153f6df14d64b52d20092492ad856fea44deb5e8fcadf4cc1f1f9a7f4a1c07",
+  "static_tests_authored": 20,
+  "test_execution_count": 0,
+  "initial_review_preserved": ".run/functions/external-flutter-flow-independent/FF01-before-review.json",
+  "FF01_resolution": [
+    "Persistent per-current-execution terminalfact learned only after validated receipt/status/cancel/M35 result and current-run guard",
+    "Both metadata and result validation reject contradiction/regression against fact before state overwrite",
+    "Cancel UI/current/stale handler and retained retryintent deny after learned fact, even lastM34nonterminal",
+    "Fact reset with work/context/session/auth/handle/newinvocation retirement; prior nonterminal\u2192terminal and same-terminal metadata updates remain allowed",
+    "No new M34 fields or custom transport/API methods introduced"
+  ],
+  "preservation": {
+    "original15testbodies_exact": true,
+    "one_oldcase_only_rootapproved_orderchange": true,
+    "original16file_exact_inverse_after_removing4appendedcases_and_reversinglocalizedtransform": true,
+    "all_original_assertions_retained": true,
+    "main_exact_inverse": true,
+    "SDK11pins_match_b3c11_accepted_ledger": true
+  },
+  "frozen_static_review_sha256": "5e9a4fffd0c12f9d265d63d1324d7beac430a2fbb595f7f67f74f3d254c996d4"
+}

@@ -232,6 +232,7 @@ func (s *emailService) Register(ctx context.Context, projectID uuid.UUID, req *e
 
 	// Record registration event + fire webhook.
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, saved.ID, projectID,
 		authModel.EventRegister, ip, ua, map[string]string{"email": email})
 	if s.webhookSvc != nil {
@@ -397,14 +398,17 @@ func (s *emailService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 	deviceInfo.Browser, deviceInfo.OS, deviceInfo.Platform = strings.Clone(deviceInfo.Browser), strings.Clone(deviceInfo.OS), strings.Clone(deviceInfo.Platform)
 
 	// Full device record with geo enrichment (async — includes ip-api.com call).
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordDevice(bgCtx, user.ID, projectID, uaStr, hints)
 
 	// Login activity log.
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
 		authModel.EventLogin, ip, uaStr, map[string]string{"email": email})
 
 	// New-device activity log.
 	if deviceInfo.IsNewDevice {
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
 			authModel.EventNewDevice, ip, uaStr,
 			map[string]string{"browser": deviceInfo.Browser, "os": deviceInfo.OS, "platform": deviceInfo.Platform})
@@ -687,6 +691,7 @@ func (s *emailService) ResetPassword(ctx context.Context, projectID uuid.UUID, r
 		}
 	}
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
 		authModel.EventPasswordReset, "", "", map[string]string{"email": req.Email})
 	if s.webhookSvc != nil {
@@ -752,6 +757,7 @@ func (s *emailService) ConfirmEmailChange(ctx context.Context, projectID uuid.UU
 		return err
 	}
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, userID, projectID,
 		authModel.EventEmailChanged, "", "", map[string]string{"new_email": req.NewEmail})
 	return nil

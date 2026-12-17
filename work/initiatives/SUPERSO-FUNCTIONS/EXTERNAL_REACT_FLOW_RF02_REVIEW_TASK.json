@@ -1,0 +1,36 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-RF02-INDEPENDENT-ARTIFACT-REVIEW",
+  "status": "done",
+  "assigned_specialist": "root-independent-review",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T18:48:35.493314+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:48:35.493314+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T18:50:22.372460+00:00"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    }
+  ],
+  "scope": "Exact frozen RF02 SDK/mock/compiler/module/output evidence only; no execution rerun",
+  "updated_at": "2026-12-12T18:50:22.372460+00:00",
+  "independent_reviewer": "root",
+  "independent_review": "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false
+}

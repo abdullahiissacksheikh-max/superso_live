@@ -1,0 +1,20 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T16:57:13.626347+00:00",
+  "decision": "SCOPED_READONLY_PLANS_ACCEPTED",
+  "inputs": [
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.md",
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.json",
+    "FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.md",
+    "FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.json"
+  ],
+  "findings": [],
+  "acceptance": "Accurate partial read-only closure and startup risks; source-level startup mapping reviewed in previous checkpoint. No complete mirror, execution policy or command qualification accepted.",
+  "remaining": [
+    "115 named public package targets not inspected",
+    "Source and Git byte closure incomplete",
+    "Truthful freshness and relocated snapshot compatibility unknown",
+    "Privacy/write/loopback policy unqualified"
+  ],
+  "next_scope": "Finite metadata and regular-file hashes of declared public dependencies, installed public launcher/tool/framework sources and Git object/index metadata only. No copy, binary launch, Git process, preferences, credential/config, alternate target or network access."
+}

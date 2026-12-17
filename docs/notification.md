@@ -8833,3 +8833,11 @@ Loads the full preferences editor for one specific user. Provides controls for t
 
 Push credentials are stored encrypted in the Notification Engine.  
 Email and SMS credentials are shared with the Authentication Engine (one source of truth).
+
+### Delivery and export scope
+
+Email notifications use the configured Resend integration. Raw SMTP is unsupported. The queue CSV button exports the current filtered page only. It includes operational columns and omits recipient addresses, message bodies and provider responses.
+
+### Resend delivery evidence in the Core candidate
+
+Mark a send as accepted only after a successful response with a nonempty provider ID. An interrupted request, timeout, redirect, server error or malformed success can leave delivery unconfirmed. The worker records a failed item and stops automatic retries for this outcome. Reconcile with the provider before an operator decides on any manual resend. Fixed error categories keep provider body text out of the queue. Provider acceptance alone does not prove inbox delivery.

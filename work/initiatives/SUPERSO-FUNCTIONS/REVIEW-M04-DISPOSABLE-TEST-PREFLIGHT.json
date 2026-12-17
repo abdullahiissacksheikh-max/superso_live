@@ -1,0 +1,62 @@
+{
+  "status": "PREFLIGHT_SOURCE_COMPLETE; actual execution NOT authorized",
+  "reviewer": "qa_recovery",
+  "source": {
+    "path": "backend/internal/modules/functions/migrations/testutil/cluster.go",
+    "sha256": "4ae2faeba6c9da08e0c011e14accafcd95ff12acbe97205c813e53bae31312cf"
+  },
+  "read_scope": "Known New and Command implementations in cluster.go only; no generic database/Runner definitions, held inventories or fixture outputs",
+  "executed": "Only shell command-v and public binary path metadata resolution; no Go/PostgreSQL/test/API execution",
+  "isolation": [
+    "New clears every inherited case-insensitive PG* selector in the isolated test process with t.Setenv; parallel test use is disallowed by testing guard.",
+    "The helper never reads a database environment URL; it constructs a fixed postgres database DSN with private socket host, port5432, SSLdisabled, OSaccount username and explicit synthetic fixture password. No alternate DSN or remote fallback appears in this helper.",
+    "initdb initializes a fresh cluster using trust/no-locale/UTF8; private socket directory0700. pg_ctl specifies empty listen_addresses, so no TCP listener.",
+    "Command strips PG* and LC_ALL from inherited environment, sets LC_ALL=C and explicit synthetic PGPASSWORD/PGPASSFILE=/dev/null. psql additionally gets -X/--no-password.",
+    "Cleanup registration is LIFO: close DB, pg_ctl fast stop, then remove newly owned cluster directory. Failure of stop is reported."
+  ],
+  "important_limits": [
+    "Cluster directory uses os.MkdirTemp(\"/tmp\",\"sfn-pg-\") explicitly. TMPDIR does not relocate it. It is freshly allocated private0700, but it is outside the proposed .run control. Release must expressly retain this known helper behavior; do not claim all output is under .run.",
+    "Command resolves tool names from PATH; pin the observed physical PostgreSQL16.13 bin directory rather than inheriting arbitrary PATH.",
+    "New skips if a required PostgreSQL binary is absent. Require exactly one selected test PASS, zero FAIL/SKIP and package PASS; a skip is not verification.",
+    "Go timeout/process kill can prevent test cleanups. Outer harness must preserve evidence and identify/stop only the newly owned cluster on failure, using verified ownership/path/data/PID; do not kill unrelated PostgreSQL or assume process-group kill necessarily covers daemonized postmaster.",
+    "The helper uses an explicit DSN at its existing database.Connect boundary; generic DB implementation was intentionally not inspected.",
+    "Control package currently has disjoint adapter authoring. Freeze the exact package candidate before any compile/test; do not race ongoing source writes."
+  ],
+  "tool_paths": {
+    "go": "/usr/local/go/bin/go",
+    "postgres_bin": "/opt/homebrew/Cellar/postgresql@16/16.13/bin",
+    "prerequisites": [
+      "initdb",
+      "pg_ctl",
+      "pg_dump",
+      "psql",
+      "createdb"
+    ]
+  },
+  "proposed_exact_argv": [
+    "/usr/local/go/bin/go",
+    "test",
+    "-vet=off",
+    "-race",
+    "-count=1",
+    "-p=1",
+    "-parallel=1",
+    "-timeout=120s",
+    "-json",
+    "-run",
+    "^TestReviewDisableCancelsOnlyLiveTargetAndFencesOnce$",
+    "./internal/modules/functions/control"
+  ],
+  "cwd": "/Users/abdullahi/Desktop/superso_functions/backend",
+  "harness_requirements": [
+    "Explicit root release after source freeze, acknowledging fresh /tmp/sfn-pg-* cluster behavior",
+    "Fresh exclusive0700 .run control with owned tmp/logs, TMPDIR and GOCACHE there; preserve all old runs",
+    "Actual HOME unchanged; LC_ALL=C/TZ=UTC/PATH=/usr/local/go/bin:/opt/homebrew/Cellar/postgresql@16/16.13/bin:/usr/bin:/bin; clean PG*, DB/DSN/auth/proxy/provider variables",
+    "GOENV=off GOTOOLCHAIN=local GOWORK=off GOPROXY=off GOSUMDB=off GOVCS=*:off; use separately named already-approved available offline module cache, not an invented/fresh-empty cache. Pin its known path in the actual release; no download/install/credential lookup",
+    "-vet=off mandatory; no package-wide test selector, no broad backend or held verification",
+    "Bounded180s outer ownership-aware harness/log caps, source before/after, capture exit and test JSON, no automatic retry or fallback",
+    "Record successful private-cluster teardown; if abnormal, owned-only cleanup evidence and unresolved result rather than claiming pass"
+  ],
+  "not_proposed": "No API startup/shared migrations, provider/live/production access, generic fixture workaround or full-suite verification",
+  "at": "2026-12-12T19:42:04.051936+00:00"
+}

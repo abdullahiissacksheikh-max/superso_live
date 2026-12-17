@@ -144,6 +144,9 @@ class SupersoHttpClient {
     T Function(Object? data)? decoder,
   }) async {
     _assertOpen();
+    if (options?.cancelToken?.isCancelled ?? false) {
+      throw CancelledError(options!.cancelToken!.reason!);
+    }
     final url = _buildUrl(path, options?.query);
     final request = http.MultipartRequest('POST', Uri.parse(url))
       ..fields.addAll(fields)
@@ -155,11 +158,13 @@ class SupersoHttpClient {
     config.log(SupersoLogLevel.debug, 'POST (multipart) $url');
 
     try {
-      final streamed = await _withCancellation(
-        _http.send(request),
+      if (options?.cancelToken?.isCancelled ?? false) {
+        throw CancelledError(options!.cancelToken!.reason!);
+      }
+      final response = await _withCancellation(
+        _http.send(request).then(http.Response.fromStream),
         options?.cancelToken,
       ).timeout(options?.timeout ?? config.timeout);
-      final response = await http.Response.fromStream(streamed);
       return _handleResponse<T>(response, url, decoder);
     } on TimeoutException {
       throw NetworkError('Request timed out: POST $url');
@@ -183,6 +188,9 @@ class SupersoHttpClient {
     T Function(Object? data)? decoder,
   }) async {
     _assertOpen();
+    if (options?.cancelToken?.isCancelled ?? false) {
+      throw CancelledError(options!.cancelToken!.reason!);
+    }
     final url = _buildUrl(path, options?.query);
     final isRetryable = !(options?.disableRetry ?? false) &&
         config.retryPolicy.retryableMethods.contains(method.value);
@@ -201,7 +209,7 @@ class SupersoHttpClient {
       }
 
       try {
-        return await _attempt<T>(method, url, body, options, decoder);
+        return await _attempt<T>(method, url, body, options, decoder, path);
       } on CancelledError {
         rethrow;
       } on ValidationError {
@@ -235,6 +243,7 @@ class SupersoHttpClient {
     Object? body,
     RequestOptions? options,
     T Function(Object? data)? decoder,
+    String originalPath,
   ) async {
     var intercepted = InterceptedRequest(
       method: method.value,
@@ -257,12 +266,14 @@ class SupersoHttpClient {
     if (encodedBody != null) request.body = encodedBody;
 
     try {
-      final streamed = await _withCancellation(
-        _http.send(request),
+      if (options?.cancelToken?.isCancelled ?? false) {
+        throw CancelledError(options!.cancelToken!.reason!);
+      }
+      final response = await _withCancellation(
+        _http.send(request).then(http.Response.fromStream),
         options?.cancelToken,
       ).timeout(options?.timeout ?? config.timeout);
-      final response = await http.Response.fromStream(streamed);
-      return _handleResponse<T>(response, intercepted.url, decoder);
+      return _handleResponse<T>(response, intercepted.url, decoder, originalPath, method);
     } on TimeoutException {
       throw NetworkError(
         'Request timed out after '
@@ -279,8 +290,10 @@ class SupersoHttpClient {
   Future<ApiResponse<T>> _handleResponse<T>(
     http.Response response,
     String url,
-    T Function(Object? data)? decoder,
-  ) async {
+    T Function(Object? data)? decoder, [
+    String? functionsPath,
+    HttpMethod? functionsMethod,
+  ]) async {
     var intercepted = InterceptedResponse(
       statusCode: response.statusCode,
       headers: response.headers,
@@ -311,6 +324,9 @@ class SupersoHttpClient {
       throw error;
     }
 
+    // Only exact application Functions paths opt into this strict contract.
+    // Non-2xx errors above retain their existing shared error mapping.
+    _validateFunctionsResponse(functionsPath, functionsMethod, intercepted.statusCode, json);
     if (json is Map<String, dynamic>) {
       return ApiResponse<T>.fromJson(
         json,
@@ -469,4 +485,30 @@ Object? _extractErrorDetails(Object? json) {
     }
   }
   return json;
+}
+
+// Uses the original relative SDK path, not an interceptor-provided URL or a
+// substring that could accidentally opt unrelated service responses into SP01.
+void _validateFunctionsResponse(String? path, HttpMethod? method, int status, Object? json) {
+  if (path == null) return;
+  const uuid = r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}';
+  final invoke = method == HttpMethod.post && RegExp('^/functions/$uuid/invoke\$').hasMatch(path);
+  final execution = method == HttpMethod.get && RegExp('^/functions/executions/$uuid\$').hasMatch(path);
+  final result = method == HttpMethod.get && RegExp('^/functions/executions/$uuid/result\$').hasMatch(path);
+  final cancel = method == HttpMethod.post && RegExp('^/functions/executions/$uuid/cancel\$').hasMatch(path);
+  if (!invoke && !execution && !result && !cancel) return;
+  var expected = cancel ? 202 : 200;
+  if (json is! Map<String, dynamic> || json['success'] != true || json['message'] is! String || json['data'] is! Map<String, dynamic>) {
+    throw const SupersoError(message: 'Invalid Functions response envelope.', code: 'DECODE_ERROR');
+  }
+  if (invoke) {
+    final kind = (json['data'] as Map<String, dynamic>)['kind'];
+    if (kind != 'accepted' && kind != 'completed') {
+      throw const SupersoError(message: 'Invalid Functions invocation kind.', code: 'DECODE_ERROR');
+    }
+    expected = kind == 'accepted' ? 202 : 200;
+  }
+  if (status != expected) {
+    throw const SupersoError(message: 'Invalid Functions response status.', code: 'DECODE_ERROR');
+  }
 }

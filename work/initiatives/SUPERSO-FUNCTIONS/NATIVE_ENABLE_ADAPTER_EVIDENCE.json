@@ -1,0 +1,80 @@
+{
+  "at": "2026-12-12T20:10:58.457261+00:00",
+  "status": "approval UPDATEDsource/staticreview beforetests",
+  "author": "build_recovery",
+  "source": {
+    "backend/internal/modules/functions/control/native_enable.go": {
+      "sha256": "e978ee8cfa1abc85ccf1ca2f3b3a4e822efb7941d167dfd2e8793d004e659948",
+      "bytes": 6169
+    },
+    "backend/internal/modules/functions/control/native_enable_test.go": {
+      "sha256": "9e02e9c76faeea202657c5282425b53ef66ae579d83449832ff0b8cc35f07024",
+      "bytes": 16768
+    }
+  },
+  "public_contracts": {
+    "EnableValidator": {
+      "path": "backend/internal/modules/functions/control/update.go",
+      "sha256": "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+      "exact_interface": "ValidateEnable(context.Context, *sql.Tx, Principal, uuid.UUID, uuid.UUID) (revokeExisting bool, err error)"
+    },
+    "ActivationValidator": {
+      "path": "backend/internal/modules/functions/persistence/transactions.go",
+      "sha256": "cbc1b0351c62f36da4067790b56670aed0d5489d06c84a6efe809fae6d6a8f3e",
+      "exact_public_type": "type ActivationValidator func(context.Context, *sql.Tx, Scope, uuid.UUID, uuid.UUID) (revokeExisting bool, err error)",
+      "Scope": "ProjectID,OwnerID uuid.UUID; Environment string"
+    },
+    "fixture": {
+      "public_API": "testutil.NewWithLedger(t,os.Getenv(\"FUNCTIONS_TEST_CLUSTER_LEDGER_DIR\")) -> same(db,socket)asNew",
+      "authority": "RootprovidedstableAPI; helperimplementation notlookedup",
+      "empty_directory": "Legacybehavior permittedbyroot; eventualfinitecontroller suppliesexplicitnonemptyowneddir",
+      "helper_status": "QA PG01 correction/independentreviewpending; noDBstarted; noexecutionrelease"
+    }
+  },
+  "tests_authored": {
+    "top_level_methods": 5,
+    "exact_top_level_names": [
+      "TestNativeEnableAdapterMissingQualificationAndInvalidInputsDeny",
+      "TestNativeEnableAdapterUsesOriginalTransactionAndReturnsDecisionWithoutMutation",
+      "TestNativeEnableAdapterOuterUpdateOwnsRevocationAndImmutableReplay",
+      "TestNativeEnableAdapterUnqualifiedNativeStateNeverReachesCallback",
+      "TestNativeEnableAdapterLateMutationAndCancellationRollBack"
+    ],
+    "named_subcases": 22,
+    "tests_executed": 0,
+    "Go_compile_vet_formatter_after_delta": false
+  },
+  "formatter": "Initial3149/341csourcehadgofmt; thiscomment/fixture/case deltaedited sourceonly, noGo/formatter/compiler/test call",
+  "implementation": [
+    "NewNativeEnableValidator rejects nilqualifier; pointerreceiver/nullcontext/nullTX/invalidscope/currentcontextdeny",
+    "Only suppliedactualcallerTX queried; noBeginTx/Commit/domainIO/newauth/Activate/fencing",
+    "ProjectUPDATE\u2192function/deploymentUPDATE plusnativegraphSHARE; exactactivepointer/tenant/config/version/build/runtime/artifact basicstate checks",
+    "SQLfingerprint explicitlyenumerates boundedidentity/status/generation/epoch/revision/digest/charge metadata; no secretplaintext/cipher/key/configvalues/manifest/proof/workerprivate fields",
+    "Currentguard/snapshot+contextdeadline rechecked aftermandatory existingActivationValidator; error/mutation/currentloss deniesdecision",
+    "Returnedbool only outerUpdate appliesexactonceepoch/cancel/generation/audit/idempotency; adapter never changesrows"
+  ],
+  "required_qualifier": "Concrete independentlyqualified active-deployment-compatible persistence.ActivationValidator MUSTverify actual signatures/custody/pinnedsecrets/grants/policy/currentworkerreadiness with SQLclock throughsameTX and boundedcontext. None installed/created bythisslice; type/presence alone isnotqualification.",
+  "current_guard_limits": [
+    "Snapshot covers explicit nativegraphmetadata only; actualsecret/grant/configsemantics and qualifiedhost currentproof are delegated to mandatoryqualifiedverifier, not inferred frommetadata",
+    "Helperdoesnotprove arbitrarysql.Tx origin; actualStore.Update ownsTX; thisGoAPI isnot standalonecredential",
+    "M25ready-only verifier cannotbeassumed compatible; actualcallbackmustsupport currentlyactive state; nevercall Activate/nestedTX"
+  ],
+  "verification_boundary": "ALL tests/Go/modulecommands remainNOTRUN. WaitQAownedPGhelperfreeze/independentreview and exactrootrelease. Unknownabortedmodulequery preserved; no retry/rephrase/alternate/moduleworkaround.",
+  "excluded": [
+    "Heldproof/assignment/sourceproof/nativeassembly/workerconfig/custodyreads",
+    "Actualworker/guest/VM/provider/host",
+    "Production/sharedDB/server",
+    "Any heldphaseA/Flutter followon"
+  ],
+  "delta": {
+    "future_default_comment_only_production_change": true,
+    "positive_samefamily_futuredefault_case": true,
+    "fixture_direct_NewWithLedger_explicitcontroller_env": true,
+    "original_5_testmethod_bodies_exact_except1_additive_subcase": true,
+    "full_inverse_restores3149_341c": true,
+    "transforms": ".run/functions/native-enable-adapter-author/default-ledger-transforms.json",
+    "prior_frozen_source_sha256": "9a0c06fd507dd4bfaa5a30fc4ddb2dcffa9bcd2fc4672395980b169d6cbb3919",
+    "prior_snapshots": ".run/functions/native-enable-adapter-author/before-default-ledger"
+  },
+  "frozen_source_sha256": "b35f6584c4cbef1911f0c311c6af8fddb8b408f5654c9d2995a43347cbdb2416"
+}

@@ -1,0 +1,21 @@
+{
+  "reviewer": "root",
+  "decision": "CORRECTION_REQUIRED",
+  "run_directory": ".run/functions/react-assembler-root-review-iastu_w2",
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+    "/opt/homebrew/bin/node",
+    "--test",
+    "/Users/abdullahi/Desktop/superso_functions/.run/functions/react-assembler-root-review-iastu_w2/test_wrapper_primitives.mjs"
+  ],
+  "exit": 1,
+  "finding": {
+    "id": "RA01",
+    "scope": "writeExclusive root-levelmarkers",
+    "expected": "Allow BUILD_READY/BUILD_FAILED in exactownedroot while rejectingescape",
+    "observed": "parent===root rejected by parent.startsWith(root+separator); rootREADYandFAILED cannotbe written"
+  },
+  "limits": "Only extracted trustedfirstpartyprimitive executedinsynthetictemp viaNodeVM; no wrappertop-level/Vite/nativeSDK/actualconsumer/compiler/build/network/held activity"
+}

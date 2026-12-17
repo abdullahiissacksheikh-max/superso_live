@@ -1,0 +1,46 @@
+{
+  "task": "guestbridge-software",
+  "status": "approval",
+  "author": "database specialist",
+  "updated_at": "2026-12-11T20:36:12.799263+00:00",
+  "checks": {
+    "race": {
+      "pass": 36
+    },
+    "native_vet": "passed",
+    "linux_amd64_vet": "passed",
+    "linux_amd64_command_build": "passed",
+    "linux_arm64_command_build": "passed",
+    "race_including_reviewer": {
+      "pass": 43
+    }
+  },
+  "evidence": ".run/functions/guestbridge-author.jsonl",
+  "source_sha256": {
+    "backend/cmd/functions-guest-agent/main.go": "7c53e396a039470c5bb0408ed54db5437341d277de986f8739c3e8f024c8dcd5",
+    "backend/internal/modules/functions/guestbridge/agent.go": "708a2b95d6c8222515f02fa0e9a7654905697553421ded49e624ce571c2eb91d",
+    "backend/internal/modules/functions/guestbridge/agent_linux.go": "77da05fbc5c4c38756b2fd38efa5c23d9c4d581d0583b0dff1c7d307541248ef",
+    "backend/internal/modules/functions/guestbridge/agent_other.go": "18720d84f2afffd4fd2de31b184fc809b2ffc796f6784fcbf8aaaf0bba3e393c",
+    "backend/internal/modules/functions/guestbridge/artifact.go": "45f20a3cb558d13b9cf21761a344ce2557912af7cbb287880b141d51c706014b",
+    "backend/internal/modules/functions/guestbridge/artifact_test.go": "d332d108e5ecf9d40b5e34a8976d030dcb2ba9b5af0abe6eed8d8fad26d3cdd9",
+    "backend/internal/modules/functions/guestbridge/boot.go": "76354cbd8811308b2db4ae79eb57c403b5e9c43d22cca1e28d71d8e463325b66",
+    "backend/internal/modules/functions/guestbridge/bridge_test.go": "f2047865be5865a5c7d3f76a836577420a88b317a01ace1de28a09988f9a18e3",
+    "backend/internal/modules/functions/guestbridge/host.go": "9668c1c515c4bd481a716938bb55fa244708c7dd76fd6dc11d3cd78f8d87e812",
+    "backend/internal/modules/functions/guestbridge/host_linux.go": "8e3d69492aa9aa06c3e645242cb8b37cf6f24e95a320a1b5b9a4abf11af28688",
+    "backend/internal/modules/functions/guestbridge/host_other.go": "6250a9fb7116fd1c5f83e0baedcee2988aeacc2f71d6853eb155a00ac56edbb2",
+    "backend/internal/modules/functions/guestbridge/native.go": "39df0205a5c1135fe908bbf84129f56e19bea9051b64e5fbb6c1d52f7e76a297",
+    "backend/internal/modules/functions/guestbridge/protocol.go": "bfaa280fc73a16ed781dbea07801c626629596d1d11c37eef86fe1204dba2c47"
+  },
+  "acceptance_limits": [
+    "fake authenticated transport only",
+    "no adapter or tenant code executed",
+    "no qualified VM/image/private custody/native current guard/stopper wired",
+    "build/readiness/broker/runtime-language/stage acceptance open"
+  ],
+  "next_action": "Independent review before native integration",
+  "corrected_evidence": ".run/functions/guestbridge-author-corrected.jsonl",
+  "author_corrections": {
+    "GB01": "mandatory trusted Binding.RequestSHA256, exact existing adapter request bytes; original gap source-reproduced by reviewer, no claimed old test execution",
+    "GB02": "required exact error.code/error.message fields, message null/missing rejected"
+  }
+}

@@ -86,12 +86,15 @@ func selfRoleWrite(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, docID
 	if uid == "" || docID != uid {
 		return false
 	}
-	src, err := svcs.Rules.IsRoleSource(c.Context(), extMiddleware.GetProjectID(c), collection)
+	src, err := svcs.Rules.IsRoleSource(c.UserContext(), extMiddleware.GetProjectID(c), collection)
 	return err != nil || src
 }
 
 // allowDoc is checkDocRule without writing a response (batch operations).
 func allowDoc(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, a docAccess) bool {
+	if sdkCollectionGuard(c, svcs, a.collection) != nil {
+		return false
+	}
 	if a.trusted || extMiddleware.IsTrustedServer(c) {
 		return true
 	}
@@ -103,7 +106,7 @@ func allowDoc(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, a docAccess) bool {
 	if op == "restore" {
 		op = "update"
 	}
-	e, err := svcs.Rules.Expr(c.Context(), projectID, a.collection, op)
+	e, err := svcs.Rules.Expr(c.UserContext(), projectID, a.collection, op)
 	if err != nil {
 		return false
 	}
@@ -112,9 +115,9 @@ func allowDoc(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, a docAccess) bool {
 		var doc *model.Document
 		var gerr error
 		if a.operation == "restore" {
-			doc, gerr = svcs.Document.GetAny(c.Context(), projectID, a.collection, a.docID)
+			doc, gerr = svcs.Document.GetAny(c.UserContext(), projectID, a.collection, a.docID)
 		} else {
-			doc, gerr = svcs.Document.Get(c.Context(), projectID, a.collection, a.docID)
+			doc, gerr = svcs.Document.Get(c.UserContext(), projectID, a.collection, a.docID)
 		}
 		if gerr == nil && doc != nil {
 			res = &authz.Resource{CreatedBy: createdBy(doc), Data: doc.Data}
@@ -126,7 +129,7 @@ func allowDoc(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, a docAccess) bool {
 			}
 		}
 	}
-	ok, err := svcs.Rules.Allow(c.Context(), projectID, a.collection, op, uidOf(c), res)
+	ok, err := svcs.Rules.Allow(c.UserContext(), projectID, a.collection, op, uidOf(c), res)
 	return err == nil && ok
 }
 
@@ -141,6 +144,9 @@ func checkCreateRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, doc
 
 // allowCreate is checkCreateRule without writing a response.
 func allowCreate(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, docID string, data map[string]interface{}) bool {
+	if sdkCollectionGuard(c, svcs, collection) != nil {
+		return false
+	}
 	if extMiddleware.IsTrustedServer(c) {
 		return true
 	}
@@ -148,7 +154,7 @@ func allowCreate(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, docID s
 		return false
 	}
 	uid := uidOf(c)
-	ok, err := svcs.Rules.Allow(c.Context(), extMiddleware.GetProjectID(c), collection, "create", uid, &authz.Resource{Creating: true, CreatedBy: uid, Data: data})
+	ok, err := svcs.Rules.Allow(c.UserContext(), extMiddleware.GetProjectID(c), collection, "create", uid, &authz.Resource{Creating: true, CreatedBy: uid, Data: data})
 	return err == nil && ok
 }
 
@@ -156,7 +162,10 @@ func allowCreate(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, docID s
 // ARCH-F11): a trusted server key or the project's database.manage policy.
 // A collection used as a role source cannot be renamed or deleted.
 func checkManage(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection string) (bool, error) {
-	src, err := svcs.Rules.IsRoleSource(c.Context(), extMiddleware.GetProjectID(c), collection)
+	if err := sdkCollectionGuard(c, svcs, collection); err != nil {
+		return false, sdkDBError(c, err)
+	}
+	src, err := svcs.Rules.IsRoleSource(c.UserContext(), extMiddleware.GetProjectID(c), collection)
 	if err != nil {
 		return false, response.CodedError(c, fiber.StatusServiceUnavailable, "POLICY_UNAVAILABLE", "policy evaluation is not available")
 	}
@@ -170,10 +179,13 @@ func checkManage(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection string) 
 // listScope evaluates the list rule: everything, a server-side ownership
 // filter, or a 403. A trusted server key sees everything.
 func listScope(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection string) ([]model.OwnerPred, bool, error) {
+	if err := sdkCollectionGuard(c, svcs, collection); err != nil {
+		return nil, false, sdkDBError(c, err)
+	}
 	if extMiddleware.IsTrustedServer(c) {
 		return nil, true, nil
 	}
-	sc, err := svcs.Rules.Scope(c.Context(), extMiddleware.GetProjectID(c), collection, uidOf(c))
+	sc, err := svcs.Rules.Scope(c.UserContext(), extMiddleware.GetProjectID(c), collection, uidOf(c))
 	if err != nil || sc.Deny() {
 		return nil, false, denyRule(c, "list")
 	}
@@ -185,4 +197,11 @@ func listScope(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection string) ([
 		preds = append(preds, model.OwnerPred{Field: p.Field, Value: p.Value})
 	}
 	return preds, true, nil
+}
+
+func sdkCollectionGuard(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection string) error {
+	if guard, ok := svcs.Collection.(dbSvc.ManagedCollectionService); ok {
+		return guard.Guard(c.UserContext(), extMiddleware.GetProjectID(c), collection)
+	}
+	return nil
 }

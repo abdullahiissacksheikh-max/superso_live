@@ -14,6 +14,7 @@ var (
 	ErrFileTypeNotAllowed  = errors.New("file type not allowed in this bucket")
 	ErrFileSizeExceeded    = errors.New("file size exceeds bucket limit")
 	ErrFileAlreadyDeleted  = errors.New("file has already been deleted")
+	ErrInvalidPath         = errors.New("invalid file path or name")
 
 	// Upload errors
 	ErrUploadNotFound      = errors.New("upload session not found")
@@ -28,6 +29,8 @@ var (
 	ErrProviderNotEnabled    = errors.New("storage provider is not enabled")
 	ErrProviderUploadFailed  = errors.New("provider upload failed")
 	ErrProviderDeleteFailed  = errors.New("provider delete failed")
+	ErrProviderNotReadable   = errors.New("storage provider cannot serve recordings")
+	ErrLocalStorageDisabled  = errors.New("local storage is not enabled for this path on this server")
 
 	// Access token errors
 	ErrAccessTokenNotFound   = errors.New("access token not found")

@@ -1,0 +1,85 @@
+{
+  "id": "IMP02-M04-ENABLE-REVOCATION-INTEGRATION",
+  "status": "blocked",
+  "updated_at": "2026-12-12T20:18:44.686122+00:00",
+  "requirements": [
+    "Reuse current transaction qualification contract",
+    "Never discard revokeExisting decision",
+    "Outer Update exclusively increments generation/policy epoch, cancels live scoped executions, persists audit/replay",
+    "Missing concrete qualifier remains failclosed; no host qualification claim"
+  ],
+  "ownership": {
+    "root": [
+      "backend/internal/modules/functions/control/update.go",
+      "backend/internal/modules/functions/control/update_review_test.go"
+    ],
+    "build_recovery": [
+      "backend/internal/modules/functions/control/native_enable.go",
+      "backend/internal/modules/functions/control/native_enable_test.go"
+    ],
+    "qa_recovery": "Independent review after author freezes; no selfapproval"
+  },
+  "dependencies": [
+    "Current qualifier contract/state compatibility",
+    "Concrete native qualification and held proof gates remain unresolved"
+  ],
+  "acceptance": [
+    "Scoped disposable PostgreSQL revocation/replay/rollback/tenant-negative tests",
+    "Independent source and evidence review",
+    "No nested transaction/parallel verifier/wiring a synthetic positive into native assembly"
+  ],
+  "implementation_evidence": [
+    ".run/functions/enable-revocation-before-67a5zkov"
+  ],
+  "tests": [],
+  "reviewer": null,
+  "blockers": [
+    "New Go/PG execution NOT_RUN: exact module replacement/workspace-isolation lookup unresolved; no retry or alternate reconstruction/workaround.",
+    "Concrete independently qualified active-compatible custody/config/secrets/policy/worker verifier remains missing/held; adapter not installed."
+  ],
+  "next_action": "Finish independent current helper PG02/PG03 source review; retain module-isolation lookup and all other holds. No new Go/PG execution workaround.",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T19:32:10.995483+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T19:32:10.995483+00:00"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T20:18:44.686122+00:00",
+      "reason": "Current source independently staticapproved; mandatory execution and qualified integration cannot be claimed."
+    }
+  ],
+  "root_source_freeze": {
+    "backend/internal/modules/functions/control/update.go": "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+    "backend/internal/modules/functions/control/update_review_test.go": "365d53102a5a868bd9dd9bb46b73398ba13829ddc584e3d6340bc5c1699ac41b"
+  },
+  "root_ledger_test_binding": {
+    "timestamp": "2026-12-12T19:51:54.387067+00:00",
+    "source": "backend/internal/modules/functions/control/update_review_test.go",
+    "sha256": "c072c715de301b12309d7853587303f0224613c9f1013562e8ff9784da4fc4b4",
+    "before_sha256": "365d53102a5a868bd9dd9bb46b73398ba13829ddc584e3d6340bc5c1699ac41b",
+    "scope": "Only os import and explicit optional NewWithLedger test fixture call changed. Earlier assertions unchanged. No actual test run; helper API source still authoring.",
+    "prior_source_backup": ".run/functions/enable-revocation-before-67a5zkov/update_review_test-before-ledger.go"
+  },
+  "current_source_freeze": {
+    "backend/internal/modules/functions/control/update.go": "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+    "backend/internal/modules/functions/control/update_review_test.go": "5217584c6cc63b04c3fdb01012835bbe250e528e849e196379c1734c43e21f43",
+    "backend/internal/modules/functions/control/native_enable.go": "e978ee8cfa1abc85ccf1ca2f3b3a4e822efb7941d167dfd2e8793d004e659948",
+    "backend/internal/modules/functions/control/native_enable_test.go": "9e02e9c76faeea202657c5282425b53ef66ae579d83449832ff0b8cc35f07024"
+  },
+  "independent_static_reviews": [
+    "REVIEW-ENABLE-REVOCATION-INTEGRATION.json",
+    "REVIEW-NATIVE-ENABLE-ADAPTER-STATIC-DELTA.json",
+    "REVIEW-NATIVE-ENABLE-ROOT-TEST-FORMAT.json"
+  ],
+  "permitted_static_parser": {
+    "tool": "ExistingcachedGo1.25.13gofmt",
+    "scope": "Four explicit control source/test files, no module load/compiler/link/test/runtime",
+    "result": "Parser exit0; root test importformat corrected with sameformatter -w exit0, preservedc072. Current test521758."
+  },
+  "execution_status": "All new Go/PG tests NOT_RUN; exactmodulelookupheld. No qualifiedverifier/nativecomposition/fullM04 acceptance."
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily physical PostgreSQL snapshot for Superso %i
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

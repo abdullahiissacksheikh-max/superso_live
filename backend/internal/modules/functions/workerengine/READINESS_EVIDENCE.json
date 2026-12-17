@@ -1,0 +1,41 @@
+{
+  "task": "native-readiness-profile-consumption",
+  "status": "approval",
+  "author": "database specialist",
+  "updated_at": "2026-12-11T21:03:02.801702+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/workerengine/contracts.go": "65845f27fe41c3b9981181124d01f1f183096f876b60c258b75fda6ef900a6b7",
+    "backend/internal/modules/functions/workerengine/readiness.go": "911b6420dddcca9b5cca4dd79a3c0e72f2fd0560dad5f2c490c4043ef482b0c5",
+    "backend/internal/modules/functions/workerengine/snapshot.go": "a0f2d0bdd56caa3511097b4df6f5143393c5341e2cf1758735a8ade210e86145",
+    "backend/internal/modules/functions/workerengine/claim.go": "0ef5f0049276ab605b9552aaa4f92e1281c6deb7d8556ff92dcce46a4ffb8320",
+    "backend/internal/modules/functions/workerengine/proof.go": "2266b7bf5c922acc07bf06ed09b44742afda6510b168262c2754404408b25c25",
+    "backend/internal/modules/functions/workerengine/terminal.go": "4f1ab5518216ac2b16c6f3a1300c744c08cf044b2d194cf9c8318d6fa0d3b387",
+    "backend/internal/modules/functions/workerengine/recovery.go": "172a4c4811f1d26ffbe30c1d3c6074ec4f8878d1d97c1e115bf3ba52507f79cf",
+    "backend/internal/modules/functions/workerengine/readiness_test.go": "29db82d3e9a879b93352682ea2bbefdf063c28092b78b82969074d417792ff7a"
+  },
+  "checks": {
+    "race_combined": {
+      "pass": 108
+    },
+    "race_package_counts": {
+      "deployments": 31,
+      "persistence": 19,
+      "workerengine": 58
+    },
+    "vet": "passed all3"
+  },
+  "evidence": ".run/functions/readiness-engine-re02-corrected.jsonl",
+  "independent_reviewer": null,
+  "mandatory_remaining": [
+    "independent review",
+    "actual profile-qualified runtime/host/meter/teardown adapters",
+    "readiness guest probe acknowledgment",
+    "readiness log custody and reservation policy",
+    "Development/Staging runtime acceptance"
+  ],
+  "wire_contract": "unchanged W10, PhysicalResources json:-",
+  "review_corrections": {
+    "RE01": "All external qualification/assignment/meter/success/teardown/recovery/authority hooks now receive detached Job/Lease/Finish authority snapshots; profile, pointer IDs and byte slices cannot alias the native validation state.",
+    "RE02": "After denying nonempty secret/grant references, copy returned readiness Configuration and normalize both empty authority lists to required nonnullable arrays."
+  }
+}

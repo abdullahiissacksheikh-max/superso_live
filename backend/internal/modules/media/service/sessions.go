@@ -3,7 +3,9 @@ package service
 import (
 	"context"
 	"log/slog"
+
 	"strings"
+
 	"sync"
 	"time"
 
@@ -43,7 +45,21 @@ func (s *MediaServices) CreateSession(ctx context.Context, actor Actor, owner *u
 		mode = model.SessionModeConference
 	}
 	if !mode.Valid() || mode == model.SessionModeVoice {
-		return nil, mediaerr.New(mediaerr.CodeValidationFailed, "session_mode must be conference, classroom or webinar (use /voice-rooms for voice)")
+		return nil, mediaerr.New(mediaerr.CodeValidationFailed, "session_mode must be conference, classroom, webinar or call (use /voice-rooms for voice)")
+	}
+	// F05 — webinar preset: apply defaults that the caller may still override.
+	if mode == model.SessionModeWebinar {
+		if req.MaxPublishers == 0 {
+			req.MaxPublishers = 1
+		}
+		if req.ScreenShareEnabled == nil {
+			f := false
+			req.ScreenShareEnabled = &f
+		}
+		if req.WaitingRoom == nil {
+			t := true
+			req.WaitingRoom = &t
+		}
 	}
 	sess := &model.LiveSession{
 		ProjectID: actor.ProjectID, Title: title, Type: typ, Status: model.SessionStatusScheduled,
@@ -55,14 +71,33 @@ func (s *MediaServices) CreateSession(ctx context.Context, actor Actor, owner *u
 		AttendanceEnabled:   pick(req.AttendanceEnabled, true),
 		AllowSelfUnmute:     pick(req.AllowSelfUnmute, true),
 		HostLeaveTimeoutSec: 600,
+		OptInSuccession:     pick(req.OptInSuccession, false),
 	}
 	if req.Description != "" {
 		sess.Description = strPtr(req.Description)
 	}
+	if req.PreferredRegion != "" {
+		if region, rerr := s.store.SelectAdmissionRegion(ctx, actor.ProjectID, req.PreferredRegion); rerr == nil && region != nil {
+			sess.PreferredRegion = &region.Name
+		}
+	}
 	if err := s.applyCommonCreate(sess, st, owner, req.Visibility, req.Password, req.MaxPublishers, req.MaxParticipants, req.HostLeaveTimeoutSec); err != nil {
 		return nil, err
 	}
-	return s.insertSession(ctx, actor, sess, "session.created")
+	created, err := s.insertSession(ctx, actor, sess, "session.created")
+	if err != nil {
+		return nil, err
+	}
+	// F06: for call sessions, create ring invites immediately after the session is persisted.
+	if mode == model.SessionModeCall && len(req.InviteSubjects) > 0 {
+		callerName := ""
+		if owner != nil {
+			callerName = owner.String()
+		}
+		deadline := time.Duration(req.CallRingDeadlineSec) * time.Second
+		s.createCallInvites(ctx, created, callerName, req.InviteSubjects, deadline)
+	}
+	return created, nil
 }
 
 // CreateVoiceRoom creates a voice room (audio session with voice roles).
@@ -157,6 +192,11 @@ func (s *MediaServices) applyCommonCreate(sess *model.LiveSession, st *model.Med
 	}
 	if owner != nil {
 		sess.CreatedBy = *owner
+	}
+	// Record an immutable capability snapshot at creation time (F04).
+	// Errors are non-fatal — the session is still created without it.
+	if snap, err := s.capabilitySnapshotJSON(st); err == nil {
+		sess.CapabilitySnapshot = snap
 	}
 	return nil
 }
@@ -383,7 +423,12 @@ func (s *MediaServices) terminate(ctx context.Context, actor Actor, sess *model.
 		return updated, nil // a concurrent path already terminated it
 	}
 	// Close every media connection (main + breakouts) after the durable change.
+	s.stopSessionBridges(sess.ID)
 	s.sfu.CloseSession(sess.ID, "MEDIA_SESSION_ENDED", string(reason))
+	lock := &s.recordingLocks[sess.ID[0]%64]
+	lock.Lock()
+	s.saveRecordingOnEnd(sess)
+	lock.Unlock()
 	ev := model.SessionEventEnded
 	auditEv := "session.ended"
 	if to == model.SessionStatusCancelled {
@@ -394,6 +439,16 @@ func (s *MediaServices) terminate(ctx context.Context, actor Actor, sess *model.
 	s.emit(updated.ProjectID, updated.ID, EvSessionEnded, map[string]interface{}{
 		"status": updated.Status, "ended_reason": reason, "ended_at": updated.EndedAt,
 	})
+	// F06: cancel any outstanding ring invites when a call session ends.
+	if updated.SessionMode == model.SessionModeCall {
+		s.cancelCallInvites(ctx, updated)
+	}
+	// F08: release placement on session end.
+	s.endPlacementOnSessionEnd(ctx, updated)
+	// F10: revoke all active viewer leases for the session.
+	warn("RevokeSessionLeases", s.store.RevokeSessionLeases(ctx, updated.ID))
+	// F12: purge E2EE public keys on session end (best-effort).
+	warn("DeleteE2EEKeys", s.store.DeleteE2EEKeys(ctx, updated.ID))
 	return updated, nil
 }
 
@@ -424,6 +479,41 @@ func (s *MediaServices) PurgeSession(ctx context.Context, actor Actor, sess *mod
 	default:
 		return mediaerr.New(mediaerr.CodeInvalidState, "end the session before deleting it permanently")
 	}
+	lock := &s.recordingLocks[sess.ID[0]%64]
+	lock.Lock()
+	defer lock.Unlock()
+	busy := len(s.sfu.SessionRecorders(sess.ID)) > 0
+	s.savingRooms.Range(func(_, v any) bool {
+		if v == sess.ID {
+			busy = true
+		}
+		return !busy
+	})
+	if busy {
+		return mediaerr.New(mediaerr.CodeConflict, "wait for capture finalization")
+	}
+	jobs, err := s.store.ListJobs(ctx, sess.ID, "")
+	if err != nil {
+		return internal(err, "list recordings")
+	}
+	for _, j := range jobs {
+		if !j.State.IsTerminal() {
+			return mediaerr.New(mediaerr.CodeConflict, "finish or cancel processing before purge")
+		}
+	}
+	// Remove individual derivatives before their parents to avoid processing
+	// a child twice when the parent cascades.
+	for _, individual := range []bool{true, false} {
+		for _, j := range jobs {
+			if (j.JobType == model.JobTypeRecordIndividual) != individual {
+				continue
+			}
+			if err := s.DeleteJob(ctx, j.ID, sess.ID, sess.ProjectID); err != nil {
+				return err
+			}
+		}
+	}
+	s.stopSessionBridges(sess.ID)
 	s.sfu.CloseSession(sess.ID, "MEDIA_SESSION_ENDED", "purged")
 	if _, err := s.store.DeleteSession(ctx, sess.ID, sess.ProjectID); err != nil {
 		return internal(err, "purge session")
@@ -462,9 +552,26 @@ func (s *MediaServices) afterLeave(ctx context.Context, sessionID uuid.UUID) {
 		return
 	}
 	s.emit(sess.ProjectID, sess.ID, EvHostLeft, map[string]interface{}{"host_left_at": now, "timeout_sec": sess.HostLeaveTimeoutSec})
+	// F05 opt-in succession: offer host role to next-eligible participant.
+	if sess.OptInSuccession {
+		s.tryOfferSuccession(ctx, sess)
+	}
 }
 
-// afterPrivilegedPresent clears a pending host grace period.
+// tryOfferSuccession picks the most-eligible active participant and sends a
+// succession offer (F05). If no eligible candidate exists, the existing
+// host-leave timeout governs session end.
+func (s *MediaServices) tryOfferSuccession(ctx context.Context, sess *model.LiveSession) {
+	candidate, err := s.store.FindSuccessionCandidate(ctx, sess.ID)
+	if err != nil || candidate == nil {
+		return
+	}
+	_, _ = s.OfferSuccession(ctx, sess, candidate)
+}
+
+// afterPrivilegedPresent clears a pending host grace period and cancels any
+// outstanding succession offer so the cohost cannot inadvertently become host
+// after the original host has returned.
 func (s *MediaServices) afterPrivilegedPresent(ctx context.Context, sess *model.LiveSession) {
 	fresh, err := s.store.GetSession(ctx, sess.ID)
 	if err != nil || fresh.HostLeftAt == nil {
@@ -473,6 +580,7 @@ func (s *MediaServices) afterPrivilegedPresent(ctx context.Context, sess *model.
 	if err := s.store.SetHostLeftAt(ctx, sess.ID, nil); err != nil {
 		return
 	}
+	_ = s.store.CancelSuccessionOffers(ctx, sess.ID)
 	s.emit(sess.ProjectID, sess.ID, EvHostReturned, map[string]interface{}{"returned_at": s.now()})
 }
 
@@ -566,6 +674,8 @@ func (s *MediaServices) EndAllForShutdown(ctx context.Context) {
 			}
 		}
 	}
+	// Ending a session stores its recording in the background; wait for it.
+	s.saving.Wait()
 }
 
 // checkPassword verifies a join password.

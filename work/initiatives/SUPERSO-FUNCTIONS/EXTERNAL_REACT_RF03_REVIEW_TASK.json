@@ -1,0 +1,29 @@
+{
+  "id": "REVIEW-EXTERNAL-REACT-RF03-STATIC",
+  "status": "approval",
+  "scope": "RF03 source/preservation/candidateSDKAPI staticreview only",
+  "ownership": [
+    "Own RF03reviewtask/report only"
+  ],
+  "excluded": [
+    "Tests/TS/Vite/SDKexecution",
+    "PhaseAfollowon/held gates",
+    "Author source/helper/manifest changes"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T19:32:21.793264+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T19:32:21.793264+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T19:34:16.127456+00:00",
+      "decision": "IndependentstaticRF03PASSED;23authoredNOTRUN; exactinverse/prefix/APIpins/protectedhashes stable; rootowns lifecycle/anyexecutionrelease"
+    }
+  ],
+  "report": "REVIEW-EXTERNAL-REACT-RF03-STATIC.json"
+}

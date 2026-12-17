@@ -138,11 +138,17 @@ func DashboardSessionActive(ctx context.Context, id uuid.UUID, version int64, ex
 		return false
 	}
 	state, err := lookup(ctx, id)
-	return err == nil && (!state.DeveloperLoginBlocked || state.Role == "super_admin") && state.Status == "active" && !state.Deactivated && !state.MustChangePassword && state.SessionVersion == version && (state.Role == "admin" || state.Role == "developer" || state.Role == "super_admin")
+	return err == nil && AccountStateActive(state, version)
 }
 func SuperAdminOnly(c *fiber.Ctx) error {
 	if c.Locals("admin_role") != "super_admin" {
 		return response.Error(c, 403, "super admin access required")
 	}
 	return c.Next()
+}
+
+// AccountStateActive is shared by dashboard streams and transactional management
+// identity fencing; one predicate governs disable/logout/password/global gates.
+func AccountStateActive(state AccountState, version int64) bool {
+	return (!state.DeveloperLoginBlocked || state.Role == "super_admin") && state.Status == "active" && !state.Deactivated && !state.MustChangePassword && state.SessionVersion == version && (state.Role == "admin" || state.Role == "developer" || state.Role == "super_admin")
 }

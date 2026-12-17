@@ -28,7 +28,7 @@ func (h *UsageHandler) GetUsage(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	usage, err := h.svc.GetUsage(c.Context(), projectID, developerID)
+	usage, err := h.svc.GetUsage(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -45,7 +45,7 @@ func (h *UsageHandler) GetCreditUsage(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	usage, err := h.svc.GetCreditUsage(c.Context(), projectID, developerID)
+	usage, err := h.svc.GetCreditUsage(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

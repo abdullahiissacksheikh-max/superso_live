@@ -1,0 +1,2 @@
+{"Time": "2026-12-17T01:46:30.79091+03:00", "Package": "superso.io/core/internal/modules/media/tests", "Test": "TestAIJobProcessThroughGateway", "Action": "pass", "Elapsed": 0.22}
+{"Time": "2026-12-17T01:46:31.791587+03:00", "Package": "superso.io/core/internal/modules/media/tests", "Action": "pass", "Elapsed": 1.915}

@@ -206,6 +206,12 @@ export interface IndexField {
 }
 
 export interface Index {
+  revision?: string;
+  state?: string;
+  implementation_state?: 'legacy_definition' | 'managed_pending' | 'managed';
+  generation?: string;
+  physical_verified?: boolean;
+  constraint_enforced?: boolean;
   id: string;
   collection: string;
   name: string;
@@ -245,6 +251,10 @@ export interface RuleSet {
 
 export interface Rules {
   id: string;
+  head_revision?: string;
+  draft_revision?: string;
+  live_revision?: string | null;
+  live_rules?: RuleSet | null;
   collection?: string;
   rules: RuleSet;
   version: number;

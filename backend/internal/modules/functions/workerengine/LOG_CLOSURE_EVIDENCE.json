@@ -1,0 +1,55 @@
+{
+  "task": "physical-terminal-log-closure",
+  "status": "approval",
+  "author": "database specialist",
+  "updated_at": "2026-12-11T21:58:45.857267+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/workerengine/contracts.go": "573ddafab0b30c801ff09bca4124d9e128780f7bb928fb6dc4642a8907924178",
+    "backend/internal/modules/functions/workerengine/settlement.go": "c0a87a7336d9e3f2e33076daa1d05349283925829bddf41e6bf83d05c9159c97",
+    "backend/internal/modules/functions/workerengine/terminal.go": "e4d0a6e2db777703fcad92660e49eede85361090409013e1305d255c22aa3f72",
+    "backend/internal/modules/functions/workerengine/log_closure.go": "886ef3cd1c96e00696f21089562f7e01d13002c4dce1e41c1792858107245057",
+    "backend/internal/modules/functions/workerengine/log_closure_test.go": "e875abe5af92dae67592c501a3d0c1e3114e7ce923ed6f0d01ec3c6ed1f27e75"
+  },
+  "checks": {
+    "command": "go test -race -count=1 -json ./internal/modules/functions/workerengine ./internal/modules/functions/logs",
+    "exit_code": 0,
+    "race": {
+      "pass": 111,
+      "fail": 0,
+      "skip": 0
+    },
+    "packages": {
+      "workerengine": 74,
+      "logs": 37
+    },
+    "vet": "passed both packages",
+    "evidence": ".run/functions/worker-log-closure-author.jsonl"
+  },
+  "semantics": [
+    "paired007closure inside actual physical terminal transaction before job terminal",
+    "actual metering+teardown mandatory",
+    "nil/typed-nil flush verifier means incomplete=true",
+    "false only independent actual final-flush verification plus worker-reported false",
+    "parent and existing lease true flags preserved",
+    "terminal replay never backfills unknown historical NULL closure",
+    "WithLogAuthority project UPDATE then quota then existing current lease fences; closed/expired streams deny and callback mutation rolls back",
+    "future W03 writer must use guarded monotonic append; actual writer absent"
+  ],
+  "author_fixture_scope": "real disposable PostgreSQL/native log reader with SIMULATED qualification/flush/stop/metering, no encrypted log backend/handler/VM execution",
+  "independent_reviewer": null,
+  "mandatory_remaining": [
+    "independent review",
+    "actual persisted-ack/sequence/content or signed physical log-drain verification implementation",
+    "actual W03 writer/current native custody/redaction/stream limits",
+    "late append rejection integrated in private transport",
+    "Development/Staging physical log/runtime qualification"
+  ],
+  "initial_author_issue": "Compile-only undefined Store receiver after converting settlement; corrected to Store.settle before successful final compile/race/vet. No failed run is claimed passed.",
+  "handover": {
+    "source_hold": "root requested HOLD; no new source writes after final capture",
+    "active_tool_sessions": [],
+    "next_action": "Root resumes independent review at exact hashes; no further implementation before explicit ownership/resume",
+    "pm01": "Separate frozen guestbridge source seal correction75 race+native/Linux vet+Linux2arch crossbuild; PRIVATE_MODES_EVIDENCE.json",
+    "transactional_input": "Separate frozen execution/application93 race+vet; INPUT_ADMISSION_EVIDENCE.json; independent review active"
+  }
+}

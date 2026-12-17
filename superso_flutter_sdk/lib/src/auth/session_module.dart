@@ -16,7 +16,7 @@ import 'session_capture.dart';
 /// Every request is issued through the shared [SupersoHttpClient] — no local
 /// headers, URL building, or `Authorization` logic.
 class SessionModule {
-  /// Creates a session module bound to [client].
+  /// Creates a session module bound to `client`.
   const SessionModule(this._client);
 
   final SupersoHttpClient _client;

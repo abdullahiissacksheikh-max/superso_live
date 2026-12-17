@@ -1,0 +1,16 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T18:20:46.162442+00:00",
+  "decision": "SCOPED_CLIENT_BINARY_ARCHITECTURE_DATA_PASS",
+  "host": "arm64",
+  "targets": 4,
+  "classifications": [
+    "dart arm64",
+    "dartaotruntime arm64",
+    "flutter_tester arm64",
+    "FlutterMacOS arm64+x86_64"
+  ],
+  "source_output_current_hashes_bound": true,
+  "findings": [],
+  "limits": "Metadata only, not executable startup/ABI/signature/privacy/isolation/client/KVM acceptance. No classifier rerun by reviewer."
+}

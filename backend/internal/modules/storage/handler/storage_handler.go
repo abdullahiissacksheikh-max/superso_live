@@ -2,6 +2,7 @@ package storagehandler
 
 import (
 	"strconv"
+	"superso.io/core/internal/modules/storage/uploadhttp"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
@@ -76,7 +77,7 @@ func (h *StorageHandler) GetOverview(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	overview, err := h.svcs.GetOverview(c.Context(), pid)
+	overview, err := h.svcs.GetOverview(c.UserContext(), pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -97,7 +98,7 @@ func (h *StorageHandler) CreateBucket(c *fiber.Ctx) error {
 	if req.Name == "" {
 		return response.Error(c, fiber.StatusBadRequest, "bucket name is required")
 	}
-	bucket, err := h.svcs.CreateBucket(c.Context(), pid, req)
+	bucket, err := h.svcs.CreateBucket(c.UserContext(), pid, req)
 	if err != nil {
 		if err == storageerrors.ErrBucketNameTaken {
 			return response.Error(c, fiber.StatusConflict, err.Error())
@@ -112,7 +113,7 @@ func (h *StorageHandler) ListBuckets(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	buckets, err := h.svcs.ListBuckets(c.Context(), pid)
+	buckets, err := h.svcs.ListBuckets(c.UserContext(), pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -128,7 +129,7 @@ func (h *StorageHandler) GetBucket(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid bucket id")
 	}
-	bucket, err := h.svcs.GetBucket(c.Context(), id, pid)
+	bucket, err := h.svcs.GetBucket(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
@@ -148,7 +149,7 @@ func (h *StorageHandler) UpdateBucket(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	bucket, err := h.svcs.UpdateBucket(c.Context(), id, pid, req)
+	bucket, err := h.svcs.UpdateBucket(c.UserContext(), id, pid, req)
 	if err != nil {
 		if err == storageerrors.ErrBucketNotFound {
 			return response.Error(c, fiber.StatusNotFound, err.Error())
@@ -167,7 +168,7 @@ func (h *StorageHandler) DeleteBucket(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid bucket id")
 	}
-	if err := h.svcs.DeleteBucket(c.Context(), id, pid); err != nil {
+	if err := h.svcs.DeleteBucket(c.UserContext(), id, pid); err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
 	return response.Success(c, fiber.StatusOK, "bucket deleted", fiber.Map{"deleted": true})
@@ -211,7 +212,7 @@ func (h *StorageHandler) UploadFile(c *fiber.Ctx) error {
 
 	uploaderID := adminIDPtr(c)
 
-	file, err := h.svcs.UploadFile(c.Context(), pid, req,
+	file, err := h.svcs.UploadFile(c.UserContext(), pid, req,
 		fileHeader.Filename, mimeType, fileHeader.Size, f, uploaderID)
 	if err != nil {
 		switch err {
@@ -239,7 +240,7 @@ func (h *StorageHandler) ListFiles(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid bucket id")
 	}
 	limit, offset := paginationParams(c)
-	files, total, err := h.svcs.ListFiles(c.Context(), pid, bucketID, limit, offset)
+	files, total, err := h.svcs.ListFiles(c.UserContext(), pid, bucketID, limit, offset)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -257,7 +258,7 @@ func (h *StorageHandler) GetFile(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	file, err := h.svcs.GetFile(c.Context(), id, pid)
+	file, err := h.svcs.GetFile(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
@@ -277,7 +278,7 @@ func (h *StorageHandler) UpdateFile(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	file, err := h.svcs.UpdateFile(c.Context(), id, pid, req)
+	file, err := h.svcs.UpdateFile(c.UserContext(), id, pid, req)
 	if err != nil {
 		if err == storageerrors.ErrFileNotFound {
 			return response.Error(c, fiber.StatusNotFound, err.Error())
@@ -296,7 +297,7 @@ func (h *StorageHandler) DeleteFile(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	if err := h.svcs.DeleteFile(c.Context(), id, pid, adminIDPtr(c)); err != nil {
+	if err := h.svcs.DeleteFile(c.UserContext(), id, pid, adminIDPtr(c)); err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
 	return response.Success(c, fiber.StatusOK, "file deleted", fiber.Map{"deleted": true})
@@ -316,9 +317,9 @@ func (h *StorageHandler) InitiateUpload(c *fiber.Ctx) error {
 	if req.FileName == "" || req.TotalSize <= 0 {
 		return response.Error(c, fiber.StatusBadRequest, "file_name and total_size are required")
 	}
-	upload, err := h.svcs.InitiateUpload(c.Context(), pid, req, nil)
+	upload, err := h.svcs.InitiateUpload(c.UserContext(), pid, req, nil)
 	if err != nil {
-		return response.Error(c, fiber.StatusBadRequest, err.Error())
+		return uploadhttp.Failure(c, err)
 	}
 	return response.Success(c, fiber.StatusCreated, "upload initiated", upload)
 }
@@ -330,7 +331,7 @@ func (h *StorageHandler) ListUploads(c *fiber.Ctx) error {
 	}
 	limit, offset := paginationParams(c)
 	status := c.Query("status")
-	uploads, total, err := h.svcs.ListUploads(c.Context(), pid, status, limit, offset)
+	uploads, total, err := h.svcs.ListUploads(c.UserContext(), pid, status, limit, offset)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -346,7 +347,7 @@ func (h *StorageHandler) GetUpload(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid upload id")
 	}
-	upload, err := h.svcs.GetUpload(c.Context(), id, pid)
+	upload, err := h.svcs.GetUpload(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
@@ -360,7 +361,7 @@ func (h *StorageHandler) ListProviderConfigs(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	configs, err := h.svcs.ListProviderConfigs(c.Context(), pid)
+	configs, err := h.svcs.ListProviderConfigs(c.UserContext(), pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -379,7 +380,7 @@ func (h *StorageHandler) UpsertProviderConfig(c *fiber.Ctx) error {
 	if req.Provider == "" {
 		return response.Error(c, fiber.StatusBadRequest, "provider is required")
 	}
-	config, err := h.svcs.UpsertProviderConfig(c.Context(), pid, req)
+	config, err := h.svcs.UpsertProviderConfig(c.UserContext(), pid, req)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -397,13 +398,14 @@ func (h *StorageHandler) CreateAccessToken(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	token, err := h.svcs.CreateAccessToken(c.Context(), pid, req, adminIDPtr(c))
+	token, err := h.svcs.CreateAccessToken(c.UserContext(), pid, req, adminIDPtr(c))
 	if err != nil {
 		if err == storageerrors.ErrFileNotFound {
 			return response.Error(c, fiber.StatusNotFound, err.Error())
 		}
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
+	token.SignedURL = c.BaseURL() + token.SignedURL
 	return response.Success(c, fiber.StatusCreated, "access token created", token)
 }
 
@@ -416,7 +418,7 @@ func (h *StorageHandler) ListAccessTokens(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid file id")
 	}
-	tokens, err := h.svcs.ListAccessTokens(c.Context(), pid, fileID)
+	tokens, err := h.svcs.ListAccessTokens(c.UserContext(), pid, fileID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -432,7 +434,7 @@ func (h *StorageHandler) RevokeAccessToken(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid token id")
 	}
-	if err := h.svcs.RevokeAccessToken(c.Context(), id, pid); err != nil {
+	if err := h.svcs.RevokeAccessToken(c.UserContext(), id, pid); err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
 	return response.Success(c, fiber.StatusOK, "access token revoked", fiber.Map{"revoked": true})
@@ -446,7 +448,7 @@ func (h *StorageHandler) GetUsage(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	days, _ := strconv.Atoi(c.Query("days", "30"))
-	summary, err := h.svcs.GetUsageSummary(c.Context(), pid, days)
+	summary, err := h.svcs.GetUsageSummary(c.UserContext(), pid, days)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -461,7 +463,7 @@ func (h *StorageHandler) ListActivityLogs(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 	limit, offset := paginationParams(c)
-	logs, total, err := h.svcs.ListActivityLogs(c.Context(), pid, limit, offset)
+	logs, total, err := h.svcs.ListActivityLogs(c.UserContext(), pid, limit, offset)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -482,7 +484,7 @@ func (h *StorageHandler) CreateWebhook(c *fiber.Ctx) error {
 	if req.Name == "" || req.URL == "" {
 		return response.Error(c, fiber.StatusBadRequest, "name and url are required")
 	}
-	webhook, err := h.svcs.CreateWebhook(c.Context(), pid, req)
+	webhook, err := h.svcs.CreateWebhook(c.UserContext(), pid, req)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -494,7 +496,7 @@ func (h *StorageHandler) ListWebhooks(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	webhooks, err := h.svcs.ListWebhooks(c.Context(), pid)
+	webhooks, err := h.svcs.ListWebhooks(c.UserContext(), pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}
@@ -510,7 +512,7 @@ func (h *StorageHandler) GetWebhook(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid webhook id")
 	}
-	webhook, err := h.svcs.GetWebhook(c.Context(), id, pid)
+	webhook, err := h.svcs.GetWebhook(c.UserContext(), id, pid)
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
@@ -530,7 +532,7 @@ func (h *StorageHandler) UpdateWebhook(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	webhook, err := h.svcs.UpdateWebhook(c.Context(), id, pid, req)
+	webhook, err := h.svcs.UpdateWebhook(c.UserContext(), id, pid, req)
 	if err != nil {
 		if err == storageerrors.ErrWebhookNotFound {
 			return response.Error(c, fiber.StatusNotFound, err.Error())
@@ -549,8 +551,19 @@ func (h *StorageHandler) DeleteWebhook(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid webhook id")
 	}
-	if err := h.svcs.DeleteWebhook(c.Context(), id, pid); err != nil {
+	if err := h.svcs.DeleteWebhook(c.UserContext(), id, pid); err != nil {
 		return response.Error(c, fiber.StatusNotFound, err.Error())
 	}
 	return response.Success(c, fiber.StatusOK, "webhook deleted", fiber.Map{"deleted": true})
+}
+
+func (h *StorageHandler) Upload(action storageservice.UploadAction) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		pid, err := projectID(c)
+		if err != nil {
+			return response.Error(c, 400, "invalid project")
+		}
+		var actor *string
+		return uploadhttp.Handle(c, h.svcs, pid, actor, action)
+	}
 }

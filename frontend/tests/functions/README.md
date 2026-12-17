@@ -1,0 +1,24 @@
+# Functions dashboard candidate verification
+
+The Functions UI uses the existing dashboard Axios client, session handling, components and theme tokens. All lifecycle controls call canonical owner endpoints. Admission/preparation/cancellation/deletion acceptance is displayed as pending, without fabricating execution or deployment completion. The source editor creates a store-only ZIP with manifest and immutable upload digest; it never executes source or dependency scripts.
+
+Local checks from `frontend/`:
+
+```sh
+UI_TOOLS=/Users/abdullahi/Desktop/superso_functions/.run/functions/ui-tools/node_modules node tests/api-keys/ui/run_ui_tests.mjs tests/functions/ui.test.tsx
+VITE_API_URL=http://127.0.0.1:18241/api/v1 VITE_FUNCTIONS_ENABLED=true VITE_FUNCTIONS_TRIGGER_MUTATIONS=false npm run build -- --outDir ../.run/functions/frontend-ui-enabled-dist
+```
+
+The existing shared API-key harness accepts an optional test entry argument. It is reused rather than duplicated. The UI tests use real React/router/jsdom with mocked service responses or a recorded Axios adapter. ZIP bytes are independently decoded/CRC-checked using Python zipfile. They verify local component/transport behavior, not a running Functions backend, runtime isolation or stage acceptance.
+
+`IMPLEMENTATION_EVIDENCE.json` records candidate coverage, test results, hashes and current limitations. Backend routes remain separately gated. `VITE_FUNCTIONS_ENABLED=true` includes this candidate in a local build; it does not qualify infrastructure or enable backend endpoints. `VITE_FUNCTIONS_TRIGGER_MUTATIONS` defaults to false and must stay false until durable producer, ingress and scheduling qualification passes.
+
+Required remaining acceptance includes real Development/Staging lifecycle and tenant-denial tests, all 20 screens × seven states, light/dark/320px–1440px/200% zoom, keyboard/modal focus, disconnection and bounded polling behavior. Current UI11 additionally offers explicit bounded first-page refresh, with independent175 mocked checks and app TypeScript for its archived shared cd255/Operations72392 source snapshot. Later source changes are outside that capture; current whole-dashboard TypeScript is held. It does not append or follow a stream; five-second refresh stops after twelve requests or on completion, error, hidden page, navigation, or explicit Stop. Actual browser/backend log acceptance is open. The candidate shared ApiError now carries only validated response request IDs; scoped resource/action displays use that diagnostic without generating IDs locally. UI09 deployment/admission-time filters use the independently reviewed candidate M33 contract amendment. Their 78 mocked checks and app TypeScript are local evidence, not actual browser or stage acceptance. See work/initiatives/SUPERSO-FUNCTIONS/REVIEW-M33-HISTORY-FILTER-FRONTEND.md from the repository root. Overview and audit filters passed separate independent reviews with one frozen 89-case mocked capture and app TypeScript. Later configuration edits are outside that snapshot; no full UI acceptance follows.
+
+No production environment, shared migration, provider delivery, paid operation or publication is exercised by these commands. A mock is not live proof.
+
+Source-download visit guards passed a separate independent 162-case mocked capture and app type check for the archived Stage B snapshot (Lifecycle b773f002, shared07bb7642). Later diagnostic changes and Stage C are outside that type-check capture. Current whole-dashboard TypeScript remains held. The download path preserves existing editing, hashing, upload and version handoff logic; actual browser/OS download acceptance remains open. New trigger/schedule removal controls remain disabled by the existing default qualification flag and have an unresolved independent finding DG10-R01: acceptance feedback disappeared during parent refresh. The parent-state correction is retained unverified because correction-test/appTS result collection55076 was aborted; no retry or alternate collection is permitted. No producer or scheduler is activated.
+
+### Current candidate rerun
+
+From frontend with UI_TOOLS exported to the isolated jsdom and esbuild node_modules, use the existing harness once per Functions test entry except project-layout-identity.test.tsx. For that entry run `node tests/functions/run-layout.mjs`. This adds localStorage, matchMedia, the disabled Functions menu flag and an inert account dropdown. It leaves real project navigation, theme and routing effects in the test. Project switching in the overview tests uses matching UUIDs and project outlet context.

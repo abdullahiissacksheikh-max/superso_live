@@ -1,0 +1,115 @@
+{
+  "task": "IMP16-NATIVE-TRIGGER-EXECUTION-AUTHORITY",
+  "status": "in-progress",
+  "scope": "DOCONLY exact native trigger execution authority/source anchor design",
+  "ownership": [
+    "custody/TRIGGER_EXECUTION_AUTHORITY_DESIGN.md",
+    "custody/TRIGGER_EXECUTION_AUTHORITY_EVIDENCE.json"
+  ],
+  "acceptance": [
+    "Trace canonical current trigger identity through original admission/claim/secret/capability boundaries",
+    "Inspect existing immutable SQL and sealed Job source anchors before migration recommendation",
+    "Exact shared native SQL/qualified producer seam and failure defaults",
+    "Preserve owner/app behavior and historical physical cleanup"
+  ],
+  "restrictions": "No Go/SQL/harness/SDK/test edits or executions, no nativeassembly/restricted verification/retry/runtime/provider/production",
+  "review": "Root design review pending; no self approval",
+  "checkpoint": "TD02SQL-only availability mismatch author-reproduced running/canceled no-op failures, corrected deferredvalidator toNULL-to-knowncreationonly;4racePASS. All13sourcefrozen; wholephase1open due blockedSQLsource verification/independentreview.",
+  "document_sha256": "ea6269a852feda4aacc6ba65359e09fe8f7952e4b73ac06ca6494b5d800d5169",
+  "static_sources": [
+    "canonical07/13/14/24/25",
+    "migrations001\u2013010 delivery/execution/physical/version constraints",
+    "triggers engine/model/store/native_admission",
+    "execution trigger_contract/trigger_native/admission graph",
+    "custody trigger_input/assignments",
+    "workerengine contracts/state/claim/proof/capability_authority",
+    "workersecrets store",
+    "broker runtime_configuration and brokercap Claims",
+    "deletion erase.go exact order and cleanup.go terminal/settled/drain+erasure gate",
+    "triggers retry.go savepoint rollback and pending metadata",
+    "execution/model.go accounting reservation schema",
+    "canonical26 reachable-parent retention"
+  ],
+  "confirmed_by_static_inspection": [
+    "Delivery source fields/link are not protected by an inspected immutable trigger; execution_id not unique in delivery",
+    "Original sealed Job contains no trigger/delivery/event/snapshot source anchor",
+    "Admitted TriggerIdentity epoch not persisted by execution/job graph",
+    "Input fingerprint is not durable source attestation; ciphertext dedup/path cannot uniquely anchor delivery"
+  ],
+  "decision_required": "Root approve nullable delivery proof and guard/atomic private identity seam design; possible011 not assigned for coding",
+  "verification": {
+    "compile": "Initial4pkg no-test compilePASS",
+    "historical": "First timezone/MAC mismatch and reservation column typo failures retained",
+    "prior_corrected_scope": "114racePASS before schedule extension",
+    "schedule_extension": "41racePASS",
+    "execution_triggers": "trigger-proof-execution-triggers-final.jsonl110racePASS0fail/skip",
+    "prior_final_cipher_schema": "trigger-proof-cipher-schema-final.jsonl120racePASS0fail/skip",
+    "prior_vet": "5packagesPASS before final sourcebounds",
+    "runtime": "Real disposableSQL/AES/HMAC/private receipts; explicitSIMULATED qualification, no runtime/guest/provider",
+    "previous_source_bound": "trigger-proof-source-bound-final.jsonl42racePASS; beforefinaldirectSQLCASE/TD01"
+  },
+  "updated_at": "2026-12-12T09:52:12.799377+00:00",
+  "recommendation": "Prefer nullable delivery JSONB over extra table: reuses delivery source/link/FKs and existing deletion order, no new relationship or budget schema coupling",
+  "cleanup_guard": "Known-proof DELETE blocked while execution/job nonterminal or reservations unsettled; existing terminal/settled real-proof cleanup order remains allowed. Prevents preclaim delete/reinsert anchor reset.",
+  "D01": "Shared strict proof framework; signed_http writer/discriminator explicit future dependency, no schedule/proofless reuse",
+  "D02": "Actual canonical input SHA/bytes/dedicated MAC/key ID plus existing ObjectSpec cipher binding added, separate schedule payload/HTTP raw digests",
+  "D03": "Single native INSERT RETURNING graph+proof CTE; application freshness vs SQL immutable/final graph guards separated, deferred CTE final state checks; no timestamps/xmin/session bypass",
+  "D04": "Known delete terminal execution+all actualjobs, no unknown/unsettled remainingreservations; absentreservation only cleanup compatibility, no physicalproof; terminal reopen denied",
+  "D05": "Actual branch lock order and common project-exclusive serialization explicit; global fence TRY nonblocking; exact newsource/link/delete ordering and futurephysical phase separated",
+  "phase1": "Unregistered011+newneutral triggerauthority checker/proof+actualschedule CTE/writer bridge+actualcipher tests only; no consumer activation/H01/workerengine/nativeassembly source",
+  "anchor_recipe": "bytea convert_to(prefix,UTF8)||decode(00,hex)||convert_to(proof-minus-anchor JSONBtext,UTF8); no NUL PostgreSQLtext",
+  "phase1_source_authorization": "migrations011+newtests; newtriggerauthority; execution/trigger_native+newtrigger_proof; triggers/native_admission+engine+dedicatedtests; custody/trigger_input+dedicatedprooftests. Consumer activation excluded.",
+  "source_before": {
+    "execution/trigger_native.go": "b567dca2595903295e3af31693f3db5de5ca6d6eb1326059351d0d3016eb7a7f",
+    "triggers/native_admission.go": "f90ed094adc220ef9f9c7e62d2d629032f817b2ce75659c7924ec22dbaf0c415",
+    "triggers/engine.go": "b2d647782c7dc672fa10a6989a18ab4a979d0d6e6ac7928d6b8c9d59405d37db",
+    "custody/trigger_input.go": "77e124c9c769aec6dfa60222a458c96fda9f46bd54fb3a4dc0902c3e9a2d0d09"
+  },
+  "restrictions_addendum": "Root instructed no workerengine/proof.go/W10/affected read/write reconstruction or nativeassembly activity after separate aborted-before-dispatch operations; those operations remain unresolved and are not retried/reassigned here.",
+  "ownership_extension": "Root approved only setupTrigger test-helper line applying unregistered011 via dedicated newfixture; pure pre011 mocks unchanged.",
+  "verification_restriction_new": {
+    "observed": "aborted before dispatch",
+    "affected": "focused custody native-positive/oversized-source/schedule-source test command and subsequent vet5 in same tool orchestration",
+    "executed_or_result": "No tool result/session returned; execution unknown; do not infer pass",
+    "disposition": "UNRESOLVED; no retry/rephrasing/reassignment/hidden-cause reconstruction",
+    "exact_tool": "functions.exec enclosing tools.exec_command calls",
+    "requested_commands": [
+      "go test -race -count=1 ./internal/modules/functions/custody -run 'TestTriggerProofNativeActualCipherAndOriginalMAC|TestTriggerProofOversizedCurrentSourceMetadataFailsBeforeCallbacks|TestTriggerProofSchedulePolicyChangesFenceButCursorAdvanceDoesNot' -json > ../.run/functions/trigger-proof-source-sql-bound-final.jsonl 2>&1",
+      "go vet ./internal/modules/functions/triggerauthority ./internal/modules/functions/execution ./internal/modules/functions/triggers ./internal/modules/functions/custody ./internal/modules/functions/migrations > ../.run/functions/trigger-proof-final-vet.log 2>&1"
+    ],
+    "source_capture": ".run/functions/trigger-proof-unverified-source.json",
+    "direct_SQL_CASE_source_sha256": "601b2f7b5a1adb48810314ca0bb1b02378da8c93628271dd5af252af7fb91352"
+  },
+  "root_decode_review": "Root authoring reviewer-only decode_recovery_review_test.go; no confirmed repro received, Decode source left unchanged",
+  "compiled_context": "Concurrent approved H01 author newcustody/http_auth and httpingress DTO/test files may be in later compilation;13proofsource manifest does not establish entirepkg source invariance.",
+  "source_capture_current": ".run/functions/trigger-proof-TD02-frozen-source.json",
+  "remaining_gates": [
+    "DirectSQLCASE verification unresolved; affectedcall no retry/rephrase/reassignment/broadsuite bypass",
+    "IndependentTD01correctionreviewpending; pureauthorcasesPASS",
+    "Independent permitted static/schema review with source13 hashes",
+    "011 registration rootonly after approval",
+    "Later originalClaim/W10/W11/broker consumers separatelyimplementedreviewed; no activation",
+    "Qualified producer/input key services/sharedstage/runtime remain unavailable"
+  ],
+  "TD01": {
+    "classification": "strictDecodeboundary mismatch, no demonstrated tenantbypass",
+    "original_root_failure": ".run/functions/trigger-decode-review-2ls81i19/report.json",
+    "correction": "Existing runtime strictJSON validator +exact24requiredkeys +canonicalUUID/integer spelling +UTCmicrosecond timestamps; zero-valued fields cannot be omitted",
+    "author_capture": ".run/functions/trigger-proof-TD01-strict-frozen-author.jsonl",
+    "race_pass_events": 8,
+    "fail_events": 0,
+    "root_fixture_unchanged_sha256": "24ad2d2b03d9a6ed996eb1c4aba15ebe1f7eb27ddeaa7decfaf3185c8d18caf2",
+    "independent_correction_review": "Pendingroot"
+  },
+  "TD02": {
+    "finding": "Deferredcreationvalidator revalidated exactknownno-op after executionrunning/terminal, contrarytoBEFOREguard/documentedcontract",
+    "before_capture": ".run/functions/trigger-proof-TD02-before.jsonl",
+    "before_result": "queuedcontrolPASS; running/canceledFAIL plusparentFAIL",
+    "correction": "Skip deferredvalidation when NEWproofNULL or OLDproofalreadyknown; immutableBEFOREguardstillrejectsallknownrowmutations",
+    "after_capture": ".run/functions/trigger-proof-TD02-corrected-author.jsonl",
+    "after_result": "4racePASS0FAIL/skip includingqueued/running/canceled andbeforeguardnegatives",
+    "scope": "MigrationsSQL-only syntheticmetadata; no custody/ReadSource/AESpipeline/provider/guest/importcalls",
+    "source_before": ".run/functions/trigger-proof-TD02-before-source.json",
+    "independent_review": "Pendingroot"
+  }
+}

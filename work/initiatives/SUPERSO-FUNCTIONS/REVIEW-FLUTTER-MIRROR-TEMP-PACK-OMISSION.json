@@ -1,0 +1,38 @@
+{
+  "verdict": "APPROVED omission policy only",
+  "reviewer": "build_recovery",
+  "at": "2026-12-12T17:32:40.287413+00:00",
+  "metadata_read": [
+    ".run/functions/flutter-mirror-manifest-corrected-u359x27e/exit.json",
+    ".run/functions/flutter-mirror-manifest-corrected-u359x27e/stderr.txt",
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_TOOL_FINITE_CLOSURE.json"
+  ],
+  "original_manifest_sha256": "d4bece58dfd17052bc0f2fadcff1ff8d4e9a2f168fd523043c5a0ab85c8e8a91",
+  "exact_excluded_record": {
+    "path": "/opt/homebrew/share/flutter/.git/objects/pack/tmp_pack_VzUrSv",
+    "root": "/opt/homebrew/share/flutter/.git/objects/pack",
+    "category": "git_pack",
+    "kind": "regular",
+    "bytes": 57343,
+    "mode": "0o444",
+    "mtime_ns": 1767238757456372994,
+    "sha256": "a029bcfec5ddba026daf83ab709a095670a670434cd64fd577cc707eab336597",
+    "stable_during_hash": true
+  },
+  "observations": {
+    "original_regular_files": 14959,
+    "remaining_regular_files": 14958,
+    "remaining_git_pack_files": 81,
+    "factual_correction": "Temporary file is57343bytes.253225092was overall manifest max, not this record."
+  },
+  "requirements": [
+    "Produce a NEW derived copy-input manifest; do not mutate original inventory/evidence",
+    "Exclude exactly this full matching regular-file record and nothing else; reject absent/duplicate/mismatched exclusion",
+    "Retain original manifest SHA, full excluded metadata, exact path and reason as provenance; separate original audit counts from derived current counts/bytes",
+    "All remaining records, public roots, files, links, directory metadata, pack/ref/index/HEAD identities remain exact",
+    "Preserve strict helper Git allowlist; no arbitrary tmp files, no installed removal/read/cleanup/Git/source/tool operation",
+    "Existing finite saved ref coverage is historical evidence supporting this omission; no fresh Git/ref/startup proof inferred",
+    "Derived candidate requires independent exact-delta/hash review and separate defaultdryrun outcome before any copy release"
+  ],
+  "scope": "Saved metadata only; policy approval neither creates derivedmanifest nor qualifies realcopy/toolstartup"
+}

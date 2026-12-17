@@ -1,0 +1,83 @@
+{
+  "id": "EXTERNAL-PREPARER-FLUTTER-MTIME-PAX",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:24:14.272657+00:00",
+      "decision": "Independent source/synthetic review38methods29author+unchanged6root+new3root0fail/skip;6hashesstable"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:24:14.272657+00:00",
+      "decision": "BoundedFluttermtimePAXcompatibility implementation accepted; exactrealarchivedryrun separatelyreleased below, noapply/build/runtimeclaim"
+    }
+  ],
+  "scope": "Flutter-only inertmtime localPAX support; no npm/general relaxation or actualarchive use",
+  "ownership": [
+    "acceptance/functions-external/prepare.py",
+    "acceptance/functions-external/README.md",
+    "acceptance/functions-external/test_prepare.py",
+    "work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_PAX_TASK.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_PAX_EVIDENCE.json"
+  ],
+  "acceptance": [
+    "Approved bounded mtime carrier parsing and ignoredvalues",
+    "All existing path/JSON/EOF/no-follow/resource/mode/staging safeguards preserved",
+    "Synthetic author tests +unchangedroot6; independent extension review"
+  ],
+  "restrictions": "No actual archive validation/extraction/repack/SDK/build/held operations; no rootfixture edits",
+  "author_run": ".run/functions/external-preparer-pax-author-936_47qe",
+  "reviewed_before_sha256": {
+    "prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+    "README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+    "test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c",
+    "test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+    "test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba"
+  },
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_PREPARER_PAX_EVIDENCE.json",
+    "sha256": "b63cf42ce98844fa70ecefe5759fcd73be39592703b3532200610ecceb3a55a8",
+    "source_sha256": {
+      "acceptance/functions-external/prepare.py": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+      "acceptance/functions-external/README.md": "5eea5c20f1026a36bbbb20708a7240ff81f2a93fc4e964bd02bbe3d1bd884587",
+      "acceptance/functions-external/test_prepare.py": "006e5db325abcf3d0d86c45b8dd2cbc3d369438cadc8087e8be9714b00bd0d8b"
+    },
+    "tests": [
+      {
+        "scope": "Author synthetic29",
+        "path": ".run/functions/external-preparer-pax-author-936_47qe/author-tests.log",
+        "sha256": "7bf080bee2c7232ec2fd65fb4032b018a54bd599d13bfcfba626b2a145c803ac",
+        "tests": 29,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "Author rerun unchanged root2",
+        "path": ".run/functions/external-preparer-pax-author-936_47qe/root-original2.log",
+        "sha256": "cd211c7ced01db311df7986daa1596c90c9559007425c9aee7d2713425e9c0b0",
+        "tests": 2,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "Author rerun unchanged root4",
+        "path": ".run/functions/external-preparer-pax-author-936_47qe/root-correction4.log",
+        "sha256": "417eefa280a77fbba59c9938c9591be53ee37e0815af3d89ac9225f2835287b6",
+        "tests": 4,
+        "exit": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "review": "Independent extension review required; no actualarchive compatibility or platform gate advanced",
+  "independent_reviewer": "root",
+  "independent_review": "REVIEW-EXTERNAL-PREPARER-PAX.json",
+  "updated_at": "2026-12-12T15:24:14.272657+00:00"
+}

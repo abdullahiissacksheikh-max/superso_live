@@ -1,0 +1,40 @@
+{
+  "updated_at": "2026-12-11T19:50:00.382381+00:00",
+  "status": "approval",
+  "integration_checkpoint": "ledger-source-version-delete-v2",
+  "files": {
+    "backend/internal/modules/functions/buildplane/accounting.go": "3ba26e6f23669b7abca14428fdfd432aa10b71ad18f0f2c851bbf09cd9ef9013",
+    "backend/internal/modules/functions/buildplane/accounting_integration_test.go": "1e0ed9c22582bca10d1985cdf6db328fda89ce04c4e485bc7e66e2cb33f10be4",
+    "backend/internal/modules/functions/buildplane/buildplane_test.go": "08ca40b96d081662b2a994946ad4657e4f0844e73ae45d9d14eedbc09d0fa7ba",
+    "backend/internal/modules/functions/buildplane/builds.go": "6b030bd8b30d170964df300acf63a1a074a6210ca24c36ab07098726a79bd315",
+    "backend/internal/modules/functions/buildplane/contracts.go": "bbd918a8ddce1ab46bd22423685521ac8de74c79928a1ac8fc1bd4b21380daca",
+    "backend/internal/modules/functions/buildplane/rate.go": "03faf28bd57c798b44f60d10eaa01853f99f36c5fe06b84e89d5e4b09d161a89",
+    "backend/internal/modules/functions/buildplane/receipts.go": "feeee8777e0d872a82e952af6ed8ba1a6b1324ced2e76edfce40434fb30dd3d7",
+    "backend/internal/modules/functions/buildplane/sources.go": "b359c40f8fb8f98cfe14f734f94f3e28f7e8c432159ed0c870da8a8c93cf00f2",
+    "backend/internal/modules/functions/buildplane/store.go": "e97065d2f3ee7e1d2ef8fb88ab353d95c86b91d9b705b69bfe0e41859788a836",
+    "backend/internal/modules/functions/buildplane/versions.go": "abbfda9a20092b69f051a625d52947c5dbc8020c72bd62959cbb4b767addf0cb"
+  },
+  "latest_verification": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/accounting ./internal/modules/functions/buildplane ./internal/modules/functions/deletion",
+      "result": "51 PASS, 1 historical reviewer assertion FAIL",
+      "failure": "deletion/review_test.go old deleted-object row expectation; reviewer adaptation pending"
+    },
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/deletion -run '^(TestDelete|TestTenant|TestCleanup|TestAudit|TestPending|TestPrivate|TestShared|TestNative|TestInvalid)'",
+      "result": "PASS",
+      "cases": 9
+    },
+    {
+      "command": "go vet ./internal/modules/functions/accounting ./internal/modules/functions/buildplane ./internal/modules/functions/deletion",
+      "result": "PASS"
+    }
+  ],
+  "integration_limits": [
+    "Independent integration review pending",
+    "Worker/execution integration separately owned",
+    "Operator qualified host/key/drain/function signer adapters absent",
+    "Actual local encrypted filesystem + PostgreSQL test uses synthetic authority hooks",
+    "No shared Development/Staging migration or runtime verification"
+  ]
+}

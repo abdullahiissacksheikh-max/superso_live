@@ -1,0 +1,47 @@
+# M33 execution-history filter contract gap
+
+Source-only candidate, 2026-12-12. No code, test, DB, API or browser execution. Root engineering decision required before implementation.
+
+## Established contract and current behavior
+
+`SUPERSO_FUNCTIONS_RESEARCH/12_DASHBOARD_UI_UX.md` UI09 explicitly requires status/deployment/time filtering and cursor navigation. Chapter09 M33 and its exact OpenAPI operation declare only `limit`, `cursor`, `status`, `search`, `sort`, `environment`; neither deployment nor time fields exist. `ENDPOINT_INVENTORY.json` keeps M33 GET on the existing function executions path, owner audience, no request body. `WIRE_DATABASE_PROJECTIONS.json` Execution projection adds no filter contract. Chapter09 common31-day bound applies to usage/metrics, not history; it must not be silently borrowed as existing M33 authority.
+
+Actual registration is `control/catalog_http.go`, common `registerCatalogReads`, using strict `managementOptions` in `control/management_http.go`. Unknown or duplicate query keys return400. Limit1..100/default20. `catalog.Options` exposes the same six fields. Status is execution state enum; search is execution UUID textual substring (not arbitrary metadata search); sort is created_at or -created_at, default descending. Environment must match current project's environment, otherwise conflict. Current ancestry checks owner project plus function in project/environment and nondeleted function, each under transaction share locks. Every page repeats ancestry.
+
+`catalog.List` captures SQL clock snapshot on first page, uses `created_at <= snapshot`, orders `(created_at,id)` in the requested direction, fetches limit+1 and signs the last returned tuple. Cursor binds owner/project/function/kind/status/search/sort/environment plus snapshot and tuple. Limit is intentionally not bound. Cursor signature is purpose-separated HMAC, payload<=1400bytes/token<=2048. There is no public time filter, half-open range, deployment ancestry check, or filter-bound extension today. Snapshot is an insertion-time upper boundary, not a historical immutable snapshot of mutable execution statuses.
+
+`frontend/.../panels/ExecutionPanels.tsx` sends only status and cursor; it shows deployment IDs but offers no deployment/time control. `functions.service.ts` uses FunctionsQuery and current shared Axios transport. No SDK mapping is required for owner M33. Existing frontend files remain untouched.
+
+## Proposed engineering decision (not existing approved query capability)
+
+Extend ONLY existing M33 with optional `deployment_id` UUID and optional paired `from`/`to` RFC3339 timestamps. Other catalog kinds continue rejecting these keys. No endpoint, response projection, SDK method or schema table change.
+
+Recommended meaning: execution admission `created_at` in `[from,to)`, never terminal/attempt/runtime time. Both timestamps required together; strict finite RFC3339Nano with offsets normalized to UTC, from<to. Recommend positive maximum31days and initial `to <= SQL snapshot`; this is a NEW history policy requiring approval. Absence of both preserves existing unbounded-history behavior, pagination bounds and snapshot fence. Do not invent a default24h history window. If policy chooses another maximum/future-time rule, document it before implementation.
+
+Preserve exact nanosecond semantics against PostgreSQL microsecond storage: ceil BOTH SQL bounds to microseconds with overflow checks, while retaining canonical exact UTC bounds in cursor binding. This implements `[from,to)` on the database timestamp grid; never truncate/round one endpoint differently. SQL snapshot remains independent existing inclusive fence. Compare normalized range/deployment fields against cursor before query. Changing any filter rejects the cursor; resetting UI filters clears cursor. Existing cursors should remain valid for absent new filters through optional zero-value fields; explicitly test this compatibility, not silently rewrite signed old tokens.
+
+Deployment must belong to the same current project/environment/function in the same ancestry transaction. A nonexistent/cross-function/cross-project/cross-environment deployment returns nonrevealing404 rather than searching another scope. Do not require active/ready state: history includes old deployments. Validate nonzero UUID and duplicate/empty malformed fields; use parameterized SQL. Preserve existing state/search/sort/environment behavior and no-store/auth/rate guards.
+
+## Smallest ownership proposal
+
+Contract owner: chapter09 M33 + `openapi.functions.proposed.json` query definitions; UI09 clarification in chapter12 if approved. Endpoint identity/inventory and Execution wire projection remain unchanged, with consistency checks rather than manufactured fields.
+
+Backend author: `catalog/catalog.go` Options/cursor binding and exact List predicates; preferably NEW `catalog/execution_filters.go` for bounded range parsing/validation helpers; `control/catalog_http.go` M33-only strict query extraction (do not broaden shared managementOptions for unrelated lists); NEW focused catalog/control test files. Existing `catalog/catalog_test.go` can remain frozen if new `package catalog_test` file reuses its package-private fixture.
+
+Frontend author after backend contract: `frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx`, narrowly typed execution filter option if needed in `frontend/src/services/functions.service.ts`, NEW focused mocked UI tests. Keep transport3/shared display/other frozen files untouched. This is shared frontend service overlap; coordinate release in this worktree and never inspect the parallel worktree.
+
+## Test dependency and acceptance proposal
+
+Existing approved history harness interface is visible in `catalog/catalog_test.go`: `setup(t *testing.T) *fixture`, `fixture.principal() catalog.Principal`, and `fixture.seed(t,project,function,env,n,at) chain`, plus fixture-owned store/tenant/function IDs. Existing named tests cover keyset filters/scope, ancestry/env, signed cursor snapshot, native owner HTTP and missing signer. This permits a new external-package test to reuse the existing fixture without opening generic migration Runner/database definitions or reconstructing held oracle fixtures. The fixture does apply current module migrations; no execution is authorized by this source-only investigation. Root must explicitly release focused catalog/HTTP tests and confirm applicable restrictions before running. No generic Runner/DB definition inspected, no oracle dependency lookup performed.
+
+Future checks: lower-inclusive/upper-exclusive timestamps including submicrosecond bounds and timezone equivalence; max span/NaN-like/invalid/empty/duplicate/future rules; deployment cross-ancestry/nonexistent404; zero results truthful; equal-created-at UUID tie breaks both sort directions; all filter changes invalidate cursor; absence-compatible old cursor; snapshot excludes later admissions; current status mutations are not claimed historically frozen. UI draft/apply validation, first-page reset on each filter, refresh/reconnect preserve filters, scope navigation and late-response fencing. App TypeScript and fresh affected mocked UI tests. No browser/live/provider/host execution inferred.
+
+## Approved supersession and author implementation (2026-12-12)
+
+`M33_HISTORY_FILTER_DESIGN.json` is root's approved contract following independent MHF01–03 review. It supersedes the earlier recommendations above: NO31day cap, NO default window, NO future-bound rejection; exact paired UTC range and original SQL snapshot remain. From<to is checked before ceiling. Equal rounded bounds yield empty rows only AFTER current owner/function/environment/deployment checks. Overflow-safe calendar arithmetic rejects unrepresentable derived bounds and fractional precision>9. Earlier proposal text is retained as provenance, not implementation authority.
+
+Before production edits, actual old pageCursor JSON/signature bytes were captured with a synthetic test key/scope; checkpoint `.run/functions/m33-history-filter-author/legacy-capture-checkpoint.json`. Original source SHA89e47f1f82fe4e60ef47fe8213bb0840a24e0b755692f7a1723d15efeb618ac2; fixture SHA020300ab23e21fb06a49263743e5995285af6eabb1e4b4faefbdd270feb3a33d. The new decoder/encoder absence-compatibility test uses that saved fixture; it was not recreated after the source change. Build-tag capture test is not part of subsequent selected runs.
+
+Backend8-file scope is frozen for independent review; final capture `.run/functions/m33-history-filter-author/final-new-tests.jsonl`:42 new selected race-test events,0fail/skip with-vet=off, including actual disposable PostgreSQL. Pure HTTP cases exercise strict query presence/isolation; they do not independently claim a new live JWT/server acceptance gate. Existing approved catalog setup/principal/fixture fields were reused without generic Runner/DB-definition or held oracle dependency lookup. No existing unrelated tests rerun.
+
+Preserved author failure: `sql-first.jsonl` caught optional omitted cursor fields inheriting a newly requested deployment filter from the preinitialized binding. Decoder now starts from zero before unmarshal; unchanged filter-change negative passed in corrected/final SQL runs. No legacy fixture rewrite. No frontend, canonical artifacts, SDK, migration, browser/live API/provider changes. Independent review remains mandatory.

@@ -1,0 +1,20 @@
+{
+  "scope": "new original signed builder assignment independent software review",
+  "author_manifest": "backend/internal/modules/functions/buildpolicy/BUILDER_ASSIGNMENT_TASK.json",
+  "all11author_hashes_match_before_after": true,
+  "source_sha256": {
+    "backend/internal/modules/functions/guestbridge/agent.go": "7103695b0180adacc673bb2141724110ef4c00da00d1b510fe803d269a85a011",
+    "backend/internal/modules/functions/guestbridge/agent_linux.go": "e56ac469cc630cd4b979ffc07c1c48c655ea72eb097ef6513e188effd8dfe874",
+    "backend/internal/modules/functions/guestbridge/builder_assignment.go": "3d0b612c5fa861f4c5cc3900416298bc6439e9a5875a4b7e1966956bae47cbe4",
+    "backend/internal/modules/functions/guestbridge/builder_assignment_test.go": "69593892f036afd145a41ba4b7371e9a0d8ab28375f402de6cd2d7f6d04a3c7c",
+    "backend/internal/modules/functions/guestbridge/README.md": "9c6c629aca8d8bbd844a2485034ce0e7224034cf0ad4cd9f93f72b24b43c256c",
+    "backend/internal/modules/functions/guestbuild/native_linux.go": "32386df944f8d926ed7fe9c2626fe87b2d8b207d553a4779a0dc6c188c106a9e",
+    "backend/internal/modules/functions/guestbuild/builder_assignment.go": "1a9ad258e5c791abc024b5440a54f71885975f3df9a47c0a3d248b679dbad3fa",
+    "backend/internal/modules/functions/guestbuild/builder_assignment_linux.go": "b507e4b9a9d8e8a1af2d037550e06e2ad8cfabfae831ab2074f85829c9cd6abb",
+    "backend/internal/modules/functions/guestbuild/builder_assignment_test.go": "177502040ebe5fc33d8ace4acacb44316d693a336cc8b7216159b6b5ebcd5cfa",
+    "backend/internal/modules/functions/guestbuild/README.md": "65f0ae29bd80c20c01b3bfafd71d8f4db7aaefad5bcf37cc4e18157c9d07d792",
+    "backend/internal/modules/functions/buildpolicy/README.md": "9d3d9619ad5309500770503b6fb2e8dbbd187b9185407f354f7a89d6621076b4",
+    "backend/internal/modules/functions/guestbridge/builder_recovery_review_test.go": "aae591199809c2aaeeb44c93f8e8debe4a2c2b122a00ed4880beeb072a01111e",
+    "backend/internal/modules/functions/guestbuild/builder_recovery_review_test.go": "8e235e27029d01376c01272b202433675d262d53d3631ee5b987fe250e9133ee"
+  }
+}

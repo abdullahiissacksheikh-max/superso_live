@@ -261,6 +261,11 @@ class PaymentResult {
   /// The outcome.
   final PaymentStatus status;
 
+  /// The exact status string returned by Core, or null when absent.
+  /// For example, `unknown` and `timeout` both map to [PaymentStatus.pending]
+  /// in [status] and remain distinguishable here.
+  String? get rawStatus => raw['status'] as String?;
+
   /// The gateway's transaction identifier.
   final String? transactionId;
 
@@ -394,6 +399,10 @@ class PaymentTransaction {
 
   /// The recorded outcome.
   final PaymentStatus? status;
+
+  /// The exact status string in the transaction record, or null when absent.
+  /// This preserves outcomes outside the values represented by [PaymentStatus].
+  String? get rawStatus => raw['status'] as String?;
 
   /// ISO-8601 creation timestamp.
   final String? createdAt;

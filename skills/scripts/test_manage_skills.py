@@ -1,6 +1,7 @@
 """Disposable repository-local fixtures for release validation and immutable packaging."""
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -147,6 +148,210 @@ class ReleaseChecks(unittest.TestCase):
         manifest['distributions']['superso-sdk']['sha256'] = tool.digest(path.read_bytes())
         (self.skills / 'release-manifest.json').write_text(json.dumps(manifest))
         self.assertTrue(any('unsafe archive' in e for e in tool.verify_dist(self.root)))
+
+class CandidateEntrypointChecks(unittest.TestCase):
+    """Parent-tool classification tests, not SDK or generated-skill coverage."""
+    def setUp(self):
+        parent = ROOT / '.run/sdk-skills/release-tests'
+        parent.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=parent)
+        self.root = Path(self.temp.name)
+        self.package = self.root / 'package'
+        self.inventory = self.root / 'inventory'
+        self.package.mkdir(); self.inventory.mkdir()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def file(self, relative, text='synthetic declaration\n'):
+        target = self.package / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+    def write(self, name, value):
+        (self.inventory / (name + '.json')).write_text(json.dumps(value))
+
+    def js(self, management=True, shared=False):
+        for filename in ('dist/index.js', 'dist/index.d.ts', 'dist/runtime.d.ts', 'dist/management.js', 'dist/management.d.ts'):
+            self.file(filename)
+        manifest = {'name': 'supersosdk', 'version': '0.7.0', 'types': 'dist/index.d.ts', 'main': 'dist/index.js'}
+        if management:
+            manifest['exports'] = {'.': {'types': './dist/index.d.ts', 'default': './dist/index.js'}, './management': {'types': './dist/management.d.ts', 'default': './dist/management.js'}}
+        self.file('package.json', json.dumps(manifest))
+        declaration = {'file': 'dist/runtime.d.ts', 'line': 1, 'signature': 'export declare class Runtime {}', 'kind': 'ClassDeclaration', 'members': []}
+        self.write('declaration-diagnostics', [])
+        self.write('public-exports', [{'name': 'Runtime', 'runtime': 'function', 'declarations': [declaration]}])
+        control = {'file': 'dist/management.d.ts', 'line': 1, 'signature': 'export declare class SupersoManagement { plan(): void; }', 'members': [{'name': 'plan', 'signature': 'plan(): void;', 'file': 'dist/management.d.ts', 'line': 1}]}
+        self.write('deep-only', [{'name': 'SupersoManagement', 'runtime': 'function', 'declarations': [control]}])
+        exports = [{'name': 'SupersoManagement', 'evidence': [{'file': 'dist/management.d.ts', 'line': 1}]}]
+        if shared:
+            exports.append({'name': 'Runtime', 'evidence': [{'file': 'dist/runtime.d.ts', 'line': 1}]})
+        self.write('subpaths', [{'runtime': 'dist/management.js', 'declarations': 'dist/management.d.ts', 'exports': exports}])
+        return manifest
+
+    def dart(self, management=True):
+        self.file('pubspec.yaml', 'name: superso_flutter_sdk\nversion: 0.7.0\n')
+        libraries = []
+        declarations = []
+        for name in ['Runtime', 'Shared'] + (['Control'] if management else []):
+            filename = 'lib/src/' + name.lower() + '.dart'
+            self.file(filename)
+            declarations.append({'name': name, 'file': filename, 'line': 1, 'kind': 'class', 'signature': 'class ' + name, 'members': []})
+            libraries.append({'file': filename, 'entrypoint': False, 'exports': [], 'publicDeclarations': [name], 'exportNamespace': [name]})
+        for filename, names in [('lib/superso_flutter_sdk.dart', ['Runtime', 'Shared'])] + ([('lib/superso_management.dart', ['Control', 'Shared'])] if management else []):
+            self.file(filename)
+            libraries.append({'file': filename, 'entrypoint': True, 'exports': [{'target': 'lib/src/' + name.lower() + '.dart', 'combinators': []} for name in names], 'publicDeclarations': [], 'exportNamespace': sorted(names)})
+        self.write('libraries', libraries)
+        self.write('public-api', declarations)
+        self.write('internal-library-declarations', [])
+
+    def inspect(self, kind='js', name='output'):
+        output = self.root / name
+        result = tool.candidate_entrypoints(ROOT, kind, self.package, self.inventory, output)
+        report = json.loads((output / 'entrypoint-partitions.json').read_text())
+        return result, report
+
+    def test_explicit_js_entrypoint_and_raw_members_never_claim_methods(self):
+        self.js()
+        _, report = self.inspect()
+        self.assertEqual(report['counts'], {'runtime': 1, 'trusted-tooling': 1, 'shared': 0})
+        self.assertEqual(report['entrypoints'][1]['specifier'], 'supersosdk/management')
+        self.assertEqual(report['entrypoints'][1]['exports'][0]['declarations'][0]['members'][0]['name'], 'plan')
+        self.assertTrue(any('not a verified callable-method inventory' in x for x in report['limitations']))
+        self.assertNotIn('methods', report['counts'])
+        self.assertEqual(report['releaseStatus'], 'candidate-inspection-only')
+
+    def test_shared_declaration_identity_and_deterministic_bytes(self):
+        self.js(shared=True)
+        self.inspect(name='one'); self.inspect(name='two')
+        a = (self.root / 'one/entrypoint-partitions.json').read_bytes()
+        b = (self.root / 'two/entrypoint-partitions.json').read_bytes()
+        self.assertEqual(a, b)
+        self.assertEqual(json.loads(a)['counts']['shared'], 1)
+
+    def test_private_file_or_wildcard_does_not_advertise_management(self):
+        manifest = self.js(False)
+        manifest['exports'] = {'.': {'types': './dist/index.d.ts', 'default': './dist/index.js'}, './*': './*'}
+        self.file('package.json', json.dumps(manifest))
+        _, report = self.inspect()
+        self.assertEqual(len(report['entrypoints']), 1)
+        self.assertEqual(report['counts']['trusted-tooling'], 0)
+
+    def test_missing_ambiguous_and_escaping_js_exports_fail_closed(self):
+        manifest = self.js()
+        manifest['exports']['./management']['types'] = './../escape.d.ts'
+        self.file('package.json', json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'escapes'):
+            self.inspect()
+        manifest['exports']['./management']['types'] = './dist/missing.d.ts'
+        self.file('package.json', json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'missing'):
+            self.inspect()
+        self.js()
+        deep = json.loads((self.inventory / 'deep-only.json').read_text())
+        second = json.loads(json.dumps(deep[0])); second['declarations'][0]['signature'] += ' conflicting'
+        self.write('deep-only', deep + [second])
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            self.inspect()
+
+    def test_dart_public_libraries_partition_with_shared_identity(self):
+        self.dart()
+        _, report = self.inspect('flutter')
+        self.assertEqual(report['counts'], {'runtime': 1, 'trusted-tooling': 1, 'shared': 1})
+        self.assertEqual(report['entrypoints'][1]['library'], 'lib/superso_management.dart')
+
+    def test_runtime_only_dart_unchanged_and_namespace_ambiguity_denied(self):
+        self.dart(False)
+        _, report = self.inspect('flutter', 'old')
+        self.assertEqual(len(report['entrypoints']), 1)
+        self.dart()
+        libraries = json.loads((self.inventory / 'libraries.json').read_text())
+        libraries[-1]['exportNamespace'].append('Invented')
+        self.write('libraries', libraries)
+        with self.assertRaisesRegex(ValueError, 'disagrees'):
+            self.inspect('flutter')
+
+    def test_dart_requires_public_entrypoint_and_contained_targets(self):
+        self.dart()
+        libraries = json.loads((self.inventory / 'libraries.json').read_text())
+        libraries[-1]['entrypoint'] = False
+        self.write('libraries', libraries)
+        with self.assertRaisesRegex(ValueError, 'entrypoint'):
+            self.inspect('flutter')
+        self.dart()
+        libraries = json.loads((self.inventory / 'libraries.json').read_text())
+        libraries[0]['file'] = '../outside.dart'
+        self.write('libraries', libraries)
+        with self.assertRaisesRegex(ValueError, 'escapes'):
+            self.inspect('flutter')
+
+    def test_reject_output_reuse_protected_paths_symlinks_and_dirty_package(self):
+        self.js(); self.inspect()
+        with self.assertRaisesRegex(ValueError, 'fresh'):
+            self.inspect()
+        with self.assertRaisesRegex(ValueError, 'contained'):
+            tool.candidate_entrypoints(ROOT, 'js', self.package, self.inventory, ROOT / 'skills/generated')
+        (self.package / 'dist/linked.d.ts').symlink_to(self.package / 'dist/index.d.ts')
+        with self.assertRaisesRegex(ValueError, 'symlink'):
+            self.inspect(name='links')
+        (self.package / 'dist/linked.d.ts').unlink()
+        self.file('.env.fixture', 'must-not-be-read')
+        with self.assertRaisesRegex(ValueError, 'clean package'):
+            self.inspect(name='dirty')
+
+    def test_nonrelative_explicit_export_and_declaration_diagnostics_denied(self):
+        manifest = self.js()
+        manifest['exports']['./management']['default'] = 'dist/management.js'
+        self.file('package.json', json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'require ./'):
+            self.inspect()
+        self.js()
+        self.write('declaration-diagnostics', [{'code': 123, 'message': 'synthetic'}])
+        with self.assertRaisesRegex(ValueError, 'diagnostics'):
+            self.inspect()
+
+    def test_dart_conflicting_same_name_exports_are_not_guessed(self):
+        self.dart()
+        declarations = json.loads((self.inventory / 'public-api.json').read_text())
+        declarations[-1]['name'] = 'Shared'
+        self.write('public-api', declarations)
+        libraries = json.loads((self.inventory / 'libraries.json').read_text())
+        libraries[2]['publicDeclarations'] = ['Shared']
+        libraries[2]['exportNamespace'] = ['Shared']
+        libraries[-1]['exportNamespace'] = ['Shared']
+        self.write('libraries', libraries)
+        with self.assertRaisesRegex(ValueError, 'ambiguous'):
+            self.inspect('flutter')
+
+    def test_candidate_options_never_change_default_commands(self):
+        import subprocess
+        result = subprocess.run([sys.executable,
+            str(ROOT / 'skills/scripts/manage_skills.py'), 'verify-dist', '--kind', 'js'],
+            cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('candidate options require explicit', result.stdout)
+
+    def test_explicit_disabled_or_malformed_root_never_falls_back(self):
+        manifest = self.js()
+        manifest['types'] = './dist/index.d.ts'
+        manifest['main'] = './dist/index.js'
+        for index, malformed in enumerate([None, '', [], {}]):
+            with self.subTest(root=malformed):
+                manifest['exports']['.'] = malformed
+                self.file('package.json', json.dumps(manifest))
+                with self.assertRaises(ValueError):
+                    self.inspect(name='disabled-' + str(index))
+
+    def test_run_boundary_cannot_resolve_outside_synthetic_repository(self):
+        repo = self.root / 'authoritative'
+        repo.mkdir()
+        # Both sides stay inside the real workspace; no external location is
+        # created or read. The target is outside only this synthetic repository.
+        outside = self.root / 'other-fixture'
+        outside.mkdir()
+        (repo / '.run').symlink_to(outside, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'boundary'):
+            tool._candidate_path(repo, outside / 'never-read')
 
 if __name__ == '__main__':
     unittest.main()

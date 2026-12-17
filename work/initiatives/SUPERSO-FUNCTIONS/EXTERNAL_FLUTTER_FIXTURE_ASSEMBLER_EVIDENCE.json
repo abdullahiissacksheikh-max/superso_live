@@ -1,0 +1,149 @@
+{
+  "task": "IMP10-EXTERNAL-FLUTTER-FIXTURE-ASSEMBLER",
+  "author": "result_delivery",
+  "status": "approval;FA03sourcecorrectionauthoredcurrentNOTRUN",
+  "run": ".run/functions/flutter-flow-helper-review-z4yv49gi",
+  "files": {
+    "assemble.py": {
+      "sha256": "17f3a92500a246dc48d6104e5fc012608ef550b856f788d7e6020b6fedd7978f",
+      "bytes": 24432
+    },
+    "test_assemble.py": {
+      "sha256": "61d3a948f1687a53a7effdd27f4e23ee36c35a28a5562d5b7cad239db673457d",
+      "bytes": 20565
+    },
+    "approved-manifest.json": {
+      "sha256": "a5f226cb08d8c36190bda2ffe2e739f8d7c45041850f5fb59f1ef34bdd6c5bf0",
+      "bytes": 19954
+    },
+    "EXECUTION_PROPOSAL.md": {
+      "sha256": "9bd1d9ecd88f62d01b946f5154a1d505bc4969a5d8a9b53181df89ac248100a0",
+      "bytes": 9092
+    }
+  },
+  "source_freeze_sha256": "bba2c40cf47a1f8b7a2e0e31e593b91555df5ea9172660080682fa0b18c5e0cb",
+  "manifest_sha256": "a5f226cb08d8c36190bda2ffe2e739f8d7c45041850f5fb59f1ef34bdd6c5bf0",
+  "accepted_primitives_unchanged": {
+    "path": "acceptance/functions-external/prepare.py",
+    "sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348"
+  },
+  "inputs": "Exactb3c11archive60members;FF02App/main+widgettest3pins;READMEconsumerexcluded",
+  "owned_data_root": ".run/functions/flutter-owned-tool-a73a47bcac50",
+  "data_qualification": "Onlydata-copymetadata; notclientstartup/privacy/physicaltargetauthority",
+  "derived_config": {
+    "SDK_source_packages": 34,
+    "private_fixture_self_added": 1,
+    "tool_graph_independent": 102,
+    "released_public_variants": 115,
+    "language_policy": "PreserveeachoriginalSDKrow; SDKself3.3;privatefixture3.3",
+    "mapping": "Exactoriginalpublicbasename/version\u2192acceptedownedcache;Flutter/test/sky\u2192sameownedtool;SDKself\u2192extractedcandidate",
+    "Pub": "NO;manualgeneratorandoriginalPubprovenanceexplicit",
+    "mtime": "Actualderivationtime/writes;configlastafterpubspecs;no utime/backdate",
+    "not_created": [
+      "pubspec.lock",
+      ".dart_tool/package_graph.json",
+      "native-assetsmetadata"
+    ]
+  },
+  "synthetic_methods_authored": 29,
+  "verification": {
+    "helper_import_syntax_compile_tests": "CURRENT_FA03_NOTRUN;historicalroot29PASS+1independentfailrecordedseparately",
+    "actual_archive_validation_plan_extraction": "NOT_RUN",
+    "tool_Dart_Flutter_pub_SDK_App_methods": "NOT_RUN",
+    "network_API_browser": "NOT_RUN",
+    "source_identity_only": "Stdlibhash/textmetadataauthorship; no helperfunctioninvoked"
+  },
+  "partial_checkpoint": {
+    "record": "checkpoint-before-FF01.json",
+    "source_preserved": "checkpoint-before-FF01-assemble.py",
+    "purpose": "HelperpausedduringseparateFF01authorcorrection; resumedafterApprefreeze"
+  },
+  "output_contract": "Freshdirectchildonly,nofollowexclusivewrites,pinnedinputs,boundedstrictarchive,atomiccomplete-marker;partialremainsunaccepted",
+  "gaps": [
+    "FF02Appindependentstaticrecheckpending;futuresourcechangesinvalidatepins",
+    "Packagegraph/nativeassetsnotauthored;nofakePub/lock",
+    "Ownedpayloadfreshnessnotrereadhere;separateexecutiongate",
+    "Toolstartup/privacy/loopback/clientqualremainsQA/rootgate"
+  ],
+  "next": "Root static consumer binding review then separate default-plan release; held lookup untouched",
+  "FF02binding": {
+    "prior": "before-FF02-binding/frozen-source.json",
+    "proof": "FF02-binding-preservation.json",
+    "corelogic": "unchangedexceptmatchingMANIFEST_SHAconstant",
+    "tests": "unchanged23authoredNOTRUN"
+  },
+  "FA01_FA02": {
+    "prior": "FA01-FA02-before/frozen-source.json",
+    "preservation": "FA01-FA02-preservation.json",
+    "diff": "FA01-FA02-author.diff",
+    "FA01": "readopensnofollow/nonblockingbeforefstatregular/bound;actualFIFOtestfiniteregressionguard",
+    "FA02": "postpublicationleafheldstagecheckandownmarkeridentitycheck;holdmarkerFDthroughfenceandrevokeonlymatchinginode;closeFDallpaths",
+    "newtests": [
+      "test_fa01_fifo_source_is_opened_nonblocking_and_rejected_finitely",
+      "test_fa01_directory_source_is_not_a_regular_input",
+      "test_fa02_cancel_callback_renames_and_replaces_stage_before_marker_link",
+      "test_fa02_postpublication_stage_replacement_revokes_only_original_marker",
+      "test_fa02_foreign_marker_replacing_own_inode_is_not_deleted",
+      "test_fa02_unrelated_preexisting_marker_survives_publication_error"
+    ],
+    "old23source": "exactprefixpreserved",
+    "SDKconfig_make_plan_CLI_manifest": "unchanged",
+    "execution": "NONE;nohelperimport/tests/staging/tool/SDK/App/nativecalls"
+  },
+  "FA03": {
+    "finding": "Rootindependentcallbackmode0755acceptedcompleteonFA01FA02candidate",
+    "previous_verified_source": "1c6950b687baa078e961735f914af3aa2d2793fed0358a20e3dd0701d6002d27",
+    "historical_root_result": "29authorpuremethodspassed;additionalrootFA03casefailed",
+    "historical_failure": ".run/functions/assembler-root-independent-m6i9cx_q/stderr.txt",
+    "historical_results_source": "Reportedbyroot;notrecollectedorrunbyauthor",
+    "rootfixture_sha256": "652f45bd7d8617f2642325cfa455880cd48287033c751a1200af6900cbd2bd4f",
+    "correction": "Current/heldstageDIRowner=currenteuidandmode0700requiredbothfences;descriptoronlyscopedPermissionErrorrestoreifownstageidentity/currentownerstillmatch;ownmarkeronly",
+    "prior": "FA03-before/frozen-source.json",
+    "preservation": "FA03-preservation.json",
+    "test29androotfixture": "Unchanged;currentrevisionNOTRUN",
+    "limits": "NohostilesameUID/OSfaultcleanupguarantee,noglobal/original/replacementchmod"
+  },
+  "default_plan_release_checkpoint": {
+    "status": "NOT_LAUNCHED;preparatorylookupabortedUNKNOWN,thenrootstoppedforFF03",
+    "boundary": "default-plan-identity-lookup-boundary.json",
+    "retried_or_recovered": false,
+    "next": "Newsource/staticreviewandseparateplanrelease;oldlookupremainsheld"
+  },
+  "FF03_binding": {
+    "helper_logic_byte_identical_after_pin_normalization": true,
+    "only_source_change": "MANIFEST_SHA literal",
+    "manifest_delta": "3 consumer metadata entries (main unchanged) and consumer provenance only",
+    "historical_root_review": "Root reported 30 pure methods PASS for source17f3 exact prior binding before lookup boundary; not rerun/retrieved",
+    "default_plan": "NOT_LAUNCHED; lookup boundary preserved, no retrieval/retry; separate new release required",
+    "tests_executed_here": false
+  },
+  "current_source_freeze_sha256": "f2232d5b6d73774eff3416aa0c78151d5b080c66490ae686b80f24e07d160d54",
+  "current_source_files": {
+    "assemble.py": {
+      "sha256": "842374313dbac5995273dd4406dec0ec030385d4e1504bd3489a208678946570",
+      "bytes": 24432
+    },
+    "test_assemble.py": {
+      "sha256": "61d3a948f1687a53a7effdd27f4e23ee36c35a28a5562d5b7cad239db673457d",
+      "bytes": 20565
+    },
+    "approved-manifest.json": {
+      "sha256": "16a5c903744481982e834f84fe9d246deb998aa38ff48d327e6eb035f6c9f68d",
+      "bytes": 19975
+    },
+    "EXECUTION_PROPOSAL.md": {
+      "sha256": "5c36a78c9e4aaeb99fc5da854a20d277a5d9dc64bdfbab0dd9a645f241e8255f",
+      "bytes": 9117
+    }
+  },
+  "FF03_default_plan_proposal": {
+    "status": "proposal-only; awaiting root release and exact command decision; NOTEXECUTED",
+    "proposal": ".run/functions/flutter-flow-helper-review-z4yv49gi/FF03_DEFAULT_PLAN_PROPOSAL.md",
+    "proposal_sha256": "1f67d9ef1887b9fee157eefeb526da2ac4e5f0f1759f6136d36bb46d2a2fdf11",
+    "new_boundary": "FF03-proposal-source-read-boundary.json",
+    "helper_import_or_plan_launched": false,
+    "held_results_read": false,
+    "Python_literal_source": "Root message supplied directly, no lookup",
+    "control_or_output_created": false
+  }
+}

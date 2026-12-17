@@ -38,7 +38,7 @@ func (h *Handlers) sessionDTO(c *fiber.Ctx, s *model.LiveSession) dto.SessionRes
 // ── Overview / usage / settings / audit ──────────────────────────────────────
 
 func (h *Handlers) Overview(c *fiber.Ctx) error {
-	o, err := h.svcs.Overview(c.Context(), projectID(c))
+	o, err := h.svcs.Overview(c.UserContext(), projectID(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -47,7 +47,7 @@ func (h *Handlers) Overview(c *fiber.Ctx) error {
 
 func (h *Handlers) Usage(c *fiber.Ctx) error {
 	days := c.QueryInt("days", 30)
-	u, err := h.svcs.Usage(c.Context(), projectID(c), days)
+	u, err := h.svcs.Usage(c.UserContext(), projectID(c), days)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -57,12 +57,21 @@ func (h *Handlers) Usage(c *fiber.Ctx) error {
 	return ok(c, fiber.StatusOK, "usage loaded", fiber.Map{"usage": u, "days": days})
 }
 
-func (h *Handlers) GetSettings(c *fiber.Ctx) error {
-	st, err := h.svcs.Settings(c.Context(), projectID(c))
+// Capabilities returns the SFU feature set and project-scoped limits (F04).
+func (h *Handlers) Capabilities(c *fiber.Ctx) error {
+	caps, err := h.svcs.Capabilities(c.UserContext(), projectID(c))
 	if err != nil {
 		return fail(c, err)
 	}
-	return ok(c, fiber.StatusOK, "settings loaded", st)
+	return ok(c, fiber.StatusOK, "capabilities loaded", caps)
+}
+
+func (h *Handlers) GetSettings(c *fiber.Ctx) error {
+	st, err := h.svcs.Settings(c.UserContext(), projectID(c))
+	if err != nil {
+		return fail(c, err)
+	}
+	return ok(c, fiber.StatusOK, "settings loaded", dto.ToSettingsResponse(st))
 }
 
 func (h *Handlers) UpdateSettings(c *fiber.Ctx) error {
@@ -70,11 +79,11 @@ func (h *Handlers) UpdateSettings(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	st, err := h.svcs.UpdateSettings(c.Context(), actor(c), &req)
+	st, err := h.svcs.UpdateSettings(c.UserContext(), actor(c), &req)
 	if err != nil {
 		return fail(c, err)
 	}
-	return ok(c, fiber.StatusOK, "settings updated", st)
+	return ok(c, fiber.StatusOK, "settings updated", dto.ToSettingsResponse(st))
 }
 
 func (h *Handlers) AuditLogs(c *fiber.Ctx) error {
@@ -87,7 +96,7 @@ func (h *Handlers) AuditLogs(c *fiber.Ctx) error {
 		}
 		f.SessionID = &id
 	}
-	logs, total, err := h.svcs.AuditLogs(c.Context(), projectID(c), f, limit, offset)
+	logs, total, err := h.svcs.AuditLogs(c.UserContext(), projectID(c), f, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -111,7 +120,7 @@ func (h *Handlers) ListSessions(c *fiber.Ctx) error {
 func (h *Handlers) listSessions(c *fiber.Ctx, voice *bool) error {
 	limit, offset := page(c, 50)
 	f := repository.SessionFilter{Status: c.Query("status"), VoiceRoom: voice}
-	ss, total, err := h.svcs.ListSessions(c.Context(), projectID(c), f, limit, offset)
+	ss, total, err := h.svcs.ListSessions(c.UserContext(), projectID(c), f, limit, offset)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -136,7 +145,7 @@ func (h *Handlers) CreateSession(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	s, err := h.svcs.CreateSession(c.Context(), actor(c), owner(c, req.HostUserID), &req)
+	s, err := h.svcs.CreateSession(c.UserContext(), actor(c), owner(c, req.HostUserID), &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -144,7 +153,7 @@ func (h *Handlers) CreateSession(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) SessionByJoinToken(c *fiber.Ctx) error {
-	s, err := h.svcs.SessionByJoinToken(c.Context(), projectID(c), c.Query("join_token"))
+	s, err := h.svcs.SessionByJoinToken(c.UserContext(), projectID(c), c.Query("join_token"))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -160,7 +169,7 @@ func (h *Handlers) UpdateSession(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	s, err := h.svcs.UpdateSession(c.Context(), actor(c), session(c), &req)
+	s, err := h.svcs.UpdateSession(c.UserContext(), actor(c), session(c), &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -176,7 +185,7 @@ func (h *Handlers) StartSession(c *fiber.Ctx) error {
 		uid := userID(c)
 		allowed := uid != nil && *uid == sess.CreatedBy
 		if !allowed && uid != nil {
-			if me, err := h.svcs.ParticipantByUser(c.Context(), sess.ID, *uid); err == nil && me != nil {
+			if me, err := h.svcs.ParticipantByUser(c.UserContext(), sess.ID, *uid); err == nil && me != nil {
 				allowed = service.IsPrivileged(sess, me) && !me.Status.IsRemoved()
 			}
 		}
@@ -184,7 +193,7 @@ func (h *Handlers) StartSession(c *fiber.Ctx) error {
 			return fail(c, mediaerr.New(mediaerr.CodeNotHost, "only the session owner or a host can start this session"))
 		}
 	}
-	s, err := h.svcs.StartSession(c.Context(), actor(c), sess)
+	s, err := h.svcs.StartSession(c.UserContext(), actor(c), sess)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -196,7 +205,7 @@ func (h *Handlers) EndSession(c *fiber.Ctx) error {
 	if surface(c) == SurfaceAdmin {
 		reason = model.EndedReasonAdminForceEnd
 	}
-	s, err := h.svcs.EndSession(c.Context(), actor(c), session(c), reason)
+	s, err := h.svcs.EndSession(c.UserContext(), actor(c), session(c), reason)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -204,7 +213,7 @@ func (h *Handlers) EndSession(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) CancelSession(c *fiber.Ctx) error {
-	s, err := h.svcs.CancelSession(c.Context(), actor(c), session(c))
+	s, err := h.svcs.CancelSession(c.UserContext(), actor(c), session(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -212,7 +221,7 @@ func (h *Handlers) CancelSession(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) ArchiveSession(c *fiber.Ctx) error {
-	s, err := h.svcs.ArchiveSession(c.Context(), actor(c), session(c))
+	s, err := h.svcs.ArchiveSession(c.UserContext(), actor(c), session(c))
 	if err != nil {
 		return fail(c, err)
 	}
@@ -220,7 +229,7 @@ func (h *Handlers) ArchiveSession(c *fiber.Ctx) error {
 }
 
 func (h *Handlers) PurgeSession(c *fiber.Ctx) error {
-	if err := h.svcs.PurgeSession(c.Context(), actor(c), session(c)); err != nil {
+	if err := h.svcs.PurgeSession(c.UserContext(), actor(c), session(c)); err != nil {
 		return fail(c, err)
 	}
 	return ok(c, fiber.StatusOK, "session permanently deleted", nil)
@@ -238,7 +247,7 @@ func (h *Handlers) CreateVoiceRoom(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	s, err := h.svcs.CreateVoiceRoom(c.Context(), actor(c), owner(c, req.HostUserID), &req)
+	s, err := h.svcs.CreateVoiceRoom(c.UserContext(), actor(c), owner(c, req.HostUserID), &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -250,7 +259,7 @@ func (h *Handlers) UpdateVoiceRoom(c *fiber.Ctx) error {
 	if err := body(c, &req); err != nil {
 		return fail(c, err)
 	}
-	s, err := h.svcs.UpdateVoiceRoom(c.Context(), actor(c), session(c), &req)
+	s, err := h.svcs.UpdateVoiceRoom(c.UserContext(), actor(c), session(c), &req)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -265,11 +274,11 @@ func (h *Handlers) TransferHost(c *fiber.Ctx) error {
 	if req.ParticipantID == uuid.Nil {
 		return fail(c, mediaerr.New(mediaerr.CodeValidationFailed, "participant_id is required"))
 	}
-	target, err := h.svcs.ParticipantInSession(c.Context(), session(c).ID, req.ParticipantID)
+	target, err := h.svcs.ParticipantInSession(c.UserContext(), session(c).ID, req.ParticipantID)
 	if err != nil {
 		return fail(c, err)
 	}
-	p, err := h.svcs.TransferHost(c.Context(), actor(c), session(c), target)
+	p, err := h.svcs.TransferHost(c.UserContext(), actor(c), session(c), target)
 	if err != nil {
 		return fail(c, err)
 	}
@@ -279,7 +288,7 @@ func (h *Handlers) TransferHost(c *fiber.Ctx) error {
 func (h *Handlers) VoiceAction(action string) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		sess := session(c)
-		p, err := h.svcs.VoiceAction(c.Context(), actor(c), sess, participant(c), action)
+		p, err := h.svcs.VoiceAction(c.UserContext(), actor(c), sess, participant(c), action)
 		if err != nil {
 			return fail(c, err)
 		}

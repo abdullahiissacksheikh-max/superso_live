@@ -51,6 +51,7 @@ const (
 	CodeConflict             Code = "MEDIA_CONFLICT"
 	CodeSessionFull          Code = "MEDIA_SESSION_FULL"
 	CodeSessionLimitReached  Code = "MEDIA_SESSION_LIMIT_REACHED"
+	CodeBudgetExhausted      Code = "MEDIA_BUDGET_EXHAUSTED"
 	CodeInternal             Code = "MEDIA_INTERNAL"
 )
 
@@ -86,6 +87,7 @@ var status = map[Code]int{
 	CodeInvalidState:         fiber.StatusConflict,
 	CodeConflict:             fiber.StatusConflict,
 	CodeSessionFull:          fiber.StatusConflict,
+	CodeBudgetExhausted:      fiber.StatusPaymentRequired,
 	CodeSessionLimitReached:  fiber.StatusConflict,
 	CodeInternal:             fiber.StatusInternalServerError,
 }

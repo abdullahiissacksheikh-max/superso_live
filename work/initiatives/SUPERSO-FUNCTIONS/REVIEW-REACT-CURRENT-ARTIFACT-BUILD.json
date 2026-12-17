@@ -1,0 +1,27 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T16:49:20.738683+00:00",
+  "decision": "SCOPED_CURRENT_ARTIFACT_REACT_STATIC_BUILD_PASS",
+  "findings": [],
+  "source_before_after_current": 478,
+  "staged_files": 1201,
+  "frozen_artifacts_verified": 1222,
+  "typescript_inputs": 240,
+  "sdk_declarations": 176,
+  "unexpected_resolutions": 0,
+  "bundle_disk_modules": 191,
+  "virtual_modules": 15,
+  "SDK_module_hashes_bound_to0395": 179,
+  "output_files": 3,
+  "output_bytes": 195595,
+  "all_three_children_exit": 0,
+  "no_new_resolution_lock": true,
+  "evidence": "REACT_CURRENT_ARTIFACT_BUILD_EVIDENCE.json",
+  "reviewer_checker_correction": "Initialrootmetadatacheckerassertionexpectedunexpectedinteger0; actualresolutionledgerusesemptylist. Correctedtypeexpectationonly; ordinarysource/tool/artifactcheckrerun, no compiler/build/SDKexecution repeated. Initialterminaltracepreserved.",
+  "limitations": [
+    "Staticmanualofflineconsumercompile/bundle only, notbrowser/auth/API/provider/tenant/actualDevelopment-Staging/platform/publishedpackage acceptance",
+    "No compiler/bundle/extraction/newmoduleload/network orheldverification rerun byreviewer",
+    "Configuredprofile/children/environment corroborated, notOS-traceofeverynative/globalfileoperation orfunctionalnetworkdenial test",
+    "CurrentFlutter sourceartifact isseparate, notclientfunctionalanalysis/test/buildproof"
+  ]
+}

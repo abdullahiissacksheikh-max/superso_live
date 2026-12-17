@@ -1,0 +1,210 @@
+{
+  "id": "NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT",
+  "status": "approval",
+  "updated_at": "2026-12-12T15:07:18.562512+00:00",
+  "author": "qa_recovery",
+  "reviewer_requested": "root",
+  "scope": "A05 documentation-only native producer contract and exact future ownership proposal",
+  "source_release": [
+    "backend/internal/modules/functions/orchestration/outbox.go",
+    "backend/internal/modules/functions/orchestration/README.md",
+    "backend/internal/modules/database/service/document_service.go",
+    "backend/internal/modules/database/repository/document_repository.go"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/orchestration/outbox.go": "8effbb600ae6bac78327e1aed80d38f8da5f3dc8b68ae85c385ddd88f1df9a3b",
+    "backend/internal/modules/functions/orchestration/README.md": "f252d7709193cb05633b2682416cf60dafaec5e7bcaa8677c86135807fb53b60",
+    "backend/internal/modules/database/service/document_service.go": "2a856f86c320a09cc46b0537e8023b962e3464c5ded977a9db3030a0511719ff",
+    "backend/internal/modules/database/repository/document_repository.go": "00303aec7e8223120afc6056af40e81074263c388e4b3d790e70d5afedef6602"
+  },
+  "canonical_constraints": [
+    {
+      "file": "SUPERSO_FUNCTIONS_RESEARCH/04_END_TO_END_FUNCTIONS_DESIGN.md",
+      "section": "Invocation modes / Events",
+      "rule": "Transactional producer outbox, stable event_id, project/environment trusted, origin execution and depth<=3, no dependence on remote worker availability."
+    },
+    {
+      "file": "SUPERSO_FUNCTIONS_RESEARCH/07_EXECUTION_AND_TRIGGER_ENGINE.md",
+      "section": "Trigger compatibility audit",
+      "rule": "Database every supported mutation same-TX outbox; per-service completion semantics; immutable minimal identity; unique trigger/event; at-least-once; publisher/delivery/execution retries distinct."
+    },
+    {
+      "file": "SUPERSO_FUNCTIONS_RESEARCH/08_DATABASE_SCHEMA.md",
+      "section": "functions_outbox / functions_deliveries; C182\u2013C191",
+      "rule": "Project/environment ownership, globally unique event_id, optional same-project payload/origin FKs, depth0..3; published retention7d; unresolved backlog explicit, not silently erased."
+    },
+    {
+      "file": "SUPERSO_FUNCTIONS_RESEARCH/14_SECRETS_AND_PERMISSIONS.md",
+      "section": "Exact v1 broker contract",
+      "rule": "Native domain guards remain; no arbitrary service actions or direct guest SQL. Separate domain/broker commits leave uncertain outcomes; no blind replay."
+    },
+    {
+      "file": "SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "section": "Service integration table",
+      "rule": "Durable adapters/producers require family-specific native semantics and current guard; transient hubs are not durable event buses."
+    }
+  ],
+  "observed_implementation": [
+    {
+      "file": "backend/internal/modules/functions/orchestration/outbox.go",
+      "symbol": "AppendOutbox",
+      "existing": "Caller-supplied *sql.Tx; validates nonzero IDs/env/type/schema>=1/depth0..3, actual active project/environment under SHARE, inserts with DB clock, global event_id conflict only replays when immutable producer fields including origin match. Does not commit or publish hints.",
+      "missing": "Does not itself authenticate producer/transaction DB/origin, derive depth/event identity, validate domain ResourceID ancestry, enforce a typed event registry or global backlog capacity. Caller-qualified contract mandatory."
+    },
+    {
+      "file": "backend/internal/modules/functions/orchestration/outbox.go",
+      "symbol": "DispatchOutbox / dispatchEvent",
+      "existing": "Candidate event batch1..100; project SHARE then event FOR UPDATE SKIP LOCKED; exact enabled event-type match; nonempty resource_filter fails closed; all pending-delivery inserts and published_at commit in one TX; unique trigger/event suppresses duplicate delivery rows.",
+      "missing": "Not execution admission, no template/input/cipher/proof qualification. Event matching query has no explicit per-event fanout cap in this file. Current event hash projection includes ID/type/resource/occurred/schema/depth/payload digest but does not select origin_execution_id; no end-to-end origin binding or recursion suppression is established here."
+    },
+    {
+      "file": "backend/internal/modules/database/service/document_service.go",
+      "symbol": "publishDatabaseEvent / Create / Update / Patch / Delete / Restore / RestoreVersion",
+      "existing": "Five existing realtime hint literals; domain repository call completes first; audit/usage/history/counts/realtime mostly fire in background goroutines. Hint payload includes document data/path/doc_id/owner filtering. RestoreVersion uses existing updated hint. HardDelete emits no hint here.",
+      "missing": "No transactional Functions outbox append in these released paths. A later goroutine/outbox transaction leaves commit/crash gaps; current realtime payload is not an approved Functions event projection. This is not a full inventory of every writer."
+    },
+    {
+      "file": "backend/internal/modules/database/repository/document_repository.go",
+      "symbol": "DocumentRepository / documentRepository CRUD",
+      "existing": "Create/Update/Patch/SoftDelete/Restore/HardDelete use repository DB handle ExecContext/QueryRowContext; no caller-TX mutation entrypoint or event recorder in this released file. Create allocates internal UUID/version1; Update/Patch bump version; SoftDelete/Restore do not offer universal version identity.",
+      "missing": "Need genuine same-TX mutation primitive; do not call existing autocommit method then append. No bulk/query writer or collection repository source inspected. Actual DB-wrapper/transaction binding must be supplied by root without generic definition recovery."
+    }
+  ],
+  "family_boundaries": [
+    {
+      "family": "Database documents",
+      "assessment": "Released four-file source evidence above; first create-only seam possible after explicit transaction/origin/registry decisions. Whole mutation coverage not established."
+    },
+    {
+      "family": "Storage",
+      "assessment": "Ingest only actual locally committed completion with external-upload reconciliation. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "Auth",
+      "assessment": "Sanitized registration/contact/session transaction metadata; no passwords/OTP/tokens. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "Realtime",
+      "assessment": "Transient broadcast is not durable; explicit native durable publish/outbox contract needed. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "Notifications",
+      "assessment": "Use actual status commit; submission is not delivery; prepaid/provider uncertainty preserved. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "Payment/Stripe",
+      "assessment": "Only authenticated verified provider event plus local commit/dedup; no paid action permission. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "AI",
+      "assessment": "Native completion/usage transaction metadata; prompts/output excluded. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    },
+    {
+      "family": "Media",
+      "assessment": "Lifecycle metadata only; no raw tracks or lossy bus as durable trigger. Existing implementation not inspected in this task; not automatically qualified or declared absent."
+    }
+  ],
+  "proposed_semantics": {
+    "atomicity": "For a qualified supported mutation, exact native domain row write and AppendOutbox must use one actual Core transaction. Project/lifecycle/environment guard precedes domain row locks; append reuses that TX, no new connection/global fence. API success only after owner commit. Keep native validation/rules/schema and legacy auxiliary effects intact.",
+    "minimal_event": "First candidate is metadata-only document creation: actual returned internal document UUID as resource_id, project/env from trusted native state, existing created literal only after root approves durable mapping, schema version fixed by approved registry, optional payload nil. No doc.Data/path/doc_id/owner/secret/credential contents copied. No new event/action name invented.",
+    "event_identity": "Backend event UUID once per actual mutation operation; stable while retrying only its same rolled-back TX/dispatch, never request-correlation ID, attempt ID or fresh ID after uncertain commit. Append replay/conflict protects event identity, not domain mutation exactly-once. Domain idempotency policy is separate; no new client header or automatic retry is introduced.",
+    "occurrence": "Use existing DB clock first insertion; replay keeps original occurrence because caller Event has no occurred_at override. Do not derive history ordering or erasure from HTTP/body timestamps.",
+    "delivery_identity": "Existing (trigger_id,event_id) is consumer-ingestion dedup, first admitted graph must remain separately qualified. Stable logical execution downstream idempotency is separate from delivery attempt and worker attempt identities. Producer does not choose deployment or forge trigger snapshot.",
+    "origin_recursion": "A trusted native origin authority must explicitly distinguish external root from Functions-caused mutation and derive actual logical execution/causal depth. Absence of context is unknown, not external depth0. Never trust document fields/headers/actor string. Root must approve increment/suppression behavior at depth3; existing helper rejects depth>3, so do not clamp/reset/omit or silently drop event. Until real origin contract exists, no qualified live wiring for unknown/function-originated calls.",
+    "retry": "Publisher/dispatch retries act on same durable row, never repeat domain mutation. After unknown commit, retain uncertainty and resolve known identity before retry. Consumer max5/age24h and execution max1/default or qualified<=3 are different budgets. No new automatic replay of uncertain paid/external effects.",
+    "retention": "Canonical7d published outbox retention is not permission to delete unpublished/unknown backlog or referenced payloads. Delivery/deadletter30d and object/native holds need their own guarded cleanup. No event age or published flag is physical erasure proof.",
+    "capacity": "No outbox backlog/fanout cap is proved by batchlimit100. Define positive per-project/operator backlog/storage/fanout/backoff budgets before activation, atomically admitted under reviewed locks; do not borrow execution queue100 or metrics31day limits. Missing budget/provider is unavailable in qualified mode, not silent best-effort fallback.",
+    "default_compatibility": "Legacy constructors remain unqualified/off; do not make Functions schema/remote worker a hidden requirement for unrelated existing writes. New explicitly enabled construction requires complete same-DB/origin/policy/registry dependencies; failure then rolls back the supported mutation, never silently omits the outbox.",
+    "privacy": "Only bounded whitelisted event identity metadata; no payload logs/transient-hint reuse. Error classes distinguish domain conflict, event identity conflict and unavailable producer; do not remap outbox failure as document already-exists. Request UUID correlation is diagnostic only, never durable event identity."
+  },
+  "crash_matrix": [
+    {
+      "point": "Before/after domain SQL but before outbox append or commit",
+      "required": "Rollback both; no event-visible success or postcommit hint required."
+    },
+    {
+      "point": "Outbox insertion/conflict/policy/budget fails",
+      "required": "Rollback supported domain write; no best-effort catch-and-ignore. Same identity/different immutable fields is conflict."
+    },
+    {
+      "point": "Commit result unknown",
+      "required": "No success claim or blind new mutation/event ID. Resolve existing native operation semantics; outbox dedup alone is insufficient."
+    },
+    {
+      "point": "Commit succeeded before response/hint/dispatcher",
+      "required": "Durable row survives independently of process/remote worker; auxiliary hint can be lost without losing event."
+    },
+    {
+      "point": "Dispatcher crash/ACK loss/restart",
+      "required": "Pending-delivery insert and published marker atomic; same trigger/event identity retry. Do not claim exactly-once effects."
+    },
+    {
+      "point": "Matching/disable/revision/depth/payload/input admission uncertainty",
+      "required": "Conservative unavailable/skipped/deadletter per approved consumer policy; no proofless execution. Consumer semantics remain a separate restricted/unfinished dependency."
+    }
+  ],
+  "next_standalone_scope": {
+    "id": "P1-DOCUMENT-CREATE-TX-AND-METADATA-RECORDER",
+    "state": "proposal for root engineering/source release, not implemented or authorized now",
+    "scope": [
+      "Narrow existing backend/internal/modules/database/repository/document_repository.go Create SQL extraction only; preserve legacy path/interface behavior",
+      "NEW backend/internal/modules/database/repository/document_create_transaction.go: private SQL-executor/shared Create primitive and repository-owned transaction path with mandatory typed trusted recorder; no postcommit append",
+      "NEW backend/internal/modules/functions/orchestration/document_producer.go: fixed-purpose minimal created-event adapter reusing existing AppendOutbox; no duplicate outbox/queue implementation",
+      "NEW dedicated repository/orchestration test files and evidence after exact fixture contract/source/test release"
+    ],
+    "deferred": [
+      "document_service.go/main or existing constructors wiring until bounded component review; no asynchronous notifier replacement",
+      "Update/Patch/SoftDelete/Restore/RestoreVersion/HardDelete and bulk/query/collection write coverage",
+      "Dispatcher activation, event admission/template rendering, original trigger proof or SQL011 registration",
+      "Payload custody/cipher/erasure, current origin authority qualification and operational loop/backlog gates"
+    ],
+    "pre_code_decisions": [
+      "Root supplies explicit native transaction ownership/same-DB binding interface; no generic DB definition lookup or guessed wrapper API",
+      "Approve exact durable meaning/version for the existing document-created hint literal and nil-payload projection; no general regex-selected forwarding",
+      "Choose trusted origin/depth and maximum-depth behavior; no public origin issuer or assumption unknown=null means root",
+      "Define explicitly enabled/off compatibility and future positive capacity policy; no fake provider in production"
+    ],
+    "why_useful": "Can prove one native document row and minimal outbox row commit/rollback together without guest, provider, held proof, consumer activation or full service support. Private executor refactor avoids duplicating legacy SQL/validation semantics. Full activation still waits the named real dependencies.",
+    "candidate_existing_literal": "database.document.created \u2014 proposed durable schema1 metadata-only mapping; existing transient literal is not proof of durable qualification"
+  },
+  "future_acceptance": [
+    "Actual same supplied TX mutates document and outbox; force failures at each side and unknown commit; no partial domain success/event omission",
+    "Single Create SQL mapping preserves generated IDs/version/size/error behavior and native authorization/validation; no direct Functions SQL bypass of service rules",
+    "Project/env/status/delete serialization before domain row; wrong/missing environment/foreign resource and foreign-DB recorder denied",
+    "Actual returned internal row ID used; no user doc_id/data-derived identity, no payload/private fields retained/logged",
+    "Replay same event immutable tuple succeeds, mismatch conflicts; demonstrate this does not dedup a separate domain mutation; no new automatic client retry",
+    "Trusted root/function origin derivation, nil/typednil authority denial and explicit depth cap behavior; cannot reset to0 from absent context or spoofed body/header",
+    "Default legacy construction unchanged/off; explicitly enabled mode rejects absent schema/provider/budget rather than silently degrading",
+    "Before/after trusted recorder invariants and transaction lifetime; recorder cannot commit/rollback/open another connection; no exported generic raw-TX/context adoption",
+    "Bounded per-call metadata/project fanout/backlog policy before live wiring; actual fair dispatch/retry/retention separate from core atomicity",
+    "Exact newly authorized owned native SQL fixtures provided by root, no generic DB/Runner lookup or recreated held fixture; no tests run by this proposal",
+    "Freeze hashes and independent source/functional review; label simulated origin/budget providers and no browser/runtime/shared-stage/OP approval",
+    "All supported writer paths inventoried before service-wide qualification; excluded bulk/query/provider/native admission paths stay unknown, not presumed covered",
+    "Event identity retention must cover permitted publisher replay/retained delivery history; removal of an old outbox row does not authorize event-ID reuse or reclassification as a new root. Any tombstone/schema policy needs separate explicit review."
+  ],
+  "open_dependencies": [
+    "Same-TX document repository plumbing/explicit DB binding",
+    "Exact durable event registry/minimal payload contract",
+    "Native trusted origin/depth propagation and approved recursion behavior",
+    "Full service mutation inventory, actual current per-service guards",
+    "Capacity/maintenance/retention/current consumer policy software",
+    "Held trigger-proof/source-bound/SQL011 consumer verification remains distinct and unresolved; no reconstruction",
+    "Qualified host/runtime/shared-stage and coordinated release remain later gates"
+  ],
+  "limits": [
+    "No code changes/tests/SQL/API/provider/host/network/install/activation",
+    "Only four explicitly released source files read; no imports followed into held source",
+    "No generic database/Runner definition, oracle fixture/delegation/workerconfig/withheld collection recovery",
+    "No trigger/native_admission/native_occurrence, Auth candidate, W10/nativeassembly/sourceguard/SQL011 source/output read",
+    "Existing README gate bullets are package foundation history, not repository-wide implementation absence or fresh verification",
+    "No exact event action/taxonomy invented; existing transient literals are not automatically approved durable capability",
+    "No canonical task/spec/endpoint gate changed; root independent contract review pending"
+  ],
+  "existing_transient_literals": {
+    "created": "database.document.created",
+    "updated": "database.document.updated",
+    "patched": "database.document.patched",
+    "deleted": "database.document.deleted",
+    "restored": "database.document.restored"
+  }
+}

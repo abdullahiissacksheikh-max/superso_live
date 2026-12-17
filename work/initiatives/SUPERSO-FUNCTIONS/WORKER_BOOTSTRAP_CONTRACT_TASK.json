@@ -1,0 +1,63 @@
+{
+  "id": "A03-WORKER-BOOTSTRAP-CONTRACT",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval:independentcontractreviewpending",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "reviewer": "/root",
+      "scope": "bounded task scope only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "scope": "Reviewed documentation-only deliverable integrated in isolated working tree; no parent/software/runtime gate promoted"
+    }
+  ],
+  "scope": "DOCONLY daemon/privilegedlauncher/bootstrap/configloader/qualificationprovider responsibility and next safe software slice",
+  "ownership": [
+    "work/initiatives/SUPERSO-FUNCTIONS/WORKER_BOOTSTRAP_CONTRACT.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/WORKER_BOOTSTRAP_CONTRACT_TASK.json"
+  ],
+  "criteria": [
+    "ProgressivelyreadA03andpermittedoperations/planningreferences",
+    "Specifyexactnativeboundaries/immutableroots/config/installationlifecycle/failclosedbehavior",
+    "Separateactualmissingsoftwarefromhost/qualificationdependencies",
+    "Recommendexactdisjointstandalonecodesliceforindependentcontractreview"
+  ],
+  "restrictions": "No nativeassembly/W10/proof.go/heldsourceoroutputs access; no code/tests/host/secret/toolinstall/VM/provider/Production",
+  "review": "Roottoassignindependentreviewer; authornotselfapproved",
+  "created_at": "2026-12-12T12:19:15.326277+00:00",
+  "checkpoint": "A03contract complete: daemon/launcher/bootstrap/config/publictrust/provider interfaces, disabledlifecycle, immutableasset/key roots, missingsoftwarevshost, nextpureworkerconfig slice. No implementation/tests/heldaccess.",
+  "evidence": {
+    "document": "work/initiatives/SUPERSO-FUNCTIONS/WORKER_BOOTSTRAP_CONTRACT.md",
+    "sha256": "965f21fe6dbd0a27c9821d62bfadcc93a4f4b63d3ffce6dc6da358082ad1ba1c",
+    "method": "Progressive staticdocumentreview only",
+    "references": [
+      "SOFTWARE_ACCEPTANCE_ACTIONABILITY.json next_actions.A03",
+      "SOFTWARE_ACCEPTANCE_ACTIONABILITY.md softwaregaps/restrictions",
+      "docs/operations/functions-worker-activation.md",
+      "config/functions/README.md",
+      "deploy/functions/systemd/README.md",
+      "SUPERSO_FUNCTIONS_RESEARCH/23_IMPLEMENTATION_HANDOVER.md security/upgrade/finalgates",
+      "SUPERSO_FUNCTIONS_RESEARCH/25_RUNTIME_ADAPTER_ENGINEERING.md upgrade/lifecycle/channel",
+      "SUPERSO_FUNCTIONS_RESEARCH/26_INFRASTRUCTURE_OPERATIONS_QUALIFICATION.md OP01\u2013OP10"
+    ],
+    "tests": "None; documentationonly",
+    "source_implementation": "Notperformed",
+    "host_installation_or_secret_access": "Notperformed",
+    "held_scope_access": "None"
+  },
+  "next_action": "IndependentA03contractreview; rootapprovespreciseworkerconfigschema/limits/ownership andnewpendingcodetask beforeimplementation",
+  "remaining_gates": [
+    "All code/install/provider/hostqualification separate",
+    "Heldfactory/readiness/restrictedverification untouched/open",
+    "Actual all5language/OP01\u2013OP10/sharedstage/releaseapproval pending"
+  ],
+  "updated_at": "2026-12-12T12:24:40.708253+00:00",
+  "independent_reviewer": "/root",
+  "review_evidence": "REVIEW-WORKER-BOOTSTRAP-CONTRACT.json"
+}

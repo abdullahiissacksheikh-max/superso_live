@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go test *)",
+      "Bash(flutter test *)",
+      "Bash(go build *)",
+      "Bash(npm test *)",
+      "Bash(go vet *)",
+      "Bash(go list *)",
+      "Bash(rtk recall *)",
+      "Bash(dart test *)",
+      "Bash(dart analyze *)"
+    ]
+  }
+}

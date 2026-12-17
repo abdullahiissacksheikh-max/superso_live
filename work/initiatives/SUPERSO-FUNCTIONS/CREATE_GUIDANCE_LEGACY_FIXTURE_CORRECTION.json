@@ -1,0 +1,10 @@
+{
+  "executor": "root",
+  "updated_at": "2026-12-12T15:52:53.982592+00:00",
+  "scope": "Only2legacyOverviewcreatecases receive actualcanonicalprojectdata/context/name/navmap; matchingmutationsresponses updated, allpending/stale/body/replayassertions retained. Sharedmountoptionalnavigationmap defaultsidenticalA/B forother45cases; no productioncontextfallback.",
+  "file": "frontend/tests/functions/ui.test.tsx",
+  "before_sha256": "36f6b3dce0d98198d3c1f404061fc3ff72c7f3ffae29b49362731e3f208d707a",
+  "after_sha256": "57aa206c3f386d821bfc214e48e2679bd2ac8caf2dc6e7a849bd4ece2848cf7f",
+  "recoverable_backup": ".run/functions/create-guidance-legacy-fixture-btu9xjjn/ui-before.tsx",
+  "status": "Freshnewcandidate47suite+independentQA required; no test run duringOverview authorownership"
+}

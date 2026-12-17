@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-12T19:35:55.158713+00:00",
+  "verdict": "PASSED FF03 independentstaticcorrection only",
+  "reviewer": "build_recovery",
+  "author_freeze_sha256": "a6f82df1347c3d95bfa4a584d6285a272d1c92a60cc39a363c0b4f96de105d7f",
+  "source": {
+    "acceptance/functions-external/flutter/lib/functions_app.dart": "25d36a949651111239a038db84535c7031815b8421a76cc01d4ee2b3110d313c",
+    "acceptance/functions-external/flutter/lib/main.dart": "62a1ab51ff3212c6eb8c14288f57df1171ad7993c560c7b7635d65c2d6102257",
+    "acceptance/functions-external/flutter/tests/flow_widget_test.dart": "d90f3bdce029901e3903936f99484262f878331cc1f878252f94b4eb598a721d",
+    "acceptance/functions-external/flutter/README.md": "24b46af08eec026311edf2bb03e2c3685fcb7ceff91ae218940ffa51c9b5bb17"
+  },
+  "inspection": [
+    "JSON-only andsame trim/lowerfunction edits preserve terminalfact while retiringvisiblework/controller/generation/intents",
+    "Actualdifferent/emptyfunction plusauth/config/fullvisit stillretirefact",
+    "PreviousFF02pendinginvoke/differentvalidatedhandle guard unchanged; sameIDcontradiction cannotwashviaJSON/caseedit",
+    "No inventedM34fields orcustomAPI/transport change"
+  ],
+  "preservation": {
+    "Appinverse_exact_priorFF02": true,
+    "prior20casebodies_exact": true,
+    "one_oldcase_only_rootapproved_distinctmatching_second_receipt_resultID": true,
+    "old_assertions_expect_lines_exact": true,
+    "mainunchanged": true,
+    "SDK11b3c11ledgerpins_match": true
+  },
+  "widget_cases_authored": 23,
+  "widget_cases_executed": 0,
+  "findings": [],
+  "prior_scope": "PriorFF01staticapproval and FF02strongerdecision/findings retained as their historicalscopes; no retroactivefailure/inferredtests",
+  "not_executed": [
+    "Dart/Flutter/analyzer/compiler/pub/widget/Appmethods/SDKmodules",
+    "Profile/probe/helper/browser/API/network/heldgates"
+  ],
+  "remaining": "Sourceacceptedstatically only; staging/compiler/widget/client/privacy/runtime/stage/release qualification separate",
+  "frozen_review_sha256": "d418ae93e21b92eaaaa6b8947374466c4b699f154e97d9b5e4614836008c1ce0"
+}

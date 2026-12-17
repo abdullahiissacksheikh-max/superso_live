@@ -1,0 +1,10 @@
+{
+  "backend/internal/modules/storage/model/file_metadata.go": "b2360a3952601d5bff7a8ffd75dcf842d7821771f8b67c469d73c2d740e744fe",
+  "backend/internal/modules/storage/repository/file_metadata.go": "64d5e4474f7ba37971bb6bcb7d441a4f04f5a58d61bbdb1116f3a3bc4076a459",
+  "backend/internal/modules/storage/service/file_metadata.go": "29a1a741621e5c7bcdad9f994925f57306f09fc4db4fc725c9ed9eab1804cc3a",
+  "backend/internal/modules/functions/broker/storage.go": "ae865fac3f1e35678239e89415db8baea31337ecfff9c30559d06a98d23d3859",
+  "backend/internal/modules/functions/broker/storage_test.go": "e849125123fbc1c8cfff99ca3152911450155f846bcafd46178cd6d56293ddb5",
+  "backend/internal/modules/functions/broker/runtime.go": "e56393d956967af2a55dc62b31e3c941bc02ab395362f68cb6d2efb0f8b20040",
+  "backend/internal/modules/functions/broker/operations.go": "16490b1ceb07fa30c221c162529c1b34963eca10e57749d77fb35752cfd7eae7",
+  "backend/internal/modules/functions/custody/storage_metadata_pipeline_test.go": "596a86ecd00ba1f42f87a83a597bb96081ba1db7a09f816ef9d61c3faaddd488"
+}

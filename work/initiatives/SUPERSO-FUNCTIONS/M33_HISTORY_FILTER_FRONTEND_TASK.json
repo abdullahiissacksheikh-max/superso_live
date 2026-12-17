@@ -1,0 +1,97 @@
+{
+  "id": "IMP09-M33-HISTORY-FILTER-UI",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "M33 deployment/admission-time filters in existing owner execution-history UI; local component scope only",
+  "requirements": [
+    "Existing owner service only; no invented SDK method or endpoint",
+    "Atomic validated draft/apply, immediate cursor reset without mixed newfilters/oldcursor request",
+    "Explicit UTC created_at [from,to), no default/max span/future rejection",
+    "Preserve status/sort/pagination/refresh and scope-stale protections; actual deployment ancestry enforced backend",
+    "No browser retry/global UI/transport/backend/SDK or parallel-worktree edits"
+  ],
+  "acceptance": [
+    "Exact existing component/service ownership and UX proposal before code",
+    "After release, fresh permitted mocked regressions/appTS/sourcefreeze/independent review",
+    "Actual browser/sharedstage/fullworkflow acceptance remains separate"
+  ],
+  "modified_files": [
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx",
+    "frontend/src/services/functions.service.ts",
+    "frontend/tests/functions/execution-history-filters.test.tsx"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T14:35:00.187219+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T14:36:23.983327+00:00",
+      "decision": "Source-only actual ExecutionsPanel/History/query-type planning; no product edits"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T14:44:41.385606+00:00",
+      "decision": "Root exact three-file release approved after backend functional review; UTC-Z controls, Clear deployment/time preserving status, no shared-component changes"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T14:46:44.382300+00:00",
+      "decision": "Root released exact UI3files implemented; new7+existing47author+11reviewer+7request-ID display mocked tests green, appTS exit0; source frozen pending independent review"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T14:55:37.561764+00:00",
+      "decision": "Independent QA78 mocked cases/appTS0 and frozen3+protected5 unchanged"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T14:55:37.561764+00:00",
+      "decision": "Scoped UI code/contracts/tests integrated in isolated dirty worktree; browser/shared-stage/fullUI09 gates remain open"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/new-tests-first.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/existing-author.tap",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/existing-reviewer.tap",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/request-id-display.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/typescript.log",
+      "result": "App TypeScript noEmit exit0, owned app.tsbuildinfo"
+    },
+    {
+      "independent_report": "REVIEW-M33-HISTORY-FILTER-FRONTEND.json",
+      "mocked_pass": 78,
+      "fail": 0,
+      "skip": 0,
+      "app_typescript_exit": 0,
+      "source3_and_protected5_unchanged": true
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Full UI09 browser and same-candidate Development/Staging remain separate unresolved gates",
+  "updated_at": "2026-12-12T14:55:37.561764+00:00",
+  "independent_review": "REVIEW-M33-HISTORY-FILTER-FRONTEND.json",
+  "findings": []
+}

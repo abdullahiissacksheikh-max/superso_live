@@ -1,0 +1,136 @@
+{
+  "updated_at": "2026-12-12T07:32:30.247666+00:00",
+  "canonical_research": {
+    "entities": 31,
+    "constraints_and_indexes": 290,
+    "unchanged": true
+  },
+  "implementation_extensions": [
+    {
+      "migration": "functions_002_worker_request_rate",
+      "checks": [
+        "functions_wr001",
+        "functions_wr002",
+        "functions_wr003"
+      ],
+      "purpose": "Bounded durable worker request accounting"
+    },
+    {
+      "migration": "functions_003_claim_fairness_indexes",
+      "indexes": [
+        "functions_impl003_claim_deferral_turn",
+        "functions_impl003_claim_physical_turn"
+      ],
+      "purpose": "Indexed logical/physical fair scheduling turns"
+    },
+    {
+      "migration": "functions_004_object_storage_accounting",
+      "checks": [
+        "functions_oa001",
+        "functions_oa002",
+        "functions_oa003",
+        "functions_oa004"
+      ],
+      "purpose": "Explicit object charge states; legacy unknown remains unknown",
+      "status": "Registered candidate; source/build/deletion ledger integration independently reviewed; worker/execution integration reviewing",
+      "v2_build_hold_bytes": 105906176
+    },
+    {
+      "migration": "functions_005_usage_rollups",
+      "checks": [
+        "functions_ur001"
+      ],
+      "columns": [
+        "functions_job_leases.usage_rollup_meters"
+      ],
+      "triggers": [
+        "functions_impl005_physical_insert",
+        "functions_impl005_physical_immutable",
+        "functions_impl005_execution_insert"
+      ],
+      "purpose": "Atomic forward daily physical resource and logical admission counters; explicit legacy unknown, no historical backfill",
+      "status": "Registered candidate; independently reviewed local77combined/26finalmigration cases+vet. USG01/USG02 corrected. Shared-stage and production not applied."
+    },
+    {
+      "migration": "functions_006_readiness_profile",
+      "checks": [
+        "functions_rp001"
+      ],
+      "columns": [
+        "functions_deployments.readiness_profile",
+        "functions_deployments.readiness_profile_digest"
+      ],
+      "triggers": [
+        "functions_impl006_immutable_readiness_profile"
+      ],
+      "purpose": "Immutable signed readiness admission profile; explicit legacy unknown/no backfill",
+      "status": "Registered isolated candidate; deployment31/nativeHTTP31 independent race cases+vet; actualworker/runtime/stagequalifiersnotaccepted"
+    },
+    {
+      "migration": "functions_007_lease_log_closure",
+      "checks": [
+        "functions_007_log_closure_pair",
+        "functions_007_log_closure_finite"
+      ],
+      "columns": [
+        "functions_job_leases.logs_closed_at",
+        "functions_job_leases.logs_incomplete"
+      ],
+      "purpose": "Actual closure/incomplete evidence, NULLhistoricalunknown; no guessed delivery",
+      "status": "Registered isolatednative candidate after scoped reader/writer/HTTP reviews; actualphysical finaldrain provider and sharedstage acceptance remainopen; no historicalbackfill."
+    },
+    {
+      "migration": "functions_008_analytics_events",
+      "entities": [
+        "functions_analytics_events",
+        "functions_analytics_coverage"
+      ],
+      "new_table_constraints": 20,
+      "existing_table_constraint_triggers": 1,
+      "purpose": "Exact forward-only typed analytics with durable coverage/floor; no guessed historical backfill",
+      "review": "REVIEW-NATIVE-ANALYTICS.md;37scopedrace+vetpassed",
+      "status": "Registered isolatedcandidate; scopedanalytics review37 plus258rootintegration raceevents andvetpassed. No sharedstage/Production application; operational scheduler/qualification remainopen.",
+      "maintenance": "Explicit bounded Store.Prune exists; scheduler/operational ownership integration remains open"
+    },
+    {
+      "migration": "functions_009_broker_response_holds",
+      "columns": [
+        "functions_service_operations.response_reserved_bytes",
+        "functions_service_operations.response_consumed_bytes",
+        "functions_service_operations.response_settled_at",
+        "functions_service_operations.fingerprint_key_id"
+      ],
+      "checks": [
+        "functions_br009_known"
+      ],
+      "indexes": [
+        "functions_br009_unsettled"
+      ],
+      "triggers": [
+        "functions_impl009_response_delete"
+      ],
+      "purpose": "Durable direct response holds independentofterminal/logreservation; legacyunknownNULLpreserved; unsettledholddeleteblocked",
+      "review": "REVIEW-BROKER-RESPONSE-HOLDS.md and REVIEW-BROKER-REGISTRATION.md",
+      "status": "Registered isolatedcandidate; independent44ledger/custody checks+12separateintegration checks+vet. No sharedstage/Production application."
+    },
+    {
+      "migration": "functions_010_version_signed_identity",
+      "columns": [
+        "functions_versions.signed_manifest",
+        "functions_versions.manifest_key_id",
+        "functions_versions.manifest_signature"
+      ],
+      "checks": [
+        "functions_vi010_known"
+      ],
+      "triggers": [
+        "functions_impl010_version_identity"
+      ],
+      "purpose": "Exact retained alreadyverifiedcanonicalpayload/key/signature; historicalNULLunknown,no guessed backfill or UPDATEadoption",
+      "review": "REVIEW-VERSION-SIGNED-IDENTITY.md; REVIEW-VERSION-IDENTITY-REGISTRATION.md",
+      "status": "Registered isolatedcandidate;16independentpersistence/rollback and38separateintegration race events+vet. Baseline31/290 andactual33tables unchanged;no sharedstage/Production application."
+    }
+  ],
+  "production_applied": false,
+  "shared_stage_applied": false
+}

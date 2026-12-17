@@ -1,0 +1,278 @@
+[
+  {
+    "path": "00_MASTER_MISSION.md",
+    "bytes": 4451,
+    "sha256": "4c155728b604d14c3f599f2572924535e2030c5608efe83dee2564fe628dc656",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "01_TASK_STATUS.md",
+    "bytes": 11943,
+    "sha256": "202f1d988da2571663b8c7ac63f7d49e8d5e208bdee7ebb0f1c28cdb0a4c584a",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "02_EXISTING_PLATFORM_AUDIT.md",
+    "bytes": 10900,
+    "sha256": "580d24c40c591d816f87e2f2a6fabca3fecdbb5855053b78473291d82be7cc91",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "03_FUNCTIONS_ARCHITECTURE.md",
+    "bytes": 7021,
+    "sha256": "616b3af36f0a872e6f2c3a7ca441039d8115e8801ea6a9b52c1132196a954108",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "04_END_TO_END_FUNCTIONS_DESIGN.md",
+    "bytes": 7616,
+    "sha256": "b975fcbc19a48ffca3950bc5da3f097e028d7faafea4b2d2796c0e9ff379515c",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "05_RUNTIME_AND_LANGUAGE_SUPPORT.md",
+    "bytes": 7757,
+    "sha256": "ae4ea8b5eea892abb4dff817ef4a545a90a630a9e1a79735b853d2278a9a607b",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "06_BUILD_AND_DEPLOYMENT_ENGINE.md",
+    "bytes": 6181,
+    "sha256": "19361405beaaa5a185fc71514d97cc9f1513398b75827434e809680cfb4419e4",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "07_EXECUTION_AND_TRIGGER_ENGINE.md",
+    "bytes": 7532,
+    "sha256": "f827c4474002b839059c9a18b0cb3af12308f1b6dd92f895c38df5845f2b16a1",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "08_DATABASE_SCHEMA.md",
+    "bytes": 35096,
+    "sha256": "68f75ec2a260e5150ba65c04ce536130f39cf2d01b5c63dba03d429886412955",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "09_API_ENDPOINTS_CONTRACT.md",
+    "bytes": 133887,
+    "sha256": "eaede61863b20defd4e0bea1810d01adc3ddd6faa9e1fadb68503569aaf4cfc5",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "10_NPM_SDK_INTEGRATION.md",
+    "bytes": 6982,
+    "sha256": "24683457dbb0fbfc784dd97a9a089fd8194903484f0a97ce7964b6d21f2a3333",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "11_FLUTTER_SDK_INTEGRATION.md",
+    "bytes": 6230,
+    "sha256": "5b0cb34a026bdfb80a880b328bc02a40c7caa4626365f23bc7b64077c0c67875",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "12_DASHBOARD_UI_UX.md",
+    "bytes": 9027,
+    "sha256": "57476d74b6df941273983ddca6da3ac3e3725e5553b417f00e3909822d7b1947",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "13_SECURITY_AND_ISOLATION.md",
+    "bytes": 5797,
+    "sha256": "710eadf30f4f78cbd1e825cce7cf8f6f9757ae361c6dfd2cadfd3750c98790c1",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "14_SECRETS_AND_PERMISSIONS.md",
+    "bytes": 5798,
+    "sha256": "4261c96b8fc28d6ed6e72f50592adc9c2e5ebde69563d64b2839d3d356381ae9",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "15_LOGS_METRICS_AND_OBSERVABILITY.md",
+    "bytes": 4492,
+    "sha256": "8625f1b8c7bf7018d0af99be3f5058ffb1807005c3a8266a5af756c397df604a",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "16_SCALING_QUOTAS_AND_RESOURCES.md",
+    "bytes": 4935,
+    "sha256": "7b2ae17083cefb360ad0d10aa3f60cd58b3bae373fbfaccc7fa61c3f80396770",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "17_TESTING_AND_VERIFICATION.md",
+    "bytes": 123839,
+    "sha256": "ca70927390c3e5694c7a979b0ef37de3225eb55f87018bcdda1ebe75e4f5b597",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "18_IMPLEMENTATION_ROADMAP.md",
+    "bytes": 15622,
+    "sha256": "a9b95f6c590db77b6effb83f675f2092f46aa892feb88c58c963410e08db3a3d",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "19_ARCHITECTURE_DECISIONS.md",
+    "bytes": 9170,
+    "sha256": "2d7e7b915552dd546adb15b7d213fabf7b884d16de09442df3e77a49f8f4a00d",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "20_RISKS_AND_OPEN_QUESTIONS.md",
+    "bytes": 6742,
+    "sha256": "a593c6c72d35088c11301016200f356d6c3f7c8c510311dba2aa3c701270c8eb",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "21_FINAL_ARCHITECTURE_REVIEW.md",
+    "bytes": 24476,
+    "sha256": "11b7a832db9caf3837055d84e619d016df5afb5203e721b631ed72cec0154d9a",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "ARCHITECTURE_DECISION_INVENTORY.json",
+    "bytes": 9782,
+    "sha256": "ea26d6eb41bd14b89c5fab74cceab4c76ff8965d68f7157b6dc0b4c711b0760e",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "BASELINE_GIT_STATUS.txt",
+    "bytes": 9906,
+    "sha256": "418f1014f1bf2b2c81dc8122a37157c4a15a88d8dd85d11d73c38098d7e5c14f",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "DASHBOARD_SCREEN_INVENTORY.json",
+    "bytes": 4092,
+    "sha256": "5f220a91c75d66f033c38e4eb2d2afa6b0145e9909b643b7e04a3570c32097d6",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "DOCUMENTATION_CHECKS.json",
+    "bytes": 3429,
+    "sha256": "0d310c8febea856c50b49efe3afe6c2baec30d323b09250ffbf78b4408e793a1",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "ENDPOINT_INVENTORY.json",
+    "bytes": 27271,
+    "sha256": "316882f0a4321731444bf15a350f16a0664b3a7caf7b233f67b5fcc4eaee6a84",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "IMPLEMENTATION_TASK_INVENTORY.json",
+    "bytes": 16533,
+    "sha256": "28eea0e50f2093020e65b5d1657f242ef08cc87a4f600a97dd93dd08d4f2d305",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "README.md",
+    "bytes": 6076,
+    "sha256": "e9dd6c4c106065a7f46f461ee88379440b918e27ee1614148b78e80bc178643f",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "RISK_INVENTORY.json",
+    "bytes": 7874,
+    "sha256": "8cc39b338afa84cd3d13fac0baea6f91829099429671ecb2bbcef1d4d2d42d59",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "SDK_METHOD_INVENTORY.json",
+    "bytes": 1041,
+    "sha256": "95d57f860e3bd1c4534874228ef4e0d5a5d28accf5419557dd838bb22b4c473e",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "SOURCE_BASELINE.json",
+    "bytes": 164917,
+    "sha256": "25edb87028b3e0550447370c28fab7a91452554b4816a33053c3a2db6367e4e6",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "TEST_CASE_INVENTORY.json",
+    "bytes": 132968,
+    "sha256": "cb84ce89a7ac697733c73b7ba69166256cb52f609bea8e8a00d96209e2257331",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "TRACEABILITY_MATRIX.json",
+    "bytes": 55481,
+    "sha256": "9ad761485c71b86ce877bf3717df3893a040e3c37864b52417cec7c3a9ec7366",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "__pycache__/write_design.cpython-312.pyc",
+    "bytes": 71875,
+    "sha256": "eeadf18bd4189cc25b84f2d125ec1cdab31b90aef91001c4c925a5259e315fe5",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "finalize_research.py",
+    "bytes": 23175,
+    "sha256": "23fe28a988bac159534c8bde0fcea10d805dd6289a95c0364bc9e67a0f97f9cb",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "illustrative_schema.sql",
+    "bytes": 23895,
+    "sha256": "90acbed281c21992f7d4d4934d1d24a474e3baebfb9ea1d3cb69c005395f26ad",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "openapi.functions.proposed.json",
+    "bytes": 730838,
+    "sha256": "fc4847918686095131d56916c91212f8a63a360814469b67332dc5ecde8a566e",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "schema.proposed.json",
+    "bytes": 20664,
+    "sha256": "ff01cc3b692036405e4b05f07cad55f137ff051e329545c46f52af96b10ddfb1",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "validate_research.py",
+    "bytes": 8615,
+    "sha256": "54a7897ae53dd1dc8c7fb289468e1b5e37fcf5ac4a580b20a50e6aa6d7150df9",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_assurance.py",
+    "bytes": 28039,
+    "sha256": "c3a63c2f15e6f07075350038310d8a6d7e307b89daddbe72129b8aef74b422ef",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_contracts.py",
+    "bytes": 45244,
+    "sha256": "c1816bc1f930c815f708693aa28992d8d583928b171156ef1ff043ddcd2b2952",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_decisions.py",
+    "bytes": 14917,
+    "sha256": "4cdcdbbcbef30e095a5c4ee7550318310a2f524ec898c2047f916aab863057ec",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_design.py",
+    "bytes": 70951,
+    "sha256": "10f004970bb6a5ac920e2e6035d960df6ca0fb3346124c3f152cbe4762daef52",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_integration.py",
+    "bytes": 21571,
+    "sha256": "010e63a42ccdcd17cbc91cc8e43377f0094bedd01a7df3dc1b9beb4b94719fbc",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  },
+  {
+    "path": "write_schema.py",
+    "bytes": 23419,
+    "sha256": "cd5817ea45fb6089a29574630955b0865bfde9cf81effad7a6dddc4f971db63c",
+    "inspection": "full byte read; JSON parsed / Markdown sections, references and contracts inspected; Python AST audited; bytecode identified as generated cache"
+  }
+]

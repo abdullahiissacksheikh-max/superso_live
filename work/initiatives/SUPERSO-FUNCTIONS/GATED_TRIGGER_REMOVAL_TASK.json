@@ -1,0 +1,54 @@
+{
+  "id": "IMP09-DG10-GATED-REMOVAL-CONTROLS",
+  "status": "blocked",
+  "assigned_specialist": "root",
+  "ownership": [
+    "NEW frontend/src/components/functions/TriggerRemoval.tsx",
+    "OperationsPanels.tsx trigger and schedule insertion sites only",
+    "NEW frontend/tests/functions/trigger-removal.test.tsx"
+  ],
+  "requirements": [
+    "Keep actual mutation flag false by default; handlers and confirmation enforce gate independently of disabled buttons",
+    "M43/M46 existing methods only, explicit target acknowledgement, ancestry and actual route visit fencing, stable same-intent key after uncertain error",
+    "Accepted response is receipt only; no producer activation or fabricated completion; existing history/current revision refresh",
+    "Two isolated compile-time flag variants with mocked services, no backend/API/browser"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:02:57.430735+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:02:57.430735+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:05:17.407109+00:00",
+      "decision": "Both synthetic flag variants and app TypeScript passed; awaiting independent review"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:09:27.650010+00:00",
+      "decision": "Independent DG10-R01 actual History refresh unmounts child acceptance notice; parent-owned scoped receipt correction required"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T17:10:12.918345+00:00",
+      "decision": "Root correction verification session55076 collection aborted before dispatch; no reason or results; do not recover or reconstruct"
+    }
+  ],
+  "independent_reviewer": "result_delivery after bounded log review",
+  "decision": "Existing explicit mutation flag remains qualification boundary; authoring disabled removal controls does not qualify or activate producers/scheduling. Synthetic true-flag component tests only.",
+  "next_action": "Preserve correction and original failed independent fixture; correction verification collection unresolved, no retry/reassignment/alternate collection",
+  "updated_at": "2026-12-12T17:10:12.918345+00:00",
+  "evidence": "GATED_TRIGGER_REMOVAL_EVIDENCE.json",
+  "review_findings": [
+    {
+      "id": "DG10-R01",
+      "finding": "Accepted removal receipt disappears during actual parent history refresh",
+      "correction": "Parent-scoped receipt outside refreshed resource; unchanged reviewer assertion must pass"
+    }
+  ],
+  "verification_boundary": "GATED_REMOVAL_CORRECTION_COLLECTION_BOUNDARY.json"
+}

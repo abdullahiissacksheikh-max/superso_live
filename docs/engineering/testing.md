@@ -42,3 +42,19 @@ No Go tests: ai, payment, stripe, project. Thin: database, realtime, storage, no
 | Smoke | each deploy | test accounts | health, ready, key flows | checklist | operator | rollback criteria |
 
 Tests reduce risk; they do not prove the absence of defects. Evidence format: command, environment, commit, date, result, skipped items, operator.
+
+## Backend toolchain and full regression
+
+Run Go through `local/go.sh` (or the backend `make` targets). It ignores `CGO_*`
+flags that other projects export globally; stale ones break linking here even
+though Superso links no system libraries.
+
+`local/qualify-backend.sh` runs every backend test with its database gates and
+opt-in cases enabled; its header lists the disposable fixtures it needs.
+`go test ./...` alone skips database-backed tests and is not a full result.
+
+### Provider isolation for ENG-047
+
+Agents, CI, and local regression operators must launch with an empty inherited environment. Supply only the toolchain paths and disposable fixture settings needed by that process. Use loopback-only network policy. Keep real provider settings out of the shell, persisted Go configuration, subprocesses and SDK builds. The Core regression entrypoint drops historical provider variables before fixture builds. Its backend runner ignores LIVE_PROVIDERS. The Go wrapper removes those settings from ordinary tests including nested test commands. Run the inert child and grandchild check with `python3 -B -m unittest discover -s local/engineering-tools/tests -p test_provider_containment.py`.
+
+The two synthetic DeepSeek cases and AT sandbox dial are separate owner decisions. Never run them as regression prerequisites. A separately authorized operator must scope the account, outbound policy, budget and time window to a single child. Use the exact package, anchored selector, explicit count of one and test binary approval flag specified in the respective integration test and local/go.sh. A missing approval produces a visible skip. An approved case with invalid selection or missing configuration fails. A CLI switch cannot verify owner consent. Test this boundary with inert substitutes only. S3 regression fixtures require an explicit IPv4 loopback port.

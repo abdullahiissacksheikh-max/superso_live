@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-12T19:33:42.884096+00:00",
+  "status": "unresolved",
+  "operation": "rg --files work/initiatives/SUPERSO-FUNCTIONS -g '*REGRESSION*' -g '*SCOPED*'",
+  "result": "aborted before dispatch",
+  "reason": "UNKNOWN",
+  "scope": "Evidence-filename inventory only; no results, no product test or source modification",
+  "boundary": "Do not retry/rephrase/alternate-list/reassign to reconstruct this inventory. Continue distinct permitted source implementation/review."
+}

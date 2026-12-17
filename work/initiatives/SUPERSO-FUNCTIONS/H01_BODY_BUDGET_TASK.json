@@ -1,0 +1,81 @@
+{
+  "id": "IMP16-H01-BODY-BUDGET",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval: exactnewprimitive24racepass; root to assign independent reviewer",
+    "passed",
+    {
+      "status": "done",
+      "at": "2026-12-12T12:26:34.678554+00:00",
+      "scope": "Only the registered bounded primitive/UI-defect/metadata deliverable is integrated and independently reviewed; no parent/spec or live acceptance promotion"
+    }
+  ],
+  "author": "build_recovery",
+  "scope": [
+    "NEW functions/httpingress/body_budget.go",
+    "NEW functions/httpingress/body_budget_test.go",
+    "own evidence and task JSON only"
+  ],
+  "acceptance": [
+    "Positive configured process concurrency and weighted raw bytes reserved before allocation/reading",
+    "Bounded limit+1 overflow without truncation; exactlyonce release and ownedbyte clearing",
+    "Precise error/cancel/blocked-reader lifetime; race-safe borrow/close; no hidden goroutines",
+    "Exact new TestBodyBudget allowlist -vet=off; independent reviewer"
+  ],
+  "dependencies": [
+    "Existing x/sync/semaphore dependency; no installation",
+    "Future transport/framework integration separately authorized/reviewed"
+  ],
+  "restrictions": [
+    "No framework/main/route/auth/signature/sourceguard change",
+    "No PG/network/tenant code/restricted verification"
+  ],
+  "updated_at": "2026-12-12T12:26:34.678554+00:00",
+  "interface_proposal": "NewBodyBudget positive limits; Read(ctx,Reader,limit)->OwnedBody; WithBytes synchronous borrow, Len, Close; blockedreader keepscredit untilactualReadreturns",
+  "modified_files": [
+    "backend/internal/modules/functions/httpingress/body_budget.go",
+    "backend/internal/modules/functions/httpingress/body_budget_test.go",
+    "backend/internal/modules/functions/httpingress/BODY_BUDGET_EVIDENCE.json"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/body_budget.go": "be49c5769e747253d4a9c67be67f774da09cfd32d15a7aaa5c672f54691e5b88",
+    "backend/internal/modules/functions/httpingress/body_budget_test.go": "5754100423a96c71dbc6299099aff396a9c7725c18ddcd0fb16e5bdfe4b90500"
+  },
+  "test_results": [
+    {
+      "test_pass": 24,
+      "test_fail": 0,
+      "test_skip": 0,
+      "race_exit": 0,
+      "package_pass": true,
+      "source_unchanged": true,
+      "vet": "Notrun; exact -vet=off allowlist only"
+    }
+  ],
+  "implementation_evidence": [
+    "backend/internal/modules/functions/httpingress/BODY_BUDGET_EVIDENCE.json"
+  ],
+  "next_action": "Integrate only under separately reviewed actual H01 transport; primitive scope passed, full H01 acceptance open",
+  "independent_reviewer": "root",
+  "review_evidence": "REVIEW-H01-BODY-BUDGET.md",
+  "independent_results": {
+    "race_events": 25,
+    "failed": 0,
+    "skipped": 0,
+    "vet_exit": 0
+  },
+  "reviewer_fixture": {
+    "path": "backend/internal/modules/functions/httpingress/body_budget_recovery_review_test.go",
+    "sha256": "3cd0adc2df5b320d79f50e5a3cb5c6b974b1eab8e0c468fca09a290648773fe0"
+  },
+  "resolved_findings": [
+    "Independent primitive review passed: REVIEW-H01-BODY-BUDGET.md"
+  ],
+  "external_integration_dependencies": [
+    "Actual Fiber/fasthttp prebuffer/concurrency/request-lifetime wiring separately authorized/reviewed",
+    "No totalRSS/prefetch/parsercopy/originalsignaturelimit/APIactivation qualification"
+  ],
+  "blockers": []
+}

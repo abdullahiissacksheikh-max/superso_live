@@ -31,6 +31,7 @@ export default function ProjectOverview() {
       : 'neutral';
 
   const serviceDestinations = [
+    ...(import.meta.env.VITE_FUNCTIONS_ENABLED === 'true' ? [{ name: 'Functions', description: 'Manage server functions, source revisions, deployments, and executions.', href: `${basePath}/functions` }] : []),
     {
       name: 'API Keys',
       description: 'Manage scoped client and server API keys for authenticating requests.',

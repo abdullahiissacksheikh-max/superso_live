@@ -1,0 +1,151 @@
+{
+  "updated_at": "2026-12-12T09:58:52.082177+00:00",
+  "scope": "Local version/help discovery only; no source/index/provider credentials/browser launch/MCP restart",
+  "work": ".run/functions/toolkit-v2-capabilities-mf4elvka",
+  "tools": {
+    "node24": {
+      "exit_code": 0,
+      "bytes": 9,
+      "preview": [
+        "v24.15.0"
+      ]
+    },
+    "ctx7": {
+      "exit_code": 0,
+      "bytes": 2283,
+      "preview": [
+        "Usage: ctx7 [options] [command]",
+        "",
+        "Context7 CLI - Fetch documentation context and configure Context7",
+        "",
+        "Options:",
+        "  -v, --version                                                      output the version number",
+        "  --base-url <url>                                                   Use a custom Context7 deployment URL (default: $CONTEXT7_BASE_URL)",
+        "  -h, --help                                                         display help for command",
+        "",
+        "Commands:"
+      ],
+      "version_check": {
+        "exit_code": 0,
+        "output": "0.13.3"
+      }
+    },
+    "context-mode": {
+      "exit_code": 0,
+      "bytes": 1023,
+      "preview": [
+        "Usage: context-mode <command> [options]",
+        "",
+        "Commands:",
+        "  setup                       Find your agents, show the plan, apply it, verify each agent",
+        "  doctor                      Check every agent; changes nothing",
+        "  upgrade                     Install the newest context-mode from npm, then repair each agent",
+        "  server [--agent <id>]       Run the MCP server on stdio (alias: mcp)",
+        "  hook --agent <id>           Run one hook call: JSON on stdin, answer on stdout",
+        "  hook <platform> <event>     Old form of hook; still works, run context-mode setup to update it",
+        ""
+      ],
+      "version_check": {
+        "exit_code": 0,
+        "output": "2.2.14"
+      }
+    },
+    "agent-browser": {
+      "exit_code": 0,
+      "bytes": 33857,
+      "preview": [
+        "",
+        "agent-browser - fast browser automation CLI for AI agents",
+        "",
+        "Usage: agent-browser <command> [args] [options]",
+        "",
+        "Unknown commands exit with status 1, including when help is requested.",
+        "",
+        "These commands reject unknown flags and use the same -- boundary.",
+        "Navigation: open/goto/navigate, back/forward/reload, pushstate.",
+        "Interaction: click/dblclick, hover/focus/check/uncheck, drag, scroll,"
+      ],
+      "version_check": {
+        "exit_code": 0,
+        "output": "agent-browser 0.45.0"
+      }
+    },
+    "serena": {
+      "exit_code": 0,
+      "bytes": 1333,
+      "preview": [
+        "Usage: serena [OPTIONS] COMMAND [ARGS]...",
+        "",
+        "  Main serena CLI commands. Note that you also have access to `serena-hooks`",
+        "  CLI commands which are kept under that separate entrypoint for performance",
+        "  reasons, see `serena-hooks --help`. You can run `<command> --help` for more",
+        "  info on each command.",
+        "",
+        "Options:",
+        "  -V, --version  Show the version and exit.",
+        "  --help         Show this message and exit."
+      ],
+      "version_check": {
+        "exit_code": 0,
+        "output": "Serena 2.1.0"
+      }
+    },
+    "semble": {
+      "exit_code": 0,
+      "bytes": 766,
+      "preview": [
+        "usage: semble [-h] [-V]",
+        "              {search,clear,find-related,file-types,savings,install,uninstall}",
+        "              ...",
+        "",
+        "positional arguments:",
+        "  {search,clear,find-related,file-types,savings,install,uninstall}",
+        "    search              Search a codebase.",
+        "    clear               Clear the index cache.",
+        "    find-related        Find code similar to a specific location.",
+        "    file-types          List the file extensions indexed per content type."
+      ],
+      "version_check": {
+        "exit_code": 0,
+        "output": "0.9.1"
+      }
+    },
+    "graphify": {
+      "exit_code": 0,
+      "bytes": 17067,
+      "preview": [
+        "Usage: graphify <command>",
+        "",
+        "Commands:",
+        "  install [--platform P]  copy skill to platform config dir (claude|codex|opencode|kilo|aider|copilot|claw|droid|trae|trae-cn|hermes|kiro|pi|codebuddy|antigravity|antigravity-windows|windows|kimi|minimax|amp|agents|devin|gemini|cursor)",
+        "  uninstall               remove graphify from all detected platforms in one shot",
+        "    --purge                 also delete graphify-out/ directory",
+        "  path \"A\" \"B\"            shortest path between two nodes in graph.json",
+        "    --graph <path>          path to graph.json (default graphify-out/graph.json)",
+        "    --directed              force a directed search (the default;",
+        "                            the JSON 'directed' flag is NOT consulted)"
+      ],
+      "installed_package": {
+        "name": "graphifyy",
+        "version": "v0.9.129"
+      }
+    }
+  },
+  "privacy_and_scope": [
+    "No source uploaded/indexed; metadata commands only",
+    "No PATH/global/Home configuration changes or installs",
+    "No MCP restart, context-mode setup/upgrade, provider selection or browser launch",
+    "New CLI availability does not resolve restricted verification, browser OS_PERMISSION, shared-stage or KVM gates"
+  ],
+  "public_dependency_check": {
+    "library_resolution": "Context7 resolved public /gofiber/fiber and listed requested v2.52.5",
+    "private_data_sent": "none; public library name/version/symbol only",
+    "exact_source_result": "UNVERIFIED: collection of owned session35647 returned aborted before dispatch, no statedreason. No retry/alternate output retrieval."
+  },
+  "integration_readiness": {
+    "node_cli": "Installed/runtime/help/version verified; absolute bin path +mise exec node@24.15.0 used without PATHchanges",
+    "context_mode": "CLIavailable; setup/server/config changes deferred, no restart",
+    "serena_semble_graphify": "CLIavailable; no private indexing/graphing/source transmission; scope/privacy/exclusions must be verified before use",
+    "agent_browser": "CLIavailable only; no browser launch or workaround of prior OS_PERMISSION; dashboard acceptance unchanged"
+  }
+}

@@ -2,10 +2,13 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
@@ -149,14 +152,15 @@ func TestSMSTemplatePersistencePostgres(t *testing.T) {
 	if dsn == "" {
 		t.Skip("AUTH_TEMPLATE_TEST_DATABASE_URL disposable local database required")
 	}
-	u, err := url.Parse(dsn)
-	if err != nil || u.Host != "" || u.Query().Get("host") != "/tmp" || !strings.HasPrefix(u.Path, "/superso_template_test_") {
+	u, err := authTemplateWorkspaceDSN(dsn)
+	if err != nil {
 		t.Fatal("expected a disposable local database")
 	}
 	db, err := database.Connect(dsn)
 	if err != nil {
 		t.Fatal(err)
 	}
+	authTemplateWorkspaceServer(t, db, strings.TrimPrefix(u.Path, "/"))
 	defer db.Close()
 	// Minimal parent fixture; template tables and constraints use the real migrations.
 	if _, err = db.Exec("CREATE TABLE projects (id UUID PRIMARY KEY)"); err != nil {
@@ -172,4 +176,66 @@ func TestSMSTemplatePersistencePostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	exerciseSMSTemplates(t, authRepo.NewTemplateRepository(db), projectID)
+}
+
+// Test-only fixture boundary: never accept TCP, credentials, aliases, query
+// overrides or a reused mission database. Allocation freshness is owned by the
+// caller's create-without-reuse harness; the original prefix is retained.
+func authTemplateWorkspaceDSN(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("invalid workspace fixture URL")
+	}
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil || u.Scheme != "postgres" || u.Host != "" || u.User != nil || u.Fragment != "" || !regexp.MustCompile(`^/superso_template_test_[0-9a-f]{32}$`).MatchString(u.Path) || q.Get("host") != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" || q.Get("port") != "55510" || q.Get("user") != "postgres" || q.Get("sslmode") != "disable" {
+		return nil, fmt.Errorf("expected disposable workspace fixture")
+	}
+	for key, values := range q {
+		if len(values) != 1 || (key != "host" && key != "port" && key != "user" && key != "sslmode") {
+			return nil, fmt.Errorf("invalid workspace fixture options")
+		}
+	}
+	return u, nil
+}
+func authTemplateWorkspaceServer(t *testing.T, db *database.DB, expected string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	var name, user, port, sockets string
+	var unix bool
+	err := db.QueryRowContext(ctx, `SELECT current_database(),current_user,inet_server_addr() IS NULL,current_setting('port'),current_setting('unix_socket_directories')`).Scan(&name, &user, &unix, &port, &sockets)
+	if err != nil || name != expected || user != "postgres" || !unix || port != "55510" || sockets != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" {
+		db.Close()
+		t.Fatal("refusing unqualified workspace fixture server")
+	}
+}
+func TestAuthTemplateWorkspaceFixtureDSNGuard(t *testing.T) {
+	valid := "postgres:///superso_template_test_" + strings.Repeat("a", 32) + "?host=%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket&port=55510&user=postgres&sslmode=disable"
+	if u, err := authTemplateWorkspaceDSN(valid); err != nil || u == nil {
+		t.Fatal("owned workspace fixture rejected")
+	}
+	for _, raw := range []string{
+		"",
+		strings.Replace(valid, "postgres:///", "postgres://localhost/", 1),
+		strings.Replace(valid, "postgres:///", "postgres://postgres@/", 1),
+		strings.Replace(valid, "postgres:", "postgresql:", 1),
+		strings.Replace(valid, "%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket", "%2Ftmp", 1),
+		strings.Replace(valid, "superso_template_test_", "not_owned_", 1),
+		strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("a", 31), 1),
+		strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("A", 32), 1),
+		strings.Replace(valid, "&port=55510", "", 1),
+		strings.Replace(valid, "port=55510", "port=5432", 1),
+		strings.Replace(valid, "user=postgres", "user=other", 1),
+		strings.Replace(valid, "sslmode=disable", "sslmode=require", 1),
+		valid + "&host=%2Ftmp",
+		valid + "&user=postgres",
+		valid + "&search_path=public",
+		valid + "#fragment",
+		valid + "&bad=%ZZ",
+		valid + "&bad=x;y",
+	} {
+		if _, err := authTemplateWorkspaceDSN(raw); err == nil {
+			t.Fatal("unsafe fixture URL accepted")
+		}
+	}
 }

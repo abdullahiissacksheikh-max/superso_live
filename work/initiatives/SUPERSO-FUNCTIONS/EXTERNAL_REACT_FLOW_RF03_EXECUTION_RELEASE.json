@@ -1,0 +1,25 @@
+{
+  "decision": "ROOT_RF03_EXTERNAL_REACT_FLOW_EXECUTION_RELEASE",
+  "authority": "Explicit parent /root NEW_TASK after independent RF03 static PASS; ONE fresh23-case workflow",
+  "helper_run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+  "hashes": {
+    "assemble.py": "98451eb6949056459979fb25b2456c18dd39dd54bcfac5cc2f30b94fa2354ac1",
+    "prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "approved-manifest.json": "5e0f476e447e46c369ee5eeef6eee3635eff0339f355dcfab23cb1a27d9c8ac7",
+    "test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8"
+  },
+  "App_sha256": "9f42eab5809393f05fbc4c4b9f69e9d6567ce7ff467d3150b00938572f9776ff",
+  "tests_sha256": "1ffef3c8dfb66f63f9617c6cf351616470c3b92c8e219c42771bd49d307fa6a1",
+  "source_freeze_sha256": "b8300cea50272465dd21b72565b6947d4268902892b698a7bdcf593475a63b8e",
+  "scope": "Exact5+1/473vendor/721SDK0395,fixtureTS,testprep,23finite actualSDK mocks,Viteonlyifpass; exact5c358/cleanenv/actualHOMEunchanged/pinnedNode/180s/2MiBstreams",
+  "stop": "First failure; no automatic retry/policy widening/fallback",
+  "exclusions": "No realservices/credentials/browser/provider/tenant/dashboardTS/DG10/metadataCLI/phaseA retry or any held scopes",
+  "prior_runs_preserved": [
+    ".run/functions/react-current-artifact-control-rf02-3jqh_8il",
+    ".run/functions/react-current-artifact-control-case9-nv0a1dq4",
+    ".run/functions/react-current-artifact-control-flow-z_jd3_o9"
+  ],
+  "orchestrator_sha256": "dc7da268b97b298d586a878b180fec992cb6817301edefe243db4cba9838c3d4",
+  "created_at": "2026-12-12T19:36:36.440752+00:00"
+}

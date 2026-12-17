@@ -1,0 +1,21 @@
+{
+  "id": "REVIEW-FLUTTER-DIRECTORY-DEFAULT-DRYRUN",
+  "status": "approval",
+  "scope": "Saved metadata only; no rerun/helper/source/copy/tool action",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:40:58.285598+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:40:58.285598+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:40:58.285598+00:00",
+      "decision": "Saved metadata consistency PASSED; root execution-attestation limits explicit; lifecycle integration belongs to root"
+    }
+  ],
+  "report": "REVIEW-FLUTTER-DIRECTORY-DEFAULT-DRYRUN.json"
+}

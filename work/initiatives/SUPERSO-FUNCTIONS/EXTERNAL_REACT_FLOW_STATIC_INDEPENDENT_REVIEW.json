@@ -1,0 +1,39 @@
+{
+  "id": "EXTERNAL-REACT-FLOW-STATIC-INDEPENDENT-REVIEW",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed",
+    "done"
+  ],
+  "reviewer": "result_delivery",
+  "ownership": [
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/REVIEW-EXTERNAL-REACT-FLOW-STATIC.md",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/EXTERNAL_REACT_FLOW_STATIC_INDEPENDENT_REVIEW.json"
+  ],
+  "scope": "Static App/main/tests/README+exact public0395 declarations only; no execution/helperreview/held gates",
+  "run": ".run/functions/external-react-flow-static-review-9daq5z1f",
+  "decision": "Scoped static PASS after RF01 author correction; no execution acceptance",
+  "report": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-EXTERNAL-REACT-FLOW-STATIC.md",
+  "report_sha256": "a07940a553844bed41f18bf92f26806431b5081b12661850facd5e9c0bd4749a",
+  "findings": [
+    {
+      "id": "RF01",
+      "severity": "medium correctness",
+      "status": "resolved at static source level",
+      "summary": "Conditional knownterminal equality now guards explicit result read; nonterminal progress preserved"
+    }
+  ],
+  "authored_cases_reviewed": 16,
+  "tests_executed": false,
+  "SDK_module_loaded": false,
+  "source_unchanged_static": true,
+  "helper_scope": "Root independently reviews helpers; excluded here",
+  "next": "Root separate execution-release decision after independent helper review; no tests/build/SDK/browser/API executed here",
+  "initial_report_preserved": ".run/functions/external-react-flow-static-review-9daq5z1f/RF01-initial-review.md",
+  "initial_report_sha256": "51ec491edb26cca39486af65b642bae00bfb1ae6c5402c52627394ca50182f97",
+  "correction_proof": ".run/functions/external-react-flow-static-review-9daq5z1f/RF01-static-correction.json",
+  "correction_proof_sha256": "2d80badbfb44a492804bea42ef3f78ff7378f0ea8f99b690acdde605fcc6342f"
+}

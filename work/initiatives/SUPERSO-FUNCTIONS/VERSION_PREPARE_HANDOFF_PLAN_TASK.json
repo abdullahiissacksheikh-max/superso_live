@@ -1,0 +1,48 @@
+{
+  "id": "IMP09-DG04-VERSION-PREPARE-HANDOFF-PLAN",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "scope": [
+    "NEW VERSION_PREPARE_HANDOFF_PLAN.md",
+    "NEW VERSION_PREPARE_HANDOFF_PLAN.json",
+    "own task record only"
+  ],
+  "requirements": [
+    "Compare route-state draft handoff against detail prepare form with exact existing route/M20/M24 contract",
+    "Treat route state untrusted; current version ancestry read required and explicit configuration/submission only",
+    "Fence project/function/environment/location visits including A-B-A; no stale overwrite/config carry"
+  ],
+  "acceptance": [
+    "Exact proposed files/tests/behavior and independent root design decision before code",
+    "No new endpoint/automatic mutation/activation",
+    "No ConfigurationPanel read/concurrent test or held verification"
+  ],
+  "restrictions": [
+    "No code/tests/backend/API/browser/network or held scope changes",
+    "No ConfigPanel inspection while build-owned",
+    "No generic fixture/Runner/DB/oracle or result recovery"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:33:25.830496+00:00",
+      "decision": "Root approved boundedroute-stateM20/M24 handoffdesign"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:33:25.830496+00:00",
+      "decision": "Planintegrated; newimplementationchild required, notfullworkflowacceptance"
+    }
+  ],
+  "updated_at": "2026-12-12T15:33:25.830496+00:00",
+  "independent_reviewer": "root",
+  "decision": "Route-state draft handoff proposed; root design review before implementation",
+  "outputs": [
+    "VERSION_PREPARE_HANDOFF_PLAN.md",
+    "VERSION_PREPARE_HANDOFF_PLAN.json"
+  ],
+  "independent_review": "REVIEW-VERSION-PREPARE-HANDOFF-PLAN.json"
+}

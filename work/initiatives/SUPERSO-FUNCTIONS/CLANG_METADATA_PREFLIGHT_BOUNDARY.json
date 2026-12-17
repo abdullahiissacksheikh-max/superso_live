@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-12T20:31:33.811511+00:00",
+  "status": "unresolved",
+  "operation": "/usr/bin/clang --version",
+  "result": "aborted before dispatch",
+  "reason": "UNKNOWN",
+  "scope": "Installed compiler metadata prerequisite only; no version result, C/CGo/source compilation or OS-provider call",
+  "boundary": "Do not retry/rephrase/alternate driver/version lookup/reassign to reconstruct. Planned C-header syntax-only verification remains NOT_RUN; no compiler or extraction workaround. Standalone already-verified Go formatter/parser is separate, not a compiler/module/runtime qualification."
+}

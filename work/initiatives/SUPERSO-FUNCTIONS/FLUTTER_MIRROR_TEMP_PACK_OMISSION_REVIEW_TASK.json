@@ -1,0 +1,21 @@
+{
+  "id": "REVIEW-FLUTTER-MIRROR-TEMP-PACK-OMISSION",
+  "status": "approval",
+  "scope": "Saved metadata-only exact one-record omission policy",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:32:40.287413+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:32:40.287413+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:32:40.287413+00:00",
+      "decision": "Policy independently approved; exact byte-count correction57343recorded; derived candidate/code/startup not verified"
+    }
+  ],
+  "report": "REVIEW-FLUTTER-MIRROR-TEMP-PACK-OMISSION.json"
+}

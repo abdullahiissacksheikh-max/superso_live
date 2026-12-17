@@ -1,0 +1,34 @@
+{
+  "id": "REVIEW-EXTERNAL-FLUTTER-FLOW-STATIC",
+  "status": "approval",
+  "scope": "Static UI/officialSDKsource contract review only",
+  "ownership": [
+    "NEW reviewer task/report only"
+  ],
+  "excluded": [
+    "Dart/Flutter/analyzer/compiler/pub/tests",
+    "SDKmethods or sourcecopy/helper/browser/API/network",
+    "Heldchecks"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:59:51.453504+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:59:51.453504+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T18:02:59.252170+00:00",
+      "decision": "StaticFF01 reported; source/11SDKledger/maininverse checks confirmed; no productexecution. Awaitauthor/root correction."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T18:13:50.957422+00:00",
+      "decision": "Independent staticFF01correction PASSED;20cases authorednotrun, source/preservation/APIpinsstable; rootownslifecycleintegration."
+    }
+  ],
+  "report": "REVIEW-EXTERNAL-FLUTTER-FLOW-STATIC.json"
+}

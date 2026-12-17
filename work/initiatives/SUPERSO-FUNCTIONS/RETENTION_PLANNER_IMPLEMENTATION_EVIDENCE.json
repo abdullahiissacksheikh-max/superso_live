@@ -1,0 +1,60 @@
+{
+  "id": "IMP02-M31-READONLY-RETENTION-PLANNER",
+  "status": "approval",
+  "captured_at": "2026-12-12T20:51:15.586460+00:00",
+  "source": {
+    "backend/internal/modules/functions/control/retention_plan.go": {
+      "sha256": "f37c21ee9719d03a75907eca1194bc8c0477ed1cac4762c4290fd80180de625f",
+      "bytes": 15723
+    },
+    "backend/internal/modules/functions/control/retention_plan_test.go": {
+      "sha256": "2162b0e9e4f41065df9a2bf13e4f85e2cbc17356053a2c2b43270bd54171a416",
+      "bytes": 20971
+    }
+  },
+  "test_methods": [
+    "TestRetentionPlanRejectsUnavailableAndMalformedOptions",
+    "TestRetentionPlanNumbersWindowAndUnknownDoNotMutate",
+    "TestRetentionPlanKnownProtectionReasonsAndUnknownReferences",
+    "TestRetentionPlanFreshCurrentPolicyAndContinuationFence",
+    "TestRetentionPlanOwnerOperationAndLifecycleIsolation",
+    "TestRetentionPlanTimestampAndPolicyCorruptionDeny",
+    "TestRetentionPlanBoundsDefaultAndRevokedRuntimeHistory",
+    "TestRetentionPlanCanceledContextLeavesRowsUnchanged",
+    "TestRetentionPlanLaterPageRejectsHiddenInvalidAncestry"
+  ],
+  "authored_top_level_methods": 9,
+  "authored_named_subcases": 22,
+  "test_execution": "NOT RUN",
+  "compiler": "NOT RUN",
+  "vet": "NOT RUN",
+  "postgresql": "NOT STARTED",
+  "source_only_check": {
+    "command": "/usr/local/go/bin/gofmt -w backend/internal/modules/functions/control/retention_plan.go backend/internal/modules/functions/control/retention_plan_test.go",
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "scope": "Exact two authored files, formatting/parser only; no compiler or tests"
+  },
+  "review_required": "Independent static source and fixture review; root coordinates future separately permitted execution",
+  "claims": [
+    "Read-only native metadata planner only; no registered route or consumer",
+    "No deletion eligibility or age/reachability attestation",
+    "At most 100 returned rows, 20 protected successful version IDs, 128 KiB JSON",
+    "Current owner/project/environment and pending retention operation checked on every call",
+    "No changes to existing source, schema, operation state, quota or stored bytes"
+  ],
+  "remaining_dependencies": [
+    "All authored functional/SQL/race tests remain unexecuted under current module-query verification hold",
+    "Future consumer destructive policy conflict: chapter 06 minimum 30 days versus M31/OpenAPI 7..90 days",
+    "Authoritative reachability, writer interlocks, continuous unreference age, physical settlement and byte-erasure proof are outside this planner",
+    "No worker, host, KVM, provider or full operational acceptance"
+  ],
+  "correction": {
+    "id": "RP01",
+    "finding": "Successful-window INNER JOIN could hide invalid higher version ancestry outside a continuation page.",
+    "fix": "Every call validates scoped version build/runtime and artifact ancestry with a single-result EXISTS before accepting global successful window, under unchanged transaction/context deadline. No keyset or success-state filter hides malformed rows.",
+    "regression": "One additive test method with build-runtime and artifact-kind subcases exercises a malformed newest row excluded from a continuation page. Authored, not executed.",
+    "preservation": "All eight original test methods and 20 named subcases remain byte-exact as the prefix of the current test file. Original source/evidence/freeze retained under RP01-before.",
+    "not_a_finding": "Oversize policy SQL NULL is rejected by existing storedRetention(nil); unchanged."
+  }
+}

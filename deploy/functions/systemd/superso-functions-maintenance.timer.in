@@ -1,0 +1,11 @@
+[Unit]
+Description=Poll the private @DEPLOYMENT_STAGE@ Functions maintenance approval slot
+
+[Timer]
+OnActiveSec=1s
+OnCalendar=*-*-* *:*:00/10
+AccuracySec=1s
+Unit=superso-functions-maintenance.service
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

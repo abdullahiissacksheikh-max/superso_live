@@ -1,0 +1,50 @@
+# Application profiles and dashboard design
+
+All profile presets and new dashboard surfaces below are proposed. Existing commands are in the [source inventory](current/HTTP_INVENTORY.md) and the current fourteen-tab [dashboard audit](current/DASHBOARD.md). Logical profile names in this document are design labels; they are not new supported SDK methods or current wire enum values.
+
+## Application specifications
+
+| Profile | Required invariants and application ownership | Existing foundation / missing capability | Product acceptance |
+|---|---|---|---|
+| Private voice | Caller and recipients belong to an application-authorized conversation. One accepted device per recipient, audio by local user intent, video/screen disabled. Contact/block policy lives in trusted app logic. | Reuse audio session, participant proofs and publisher/subscriber. Add durable caller/recipient outcomes and addressed push. | Ring expiry, busy/reject/cancel/missed history, concurrent device accept, reconnect after network switch, headphone/lock-screen behavior. Never infer missed from transient transport loss alone. |
+| Private video | Same recipient authority. Camera opt-in independent from call acceptance; audio-only answer must work. Screen share, if enabled, has its own grant and local picker. | Same SFU transport and source grants. Native incoming-call adapter and call controller remain proposed. | Denied camera, remote audio-only answer, background camera policy, capture cleanup and no stale preview on next call. |
+| Group calls | Trusted conversation membership controls invitations. Each recipient outcome independent, participant cap per profile/project. | Reuse multi-party SFU. Add multi-recipient state and bounded invitation fan-out. | One reject does not end the group; late invitees get current session state; duplicate invite and rejoin cannot consume extra seats. |
+| Professional meeting | Schedule separate from live occurrence; host/co-host authority assigned on trusted backend. Lobby and screen-share limits configured by effective policy. Local pin affects only that user’s layout. | Reuse sessions, waiting, breakouts, moderator controls, attendance and spotlight. Add optional profile snapshots and subscription selection. | Host leaves/returns or succession expires; multiple moderators race; breakout close returns students; room end is terminal. Qualified recorder is optional. |
+| Interactive live | Host/co-host/approved guest on stage. Audience requests never grant publication automatically. Gifts/comments/reactions are application/Realtime events with their own authorization and limits. | Reuse stage, queue and publication moderation for interactive audience. Optional passive distribution and entitled playback are new. | Host interruption, queue fairness, abuse, slow viewers, playback delay, stage promotion/demotion and no double audio. Payment success does not directly edit Media role. |
+| Audio social | Speaker/listener states distinct from moderator authority. Temporary stage grant expires server-side. All cameras and screens disabled for this profile. | Reuse voice-room role actions, queue and host transfer. Define new timed-grant/succession behavior only where existing contract is insufficient. | Hand raise/cancel, moderator rank, silent or disconnected host, revoked speaker returning, speaking indicator smoothing and listener cleanup. |
+| Education | Trusted roster binds teacher/admin/student to class and session. Student publication default off; requesting question is separate from admission. School consent governs minors and recordings. | Reuse audience/stage, teacher-style moderation, queues, waiting, breakouts and attendance. No claim that a display role proves roster authority. | Teacher screen, student no-device join, controlled promotion, question interruption, breakout isolation, late enrollment/revocation and attendance policy for network absences. |
+| Webinar/event | Event entitlement from trusted app backend, small presenter panel, viewer-only audience and moderated questions. Replay has independent retention/access. | Reuse event session and stage. New optional processing/CDN/recording supplies large passive delivery. | Presenter failover, entitled playback/cache expiry, live-edge delay, moderation at viewer timeline and replay removal. |
+
+## Shared policy shape
+
+Resolve project ceiling → selected profile revision → validated session overrides → server-assigned role/admission → per-participant restriction and current source grant. The most restrictive applicable denial wins. Store the effective session revision so a project setting update does not silently rewrite a running room. Any immediate emergency revocation is an explicit audited action with bounded propagation.
+
+A room may simultaneously have durable participants, publisher peers, subscriber peers and delayed passive viewers. Track each population independently. A person watching delayed playback must not appear as a current interactive publisher. In a meeting a participant can publish audio while video is off, receive some tracks and share a screen. A coarse user role cannot represent all these capabilities by itself.
+
+Apps own schedules, contacts, memberships, purchases and classroom semantics. Core owns reusable media admission, grant enforcement, room/track lifecycle and metering. A future Functions hook may orchestrate business decisions after its own initiative is approved and qualified. Existing deployments do not depend on that hook.
+
+## Target dashboard
+
+Preserve the fourteen existing tabs and their working controls initially. Grouping and navigation changes should follow observed discoverability needs. A session detail view can group lobby/stage, tracks, attendance, timeline and policy without duplicating their authorities. Show pending intent, server-applied decision and observed media separately. Record updatedAt, event connection and stale/error state.
+
+| Future workflow or widget | Backend/data mapping | Owner and safeguards |
+|---|---|---|
+| Session profile create/compare | PROPOSED GET /v2/media/capabilities and POST /v2/media/sessions from the [draft](PROPOSED_CONTRACTS.md) | Project developer sees effective policy/revision and rejected overrides. Existing create form stays compatible until capability advertised. |
+| Ringing/call history | PROPOSED /v2/media/calls and /calls/{id}/decisions | Primarily app-facing recipient data. Owner dashboard access needs explicit support/audit purpose, minimization and its own policy. |
+| Waiting, stage, camera/screen and breakouts | Existing inventory actions under sessions/:sessionId | Preserve rank checks and show denial/rollback. An admitted person is not yet media-connected. |
+| Publisher and subscriber counts | Existing participant flag plus distinct observed peer counts where available | Correct current receive-only directory label. Avoid adding a fake full-subscriber count from is_publisher=false. |
+| Quality by session/profile | Proposed additive quality aggregate contract after a stats collector is implemented. Current /usage remains its observed daily schema. | Developer sees sampled jitter/loss/RTT/freezes and first-media distributions, sample size, network stratum, interval and data freshness. Hide until real producer/API exists. |
+| Usage/quota | Existing /usage and /settings for present fields; proposed reconciled metering extends a separately reviewed contract | Explicit unit, included period, reservation vs finalized usage and stale reconciliation. Incoming bytes alone cannot price SFU egress. |
+| Recording and retention | PROPOSED recording create/get/delete and separately authorized Storage artifact read | Visible requested/running/finalizing/partial/failed/ready/deleting states, consent revision, retention class and safe error. Never show “recorded” from a flag. |
+| Broadcast status/playback | PROPOSED broadcast job and playback-grant operations | Show approximate live delay only when measured, access expiry and viewer/interactive counts separately. |
+| Node/worker health | Proposed operator-only Management Core capability, pending exact management contract before implementation | Node lease/epoch/drain, reserved egress/PPS, CPU/GC/RSS, packet loss, relay allocations, job lag. No cross-project infrastructure details in customer API. |
+| Privacy/policy/audit | Existing audit, permission-audit and timeline plus proposed policy/consent revision event | Scope actor and target, retain safe outcome, distinguish administrative action from delivered effect and best-effort operational logs. |
+| Device view | Existing participant telemetry, supplemented only by consented client stats | No remote capture activation or enumeration guarantee. Missing hardware labels are unknown or permission-limited. |
+
+## Metric definitions and quality states
+
+A control join rate counts admitted attempts with its explicit denominator. A media success rate requires first decoded media within a declared deadline and includes failed attempts in the attempted population. A publisher is an active sending identity/peer according to the stated producer. A subscriber peer can coexist with publishing. Passive viewers need a distinct player session observation and deduplication policy.
+
+Latency is a duration with named start/stop points, sample count and percentile calculation. Quality requires receiver observations and missing-field handling. Timestamped aggregate data can be stale even while an SSE channel is connected. An empty session, a zero counter, an unavailable collector and a failed fetch must have distinct UI states. No synthetic operational values are proposed for deployed dashboards.
+
+Future acceptance uses recorded backend responses and actual effects, error/retry/stale-state tests, keyboard/mobile responsiveness and authorization boundaries. Operator widgets require operator identity and never expose a relay secret. The [test specification](verification/FUTURE_ACCEPTANCE_SPECIFICATIONS.md) defines these future gates without claiming a current browser run.

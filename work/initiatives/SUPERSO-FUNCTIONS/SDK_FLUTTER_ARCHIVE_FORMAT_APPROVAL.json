@@ -1,0 +1,28 @@
+{
+  "reviewer": "root",
+  "decision": "APPROVED_BOUNDED_FLUTTER_MTIME_COMPATIBILITY",
+  "updated_at": "2026-12-12T15:19:26.064126+00:00",
+  "plan_sha256": "47d3bd2fefd0727eb1c15d3c70fb558a1d598fe0203b07331d8d0fcad4113e6a",
+  "previous_review": "REVIEW-EXTERNAL-PREPARER.json",
+  "scope": "Preparer/README/authortests only; new child task before edits",
+  "limits": {
+    "package": "flutter only",
+    "pax_header_bytes": 1024,
+    "pax_total_bytes": 1048576,
+    "records_per_header": 1,
+    "key": "mtime only",
+    "value_bytes": 64,
+    "consecutive_prefixes": 1
+  },
+  "requirements": [
+    "InertASCIIdecimal timestamp syntax only, ignored/not staged/noattributes/identity/time authority",
+    "No path/linkpath/size/owner/mode/vendor/global/GNU/sparse support",
+    "All actualrealmember path/collision/no-follow/EOF/mode/JSON/cap guards preserved",
+    "CarrierboundedUTF8/noncontrol non-surrogate headerfield; never materialized/used to select target",
+    "Preserve originalarchives and old30methodsourcefreeze; new synthetic tests +unchangedroot6 and independentreview"
+  ],
+  "not_authorized": [
+    "Actualarchive dryrun/staging/extraction in this implementation step",
+    "SDK/framework/sourcebuild/install/repack/network/publication/Production"
+  ]
+}

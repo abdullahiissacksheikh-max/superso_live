@@ -1,0 +1,24 @@
+{
+  "id": "REVIEW-PG01-PLATFORM-STATIC",
+  "status": "in-progress",
+  "reviewer": "result_delivery",
+  "author": "qa_recovery",
+  "ownership": [
+    "NEW PG01_PLATFORM_STATIC_REVIEW_TASK.json",
+    "NEW REVIEW-PG01-PLATFORM-STATIC.md/json"
+  ],
+  "scope": "Exact frozen helper/provider/test/author public contract metadata; local source-only",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress"
+  ],
+  "restrictions": [
+    "No Go/parser/Clang/module/test/OS/PG/provider execution",
+    "No held module/patch/helper-tail/proof/nativeassembly/other held-source recovery"
+  ],
+  "decision": "Historical641b only; PG02/PG03 operational gaps being corrected; await newfreeze",
+  "report": "REVIEW-PG01-PLATFORM-STATIC.md/json",
+  "supersession": "REVIEW-PG01-PLATFORM-STATIC-SUPERSESSION.json"
+}

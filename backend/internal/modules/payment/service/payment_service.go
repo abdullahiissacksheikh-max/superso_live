@@ -287,20 +287,128 @@ func resolveCurrency(requested string, gw *paymentmodel.PaymentGateway) (string,
 	return normalized, nil
 }
 
-// waafiStatusToTxStatus converts a WaafiPay response into a canonical status string.
+// waafiStatusToTxStatus interprets a transaction outcome, not just request
+// acceptance. WaafiPay documents that responseCode 2001 alone does not prove
+// capture/completion. Ambiguous responses keep the reservation held.
 func waafiStatusToTxStatus(resp *waaficlient.Response) string {
-	if resp.IsSuccess() {
-		return paymentmodel.TxApproved
+	if resp == nil || resp.HTTPStatus < 200 || resp.HTTPStatus >= 300 {
+		return paymentmodel.TxUnknown
 	}
+	state := lookupState(resp.Params)
+	if resp.IsSuccess() {
+		if (resp.ErrorCode != "" && resp.ErrorCode != "0") || state == "" {
+			return paymentmodel.TxUnknown
+		}
+		if state == paymentmodel.TxApproved && (strings.TrimSpace(resp.StringParam("transactionId")) == "" || resp.StringParam("transactionId") == "0") {
+			return paymentmodel.TxUnknown
+		}
+		return state
+	}
+	// Preserve known rejection/timeout codes, but never interpret a
+	// contradictory or malformed state as proof that it is safe to retry.
+	status := paymentmodel.TxUnknown
 	switch resp.ResponseCode {
 	case "5007":
-		return paymentmodel.TxTimeout
+		status = paymentmodel.TxTimeout
 	case "5009":
-		return paymentmodel.TxDeclined
+		status = paymentmodel.TxDeclined
 	case "5050":
-		return paymentmodel.TxCancelled
+		status = paymentmodel.TxCancelled
 	}
-	return paymentmodel.TxFailed
+	for _, field := range []string{"state", "status", "transactionStatus", "tranStatusDesc"} {
+		if _, present := resp.Params[field]; present && state != status {
+			return paymentmodel.TxUnknown
+		}
+	}
+	return status
+}
+
+// Rejection is determined by the operation outcome as well as request
+// processing. A 2001 envelope containing DECLINED must not return a successful
+// purchase response. Pending/unknown remain observable without claiming success.
+func waafiOperationRejected(resp *waaficlient.Response, status string) bool {
+	return !resp.IsSuccess() || isNonChargeFinal(status)
+}
+
+// waafiEvidenceMatches rejects any supplied contradictory field. Required
+// positive evidence differs by operation: direct purchases expose processed
+// amounts; child-operation examples expose reference and new transaction ID.
+func waafiEvidenceMatches(params map[string]interface{}, reference, transaction string, amount *float64, currency string, requireReference, requireAmount, requireCurrency bool) bool {
+	for field, expected := range map[string]string{"referenceId": reference, "transactionId": transaction, "currency": currency} {
+		raw, supplied := params[field]
+		required := (field == "referenceId" && requireReference) || (field == "currency" && requireCurrency) || (field == "transactionId" && transaction != "")
+		if !supplied {
+			if required {
+				return false
+			}
+			continue
+		}
+		value, ok := raw.(string)
+		if !ok || strings.TrimSpace(value) == "" {
+			return false
+		}
+		if expected != "" {
+			if field == "currency" {
+				if !strings.EqualFold(strings.TrimSpace(value), expected) {
+					return false
+				}
+			} else if value != expected {
+				return false
+			}
+		}
+	}
+	suppliedAmount := false
+	for _, field := range []string{"amount", "txAmount", "tranAmount"} {
+		if _, present := params[field]; present {
+			suppliedAmount = true
+		}
+	}
+	if suppliedAmount || requireAmount {
+		value, ok := lookupAmount(params)
+		if !ok || (requireAmount && amount == nil) || (amount != nil && !sameAmount(&value, amount)) {
+			return false
+		}
+	}
+	return true
+}
+
+func waafiOriginalStatus(resp *waaficlient.Response, row *paymentmodel.PaymentTransaction) string {
+	status := waafiStatusToTxStatus(resp)
+	if resp == nil || row == nil || !waafiEvidenceMatches(resp.Params, row.ReferenceID, row.TransactionID, row.Amount, row.Currency, status == paymentmodel.TxApproved, status == paymentmodel.TxApproved, false) {
+		return paymentmodel.TxUnknown
+	}
+	return status
+}
+
+// A reversal/refund/cancellation may receive a new provider operation ID.
+// Preserve parent linkage and validate the child's reference/amount evidence,
+// without incorrectly comparing the new child ID to the original charge ID.
+func waafiChildStatus(resp *waaficlient.Response, row *paymentmodel.PaymentTransaction) string {
+	status := waafiStatusToTxStatus(resp)
+	if resp == nil || row == nil || !waafiEvidenceMatches(resp.Params, row.ReferenceID, "", row.Amount, row.Currency, status == paymentmodel.TxApproved, false, false) {
+		return paymentmodel.TxUnknown
+	}
+	return status
+}
+
+// waafiHPPSessionStatus preserves the existing HPP session-creation response
+// contract. Its approved response denotes a usable page, never a payment;
+// HPPPurchase persists that session as pending. Direct operations never use it.
+func waafiHPPSessionStatus(resp *waaficlient.Response) string {
+	if resp == nil {
+		return paymentmodel.TxUnknown
+	}
+	for _, field := range []string{"state", "status", "transactionStatus", "tranStatusDesc"} {
+		if _, present := resp.Params[field]; present {
+			return waafiStatusToTxStatus(resp)
+		}
+	}
+	if resp != nil && resp.HTTPStatus >= 200 && resp.HTTPStatus < 300 && resp.IsSuccess() &&
+		(resp.ErrorCode == "" || resp.ErrorCode == "0") &&
+		resp.StringParam("hppUrl") != "" && resp.StringParam("orderId") != "" {
+		return paymentmodel.TxApproved
+	}
+	return waafiStatusToTxStatus(resp)
 }
 
 // ── Gateway configuration ─────────────────────────────────────────────────────
@@ -546,7 +654,7 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 	if req.Phone == "" {
 		return nil, paymenterrors.ErrMissingPhone
 	}
-	if req.Amount <= 0 {
+	if !validPaymentAmount(req.Amount) {
 		return nil, paymenterrors.ErrInvalidAmount
 	}
 	if req.ReferenceID == "" {
@@ -606,7 +714,7 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 	}
 	logGatewayResponse(projectID, paymentmodel.OpPurchase, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiOriginalStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
 		TransactionID:        resp.StringParam("transactionId"),
@@ -623,13 +731,16 @@ func (s *paymentService) Purchase(ctx context.Context, projectID uuid.UUID, req 
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpPurchase, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -682,10 +793,11 @@ func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req 
 	}
 	logGatewayResponse(projectID, paymentmodel.OpReversal, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiChildStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
-		TransactionID:        req.TransactionID,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          row.ReferenceID,
 		Description:          resp.ResponseMsg,
 		ProviderResponseCode: resp.ResponseCode,
 		ProviderErrorCode:    resp.ErrorCode,
@@ -695,13 +807,16 @@ func (s *paymentService) Reversal(ctx context.Context, projectID uuid.UUID, req 
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpReversal, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -713,7 +828,7 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 	if req.Phone == "" {
 		return nil, paymenterrors.ErrMissingPhone
 	}
-	if req.Amount <= 0 {
+	if !validPaymentAmount(req.Amount) {
 		return nil, paymenterrors.ErrInvalidAmount
 	}
 	if req.ReferenceID == "" {
@@ -771,7 +886,7 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 	}
 	logGatewayResponse(projectID, paymentmodel.OpPreauthorize, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiOriginalStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
 		TransactionID:        resp.StringParam("transactionId"),
@@ -788,13 +903,16 @@ func (s *paymentService) Preauthorize(ctx context.Context, projectID uuid.UUID, 
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpPreauthorize, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -847,10 +965,11 @@ func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req pa
 	}
 	logGatewayResponse(projectID, paymentmodel.OpCommit, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiChildStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
-		TransactionID:        req.TransactionID,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          row.ReferenceID,
 		Description:          resp.ResponseMsg,
 		ProviderResponseCode: resp.ResponseCode,
 		ProviderErrorCode:    resp.ErrorCode,
@@ -860,13 +979,16 @@ func (s *paymentService) Commit(ctx context.Context, projectID uuid.UUID, req pa
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpCommit, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -919,10 +1041,11 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 	}
 	logGatewayResponse(projectID, paymentmodel.OpCancel, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiChildStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
-		TransactionID:        req.TransactionID,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          row.ReferenceID,
 		Description:          resp.ResponseMsg,
 		ProviderResponseCode: resp.ResponseCode,
 		ProviderErrorCode:    resp.ErrorCode,
@@ -932,13 +1055,16 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpCancel, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -947,7 +1073,7 @@ func (s *paymentService) Cancel(ctx context.Context, projectID uuid.UUID, req pa
 // ── HPP Purchase ──────────────────────────────────────────────────────────────
 
 func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, req paymentdto.HPPPurchaseRequest) (*paymentdto.PaymentResult, error) {
-	if req.Amount <= 0 {
+	if !validPaymentAmount(req.Amount) {
 		return nil, paymenterrors.ErrInvalidAmount
 	}
 	if req.ReferenceID == "" {
@@ -1010,7 +1136,7 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 	}
 	logGatewayResponse(projectID, paymentmodel.OpHPPPurchase, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiHPPSessionStatus(resp)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
 		ReferenceID:          req.ReferenceID,
@@ -1029,7 +1155,7 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpHPPPurchase, logStatus, reqData, respData, dur, errMsg)
@@ -1040,9 +1166,12 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 	if stored.Status == paymentmodel.TxApproved {
 		stored.Status = "pending"
 	}
-	s.finalize(ctx, row, &stored, respData)
+	if err := s.finalize(ctx, row, &stored, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -1051,7 +1180,7 @@ func (s *paymentService) HPPPurchase(ctx context.Context, projectID uuid.UUID, r
 // ── Refund ────────────────────────────────────────────────────────────────────
 
 func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req paymentdto.RefundRequest) (*paymentdto.PaymentResult, error) {
-	if req.Amount <= 0 {
+	if !validPaymentAmount(req.Amount) {
 		return nil, paymenterrors.ErrInvalidAmount
 	}
 	if req.TransactionID == "" && req.ReferenceID == "" {
@@ -1108,11 +1237,11 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 	}
 	logGatewayResponse(projectID, paymentmodel.OpHPPRefund, resp, dur)
 
-	status := waafiStatusToTxStatus(resp)
+	status := waafiChildStatus(resp, row)
 	result := &paymentdto.PaymentResult{
 		Status:               status,
-		TransactionID:        req.TransactionID,
-		ReferenceID:          req.ReferenceID,
+		TransactionID:        resp.StringParam("transactionId"),
+		ReferenceID:          row.ReferenceID,
 		Amount:               &req.Amount,
 		Description:          resp.ResponseMsg,
 		ProviderResponseCode: resp.ResponseCode,
@@ -1123,13 +1252,16 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 
 	respData := waafiRespData(resp)
 	logStatus, errMsg := paymentmodel.LogSuccess, ""
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		logStatus, errMsg = paymentmodel.LogError, resp.ResponseMsg
 	}
 	s.auditLog(ctx, projectID, paymentmodel.OpHPPRefund, logStatus, reqData, respData, dur, errMsg)
-	s.finalize(ctx, row, result, respData)
+	if err := s.finalize(ctx, row, result, respData); err != nil {
+		result.Status = paymentmodel.TxUnknown
+		return result, err
+	}
 
-	if !resp.IsSuccess() {
+	if waafiOperationRejected(resp, status) {
 		return result, declinedErr(resp)
 	}
 	return result, nil
@@ -1140,6 +1272,17 @@ func (s *paymentService) Refund(ctx context.Context, projectID uuid.UUID, req pa
 func (s *paymentService) TransactionLookup(ctx context.Context, projectID uuid.UUID, req paymentdto.TransactionLookupRequest) (*paymentdto.PaymentResult, error) {
 	if req.ReferenceID == "" && req.TransactionID == "" {
 		return nil, paymenterrors.ErrMissingTransaction
+	}
+
+	local, localErr := s.LocalTransaction(ctx, projectID, req.ReferenceID, req.TransactionID)
+	if localErr != nil && !errors.Is(localErr, paymenterrors.ErrTransactionNotFound) {
+		return nil, paymenterrors.ErrPersistence
+	}
+	if localErr == nil && local != nil && ((req.ReferenceID != "" && req.ReferenceID != local.ReferenceID) || (req.TransactionID != "" && req.TransactionID != local.TransactionID)) {
+		return nil, paymenterrors.ErrTransactionNotFound
+	}
+	if (localErr != nil || local == nil) && !metaFrom(ctx).Trusted {
+		return nil, paymenterrors.ErrTransactionNotFound
 	}
 
 	gw, err := s.loadGateway(ctx, projectID, false, true)
@@ -1177,6 +1320,13 @@ func (s *paymentService) TransactionLookup(ctx context.Context, projectID uuid.U
 	if !resp.IsSuccess() {
 		status = paymentmodel.TxUnknown
 	}
+	if !waafiEvidenceMatches(resp.Params, req.ReferenceID, req.TransactionID, nil, "", true, false, false) {
+		status = paymentmodel.TxUnknown
+	}
+	if local != nil && !waafiEvidenceMatches(resp.Params, local.ReferenceID, local.TransactionID, local.Amount, local.Currency, true, true, true) {
+		status = paymentmodel.TxUnknown
+	}
+
 	result := &paymentdto.PaymentResult{
 		Status:               status,
 		TransactionID:        resp.StringParam("transactionId"),

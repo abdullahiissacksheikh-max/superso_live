@@ -1,6 +1,6 @@
 /// Shared URL helpers.
 ///
-/// These are used exclusively by [SupersoConfig] and the shared HTTP client —
+/// These are used exclusively by `SupersoConfig` and the shared HTTP client —
 /// no module should build query strings or join paths itself.
 ///
 /// Dart port of `supersosdk/src/utils/url.ts`.

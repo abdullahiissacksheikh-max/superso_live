@@ -1,0 +1,79 @@
+{
+  "id": "IMP09-M33-HISTORY-FILTER-CONTRACT",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Source-only reconcile approved UI09 deployment/time filters against existing M33 contract and cursor/repository behavior; no code or tests until exact contract/ownership release",
+  "requirements": [
+    "No new endpoint or invented API capability",
+    "Use original blueprint and actual implementation; identify contract decision if query fields absent",
+    "Preserve tenant/environment/resource ancestry, bounded time/range semantics and signed-cursor filter binding",
+    "No generic Runner/DB definition or blocked oracle fixture lookup; no held proof/Auth/sourceguard work"
+  ],
+  "acceptance": [
+    "Exact existing fields/gap/proposed wire semantics and disjoint files",
+    "Safe existing test-harness contract identified without reconstructing blocked dependency",
+    "Root implementation decision before code"
+  ],
+  "modified_files": [
+    "backend/internal/modules/functions/catalog/catalog.go",
+    "backend/internal/modules/functions/catalog/execution_filters.go",
+    "backend/internal/modules/functions/catalog/execution_filters_test.go",
+    "backend/internal/modules/functions/catalog/execution_filters_sql_test.go",
+    "backend/internal/modules/functions/catalog/m33_legacy_capture_test.go",
+    "backend/internal/modules/functions/catalog/testdata/m33_legacy_cursor.json",
+    "backend/internal/modules/functions/control/catalog_http.go",
+    "backend/internal/modules/functions/control/execution_filters_http_test.go"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T13:54:05.290000+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:55:48.854338+00:00",
+      "decision": "Source-only canonical M33/UI09 and current catalog/cursor/parser reconciliation completed; contract gap confirmed"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T14:31:10.158789+00:00",
+      "decision": "Root approved MHF01\u201303 design implemented after actual old-encoder capture;42 selected new race passes with-vet=off; source frozen, no selfapproval"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T14:51:12.103723+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "M33 backend optional deployment/time filters, actual oldcursor compatibility and corrected canonical contract only; no frontend/fullendpoint/sharedstage acceptance"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T14:51:12.103723+00:00",
+      "scope": "M33 backend optional deployment/time filters, actual oldcursor compatibility and corrected canonical contract only; no frontend/fullendpoint/sharedstage acceptance"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/m33-history-filter-author/legacy-capture.jsonl",
+      "result": "Actual pre-edit old encoder synthetic capture PASS; -vet=off; noDB"
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-author/final-new-tests.jsonl",
+      "result": "42newselectedracepasses,0fail/skip;-vet=off;actualdisposablePG"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Separate UI and real browser/stage/fullplatform gates remain open; preserve historical and current identities",
+  "updated_at": "2026-12-12T14:51:12.103723+00:00",
+  "review_evidence": "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION.md",
+  "implementation_scope": "M33 backend optional deployment/time filters, actual oldcursor compatibility and corrected canonical contract only; no frontend/fullendpoint/sharedstage acceptance",
+  "supplemental_static_checks": [
+    ".run/functions/m33-catalog-vet-w12j88t3/report.json",
+    ".run/functions/m33-control-vet-8j6akayu/report.json"
+  ],
+  "independent_results": {
+    "race_events": 58,
+    "fail": 0,
+    "skip": 0,
+    "scope": "42author+16reviewer; exact8files/legacyfixture stable; ownedSQL/HTTP/pure only"
+  }
+}

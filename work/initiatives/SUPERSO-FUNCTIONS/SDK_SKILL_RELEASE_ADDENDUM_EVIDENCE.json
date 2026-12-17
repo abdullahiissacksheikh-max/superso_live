@@ -1,0 +1,61 @@
+{
+  "task": "A07-SDK-SKILL-RELEASE-ADDENDUM",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T12:48:39.080633+00:00",
+  "document": "SDK_SKILL_RELEASE_ADDENDUM.md",
+  "document_sha256": "c0d4c13e2d3f4b4ef2f3ea197902cc846a43d126347a39bd5c9240beaef2a587",
+  "complete_reads": [
+    "skills/superso-sdk/SKILL.md",
+    "skills/superso-sdk/MANDATORY_INTEGRATION_POLICY.md",
+    "skills/superso-flutter-sdk/SKILL.md",
+    "skills/superso-flutter-sdk/MANDATORY_INTEGRATION_POLICY.md",
+    "skills/README.md"
+  ],
+  "targeted_source_reads": [
+    "skills/scripts/manage_skills.py existingworkflow",
+    "supersosdk/src/functions/functions.ts andtypes.ts",
+    "superso_flutter_sdk/lib/src/functions/functions_module.dart andfunctions_types.dart",
+    "rootSDKexports andsharedHTTPtransport selectedsections",
+    "candidatepackage/pubspec/READMEs",
+    "canonical25guestlanguage table and4applicationendpointinventory rows",
+    "VERSION.json andcanonicalpublicinventories selectedmetadata"
+  ],
+  "saved_evidence_metadata_only": [
+    "SDK_NPM_RECOVERY_REGRESSION.json",
+    "SDK_FLUTTER_RECOVERY_REGRESSION.json",
+    "DUAL_SDK_NATIVE_PIPELINE_REVIEW.json",
+    "SDK_UI_REGRESSION_CURRENT.json"
+  ],
+  "version_facts": {
+    "local_npm_candidate": "0.5.2",
+    "local_flutter_candidate": "0.7.0",
+    "canonical_sdk_skills": "0.7.0 revision3",
+    "r1_global_alias": "rootreported stale0.5.1; notread/modified"
+  },
+  "exact_gap": "skills/README.md links docs/engineering/sdk-skills.md, missing inthisworktree; no alternatepath/worktreerecovery",
+  "surface": "Exactly5officialapplicationcandidate methods acrossA01..A04; no owner/privateAPIs/publication availability claimed",
+  "owner_scope": "FunctionsCore/officialSDKextension alreadyapproved; no redundantworkaroundapprovalasked. Registrypublication/skillgeneration/globalinstall remainseparate futureauthorization.",
+  "workflows_documented_not_run": [
+    "Existingmanager validate/unit/affectedexamples/pack/verify-dist; futurefetch onlyofficialpinnedinputs ifauthorized",
+    "Coordinatedexactpublishedartifact/source/version/inventory/reference/example/provenance update",
+    "Append-onlyarchive/releaseHistory/SHA256SUMS; no overwrite of0.7.0r3/history"
+  ],
+  "operations": {
+    "build_or_tests": 0,
+    "manager_or_generation": 0,
+    "archive_read_extract_pack": 0,
+    "install_or_global_skill_change": 0,
+    "network_registry_or_publication": 0,
+    "SDK_source_or_version_changes": 0
+  },
+  "independent_review": {
+    "reviewer": "root toassign",
+    "decision": "pending; no selfapproval"
+  },
+  "remaining_gates": [
+    "Independentdocumentationreview",
+    "Coordinatedbackend/SDK/skills exactcandidateintegration+publishedartifactverification",
+    "Actualplatform/sharedstage/worker/runtime gates remain separate; heldverification not retried"
+  ]
+}

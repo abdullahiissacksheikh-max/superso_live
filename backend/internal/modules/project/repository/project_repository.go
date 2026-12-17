@@ -151,6 +151,50 @@ func (r *projectRepository) FindAllByDeveloper(ctx context.Context, developerID 
 }
 
 func (r *projectRepository) Update(ctx context.Context, id, developerID uuid.UUID, req *dto.UpdateProjectRequest) (*model.Project, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("repository.Update begin: %w", err)
+	}
+	defer tx.Rollback()
+	var environment string
+	if err = tx.QueryRowContext(ctx, `SELECT environment::text FROM projects WHERE id=$1 AND developer_id=$2 FOR UPDATE`, id, developerID).Scan(&environment); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, projectErrors.ErrProjectNotFound
+		}
+		return nil, fmt.Errorf("repository.Update lock: %w", err)
+	}
+	if _, fenced, e := functionsDeletionFence(ctx, tx, id); e != nil {
+		return nil, e
+	} else if fenced {
+		return nil, projectErrors.ErrProjectDeletionFenced
+	}
+	if environment != string(req.Environment) {
+		var installed bool
+		if err = tx.QueryRowContext(ctx, `SELECT pg_catalog.to_regclass('public.functions_functions') IS NOT NULL`).Scan(&installed); err != nil {
+			return nil, fmt.Errorf("repository.Update schema guard: %w", err)
+		}
+		if installed {
+			var exists bool
+			if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM functions_functions WHERE project_id=$1 AND state!='deleted')`, id).Scan(&exists); err != nil {
+				return nil, fmt.Errorf("repository.Update functions guard: %w", err)
+			}
+			if exists {
+				return nil, projectErrors.ErrFunctionsPreventRelabel
+			}
+			var analyticsInstalled bool
+			if err = tx.QueryRowContext(ctx, `SELECT pg_catalog.to_regclass('public.functions_analytics_events') IS NOT NULL`).Scan(&analyticsInstalled); err != nil {
+				return nil, fmt.Errorf("repository.Update analytics schema guard: %w", err)
+			}
+			if analyticsInstalled {
+				if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM functions_analytics_events WHERE project_id=$1)`, id).Scan(&exists); err != nil {
+					return nil, fmt.Errorf("repository.Update analytics guard: %w", err)
+				}
+				if exists {
+					return nil, projectErrors.ErrFunctionsPreventRelabel
+				}
+			}
+		}
+	}
 	query := `
 		UPDATE projects
 		SET name        = $1,
@@ -160,13 +204,13 @@ func (r *projectRepository) Update(ctx context.Context, id, developerID uuid.UUI
 		    timezone    = $5,
 		    color       = $6,
 		    logo_url    = $7,
-		    status      = $8,
+		    status      = $8::text::project_status,
 		    is_archived = ($8::text = 'archived'),
 		    updated_at  = $9
 		WHERE id = $10 AND developer_id = $11
 		RETURNING ` + selectColumns
 
-	row := r.db.QueryRowContext(ctx, query,
+	row := tx.QueryRowContext(ctx, query,
 		req.Name, req.Description, req.Environment,
 		req.Region, req.Timezone, req.Color,
 		req.LogoURL, req.Status,
@@ -181,10 +225,36 @@ func (r *projectRepository) Update(ctx context.Context, id, developerID uuid.UUI
 		}
 		return nil, fmt.Errorf("repository.Update: %w", err)
 	}
+	if req.Status != "active" {
+		if err = revokeFunctionsAuthority(ctx, tx, id); err != nil {
+			return nil, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, fmt.Errorf("repository.Update commit: %w", err)
+	}
 	return p, nil
 }
 
 func (r *projectRepository) SetArchived(ctx context.Context, id, developerID uuid.UUID, isArchived bool, status string) (*model.Project, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	var found uuid.UUID
+	if err = tx.QueryRowContext(ctx, `SELECT id FROM projects WHERE id=$1 AND developer_id=$2 FOR UPDATE`, id, developerID).Scan(&found); errors.Is(err, sql.ErrNoRows) {
+		return nil, projectErrors.ErrProjectNotFound
+	} else if err != nil {
+		return nil, err
+	}
+	if !isArchived {
+		if _, fenced, e := functionsDeletionFence(ctx, tx, id); e != nil {
+			return nil, e
+		} else if fenced {
+			return nil, projectErrors.ErrProjectDeletionFenced
+		}
+	}
 	query := `
 		UPDATE projects
 		SET is_archived = $1,
@@ -193,7 +263,7 @@ func (r *projectRepository) SetArchived(ctx context.Context, id, developerID uui
 		WHERE id = $4 AND developer_id = $5
 		RETURNING ` + selectColumns
 
-	row := r.db.QueryRowContext(ctx, query,
+	row := tx.QueryRowContext(ctx, query,
 		isArchived, status, time.Now().UTC(),
 		id, developerID,
 	)
@@ -204,6 +274,14 @@ func (r *projectRepository) SetArchived(ctx context.Context, id, developerID uui
 			return nil, projectErrors.ErrProjectNotFound
 		}
 		return nil, fmt.Errorf("repository.SetArchived: %w", err)
+	}
+	if isArchived {
+		if err = revokeFunctionsAuthority(ctx, tx, id); err != nil {
+			return nil, err
+		}
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, err
 	}
 	return p, nil
 }
@@ -221,14 +299,29 @@ func (r *projectRepository) Delete(ctx context.Context, id, developerID uuid.UUI
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var owned bool
-	if err := tx.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM projects WHERE id = $1 AND developer_id = $2)`, id, developerID,
-	).Scan(&owned); err != nil {
-		return fmt.Errorf("repository.Delete ownership: %w", err)
-	}
-	if !owned {
+	var archived bool
+	if err := tx.QueryRowContext(ctx, `SELECT is_archived AND status='archived' FROM projects WHERE id=$1 AND developer_id=$2 FOR UPDATE`, id, developerID).Scan(&archived); errors.Is(err, sql.ErrNoRows) {
 		return projectErrors.ErrProjectNotFound
+	} else if err != nil {
+		return fmt.Errorf("repository.Delete lock: %w", err)
+	}
+	installed, fenced, err := functionsDeletionFence(ctx, tx, id)
+	if err != nil {
+		return err
+	}
+	if installed {
+		if !archived || !fenced {
+			return projectErrors.ErrProjectDeletionFenced
+		}
+		// Owner reads remain available during drain and may recreate only
+		// private rate accounting after lifecycle erasure. Purge those counters
+		// atomically here; any other leftover tenant row still blocks the FK.
+		if _, err = tx.ExecContext(ctx, `DELETE FROM functions_idempotency WHERE project_id=$1 AND operation IN ('internal_owner_rate_read','internal_owner_rate_mutation')`, id); err != nil {
+			return err
+		}
+		if _, err = tx.ExecContext(ctx, `DELETE FROM functions_operations WHERE project_id=$1 AND kind='internal_project_delete'`, id); err != nil {
+			return err
+		}
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM permission_audit_log WHERE project_id = $1`, id); err != nil {
 		return fmt.Errorf("repository.Delete permission_audit_log: %w", err)
@@ -268,4 +361,32 @@ func (r *projectRepository) UpdateLastActivity(ctx context.Context, id uuid.UUID
 		return fmt.Errorf("repository.UpdateLastActivity: %w", err)
 	}
 	return nil
+}
+
+// Caller holds the project row lock. Only final physical deletion removes the
+// private Functions fence, in the same transaction that removes the project.
+func functionsDeletionFence(ctx context.Context, tx *sql.Tx, id uuid.UUID) (bool, bool, error) {
+	var installed, fenced bool
+	if e := tx.QueryRowContext(ctx, `SELECT pg_catalog.to_regclass('public.functions_operations') IS NOT NULL`).Scan(&installed); e != nil {
+		return false, false, e
+	}
+	if !installed {
+		return false, false, nil
+	}
+	e := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM functions_operations WHERE project_id=$1 AND kind='internal_project_delete')`, id).Scan(&fenced)
+	return true, fenced, e
+}
+
+// State transition and Functions revocation commit atomically; a concurrent
+// restore cannot resurrect authority before an asynchronous lifecycle callback.
+func revokeFunctionsAuthority(ctx context.Context, tx *sql.Tx, id uuid.UUID) error {
+	installed, _, err := functionsDeletionFence(ctx, tx, id)
+	if err != nil || !installed {
+		return err
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE functions_functions SET enabled=false,state=CASE WHEN state='enabled' THEN 'disabled' ELSE state END,policy_epoch=policy_epoch+1,generation=generation+1,updated_at=clock_timestamp() WHERE project_id=$1 AND enabled`, id); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE functions_executions SET cancel_requested_at=coalesce(cancel_requested_at,clock_timestamp()),updated_at=clock_timestamp() WHERE project_id=$1 AND state IN ('queued','leased','running','retry_wait')`, id)
+	return err
 }

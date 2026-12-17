@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"strconv"
 	"superso.io/core/internal/authz"
 	paymentHandler "superso.io/core/internal/modules/payment/handler"
 	paymentOrderResolver "superso.io/core/internal/modules/payment/orderresolver"
@@ -23,11 +24,9 @@ import (
 	"superso.io/core/internal/middleware"
 	"superso.io/core/internal/migrations"
 	adminHandler "superso.io/core/internal/modules/admin/handler"
-	adminMigrations "superso.io/core/internal/modules/admin/migrations"
 	adminRepository "superso.io/core/internal/modules/admin/repository"
 	adminRoutes "superso.io/core/internal/modules/admin/routes"
 	adminService "superso.io/core/internal/modules/admin/service"
-	aiMigrations "superso.io/core/internal/modules/ai/migrations"
 	aiRepository "superso.io/core/internal/modules/ai/repository"
 	aiAdminRoutes "superso.io/core/internal/modules/ai/routes"
 	sdkAIRoutes "superso.io/core/internal/modules/ai/sdk/routes"
@@ -37,51 +36,51 @@ import (
 	analyticsRoutes "superso.io/core/internal/modules/analytics/routes"
 	analyticsService "superso.io/core/internal/modules/analytics/service"
 	apiKeyHandler "superso.io/core/internal/modules/apikey/handler"
-	apiKeyMigrations "superso.io/core/internal/modules/apikey/migrations"
 	apiKeyRepository "superso.io/core/internal/modules/apikey/repository"
 	apiKeyRoutes "superso.io/core/internal/modules/apikey/routes"
 	apiKeyService "superso.io/core/internal/modules/apikey/service"
-	authMigrations "superso.io/core/internal/modules/auth/migrations"
 	authRepository "superso.io/core/internal/modules/auth/repository"
 	authRoutes "superso.io/core/internal/modules/auth/routes"
 	authService "superso.io/core/internal/modules/auth/service"
-	dbMigrations "superso.io/core/internal/modules/database/migrations"
 	dbRoutes "superso.io/core/internal/modules/database/routes"
 	sdkDbRoutes "superso.io/core/internal/modules/database/sdk/routes"
 	dbService "superso.io/core/internal/modules/database/service"
 	extauthHandler "superso.io/core/internal/modules/extauth/handler"
-	extauthMigrations "superso.io/core/internal/modules/extauth/migrations"
+	extauthMiddleware "superso.io/core/internal/modules/extauth/middleware"
 	extauthRepository "superso.io/core/internal/modules/extauth/repository"
 	extauthRoutes "superso.io/core/internal/modules/extauth/routes"
 	extauthService "superso.io/core/internal/modules/extauth/service"
+	functionsApplication "superso.io/core/internal/modules/functions/application"
+	functionsBuild "superso.io/core/internal/modules/functions/buildplane"
+	functionsControl "superso.io/core/internal/modules/functions/control"
+	functionsCursor "superso.io/core/internal/modules/functions/cursor"
+	functionsExecution "superso.io/core/internal/modules/functions/execution"
+	functionsManagement "superso.io/core/internal/modules/functions/management"
+
+	functionsNativeAuth "superso.io/core/internal/modules/functions/nativeauth"
+	"superso.io/core/internal/modules/functions/orchestration"
+	functionsWaiter "superso.io/core/internal/modules/functions/waiter"
 	mediaAPI "superso.io/core/internal/modules/media/api"
 	mediaEngine "superso.io/core/internal/modules/media/engine"
-	mediaMigrations "superso.io/core/internal/modules/media/migrations"
 	mediaService "superso.io/core/internal/modules/media/service"
-	notificationMigrations "superso.io/core/internal/modules/notification/migrations"
 	notificationRoutes "superso.io/core/internal/modules/notification/routes"
 	sdkNotificationRoutes "superso.io/core/internal/modules/notification/sdk/routes"
 	notificationService "superso.io/core/internal/modules/notification/service"
-	paymentMigrations "superso.io/core/internal/modules/payment/migrations"
 	paymentRepository "superso.io/core/internal/modules/payment/repository"
 	paymentRoutes "superso.io/core/internal/modules/payment/routes"
 	sdkPaymentRoutes "superso.io/core/internal/modules/payment/sdk/routes"
 	paymentService "superso.io/core/internal/modules/payment/service"
 	projectHandler "superso.io/core/internal/modules/project/handler"
-	projectMigrations "superso.io/core/internal/modules/project/migrations"
 	projectRepository "superso.io/core/internal/modules/project/repository"
 	projectRoutes "superso.io/core/internal/modules/project/routes"
 	projectService "superso.io/core/internal/modules/project/service"
-	rtMigrations "superso.io/core/internal/modules/realtime/migrations"
 	rtRoutes "superso.io/core/internal/modules/realtime/routes"
 	sdkRtRoutes "superso.io/core/internal/modules/realtime/sdk/routes"
 	rtService "superso.io/core/internal/modules/realtime/service"
-	storageMigrations "superso.io/core/internal/modules/storage/migrations"
 	storageCloudinary "superso.io/core/internal/modules/storage/provider/cloudinary"
 	storageRoutes "superso.io/core/internal/modules/storage/routes"
 	sdkStorageRoutes "superso.io/core/internal/modules/storage/sdk/routes"
 	storageService "superso.io/core/internal/modules/storage/service"
-	stripeMigrations "superso.io/core/internal/modules/stripe/migrations"
 	stripeRepository "superso.io/core/internal/modules/stripe/repository"
 	stripeAdminRoutes "superso.io/core/internal/modules/stripe/routes"
 	sdkStripeRoutes "superso.io/core/internal/modules/stripe/sdk/routes"
@@ -92,11 +91,54 @@ import (
 	"superso.io/core/pkg/tokenkeys"
 )
 
+func requireRuntimeAudience() {
+	_, migration := os.LookupEnv("MIGRATION_DATABASE_URL")
+	_, index := os.LookupEnv("SUPERSO_INDEX_WORKER_DSN")
+	_, media := os.LookupEnv("MEDIA_WORKER_DATABASE_URL")
+	if migration || index || media {
+		os.Stderr.WriteString("fatal: privileged database credential forbidden at runtime\n")
+		os.Exit(1)
+	}
+}
 func main() {
+	requireRuntimeAudience()
+	preflight, modeErr := startupMode(os.Args[1:])
+	if modeErr != nil {
+		os.Stderr.WriteString("fatal: unsupported startup arguments\n")
+		os.Exit(2)
+	}
 	// ── Configuration ────────────────────────────────────────────────────────
 	cfg, err := config.Load()
+	requireRuntimeAudience()
 	if err != nil {
-		os.Stderr.WriteString("fatal: " + err.Error() + "\n")
+		if preflight {
+			os.Stderr.WriteString("fatal: stage preflight configuration unavailable\n")
+		} else {
+			os.Stderr.WriteString("fatal: " + err.Error() + "\n")
+		}
+		os.Exit(1)
+	}
+	nativeFunctions, err := functionsMode(os.Getenv("FUNCTIONS_NATIVE_RUNTIME_ENABLED"), functionsControlEnabled(), linkedFunctions)
+	if err != nil {
+		os.Stderr.WriteString("fatal: native Functions dependencies unavailable\n")
+		os.Exit(1)
+	}
+	if nativeFunctions {
+		if err := validateNativeProfile(cfg.AppEnv); err != nil {
+			os.Stderr.WriteString("fatal: invalid native Functions stage profile\n")
+			os.Exit(1)
+		}
+	}
+	if preflight {
+		if err := writeStagePreflight(cfg, os.Stdout); err != nil {
+			os.Stderr.WriteString(preflightFailureMessage(err))
+			os.Exit(1)
+		}
+		return
+	}
+	workers, err := workerPolicy(cfg.AppEnv, os.Getenv("SUPERSO_BACKGROUND_WORKERS"))
+	if err != nil {
+		os.Stderr.WriteString("fatal: invalid background worker configuration\n")
 		os.Exit(1)
 	}
 	// ── Logging ──────────────────────────────────────────────────────────────
@@ -127,50 +169,45 @@ func main() {
 	// ── Database ─────────────────────────────────────────────────────────────
 	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
-		if cfg.AppEnv == "production" {
-			slog.Error("database readiness failed: unable to connect to PostgreSQL")
-		} else {
-			slog.Error("database connection failed", "error", err)
-		}
+		slog.Error("database readiness failed: unable to connect to PostgreSQL")
 		os.Exit(1)
 	}
 	defer db.Close()
 	slog.Info("database connected")
 
 	// ── Migrations ───────────────────────────────────────────────────────────
-	// Dependency order: admin → project → apikey → auth (FK chain).
-	allMigrations := make([]migrations.Migration, 0)
-	allMigrations = append(allMigrations, adminMigrations.All...)
-	allMigrations = append(allMigrations, projectMigrations.All...)
-	allMigrations = append(allMigrations, apiKeyMigrations.All...)
-	// auth_005+ alter auth_otps, which extauth_004 creates: on a fresh
-	// database extauth must be applied between auth_004 and auth_005. The
-	// runner skips applied migrations, so existing databases are unaffected.
-	allMigrations = append(allMigrations, authMigrations.All[:4]...)
-	allMigrations = append(allMigrations, extauthMigrations.All...)
-	allMigrations = append(allMigrations, authMigrations.All[4:]...)
-	allMigrations = append(allMigrations, dbMigrations.All...)
-	allMigrations = append(allMigrations, rtMigrations.All...)
-	allMigrations = append(allMigrations, mediaMigrations.All...)
-	allMigrations = append(allMigrations, storageMigrations.All...)
-	allMigrations = append(allMigrations, notificationMigrations.All...)
-	allMigrations = append(allMigrations, paymentMigrations.All...)
-	allMigrations = append(allMigrations, stripeMigrations.All...)
-	allMigrations = append(allMigrations, aiMigrations.All...)
-	// Project policies and enforcement modes (ARCH-08); needs projects.
-	allMigrations = append(allMigrations, authz.Migrations...)
 
-	runner := migrations.NewRunner(db)
-	if err := runner.Run(context.Background(), allMigrations); err != nil {
-		slog.Error("migration failed", "error", err)
+	// Verify before installing any services. Only cmd/migrate may apply DDL.
+	functionsEnabled := functionsControlEnabled()
+	allMigrations := startupMigrations(functionsEnabled)
+	checkSchema := func(ctx context.Context) error {
+		return migrations.CheckRuntime(ctx, db.DB, cfg.AppEnv, false, allMigrations)
+	}
+	if err := checkSchema(context.Background()); err != nil {
+		slog.Error("database schema or runtime grants unavailable")
 		os.Exit(1)
 	}
-	slog.Info("all migrations applied")
+	profile, e := prepareNativeFunctions(nativeFunctions, db.DB, cfg.AppEnv)
+	if e != nil {
+		slog.Error("Functions provider binding unavailable")
+		os.Exit(1)
+	}
+
+	var functionCursors *functionsCursor.Signer
+	if functionsEnabled {
+		functionCursors, err = functionsCursor.New([]byte(cfg.JWTSecret))
+		if err != nil {
+			slog.Error("Functions cursor signer unavailable")
+			os.Exit(1)
+		}
+
+	}
 
 	// ── Fiber ────────────────────────────────────────────────────────────────
 	app := fiber.New(fiber.Config{
-		AppName:               cfg.AppName,
-		DisableStartupMessage: cfg.AppEnv == "production",
+		AppName:                      cfg.AppName,
+		DisablePreParseMultipartForm: functionsEnabled,
+		DisableStartupMessage:        cfg.AppEnv == "production",
 		// Client IP for API key "Allowed IPs": a forwarding header is honoured
 		// only from configured trusted proxies (TRUSTED_PROXIES); otherwise
 		// c.IP() is the TCP peer. Unset = previous behaviour.
@@ -186,7 +223,12 @@ func main() {
 		},
 	})
 
+	if functionsEnabled {
+		app.Server().HeaderReceived = functionsControl.SourceRequestBudget
+	}
+
 	// ── Global Middleware ─────────────────────────────────────────────────────
+	app.Use(logger.RequestCompletion())
 	app.Use(fiberrecover.New(fiberrecover.Config{
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
@@ -203,7 +245,7 @@ func main() {
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "app": cfg.AppName})
 	})
-	app.Get("/ready", databaseReadiness(db.PingContext))
+	app.Get("/ready", databaseReadiness(checkSchema))
 
 	// ── Dependency Injection ─────────────────────────────────────────────────
 	// Admin module
@@ -269,6 +311,19 @@ func main() {
 
 	// Database module — document store backed by PostgreSQL JSONB
 	dbSvcs := dbService.NewDatabaseServices(db)
+	if nativeFunctions && profile.DocumentEvents {
+		if err := dbSvcs.EnableDocumentCreatedEvents(orchestration.DocumentCreatedProducer{MaxBacklog: 1000, MaxFanout: 32}); err != nil {
+			slog.Error("database event producer unavailable")
+			os.Exit(1)
+		}
+	}
+	managedCollections, ok := dbSvcs.Collection.(dbService.ManagedCollectionService)
+	if !ok {
+		slog.Error("managed collection service unavailable")
+		os.Exit(1)
+	}
+	dbSvcs.Roles.SetCollectionGuard(managedCollections.Guard)
+
 	// Project policy checker (ARCH-08): named service policies evaluated with
 	// role documents read from the project's own collections.
 	authzStore := authz.NewStore(db)
@@ -285,6 +340,13 @@ func main() {
 	// "Realtime timeout" symptoms (subscribers waited forever for events that
 	// were never published).
 	dbSvcs.SetRealtimeNotifier(rtSvcs)
+	managedIndexes, indexesOK := dbSvcs.Index.(dbService.ManagedIndexService)
+	managedDocuments, documentsOK := dbSvcs.Document.(dbService.TransactionalDocumentService)
+	if !indexesOK || !documentsOK {
+		slog.Error("native infrastructure services unavailable")
+		os.Exit(1)
+	}
+	managedIndexes.SetTTLDeleter(managedDocuments.DeleteExpiredTx)
 	// database:* realtime channels use the collection's read rules, the same
 	// check as the database REST API (ARCH-04 / A0b). Fail closed on error.
 	rtSvcs.Hub().SetDatabaseReadAuthorizer(func(ctx context.Context, projectID uuid.UUID, collection, operation string, userID *string) bool {
@@ -293,7 +355,9 @@ func main() {
 	})
 	// Ownership-based read rules: a signed-in subscriber receives only the
 	// documents the rule allows them, evaluated per event (F7).
-	rtSvcs.Hub().SetDatabaseFilterAuthorizer(dbRealtimeFilter{rules: dbSvcs.Rules, cache: &exprCache{m: map[string]exprEntry{}}})
+	dbExpressions := &exprCache{m: map[string]exprEntry{}}
+	rtSvcs.Hub().SetDatabaseCollectionStateGuard(collectionRealtimeState(db, dbExpressions))
+	rtSvcs.Hub().SetDatabaseFilterAuthorizer(dbRealtimeFilter{rules: dbSvcs.Rules, cache: dbExpressions})
 
 	// Media Engine — Pion SFU + sessions/participants/voice/breakout/waiting room.
 	// Participant tokens are signed with a key derived from the JWT secret.
@@ -305,11 +369,26 @@ func main() {
 		slog.Error("media engine init failed", "error", err)
 		os.Exit(1)
 	}
+	if err := mediaSvcs.ConfigureNode(context.Background()); err != nil {
+		slog.Error("media node configuration failed", "error", err)
+		os.Exit(1)
+	}
 	// SFU state is process memory: nothing can still be connected after a
 	// (re)start, so stale `joined` participants and open tracks are closed.
-	if err := mediaSvcs.Reconcile(context.Background()); err != nil {
-		slog.Error("media startup reconciliation failed", "error", err)
+	if workers.Enabled("media_sweeper") && !mediaSvcs.Clustered() {
+		if err := mediaSvcs.Reconcile(context.Background()); err != nil {
+			slog.Error("media startup reconciliation failed", "error", err)
+		}
 	}
+	// media.* Realtime channels: only admitted participants (or any member of
+	// public sessions) may subscribe (F02 — room-scoped subscription filtering).
+	rtSvcs.Hub().SetMediaChannelAuthorizer(mediaSvcs.MediaChannelAllowed)
+	// F06: background sweeper that marks overdue call invites as missed.
+	mediaSvcs.StartCallInviteSweeper()
+	// F05: background sweeper that demotes participants with expired stage grants.
+	mediaSvcs.StartStageGrantSweeper()
+	// F10: background sweeper that expires stale viewer leases.
+	mediaSvcs.StartViewerLeaseSweeper()
 
 	// Storage Engine — enterprise file storage with provider-agnostic architecture
 	storageSvcs := storageService.NewStorageServices(db)
@@ -352,11 +431,23 @@ func main() {
 		},
 	}
 	endMedia := projectService.LifecycleStep{Name: "media sessions", Run: mediaSvcs.EndAllForProject}
+	projectIndexes, projectIndexesOK := dbSvcs.Index.(dbService.ProjectIndexMaintenanceService)
+	if !projectIndexesOK {
+		slog.Error("project index lifecycle unavailable")
+		os.Exit(1)
+	}
+	retireIndexes := projectService.LifecycleStep{Name: "database index artifacts", Run: projectIndexes.CleanupProjectIndexes}
+	functionsLifecycle := functionsControl.Lifecycle{DB: db.DB}
+	archiveFunctions := projectService.LifecycleStep{Name: "functions authority", Run: functionsLifecycle.RevokeProject}
+	deleteFunctions := projectService.LifecycleStep{Name: "functions internal drain and erasure", Run: functionsLifecycle.DeleteProject}
+
 	pSvc.SetLifecycleSteps(
-		[]projectService.LifecycleStep{disconnectRealtime, endMedia},
+		[]projectService.LifecycleStep{archiveFunctions, disconnectRealtime, endMedia},
 		[]projectService.LifecycleStep{
+			deleteFunctions,
 			disconnectRealtime,
 			endMedia,
+			retireIndexes,
 			{Name: "stored objects", External: true, Run: func(ctx context.Context, pid uuid.UUID) error {
 				res, err := storageSvcs.PurgeProjectObjects(ctx, pid)
 				if err != nil {
@@ -373,6 +464,7 @@ func main() {
 
 	// ── Routes ────────────────────────────────────────────────────────────────
 	api := app.Group("/api/v1")
+	api.Use("/projects/:projectId/functions", functionsControl.NoStore)
 	// ARCH-13: tenant isolation for every project-scoped dashboard route.
 	// Registered before all module routers so none of them can be reached
 	// for a project the signed-in developer does not own.
@@ -380,7 +472,7 @@ func main() {
 		// FindByID refuses a project of another developer.
 		_, err := pRepo.FindByID(ctx, pid, developerID)
 		return err
-	}))
+	}), projectMaintenanceMutationGuard(db))
 	if err := adminHandler.RegisterOwnerSetup(api, db, os.Getenv("SUPER_ADMIN_SETUP_SHA256")); err != nil {
 		slog.Error("invalid owner setup configuration", "error", err)
 		os.Exit(1)
@@ -394,6 +486,19 @@ func main() {
 		APIKey: os.Getenv("WEBSITE_CLOUDINARY_API_KEY"), APISecret: os.Getenv("WEBSITE_CLOUDINARY_API_SECRET"),
 	}))
 	projectRoutes.RegisterProjectRoutes(api, pHandler, cfg.JWTSecret)
+	workerCtx, workerCancel := context.WithCancel(context.Background())
+	defer workerCancel()
+	var functionsDone <-chan error
+	if nativeFunctions {
+		functionsDone, err = runNativeFunctions(workerCtx, profile, db.DB, functionCursors, rtSvcs.Hub(), api, app.Group("/v1"), cfg.JWTSecret)
+		if err != nil {
+			slog.Error("Functions worker control unavailable")
+			os.Exit(1)
+		}
+	} else if functionsEnabled {
+		functionsControl.RegisterOwner(api, functionsControl.Handler{Service: &functionsControl.Store{DB: db.DB, Cursors: functionCursors}}, functionsControl.ManagementHandler{Store: &functionsManagement.Store{DB: db.DB, Cursors: functionCursors}}, cfg.JWTSecret, &functionsBuild.Store{DB: db.DB})
+	}
+
 	apiKeyRoutes.RegisterAPIKeyRoutes(api, akHandler, cfg.JWTSecret)
 	authRoutes.RegisterAuthRoutes(api, authSvcs, cfg.JWTSecret)
 	dbRoutes.RegisterDatabaseRoutes(api, dbSvcs, cfg.JWTSecret)
@@ -406,6 +511,35 @@ func main() {
 		MasterSecret: cfg.JWTSecret, CallbackBase: os.Getenv("OAUTH_CALLBACK_BASE_URL"),
 	})
 	extauthRoutes.RegisterExtAuthRoutes(app, extAuthSvcs, akRepo, authRepository.NewProviderRepository(db), cfg.JWTSecret, oauthHandler)
+
+	// Application Functions reuse native API-key/user authentication. No input,
+	// result, waiter or runtime qualifier is silently substituted: invocation
+	// remains unavailable until independently qualified adapters are configured.
+	if functionsEnabled && !nativeFunctions {
+		publicFunctions := app.Group("/v1")
+		invokeKey := extauthMiddleware.APIKeyMiddleware(akRepo, "functions:invoke")
+		readKey := extauthMiddleware.APIKeyMiddleware(akRepo, "functions:read-execution")
+		publicFunctions.Use("/functions", functionsControl.NoStore, func(c *fiber.Ctx) error {
+			if len(c.Context().Request.Header.Peek("Content-Encoding")) != 0 {
+				return response.CodedError(c, 415, "UNSUPPORTED_MEDIA_TYPE", "Encoded Functions request bodies are not supported")
+			}
+			if len(c.Context().QueryArgs().QueryString()) != 0 {
+				return response.CodedError(c, 400, "VALIDATION_ERROR", "Functions query parameters are not accepted")
+			}
+			return c.Next()
+		}, func(c *fiber.Ctx) error {
+			if c.Method() == fiber.MethodGet || c.Method() == fiber.MethodHead {
+				return readKey(c)
+			}
+			return invokeKey(c)
+		}, extauthMiddleware.OptionalUserAuthMiddleware(cfg.JWTSecret))
+		functionExecutions := &functionsExecution.Store{DB: db.DB, Authority: functionsNativeAuth.Authority{}}
+		functionsApplication.Register(publicFunctions, functionsApplication.Handler{
+			Service: functionExecutions,
+			Waiter:  functionsWaiter.Polling{Service: functionExecutions},
+			Actors:  functionsNativeAuth.Resolver{DB: db.DB},
+		})
+	}
 
 	// Public Database SDK API — routes at /v1/database/* (API key + optional user JWT)
 	sdkDbRoutes.RegisterSDKDatabaseRoutes(app, dbSvcs, akRepo, cfg.JWTSecret)
@@ -433,7 +567,9 @@ func main() {
 	// deadlines are persisted, so a restarted instance reconciles correctly.
 	// Stopped in the graceful-shutdown block below.
 	mediaSweeper := mediaService.NewSweeper(mediaSvcs, 30*time.Second)
-	mediaSweeper.Start()
+	if workers.Enabled("media_sweeper") {
+		mediaSweeper.Start()
+	}
 
 	// Admin Media API — /api/v1/projects/:projectId/media/* (admin JWT + project owner)
 	mediaAPI.RegisterAdminRoutes(api, mediaSvcs, pRepo, cfg.JWTSecret)
@@ -444,6 +580,7 @@ func main() {
 	// Wire realtime Hub into the storage service so file events are broadcast
 	// to dashboard clients subscribed to storage.* channels.
 	storageSvcs.SetHub(rtSvcs.Hub())
+	mediaSvcs.SetRecordingStorage(mediaService.NewMediaStorageIntegration(storageSvcs))
 
 	// Admin Storage API — routes at /api/v1/projects/:projectId/storage/*
 	storageRoutes.RegisterStorageRoutes(api, storageSvcs, cfg.JWTSecret)
@@ -454,6 +591,7 @@ func main() {
 	// Wire realtime Hub into the notification service so in-app notifications are
 	// broadcast in real time to clients subscribed to notifications.* channels.
 	notifSvcs.SetHub(rtSvcs.Hub())
+	mediaSvcs.SetCallQueue(notifSvcs, os.Getenv("MEDIA_CALL_PUSH_ENABLED") == "true")
 
 	// Admin Notification API — routes at /api/v1/projects/:projectId/notifications/*
 	notificationRoutes.RegisterNotificationRoutes(api, notifSvcs, cfg.JWTSecret)
@@ -475,6 +613,11 @@ func main() {
 
 	// Owner API for project policies and enforcement modes (ARCH-08).
 	securityRoutes.RegisterRoutes(api, authzStore, pRepo, dbSvcs.Rules, cfg.JWTSecret)
+	managementCoordinator, err := registerManagement(app, api, db, cfg, dbSvcs, authzStore)
+	if err != nil {
+		slog.Error("management configuration unavailable")
+		os.Exit(1)
+	}
 
 	// Analytics — read-only, cross-service aggregation over the existing
 	// per-service event tables (owns no tables). Admin JWT + project ownership.
@@ -503,41 +646,138 @@ func main() {
 	// SDK AI API — external app endpoints at /v1/ai/*
 	sdkAIRoutes.RegisterAISDKRoutes(app, aiSvc, akRepo, cfg.JWTSecret)
 
+	// Wire AI Gateway into Media services for per-project AI processing.
+	mediaSvcs.SetAIService(aiSvc)
+
 	// Start background workers — both stop when the server shuts down.
-	workerCtx, workerCancel := context.WithCancel(context.Background())
+	uploadWorkerDone := make(chan struct{})
+	go func() {
+		defer close(uploadWorkerDone)
+		if workers.Enabled("infrastructure") {
+			storageSvcs.RunUploadExpiry(workerCtx)
+		}
+	}()
+	mediaNodeDone := make(chan struct{})
+	go func() { defer close(mediaNodeDone); mediaSvcs.RunNode(workerCtx) }()
+	var mediaJobs []<-chan struct{}
+	if workers.Enabled("media_sweeper") {
+		if err := mediaSvcs.RecoverCaptures(workerCtx); err != nil {
+			slog.Error("media capture recovery incomplete", "error", err)
+			os.Exit(1)
+		}
+		mediaJobs = startMediaJobs(workerCtx, mediaSvcs.RunCaptureRetention, mediaSvcs.RunWorkerEvents)
+	}
+	managementWorkerDone := make(chan struct{})
+	go func() {
+		defer close(managementWorkerDone)
+		if workers.Enabled("management") {
+			runManagementWorker(workerCtx, managementCoordinator)
+		}
+	}()
+	infrastructureWorkerDone := make(chan struct{})
+	go func() {
+		defer close(infrastructureWorkerDone)
+		if workers.Enabled("infrastructure") {
+			runInfrastructureWorker(workerCtx, db, managedIndexes, managedDocuments, databaseOutboxPublisher(rtSvcs.Hub()))
+		}
+	}()
 	// Queue worker: delivers future-scheduled one-time notifications.
-	notifSvcs.StartQueueWorker(workerCtx)
+	if workers.Enabled("notification_queue") {
+		notifSvcs.StartQueueWorker(workerCtx)
+	}
 	// Schedule runner: executes recurring and once-off cron-based schedules,
 	// generates Engine Context (schedule.*, time.*, meta.*, trigger.*, system.*),
 	// merges with application-supplied runtime context, and renders templates.
-	notifSvcs.StartScheduleRunner(workerCtx)
+	if workers.Enabled("notification_schedule") {
+		notifSvcs.StartScheduleRunner(workerCtx)
+	}
 
 	// ── Graceful Shutdown ─────────────────────────────────────────────────────
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 
+	ownerListener, err := mediaAPI.PrepareOwnerListener(app, mediaSvcs)
+	if err != nil {
+		slog.Error("media private listener unavailable")
+		os.Exit(1)
+	}
+	serverFailed := make(chan struct{})
 	go func() {
 		if err := app.Listen(os.Getenv("BIND_ADDRESS") + ":" + cfg.Port); err != nil {
 			slog.Error("server error", "error", err)
+			close(serverFailed)
 		}
 	}()
 
 	slog.Info("server listening", "port", cfg.Port)
-	<-quit
+	failure := false
+	select {
+	case <-quit:
+	case <-ownerListener.Done:
+		failure = true
+		slog.Error("media private listener stopped unexpectedly")
+	case <-serverFailed:
+		failure = true
+	case <-functionsDone:
+		failure = true
+		slog.Error("Functions control stopped unexpectedly")
+	}
 
 	slog.Info("shutting down gracefully…")
-	workerCancel() // stop the notification queue worker
+	// Leave a recovery margin before the 300 s service stop deadline.
+	drain, stopDrain := context.WithTimeout(context.Background(), 270*time.Second)
+	defer stopDrain()
+	watchdog := time.AfterFunc(275*time.Second, func() { slog.Error("server drain deadline exceeded"); os.Exit(1) })
+	defer watchdog.Stop()
+	mediaSvcs.BeginShutdown()
+	if err := ownerListener.Shutdown(drain); err != nil {
+		slog.Error("media private listener drain failed")
+		failure = true
+	}
+	workerCancel() // stop background work and wait for management transaction rollback.
+	if functionsDone != nil {
+		select {
+		case e := <-functionsDone:
+			if e != nil {
+				slog.Error("Functions control drain failed")
+				failure = true
+			}
+		case <-time.After(20 * time.Second):
+			slog.Error("Functions control drain timeout")
+			os.Exit(1)
+		}
+	}
+	if err := waitMediaJobs(drain, mediaJobs); err != nil {
+		slog.Error("media job drain timeout")
+		os.Exit(1)
+	}
+	<-mediaNodeDone
+	<-managementWorkerDone
+	<-infrastructureWorkerDone
+	<-uploadWorkerDone
 	// Stop the media lifecycle sweeper BEFORE closing the HTTP server, and
 	// wait for any in-flight sweep to finish, so shutdown can never interrupt
 	// a session mid-transition (which would leave ended_reason unset).
-	mediaSweeper.Stop()
-	// End live Media sessions so no row is left `live` without an SFU room.
-	mediaSvcs.EndAllForShutdown(context.Background())
-	if err := app.Shutdown(); err != nil {
+	if workers.Enabled("media_sweeper") {
+		mediaSweeper.Stop()
+		// The normal server reconciles live sessions on shutdown. An explicitly
+		// paused nonproduction acceptance instance must not mutate other sessions.
+		if !mediaSvcs.Clustered() {
+			mediaSvcs.EndAllForShutdown(drain)
+		}
+	}
+	if err := app.ShutdownWithContext(drain); err != nil {
 		slog.Error("shutdown error", "error", err)
 		os.Exit(1)
 	}
+	mediaSvcs.StopNode(drain)
+	if drain.Err() != nil {
+		failure = true
+	}
 	slog.Info("server stopped")
+	if failure {
+		os.Exit(1)
+	}
 }
 
 // proxyHeader returns the trusted forwarding header, or "" when no trusted
@@ -564,8 +804,9 @@ type dbRealtimeFilter struct {
 }
 
 type exprCache struct {
-	mu sync.Mutex
-	m  map[string]exprEntry
+	mu          sync.Mutex
+	m           map[string]exprEntry
+	generations map[uuid.UUID]string
 }
 
 type exprEntry struct {
@@ -581,7 +822,10 @@ func (f dbRealtimeFilter) Filterable(ctx context.Context, projectID uuid.UUID, c
 }
 
 func (f dbRealtimeFilter) readExpr(ctx context.Context, projectID uuid.UUID, collection string) (*authz.Expr, error) {
-	key, now := projectID.String()+"|"+collection, time.Now()
+	f.cache.mu.Lock()
+	generation := f.cache.generations[projectID]
+	f.cache.mu.Unlock()
+	key, now := projectID.String()+"|"+collection+"|"+generation, time.Now()
 	f.cache.mu.Lock()
 	if en, ok := f.cache.m[key]; ok && now.Before(en.expires) {
 		f.cache.mu.Unlock()
@@ -608,4 +852,25 @@ func (f dbRealtimeFilter) Doc(ctx context.Context, projectID uuid.UUID, collecti
 	}
 	ok, err := f.rules.AllowExpr(ctx, projectID, e, userID, &authz.Resource{CreatedBy: doc.CreatedBy, Data: doc.Data})
 	return err == nil && ok
+}
+
+func (c *exprCache) setGeneration(project uuid.UUID, version string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.generations == nil {
+		c.generations = map[uuid.UUID]string{}
+	}
+	numeric, e := strconv.ParseUint(version, 10, 63)
+	if e != nil || numeric == 0 {
+		return
+	}
+	previous, known := c.generations[project]
+	old, _ := strconv.ParseUint(previous, 10, 63)
+	if known && numeric < old {
+		return
+	}
+	if !known && len(c.generations) >= 10000 {
+		return
+	}
+	c.generations[project] = version
 }

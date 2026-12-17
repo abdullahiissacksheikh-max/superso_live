@@ -1,0 +1,92 @@
+{
+  "task": "IMP04-NATIVE-ASSEMBLY",
+  "status": "approval",
+  "history": [
+    "pending: root registered exclusive new nativeassembly package after frozen candidate gate",
+    "in-progress: approved minimal composition; no existing source edits",
+    "approval: author frozen; independent QA required, no selfapproval"
+  ],
+  "scope": "one DB/owned engine; actual native custody/application/owner/private services; exact shared transfer budget; failclosed success dispatch",
+  "ownership": [
+    "backend/internal/modules/functions/nativeassembly/**"
+  ],
+  "acceptance": [
+    "sameDB providers and typednil deny",
+    "detached operator configuration",
+    "exact originalkind single success target; sameTX/nocharge",
+    "native auth/resolver/domain wiring",
+    "document remaining real provider/assignment/readiness/daemon gaps",
+    "independent nonauthor review"
+  ],
+  "dependencies": [
+    "existing independently reviewed native services",
+    "explicit qualified assignments/host/meter/stop/key/scanner/policy providers; presence is not qualification"
+  ],
+  "restrictions": "No Production/shared data/provider/VM/tenantcode/daemon execution; unknown prior terminal restriction unresolved",
+  "verification": [
+    {
+      "command": "go -C backend test -race -count=1 -json ./internal/modules/functions/nativeassembly",
+      "log": ".run/functions/nativeassembly-author/final.jsonl",
+      "passes": 50,
+      "failures": 0,
+      "skips": 0,
+      "source_before": ".run/functions/nativeassembly-author/source-before.json",
+      "source_after": ".run/functions/nativeassembly-author/source-after.json",
+      "source_unchanged": true,
+      "scope": "newpackage only; actual owned PostgreSQL SQL rollback/constructor nonmigration, explicitly denying providers; no host/key/runtime qualification"
+    },
+    {
+      "command": "go -C backend vet ./internal/modules/functions/nativeassembly",
+      "result": "PASS"
+    },
+    {
+      "correction": "NA01 reject GetCertificate callback along with configreplacement/keylog",
+      "log": ".run/functions/nativeassembly-author/na01-corrected.jsonl",
+      "independent_unchanged_repro": "PASS1/0fail/0skip",
+      "vet": "PASS",
+      "review": "QA recheck pending"
+    }
+  ],
+  "review": "pending independent QA after author freeze",
+  "historical_checks": [
+    {
+      "log": ".run/functions/nativeassembly-author/initial.jsonl",
+      "passes": 39,
+      "result": "historical before TLS/output additions"
+    },
+    {
+      "log": ".run/functions/nativeassembly-author/before-tls-certificate-hardening.jsonl",
+      "result": "historical passing intermediate before TLS certificate/rawkey hardening"
+    }
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/nativeassembly/README.md": "bf18d6799c5a02a055fc6addb68567dd34607f2a322b226bbe194020c506f7fd",
+    "backend/internal/modules/functions/nativeassembly/assembly.go": "77f136d24968b5da244891f60a97eb19a2e1bbe61b2c24c08dc6ae0cefac9052",
+    "backend/internal/modules/functions/nativeassembly/assembly_test.go": "4902f0e77d532c8f2b95ea0cd63bff0b0cb428a82a3044da9e97e0b63a66b081",
+    "backend/internal/modules/functions/nativeassembly/config.go": "de78530304eed38b18b519366156ae35b725b95510eff70e7d9f61e10eea2afa",
+    "backend/internal/modules/functions/nativeassembly/successes.go": "3d05f5ff03981faab325e564109e4e1e5f91e83e9511bf03fc069320dd6a24f9",
+    "backend/internal/modules/functions/nativeassembly/successes_test.go": "b8672e729190c6f4f3658b05d912b5271ccf1323b8490f2ffa55df778731b774"
+  },
+  "remaining_gates": [
+    "Independent nonauthor review of new package",
+    "Concrete qualified SQL/cipher Assignments provider",
+    "Qualified readiness success proof adapter and native host/runtime/stop/meter/logflush policies",
+    "Dedicated current keys/scanner/sealer/gateway/vault/broker providers",
+    "Worker-control/pool CLI/credential/config/privileged launcher/actual KVM qualification",
+    "Root explicit Core/bootstrap/route and lifecycle integration",
+    "Fresh combined candidate/stage/SDK/full runtime gates after integration; prior1988/110 not proof for factory"
+  ],
+  "prior_freezes": [
+    {
+      "reason": "NA01 mutable TLS certificate callback",
+      "source_sha256": {
+        "backend/internal/modules/functions/nativeassembly/README.md": "bf18d6799c5a02a055fc6addb68567dd34607f2a322b226bbe194020c506f7fd",
+        "backend/internal/modules/functions/nativeassembly/assembly.go": "77f136d24968b5da244891f60a97eb19a2e1bbe61b2c24c08dc6ae0cefac9052",
+        "backend/internal/modules/functions/nativeassembly/assembly_test.go": "4902f0e77d532c8f2b95ea0cd63bff0b0cb428a82a3044da9e97e0b63a66b081",
+        "backend/internal/modules/functions/nativeassembly/config.go": "de78530304eed38b18b519366156ae35b725b95510eff70e7d9f61e10eea2afa",
+        "backend/internal/modules/functions/nativeassembly/successes.go": "3d05f5ff03981faab325e564109e4e1e5f91e83e9511bf03fc069320dd6a24f9",
+        "backend/internal/modules/functions/nativeassembly/successes_test.go": "b8672e729190c6f4f3658b05d912b5271ccf1323b8490f2ffa55df778731b774"
+      }
+    }
+  ]
+}

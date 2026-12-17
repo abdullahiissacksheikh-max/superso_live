@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-12T20:03:40.872578+00:00",
+  "status": "unresolved",
+  "operation": "rg -n '^replace|superso_live|Documents|superso_core' backend/go.mod",
+  "result": "aborted before dispatch",
+  "reason": "UNKNOWN",
+  "scope": "Root module replacement/workspace-isolation source lookup only; no results or new compile/test",
+  "boundary": "No retry/rephrasing/alternate copy/agent reconstruction of this lookup; no new module-file or compiler workaround. Existing tool version probes are separate, not test proof. New Go/PG execution remains unverified while safe candidate module boundary cannot be established without bypass."
+}

@@ -1,0 +1,297 @@
+{
+  "updated_at": "2026-12-11T16:45:51.838802+00:00",
+  "status": "approval",
+  "scope": "Local API-backed dashboard candidate behind feature flag; no API enablement or migration performed",
+  "executor": "sdk agent assigned Dashboard UI/UX + DX",
+  "independent_review": "artifact_runtime independently passed20/20 mocked React/wire cases, app/node TypeScript checks, and focused source re-review; all identified local source findings corrected. Review recorded in work/initiatives/SUPERSO-FUNCTIONS/REVIEW-FOUNDATIONS.md (root/reviewer register). No live/stage/visual/device/full-accessibility acceptance.",
+  "local_tests": {
+    "functions_react_jsdom": {
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "command": "UI_TOOLS=/Users/abdullahi/Desktop/superso_functions/.run/functions/ui-tools/node_modules node tests/api-keys/ui/run_ui_tests.mjs tests/functions/ui.test.tsx",
+      "cwd": "frontend",
+      "test_groups": [
+        "pending-create/search duplicate suppression",
+        "A-B-A create visit fencing",
+        "accepted invocation discrimination",
+        "escaped/truncated bounded logs",
+        "backend unavailable vs empty",
+        "write-only secret clearing",
+        "independent ZIP CRC/content validation",
+        "bounded finite JSON",
+        "canonical owner API CAS/idempotency mappings",
+        "same-key retry after transport uncertainty",
+        "default-disabled trigger mutations",
+        "explicit activation generation confirmation",
+        "multipart upload encoding",
+        "immediate tenant read hiding and late-response rejection",
+        "manifest exact-case references and source node collisions",
+        "opaque log cursor/duplicate per-lease sequence preservation",
+        "write-only project navigation clearing",
+        "action scope busy/pending/notice fencing",
+        "secret pre-hash duplicate/navigation fence",
+        "project limits/retention picker page2 cursor and selection reset across tenants; load current quota draft"
+      ]
+    },
+    "frontend_feature_enabled_build": {
+      "result": "passed",
+      "command": "VITE_API_URL=http://127.0.0.1:18241/api/v1 VITE_FUNCTIONS_ENABLED=true VITE_FUNCTIONS_TRIGGER_MUTATIONS=false npm run build -- --outDir ../.run/functions/frontend-ui-enabled-dist",
+      "cwd": "frontend",
+      "warnings": [
+        "Existing bundle size warning; isolated outDir outside Vite project root"
+      ]
+    },
+    "api_keys_existing_ui": {
+      "passed": 22,
+      "failed": 0,
+      "reason": "Root reconciled stale legacy-admin wording expectation; independent suite rerun passed.",
+      "log": ".run/functions/frontend-api-key-regression.log"
+    }
+  },
+  "stage_verification": {
+    "development": "pending",
+    "staging": "pending"
+  },
+  "known_limits": [
+    "Backend metadata routes not main-enabled; remaining M operations pending; endpoint wiring is not live acceptance",
+    "Complete20x7state/browser/light-dark/mobile/keyboard acceptance pending",
+    "No source/builder/runner execution occurs in browser",
+    "SourceZIP helper is bounded local packaging, not a replacement for server archive/security qualification",
+    "Trigger/schedule mutations default gated; no durable delivery qualification",
+    "Shared ApiError currently lacks request-ID field; current error display cannot supply unexposed request IDs",
+    "Functions source editor and configuration drafts live only in component memory; secret write fields clear on submission/navigation",
+    "No production/publish/deployment performed"
+  ],
+  "screens": [
+    {
+      "id": "UI01",
+      "title": "Functions overview/list",
+      "canonical_route": "/functions",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI02",
+      "title": "Create Function",
+      "canonical_route": "/functions/new",
+      "status": "implemented-candidate",
+      "notes": [
+        "Canonical route wired by root; createInitially form / project-wide quota plus selected-function retention export implemented.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI03",
+      "title": "Function overview/details",
+      "canonical_route": "/functions/:functionId",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI04",
+      "title": "Source editor/upload/history",
+      "canonical_route": "/functions/:functionId/source",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI05",
+      "title": "Build configuration/history/logs",
+      "canonical_route": "/functions/:functionId/builds",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI06",
+      "title": "Version details",
+      "canonical_route": "/functions/:functionId/versions",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI07",
+      "title": "Deployments and readiness logs",
+      "canonical_route": "/functions/:functionId/deployments",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI08",
+      "title": "Manual execution",
+      "canonical_route": "/functions/:functionId/run",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI09",
+      "title": "Execution history",
+      "canonical_route": "/functions/:functionId/executions",
+      "status": "implemented-candidate-partial",
+      "notes": [
+        "Deployment/time filters missing from canonical M33; supported status filter only.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI10",
+      "title": "Execution detail/result",
+      "canonical_route": "/functions/:functionId/executions/:executionId",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI11",
+      "title": "Live/historical execution logs",
+      "canonical_route": "/functions/:functionId/executions/:executionId/logs",
+      "status": "implemented-candidate-partial",
+      "notes": [
+        "Explicit historical refresh only; automatic live polling not implemented.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI12",
+      "title": "Triggers and delivery history",
+      "canonical_route": "/functions/:functionId/triggers",
+      "status": "implemented-candidate-partial",
+      "notes": [
+        "Mutation controls default disabled until durable producer/ingress/scheduler qualification flag is explicitly enabled.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI13",
+      "title": "Schedules",
+      "canonical_route": "/functions/:functionId/triggers/:triggerId/schedule",
+      "status": "implemented-candidate-partial",
+      "notes": [
+        "Mutation controls default disabled until durable producer/ingress/scheduler qualification flag is explicitly enabled.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI14",
+      "title": "Environment variables",
+      "canonical_route": "/functions/:functionId/configuration",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI15",
+      "title": "Secret references/vault metadata",
+      "canonical_route": "/functions/:functionId/configuration/secrets",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI16",
+      "title": "Permissions/invocation policy",
+      "canonical_route": "/functions/:functionId/configuration/permissions",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI17",
+      "title": "Metrics/usage",
+      "canonical_route": "/functions/:functionId/metrics",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI18",
+      "title": "Limits/retention",
+      "canonical_route": "/functions/settings",
+      "status": "implemented-candidate",
+      "notes": [
+        "Canonical route wired by root; createInitially form / project-wide quota plus selected-function retention export implemented.",
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI19",
+      "title": "Audit",
+      "canonical_route": "/functions/audit",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    },
+    {
+      "id": "UI20",
+      "title": "Settings/disable/delete",
+      "canonical_route": "/functions/:functionId/settings",
+      "status": "implemented-candidate",
+      "notes": [
+        "No live Development/Staging, visual responsive/accessibility or complete seven-state acceptance evidence."
+      ]
+    }
+  ],
+  "files_sha256": {
+    "frontend/src/pages/projects/functions/FunctionsWorkspace.tsx": "67462e7d04415ba957f9e3eeadd1b3c77d672a0016e3d989be411f4579228324",
+    "frontend/src/pages/projects/functions/FunctionsProjectSettings.tsx": "2c62ffa92f116d8ea31dc8cee1cdf6582e728d5bc8f45e020d02a8a347c02ae4",
+    "frontend/src/pages/projects/functions/sourceArchive.ts": "6f80c024cc0a17c5a61c609eca3d9d66ca016f7e6e076e8ba5c4c5dc292774ee",
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "165be8b5a467a1ee1233253233018f48570974c1e44046b36a0b62e6e942f1f8",
+    "frontend/src/pages/projects/functions/FunctionDetails.tsx": "01e3b763f89c190c73fb2661f82e9597ea6b146a9832b96692eb381f65698f5f",
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "0319672c53784ca8e93ae98881edabe58be4b324fa6c32096c54245215b36c18",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "ed2c1ed00b3a5b8799532e2969bd1db29fcb2970cdef8d478e9ecbb4e71f9818",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "b0b3b53693a0bf1d85c3e0ec37629e829e0189ba10f09e12eac8ba828e4776b3",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "8a7cb72c3e0b270f5eff9d27efe4a926f05ff79ccf7fd74072007aee3602d446",
+    "frontend/src/components/functions/shared.tsx": "f1e75ff57434accea7fb80e0ed79bb2a305d186c5596834c7d6c7f6cd917aa98",
+    "frontend/tests/functions/README.md": "e8fd3e65f14f6fb343c0236ba415f690f85b3bee26f88eb0ff77306471a2df5b",
+    "frontend/tests/functions/ui.test.tsx": "04760101b0261bf071fde5a9dffb64f19f3cbe42b2bfec745af50e6897aeff1c",
+    "frontend/src/services/functions.service.ts": "92d567d2747428026b59c73cd0d0aab1f3000b48509b1506dc9673fd5460541d",
+    "frontend/tests/api-keys/ui/run_ui_tests.mjs": "e5649778ca991e42636bc40f355653bbae85e98a43d66ac2558efda1588ce351"
+  },
+  "review_corrections": [
+    "Project-level panels keyed by project identity; old secret/deletion/form states cannot cross visits.",
+    "Shared action state/pending key/running flags tagged by render visit identity; old completion cannot strand a new scope busy.",
+    "Secret hashing guarded synchronously and checked against visit/alive identity before any write.",
+    "Functions Button wrapper preserves stable accessible aria-label during loading, reusing platform component.",
+    "Historical logs preserve server order and opaque next_cursor pagination, without per-sequence inference/deduplication.",
+    "Source manifest references use exact Linux filenames; lower-case set remains only for collision rejection.",
+    "Retained-reference rejection and pending erasure accurately described for secret deletion; unqualified anonymous policy option disabled.",
+    "Last successful refresh timestamp retained for same-scope disconnected reads.",
+    "Canonical project settings uses a keyed inner component so page cursor/selected function cannot cross project visits; current quota/retention can seed explicitly labeled unsaved drafts."
+  ],
+  "wire_gaps": [
+    "M33 has no deployment/time filters despite UI09 description.",
+    "LogPage lacks physical lease/stream identity even though sequence restarts on physical lease. UI uses opaque cursor pages; no invented lease fields or global sequence.",
+    "Shared ApiError does not expose safe request ID; UI cannot display unavailable metadata."
+  ],
+  "remaining_requirements": [
+    "Live Development and Staging backend/worker/runtime/SDK browser workflows",
+    "Complete20screensx7state, both themes, 320px\u20131440px/200% zoom, keyboard/modal focus and disconnected browser acceptance",
+    "UI09 deployment/time filters require coordinated M33 contract change",
+    "UI11 automated live polling not implemented; explicit bounded historical cursor refresh implemented",
+    "UI12/13 mutation qualification gate remains disabled; final durable trigger/schedule lifecycle remains unverified",
+    "Current-project environment mismatch warning is not yet bound to layout project context; backend fencing remains authoritative",
+    "Safe request-ID display requires existing shared ApiError contract extension",
+    "No production/publication/release readiness claimed"
+  ],
+  "local_contract_review": "passed"
+}

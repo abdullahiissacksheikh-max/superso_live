@@ -1,0 +1,60 @@
+{
+  "task_id": "DELETE-M05-M59-M60",
+  "author": "artifact_runtime",
+  "status": "approval",
+  "updated_at": "2026-12-11T19:50:00.383119+00:00",
+  "files": {
+    "backend/internal/modules/functions/deletion/accounting.go": "26819d25e923ebea0a05f6abddbbd087431f4a250373a97a0bda81c5c652fa15",
+    "backend/internal/modules/functions/deletion/accounting_integration_test.go": "32baffbbd6f56e9840c2f68b0ce3e8f4ee38c0e3f7aee8e8c17dbb007e175d5e",
+    "backend/internal/modules/functions/deletion/audit.go": "0c7e1cc69df555c335e1b02a5ac33542c8e7cd09bce35befefa54c41d8aab808",
+    "backend/internal/modules/functions/deletion/cleanup.go": "b0829e1d325c779ef2848432f0ccb44886d992ba5cf122a894383abd212c1a68",
+    "backend/internal/modules/functions/deletion/deletion_test.go": "e5dc03418012bede19e8949a145278adb27d38b664a9dceeaf492b6c93c76843",
+    "backend/internal/modules/functions/deletion/erase.go": "4e0f9abd2ec2dd05f39e113eb7064318a9674e20de5f2a51ee9ba8d858823983",
+    "backend/internal/modules/functions/deletion/models.go": "d10397b12417c416b434612d1cb725f4a23a667e3f7130750c5a9f2945aefc0b",
+    "backend/internal/modules/functions/deletion/store.go": "9990e97858c4669dcafa20a1a854532fe41b1c5b2af486ca9b6828ab6235bfde"
+  },
+  "verification": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/deletion",
+      "result": "PASS",
+      "cases": 7
+    },
+    {
+      "command": "go vet ./internal/modules/functions/deletion",
+      "result": "PASS"
+    }
+  ],
+  "independent_reviewer": null,
+  "limitations": [
+    "No HTTP registration",
+    "No actual sandbox drain or private erasure provider",
+    "No qualified charged-storage settlement hook",
+    "Queued cancellation and settlement worker integration pending",
+    "No Development/Staging verification",
+    "Synthetic proofs are not physical erasure evidence"
+  ],
+  "integration_checkpoint": "ledger-source-version-delete-v2",
+  "latest_verification": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/accounting ./internal/modules/functions/buildplane ./internal/modules/functions/deletion",
+      "result": "51 PASS, 1 historical reviewer assertion FAIL",
+      "failure": "deletion/review_test.go old deleted-object row expectation; reviewer adaptation pending"
+    },
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/deletion -run '^(TestDelete|TestTenant|TestCleanup|TestAudit|TestPending|TestPrivate|TestShared|TestNative|TestInvalid)'",
+      "result": "PASS",
+      "cases": 9
+    },
+    {
+      "command": "go vet ./internal/modules/functions/accounting ./internal/modules/functions/buildplane ./internal/modules/functions/deletion",
+      "result": "PASS"
+    }
+  ],
+  "integration_limits": [
+    "Independent integration review pending",
+    "Worker/execution integration separately owned",
+    "Operator qualified host/key/drain/function signer adapters absent",
+    "Actual local encrypted filesystem + PostgreSQL test uses synthetic authority hooks",
+    "No shared Development/Staging migration or runtime verification"
+  ]
+}

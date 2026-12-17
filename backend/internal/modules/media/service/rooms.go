@@ -5,7 +5,9 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"log/slog"
 	"superso.io/core/internal/modules/media/dto"
+	"superso.io/core/internal/modules/media/engine"
 	mediaerr "superso.io/core/internal/modules/media/errors"
 	"superso.io/core/internal/modules/media/model"
 	"superso.io/core/internal/modules/media/repository"
@@ -343,6 +345,20 @@ func (s *MediaServices) closeRoom(ctx context.Context, actor Actor, sess *model.
 	if err != nil {
 		return internal(err, "close breakout room")
 	}
+	lock := &s.recordingLocks[sess.ID[0]%64]
+	lock.Lock()
+	if rec := s.sfu.Recording(engine.RoomKey{SessionID: sess.ID, BreakoutID: roomID}); rec != nil {
+		rec.Pause(true)
+		copied := *sess
+		s.saving.Add(1)
+		go func() {
+			defer s.saving.Done()
+			if _, err := s.StopRoomRecording(context.Background(), &copied, roomID); err != nil {
+				slog.Error("breakout recording finalization", "error", err)
+			}
+		}()
+	}
+	lock.Unlock()
 	for _, pid := range members {
 		s.sfu.DisconnectParticipant(sess.ID, pid, "MEDIA_BREAKOUT_CLOSED", "breakout room closed")
 		s.emit(sess.ProjectID, sess.ID, EvBreakoutParticipantLeft, map[string]interface{}{"room_id": roomID, "participant_id": pid})
@@ -381,6 +397,12 @@ func (s *MediaServices) DeleteBreakoutRoom(ctx context.Context, actor Actor, ses
 	br, err := s.BreakoutRoom(ctx, sess.ID, roomID)
 	if err != nil {
 		return err
+	}
+	lock := &s.recordingLocks[sess.ID[0]%64]
+	lock.Lock()
+	defer lock.Unlock()
+	if s.sfu.Recording(engine.RoomKey{SessionID: sess.ID, BreakoutID: roomID}) != nil {
+		return mediaerr.New(mediaerr.CodeConflict, "stop breakout recording before deletion")
 	}
 	if len(br.ParticipantIDs) > 0 {
 		return mediaerr.New(mediaerr.CodeConflict, "breakout room has participants; close it first")

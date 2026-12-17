@@ -1,0 +1,9 @@
+# Install: /etc/systemd/system/superso-pg-backup-alert@.service
+[Unit]
+Description=Superso backup failure alert — %i
+
+[Service]
+Type=oneshot
+User=superso-backup
+EnvironmentFile=/etc/superso/backup-%i.env
+ExecStart=/usr/local/bin/superso-pg-backup.sh %i failed

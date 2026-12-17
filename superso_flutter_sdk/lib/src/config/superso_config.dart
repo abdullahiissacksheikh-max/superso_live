@@ -184,7 +184,7 @@ class SupersoConfig {
     String? accessToken,
     String? refreshToken,
     Map<String, String>? defaultHeaders,
-    Duration timeout = const Duration(seconds: 30),
+    this.timeout = const Duration(seconds: 30),
     this.retryPolicy = const RetryPolicy(),
     this.logger,
     this.allowUnversionedBaseUrl = false,
@@ -193,8 +193,7 @@ class SupersoConfig {
         _refreshToken = refreshToken,
         _defaultHeaders = Map<String, String>.of(
           defaultHeaders ?? const <String, String>{},
-        ),
-        timeout = timeout {
+        ) {
     if (baseUrl.trim().isEmpty) {
       throw const ConfigurationError(
         'Superso: `baseUrl` is required to initialize the SDK.',

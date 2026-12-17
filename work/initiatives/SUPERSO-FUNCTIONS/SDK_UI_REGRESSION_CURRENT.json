@@ -1,0 +1,31 @@
+{
+  "updated_at": "2026-12-11T22:47:53.635656+00:00",
+  "npm": {
+    "tests": 194,
+    "passed": 194,
+    "failed": 0,
+    "skipped": 0,
+    "log": ".run/functions/sdk-regression-wcpZMAmT/test.log",
+    "earlier_path_fixture_run": ".run/functions/sdk-regression-A05l6CQV/test.log",
+    "earlier_notes": "192pass2skip because isolated compiled output changed monorepo relative source paths; reran with owned equivalent layout/source symlinks, no package/test source change"
+  },
+  "flutter": {
+    "passed": 310,
+    "failed": 0,
+    "skipped": 0,
+    "log": ".run/functions/flutter-sdk-regression-current.jsonl"
+  },
+  "dashboard_component_tests": {
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "log": ".run/functions/dashboard-regression-current.log",
+    "scope": "React/jsdom with mocked service responses, not browser/stage E2E"
+  },
+  "release_published": false,
+  "actual_runtime_acceptance": false,
+  "limits": [
+    "Local candidate package/unit/interface regression only, no real microVM/source execution",
+    "Current SDK source integration with programmable workstream and shared nonproduction acceptance pending"
+  ]
+}

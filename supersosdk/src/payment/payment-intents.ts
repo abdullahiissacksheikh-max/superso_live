@@ -1,10 +1,12 @@
 import { HttpClient } from '../client/index.js';
+import { encodeSegment } from '../utils/url.js';
 import { withStripeErrors } from './errors.js';
 import { IStripePaymentIntentsModule } from './interfaces.js';
 import { CapturePaymentIntentRequest, PaymentIntentRequest } from './requests.js';
 import { normalizePaymentIntent, PaymentIntentBody } from './responses.js';
 import { CallOptions, PaymentIntent } from './types.js';
 import { validateCapturePaymentIntentRequest, validatePaymentIntentRequest } from './validators.js';
+import { orderWire, paymentRequestOptions } from './options.js';
 
 /**
  * PaymentIntentsModule — `payment.stripe.paymentIntents`
@@ -26,9 +28,10 @@ export class PaymentIntentsModule implements IStripePaymentIntentsModule {
     validatePaymentIntentRequest(request);
     return withStripeErrors('paymentIntent', async () => {
       const response = await this.client.post<PaymentIntentBody>(
-        '/v1/stripe/payment-intents',
+        '/stripe/payment-intents',
         {
           amount_minor: request.amountMinor,
+          order: orderWire(request.order),
           currency: request.currency,
           order_id: request.orderId,
           customer_id: request.customerId,
@@ -36,7 +39,7 @@ export class PaymentIntentsModule implements IStripePaymentIntentsModule {
           description: request.description,
           metadata: request.metadata,
         },
-        { signal: options?.signal }
+        paymentRequestOptions(options)
       );
       return normalizePaymentIntent(response.data);
     });
@@ -46,7 +49,7 @@ export class PaymentIntentsModule implements IStripePaymentIntentsModule {
   async get(piId: string, options?: CallOptions): Promise<PaymentIntent> {
     validateCapturePaymentIntentRequest(piId);
     return withStripeErrors('paymentIntent', async () => {
-      const response = await this.client.get<PaymentIntentBody>(`/v1/stripe/payment-intents/${encodeURIComponent(piId)}`, {
+      const response = await this.client.get<PaymentIntentBody>(`/stripe/payment-intents/${encodeSegment(piId)}`, {
         signal: options?.signal,
       });
       return normalizePaymentIntent(response.data);
@@ -58,9 +61,9 @@ export class PaymentIntentsModule implements IStripePaymentIntentsModule {
     validateCapturePaymentIntentRequest(piId, request);
     return withStripeErrors('capture', async () => {
       const response = await this.client.post<PaymentIntentBody>(
-        `/v1/stripe/payment-intents/${encodeURIComponent(piId)}/capture`,
+        `/stripe/payment-intents/${encodeSegment(piId)}/capture`,
         { amount_to_capture: request?.amountToCapture },
-        { signal: options?.signal }
+        paymentRequestOptions(options)
       );
       return normalizePaymentIntent(response.data);
     });
@@ -71,9 +74,9 @@ export class PaymentIntentsModule implements IStripePaymentIntentsModule {
     validateCapturePaymentIntentRequest(piId);
     return withStripeErrors('paymentIntent', async () => {
       const response = await this.client.post<PaymentIntentBody>(
-        `/v1/stripe/payment-intents/${encodeURIComponent(piId)}/cancel`,
+        `/stripe/payment-intents/${encodeSegment(piId)}/cancel`,
         undefined,
-        { signal: options?.signal }
+        paymentRequestOptions(options)
       );
       return normalizePaymentIntent(response.data);
     });

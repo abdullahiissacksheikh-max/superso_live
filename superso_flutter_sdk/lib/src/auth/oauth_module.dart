@@ -73,7 +73,7 @@ abstract final class Pkce {
 /// The SDK deliberately does not bundle a browser/deep-link dependency —
 /// `url_launcher` and `app_links` are application choices.
 abstract class OAuthModule {
-  /// Creates an OAuth helper bound to [client] for [providerPath].
+  /// Creates an OAuth helper bound to `client` for `providerPath`.
   ///
   /// [onSession] is called after [complete] stores a session.
   const OAuthModule(this._client, this.providerPath,

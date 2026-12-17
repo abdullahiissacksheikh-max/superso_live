@@ -541,7 +541,7 @@ class DatabaseQuery {
 @immutable
 class DatabaseDocumentReference {
   /// Creates a reference from its parts.
-  DatabaseDocumentReference(this.collection, this.docId)
+  const DatabaseDocumentReference(this.collection, this.docId)
       : path = '$collection/$docId';
 
   /// The collection path.

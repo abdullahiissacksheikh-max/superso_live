@@ -1,5 +1,7 @@
 
 
+> Current next actions: use [post-release live-provider verification](#live-provider-verification-still-open-after-release-34d0d57) and the [release registry](releases/RELEASE_REGISTRY.md). The earlier owner checkpoint below is preserved history; later verified-credential/publication records supersede its state. No live action is authorized by this document alone.
+
 ## Owner checkpoint, 2026-12-07 (supersedes the integration table above)
 | Provider | State in Development | What you do |
 |---|---|---|

@@ -1,0 +1,13 @@
+# M33 frontend filters independent review
+
+2026-12-12 — qa_recovery. **Scoped frontend review passed; no findings.** [Evidence](REVIEW-M33-HISTORY-FILTER-FRONTEND.json) retains exact hashes, reviewer fixture, counts and limits. All three frozen author hashes and five protected request-ID hashes matched before/after. No author source changed.
+
+The UI explicitly accepts UTC-Z strings, a labeled subset of backend RFC3339. Manual calendar/leap validation and fixed nine-digit comparison preserve exact nanoseconds without Date.parse rollover or millisecond truncation. Nonzero hyphenated UUIDs normalize lowercase. Invalid pairs/order/precision/ceiling overflow reject; no default window, maximum span or future rejection is introduced. The maximum safe timestamp matches the backend microsecond-ceiling boundary.
+
+Draft and applied values are separate. Valid Apply/Clear atomically changes the applied visit, making History use an absent cursor immediately; identical Apply also resets pagination. Clear preserves status; status changes retain applied deployment/time. Invalid drafts make no request and do not change the applied summary/page. Project/function/environment key changes remount inner state before any new-scope load, including A→B→A. Existing abort/generation guards prevent retired rows/errors/request IDs from returning.
+
+The existing executions service alone receives the new typed fields; actual in-memory Axios mapping preserves M33 path, precise strings and AbortSignal through the shared client. No owner SDK API or other endpoint is added. Local validation creates only a static local alert; it does not manufacture a diagnostic ID. An actual error for the unchanged applied query can remain separately visible. Applied range/deployment text and generic empty state remain truthful; no fake completion, copy control or focus change is added.
+
+Independent checks passed **78 mocked cases**: seven new author, six new reviewer,47 existing author,11 prior reviewer and seven request-ID display cases; zero failures/skips/cancellations. App TypeScript passed with original config and owned build-info output. Reviewer cases cover Date.parse independence and precision boundaries, actual service mapping, clear/late-error behavior, local diagnostic isolation, batched Apply/status cursor fencing and late A→B→A responses. Outputs are in `.run/functions/m33-history-ui-qa-_098lmjv`.
+
+These are mocked UI/client observations, not actual browser/backend M33 integration, shared-stage or complete UI09/theme/device/accessibility acceptance. No backend, SDK, canonical contract, browser/network/install or held oracle/fixture/delegation/worker-config operation ran. Root owns bounded-task integration; full platform/runtime/release gates remain open.

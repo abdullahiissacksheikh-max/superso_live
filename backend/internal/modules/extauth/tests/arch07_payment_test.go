@@ -52,17 +52,24 @@ type fakeCall struct {
 	Amount   string
 }
 
+// Synthetic provider records are bound to requests received by this server.
+// They are not a statement about any real provider's lookup capability.
+type fakeOriginal struct {
+	Reference, Transaction, Amount, Currency, State string
+}
+
 type fakeWaafi struct {
-	srv   *httptest.Server
-	mu    sync.Mutex
-	calls []fakeCall
-	seq   int64
+	srv       *httptest.Server
+	mu        sync.Mutex
+	calls     []fakeCall
+	seq       int64
+	originals map[string]fakeOriginal // merchant/reference, never shared across merchants
 	// override, keyed by merchant UID + "/" + service name.
 	hooks map[string]func(w http.ResponseWriter, params map[string]interface{}) bool
 }
 
 func newFakeWaafi() *fakeWaafi {
-	f := &fakeWaafi{hooks: map[string]func(http.ResponseWriter, map[string]interface{}) bool{}}
+	f := &fakeWaafi{hooks: map[string]func(http.ResponseWriter, map[string]interface{}) bool{}, originals: map[string]fakeOriginal{}}
 	f.srv = httptest.NewServer(http.HandlerFunc(f.serve))
 	return f
 }
@@ -84,17 +91,101 @@ func (f *fakeWaafi) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	f.mu.Lock()
 	f.calls = append(f.calls, fakeCall{Service: env.ServiceName, Merchant: merchant, Amount: amount})
+	if env.ServiceName == "API_PURCHASE" || env.ServiceName == "API_PREAUTHORIZE" || env.ServiceName == "HPP_PURCHASE" {
+		ti, _ := env.ServiceParams["transactionInfo"].(map[string]interface{})
+		reference, _ := ti["referenceId"].(string)
+		currency, _ := ti["currency"].(string)
+		f.seq++
+		f.originals[merchant+"/"+reference] = fakeOriginal{Reference: reference, Transaction: fmt.Sprintf("TX%06d", f.seq), Amount: amount, Currency: currency, State: "PENDING"}
+	}
 	hook := f.hooks[merchant+"/"+env.ServiceName]
 	f.mu.Unlock()
 	if hook != nil && hook(w, env.ServiceParams) {
 		return
 	}
-	n := atomic.AddInt64(&f.seq, 1)
-	params := map[string]interface{}{"transactionId": fmt.Sprintf("TX%06d", n), "state": "APPROVED"}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	switch env.ServiceName {
+	case "API_PURCHASE", "API_PREAUTHORIZE", "HPP_PURCHASE", "HPP_GETTRANINFO",
+		"API_REVERSAL", "API_PREAUTHORIZE_COMMIT", "API_PREAUTHORIZE_CANCEL", "HPP_REFUNDPURCHASE":
+	default:
+		writeWaafi(w, "5000", "unsupported synthetic service", map[string]interface{}{})
+		return
+	}
+	original, found := f.findOriginalLocked(merchant, env.ServiceParams)
+	if !found {
+		// An unsupported/unbound lookup cannot manufacture payment evidence.
+		writeWaafi(w, "5000", "synthetic original not found", map[string]interface{}{})
+		return
+	}
 	if env.ServiceName == "HPP_PURCHASE" {
-		params = map[string]interface{}{"hppUrl": "https://hpp.example.test/pay/" + fmt.Sprint(n), "orderId": fmt.Sprintf("ORD%06d", n)}
+		writeWaafi(w, "2001", "RCS_SUCCESS", map[string]interface{}{"hppUrl": "https://hpp.example.test/pay/" + original.Transaction, "orderId": "ORD-" + original.Transaction})
+		return // Creating a page leaves the original pending.
+	}
+	if env.ServiceName == "API_PURCHASE" || env.ServiceName == "API_PREAUTHORIZE" {
+		original.State = "APPROVED"
+		f.originals[merchant+"/"+original.Reference] = original
+	}
+	params := original.evidence()
+	if env.ServiceName != "API_PURCHASE" && env.ServiceName != "API_PREAUTHORIZE" && env.ServiceName != "HPP_GETTRANINFO" {
+		// Child operations have their own ID; their reference remains bound to
+		// the original. Refund evidence uses the actual requested child amount.
+		f.seq++
+		params["transactionId"] = fmt.Sprintf("CHILD%06d", f.seq)
+		params["state"] = "APPROVED"
+		if amount != "" {
+			params["amount"] = amount
+		}
 	}
 	writeWaafi(w, "2001", "RCS_SUCCESS", params)
+}
+
+func (o fakeOriginal) evidence() map[string]interface{} {
+	return map[string]interface{}{"referenceId": o.Reference, "transactionId": o.Transaction, "amount": o.Amount, "currency": o.Currency, "state": o.State}
+}
+
+// Caller holds mu. Both supplied identifiers must describe this merchant's
+// stored record; a lookup must not blindly echo its caller's identifiers.
+func (f *fakeWaafi) findOriginalLocked(merchant string, params map[string]interface{}) (fakeOriginal, bool) {
+	reference, _ := params["referenceId"].(string)
+	transaction, _ := params["transactionId"].(string)
+	if ti, ok := params["transactionInfo"].(map[string]interface{}); ok {
+		reference, _ = ti["referenceId"].(string)
+	}
+	for key, original := range f.originals {
+		if key != merchant+"/"+original.Reference || (reference == "" && transaction == "") {
+			continue
+		}
+		if (reference == "" || reference == original.Reference) && (transaction == "" || transaction == original.Transaction) {
+			return original, true
+		}
+	}
+	return fakeOriginal{}, false
+}
+
+// Explicit fixture settlement changes only an original already received by
+// the fake. Missing records are a fixture error, not fabricated success.
+func (f *fakeWaafi) settle(t *testing.T, merchant, reference, state string) map[string]interface{} {
+	t.Helper()
+	evidence, ok := f.settleOriginal(merchant, reference, state)
+	if !ok {
+		t.Fatal("invalid synthetic settlement or missing request-bound original")
+	}
+	return evidence
+}
+
+// HTTP handlers use the boolean result, never testing.Fatal from a server
+// goroutine, so a broken fixture returns a bounded failing HTTP response.
+func (f *fakeWaafi) settleOriginal(merchant, reference, state string) (map[string]interface{}, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	original, ok := f.originals[merchant+"/"+reference]
+	if !ok || (state != "APPROVED" && state != "PENDING" && state != "DECLINED") {
+		return nil, false
+	}
+	original.State = state
+	f.originals[merchant+"/"+reference] = original
+	return original.evidence(), true
 }
 
 func writeWaafi(w http.ResponseWriter, code, msg string, params map[string]interface{}) {
@@ -452,10 +543,16 @@ func TestARCH07Idempotency(t *testing.T) {
 	// In flight: the provider blocks until released.
 	release := make(chan struct{})
 	entered := make(chan struct{}, 1)
-	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, _ map[string]interface{}) bool {
+	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, params map[string]interface{}) bool {
 		entered <- struct{}{}
 		<-release
-		writeWaafi(w, "2001", "RCS_SUCCESS", map[string]interface{}{"transactionId": "TX-SLOW"})
+		ti := params["transactionInfo"].(map[string]interface{})
+		evidence, ok := p.fake.settleOriginal(pt.merchant, ti["referenceId"].(string), "APPROVED")
+		if !ok {
+			http.Error(w, "invalid synthetic settlement", http.StatusInternalServerError)
+			return true
+		}
+		writeWaafi(w, "2001", "RCS_SUCCESS", evidence)
 		return true
 	})
 	body2 := map[string]interface{}{"phone": phone(), "amount": 2, "reference_id": ref()}
@@ -471,7 +568,12 @@ func TestARCH07Idempotency(t *testing.T) {
 	}
 
 	// Declined → the same reference may be retried and reaches the provider.
-	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, _ map[string]interface{}) bool {
+	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, params map[string]interface{}) bool {
+		ti := params["transactionInfo"].(map[string]interface{})
+		if _, ok := p.fake.settleOriginal(pt.merchant, ti["referenceId"].(string), "DECLINED"); !ok {
+			http.Error(w, "invalid synthetic decline", http.StatusInternalServerError)
+			return true
+		}
 		writeWaafi(w, "5009", "declined", map[string]interface{}{})
 		return true
 	})
@@ -482,6 +584,73 @@ func TestARCH07Idempotency(t *testing.T) {
 	p.fake.hook(pt.merchant, "API_PURCHASE", nil)
 	if r := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body3, hdr(pt.Key, "")); r.Status != 200 || r.data()["idempotent_replay"] == true {
 		t.Errorf("retry after decline: %d %s", r.Status, r.Raw)
+	}
+}
+
+// A success envelope cannot release the reservation without complete matching
+// direct-payment evidence. These responses intentionally violate the fake's
+// trusted request-bound record, rather than weakening production validation.
+func TestARCH07IncompleteProviderEvidenceKeepsReservation(t *testing.T) {
+	p := getPayEnv(t)
+	for _, tc := range []struct {
+		name   string
+		mutate func(map[string]interface{})
+	}{
+		{"missing reference", func(e map[string]interface{}) { delete(e, "referenceId") }},
+		{"foreign reference", func(e map[string]interface{}) { e["referenceId"] = "foreign-reference" }},
+		{"missing amount", func(e map[string]interface{}) { delete(e, "amount") }},
+		{"wrong amount", func(e map[string]interface{}) { e["amount"] = "999.00" }},
+		{"missing transaction", func(e map[string]interface{}) { delete(e, "transactionId") }},
+		{"contradictory currency", func(e map[string]interface{}) { e["currency"] = "EUR" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pt := newPayTenant(t, p)
+			reference := ref()
+			incomplete := func(w http.ResponseWriter, _ map[string]interface{}) bool {
+				evidence, ok := p.fake.settleOriginal(pt.merchant, reference, "APPROVED")
+				if !ok {
+					http.Error(w, "invalid synthetic settlement", http.StatusInternalServerError)
+					return true
+				}
+				tc.mutate(evidence)
+				writeWaafi(w, "2001", "RCS_SUCCESS", evidence)
+				return true
+			}
+			p.fake.hook(pt.merchant, "API_PURCHASE", incomplete)
+			p.fake.hook(pt.merchant, "HPP_GETTRANINFO", incomplete)
+			defer p.fake.hook(pt.merchant, "API_PURCHASE", nil)
+			defer p.fake.hook(pt.merchant, "HPP_GETTRANINFO", nil)
+			body := map[string]interface{}{"phone": phone(), "amount": 4, "reference_id": reference}
+			first := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body, hdr(pt.Key, ""))
+			if first.Status != 200 || dataStr(first, "status") != "unknown" {
+				t.Fatalf("incomplete evidence: status %d outcome %s", first.Status, dataStr(first, "status"))
+			}
+			if status := txStatus(t, p.env, pt.ProjectID, "reference_id = $2 AND operation = 'purchase'", reference); status != "unknown" {
+				t.Fatalf("incomplete evidence persisted outcome %s", status)
+			}
+			// Exercise reconciliation of an old synthetic reservation without
+			// waiting or changing the real grace/clock/charge limiter. This does
+			// not prove the live 15-second boundary.
+			mustExec(t, p.env, `UPDATE payment_transactions SET created_at = NOW() - INTERVAL '1 minute' WHERE project_id = $1 AND reference_id = $2`, pt.ProjectID, reference)
+			if replay := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body, hdr(pt.Key, "")); replay.Status != http.StatusConflict || replay.errCode() != "IN_PROGRESS" {
+				t.Errorf("unresolved reservation released: status %d code %s", replay.Status, replay.errCode())
+			}
+			if n := p.fake.count(pt.merchant, "API_PURCHASE"); n != 1 {
+				t.Errorf("incomplete evidence caused %d charge attempts, want 1", n)
+			}
+			// The provider really has an approved record. Once the lookup
+			// exposes its complete matching evidence, reconciliation must
+			// resolve it without charging again.
+			p.fake.hook(pt.merchant, "HPP_GETTRANINFO", nil)
+			stored := p.fake.settle(t, pt.merchant, reference, "APPROVED")
+			resolved := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body, hdr(pt.Key, ""))
+			if resolved.Status != 200 || dataStr(resolved, "status") != "approved" || resolved.data()["idempotent_replay"] != true || dataStr(resolved, "transaction_id") != stored["transactionId"] {
+				t.Errorf("complete matching lookup failed to resolve replay: status %d outcome %s", resolved.Status, dataStr(resolved, "status"))
+			}
+			if n := p.fake.count(pt.merchant, "API_PURCHASE"); n != 1 {
+				t.Errorf("matching lookup caused %d charge attempts, want 1", n)
+			}
+		})
 	}
 }
 
@@ -519,13 +688,14 @@ func TestARCH07UnknownOutcome(t *testing.T) {
 	if r := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body, hdr(pt.Key, "")); r.Status != http.StatusConflict {
 		t.Errorf("lookup without state: want 409, got %d %s", r.Status, r.Raw)
 	}
-	// An explicit APPROVED state resolves it: the stored result is replayed.
+	// Complete matching evidence resolves it: the stored result is replayed.
+	settled := p.fake.settle(t, pt.merchant, reference, "APPROVED")
 	p.fake.hook(pt.merchant, "HPP_GETTRANINFO", func(w http.ResponseWriter, _ map[string]interface{}) bool {
-		writeWaafi(w, "2001", "RCS_SUCCESS", map[string]interface{}{"state": "APPROVED", "transactionId": "TX-RECONCILED"})
+		writeWaafi(w, "2001", "RCS_SUCCESS", settled)
 		return true
 	})
 	r := call(t, p.env, http.MethodPost, "/v1/payment/purchase", body, hdr(pt.Key, ""))
-	if r.Status != 200 || r.data()["idempotent_replay"] != true || dataStr(r, "transaction_id") != "TX-RECONCILED" {
+	if r.Status != 200 || r.data()["idempotent_replay"] != true || dataStr(r, "transaction_id") != settled["transactionId"] {
 		t.Errorf("reconciled replay: %d %s", r.Status, r.Raw)
 	}
 	if n := p.fake.count(pt.merchant, "API_PURCHASE") - charges; n != 0 {
@@ -537,7 +707,12 @@ func TestARCH07UnknownOutcome(t *testing.T) {
 	// the declined first attempt, so it must not release the unknown second.
 	ref2 := ref()
 	body2 := map[string]interface{}{"phone": phone(), "amount": 4, "reference_id": ref2}
-	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, _ map[string]interface{}) bool {
+	p.fake.hook(pt.merchant, "API_PURCHASE", func(w http.ResponseWriter, params map[string]interface{}) bool {
+		ti := params["transactionInfo"].(map[string]interface{})
+		if _, ok := p.fake.settleOriginal(pt.merchant, ti["referenceId"].(string), "DECLINED"); !ok {
+			http.Error(w, "invalid synthetic decline", http.StatusInternalServerError)
+			return true
+		}
 		writeWaafi(w, "5009", "declined", map[string]interface{}{})
 		return true
 	})
@@ -736,8 +911,9 @@ func TestARCH07HPPSessionIsPendingUntilPaid(t *testing.T) {
 	if r := refund(); r.Status != http.StatusConflict || r.errCode() != "INVALID_TRANSACTION_STATE" {
 		t.Errorf("refund of an unpaid session: want 409, got %d %s", r.Status, r.Raw)
 	}
+	paid := p.fake.settle(t, pt.merchant, reference, "APPROVED")
 	p.fake.hook(pt.merchant, "HPP_GETTRANINFO", func(w http.ResponseWriter, _ map[string]interface{}) bool {
-		writeWaafi(w, "2001", "RCS_SUCCESS", map[string]interface{}{"state": "APPROVED", "transactionId": "TX-HPP-PAID"})
+		writeWaafi(w, "2001", "RCS_SUCCESS", paid)
 		return true
 	})
 	if r := refund(); r.Status != 200 {

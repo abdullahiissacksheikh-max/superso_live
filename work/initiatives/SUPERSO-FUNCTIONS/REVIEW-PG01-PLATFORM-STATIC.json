@@ -1,0 +1,19 @@
+{
+  "decision": "SCOPED_STATIC_PASS",
+  "reviewer": "result_delivery",
+  "author": "qa_recovery",
+  "source_sha256": {
+    "backend/internal/modules/functions/migrations/testutil/cluster.go": "641b64d6a4f7a70027ae57099d986ab9351e5ffca063d51a0a89efec2db7f9c3",
+    "backend/internal/modules/functions/migrations/testutil/ownership_ledger_test.go": "57a14554d4347b23ed0a03756ab8b7803da97fd93765a66f7a018bdbf97e0450",
+    "backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go": "345db5759df19756b5c1c95a31b660211364af237f8103c2d03aecde25698a9d",
+    "backend/internal/modules/functions/migrations/testutil/process_unsupported.go": "2b6aaef8c81f1aef1eb128af7f0b8d996118ab2228902cd22f937fd6ded0d24b",
+    ".run/functions/pg-ledger-author-dryi7ygg/frozen-source.json": "84f711b27ecd6198cebf64a4aedb2b2b112049e4383fbb1d501c9e980523b962",
+    ".run/functions/pg-ledger-author-dryi7ygg/PG01_PROVIDER_CONTRACT.md": "00fe5fede29ff65ec9fd417029b64680e4bb028f40dfe3dcf45fc59bab4a9aa1"
+  },
+  "findings": [],
+  "pure_methods_authored_NOTRUN": 20,
+  "Go_C_OS_PG_provider_execution": false,
+  "held_reads_recovery": false,
+  "platform_or_fixture_runtime_qualification": false,
+  "report_sha256": "6b01ddac64a08f3eb5cc9407ff6be5d3c43e29964b083530c02f3f84d74aa86b"
+}

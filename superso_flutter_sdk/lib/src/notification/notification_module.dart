@@ -17,30 +17,30 @@ class NotificationError extends SupersoError {
   /// Creates a notification error.
   const NotificationError(
     String message, {
-    int? status,
-    String? code,
-    Object? details,
-  }) : super(message: message, status: status, code: code, details: details);
+    super.status,
+    super.code,
+    super.details,
+  }) : super(message: message);
 }
 
 /// A delivery provider is missing, disabled, or misconfigured.
 class ProviderError extends NotificationError {
   /// Creates a provider error.
   const ProviderError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'PROVIDER_ERROR', details: details);
+  ]) : super(status: status, code: 'PROVIDER_ERROR', details: details);
 }
 
 /// A template could not be found or rendered.
 class TemplateError extends NotificationError {
   /// Creates a template error.
   const TemplateError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'TEMPLATE_ERROR', details: details);
+  ]) : super(status: status, code: 'TEMPLATE_ERROR', details: details);
 }
 
 /// An event operation failed — event not found, a mapped template slug
@@ -50,10 +50,10 @@ class TemplateError extends NotificationError {
 class EventError extends NotificationError {
   /// Creates an event error.
   const EventError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'EVENT_ERROR', details: details);
+  ]) : super(status: status, code: 'EVENT_ERROR', details: details);
 }
 
 /// Wraps a Notification call, normalizing failures into this hierarchy.
@@ -106,7 +106,7 @@ Future<T> withNotificationErrors<T>(Future<T> Function() operation) async {
 ///
 /// Exposed at `superso.notification.inbox`.
 class InboxModule {
-  /// Creates an inbox module bound to [client].
+  /// Creates an inbox module bound to `client`.
   const InboxModule(this._client);
 
   final SupersoHttpClient _client;
@@ -376,7 +376,7 @@ class InboxModule {
 ///
 /// Exposed at `superso.notification.templates`.
 class TemplatesModule {
-  /// Creates a templates module bound to [client].
+  /// Creates a templates module bound to `client`.
   const TemplatesModule(this._client);
 
   final SupersoHttpClient _client;
@@ -501,7 +501,7 @@ class TemplatesModule {
 /// [NotificationModule.trigger] requires at least one mapping to exist, and
 /// throws an [EventError] (HTTP 422, `event_no_templates`) if none do.
 ///
-/// Not exposed as `superso.notification.events` — mirroring how [trigger],
+/// Not exposed as `superso.notification.events` — mirroring how `trigger`,
 /// [NotificationModule.send], and [NotificationModule.broadcast] are flat
 /// top-level methods rather than submodule properties, every method here is
 /// re-exposed as a flat, Event-suffixed method on [NotificationModule]
@@ -509,7 +509,7 @@ class TemplatesModule {
 /// documented SDK surface — matching the JS SDK's `NotificationEventsModule`
 /// exactly.
 class EventsModule {
-  /// Creates an events module bound to [client].
+  /// Creates an events module bound to `client`.
   const EventsModule(this._client);
 
   final SupersoHttpClient _client;
@@ -740,7 +740,7 @@ class EventsModule {
 ///
 /// Exposed at `superso.notification.schedules`.
 class SchedulesModule {
-  /// Creates a schedules module bound to [client].
+  /// Creates a schedules module bound to `client`.
   const SchedulesModule(this._client);
 
   final SupersoHttpClient _client;
@@ -878,7 +878,7 @@ class SchedulesModule {
 ///
 /// Exposed at `superso.notification.queue`.
 class QueueModule {
-  /// Creates a queue module bound to [client].
+  /// Creates a queue module bound to `client`.
   const QueueModule(this._client);
 
   final SupersoHttpClient _client;
@@ -986,7 +986,7 @@ class QueueModule {
 ///
 /// Exposed at `superso.notification.devices`.
 class DevicesModule {
-  /// Creates a devices module bound to [client].
+  /// Creates a devices module bound to `client`.
   const DevicesModule(this._client);
 
   final SupersoHttpClient _client;
@@ -1099,7 +1099,7 @@ class DevicesModule {
 ///
 /// Exposed at `superso.notification.preferences`.
 class PreferencesModule {
-  /// Creates a preferences module bound to [client].
+  /// Creates a preferences module bound to `client`.
   const PreferencesModule(this._client);
 
   final SupersoHttpClient _client;
@@ -1367,7 +1367,7 @@ class PreferencesModule {
 ///
 /// Exposed at `superso.notification.channels`.
 class NotificationChannelsModule {
-  /// Creates a channels module bound to [client].
+  /// Creates a channels module bound to `client`.
   const NotificationChannelsModule(this._client);
 
   final SupersoHttpClient _client;
@@ -1404,7 +1404,7 @@ class NotificationChannelsModule {
 ///
 /// Exposed at `superso.notification.providers`.
 class ProvidersModule {
-  /// Creates a providers module bound to [client].
+  /// Creates a providers module bound to `client`.
   const ProvidersModule(this._client);
 
   final SupersoHttpClient _client;

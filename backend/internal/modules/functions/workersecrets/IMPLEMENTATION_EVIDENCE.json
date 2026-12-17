@@ -1,0 +1,80 @@
+{
+  "task": "W11-assigned-secret-versions",
+  "status": "approval",
+  "owner": "result_delivery",
+  "ownership": [
+    "workersecrets/**",
+    "workerapi/secrets_http.go",
+    "workerapi/secrets_http_test.go"
+  ],
+  "scope": "Private execution-supervisor-only lease-bound pinned secret resolution using existing dedicated AEAD format; no new key source/auth/client or public secret endpoint.",
+  "acceptance": [
+    "Canonical LeaseProof -> SecretMaterial exact fields",
+    "Original current native peer/execution lease/epoch/pinned configuration only",
+    "Mandatory retained dedicated keys and qualified release policy; fail closed",
+    "Exact project/environment/config/secret/version/ref-name ancestry and pre/post revocation/clock/same-TX mutation guards",
+    "20 refs,16KiB each,64KiB aggregate; output only named pinned version values base64",
+    "Real SQL and management-compatible cipher tests; independent review open"
+  ],
+  "dependencies": [
+    "workerengine.WithObjectAuthority and same-DB pool",
+    "security.OpenSecret + management.DedicatedKeys envelope format",
+    "Retained dedicated current keys and independently qualified W11 release policy",
+    "Root private registry registration after review"
+  ],
+  "verification": {
+    "command": "go test -race -json -count=1 ./internal/modules/functions/workersecrets ./internal/modules/functions/workerapi",
+    "passed_test_and_subtest_count": 114,
+    "fail_count": 0,
+    "skip_count": 0,
+    "by_package": {
+      "superso.io/core/internal/modules/functions/workerapi": 87,
+      "superso.io/core/internal/modules/functions/workersecrets": 27
+    },
+    "new_private_secret_http_cases": 19,
+    "log": ".run/functions/assigned-secrets-author.jsonl",
+    "vet": "go vet ./internal/modules/functions/workersecrets ./internal/modules/functions/workerapi: PASS"
+  },
+  "limits": [
+    "No production,Infisical,provider or guest execution",
+    "Previous unidentified content-display restriction unresolved; no reproduction/reconstruction/bypass/retry"
+  ],
+  "design": "Canonical private LeaseProof -> SecretMaterial only. Same native Engine/DB, child one-second control context, dedicated current W11 Authority mandatory even empty references. Exact current native execution peer/lease/attempt/epoch/actor/config refs and bounded management-compatible dedicated AEAD; unchanged pre/post envelopes, aliases, configuration/grants and logical quota policy. No new auth/client/key source or public secret route.",
+  "updated_at": "2026-12-12T05:36:52.253477+00:00",
+  "name_binding": "Secret refs use validated configured aliases; vault display name does not replace immutable secret UUID/version or ref name. Existing active/latest version pointer is not consulted.",
+  "key_boundary": "Keys reuses logpolicy.Keys retained-current dedicated-key interface only. Authority is explicitly W11 release qualification; capture policy is not auto-substituted. All key buffers and DEKs are cleared; no key/cipher metadata in Material.",
+  "root_registration": "After independent review, add Secrets workersecrets.Service to workerapi.Options and registerSecrets(mux,o.Registry,o.Secrets) under existing central private mTLS/registry/durable rate guard.",
+  "reviewer": "Root to assign independent nonauthor reviewer",
+  "source_sha256": {
+    "backend/internal/modules/functions/workersecrets/contracts.go": "f6810ac4fb8d8dabba7a6d94ffb50062c600db82e7ada021377d66ea6e5dab51",
+    "backend/internal/modules/functions/workersecrets/store.go": "e93ac991fb3f961e158415c3fa3bc6ffb99b9cc032ea0eb060ef2535769f0da8",
+    "backend/internal/modules/functions/workersecrets/store_test.go": "2c44d42ff2871b843ee42f6c266af0bb2e0f49e08341e17ddd5b7c25e28750a6",
+    "backend/internal/modules/functions/workersecrets/README.md": "948add66f76d8a651c899e3b1b66c06111c7cbcbef1dd6eec9d47e7a0c3b217e",
+    "backend/internal/modules/functions/workerapi/secrets_http.go": "6004835448096d04fe4cd9c04c2c4f3e7cd0a48efe5777937a0be9ffba8bd1b8",
+    "backend/internal/modules/functions/workerapi/secrets_http_test.go": "6606170c515a1e73b4e0b56bd0d7ed06cb5b88cebc0e5a6def6f69a92cd1c2c5"
+  },
+  "boundaries": [
+    "Real management-compatible dedicated AEAD and actual native Claim/same-transaction SQL authority exercised",
+    "Host/runtime/dedicated key custody and W11 qualification policy explicitly simulated",
+    "Native current owner and application key/subject SQL checks covered; no user JWT sign-in or actual worker/guest execution",
+    "No production/shared stage,provider,Infisical,host credential,tenant-source or guest operation",
+    "Root private Options/route assembly and independent review remain open",
+    "No complete W11 runtime/platform/release acceptance claim"
+  ],
+  "corrections": [
+    {
+      "finding": "WS01: unknown native original actor reached release",
+      "historical_source_sha256": "a09cbeda4033d06fc1aaab78c86b0bfd57e200bc0f5cdfc51f84d166ce111473",
+      "corrected_source_sha256": "e93ac991fb3f961e158415c3fa3bc6ffb99b9cc032ea0eb060ef2535769f0da8",
+      "change": "Deny all nonowner/nonapplication before Authority or Keys until actual native trigger/delivery ancestry exists",
+      "narrow_verification": {
+        "log": ".run/functions/assigned-secrets-WS01-author.jsonl",
+        "pass": 3,
+        "fail": 0,
+        "skip": 0,
+        "vet": "PASS"
+      },
+      "independent_review": "QA unchanged regression and full scope review pending"
+    }
+  ]
+}

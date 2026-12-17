@@ -1,0 +1,41 @@
+{
+  "updated_at": "2026-12-11T19:17:03.553249+00:00",
+  "reviewer": "root; independent of accounting implementation author",
+  "status": "passed-scoped-local-review",
+  "scope": "Accounting primitives and migration004 only; native source/worker/deletion integrations remain pending",
+  "findings": [
+    {
+      "id": "AC01",
+      "status": "corrected",
+      "issue": "A charged deleted object was accepted by the shared-charge fast path. Reviewer fixture reproduced nil success; author moved lifecycle rejection before the fast path.",
+      "reviewer_fixture": "accounting/review_test.go"
+    }
+  ],
+  "checks": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/accounting ./internal/modules/functions/migrations",
+      "result": "pass",
+      "tests": 21
+    },
+    {
+      "command": "go vet ./internal/modules/functions/accounting ./internal/modules/functions/migrations",
+      "result": "pass"
+    }
+  ],
+  "limits": [
+    "No real erasure or native ReservationValidator adapter is approved. Positive proof callbacks are explicit fixtures.",
+    "Existing writers remain legacy unknown until coordinated ledger integration.",
+    "Same-content fresh-ID reuse is proven for the standalone ledger; full M05/M09 lifecycle is not yet verified.",
+    "Snapshots over 10000 objects require further bounded reconciliation/cleanup design."
+  ],
+  "sha256": {
+    "backend/internal/modules/functions/accounting/reservation.go": "f3a89d631f948dd7f26944f58499beccce04a27cc3f3deae8194f72ee2dc7020",
+    "backend/internal/modules/functions/accounting/model.go": "1dc0f80a09bd3db9fe350a7f114e2302f7a4b307340ef37c00e7f2f464ccfcfd",
+    "backend/internal/modules/functions/accounting/accounting_test.go": "797eb9bf182b8a8f94172c78cddbecf3dfd6c07ecdfce439258d94193faf88aa",
+    "backend/internal/modules/functions/accounting/review_test.go": "a5f5d13d5a7ea6d76927a2d928d716f4a16ca1104d72f04ca713c83a1a61cfde",
+    "backend/internal/modules/functions/accounting/reconcile.go": "b78e654c45bb85ed1c2c90bab238f84276bb73c3213536911094d644db4af920",
+    "backend/internal/modules/functions/accounting/erasure.go": "b99af62867e64266a730f58a8e32ad826cce17d1d9c6474ace539581806fcd11",
+    "backend/internal/modules/functions/accounting/sql.go": "00af6a92f5f15e258804297590095eda275335fc86c400fd48d7f1eef9383e72",
+    "backend/internal/modules/functions/migrations/004_object_storage_accounting.sql": "a036992ba248808290145e4dfa76ad18e2b1d94e4f21220e7be1b661a99e2b2f"
+  }
+}

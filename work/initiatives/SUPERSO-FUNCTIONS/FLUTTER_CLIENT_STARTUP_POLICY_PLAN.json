@@ -1,0 +1,60 @@
+{
+  "task": "IMP11-FLUTTER-CLIENT-STARTUP-POLICY-PLAN",
+  "status": "approval; read-only policy plan, execution not qualified",
+  "root": "/opt/homebrew/share/flutter",
+  "source_sha256": {
+    "bin/flutter": "ebf74cfdcd1cb57787c6cef8e6a8dfc1deeb26e6e5e034538bda16a184160c97",
+    "bin/dart": "94e19259021f4bd9d9a7d620b9bf7f31d7825e18f02022f162005a69ea986626",
+    "bin/internal/shared.sh": "12895f56967e093cf506c7e5e826726fbf57249b1c9c2ec4f06898f96f62d6ee",
+    "bin/internal/update_engine_version.sh": "dc54e3a38437b9f3a6f0a5a9f0521d07c26da7d0f7bba8dc06ffbe092672126c",
+    "packages/flutter_tools/lib/src/base/config.dart": "307ce29f4353b1266aeac395363db11466792ed27206ffe0dda778f81c132367",
+    "packages/flutter_tools/lib/src/reporting/unified_analytics.dart": "802f96a0a596124a30b6506ae07a5d04720cb1594428c4369038f7c515a3dc81",
+    "packages/flutter_tools/lib/src/context_runner.dart": "5f6f94fc2f0d35fa948a38775f112857b77c7227ab1d024c045989cfe276cde6",
+    "packages/flutter_tools/lib/src/runner/flutter_command.dart": "89639bdf738ec0cb04e6e31f2ea280974c9b2249f0b2d73ba27fbfb623d9dd01",
+    "packages/flutter_tools/lib/src/runner/flutter_command_runner.dart": "b071ae7d9cfc9590af70531da9c6e2fa42eaf4d7e7b3fe95227521dc4eeb71fd",
+    "packages/flutter_tools/lib/src/cache.dart": "ac513df431c337aff86b2c6b724fbd13d16b29c6dfbf65fec79072325a79559b",
+    "packages/flutter_tools/lib/src/flutter_cache.dart": "b35386b9be40889e22b40742f8eb1b72fb0edfaaf65ac1c0b160d1a8f98f04fc",
+    "packages/flutter_tools/lib/src/test/runner.dart": "be29b0820954e40e2bff07f40f840179836572cedabfe9086bf67030039e47c3",
+    "packages/flutter_tools/lib/src/test/flutter_platform.dart": "d6b6837c17b760171953a202d749886c91f250a8b5abad102a5e3284e50a47d1",
+    "packages/flutter_tools/lib/src/test/flutter_tester_device.dart": "dbcb66b3cabeb9a953efc5312c0c3038de829e1dce4066bb3e23975bf833a23c"
+  },
+  "facts": [
+    "bin/flutter and bin/dart follow launcher symlinks and derive FLUTTER_ROOT from resolved launcher path; symlinking launchers into owned output does not relocate mutable state.",
+    "shared.sh sources optional bootstrap before cache checks; current bootstrap path is_file false. Root must recheck in future snapshot, not create a bootstrap.",
+    "upgrade_flutter always mkdir cache and executes update_engine_version before snapshot freshness test; update script writes/truncates engine.stamp and engine.realm even on apparently warm startup.",
+    "Stale/missing snapshot/stamp/compilekey or pubspec newer than lock takes normal upgrade lock; branch may invoke update_dart_sdk, delete versions, create .dartignore, pub upgrade retry loop, touch pubspec.lock and rebuild/move snapshots. No-pub is not consulted there.",
+    "Dart Fluttertool runner opens bin/cache/lockfile for write and acquires lock, runs informative updateAll and ensureVersionFile before command dispatch. Normal percommand universal/required artifact updates precede project pub get.",
+    "--no-pub gates command-level project pub.get and platform-tool regeneration, not shell/bootstrap/cache/tool dependencies. --no-version-check addresses optional freshness checks only.",
+    "Config source on macOS first probes HOME/.flutter_settings and uses it if present, before XDG_CONFIG_HOME; Config constructor creates parent and reads JSON, may delete invalid unmanaged JSON. No user file was inspected.",
+    "FLUTTER_SUPPRESS_ANALYTICS=true makes getAnalytics return NoOp before Analytics constructor, but context_runner evaluates globals.config argument first; not a proof of no legacy preference access. Do not use disable-analytics configuration mutation.",
+    "Flutter tests normally bind ephemeral loopback IPv4/IPv6 WebSocket for engine communication even with VM service disabled. Optional DDS/VM service are distinct additional IPC paths requiring explicit policy.",
+    "Canonical cache darwin-x64/flutter_tester exists regular60841472B. FlutterSdk cache code intentionally uses darwin-x64 destination for macOS while selecting darwin-$arch archive; directory name does not prove machine architecture. No binary/header/runtime was loaded."
+  ],
+  "known_tester_metadata": {
+    "path": "/opt/homebrew/share/flutter/bin/cache/artifacts/engine/darwin-x64/flutter_tester",
+    "regular": true,
+    "symlink": false,
+    "bytes": 60841472,
+    "architecture": "UNVERIFIED; directory naming is not binary architecture",
+    "launch": "NOT_PERFORMED"
+  },
+  "remaining_decisions": [
+    "Root independent source/policy review; current installed-root command startup is not read-only and not released.",
+    "Approve finite canonical-tool clone/mirror manifest and write policy for a new owned root; preserve regular canonical launchers/normal locks and truthful source/cache metadata. No copies now, no symlink-to-original launcher, no stamp fabrication/direct snapshot/skip-lock/reentrant env workaround.",
+    "Qualify original tool Git/version/cache freshness using explicitly released installed metadata only; Git reads must not access ambient user/system config. Proposed GIT_CONFIG_NOSYSTEM=1/GIT_CONFIG_GLOBAL=/dev/null require exact root release, not git config mutations.",
+    "Freeze complete relevant offline tool/artifact/package dependency closure and legitimate URI relocation before clone. Current package_config dependency roots were not read; no automatic global pub-cache/Home fallback or unapproved copy.",
+    "Actual HOME remains unchanged; owned TMPDIR/PUB_CACHE/XDG_CONFIG_HOME may scope supported state but XDG alone cannot defeat legacy HOME preference precedence. Before startup root must approve a filesystem privacy policy excluding legacy/user config reads/writes and installed-root writes; qualify its behavior separately. If canonical startup still requires disallowed access, stop for explicit owner policy decision; no reading/deleting/renaming settings.",
+    "Profile must deny outbound network and constrain writes to owned tool/app/cache/logs. Functional flutter-test IPC needs separate explicit narrow loopback policy; blanket deny-network is not assumed compatible and must not be silently relaxed after failure.",
+    "Only after policy/tool clone review and explicit qualification release may canonical launcher be invoked with normal locking and canonical no-version-check/suppress-analytics/no-pub options as applicable. Missing bootstrap/cache/dependency/engine triggers stop; no install/pub/doctor/update/fallback/retry.",
+    "Root then separately releases exact SDK artifact/source/client checks and owned fixture. Client Flutter tester qualification is not server Dart/tenant/Firecracker/host/browser/platform/stage acceptance."
+  ],
+  "not_performed": [
+    "Flutter/Dart/version/help/doctor/pub/analyze/test/probe or any binary launch",
+    "network/provider/browser/IPC startup",
+    "copy/cachewrite/stamp or config modification",
+    "user prefs/analyticsID/gitconfig/credentials/global dependency cache/oldproject read",
+    "direct snapshot/skip-lock/held Media/oracle/Auth/Metricdoc or other restricted recovery"
+  ],
+  "inspection_limits": "Only specified installed public tool source and canonical cache directory names/advertised artifact regularity. Version3.38.5/Dart3.10.4 remain parent recorded cache metadata, not a new executable version result. No new environment, OS-policy, Git, dependency-resolution or tool qualification was performed.",
+  "independent_reviewer": "root pending"
+}

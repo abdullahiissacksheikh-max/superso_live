@@ -11,6 +11,8 @@
 //	POST   /v1/storage/files/upload                     — upload file (multipart, write key)
 //	GET    /v1/storage/files/:fileId                    — get file metadata (read key)
 //	DELETE /v1/storage/files/:fileId                    — delete file (write key)
+//	POST   /v1/storage/files/:fileId/tokens             — create access token (storage.manage)
+//	GET    /v1/storage/files/download?token=…           — redeem access token (no key)
 //	POST   /v1/storage/uploads                          — initiate chunked upload (write key)
 //	GET    /v1/storage/uploads/:uploadId                — get upload session status (read key)
 //
@@ -59,10 +61,18 @@ func RegisterSDKStorageRoutes(
 
 	// Files — literal routes must come before :fileId param routes
 	s.Post("/files/upload", writeKey(), user, write, h.UploadFile)
+	// The access token is the credential: no API key, so the URL can be shared.
+	s.Get("/files/download", h.DownloadByToken)
 	s.Get("/files/:fileId", readKey(), h.GetFile)
+	// A token grants read access to any file it names, and SDK uploads record no
+	// owner, so minting one is a management action, not an ordinary write.
+	s.Post("/files/:fileId/tokens", writeKey(), user, manage, h.CreateFileToken)
 	s.Delete("/files/:fileId", writeKey(), user, write, h.DeleteFile)
 
 	// Chunked uploads
 	s.Post("/uploads", writeKey(), user, write, h.InitiateUpload)
-	s.Get("/uploads/:uploadId", readKey(), h.GetUpload)
+	s.Get("/uploads/:uploadId", readKey(), user, h.Upload(storageservice.UploadStatus))
+	s.Put("/uploads/:uploadId/parts/:index", writeKey(), user, write, h.Upload(storageservice.UploadPart))
+	s.Post("/uploads/:uploadId/complete", writeKey(), user, write, h.Upload(storageservice.UploadComplete))
+	s.Delete("/uploads/:uploadId", writeKey(), user, write, h.Upload(storageservice.UploadAbort))
 }

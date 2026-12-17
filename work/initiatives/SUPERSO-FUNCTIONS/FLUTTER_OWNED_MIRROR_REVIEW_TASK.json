@@ -1,0 +1,34 @@
+{
+  "id": "REVIEW-FLUTTER-OWNED-MIRROR",
+  "status": "approval",
+  "scope": [
+    "Inert mirror helper independent synthetic review only",
+    "NEW reviewer fixture/report/task"
+  ],
+  "excluded": [
+    "Real manifest dryrun/copy",
+    "Installed tool/source process",
+    "Held metadata CLI/DG10/appTS"
+  ],
+  "acceptance": [
+    "Source allowlist and filesystem lifecycle review",
+    "Existing16 plus independent synthetic cases",
+    "Report author findings without production edits"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:19:50.577661+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:19:50.577661+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:26:02.978557+00:00",
+      "decision": "Independent synthetic report PASSED25methods; source/fixtures stable, FM01\u201308 corrected. Root to integrate lifecycle; actual tool copy/startup remains unreleased."
+    }
+  ],
+  "report": "REVIEW-FLUTTER-OWNED-MIRROR.json"
+}

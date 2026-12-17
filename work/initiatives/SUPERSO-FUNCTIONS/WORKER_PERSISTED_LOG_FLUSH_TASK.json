@@ -1,0 +1,25 @@
+{
+  "id": "ACT-SW10-PERSISTED-LOG-FLUSH",
+  "status": "approval",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:49:04.894044+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:49:04.894044+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T15:50:08.286935+00:00"
+    ]
+  ],
+  "scope": "New workerlogs flush.go and flush_test.go. Reconcile trusted final physical log receipt with exact persisted verified chunks in caller settlement transaction. Reject missing or uncertain proof; no new wire contract, receipt issuer, migrations or activation.",
+  "source": {
+    "backend/internal/modules/functions/workerlogs/flush.go": "aa3c17c212fd23b7cb19ec376982c58f790860aa33e12cce9f6b9a173921afc6",
+    "backend/internal/modules/functions/workerlogs/flush_test.go": "2e3e3d3baa0976063fbfb5b907d78b9d69778cd65f559684938e43be8d7fbe6f"
+  },
+  "updated_at": "2026-12-14T15:50:08.286935+00:00",
+  "verification": "Pinned standalone gofmt only. Go test/compile and actual PostgreSQL and worker execution unrun."
+}

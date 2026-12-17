@@ -1,0 +1,388 @@
+{
+  "id": "REVIEW-GUEST-LOG-INPUT-CLOSURE",
+  "updated_at": "2026-12-12T12:26:52.708037+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_SOFTWARE_REVIEW_PASS",
+  "findings": [],
+  "manifest": "GUEST_LOG_INPUT_CLOSURE_SOURCE.json",
+  "source8_sha256_after": {
+    "backend/internal/modules/functions/guestbridge/host.go": "d0d2d73db9fc1aa7d9ff6ede1db1e03f4afc8191b5eeba708d5025b43a9c7f8d",
+    "backend/internal/modules/functions/guestbridge/log_input.go": "4ac24be895a189ce7aed5d69bea73c3a6140c302f2381768e16d11b6eaa5852e",
+    "backend/internal/modules/functions/guestbridge/log_input_test.go": "af80417b64a2f1ba5c722aaf8fec9ac945f8450fc7b2ec096129b835f9c12a63",
+    "backend/internal/modules/functions/logcapture/session.go": "dab02a6e3ec479d49b7e770ccce32e73084a8b541c3008ae2975c0b36e0fe2db",
+    "backend/internal/modules/functions/logcapture/guest_input.go": "a0fb7cf731ac04f3e9782ee0a4eb46cae509b976451e2b4d8b95a42602801716",
+    "backend/internal/modules/functions/logcapture/guest_input_test.go": "7a85f32121feb9fe8b9f6cdbfb71bf42522eb6c1153034afe9653ecea1650c28",
+    "work/initiatives/SUPERSO-FUNCTIONS/READINESS_SUCCESS_ADAPTER_CONTRACT.md": "3b028620fdcf0cbe139336b64e258c079e0d92d33c500d02980233147f97911b",
+    "backend/internal/modules/functions/logcapture/README.md": "7a495fd43aec04ebb2a7b3a51ef813cbece73a673b2545f959c6a6f7540d7c8f"
+  },
+  "source_drift": [],
+  "reviewer_fixture_sha256": {
+    "backend/internal/modules/functions/guestbridge/log_input_recovery_review_test.go": "fe33b081f8f9f8d4fcb39c6f5dbee252bbf154e69d66b4aff99949cab5fe9fb2",
+    "backend/internal/modules/functions/logcapture/guest_input_recovery_review_test.go": "0859e7d221c46f80cdd3f97c61c50ac9ebb9ef51a99e3c4cefc47046cf85cc8e"
+  },
+  "run_directory": ".run/functions/guest-log-input-qa-kg0vjnl0",
+  "final": {
+    "exit_code": 0,
+    "test_terminal_counts": {
+      "pass": 41
+    },
+    "package_terminals": [
+      {
+        "package": "superso.io/core/internal/modules/functions/guestbridge",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/logcapture",
+        "action": "pass"
+      }
+    ],
+    "events": [
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/success"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/revoked-at-eof"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/runtime"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/kind"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/application"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/environment"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/lease"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/deployment"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/adapter"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/generation"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/source"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/build"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/deadline"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/execution"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/image"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/project"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding/function"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/deadline-in-finalizer"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/append-failure"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/wrong-frame-lease"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/eof-without-result"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/success"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/flush-error"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/post-flush-revocation"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/post-flush-cancel"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/trailing-byte"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/bad-result"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/stop-error"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/detached-binding"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputRejectsUnfinishedUTF8AtEOF"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/success"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/wrong-nonce"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/wrong-job"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/wrong-attempt"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/wrong-request"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/canceled"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture/ack-error"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture"
+      }
+    ],
+    "scope": "Exact five named new closure/reviewer test functions only, race and -vet=off; 17 author terminal events plus24 reviewer terminal events"
+  },
+  "initial": {
+    "exit_code": 0,
+    "test_terminal_counts": {
+      "pass": 16,
+      "skip": 3
+    },
+    "package_terminals": [
+      {
+        "package": "superso.io/core/internal/modules/functions/guestbridge",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/logcapture",
+        "action": "pass"
+      }
+    ],
+    "events": [
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/success"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/revoked-at-eof"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/deadline-in-finalizer"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/append-failure"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/wrong-frame-lease"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder/eof-without-result"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestRecoveryGuestLogClosureGuardsAndOrder"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/success"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/flush-error"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/post-flush-revocation"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/post-flush-cancel"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/trailing-byte"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/bad-result"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/stop-error"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure/detached-binding"
+      },
+      {
+        "Action": "pass",
+        "Package": "superso.io/core/internal/modules/functions/guestbridge",
+        "Test": "TestGuestLogInputClosure"
+      },
+      {
+        "Action": "skip",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputExactRemainingBinding"
+      },
+      {
+        "Action": "skip",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestRecoveryGuestInputRejectsUnfinishedUTF8AtEOF"
+      },
+      {
+        "Action": "skip",
+        "Package": "superso.io/core/internal/modules/functions/logcapture",
+        "Test": "TestGuestInputFinalizationBindsAndClearsCapture"
+      }
+    ],
+    "scope": "Not full verification: PostgreSQL prerequisite missing due reviewer PATH; three SQL top-level tests skipped; retained capture",
+    "preparation_errors": "Reviewer relative path for optional timing edit/gofmt initially used backend twice; no author source changed. Reviewer timing edit applied after first run and final fixture frozen."
+  },
+  "command": [
+    "go",
+    "test",
+    "-vet=off",
+    "-race",
+    "-count=1",
+    "-json",
+    "./internal/modules/functions/guestbridge",
+    "./internal/modules/functions/logcapture",
+    "-run",
+    "^(TestGuestLogInputClosure|TestGuestInputFinalizationBindsAndClearsCapture|TestRecoveryGuestLogClosureGuardsAndOrder|TestRecoveryGuestInputExactRemainingBinding|TestRecoveryGuestInputRejectsUnfinishedUTF8AtEOF)$"
+  ],
+  "child_environment": {
+    "PATH": "/usr/local/go/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin",
+    "LC_ALL": "C"
+  },
+  "limits": [
+    "Trusted synthetic local framing only; no adapter/handler/guest/VM execution",
+    "Native SQL policy/claim fixture actual; qualification/key provider/appender acknowledgement simulated",
+    "No durable capture receipt, physical stop/meter/isolation proof or lossless delivery",
+    "No nativeassembly/W10/Auth/source-bound/held checks, whole suite or explicit vet run",
+    "Append-only compatibility does not establish successful flush; Session summary cannot clear native incomplete status",
+    "Remote current-policy relay, real qualified host/readiness success and same-candidate stages remain mandatory and open"
+  ]
+}

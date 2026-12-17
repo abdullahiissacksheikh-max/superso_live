@@ -1,0 +1,351 @@
+{
+  "task": "IMP09-DASHBOARD-REMAINING-GAPS",
+  "status": "approval",
+  "updated_at": "2026-12-12T14:58:57.384372+00:00",
+  "scope": "Read-only source/contract inventory; not product acceptance",
+  "canonical_workflows": 20,
+  "workflow_map": [
+    {
+      "id": "UI01",
+      "source": "FunctionsOverview.tsx",
+      "actual": "Search, create, cursor Load more; parent ProjectLayout environment badge exists",
+      "remaining": "DG01,DG03; no totals/usage overview cards"
+    },
+    {
+      "id": "UI02",
+      "source": "FunctionsOverview.tsx",
+      "actual": "Draft create, qualified runtime select, disabled runtimes excluded",
+      "remaining": "DG08; per-runtime guidance/scope confirmation can improve"
+    },
+    {
+      "id": "UI03",
+      "source": "FunctionsWorkspace.tsx",
+      "actual": "State/env/generation/runtime/active deployment and lifecycle links",
+      "remaining": "No missing core control confirmed in this pass"
+    },
+    {
+      "id": "UI04",
+      "source": "LifecyclePanels.tsx SourcesPanel",
+      "actual": "ZIP/editor save, runtime/source validate, immutable history/download",
+      "remaining": "DG03 direct download failure path; no unsafe archive preview required"
+    },
+    {
+      "id": "UI05",
+      "source": "LifecyclePanels.tsx BuildsPanel",
+      "actual": "Build request, inspect, cancel, retry acknowledgement and historical logs",
+      "remaining": "No missing core control confirmed; no claimed live tail"
+    },
+    {
+      "id": "UI06",
+      "source": "LifecyclePanels.tsx VersionsPanel",
+      "actual": "Immutable history/current version inspection",
+      "remaining": "DG04 selected-version deployment handoff absent"
+    },
+    {
+      "id": "UI07",
+      "source": "LifecyclePanels.tsx DeploymentsPanel",
+      "actual": "Prepare/config IDs, current details/logs, cancel, explicit-generation activation/rollback",
+      "remaining": "No missing core mutation confirmed; manual IDs remain intentional"
+    },
+    {
+      "id": "UI08",
+      "source": "ExecutionPanels.tsx RunPanel",
+      "actual": "Bounded JSON, sync/async and accepted/completed outcome",
+      "remaining": "No missing core control confirmed"
+    },
+    {
+      "id": "UI09",
+      "source": "ExecutionPanels.tsx ExecutionsPanel",
+      "actual": "Status/deployment/exact UTC time filters and cursor/refresh recovery",
+      "remaining": "Recent scoped QA passed; preserve frozen implementation, no rerun"
+    },
+    {
+      "id": "UI10",
+      "source": "ExecutionPanels.tsx ExecutionDetailPanel",
+      "actual": "Metadata/attempt count, result, cancel, duplicate-risk retry",
+      "remaining": "DG03 direct result-read loses ID; no invented attempts endpoint"
+    },
+    {
+      "id": "UI11",
+      "source": "components/functions/shared.tsx Logs",
+      "actual": "Escaped bounded historical pages, complete/truncated flags, refresh/cursor",
+      "remaining": "DG09 polling/follow remains software work, with cursor semantics dependency"
+    },
+    {
+      "id": "UI12",
+      "source": "OperationsPanels.tsx TriggersPanel",
+      "actual": "Read/create-disabled/update-enabled/delivery history under mutation flag",
+      "remaining": "DG10 delete control absent; mutation qualification stays gated"
+    },
+    {
+      "id": "UI13",
+      "source": "OperationsPanels.tsx SchedulePanel",
+      "actual": "Read/load cron/timezone/revision, overlap/misfire explanation and gated save",
+      "remaining": "DG10 schedule removal absent; qualification stays gated"
+    },
+    {
+      "id": "UI14",
+      "source": "ConfigurationPanels.tsx ConfigurationPanel",
+      "actual": "Full immutable JSON env/ref/grant configuration editor and history",
+      "remaining": "DG05 load existing full revision / structured nonsecret rows"
+    },
+    {
+      "id": "UI15",
+      "source": "ConfigurationPanels.tsx SecretsPanel",
+      "actual": "Write-only create/rotate, version metadata/revoke/delete operation",
+      "remaining": "Existing controls present; DG05 easier reference binding remains larger follow-up"
+    },
+    {
+      "id": "UI16",
+      "source": "ConfigurationPanels.tsx ConfigurationPanel permissions",
+      "actual": "Grant JSON, invocation mode/key/rate/limits, explicit unqualified-action note",
+      "remaining": "Structured action/resource chooser needs exact qualification inventory; no candidate action exposure implied"
+    },
+    {
+      "id": "UI17",
+      "source": "OperationsPanels.tsx MetricsPanel",
+      "actual": "Time range, usage values, hourly observed table/null quantiles",
+      "remaining": "DG06 exact date validation and explicit resource units/semantics"
+    },
+    {
+      "id": "UI18",
+      "source": "FunctionsProjectSettings.tsx +OperationsPanels",
+      "actual": "Project quota edit/current draft load, paged function retention selection",
+      "remaining": "Existing controls present; actual cleanup/OP evidence separate"
+    },
+    {
+      "id": "UI19",
+      "source": "OperationsPanels.tsx AuditPanel",
+      "actual": "Owner action/outcome/actor/resource/correlation and cursor pages",
+      "remaining": "DG02 existing query filters missing"
+    },
+    {
+      "id": "UI20",
+      "source": "OperationsPanels.tsx SettingsPanel",
+      "actual": "Description, enable/disable, typed delete/drain disclosure and operation receipt",
+      "remaining": "No missing core control confirmed"
+    }
+  ],
+  "prioritized_gaps": [
+    {
+      "id": "DG01",
+      "priority": 1,
+      "title": "Overview function-status filter",
+      "workflows": [
+        "UI01"
+      ],
+      "actual_gap": "FunctionsOverview only sends search/limit/cursor; no status control despite existing M02 option",
+      "contract": "M02 GET /api/v1/projects/{projectId}/functions; functionsService.list FunctionFilters.status; native ListOptions allows draft/enabled/disabled/deleting/deleted and cursor binds status",
+      "proposal": "Immediate labeled All states + exact native enum; include status in initial and Load more queries; clear cursor/list and abort/fence prior page when status/search/project changes; no new totals claim",
+      "files": [
+        "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+        "NEW frontend/tests/functions/overview-status.test.tsx"
+      ],
+      "verification": [
+        "record actual mocked list queries/page2/status transitions",
+        "no newfilter+oldcursor; load-more late reply fence",
+        "empty/error/scope A-B-A and create-intent compatibility",
+        "affected existing mocked suites/appTS"
+      ],
+      "dependencies": "Exact source release only; no backend/SDK/host dependency"
+    },
+    {
+      "id": "DG02",
+      "priority": 2,
+      "title": "Audit existing outcome/search/sort filters",
+      "workflows": [
+        "UI19"
+      ],
+      "actual_gap": "AuditPanel calls svc.audit(p,{cursor}) only",
+      "contract": "M59 GET /api/v1/projects/{projectId}/functions/audit; existing status exact outcome string<=32Unicode codepoints; search<=100 codepoints means action substring OR audit UUID substring; sort created_at/-created_at; signed cursor binds all. No actor/resource/time filter declared",
+      "proposal": "Bounded text outcome filter (no invented enum), clearly labeled action-or-audit-ID search, order selector, atomic apply/reset and History scope binding. Do not label search as actor/resource/request-ID. Current env comes from project; no cross-env selector",
+      "files": [
+        "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx",
+        "NEW frontend/tests/functions/audit-filters.test.tsx"
+      ],
+      "verification": [
+        "mock exact status/search/sort wire keys",
+        "cursor reset/refresh filters preserved",
+        "Unicode codepoint bounds/noNUL/duplicates not generated",
+        "scope/late abort/error/request-ID behavior"
+      ],
+      "dependencies": "Exact source release; existing backend route/cursor semantics already implement fields"
+    },
+    {
+      "id": "DG03",
+      "priority": 3,
+      "title": "Remaining local error paths discard validated request IDs",
+      "workflows": [
+        "UI01",
+        "UI02",
+        "UI04",
+        "UI10"
+      ],
+      "actual_gap": "Overview catches keep e.message; SourcesPanel.download passes e.message to manual string setter; result read uses action.setError(String(e)). Shared hook captures IDs only when it owns the ApiError catch",
+      "contract": "Existing additive ApiError.requestId validated transport and local escaped display; no new producer/fallback",
+      "proposal": "Separate narrow scopes per local component: preserve actual instanceof ApiError optional ID under existing request/scope fencing, clear on next/success/manual error; no raw details or generated/audit/result-ID fallback. Do not silently expand shared hook setter",
+      "files": [
+        "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+        "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx (separate source-download scope)",
+        "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx (separate terminal-result scope)",
+        "NEW targeted mocked tests"
+      ],
+      "verification": [
+        "actual ApiError vs lookalike/no-ID",
+        "late-scope error cannot display old ID",
+        "existing messages/auth/retry behavior unchanged",
+        "fresh applicable request-ID regressions/appTS"
+      ],
+      "dependencies": "Frozen shared hooks and M33 sources require explicit coordinated release for any touched panel; no backend change"
+    },
+    {
+      "id": "DG04",
+      "priority": 4,
+      "title": "Prepare deployment from selected retained version",
+      "workflows": [
+        "UI06",
+        "UI07"
+      ],
+      "actual_gap": "Version list/current inspection exists, but no selected-version handoff; preparation requires manually copied ID",
+      "contract": "M19/M20 read retained version metadata; existing M24 POST .../deployments with version_id/configuration_id via svc.prepareDeployment",
+      "proposal": "A local router-state handoff or within-tab draft-only selection after current version ancestry is checked; visible selected version ID, user supplies configuration and explicitly submits Prepare. No auto activation/preparation, no API query field or endpoint",
+      "files": [
+        "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx",
+        "NEW frontend/tests/functions/version-prepare-handoff.test.tsx"
+      ],
+      "verification": [
+        "M20/selected row sameproject/env/function/id fencing",
+        "wrong/stale route state ignored",
+        "prefill is not mutation; explicit prepare exact original ID/config",
+        "navigation/reset + duplicate-intent guards"
+      ],
+      "dependencies": "Root chooses UI-local handoff convention and releases frozen lifecycle panel; no private artifact proof lookup"
+    },
+    {
+      "id": "DG05",
+      "priority": 5,
+      "title": "Load complete configuration revision as editable draft",
+      "workflows": [
+        "UI14",
+        "UI15",
+        "UI16"
+      ],
+      "actual_gap": "Configuration history renders JsonValue only; editor always starts empty/default; no Load revision action or structured env rows",
+      "contract": "M22 already returns complete Configuration including env/ref/grant/limits/invocation/retry fields; existing create M21 takes complete revision; omission does not inherit. Existing service lacks M23 single-get helper, so do not pretend it exists",
+      "proposal": "Load complete currently visible M22 row into unsaved draft, validate same scope and announce no deployment change. Must preserve ALL returned fields; current editor hardcodes safe retry_policy none/1/none, so explicitly resolve full retry preservation/read-only display or deny unsupported loads before code. Never partial-load and silently erase policy",
+      "files": [
+        "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx",
+        "NEW frontend/tests/functions/configuration-draft.test.tsx"
+      ],
+      "verification": [
+        "complete roundtrip with omitted-key disclosure",
+        "no auto submit/deploy; fullfield preservation incl retry",
+        "scope/reset/stale row denial",
+        "no secret value extraction; metadata refs only"
+      ],
+      "dependencies": "Root engineering decision for complete retry-policy draft handling; current unqualified action catalogue must not be exposed by structured editor"
+    },
+    {
+      "id": "DG06",
+      "priority": 6,
+      "title": "Metrics exact calendar validation and resource-unit explanation",
+      "workflows": [
+        "UI17"
+      ],
+      "actual_gap": "MetricsPanel uses Date.parse/new Date(...).toISOString (milliseconds) and generic key labels; explicit calendar/nanosecond validation is absent",
+      "contract": "M57/M58 RFC3339 range max31days/function_id and actual returned from/to/usage units/hourly observed nullable quantiles; do not copy M33 no-cap policy",
+      "proposal": "Separate strict supported UTC input policy preserving exact precision, reject invalid calendar instead of Date.parse normalization; enforce metrics31day bound exactly, keep DB authoritative time/coverage errors. Label cpu_ms and memory_mib_ms unambiguously; explain storage_bytes according to approved actual charged-byte interval contract, never current gauge/provider invoice",
+      "files": [
+        "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx",
+        "NEW frontend/tests/functions/metrics-range-units.test.tsx"
+      ],
+      "verification": [
+        "invalid date/offset policy/fraction/order/span boundaries",
+        "function filter and exact bounds retained; zero vs unavailable preserved",
+        "unit labels/coverage503/error correlation",
+        "no client-generated zeros"
+      ],
+      "dependencies": "Targeted actual M57 native semantic document check before wording; no analytics DB tests or host dependency needed for UI tests"
+    },
+    {
+      "id": "DG08",
+      "priority": 7,
+      "title": "Create runtime guidance and explicit scope recap",
+      "workflows": [
+        "UI02"
+      ],
+      "actual_gap": "Qualified runtime dropdown exists, but selected runtime guidance/entry guidance/scope recap are sparse",
+      "contract": "M06 registry and FunctionRuntime already expose language/toolchain/arch/protocol/capabilities; M07 exists via svc.runtime but no need extra fetch to display fields already loaded",
+      "proposal": "Show actual selected registry facts and safe source-entry/lockfile workflow link; explicit current parent project/environment recap. No guessed entry filenames/version/install commands; do not claim inherited shell environment badge is absent",
+      "files": [
+        "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+        "NEW focused create guidance mock tests"
+      ],
+      "verification": [
+        "only actual selected qualified registry facts",
+        "no disabled runtime selection; missing context honest",
+        "existing create/idempotent/body unchanged"
+      ],
+      "dependencies": "Coordinate with DG01/DG03 overview ownership; project shell already has environment badge"
+    },
+    {
+      "id": "DG09",
+      "priority": 8,
+      "title": "Explicit bounded log refresh/follow software",
+      "workflows": [
+        "UI05",
+        "UI07",
+        "UI11"
+      ],
+      "actual_gap": "Logs explicitly offers historical pages/manual refresh, no sequence polling/follow mode",
+      "contract": "M36 plus build/readiness log routes; canonical generation/sequence opaque cursor, current line sequence may repeat across leases; no invented websocket or dedup identity",
+      "proposal": "First separately verify public cursor continuation at open end and bounded restart semantics. Candidate UI can poll/replace bounded historical page with clear status/stop/visibility abort; do not silently append/dedupe by sequence or claim durable stream. No implementation release in this report",
+      "files": [
+        "frontend/src/components/functions/shared.tsx (currently frozen; separate release required)",
+        "NEW bounded-log-refresh mocked tests"
+      ],
+      "verification": [
+        "fake timers only, bounded requests/backoff/stop/unmount",
+        "generation repeats preserved; no newframe/provider",
+        "no stale tenant data; incomplete/truncated flags retained"
+      ],
+      "dependencies": "Exact public log cursor contract decision; no native/worker held source/output lookup or real execution logs"
+    },
+    {
+      "id": "DG10",
+      "priority": 9,
+      "title": "Gated trigger/schedule removal controls",
+      "workflows": [
+        "UI12",
+        "UI13"
+      ],
+      "actual_gap": "Existing service deleteTrigger/deleteSchedule methods are not used by panels",
+      "contract": "M43 DELETE .../triggers/{triggerId}; M46 DELETE .../triggers/{triggerId}/schedule; existing idempotency key headers, actual accepted shape",
+      "proposal": "Only after root validates mutation qualification gate: destructive acknowledgement and same-intent retry using existing methods; keep default mutation flag disabled and read history available. This report does not enable producers/scheduling",
+      "files": [
+        "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx",
+        "NEW gated trigger/schedule removal tests"
+      ],
+      "verification": [
+        "gatefalse no mutation even eventdispatch",
+        "exact scoped method/key; unknown outcome retained",
+        "refresh/currentrevision and navigation/reset"
+      ],
+      "dependencies": "Separate current producer/ingress/scheduler software qualification, not solely host/KVM; no activation in this task"
+    }
+  ],
+  "not_missing": [
+    "Parent ProjectLayout already displays current project environment badge",
+    "Build cancel/retry, deployment inspect/cancel/activation/rollback and secret delete operation controls exist",
+    "UI09 M33 filters and shared request-ID transport/display are recently reviewed; no rerun",
+    "M34 attempt_count and M36 logs are the approved attempt summary, not missing separate attempts endpoint"
+  ],
+  "limits": [
+    "No source/test/code changes except owned task/report/evidence",
+    "No completed suite rerun; no API/DB/browser/provider/network/install",
+    "No held/native/workerconfig/browser outputs or parallel worktree accessed",
+    "No endpoint/SDK/action scope added",
+    "Browser visual/accessibility/stage/runtime gates remain separate; matrix is not20passed"
+  ],
+  "next_recommendation": "Release DG01 overview status filter as smallest contract-complete feature; DG02 audit filters is next independent panel slice"
+}

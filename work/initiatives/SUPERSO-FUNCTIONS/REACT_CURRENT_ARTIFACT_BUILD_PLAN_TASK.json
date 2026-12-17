@@ -1,0 +1,39 @@
+{
+  "id": "IMP10-REACT-CURRENT-ARTIFACT-OFFLINE-BUILD-PLAN",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "REACT_CURRENT_ARTIFACT_BUILD_PLAN_TASK.json",
+    "NEW REACT_CURRENT_ARTIFACT_BUILD_PLAN.md",
+    "NEW REACT_CURRENT_ARTIFACT_BUILD_PLAN.json"
+  ],
+  "scope": "Metadata/source-only offline React consumer plan using exact new private npm0395 archive and existing trusted owned React/TS/Vite tool inputs",
+  "restrictions": [
+    "No copy/extraction/staging/build/compiler/SDK/browser/network execution",
+    "No npm/install/lifecycle/globalcache/Home/credential or held scope",
+    "No old projects; no paired Flutter acceptance"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:30:02.862458+00:00",
+      "decision": "Rootsource/RA01correction review and28syntheticmethods+staticNodewrappercheck passed; helpers/manifest/rootfixture unchanged"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:30:02.862458+00:00",
+      "decision": "Boundedofflineconsumerdesign/helperaccepted; actualSDK/vendorstaging/nativeTooling/typecheck/bundle separateexactrelease"
+    }
+  ],
+  "independent_reviewer": "root",
+  "updated_at": "2026-12-12T16:30:02.862458+00:00",
+  "outputs": [
+    "REACT_CURRENT_ARTIFACT_BUILD_PLAN.md",
+    "REACT_CURRENT_ARTIFACT_BUILD_PLAN.json"
+  ],
+  "next_action": "Root independent plan review; explicit later staging/native engineering-tool/compiler/bundler release and generated helper review required",
+  "independent_review": "REVIEW-REACT-OFFLINE-ASSEMBLER.json"
+}

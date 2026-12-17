@@ -1,0 +1,115 @@
+{
+  "task": "IMP10-REACT-OFFLINE-ASSEMBLER",
+  "status": "approval; RA01 author correction, root independent recheck pending",
+  "run": ".run/functions/react-assembler-review-nowrxfuv",
+  "frozen_source": ".run/functions/react-assembler-review-nowrxfuv/frozen-source.json",
+  "frozen_source_sha256": "8f16e7feb5bad4439681b30bce401af2b2fd6dc33dc617575d067ef4b4cbb48e",
+  "files": {
+    "assemble.py": {
+      "sha256": "d38c043df7b2476d11d08f82aaae0d8c8350adaed8a138a6e576d2f517284dcc",
+      "bytes": 13792
+    },
+    "build-current.mjs": {
+      "sha256": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+      "bytes": 8893
+    },
+    "test_assemble.py": {
+      "sha256": "c829e359798dffb6a80a2fea73d6d2ba41ecce22b3ccc7020981a1fac96ed1a4",
+      "bytes": 10787
+    },
+    "test_wrapper_primitives_author.mjs": {
+      "sha256": "b8bd0793bb4e75a1135a2ff0cdd881d6c97a739723d594e27b12c092ad6dcb8d",
+      "bytes": 3657
+    },
+    "approved-manifest.json": {
+      "sha256": "886db2201f5b5f660286bb44383b8837517fc7db4349afe0ef60804490c0daf5",
+      "bytes": 202079
+    },
+    "README.md": {
+      "sha256": "49d26100953eb9faa9deee5b461e9a88256f92793c8fcf43d17c1f2dded719fd",
+      "bytes": 4731
+    }
+  },
+  "manifest_counts": {
+    "consumer": 4,
+    "vendor": 473,
+    "SDK_members": 721
+  },
+  "archive_sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+  "executable_exceptions": [
+    "@esbuild/darwin-arm64/bin/esbuild"
+  ],
+  "pure_tests": {
+    "methods": 19,
+    "pass": 19,
+    "fail": 0,
+    "error": 0,
+    "skip": 0,
+    "exit": 0,
+    "command_record": ".run/functions/react-assembler-review-nowrxfuv/pure-final-source-command.json",
+    "log": ".run/functions/react-assembler-review-nowrxfuv/pure-tests-final-source.log",
+    "profile_wrapped": true,
+    "HOME_unchanged": true,
+    "clean_environment_keys": [
+      "HOME",
+      "LC_ALL",
+      "PATH",
+      "PYTHONDONTWRITEBYTECODE",
+      "TMPDIR",
+      "TZ"
+    ],
+    "limitations": "Synthetic Python helper execution only; wrapper tested as static text, not JS execution/typecheck. Source hashes captured after final pure run; no pre-run hash ledger was retained.",
+    "historical": "Original19 source freeze preserved; RA01 Node3 initial failure is distinct and not overwritten."
+  },
+  "type_contract_checks": {
+    "files": [
+      ".run/functions/sdk-verification/react-current/node_modules/vite/dist/node/index.d.ts",
+      ".run/functions/sdk-verification/react-current/node_modules/rollup/dist/rollup.d.ts"
+    ],
+    "fields": [
+      "configFile false",
+      "envDir string|false",
+      "publicDir false",
+      "cacheDir",
+      "inline css.postcss plugins",
+      "Rollup getModuleIds/moduleParsed/generateBundle/treeshake"
+    ],
+    "hashes": {
+      ".run/functions/sdk-verification/react-current/node_modules/vite/dist/node/index.d.ts": "683b035f752e318d02e303894e767a1ac16ac4493baa2b593195d7976e6b7310",
+      ".run/functions/sdk-verification/react-current/node_modules/rollup/dist/rollup.d.ts": "daaa182ebad5e4529ad8ae992e3e095b41d04ccf2717198d5551847a9f7b9274"
+    }
+  },
+  "failure_behavior": "Invalid inputs before output creation stop with static CLI failure. Partial write/postwrite-source-check failure retains protected partial stage with static FAILED and no READY; preexisting output never deleted/reused. Wrapper requires valid complete READY before dynamic tool import, and distinct build outcome markers. Not crash durability/physical proof.",
+  "not_performed": [
+    "real SDK/vendor/consumer copy or extraction/staging",
+    "SDK JavaScript or Vite/Rollup/esbuild/fsevents load",
+    "compiler/framework build/browser/API/auth/network/npm",
+    "pairedFlutter/heldMedia/heldsource or verification"
+  ],
+  "next_action": "Root independent RA01 correction review and unchanged fixture recheck; no actual execution until separate release.",
+  "initial_freeze_preserved": ".run/functions/react-assembler-review-nowrxfuv/RA01-before",
+  "RA01": {
+    "finding": "Root output parent rejected valid root READY/FAILED markers",
+    "initial_root_report": "REVIEW-REACT-OFFLINE-ASSEMBLER-INITIAL.json",
+    "initial_result": {
+      "tests": 3,
+      "pass": 2,
+      "fail": 1
+    },
+    "correction": "Permit parent === ownedroot OR strictdescendant with realpath/exclusive/no-follow retained; explicit canonical relative paths",
+    "corrected_counts": {
+      "Python_methods": 19,
+      "author_Node_methods": 6,
+      "unchanged_root_Node_methods": 3,
+      "total": 28,
+      "fail": 0,
+      "error": 0,
+      "skip": 0
+    },
+    "capture": ".run/functions/react-assembler-review-nowrxfuv/RA01-corrected-capture.json",
+    "root_fixture_sha256": "5e079eb5ad42462ce54cfb485427dc05dbccd89a54d8e2b6afe33dd9d80a4ca6",
+    "root_fixture_unchanged": true,
+    "source_before_after_equal": true,
+    "Node_test_scope": "Extracted trusted writeExclusive only under Node builtin VM in synthetic temp; no wrapper top-level/native/Vite/SDK load"
+  }
+}

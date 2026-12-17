@@ -5,7 +5,8 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"strings"
+	"github.com/jackc/pgx/v5/pgtype"
+
 	"time"
 
 	"github.com/google/uuid"
@@ -22,40 +23,28 @@ func (a *textArray) Scan(src any) error {
 		*a = nil
 		return nil
 	}
-	var raw string
+	var data []byte
 	switch v := src.(type) {
-	case []byte:
-		raw = string(v)
 	case string:
-		raw = v
+		data = []byte(v)
+	case []byte:
+		data = v
 	default:
-		return fmt.Errorf("textArray.Scan: unsupported source type %T", src)
+		return fmt.Errorf("textArray.Scan: unsupported %T", src)
 	}
-	raw = strings.TrimPrefix(strings.TrimSuffix(strings.TrimSpace(raw), "}"), "{")
-	if raw == "" {
-		*a = []string{}
-		return nil
+	var values []string
+	if err := pgtype.NewMap().Scan(pgtype.TextArrayOID, pgtype.TextFormatCode, data, &values); err != nil {
+		return err
 	}
-	parts := strings.Split(raw, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
-		p = strings.TrimSpace(p)
-		p = strings.Trim(p, `"`)
-		out = append(out, p)
-	}
-	*a = out
+	*a = values
 	return nil
 }
-
 func (a textArray) Value() (driver.Value, error) {
 	if a == nil {
 		return "{}", nil
 	}
-	quoted := make([]string, len(a))
-	for i, s := range a {
-		quoted[i] = `"` + strings.ReplaceAll(s, `"`, `\"`) + `"`
-	}
-	return "{" + strings.Join(quoted, ",") + "}", nil
+	raw, err := pgtype.NewMap().Encode(pgtype.TextArrayOID, pgtype.TextFormatCode, []string(a), nil)
+	return string(raw), err
 }
 
 // ── StorageRepository interface ───────────────────────────────────────────────
@@ -69,6 +58,8 @@ type StorageRepository interface {
 	UpdateBucket(ctx context.Context, b *storagemodel.Bucket) (*storagemodel.Bucket, error)
 	DeleteBucket(ctx context.Context, id, projectID uuid.UUID) error
 	IncrementBucketUsage(ctx context.Context, bucketID uuid.UUID, bytes int64, fileDelta int64) error
+	ReserveBucketUsage(ctx context.Context, bucketID uuid.UUID, bytes int64) (bool, error)
+	ConsumeAccessToken(ctx context.Context, token, clientIP string) (*storagemodel.AccessToken, error)
 
 	// Files
 	CreateFile(ctx context.Context, f *storagemodel.File) (*storagemodel.File, error)
@@ -186,7 +177,7 @@ func (r *storageRepository) UpdateBucket(ctx context.Context, b *storagemodel.Bu
 
 func (r *storageRepository) DeleteBucket(ctx context.Context, id, projectID uuid.UUID) error {
 	res, err := r.db.ExecContext(ctx,
-		`DELETE FROM storage_buckets WHERE id=$1 AND project_id=$2`, id, projectID)
+		`DELETE FROM storage_buckets WHERE id=$1 AND project_id=$2 AND reserved_bytes=0 AND file_count=0 AND NOT EXISTS (SELECT 1 FROM storage_files WHERE bucket_id=$1 AND NOT is_deleted)`, id, projectID)
 	if err != nil {
 		return fmt.Errorf("storageRepo.DeleteBucket: %w", err)
 	}
@@ -195,6 +186,21 @@ func (r *storageRepository) DeleteBucket(ctx context.Context, id, projectID uuid
 		return sql.ErrNoRows
 	}
 	return nil
+}
+
+// ReserveBucketUsage atomically claims quota for one file of the given size.
+// A negative quota_bytes means unlimited.
+func (r *storageRepository) ReserveBucketUsage(ctx context.Context, bucketID uuid.UUID, bytes int64) (bool, error) {
+	res, err := r.db.ExecContext(ctx, `
+		UPDATE storage_buckets
+		SET used_bytes = used_bytes + $1, file_count = file_count + 1, updated_at = NOW()
+		WHERE id = $2 AND (quota_bytes < 0 OR used_bytes + reserved_bytes + $1 <= quota_bytes)`,
+		bytes, bucketID)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
 }
 
 func (r *storageRepository) IncrementBucketUsage(ctx context.Context, bucketID uuid.UUID, bytes int64, fileDelta int64) error {
@@ -256,11 +262,21 @@ const fileCols = `id, project_id, bucket_id, name, path, mime_type, size_bytes, 
 	uploaded_by, sdk_user_id, is_public, is_deleted, deleted_at, created_at, updated_at`
 
 func (r *storageRepository) CreateFile(ctx context.Context, f *storagemodel.File) (*storagemodel.File, error) {
+	return createFile(ctx, r.db, f)
+}
+
+func CreateFileTx(ctx context.Context, tx *sql.Tx, f *storagemodel.File) (*storagemodel.File, error) {
+	return createFile(ctx, tx, f)
+}
+
+func createFile(ctx context.Context, q interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}, f *storagemodel.File) (*storagemodel.File, error) {
 	meta := f.Metadata
 	if meta == nil {
 		meta = []byte("{}")
 	}
-	row := r.db.QueryRowContext(ctx, `
+	row := q.QueryRowContext(ctx, `
 		INSERT INTO storage_files
 		  (project_id, bucket_id, name, path, mime_type, size_bytes, checksum,
 		   provider, provider_id, provider_url, cdn_url, thumbnail_url,
@@ -273,7 +289,7 @@ func (r *storageRepository) CreateFile(ctx context.Context, f *storagemodel.File
 		f.Width, f.Height, f.DurationSecs, f.Format, textArray(f.Tags), meta,
 		f.UploadedBy, f.SDKUserID, f.IsPublic,
 	)
-	return r.scanFile(row)
+	return (&storageRepository{}).scanFile(row)
 }
 
 func (r *storageRepository) GetFileByID(ctx context.Context, id, projectID uuid.UUID) (*storagemodel.File, error) {
@@ -339,8 +355,13 @@ func (r *storageRepository) UpdateFile(ctx context.Context, f *storagemodel.File
 
 func (r *storageRepository) SoftDeleteFile(ctx context.Context, id, projectID uuid.UUID) error {
 	res, err := r.db.ExecContext(ctx, `
-		UPDATE storage_files SET is_deleted=TRUE, deleted_at=NOW(), updated_at=NOW()
-		WHERE id=$1 AND project_id=$2 AND is_deleted=FALSE`,
+		WITH removed AS (
+ UPDATE storage_files SET is_deleted=TRUE, deleted_at=NOW(), updated_at=NOW()
+ WHERE id=$1 AND project_id=$2 AND is_deleted=FALSE
+ RETURNING bucket_id,size_bytes)
+ UPDATE storage_buckets b SET used_bytes=GREATEST(0,b.used_bytes-r.size_bytes),
+ file_count=GREATEST(0,b.file_count-1),updated_at=now()
+ FROM removed r WHERE b.id=r.bucket_id AND b.project_id=$2`,
 		id, projectID)
 	if err != nil {
 		return fmt.Errorf("storageRepo.SoftDeleteFile: %w", err)
@@ -419,11 +440,21 @@ const uploadCols = `id, project_id, bucket_id, file_name, mime_type, total_size,
 	path, tags, metadata, sdk_user_id, error_message, expires_at, created_at, updated_at`
 
 func (r *storageRepository) CreateUpload(ctx context.Context, u *storagemodel.Upload) (*storagemodel.Upload, error) {
+	return createUpload(ctx, r.db, u)
+}
+
+func CreateUploadTx(ctx context.Context, tx *sql.Tx, u *storagemodel.Upload) (*storagemodel.Upload, error) {
+	return createUpload(ctx, tx, u)
+}
+
+func createUpload(ctx context.Context, q interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}, u *storagemodel.Upload) (*storagemodel.Upload, error) {
 	meta := u.Metadata
 	if meta == nil {
 		meta = []byte("{}")
 	}
-	row := r.db.QueryRowContext(ctx, `
+	row := q.QueryRowContext(ctx, `
 		INSERT INTO storage_uploads
 		  (project_id, bucket_id, file_name, mime_type, total_size, chunk_size,
 		   total_chunks, provider, path, tags, metadata, sdk_user_id)
@@ -432,7 +463,7 @@ func (r *storageRepository) CreateUpload(ctx context.Context, u *storagemodel.Up
 		u.ProjectID, u.BucketID, u.FileName, u.MimeType, u.TotalSize, u.ChunkSize,
 		u.TotalChunks, u.Provider, u.Path, textArray(u.Tags), meta, u.SDKUserID,
 	)
-	return r.scanUpload(row)
+	return (&storageRepository{}).scanUpload(row)
 }
 
 func (r *storageRepository) GetUploadByID(ctx context.Context, id, projectID uuid.UUID) (*storagemodel.Upload, error) {
@@ -620,6 +651,7 @@ func (r *storageRepository) ListProviderConfigs(ctx context.Context, projectID u
 
 // ── Access Tokens ─────────────────────────────────────────────────────────────
 
+// #nosec G101 -- column list, not a credential
 const tokenCols = `id, project_id, file_id, token, max_downloads, download_count,
 	ip_whitelist, expires_at, created_by, sdk_user_id, is_revoked, last_used_at, created_at`
 
@@ -663,6 +695,19 @@ func (r *storageRepository) RevokeAccessToken(ctx context.Context, id, projectID
 	_, err := r.db.ExecContext(ctx,
 		`UPDATE storage_access_tokens SET is_revoked=TRUE WHERE id=$1 AND project_id=$2`, id, projectID)
 	return err
+}
+
+// ConsumeAccessToken atomically counts one download against a token that is
+// still valid for this client. It returns sql.ErrNoRows otherwise.
+func (r *storageRepository) ConsumeAccessToken(ctx context.Context, token, clientIP string) (*storagemodel.AccessToken, error) {
+	row := r.db.QueryRowContext(ctx, `
+		UPDATE storage_access_tokens
+		SET download_count=download_count+1, last_used_at=NOW()
+		WHERE token=$1 AND NOT is_revoked AND expires_at > NOW()
+		  AND (max_downloads IS NULL OR download_count < max_downloads)
+		  AND (cardinality(ip_whitelist)=0 OR $2 = ANY(ip_whitelist))
+		RETURNING `+tokenCols, token, clientIP)
+	return r.scanToken(row)
 }
 
 func (r *storageRepository) IncrementTokenDownload(ctx context.Context, id uuid.UUID) error {
@@ -905,3 +950,10 @@ func (r *storageRepository) scanWebhookRow(rows *sql.Rows) (*storagemodel.Webhoo
 	return w, nil
 }
 
+// LockUpload serializes mutation, including a lost completion response and replay.
+func LockUpload(ctx context.Context, tx *sql.Tx, project, id uuid.UUID) (*storagemodel.Upload, error) {
+	return (&storageRepository{}).scanUpload(tx.QueryRowContext(ctx, `SELECT `+uploadCols+` FROM storage_uploads WHERE project_id=$1 AND id=$2 AND resumable FOR UPDATE`, project, id))
+}
+func LockBucket(ctx context.Context, tx *sql.Tx, project, id uuid.UUID) (*storagemodel.Bucket, error) {
+	return (&storageRepository{}).scanBucket(tx.QueryRowContext(ctx, `SELECT `+bucketCols+` FROM storage_buckets WHERE project_id=$1 AND id=$2 FOR UPDATE`, project, id))
+}

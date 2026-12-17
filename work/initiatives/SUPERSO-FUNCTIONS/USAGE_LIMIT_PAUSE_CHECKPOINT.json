@@ -1,0 +1,1157 @@
+{
+  "timestamp": "2026-12-12T20:55:24.354260+00:00",
+  "owner_instruction": "Usage-limit pause: save checkpoint only. No new implementation, verification or deployment.",
+  "workspace": "/Users/abdullahi/Desktop/superso_functions",
+  "branch_last_verified": "feature/superso-functions",
+  "head_last_verified": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "git_status": "Not refreshed: earlier RTK status inventory held. Do not infer clean/staged state; preserve all committed/uncommitted/untracked work.",
+  "known_source_snapshot": {
+    "backend/internal/modules/functions/control/update.go": {
+      "sha256": "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+      "bytes": 6550
+    },
+    "backend/internal/modules/functions/control/update_review_test.go": {
+      "sha256": "5217584c6cc63b04c3fdb01012835bbe250e528e849e196379c1734c43e21f43",
+      "bytes": 8411
+    },
+    "backend/internal/modules/functions/control/native_enable.go": {
+      "sha256": "e978ee8cfa1abc85ccf1ca2f3b3a4e822efb7941d167dfd2e8793d004e659948",
+      "bytes": 6169
+    },
+    "backend/internal/modules/functions/control/native_enable_test.go": {
+      "sha256": "9e02e9c76faeea202657c5282425b53ef66ae579d83449832ff0b8cc35f07024",
+      "bytes": 16768
+    },
+    "backend/internal/modules/functions/control/retention_plan.go": {
+      "sha256": "f37c21ee9719d03a75907eca1194bc8c0477ed1cac4762c4290fd80180de625f",
+      "bytes": 15723
+    },
+    "backend/internal/modules/functions/control/retention_plan_test.go": {
+      "sha256": "2162b0e9e4f41065df9a2bf13e4f85e2cbc17356053a2c2b43270bd54171a416",
+      "bytes": 20971
+    },
+    "backend/internal/modules/functions/migrations/testutil/cluster.go": {
+      "sha256": "641b64d6a4f7a70027ae57099d986ab9351e5ffca063d51a0a89efec2db7f9c3",
+      "bytes": 24228
+    },
+    "backend/internal/modules/functions/migrations/testutil/ownership_ledger_test.go": {
+      "sha256": "57a14554d4347b23ed0a03756ab8b7803da97fd93765a66f7a018bdbf97e0450",
+      "bytes": 17266
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go": {
+      "sha256": "345db5759df19756b5c1c95a31b660211364af237f8103c2d03aecde25698a9d",
+      "bytes": 842
+    },
+    "backend/internal/modules/functions/migrations/testutil/process_unsupported.go": {
+      "sha256": "2b6aaef8c81f1aef1eb128af7f0b8d996118ab2228902cd22f937fd6ded0d24b",
+      "bytes": 384
+    }
+  },
+  "snapshot_limit": "Exact named-file checkpoint hashes only; not a Git diff/inventory, source review, compilation or acceptance. Specialists may still be completing only an already-in-progress atomic save; reconcile their final checkpoint before resuming.",
+  "root_active_command_sessions": [],
+  "held_uncollected_sessions": [
+    "35647",
+    "55076",
+    "71458"
+  ],
+  "do_not_collect_held_sessions": true,
+  "specialists": "Stop/checkpoint messages sent to build_recovery,qa_recovery,result_delivery. Await final saved-state reports; no new work authorized this turn.",
+  "canonical_parent_tasks": [
+    {
+      "id": "IMP01",
+      "title": "Approve architecture, scope and operating model",
+      "status": "in-progress",
+      "objective": "Approve architecture, scope and operating model",
+      "scope": "Research19/20 + owner decision record",
+      "dependencies": [],
+      "source_modules": "Research19/20 + owner decision record",
+      "database": "None",
+      "api": "Approve first-release endpoint subset",
+      "sdk": "Approve additive module plan",
+      "dashboard": "Approve existing-token integration",
+      "security": "Resolve D02/Q01\u2013Q05; name independent reviewers",
+      "tests": "Static21 review",
+      "acceptance": "Owner records choices/limits/retention, operator and funding; no silent approval",
+      "rollback": "Keep Functions disabled; revise proposal",
+      "approvals": "Owner architecture approval in a separate implementation mission",
+      "assigned_specialist": "root",
+      "modified_files": [],
+      "implementation_evidence": [],
+      "test_results": [],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [
+        "Full dependency acceptance remains pending; only independent implementation scope started"
+      ],
+      "next_action": "Record owner authorization and open operational gates",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ]
+    },
+    {
+      "id": "IMP02",
+      "title": "Schema and tenant-aware control plane",
+      "status": "in-progress",
+      "objective": "Schema and tenant-aware control plane",
+      "scope": "backend/internal/modules/functions/{model,dto,repository,service,handler,routes,migrations}; future main registration",
+      "dependencies": [
+        "IMP01"
+      ],
+      "source_modules": "backend/internal/modules/functions/{model,dto,repository,service,handler,routes,migrations}; future main registration",
+      "database": "Core31 entities subset with dependencies from08",
+      "api": "M01\u2013M12,M19\u2013M23,M48\u2013M60 except worker-dependent mutations return unavailable",
+      "sdk": "None yet",
+      "dashboard": "None yet",
+      "security": "Owner/ancestor/env guards; safe project relabel/delete integration",
+      "tests": "T-UNIT,T-DB,T-AUTH,T-TENANT",
+      "acceptance": "Fresh/upgrade fixtures pass; no source changes outside approved integration scope; all mutations audited",
+      "rollback": "Disable Functions route flag; preserve additive tables; no down-migration deletion",
+      "approvals": "Owner approves migration application to disposable target; shared-stage application separately",
+      "assigned_specialist": "root + database (schema); independent artifact/runtime and sdk reviewers",
+      "modified_files": [
+        "backend/internal/modules/functions/control/**",
+        "backend/internal/modules/functions/migrations/**",
+        "control/update.go",
+        "control/deletion_http.go",
+        "backend/internal/modules/functions/control/retention*",
+        "backend/internal/modules/functions/control/triggers_http*",
+        "backend/internal/modules/functions/control/quotas*",
+        "backend/internal/modules/functions/persistence/**"
+      ],
+      "implementation_evidence": [
+        "Native migration 31 tables/290 catalog constraints; repeat application, 7 negative cases and dump/restore passed on private Unix-only PostgreSQL",
+        "Metadata create/get/list/runtimes SQL transactions, tenant lock, durable idempotency+audit tested",
+        "Independent foundational review corrections resolved; full task acceptance remains open",
+        "M04 generation CAS, immutable replay, audit, disable fencing and qualified-only enable gate passed scoped independent review. Actual enabling qualification remains absent.",
+        "M05/M59/M60 SQL services and native HTTP assembly are implemented; cleanup proof and storage settlement adapters remain open.",
+        "M30/M31 local metadata/enqueue18 independent cases +vet; R01 corrected",
+        "M55/M56 native quota policy/revision guard independently reviewed",
+        "Retained project-delete fence protects older persistence mutation/lease seam;19 independent cases+vet",
+        "REVIEW-VERSION-SIGNED-IDENTITY.md",
+        "REVIEW-VERSION-IDENTITY-REGISTRATION.md",
+        "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION.json",
+        "ENABLE_REVOCATION_INTEGRATION_TASK.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Capturedfullbackendfixturecandidate; notcompletetaskacceptance",
+          "result": "672pass1skip0fail and42metadatastagechecks",
+          "evidence": "METADATA_AND_REGRESSION_VERIFICATION.json",
+          "updated_at": "2026-12-11T17:50:44.834253+00:00"
+        },
+        "Scopedversion010localverification:16independentpersistence/rollback+38separateintegrationraceevents;0fail/skip;vetpassed.No wholeIMP/sharedstage/runtimeacceptance."
+      ],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [
+        "Full dependency acceptance remains pending; only independent implementation scope started"
+      ],
+      "next_action": "M04 native enable/revocation adapter software integration active, root bool/error plumbing1ec5/365d NOT_RUN pending independent review. Concrete qualifier and full native enablement remain failclosed/unresolved.",
+      "updated_at": "2026-12-12T19:39:07.384300+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "SCHEMA_EXTENSIONS.json",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-BROKER-RESPONSE-HOLDS.md",
+        "REVIEW-BROKER-REGISTRATION.md"
+      ],
+      "current_implementation_checkpoint": "Native001\u2013009 registered inisolatedcandidate;31baseline+2additiveentities;290canonicalconstraints preserved; realSQL/restore/review scopespassed. Freshcombinedregression correction active; sharedstagemigration notapplied.",
+      "latest_partial_evidence": [
+        "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP03",
+      "title": "Private artifact and secret services",
+      "status": "in-progress",
+      "objective": "Private artifact and secret services",
+      "scope": "functions artifact gateway, vault resolver, signing service and backup tooling",
+      "dependencies": [
+        "IMP02"
+      ],
+      "source_modules": "functions artifact gateway, vault resolver, signing service and backup tooling",
+      "database": "objects,secrets,secret_versions,secret_refs; encrypted key metadata",
+      "api": "M09,M48\u2013M54,M62; W05\u2013W08,W11",
+      "sdk": "No client secret reads",
+      "dashboard": "Write-only secret workflow later",
+      "security": "Dedicated keys, scoped streams, archive validation, signature/digest verification",
+      "tests": "T-SEC,T-BUILD,T-RECOVERY",
+      "acceptance": "Wrong tenant/digest/lease fails; secret value never persisted in logs/artifacts; restore preserves revocation",
+      "rollback": "Deny new object/secret operations; quarantine uncertain uploads",
+      "approvals": "Owner approves key custody, backup/retention and storage backing",
+      "assigned_specialist": "artifact_runtime + database; sdk independent reviewer",
+      "modified_files": [
+        "backend/internal/modules/functions/artifact/**",
+        "backend/internal/modules/functions/security/vault.go",
+        "backend/internal/modules/functions/gateway/**",
+        "backend/internal/modules/functions/accounting/**",
+        "backend/internal/modules/functions/deletion/**"
+      ],
+      "implementation_evidence": [
+        "Bounded archives, SHA256 content store, Ed25519 manifest tests passed -race",
+        "AES256-GCM tenant/environment/version/key-bound vault primitive and16KiB limit tests passed",
+        "No durable encrypted gateway or qualified key custody; not full task acceptance",
+        "Encrypted native gateway41 independent reconciliation cases; logical revocation/physical intent recovery, no native remote transport qualification",
+        "Source/build/deletion native object ledger52 independent cases+vet; same-SHA fresh incarnation verified; cleanup batching>10000 remains gap",
+        "REVIEW-VERSION-SIGNED-IDENTITY.md",
+        "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+      ],
+      "test_results": [
+        "Scopedversion010localverification:16independentpersistence/rollback+38separateintegrationraceevents;0fail/skip;vetpassed.No wholeIMP/sharedstage/runtimeacceptance."
+      ],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [
+        "Full dependency acceptance remains pending; only independent implementation scope started"
+      ],
+      "next_action": "Implement native custody/oracle/transport/reconciliation scheduling and bounded physical purge batching",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-ARTIFACT-CLOSURE.md",
+        "REVIEW-NATIVE-CIPHER-INPUT.md",
+        "REVIEW-W11-ASSIGNED-SECRETS.md"
+      ],
+      "current_implementation_checkpoint": "ActualAES/privateobject receipts/nativeledger/input/artifact/secret slices independentlyreviewed; physicalpolicy/key/scanner/sealer/orphan qualification andfullassembly stillopen.",
+      "latest_partial_evidence": [
+        "REVIEW-NATIVE-STORAGE-METADATA.md",
+        "REVIEW-VERSION-SIGNED-IDENTITY.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP04",
+      "title": "Worker identity and runtime isolation infrastructure",
+      "status": "in-progress",
+      "objective": "Worker identity and runtime isolation infrastructure",
+      "scope": "new private worker-control executable, builder and runner supervisor skeletons, deployment templates",
+      "dependencies": [
+        "IMP01",
+        "IMP03"
+      ],
+      "source_modules": "new private worker-control executable, builder and runner supervisor skeletons, deployment templates",
+      "database": "workers + lease fields/jobs",
+      "api": "W01\u2013W04,W10\u2013W12 guarded private listener",
+      "sdk": "None",
+      "dashboard": "No public runtime advertised yet",
+      "security": "MicroVM qualification; cert/pool isolation; guest host-denial tests",
+      "tests": "T-ISOLATION,T-SEC,T-RESOURCE,T-NETWORK",
+      "acceptance": "Independent review verifies controls on approved host; no public routing to worker APIs",
+      "rollback": "Stop pools, revoke worker certs/epochs, disable admissions",
+      "approvals": "Owner infrastructure/security approval and independent security reviewer",
+      "assigned_specialist": "database runtime engineer queued; root integration",
+      "modified_files": [
+        "backend/internal/modules/functions/runtime/**",
+        "deploy/functions/**",
+        "backend/internal/modules/functions/supervisor/**",
+        "deploy/functions/guest/**",
+        "deploy/functions/qualify-host.sh",
+        "backend/internal/modules/functions/workerapi/**",
+        "workerrate/**",
+        "workerapi/**",
+        "migrations/002_worker_request_rate.sql",
+        "backend/internal/modules/functions/workerengine/**"
+      ],
+      "implementation_evidence": [
+        "Framed protocol and five profile validation tests pass; DisabledSupervisor denies execution",
+        "Separate nonproduction KVM host unavailable; Production read-only capability checks do not qualify runtime",
+        "Signed receipt/pinned fixed jailer plan/fake-only supervisor tests15; trusted guest wrapper syntax/compilation all5language targets",
+        "Independent database source/gate review scopedPASS; no realKVM or guest execution",
+        "Private TLS1.3/verifiedclientcert/onlineSQLregistry W02 transport tests with simulatedbackend pass; no publicmount, no runtimeexecution",
+        "Durable 600 requests/minute and one claim/second checks passed independent real TLS/SQL tests. Private listener still has no production daemon or runtime qualification.",
+        "Private mTLS listener four worker operations and durable rate limiting independently reviewed; public routes separated",
+        "No actual qualified KVM host, guestbridge/launcher/workerCLI still incomplete; no runtime qualification"
+      ],
+      "test_results": [
+        {
+          "scope": "Capturedfullbackendfixturecandidate; notcompletetaskacceptance",
+          "result": "672pass1skip0fail and42metadatastagechecks",
+          "evidence": "METADATA_AND_REGRESSION_VERIFICATION.json",
+          "updated_at": "2026-12-11T17:50:44.834253+00:00"
+        }
+      ],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [
+        "No authorized separate Linux/KVM target identified; Mac and Production have no /dev/kvm. Runtime qualification BLOCKED; independent code proceeds.",
+        "Nativeassembly independentverification blocked by cybersecurityfilter, exact triggeringoperationunknown; no retry/reassignment. Separate priorunknownterminalrestriction staysunresolved.",
+        "RealKVM/runtimequalification remainsblocked; actualnativeW10resolver/softwareauthorwork continues."
+      ],
+      "next_action": "Guestbridge design ready; implement only after captured candidate run completes",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-PRIVATE-OBJECT-TRANSFER.md",
+        "REVIEW-BROKER-REGISTRATION.md",
+        "REVIEW-FUTURE-WORKER-ACTIVATION.md"
+      ],
+      "current_implementation_checkpoint": "NativeprivateW01\u2013W12 contract slices integrated; physicalworkerfactory/readiness/bootstrap incomplete andqualifiedLinux/KVMhost blocked.",
+      "latest_partial_evidence": [
+        "REVIEW-NATIVE-W10-ASSIGNMENT.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP05",
+      "title": "Node and TypeScript build engine",
+      "status": "in-progress",
+      "objective": "Node and TypeScript build engine",
+      "scope": "runtime registry/node adapters, isolated builder, artifact attestation",
+      "dependencies": [
+        "IMP02",
+        "IMP03",
+        "IMP04"
+      ],
+      "source_modules": "runtime registry/node adapters, isolated builder, artifact attestation",
+      "database": "sources,builds,versions,jobs,logs",
+      "api": "M13\u2013M20,W05\u2013W08",
+      "sdk": "None",
+      "dashboard": "Build API ready for later UI",
+      "security": "No user scripts/native deps; registry proxy; immutable signed artifacts",
+      "tests": "T-BUILD,T-RUNTIME,T-LANG-JAVASCRIPT,T-LANG-TYPESCRIPT (build portion)",
+      "acceptance": "Locked isolated build creates verifiable version; bad dependencies fail safely",
+      "rollback": "Disable runtime/build admissions; retain last valid versions",
+      "approvals": "Runtime digest qualification review",
+      "assigned_specialist": "artifact_runtime; sdk independent reviewer",
+      "modified_files": [
+        "backend/internal/modules/functions/buildplane/**",
+        "backend/internal/modules/functions/accounting/**"
+      ],
+      "implementation_evidence": [
+        "Bounded source/build admission slice active; no source execution or successful build fabricated",
+        "Native source/version objects use actual ledger, v2 build hold101MiB covers100MiBartifact+1MiBlog; legacy v1 remains100MiB",
+        "Trusted simulated proof/gateway fixtures exercise lifecycle; no real isolated dependency build accepted"
+      ],
+      "test_results": [
+        {
+          "scope": "Capturedfullbackendfixturecandidate; notcompletetaskacceptance",
+          "result": "672pass1skip0fail and42metadatastagechecks",
+          "evidence": "METADATA_AND_REGRESSION_VERIFICATION.json",
+          "updated_at": "2026-12-11T17:50:44.834253+00:00"
+        }
+      ],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Complete qualified worker build/image integration and real per-language build acceptance",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ]
+    },
+    {
+      "id": "IMP06",
+      "title": "Deployment and rollback engine",
+      "status": "in-progress",
+      "objective": "Deployment and rollback engine",
+      "scope": "deployment service, readiness jobs, activation CAS and reconciler",
+      "dependencies": [
+        "IMP05"
+      ],
+      "source_modules": "deployment service, readiness jobs, activation CAS and reconciler",
+      "database": "deployments,configurations,active pointers and audit",
+      "api": "M24\u2013M31,M61",
+      "sdk": "None",
+      "dashboard": "Prepare/activate/rollback contract",
+      "security": "Readiness has no real service secrets; revoked digest/config rejected",
+      "tests": "T-DEPLOY,T-ROLLBACK,T-CONCURRENCY",
+      "acceptance": "Failed readiness leaves active deployment; one generation wins; rollback revalidates",
+      "rollback": "Feature flag prevents activation; reactivate known safe retained deployment",
+      "approvals": "Owner approves deployment behavior; no production activation yet",
+      "assigned_specialist": "artifact_runtime deployment author queued; root activation/HTTP",
+      "modified_files": [
+        "backend/internal/modules/functions/persistence/**"
+      ],
+      "implementation_evidence": [
+        "Activation/disable generation CAS, idempotency, revocation/deadline fencing and failed replacement preservation tested",
+        "Activation fails closed without trusted readiness/grant validator; no real deployment acceptance",
+        "Existing activation preserved previous active pointer; fresh validator required",
+        "New M24/M28/M29 package design pending code; immutable private readiness profile needs006 extension"
+      ],
+      "test_results": [],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "After current broad capture, implement approved deployments package and profile migration then independent review",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "latest_partial_evidence": [
+        "REVIEW-READINESS-CANONICAL-IDENTITY.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP07",
+      "title": "Execution, broker and recovery engine",
+      "status": "in-progress",
+      "objective": "Execution, broker and recovery engine",
+      "scope": "admission scheduler, execution supervisor, broker adapters, lease reconciler",
+      "dependencies": [
+        "IMP06"
+      ],
+      "source_modules": "admission scheduler, execution supervisor, broker adapters, lease reconciler",
+      "database": "executions,attempts,jobs,reservations,usage,service_operations,dead_letters,idempotency",
+      "api": "M32\u2013M38,A01\u2013A04,W01\u2013W04,W09\u2013W12",
+      "sdk": "Wire fixtures stable for both clients",
+      "dashboard": "Execution states ready for later UI",
+      "security": "Exact scopes; actor filtering; epoch checks; limited DB/storage/realtime grants",
+      "tests": "T-INTEGRATION,T-CRASH,T-CANCEL,T-RETRY,T-TIMEOUT,T-RESOURCE",
+      "acceptance": "Durable202; correct200/202; stale leases fail; uncertain effects not blindly repeated; bounded fair queues",
+      "rollback": "Stop admissions, revoke capabilities, drain/kill; preserve metadata for reconciliation",
+      "approvals": "Security review of principal/broker scopes before enabled adapters",
+      "assigned_specialist": "database + root; sdk independent reviewer",
+      "modified_files": [
+        "backend/internal/modules/functions/persistence/leases.go",
+        "backend/internal/modules/functions/orchestration/**",
+        "backend/internal/modules/functions/security/grants.go",
+        "backend/internal/modules/functions/broker/**",
+        "backend/internal/modules/functions/execution/**",
+        "backend/internal/modules/functions/workerengine/**",
+        "workerengine/**",
+        "execution/**",
+        "waiter/**",
+        "backend/internal/modules/functions/nativeauth/**"
+      ],
+      "implementation_evidence": [
+        "Lease identity/fence/deadline and rollback tests under private DB; review found and corrected post-lock time and attempt metadata gaps",
+        "Guarded database adapter implements native rules-before-domain sequence; no wired broker/actual admission engine",
+        "Durable admission/status/cancel/rate/queued-timeout slice author tests; currentprivateclaim/finish/recovery active",
+        "Worker completion/recovery, fixed build allocation, original authority and fair deferral corrections passed scoped independent review. Live proof adapters remain unavailable.",
+        "A bounded SQL polling waiter uses invocation authority; its local checks do not prove runtime execution.",
+        "Native worker/execution/application/privateAPI ledger integration independently passed100race cases+vet, exact StorageObjectIDs and sole charge/settle authority",
+        "Actual input/result custody, worker physical proofs and service adapters remain missing; invocation failsclosed",
+        "REVIEW-NATIVE-STORAGE-METADATA.md",
+        "STORAGE_METADATA_ST01_FINAL_SOURCE.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Capturedfullbackendfixturecandidate; notcompletetaskacceptance",
+          "result": "672pass1skip0fail and42metadatastagechecks",
+          "evidence": "METADATA_AND_REGRESSION_VERIFICATION.json",
+          "updated_at": "2026-12-11T17:50:44.834253+00:00"
+        }
+      ],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Complete native custody/result/qualification adapters and physical bridge integration",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-OWNER-EXECUTION.md",
+        "REVIEW-NATIVE-RESULTS.md",
+        "REVIEW-OWNER-RETRY.md",
+        "REVIEW-NATIVE-BROKER-AUTHORITY.md"
+      ],
+      "current_implementation_checkpoint": "Durable actualSQL/cipher admission/lease/result/uncertaintyslicespassedscopedreviews; no realruntime orcompleteexecution/lifecycle stageacceptance.",
+      "latest_partial_evidence": [
+        "REVIEW-NATIVE-TRIGGER-ADMISSION.md",
+        "REVIEW-REALTIME-RUNTIME-INTEGRATION.md",
+        "REVIEW-NATIVE-W10-ASSIGNMENT.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP08",
+      "title": "Public API contract and existing-service integration",
+      "status": "in-progress",
+      "objective": "Public API contract and existing-service integration",
+      "scope": "functions routes + apikey validator/policy/types; project lifecycle hooks",
+      "dependencies": [
+        "IMP07"
+      ],
+      "source_modules": "functions routes + apikey validator/policy/types; project lifecycle hooks",
+      "database": "Outbox deferred; lifecycle drain references",
+      "api": "All first-release M/A/W inventory; H and later trigger APIs unavailable",
+      "sdk": "Contract fixtures for five methods",
+      "dashboard": "API client types generated/reviewed",
+      "security": "CSRF/origin and exact-scope compatibility; default-deny legacy keys",
+      "tests": "All first-release T-API-*,T-AUTH,T-TENANT,T-COMPAT,T-REG-*",
+      "acceptance": "Approved OpenAPI parity, full auth matrix, legacy services unchanged",
+      "rollback": "Disable Functions routes; preserve original key hierarchy and old wire contracts",
+      "approvals": "Owner approves explicit additive scopes and API contract",
+      "assigned_specialist": "root",
+      "modified_files": [
+        "backend/cmd/api/main.go",
+        "backend/internal/modules/functions/control/**",
+        "backend/internal/modules/functions/catalog/**",
+        "backend/internal/modules/functions/cursor/**",
+        "backend/internal/modules/project/**",
+        "backend/internal/modules/apikey/{policy,validator}/**",
+        "application/**",
+        "nativeauth/**",
+        "backend/pkg/response/request_id.go",
+        "backend/pkg/response/response.go",
+        "backend/cmd/api/cors.go"
+      ],
+      "implementation_evidence": [
+        "Opt-in native registration;15management endpoints plus10ownerhistory candidate reads",
+        "Native scopes/project relabel/archive/delete fencing and no-store; signed opaque cursors + logical snapshot boundary in targeted review",
+        "Four application routes use native API-key/user authentication. Missing qualified input/result/runtime adapters fail closed. AP01 expiry and AP02 invoke-only inline status/result corrections are under final review.",
+        "REVIEW-BROWSER-HARNESS.md",
+        "BROWSER_ACCEPTANCE_EVIDENCE.json",
+        "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md",
+        "SDK_SKILL_RELEASE_ADDENDUM.md",
+        "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION.json",
+        "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Request correlation/metadata continuation; see linked child records for exact source and counts",
+          "date": "2026-12-12T13:46:03.777965+00:00",
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false,
+          "note": "Scoped reviewed response29/transport17/display70/metadata27 are separate component evidence. Logger10 author events pending independent review; no fresh broad suite across held scopes."
+        }
+      ],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [
+        "Actualbrowser launchOS_PERMISSION exactsubcauseUNKNOWN;0browsercases,Stagingbrowsernotstarted; detachedChromeownership afterhardkillalso unqualified. Pureharness checks are not liveproof."
+      ],
+      "next_action": "Resolve catalog independent test findings; complete common rate/policy contracts and remaining endpoints",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-NATIVE-BROKER-RUNTIME.md",
+        "REVIEW-BROKER-RESPONSE-HOLDS.md",
+        "ENDPOINT_IMPLEMENTATION.json"
+      ],
+      "current_implementation_checkpoint": "Actualnative4databasebrokeractions andprivatecapability/responseholds locallyreviewed; realtime/storage/later5service adapters andcomplete79operationacceptance remainopen.",
+      "latest_partial_evidence": [
+        "REVIEW-READINESS-HTTP-FIXTURE.md",
+        "REVIEW-NATIVE-STORAGE-METADATA.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP09",
+      "title": "Dashboard integration",
+      "status": "in-progress",
+      "objective": "Dashboard integration",
+      "scope": "frontend pages/projects/functions, components/functions, services/functions.service.ts; future ProjectLayout/router edits",
+      "dependencies": [
+        "IMP08"
+      ],
+      "source_modules": "frontend pages/projects/functions, components/functions, services/functions.service.ts; future ProjectLayout/router edits",
+      "database": "None",
+      "api": "M01\u2013M62 per UI matrix; later capabilities disabled",
+      "sdk": "No SDK dependency",
+      "dashboard": "UI01\u2013UI20; no fake trigger success",
+      "security": "No secrets in cache; hostile text escaped; server ownership authoritative",
+      "tests": "T-UI,T-E2E dashboard portion",
+      "acceptance": "Every screen/state/keyboard/theme/narrow view verified; mutations match backend state",
+      "rollback": "Hide Functions navigation/route flag without altering existing services",
+      "approvals": "Owner UX review of concrete preview",
+      "assigned_specialist": "sdk (UI role)",
+      "modified_files": [
+        "frontend/src/pages/projects/functions/**",
+        "frontend/src/services/functions.service.ts",
+        "frontend/src/components/functions/**",
+        "frontend/tests/functions/**",
+        "frontend/src/pages/projects/functions/FunctionsWorkspace.tsx",
+        "frontend/src/services/api.ts",
+        "frontend/src/types/admin.types.ts",
+        "frontend/src/components/functions/shared.tsx"
+      ],
+      "implementation_evidence": [
+        "Feature-gated metadata list/create/details and exact backend client mappings; compiler/build pass",
+        "Independent UI review identified stale create visit bug; correction applied; comprehensive workflows and live browser acceptance pending",
+        "UI20 screen families candidate API-driven;20 mocked React/wire tests independently pass; full UI20x7/live acceptance remains open",
+        "Immutable project/function environment mismatch blocks mutation panels; 21 mocked React cases, TypeScript and build checks passed with independent scoped review. Actual browser stage acceptance remains open.",
+        "REVIEW-DASHBOARD-SOFTWARE-CLOSURE.md",
+        "REVIEW-REQUEST-ID-TRANSPORT.md",
+        "REVIEW-DASHBOARD-REQUEST-ID-DISPLAY.md",
+        "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md",
+        "REVIEW-M33-HISTORY-FILTER-FRONTEND.json",
+        "REVIEW-DASHBOARD-REQUEST-ID-DISPLAY.json",
+        "REVIEW-OVERVIEW-STATUS-FILTER.json",
+        "REVIEW-AUDIT-FILTERS.json",
+        "SOURCE_DOWNLOAD_VISIT_INDEPENDENT_REVIEW.json",
+        "BOUNDED_LOG_REFRESH_INDEPENDENT_REVIEW.json",
+        "REVIEW-OBSERVED-RAW-ERROR-CORRELATION.json",
+        "REVIEW-EXECUTION-RESULT-VISIT.md",
+        "GATED_TRIGGER_REMOVAL_INDEPENDENT_REVIEW.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Request correlation/metadata continuation; see linked child records for exact source and counts",
+          "date": "2026-12-12T13:46:03.777965+00:00",
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false,
+          "note": "Scoped reviewed response29/transport17/display70/metadata27 are separate component evidence. Logger10 author events pending independent review; no fresh broad suite across held scopes."
+        }
+      ],
+      "independent_reviewer": "artifact_runtime for local UI source/mock scope",
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "StageB download/local Logs/raw diagnostic scoped reviews accepted. StageC local47 semantics passed but wholeappTS held; DG10-R01 correction held/unapproved. Actual browser/shared-stage UI gates open.",
+      "updated_at": "2026-12-12T17:25:40.904126+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "latest_partial_evidence": [
+        "DASHBOARD_RECOVERY_REGRESSION.json"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP10",
+      "title": "npm integration",
+      "status": "in-progress",
+      "objective": "npm integration",
+      "scope": "supersosdk/src/functions, root index and additive transport fixes",
+      "dependencies": [
+        "IMP08"
+      ],
+      "source_modules": "supersosdk/src/functions, root index and additive transport fixes",
+      "database": "None",
+      "api": "A01\u2013A04",
+      "sdk": "Five methods in10; type exports/docs/examples",
+      "dashboard": "No direct effect",
+      "security": "No management/internal surfaces; signal+timeout compose",
+      "tests": "T-NPM,T-COMPAT",
+      "acceptance": "Five exact mappings build/typecheck/test/package dry-run; no publication",
+      "rollback": "Revert optional module release; keep API backward compatible",
+      "approvals": "Owner package release approval separately",
+      "assigned_specialist": "root (current integration; historical SDK implementation retained)",
+      "modified_files": [
+        "supersosdk/src/functions/**",
+        "supersosdk/index.ts",
+        "supersosdk/src/client/HttpClient.ts",
+        "supersosdk/src/errors/SupersoError.ts"
+      ],
+      "implementation_evidence": [
+        "Candidate five methods implemented; npm194 tests pass; typecheck/build/pack and fresh React candidate build",
+        "Independent SDK review+targeted reproduction passed; live backend/stage/published-package acceptance pending",
+        "REVIEW-EXTERNAL-PREPARER-PAX.json",
+        "SDK_RETAINED_ARCHIVE_DEFAULT_PLAN.json",
+        "REVIEW-REACT-CURRENT-ARTIFACT-BUILD.json",
+        "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json",
+        "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+        "EXTERNAL_REACT_FLOW_RF03_FINDING.json",
+        "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json"
+      ],
+      "test_results": [
+        {
+          "timestamp": "2026-12-12T19:23:51.437547+00:00",
+          "scope": "Current0395 private SDK candidate and frozen RF02 external React21 mock flows/isolatedTS/Vite independently verified. RF03 JSON-only edit identity correction active. Live application stages, browser, integration and registry gates remain open.",
+          "evidence": [
+            "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json",
+            "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+            "EXTERNAL_REACT_FLOW_RF03_FINDING.json"
+          ],
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false
+        },
+        {
+          "timestamp": "2026-12-12T19:39:07.384300+00:00",
+          "scope": "Current RF03 bounded external React officialSDK/mock workflow, fixtureTS/Vite",
+          "pass": 23,
+          "fail": 0,
+          "skip": 0,
+          "independent_review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json",
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false
+        }
+      ],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [
+        "Full dependency acceptance remains pending; only independent implementation scope started"
+      ],
+      "next_action": "Current RF03 React23 SDK/mock cases and isolatedTS/Vite independently accepted at9f42/1ffe; realbrowser/sharedDevelopment/Staging/integratedrelease remain open.",
+      "updated_at": "2026-12-12T19:39:07.384300+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "DUAL_SDK_NATIVE_PIPELINE.json"
+      ],
+      "current_implementation_checkpoint": "Officiallocalnpmcandidate8realAPI/SQL/AES scenarios passed withSIMULATEDphysicaloutcome; nopublishedpackage/Reactbrowser/realappuser/sharedstage orcoordinatedprogrammableintegration acceptance.",
+      "current_independent_reviewer": "qa_recovery, scoped dualSDK/nativepipeline only",
+      "latest_partial_evidence": [
+        "SDK_NPM_RECOVERY_REGRESSION.json"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP11",
+      "title": "Flutter integration",
+      "status": "in-progress",
+      "objective": "Flutter integration",
+      "scope": "superso_flutter_sdk/lib/src/functions and root exports",
+      "dependencies": [
+        "IMP08"
+      ],
+      "source_modules": "superso_flutter_sdk/lib/src/functions and root exports",
+      "database": "None",
+      "api": "A01\u2013A04",
+      "sdk": "Five methods in11, decoders and Future models",
+      "dashboard": "No direct effect",
+      "security": "Public scopes only; explicit cancellation distinction",
+      "tests": "T-FLUTTER,T-COMPAT",
+      "acceptance": "Mobile/web/desktop builds and wire fixtures pass; existing clients unchanged",
+      "rollback": "Revert optional module release; keep API backward compatible",
+      "approvals": "Owner package release approval separately",
+      "assigned_specialist": "root (current integration; historical SDK implementation retained)",
+      "modified_files": [
+        "superso_flutter_sdk/lib/src/functions/**",
+        "superso_flutter_sdk/lib/src/client/superso_http_client.dart",
+        "superso_flutter_sdk/lib/superso_flutter_sdk.dart"
+      ],
+      "implementation_evidence": [
+        "Candidate five methods implemented; Flutter299 tests pass; targeted analyzer clean",
+        "Candidate Web/Android/unsigned iOS/macOS compilation passes;82 full analyzer infos",
+        "Independent targeted review passed; live backend/stage/published-package acceptance pending",
+        "REVIEW-EXTERNAL-PREPARER-PAX.json",
+        "SDK_RETAINED_ARCHIVE_DEFAULT_PLAN.json",
+        "FLUTTER_TOOL_MIRROR_COPY_INDEPENDENT_REVIEW.json",
+        "FLUTTER_CLIENT_BINARY_METADATA_INDEPENDENT_REVIEW.json",
+        "EXTERNAL_FLUTTER_FIXTURE_ASSEMBLER_INDEPENDENT_REVIEW.json",
+        "REVIEW-EXTERNAL-FLUTTER-FF02-STATIC.json",
+        "REVIEW-EXTERNAL-FLUTTER-FF03-STATIC.json",
+        "FLUTTER_PHASE_A_INITIAL_FAILURE.json"
+      ],
+      "test_results": [
+        {
+          "timestamp": "2026-12-12T19:23:51.437547+00:00",
+          "scope": "Current b3c11 Flutter private source artifact accepted data-only; owned tool copy and architecture metadata accepted data-only; FA03 inert assembler30 synthetic methods independently passed. FF03 App source correction active; no tool startup, analyzer/widget/mobile/web/desktop acceptance.",
+          "evidence": [
+            "FLUTTER_TOOL_MIRROR_COPY_INDEPENDENT_REVIEW.json",
+            "FLUTTER_CLIENT_BINARY_METADATA_INDEPENDENT_REVIEW.json",
+            "EXTERNAL_FLUTTER_FIXTURE_ASSEMBLER_INDEPENDENT_REVIEW.json",
+            "REVIEW-EXTERNAL-FLUTTER-FF02-STATIC.json"
+          ],
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false
+        }
+      ],
+      "independent_reviewer": "artifact_runtime for control/migration/persistence/security/SDK; database for artifact/runtime primitive scope only",
+      "review_findings": [
+        "See REVIEW-FOUNDATIONS.md; scoped foundations do not approve entire IMP task"
+      ],
+      "corrections": [],
+      "blockers": [
+        "Full dependency acceptance remains pending; only independent implementation scope started"
+      ],
+      "next_action": "FF03 independently STATIC approved23 authored widget cases NOT_RUN. First-party client startup phaseA initialtrue failedSIGABRT and sequenceSTOPPED; helper-tail CLI read unresolved, no realplan/apply. Platform/mobile/web/desktop/sharedstages open.",
+      "updated_at": "2026-12-12T19:39:07.384300+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+        "DUAL_SDK_NATIVE_PIPELINE.json"
+      ],
+      "current_implementation_checkpoint": "OfficiallocalFluttercandidate8realAPI/SQL/AES scenarios passed inexternalFluttertestVM withSIMULATEDphysicaloutcome; platformbuilds/browser/appuser/sharedstage/published verification stillopen.",
+      "current_independent_reviewer": "qa_recovery, scoped dualSDK/nativepipeline only",
+      "latest_partial_evidence": [
+        "SDK_FLUTTER_RECOVERY_REGRESSION.json"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP12",
+      "title": "Observability, quotas and operational readiness",
+      "status": "in-progress",
+      "objective": "Observability, quotas and operational readiness",
+      "scope": "functions metering/logging/reconciler and operator dashboards/runbooks",
+      "dependencies": [
+        "IMP07"
+      ],
+      "source_modules": "functions metering/logging/reconciler and operator dashboards/runbooks",
+      "database": "logs,usage_daily,audit,quotas,operations,cleanup",
+      "api": "M30,M31,M55\u2013M61,W03",
+      "sdk": "Safe status/errors only",
+      "dashboard": "Metrics,usage,audit and incomplete logs",
+      "security": "Bounded logs/redaction; backup revocation consistency",
+      "tests": "T-PERFORMANCE,T-CONCURRENCY,T-RECOVERY,T-RESOURCE",
+      "acceptance": "Measured pool capacity, approved budgets/alarms, restore rehearsal and teardown evidence",
+      "rollback": "Lower ceilings/stop admission; retain audit and active artifacts",
+      "approvals": "Owner/operator signs measured limits and incident ownership",
+      "assigned_specialist": "root author; database and sdk independent reviewers",
+      "modified_files": [
+        "backend/internal/modules/functions/ownerrate/**",
+        "deploy/functions/ACTIVATION_RUNBOOK.md",
+        "deploy/functions/systemd/**",
+        "config/functions/**",
+        "backend/internal/modules/functions/migrations/005_usage_rollups.sql",
+        "backend/internal/modules/functions/control/quotas*",
+        "backend/pkg/logger/request.go",
+        "backend/cmd/api/main.go"
+      ],
+      "implementation_evidence": [
+        "Durable owner120read/30mutation rollingminute limiter9author tests; rootintegration race checks pass",
+        "Futuremigration/activation hardeningrunbook active; complete log/metrics/backupmonitoring work remains",
+        "Disabled activation plans and unit templates passed scoped static independent review. Actual daemons, guest bridge, gateway, monitoring and operational qualification remain software work.",
+        "005 forward daily usage rollup passed77combined and26final migration independent race cases+vet; USG01/USG02 corrected",
+        "No guessed historical backfill; NULL legacy marker denied. Daily counters alone do not pass M57/M58, broker accounting or arbitrary-time-window metrics",
+        "REQUEST_ID_LOGGING_CONTRACT_TASK.json",
+        "OPERATIONS_SOFTWARE_ACCEPTANCE_PLAN.md",
+        "REVIEW-REQUEST-ID-LOGGING.json",
+        "REVIEW-GUEST-LOG-INPUT-CLOSURE.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Capturedfullbackendfixturecandidate; notcompletetaskacceptance",
+          "result": "672pass1skip0fail and42metadatastagechecks",
+          "evidence": "METADATA_AND_REGRESSION_VERIFICATION.json",
+          "updated_at": "2026-12-11T17:50:44.834253+00:00"
+        },
+        {
+          "scope": "Request correlation/metadata continuation; see linked child records for exact source and counts",
+          "date": "2026-12-12T13:46:03.777965+00:00",
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false,
+          "note": "Scoped reviewed response29/transport17/display70/metadata27 are separate component evidence. Logger10 author events pending independent review; no fresh broad suite across held scopes."
+        }
+      ],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Logging16 and guest EOF/capture41 scoped reviews passed; actual final-drain/meter/native maintenance integration and operations remain open; no broad current capture running",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-NATIVE-ANALYTICS.md",
+        "REVIEW-ANALYTICS-INTEGRATION.md",
+        "REVIEW-LOG-CLOSURE.md",
+        "REVIEW-CIPHER-LOG-PIPELINE.md"
+      ],
+      "current_implementation_checkpoint": "Exactforwardanalytics/nativecipherlogs scopedreviews passed; actualphysicalmeter/logdrain/maintenance/operatorqualification stillopen.",
+      "latest_partial_evidence": [
+        "REVIEW-NATIVE-REALTIME-ACCEPTANCE.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP13",
+      "title": "Independent security and end-to-end QA",
+      "status": "in-progress",
+      "objective": "Independent security and end-to-end QA",
+      "scope": "Isolated acceptance fixtures; no feature expansion",
+      "dependencies": [
+        "IMP09",
+        "IMP10",
+        "IMP11",
+        "IMP12"
+      ],
+      "source_modules": "Isolated acceptance fixtures; no feature expansion",
+      "database": "Verification fixtures only",
+      "api": "All first-release endpoints",
+      "sdk": "Both clients against same release candidate",
+      "dashboard": "Real browser candidate preview",
+      "security": "Independent SEC01\u2013SEC12 review",
+      "tests": "T-SEC,T-ISOLATION,T-E2E,T-REG-*,all required cases",
+      "acceptance": "Independent report with exact candidate digests; zero unresolved critical/high defects; all mandatory criteria evidenced",
+      "rollback": "Return candidate to implementation; no release",
+      "approvals": "Independent reviewer sign-off; no fabricated evidence",
+      "assigned_specialist": "root (manager/currentcandidate); qa_recovery and build_recovery (independent scopes)",
+      "modified_files": [
+        "local/engineering-tools/functions_acceptance_metadata.py",
+        "local/engineering-tools/tests/test_functions_acceptance_metadata_root_review.py",
+        "local/engineering-tools/tests/test_functions_acceptance_metadata_recovery_review.py"
+      ],
+      "implementation_evidence": [
+        "Independent reviews of implementation slices are active. All 126 complete acceptance specifications remain pending; no complete security/E2E gate is passed.",
+        "REVIEW-CANDIDATE-1988-110.md",
+        "REVIEW-REGRESSION-EVENT-EVIDENCE.md",
+        "REVIEW-ACCEPTANCE-METADATA-TOOL.md",
+        "REVIEW-SOFTWARE-ACCEPTANCE-ACTIONABILITY.json",
+        "CURRENT_SCOPED_REGRESSION_TASK.json",
+        "REVIEW-CURRENT-SCOPED-REGRESSION.json",
+        "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+        "FLUTTER_PHASE_A_BINDER_INDEPENDENT_REVIEW.json"
+      ],
+      "test_results": [
+        {
+          "scope": "Request correlation/metadata continuation; see linked child records for exact source and counts",
+          "date": "2026-12-12T13:46:03.777965+00:00",
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false,
+          "note": "Scoped reviewed response29/transport17/display70/metadata27 are separate component evidence. Logger10 author events pending independent review; no fresh broad suite across held scopes."
+        },
+        {
+          "timestamp": "2026-12-12T19:23:51.437547+00:00",
+          "scope": "Finite current scoped backend169 race events independently accepted for its frozen127-source allowlist; React RF02 bounded21/TS/Vite accepted; later client fixes require new review. All held verification and full security/stage gates unresolved.",
+          "evidence": [
+            "REVIEW-CURRENT-SCOPED-REGRESSION.json",
+            "EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+            "FLUTTER_PHASE_A_BINDER_INDEPENDENT_REVIEW.json"
+          ],
+          "full_task_acceptance": false,
+          "shared_development_verified": false,
+          "shared_staging_verified": false
+        }
+      ],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Finite current scoped backend169 race events independently accepted for its frozen127-source allowlist; React RF02 bounded21/TS/Vite accepted; later client fixes require new review. All held verification and full security/stage gates unresolved.",
+      "updated_at": "2026-12-12T19:23:51.437547+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "ACCEPTANCE_RECOVERY_AUDIT.md",
+        "CANDIDATE_REGRESSION_1978_FAILED_2026-12-12.json"
+      ],
+      "current_implementation_checkpoint": "Exact17/126/79/20/5 inventoryreconciled;1978pass1mediaSkip10failedtestevents fullcandidate recordedFAILED; threefixturecorrections underindependentreview beforefreshfullrerun.",
+      "latest_partial_evidence": [
+        "REVIEW-NPM-PREFIX-REMEDIATION.md",
+        "REVIEW-TRIGGER-ADMISSION-DESIGNS.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP14",
+      "title": "Controlled first release",
+      "status": "pending",
+      "objective": "Controlled first release",
+      "scope": "Release manifest, signed artifacts, staged rollout/rollback runbook",
+      "dependencies": [
+        "IMP13"
+      ],
+      "source_modules": "Release manifest, signed artifacts, staged rollout/rollback runbook",
+      "database": "Approved additive migrations after restore/preflight",
+      "api": "Only qualified first-release capabilities exposed",
+      "sdk": "Owner-approved package versions/publication",
+      "dashboard": "Owner-approved feature flag rollout",
+      "security": "Kill switch, operator response and public boundary approved",
+      "tests": "Controlled isolated-stage acceptance then authorized rollout evidence",
+      "acceptance": "Explicit release authorization and measured stage acceptance; release manifest matches tested digests",
+      "rollback": "Stop admissions, revoke affected grants; restore known safe artifact pointer; no destructive down migrations",
+      "approvals": "Separate owner authorization for shared data migration, deployment and each publication",
+      "assigned_specialist": "unassigned",
+      "modified_files": [],
+      "implementation_evidence": [],
+      "test_results": [],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Await dependency-ready assignment",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00"
+    },
+    {
+      "id": "IMP15",
+      "title": "Additional Go/Python/Dart runtimes",
+      "status": "in-progress",
+      "objective": "Additional Go/Python/Dart runtimes",
+      "scope": "Runtime adapters/toolchains and dependency profiles in05",
+      "dependencies": [
+        "IMP07",
+        "IMP12"
+      ],
+      "source_modules": "Runtime adapters/toolchains and dependency profiles in05",
+      "database": "Runtime registry definitions only",
+      "api": "No public API redesign",
+      "sdk": "Existing generic clients unchanged",
+      "dashboard": "Runtime picker lists only newly qualified definitions",
+      "security": "Native ABI/hook restrictions; per-image isolation requalification",
+      "tests": "T-RUNTIME,T-LANG-GO,T-LANG-PYTHON,T-LANG-DART,T-ISOLATION",
+      "acceptance": "Each runtime independently passes full lifecycle and negative/security cases before list enablement",
+      "rollback": "Disable new runtime digest; retain prior deployment metadata",
+      "approvals": "Owner runtime enablement after qualification; can run before IMP14 if included in release scope",
+      "assigned_specialist": "artifact_runtime",
+      "modified_files": [
+        "deploy/functions/guest/**",
+        "backend/internal/modules/functions/supervisor/**"
+      ],
+      "implementation_evidence": [
+        "All5 guest adapter source targets syntax/cross-compiled with trusted fixtures; no handler executed",
+        "Actual full language lifecycle/isolation remains BLOCKED on qualified Linux/KVM target"
+      ],
+      "test_results": [],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Qualify image+vsock/broker integration on authorized host",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ]
+    },
+    {
+      "id": "IMP16",
+      "title": "Durable event, schedule and signed HTTP triggers",
+      "status": "in-progress",
+      "objective": "Durable event, schedule and signed HTTP triggers",
+      "scope": "producer transaction outbox hooks per service, dispatcher, scheduler, signed ingress",
+      "dependencies": [
+        "IMP08",
+        "IMP12"
+      ],
+      "source_modules": "producer transaction outbox hooks per service, dispatcher, scheduler, signed ingress",
+      "database": "triggers,schedules,deliveries,outbox and deadletters; semantic producer transaction integration",
+      "api": "M39\u2013M47,H01",
+      "sdk": "Public five methods unchanged",
+      "dashboard": "Enable UI12/UI13 only with qualified producer",
+      "security": "Signature/replay/recursion and paid-effect safeguards",
+      "tests": "T-DUPLICATE,T-NETWORK,T-RETRY,T-REG-*,later T-API-*",
+      "acceptance": "Producer crash atomicity; at-least-once/dedup/DST semantics evidenced; no claim every service automatically compatible",
+      "rollback": "Disable triggers/scheduler ingress, retain outbox for audited reconciliation",
+      "approvals": "Owner approves each producer extension; independent event/security review",
+      "assigned_specialist": "result_delivery (dedicated native trigger admission); root (H01 primitive/integration)",
+      "modified_files": [
+        "backend/internal/modules/functions/orchestration/**",
+        "backend/internal/modules/functions/triggers/**",
+        "backend/internal/modules/functions/control/triggers_http*"
+      ],
+      "implementation_evidence": [
+        "Heartbeat + caller-transaction outbox + dedup/pinned delivery primitives tested with concurrent dispatchers",
+        "No current-service transactional producers, schedules, signed ingress or final trigger acceptance",
+        "Triggers foundation12 independent cases; nine native disabled metadata HTTP wrappers19 independent cases+vet",
+        "Qualification-free enablement denied503; real transactional AdmissionTx/trigger actor/producers/scheduler/H01 remain software gaps",
+        "REVIEW-NATIVE-TRIGGER-ADMISSION.md",
+        "TRIGGER_NATIVE_REVIEW_SOURCE.json"
+      ],
+      "test_results": [],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Native event-outbox contract document reviewed; actualsameDB/origin/registry/budget/allwriter producer wiring remains software/integration work. Source-bound proof/011/H01 and runtime gates unresolved.",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00",
+      "history": [
+        "pending",
+        "in-progress"
+      ],
+      "recovery_partial_evidence": [
+        "REVIEW-H01-SIGNATURE.md",
+        "REVIEW-TRIGGERS.md",
+        "ACCEPTANCE_RECOVERY_AUDIT.md"
+      ],
+      "current_implementation_checkpoint": "PureH01signaturegate26reviewchecks; originalmetadata/durablefoundation partial; actualnative trigger identity/input/scheduler/producers/HTTPingress softwareunfinished, nextcodingwave.",
+      "latest_partial_evidence": [
+        "REVIEW-NATIVE-TRIGGER-ADMISSION.md",
+        "REVIEW-TRIGGER-ADMISSION-DESIGNS.md"
+      ],
+      "latest_evidence_boundary": "Component-local evidence only; whole task mandatory implementation/shared-stage/independent acceptance gates remain open. Current permitted regression running; full backend restricted scope unresolved."
+    },
+    {
+      "id": "IMP17",
+      "title": "Final full-platform acceptance and handover",
+      "status": "pending",
+      "objective": "Prove complete Functions scope after initial release, all five languages and triggers",
+      "scope": "Final candidate, isolated full-stack qualification, independent review, complete operator/SDK/dashboard handover",
+      "dependencies": [
+        "IMP14",
+        "IMP15",
+        "IMP16"
+      ],
+      "source_modules": "Future acceptance runners and docs; all implemented integration modules",
+      "database": "Fresh+upgrade+restore tests of all31 entities and every constraint; no unapproved shared migration",
+      "api": "All79 operations including later trigger paths; exact method/path/ID parity",
+      "sdk": "Both5-method clients against all5 language runtime adapters",
+      "dashboard": "All20 workflows and7states, including live trigger/schedule controls",
+      "security": "Requalify hostile isolation, lease/broker/secret controls and all producer/egress boundaries",
+      "tests": "ALL test inventory cases including T-PLATFORM-FULL, all language, trigger, regression and operations cases",
+      "acceptance": "Every final-scope case passes against exact candidate digests; independent security+QA sign-off; all5 languages and authenticated HTTP/manual/sync/async/event/schedule flows; no unresolved mandatory criteria; first-release flag alone is insufficient",
+      "rollback": "Disable new triggers/runtime digests and admissions; retain tested safe deployment; reconcile uncertain effects; no destructive down-migration",
+      "approvals": "Independent final platform acceptance; separate owner authorization for any deployment, publication, infrastructure spend or shared migration",
+      "assigned_specialist": "unassigned",
+      "modified_files": [],
+      "implementation_evidence": [],
+      "test_results": [],
+      "independent_reviewer": null,
+      "review_findings": [],
+      "corrections": [],
+      "blockers": [],
+      "next_action": "Await dependency-ready assignment",
+      "updated_at": "2026-12-12T16:58:27.485181+00:00"
+    }
+  ],
+  "specialist_final_reports": {
+    "build_recovery": {
+      "state": "paused safely; all RP01 correction files/evidence saved; no active or interrupted command",
+      "task_status": "approval",
+      "source": "f37c21ee9719d03a75907eca1194bc8c0477ed1cac4762c4290fd80180de625f",
+      "tests": "2162b0e9e4f41065df9a2bf13e4f85e2cbc17356053a2c2b43270bd54171a416",
+      "freeze": "2331d6569afe0c72556dc87fa03cc175bada8dda5b9f95383b6350703c186bd3",
+      "authored_methods": 9,
+      "authored_named_subcases": 22,
+      "execution": "NOT_RUN",
+      "independent_corrected_source_review": "PENDING"
+    },
+    "qa_recovery": {
+      "state": "Confirmed previous turn already COMPLETED when root issued targeted stop. No active turn/command was interrupted.",
+      "saved_source": "PG01 only: cluster641b64d6/tests57a14554/Darwin345db575/unsupported2b6aaef8; freeze84f711.",
+      "PG02_Linux_provider": "NOT_STARTED; assignment queued but no triggered author turn. Linux provider file absent from named checkpoint.",
+      "PG03_separate_time_identity": "NOT_STARTED; assignment queued but no triggered author turn.",
+      "review": "PG01 historical static only, superseded by open PG02/PG03 findings.",
+      "all_new_tests_providers_pg": "NOT_RUN"
+    },
+    "result_delivery": {
+      "state": "Confirmed previous initial RP01 review turn already COMPLETED on targeted stop; no active turn/command interrupted.",
+      "retention": "Initial source changes-required RP01 report saved. Corrected f37c21/2162b0 independent review PENDING, not performed.",
+      "PG02_PG03_review": "NOT_STARTED; source corrections themselves not started.",
+      "native": "Current source static approvals and 521758 format-only review saved.",
+      "coordination": "Unintended wait10000 no-result event preserved; no further wait/inventory/recovery."
+    }
+  },
+  "all_specialist_turns_stopped": true,
+  "interrupted_operations": "No active implementation/test/deployment command was interrupted at owner pause. Builder completed only already-in-progress source/metadata save; QA/reviewer were already completed. Historical held/uncollected sessions remain unresolved and must not be polled."
+}

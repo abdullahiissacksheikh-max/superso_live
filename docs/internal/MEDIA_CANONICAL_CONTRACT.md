@@ -503,3 +503,47 @@ when they fail; they are never silently dropped.
 ### Participant list filters
 
 `status`, `publishers_only=true`, `is_publisher=true|false`, `voice_role`, `limit`, `offset`.
+
+## 15. Final Media candidate addendum
+
+This section describes the local engineering candidate on fix/final-media-closure. It supersedes earlier Media behavior where specified. It does not establish release approval. The 306 registered routes are enumerated in media-routes.txt.
+
+### Capture and distribution
+
+Use the existing project key, scoped user authorization and matching X-Media-Participant-Token. Privileged operations still require their declared user and role checks. PUT consent for the current participant with consent_state and a JSON array named scope. Each write replaces the full selection. A granted empty array retains legacy microphone and camera behavior. Clients should always send explicit choices. Audio selects the microphone, camera and video select camera, and screen selects screen sharing. Unknown or malformed scopes fail. A pending, denied or withdrawn decision grants nothing. Revocation during an active capture discards affected segments. Regrant starts new segments. Removing already finalized assets requires the deletion flow.
+
+The three independent scopes live_audio, live_camera and sip_audio authorize distribution only. The first two together enable the current main-room host feed. The third allows room speech to the local gateway. None of them alone authorizes recording. Every connector receives a new guest identity and needs fresh permission. The transport tests grant synthetic guest consent through the service. They do not establish a legal consent workflow for a remote human.
+
+Under /sessions/{sessionId}/recording, POST start, pause, resume and stop as host or trusted server. Select breakout_room_id consistently for a breakout. GET the recording resource for recording, paused and partial booleans. Pausing seals current segments. Resume preserves wall-clock offsets. Stop returns a processing job. A missing recorder or an empty capture returns a conflict. Partial recovery is conservative. Unreadable or consent-ambiguous media is excluded. Durability requires a private persistent per-process spool and recovery on startup.
+
+A participant-bound HLS lease without a job uses GET /leases/{leaseToken}/stream?live=master. The same URL without a query returns lease metadata. Resolve relative rendition and segment references against that lease path. Use a job-bound lease for completed output. Breakout playback rechecks privilege for each participant-bound request. Disallow caching or URL logging. Renew before expiry. On handoff establish the SFU subscriber and verify media before relinquishing playback. No guarantee covers media already delivered.
+
+### Transport, signaling and results
+
+A clustered process needs a unique node identity, region and capacity. All commands and connections for a session must reach its owner. MEDIA_OWNER_CHANGED triggers ordinary reconnect through the same routed endpoint. A deployment must supply routing affinity. For ingress see deploy/media/MEDIA_CONNECTORS.md. The RTMP pull owns stream termination. A delayed key-only notification cannot terminate a replacement. A failed local SIP teardown remains unconfirmed. Leg responses use carrier_provider and optional carrier_ref and metadata. A completed dialog may include connected_at, terminal_at and connected_ms in metadata.
+
+Use the project AI Gateway for transcript text with summary, sentiment or moderation. Speech transcription requests fail before enqueue. Historical rows remain readable. AI events contain ai_job_id and purpose. Read result_ref, error_message, metadata and timestamps under the authorized job endpoint. Worker events carry a stable event_id for deduplication. A successful queue insertion is the local acknowledgement. Disconnected clients must refresh state. Ring events include invite_id, invitee_id and deadline. Cancellation may identify only the session.
+
+MediaFrameCipher uses a four-byte big-endian epoch, 12-byte nonce, ciphertext and 16-byte GCM tag. The host application owns peer tracks. Authenticate membership and distribute distinct directional track keys through a trusted application channel. Attach both transforms before sending. Terminate the call if attachment or authentication fails. Announcing a public key alone provides no frame protection. A new epoch requires a fresh key. Server recording, external bridges and plaintext live distribution are incompatible with protected sessions.
+
+### Finalization, posters and export authority
+
+A missing consent record returns HTTP 404. A missing member proof or unauthorized read still follows the authorization rules above. Recovery checks the recording journal and current grant, then remuxes incomplete Matroska timelines on private scratch. Missing or disallowed samples cannot be recovered. A failed remux retains the spool for retry and requires operator attention before API readiness.
+
+Submit an individual export only from a trusted project server or project administrator. POST the following body to the session jobs collection. Use a completed server capture and an actual recorded participant from that session.
+
+```json
+{
+  "job_type": "record_individual",
+  "source_ref": {
+    "capture_id": "<completed-capture-job-uuid>",
+    "participant_id": "<recorded-participant-uuid>"
+  }
+}
+```
+
+The service builds the source from eligible tracks and saves the current grant revision. The worker rechecks authority before and after encoding. Only a trusted server or project administrator can request an individual lease. Send only job_id in its body. A participant binding is invalid for these leases. Treat every issued URL as a secret. Playback checks the grant revision and parent for each origin request. A later regrant never reactivates the old export. Deleting a capture cancels queued and claimed exports, removes terminal derivatives and tombstones jobs. A running export causes a conflict. Wait for it to finish before retrying. The sweeper retries interrupted removal even when time-based retention is off. Storage deletion follows canonical provider lifecycle policy.
+
+Both SDKs expose sessions.thumbnailUrl(token) for video recordings via GET /leases/{leaseToken}/stream?thumbnail=1. Expect a private 320 by 180 JPEG or HTTP 404 for audio-only material. The worker produces thumbnails automatically. No standalone thumbnail or caption job is offered. The supported HTTP lease type is hls. Requests for dash and low_latency_hls fail with HTTP 400. Live origin usage counts authorized GET payload bytes before transmission. It cannot measure player completion or third-party CDN traffic.
+
+The dashboard session Recording tab shows the main room, processing jobs and connector lists. Refresh status after another operator changes a recording. Lost acknowledgements trigger a read without resending the command. The administrator may receive a full phone number over the authenticated API. Only a masked suffix is displayed. An internal SIP leg is a control record. Request local-sip for the explicitly enabled test bridge. Unknown providers fail with 400, and explicit unconfigured Africa's Talking requests fail with 403.

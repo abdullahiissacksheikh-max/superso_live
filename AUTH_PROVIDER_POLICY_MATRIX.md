@@ -1,5 +1,7 @@
 # Auth vNext provider policy matrix
 
+> Historical local policy snapshot: the 501/OAuth and disabled-provider descriptions below predate the released handoff. Use [auth service current evidence](docs/services/auth.md#current-evidence-boundary--7-december-2026), [release registry](releases/RELEASE_REGISTRY.md) and [post-release provider handover](AUTH_VNEXT_RELEASE_HANDOVER.md#live-provider-verification-still-open-after-release-34d0d57) for later state. These dated rows are preserved; live provider sign-in/delivery remains unverified.
+
 This describes the implemented local route behavior. All `/v1` routes first require a valid project key with the route's read, write or delete permission. JWT-protected routes additionally require an end-user token in the same project. An absent provider config keeps legacy behavior for an upgrade; an explicit disabled config denies the covered operation with HTTP 403 `AUTH_PROVIDER_DISABLED` before the handler.
 
 | Operation | Routes | Persisted gate | Notes |

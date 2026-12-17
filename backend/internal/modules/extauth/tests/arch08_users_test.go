@@ -40,6 +40,19 @@ var (
 	a08Err  error
 )
 
+// Match startup's policy/rules graph integration. Every writable fixture
+// policy store validates inside the authoritative graph transaction.
+func fixturePolicyStore(t *testing.T, e *env) *authz.Store {
+	t.Helper()
+	rules, ok := dbService.NewDatabaseServices(e.db).Rules.(dbService.TransactionalRulesService)
+	if !ok {
+		t.Fatal("canonical transactional rules validator unavailable")
+	}
+	store := authz.NewStore(e.db)
+	store.SetPolicyValidator(rules.ValidatePolicyTx)
+	return store
+}
+
 // getARCH08Env mounts the extauth routes and the owner API key routes on
 // their own app, with the authz migrations and the process policy checker
 // (database role documents) installed as cmd/api does.
@@ -52,7 +65,7 @@ func getARCH08Env(t *testing.T) *env {
 			a08Err = err
 			return
 		}
-		authz.SetDefault(&authz.Checker{Store: authz.NewStore(db), Roles: dbService.NewDatabaseServices(db).Roles})
+		authz.SetDefault(&authz.Checker{Store: fixturePolicyStore(t, base), Roles: dbService.NewDatabaseServices(db).Roles})
 
 		pRepo := projectRepository.NewProjectRepository(db)
 		akRepo := apiKeyRepository.NewAPIKeyRepository(db)
@@ -129,7 +142,7 @@ func newA08Tenant(t *testing.T, e *env) *a08Tenant {
 
 func setPolicy(t *testing.T, e *env, projectID uuid.UUID, name string, expr interface{}) {
 	t.Helper()
-	if err := authz.NewStore(e.db).SetPolicy(context.Background(), projectID, name, expr, "test"); err != nil {
+	if err := fixturePolicyStore(t, e).SetPolicy(context.Background(), projectID, name, expr, "test"); err != nil {
 		t.Fatalf("set policy %s: %v", name, err)
 	}
 }

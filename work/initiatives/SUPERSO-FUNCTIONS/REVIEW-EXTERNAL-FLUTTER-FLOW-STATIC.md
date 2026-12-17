@@ -1,0 +1,9 @@
+# External Flutter flow — independent static review
+
+Scoped PASSED after FF01 correction. Sourcefreeze4a153f6d matches all4currentfiles (App3d54e6e2,widgetsource28bbea76,main62a1ab51,README99084020). No Dart/Flutter/analyzer/compiler/pub/test/helper/Appmethod/SDKmodule/API/browser/profile or network execution occurred. Twenty widgetmethods are AUTHORED, NOT RUN; no widgetpass count is inferred.
+
+FF01 is corrected statically by a persistent per-current-execution terminalfact learned after validated receipt/status/cancel/result. Metadata and result validators reject contradictory or regressive state before overwrite. Result-learned terminalfacts block cancel UI, stale cancelhandlers and retained cancellationintent even when the last separateM34row still saysrunning. Nonterminal→terminal and same-terminal metadata updates remain allowed. Context/auth/function/handle/newinvocation retirement clears the fact. No invented M34fields or transportmethods were introduced.
+
+The original15casebodies remainexact; the one root-approvedcase only moves the resultread after legitimate nonterminalcancel, preserving allassertions. Removing4appendedcases and reversing that localizedordertransform restores the full original16casefile exactly. Mainwholefile inverse/verifyFunctions and all11candidateSDKpins still match the accepted b3c11ledger. Sourceuses officialSDK, RequestOptions/CancelToken/RetryPolicy.none/tokenclearers/dispose; defaultempty policy and memoryonly credentials remain unchanged. Dartlanguage features fit>=3.3 by sourceinspection, with no compilerproof.
+
+Initial FF01 report and oldauthor snapshots remainpreserved. This review accepts static source only; actualstageassembly/toolstartup/privacy/analyzer/widget/client/runtime/sharedstage/release gates stayopen. Exactreviewfreeze: `.run/functions/external-flutter-flow-independent/frozen-static-review.json`.

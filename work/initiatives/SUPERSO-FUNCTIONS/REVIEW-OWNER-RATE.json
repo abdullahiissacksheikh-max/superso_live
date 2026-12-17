@@ -1,0 +1,30 @@
+{
+  "updated_at": "2026-12-11T17:36:52.795113+00:00",
+  "reviewer": "root, independent of sdk limiter implementation author",
+  "status": "passed-scoped-local-review",
+  "scope": "ownerrate implementation and author tests only; root-authored native deletion and HTTP wiring excluded from independent approval",
+  "checks": [
+    {
+      "command": "go test -race -count=1 ./internal/modules/functions/ownerrate",
+      "result": "pass",
+      "tests": 9
+    },
+    {
+      "command": "go vet ./internal/modules/functions/ownerrate",
+      "result": "pass"
+    }
+  ],
+  "findings": [
+    "Current owner validation precedes counter access; fixed private namespaces only; bounded metadata and project-first locking",
+    "Rolling DB-clock accounting survives owner/environment changes; corrupt/future state denies; finite tx/context timeouts",
+    "Accounting commits before domain transactions to avoid global-admission lock inversion; native deletion integration needs separate scoped review"
+  ],
+  "limits": [
+    "Disposable PostgreSQL evidence only; no shared stage or real runtime evidence",
+    "No complete IMP task approval; root-authored native HTTP/deletion integration is not independently approved here"
+  ],
+  "sha256": {
+    "backend/internal/modules/functions/ownerrate/ownerrate_test.go": "0d8888dac20678215f4c2656e47d2f1fa3cbc823ecaad9dac7e7d4448e1543f3",
+    "backend/internal/modules/functions/ownerrate/ownerrate.go": "4cdd8b8314a2dae9433bff44b61b7087d83b6704a93db53d2aef14f21ed4c9b3"
+  }
+}

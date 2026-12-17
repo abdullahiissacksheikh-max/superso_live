@@ -1,0 +1,26 @@
+# Template for /etc/superso/backup-<stage>.env
+# Owner fills in actual values; mode 400, root-owned (systemd reads it).
+# Never commit a file that has real values.
+STAGE=production
+RESTIC_REPOSITORY=s3:https://eu2.contabostorage.com/superso-backups/production
+RESTIC_PASSWORD_FILE=/etc/superso/restic-password-production
+# Contabo Object Storage keys — backup bucket only, NOT application keys.
+AWS_ACCESS_KEY_ID=PLACEHOLDER_BACKUP_KEY_ID
+AWS_SECRET_ACCESS_KEY=PLACEHOLDER_BACKUP_KEY_SECRET
+# PostgreSQL connection
+PGHOST=127.0.0.1
+PGPORT=5432
+PGDATABASE=superso_production
+PGUSER=superso_backup
+# Password authentication for the role from create-backup-role.sql.
+# File: mode 400, owned by superso-backup, line host:port:*:superso_backup:password
+PGPASSFILE=/etc/superso/pgpass-production
+# Retention
+RESTIC_KEEP_DAILY=7
+RESTIC_KEEP_WEEKLY=4
+RESTIC_KEEP_MONTHLY=3
+# 0 when the storage key cannot delete (object lock or append-only).
+RESTIC_PRUNE=0
+BACKUP_MAX_AGE_HOURS=26
+# Alert webhook (optional)
+ALERT_WEBHOOK_URL=

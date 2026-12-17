@@ -30,7 +30,7 @@ func (h *OTPPolicyHandler) GetOTPPolicy(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	p, err := h.svc.Get(c.Context(), projectID, developerID)
+	p, err := h.svc.Get(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -53,7 +53,7 @@ func (h *OTPPolicyHandler) UpdateOTPPolicy(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	updated, err := h.svc.Update(c.Context(), projectID, developerID, &req)
+	updated, err := h.svc.Update(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		if errors.Is(err, service.ErrInvalidOTPPolicy) {
 			return response.Error(c, fiber.StatusUnprocessableEntity, "OTP policy values are outside the supported ranges")

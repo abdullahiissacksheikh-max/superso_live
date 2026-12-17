@@ -1,5 +1,7 @@
 # AUTH VNEXT status — 4 December 2026
 
+> Current navigation (7 December 2026): the [release registry](releases/RELEASE_REGISTRY.md) and [post-release provider handover](AUTH_VNEXT_RELEASE_HANDOVER.md#live-provider-verification-still-open-after-release-34d0d57) supersede dated unpublished/stub/disabled statements below, including earlier 7 December snapshots. The [latest chronological table](#status-2026-12-07-current-supersedes-earlier-tables) preserves its acceptance history; it is not fresh release/provider proof. Live-provider acceptance remains open. Navigation updates do not rewrite AUTH outcomes.
+
 Baseline commit: `c167bcec7dc8513112422670799d89e9ddd05414`. All work is local and uncommitted. The owner approved tightening privileged user administration after the existing API key architecture audit. No production access, paid provider calls, push, deployment, or publication occurred.
 
 Allowed lifecycle: `pending` → `in-progress` → `approval` (external release decision or unavailable live proof) / `passed` (evidenced local acceptance) → `done` (integrated and independently reviewed). `approval` does not mean released. See AUTH_VNEXT_TEST_REPORT.md and AUTH_VNEXT_RELEASE_HANDOVER.md for commands and limits.

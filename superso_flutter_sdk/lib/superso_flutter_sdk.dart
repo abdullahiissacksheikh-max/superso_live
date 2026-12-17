@@ -30,7 +30,7 @@
 /// This package mirrors the official JavaScript SDK (`supersosdk`) module for
 /// module and endpoint for endpoint, adapted to idiomatic Dart: immutable
 /// models with `fromJson`, `Future`-based calls, `Stream`-based events, typed
-/// exceptions, [CancelToken] in place of `AbortSignal`, and explicit
+/// exceptions, `CancelToken` in place of `AbortSignal`, and explicit
 /// [Superso.dispose] for resource teardown.
 library superso_flutter_sdk;
 
@@ -39,6 +39,7 @@ import 'src/auth/auth_module.dart';
 import 'src/client/superso_http_client.dart';
 import 'src/config/superso_config.dart';
 import 'src/database/database_module.dart';
+import 'src/functions/functions_module.dart';
 import 'src/interfaces/sdk_module.dart';
 import 'src/media/media_module.dart';
 import 'src/notification/notification_module.dart';
@@ -52,6 +53,7 @@ export 'src/client/superso_http_client.dart';
 export 'src/config/superso_config.dart';
 export 'src/database/database.dart';
 export 'src/errors/superso_error.dart';
+export 'src/functions/functions.dart';
 export 'src/interfaces/sdk_module.dart';
 export 'src/media/media.dart';
 export 'src/notification/notification.dart';
@@ -122,6 +124,7 @@ class Superso implements Disposable {
     notification = NotificationModule(client);
     payment = PaymentModule(client);
     ai = AIModule(client);
+    functions = FunctionsModule(client);
   }
 
   /// The shared configuration backing every module.
@@ -160,6 +163,9 @@ class Superso implements Disposable {
 
   /// AI — the chat gateway across every configured provider.
   late final AIModule ai;
+
+  /// Application Functions invocation and own execution access.
+  late final FunctionsModule functions;
 
   /// Updates the project API key used on every request.
   void setApiKey(String apiKey) => config.setApiKey(apiKey);

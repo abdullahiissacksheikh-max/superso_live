@@ -1,0 +1,58 @@
+{
+  "id": "INT-PATCH-01",
+  "owner": "root",
+  "status": "blocked",
+  "updated_at": "2026-12-14T03:54:19.886310+00:00",
+  "scope": "Scoped additive Functions candidate patch against ceae0d3; private .run/functions only; no mutation of source index, no deployment",
+  "acceptance": "Pinned path manifest, sensitive material excluded, replay to private index against exact base, independent review, disclose omissions",
+  "dependencies": [
+    "frozen candidate sources"
+  ],
+  "history": [
+    [
+      "pending",
+      "2026-12-13T21:59:44.153906+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-13T22:00:07.048658+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T03:52:10.440921+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T03:52:55.163833+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T03:53:12.668326+00:00"
+    ],
+    [
+      "blocked",
+      "2026-12-14T03:54:19.886310+00:00"
+    ]
+  ],
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/integration-candidate-iydnq3h2",
+  "candidate": ".run/functions/integration-candidate-iydnq3h2/freeze-hqeieusz",
+  "artifact": "functions-89ccf181e9bf1e22b360a207226d13888d88c3d99decd6f1654f10c60bd78d59.patch",
+  "tree": "aa40a70703a611c3551978524cc3279123c19989",
+  "checks": [
+    "Git cached replay private index matched tree",
+    "Gitleaks 8.30.1 stdin redact exit 0 on software scope"
+  ],
+  "limitations": [
+    "Full draft stopped before emission on 9 generic-api-key alerts across 5 Go test files and activation runbook. No values reported. All Go tests, testutil and activation runbook withheld from scoped software patch.",
+    "No broad inventory or completeness claim, review pending. No module or release manifests, credentials, stage verification or migration execution."
+  ],
+  "finding": "Root scope review found missing extauth API key context change. Preserve initial replay, expand scope to cover reviewed middleware and native project lifecycle files.",
+  "correction": "Expanded explicit scope to include extauth middleware and project lifecycle. 405 changed paths. Pending independent review.",
+  "review": "REVIEW-INTEGRATION-PATCH-01.md",
+  "blocker": "Initial superseded replay passed. Reviewer additional expected-tree check failed 128 then corrected dispatch aborted UNKNOWN. No retry, rewording, reassignment, or alternate recovery. Current independent manifest/digest only. No handoff acceptance.",
+  "additional_candidate_scope_reviews": [
+    "REVIEW-DASHBOARD-405.md",
+    "REVIEW-SDK-PARITY-405.md"
+  ],
+  "scoped_successor_source_manifest": "POST_405_REVIEWED_SOURCES.json"
+}

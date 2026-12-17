@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
+import { isAxiosError } from 'axios';
+import { ApiError } from '../../../services/api';
 import * as paymentSvc from '../../../services/payment.service';
 import type {
   PaymentGateway,
@@ -12,6 +14,17 @@ import PolicySettings from '../../../components/security/PolicySettings';
 import { MerchantOperationsNote, StripeWebhookEndpoint, WaafiCallbackHosts } from '../../../components/security/PaymentSecurity';
 
 type GatewayTab = 'waafipay' | 'stripe';
+
+function gatewaySettingsError(error: unknown, fallback: string): string {
+  if (error instanceof ApiError && error.status && error.status >= 400 && error.status < 500) {
+    return error.message || fallback;
+  }
+  if (isAxiosError(error) && error.response && error.response.status >= 400 && error.response.status < 500) {
+    const message = error.response.data?.error?.message ?? error.response.data?.message;
+    if (typeof message === 'string' && message) return message;
+  }
+  return fallback;
+}
 
 const EMPTY_WAAFI: SaveGatewayRequest = {
   merchant_uid: '',
@@ -30,6 +43,10 @@ const EMPTY_STRIPE: SaveStripeGatewayRequest = {
 
 export default function PaymentGateways() {
   const { id: projectId } = useParams<{ id: string }>();
+  return <GatewaySettings key={projectId} projectId={projectId} />;
+}
+
+function GatewaySettings({ projectId }: { projectId?: string }) {
   const location = useLocation();
 
   // Derive initial tab from navigation state (Overview "Set Up Stripe" passes { tab: 'stripe' })
@@ -41,16 +58,19 @@ export default function PaymentGateways() {
   // ── WaafiPay state ─────────────────────────────────────────────────────────
   const [waafiGw, setWaafiGw] = useState<PaymentGateway | null>(null);
   const [waafiForm, setWaafiForm] = useState<SaveGatewayRequest>(EMPTY_WAAFI);
+  const [waafiUnavailable, setWaafiUnavailable] = useState(false);
   const [waafiLoading, setWaafiLoading] = useState(true);
   const [waafiSaving, setWaafiSaving] = useState(false);
   const [waafiCheckingHealth, setWaafiCheckingHealth] = useState(false);
   const [waafiSuccess, setWaafiSuccess] = useState('');
   const [waafiNotice, setWaafiNotice] = useState('');
   const [waafiError, setWaafiError] = useState('');
+  const [waafiHPPRequested, setWaafiHPPRequested] = useState(false);
 
   // ── Stripe state ───────────────────────────────────────────────────────────
   const [stripeGw, setStripeGw] = useState<StripeGateway | null>(null);
   const [stripeForm, setStripeForm] = useState<SaveStripeGatewayRequest>(EMPTY_STRIPE);
+  const [stripeUnavailable, setStripeUnavailable] = useState(false);
   const [stripeLoading, setStripeLoading] = useState(true);
   const [stripeSaving, setStripeSaving] = useState(false);
   const [stripeSuccess, setStripeSuccess] = useState('');
@@ -61,10 +81,19 @@ export default function PaymentGateways() {
   // ── Load WaafiPay ──────────────────────────────────────────────────────────
   useEffect(() => {
     if (!projectId) return;
+    let current = true;
     paymentSvc.getGateway(projectId)
       .then(res => {
+        if (!current) return;
         const gw = res.data?.data;
-        if (gw) {
+        if (res.data?.success !== true || !gw || typeof gw.id !== 'string' || !gw.id ||
+            !['active', 'inactive'].includes(gw.status) ||
+            !['sandbox', 'production'].includes(gw.environment) ||
+            typeof gw.health_message !== 'string' || typeof gw.health_status !== 'string' ||
+            gw.project_id !== projectId || typeof gw.merchant_uid !== 'string' ||
+            typeof gw.api_user_id !== 'string' || typeof gw.api_url !== 'string') {
+          setWaafiUnavailable(true);
+        } else {
           setWaafiGw(gw);
           setWaafiForm(f => ({
             ...f,
@@ -75,17 +104,33 @@ export default function PaymentGateways() {
           }));
         }
       })
-      .catch(() => { /* not configured yet */ })
-      .finally(() => setWaafiLoading(false));
+      .catch((error: unknown) => {
+        if (!current) return;
+        if (!(error instanceof ApiError && error.status === 404 &&
+              error.message === 'payment gateway not found for this project')) {
+          setWaafiUnavailable(true);
+        }
+      })
+      .finally(() => { if (current) setWaafiLoading(false); });
+    return () => { current = false; };
   }, [projectId]);
 
   // ── Load Stripe ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!projectId) return;
+    let current = true;
     paymentSvc.getStripeGateway(projectId)
       .then(res => {
+        if (!current) return;
         const gw = res.data?.data;
-        if (gw) {
+        if (res.data?.success !== true || !gw || typeof gw.id !== 'string' || !gw.id ||
+            !['active', 'inactive'].includes(gw.status) ||
+            !['sandbox', 'production'].includes(gw.environment) ||
+            typeof gw.api_version !== 'string' || typeof gw.publishable_key !== 'string' ||
+            typeof gw.has_restricted_key !== 'boolean' ||
+            typeof gw.has_webhook_secret !== 'boolean') {
+          setStripeUnavailable(true);
+        } else {
           setStripeGw(gw);
           setStripeForm(f => ({
             ...f,
@@ -94,8 +139,15 @@ export default function PaymentGateways() {
           }));
         }
       })
-      .catch(() => { /* not configured yet */ })
-      .finally(() => setStripeLoading(false));
+      .catch((error: unknown) => {
+        if (!current) return;
+        if (!(error instanceof ApiError && error.status === 404 &&
+              error.message === 'stripe gateway not configured for this project')) {
+          setStripeUnavailable(true);
+        }
+      })
+      .finally(() => { if (current) setStripeLoading(false); });
+    return () => { current = false; };
   }, [projectId]);
 
   // ── WaafiPay handlers ──────────────────────────────────────────────────────
@@ -120,8 +172,8 @@ export default function PaymentGateways() {
       setWaafiGw(res.data.data!);
       setWaafiSuccess('Configuration saved. WaafiPay gateway is active. Use Check Health to test the connection.');
       setWaafiForm(f => ({ ...f, api_key: '' }));
-    } catch (e: any) {
-      setWaafiError(e?.response?.data?.error?.message || e?.response?.data?.message || 'Failed to save gateway');
+    } catch (e) {
+      setWaafiError(gatewaySettingsError(e, 'Failed to save gateway'));
     } finally {
       setWaafiSaving(false);
     }
@@ -130,11 +182,12 @@ export default function PaymentGateways() {
   const handleWaafiToggleStatus = async () => {
     if (!projectId || !waafiGw) return;
     const newStatus = waafiGw.status === 'active' ? 'inactive' : 'active';
+    setWaafiError('');
     try {
       await paymentSvc.updateGatewayStatus(projectId, { status: newStatus });
       setWaafiGw(g => g ? { ...g, status: newStatus } : g);
-    } catch (e: any) {
-      setWaafiError(e?.response?.data?.error?.message || e?.response?.data?.message || 'Failed to update status');
+    } catch (e) {
+      setWaafiError(gatewaySettingsError(e, 'Failed to update status'));
     }
   };
 
@@ -272,7 +325,8 @@ export default function PaymentGateways() {
   });
 
   const isLoading = activeTab === 'waafipay' ? waafiLoading : stripeLoading;
-  if (isLoading && activeTab === 'waafipay' && stripeLoading) {
+  const unavailable = activeTab === 'waafipay' ? waafiUnavailable : stripeUnavailable;
+  if (waafiLoading && stripeLoading) {
     return <div style={{ padding: 32, color: 'var(--text-secondary)' }}>Loading…</div>;
   }
 
@@ -297,8 +351,13 @@ export default function PaymentGateways() {
         </button>
       </div>
 
+      {isLoading && <div role="status">Loading…</div>}
+      {!isLoading && unavailable && (
+        <div role="alert">Gateway settings could not be loaded. Reload before editing.</div>
+      )}
+
       {/* ── WaafiPay Tab ── */}
-      {activeTab === 'waafipay' && (
+      {!isLoading && !unavailable && activeTab === 'waafipay' && (
         <>
           {/* Status banner */}
           {waafiGw && (
@@ -370,8 +429,11 @@ export default function PaymentGateways() {
 
           <div style={{ border: '1px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: 24, background: 'var(--bg-card)' }}>
             <div style={{ marginBottom: 20, fontSize: 'var(--text-sm)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)' }}>
-              Direct API Credentials
+              Direct Purchase credentials
             </div>
+            <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', margin: '0 0 20px' }}>
+              Direct Purchase uses these API credentials. Hosted payment page credentials, callback hosts and redirect pages are not required to execute a Direct Purchase.
+            </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
               <div>
                 <label style={labelStyle}>Merchant UID *</label>
@@ -421,12 +483,27 @@ export default function PaymentGateways() {
               {waafiSaving ? 'Saving…' : waafiGw ? 'Update Configuration' : 'Connect WaafiPay'}
             </button>
           </div>
-          {projectId && <WaafiCallbackHosts projectId={projectId} connected={!!waafiGw} />}
+          {projectId && (
+            <details
+              onToggle={event => {
+                if (event.currentTarget.open) setWaafiHPPRequested(true);
+              }}
+              style={{ marginTop: 20 }}
+            >
+              <summary style={{ cursor: 'pointer', color: 'var(--text-primary)', fontSize: 'var(--text-sm)' }}>
+                Optional Hosted Payment Page settings
+              </summary>
+              <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+                Configure callback hosts when using Hosted Payment Pages. Existing HPP configuration is retained when saving Direct Purchase credentials.
+              </p>
+              {waafiHPPRequested && <WaafiCallbackHosts key={projectId} projectId={projectId} connected={!!waafiGw} />}
+            </details>
+          )}
         </>
       )}
 
       {/* ── Stripe Tab ── */}
-      {activeTab === 'stripe' && (
+      {!isLoading && !unavailable && activeTab === 'stripe' && (
         <>
           {/* Status banner */}
           {stripeGw && (

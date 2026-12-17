@@ -1,0 +1,549 @@
+[
+  {
+    "id": "UI01",
+    "title": "Functions overview/list",
+    "route": "/functions",
+    "api_dependencies": "M02,M55,M57,M58",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "FunctionTable",
+      "ProjectEnvironmentBadge"
+    ],
+    "interactions": "Project/environment badge, counts derived from list/usage; searchable status list; Create action; do not invent live metrics",
+    "validation": "limit1..100, valid status/search/sort and cursor",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Functions overview/list data",
+      "empty": "Explain no functions overview/list data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce functions overview/list outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret functions overview/list intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged functions overview/list data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate functions overview/list mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI02",
+    "title": "Create Function",
+    "route": "/functions/new",
+    "api_dependencies": "M01,M06,M07,M08",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "CreateFunctionDialog",
+      "RuntimePicker"
+    ],
+    "interactions": "Name, approved runtime and entry guidance; disabled runtimes omitted; confirm scope",
+    "validation": "function name regex; approved RuntimeKey only",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Create Function data",
+      "empty": "Explain no create function data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce create function outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret create function intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged create function data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate create function mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI03",
+    "title": "Function overview/details",
+    "route": "/functions/:functionId",
+    "api_dependencies": "M03,M19,M25",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "FunctionSummary",
+      "DeploymentBadge"
+    ],
+    "interactions": "Active deployment, state and links to versions/builds/executions",
+    "validation": "no editable immutable IDs; current generation",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Function overview/details data",
+      "empty": "Explain no function overview/details data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce function overview/details outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret function overview/details intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged function overview/details data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate function overview/details mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI04",
+    "title": "Source editor/upload/history",
+    "route": "/functions/:functionId/source",
+    "api_dependencies": "M09,M10,M11,M12,M62",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "SourceRevisionPanel",
+      "ArchiveUpload",
+      "BoundedEditor"
+    ],
+    "interactions": "Bounded editor packages same archive; download owned revision, sanitize preview; new source revision per save",
+    "validation": "10MiB archive,50MiB extracted,2000files; no links/traversal; safe entry/lockfile",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Source editor/upload/history data",
+      "empty": "Explain no source editor/upload/history data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce source editor/upload/history outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret source editor/upload/history intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged source editor/upload/history data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate source editor/upload/history mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI05",
+    "title": "Build configuration/history/logs",
+    "route": "/functions/:functionId/builds",
+    "api_dependencies": "M13–M18",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "BuildTimeline",
+      "BuildActionBar",
+      "BoundedLogViewer"
+    ],
+    "interactions": "Locked dependencies, fixed runtime builder; build request/status/cancel/retry and bounded tail",
+    "validation": "validated source, same-family qualified runtime, one build/project",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Build configuration/history/logs data",
+      "empty": "Explain no build configuration/history/logs data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce build configuration/history/logs outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret build configuration/history/logs intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged build configuration/history/logs data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate build configuration/history/logs mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI06",
+    "title": "Version details",
+    "route": "/functions/:functionId/versions",
+    "api_dependencies": "M19,M20",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "VersionTable",
+      "ArtifactDigest"
+    ],
+    "interactions": "Immutable digest/runtime/provenance; deploy selected retained version",
+    "validation": "retained signed artifact; digest and runtime key shown",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Version details data",
+      "empty": "Explain no version details data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce version details outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret version details intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged version details data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate version details mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI07",
+    "title": "Deployments and readiness logs",
+    "route": "/functions/:functionId/deployments",
+    "api_dependencies": "M24–M29,M61",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "DeploymentTable",
+      "ActivationDialog",
+      "RollbackDialog"
+    ],
+    "interactions": "Prepare first, show readiness; explicit activation at generation; rollback creates new preparing deployment",
+    "validation": "ready only activation; expected_generation; rollback target still valid",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Deployments and readiness logs data",
+      "empty": "Explain no deployments and readiness logs data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce deployments and readiness logs outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret deployments and readiness logs intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged deployments and readiness logs data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate deployments and readiness logs mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI08",
+    "title": "Manual execution",
+    "route": "/functions/:functionId/run",
+    "api_dependencies": "M32",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "JsonInputEditor",
+      "InvocationOutcome"
+    ],
+    "interactions": "JSON input, sync/async; display accepted ID or completed outcome; never bypass policy or quotas",
+    "validation": "finite JSON input<=256KiB, depth32; mandatory intent key; sync/async",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Manual execution data",
+      "empty": "Explain no manual execution data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce manual execution outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret manual execution intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged manual execution data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate manual execution mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI09",
+    "title": "Execution history",
+    "route": "/functions/:functionId/executions",
+    "api_dependencies": "M33",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "ExecutionTable",
+      "CursorPager"
+    ],
+    "interactions": "Status/deployment/time filter and cursor navigation",
+    "validation": "valid cursor/status/deployment filters; no subject leaks",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Execution history data",
+      "empty": "Explain no execution history data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce execution history outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret execution history intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged execution history data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate execution history mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI10",
+    "title": "Execution detail/result",
+    "route": "/functions/:functionId/executions/:executionId",
+    "api_dependencies": "M34,M35,M37,M38",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "ExecutionTimeline",
+      "ResultViewer",
+      "CancelRetryDialog"
+    ],
+    "interactions": "Timeline/attempts summarized, safe error/result, cancel/retry with duplicate-risk acknowledgement",
+    "validation": "cancel reason<=200; retry duplicate-risk acknowledgment; no stale terminal overwrite",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Execution detail/result data",
+      "empty": "Explain no execution detail/result data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce execution detail/result outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret execution detail/result intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged execution detail/result data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate execution detail/result mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI11",
+    "title": "Live/historical execution logs",
+    "route": "/functions/:functionId/executions/:executionId/logs",
+    "api_dependencies": "M36",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "BoundedLogViewer",
+      "ConnectionStatus"
+    ],
+    "interactions": "Sequence cursor polling; text escaping; truncation/incomplete flags; owner only",
+    "validation": "UTF-8 escaped text,64KiB chunks,1MiB stream; generation/sequence cursor",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Live/historical execution logs data",
+      "empty": "Explain no live/historical execution logs data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce live/historical execution logs outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret live/historical execution logs intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged live/historical execution logs data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate live/historical execution logs mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI12",
+    "title": "Triggers and delivery history",
+    "route": "/functions/:functionId/triggers",
+    "api_dependencies": "M39–M43,M47",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "TriggerTable",
+      "TriggerForm",
+      "DeliveryTable"
+    ],
+    "interactions": "Later capability; disabled controls and honest unavailable state until durable producer integration",
+    "validation": "qualified type/event/filter; signed trigger requires secret-version; revision CAS",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Triggers and delivery history data",
+      "empty": "Explain no triggers and delivery history data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce triggers and delivery history outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret triggers and delivery history intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged triggers and delivery history data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate triggers and delivery history mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI13",
+    "title": "Schedules",
+    "route": "/functions/:functionId/triggers/:triggerId/schedule",
+    "api_dependencies": "M44–M46",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "ScheduleForm",
+      "OccurrencePreview"
+    ],
+    "interactions": "Later cron/timezone, next UTC occurrence, DST/misfire/overlap explanation",
+    "validation": "cron/timezone valid; overlap skip/queue; misfire coalesce_latest; revision CAS",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Schedules data",
+      "empty": "Explain no schedules data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce schedules outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret schedules intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged schedules data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate schedules mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI14",
+    "title": "Environment variables",
+    "route": "/functions/:functionId/configuration",
+    "api_dependencies": "M21–M23",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "ConfigurationRevisionEditor",
+      "EnvRows"
+    ],
+    "interactions": "Nonsecret key/value rows; editing creates full immutable configuration revision",
+    "validation": "50env names,4KiB/name,32KiB aggregate; no SUPERSO_",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Environment variables data",
+      "empty": "Explain no environment variables data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce environment variables outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret environment variables intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged environment variables data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate environment variables mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI15",
+    "title": "Secret references/vault metadata",
+    "route": "/functions/:functionId/configuration/secrets",
+    "api_dependencies": "M21–M23,M48–M54",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "SecretReferencePicker",
+      "WriteOnlySecretDialog"
+    ],
+    "interactions": "Create/rotate write-only value; bind version; never reveal stored value; deploy to apply",
+    "validation": "20bindings;16KiB/value,64KiB aggregate; no value reads; exact usable version",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Secret references/vault metadata data",
+      "empty": "Explain no secret references/vault metadata data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce secret references/vault metadata outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret secret references/vault metadata intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged secret references/vault metadata data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate secret references/vault metadata mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI16",
+    "title": "Permissions/invocation policy",
+    "route": "/functions/:functionId/configuration/permissions",
+    "api_dependencies": "M21–M23",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "GrantEditor",
+      "InvocationPolicyForm"
+    ],
+    "interactions": "Named resources/actions and caller/service mode; default deny; later service adapters marked unavailable",
+    "validation": "one grant/service,20actions/resources max; approved action/resource; retry_policy safe",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Permissions/invocation policy data",
+      "empty": "Explain no permissions/invocation policy data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce permissions/invocation policy outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret permissions/invocation policy intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged permissions/invocation policy data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate permissions/invocation policy mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI17",
+    "title": "Metrics/usage",
+    "route": "/functions/:functionId/metrics",
+    "api_dependencies": "M57,M58",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "UsageCharts",
+      "DateRangePicker"
+    ],
+    "interactions": "Bounded time range, units, unknown gaps, no unmeasured latency claims",
+    "validation": "from/to RFC3339,max31days; function_id optional; nullable quantiles",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Metrics/usage data",
+      "empty": "Explain no metrics/usage data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce metrics/usage outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret metrics/usage intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged metrics/usage data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate metrics/usage mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI18",
+    "title": "Limits/retention",
+    "route": "/functions/settings",
+    "api_dependencies": "M30,M31,M55,M56",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "QuotaForm",
+      "RetentionForm"
+    ],
+    "interactions": "Retention scoped by function; quota project-wide; operator ceilings visible; no purchase controls",
+    "validation": "project-wide ceiling/counter checks; retention7..90days/2..20versions",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Limits/retention data",
+      "empty": "Explain no limits/retention data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce limits/retention outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret limits/retention intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged limits/retention data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate limits/retention mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI19",
+    "title": "Audit",
+    "route": "/functions/audit",
+    "api_dependencies": "M59",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "AuditTable",
+      "CursorPager"
+    ],
+    "interactions": "Owner action/outcome/correlation and cursor filters, no payloads",
+    "validation": "cursor project-bound; no payload/credential display",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Audit data",
+      "empty": "Explain no audit data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce audit outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret audit intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged audit data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate audit mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  },
+  {
+    "id": "UI20",
+    "title": "Settings/disable/delete",
+    "route": "/functions/:functionId/settings",
+    "api_dependencies": "M03–M05,M60",
+    "permissions": "Active dashboard owner session, project ownership, parent ancestry; read or mutation-origin guard per endpoint; no client key bypass",
+    "components": [
+      "FunctionSettings",
+      "DisableDialog",
+      "DeleteDialog",
+      "DrainOperationStatus"
+    ],
+    "interactions": "Disable immediate admission fence; delete typed name, drain status, irreversible payload purge disclosure",
+    "validation": "current generation; typed function name; deletion drains; no project retention bypass",
+    "responsive": "Existing token layout;320px stacked panels/cards, contained horizontal log/table scrolling,200%zoom; keyboard focus trap/restoration; light/dark parity",
+    "states": {
+      "loading": "Labeled skeleton with aria-busy; preserve safe prior Settings/disable/delete data",
+      "empty": "Explain no settings/disable/delete data; contextual authorized action or honest capability unavailable",
+      "success": "Refresh exact resource/generation;202 stays pending; announce settings/disable/delete outcome",
+      "error": "Safe code/request ID; inline validation; preserve nonsecret settings/disable/delete intent",
+      "unauthorized": "401sign-in,403access denied,404nonrevealing; never show privileged settings/disable/delete data",
+      "timeout": "Show uncertainty and handle; same-key retry/poll; no implicit cancellation",
+      "disconnected": "Last-refresh timestamp; backoff/reconnect; no duplicate settings/disable/delete mutation"
+    },
+    "verification": [
+      "T-UI",
+      "T-E2E"
+    ]
+  }
+]

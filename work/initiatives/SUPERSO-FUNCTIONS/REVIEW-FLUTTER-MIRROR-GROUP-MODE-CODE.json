@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-12T17:29:58.098069+00:00",
+  "source": {
+    "local/engineering-tools/functions_flutter_mirror.py": "1896e25c8c1aeb03763ac55b3f5c64470ebde562ac3466b0a44e6c357a17bad5",
+    "local/engineering-tools/tests/test_functions_flutter_mirror.py": "bacb25f65f83d38922c29483298bc4ea91040470f59f34ebdd48dd45b5d6b653",
+    "local/engineering-tools/tests/test_functions_flutter_mirror_recovery_review.py": "6fc9261abef47a0ee342a89aecc791f55a6368b3d7dd06bfb42723c9bb722d24",
+    "local/engineering-tools/tests/test_functions_flutter_mirror_additional_review.py": "24738c0eaf36d00a33709dc0a8abc8122525090183405928b3f7becf9c68b455"
+  },
+  "stable_before_after": true,
+  "results": {
+    "methods": 27,
+    "pass": 27,
+    "fail": 0,
+    "skip": 0,
+    "capture": ".run/functions/flutter-mirror-independent/group-mode-corrected.txt"
+  },
+  "scope": "Independent group-mode code delta + unchanged synthetic mirror regression only",
+  "verdict": "PASSED bounded code review",
+  "actual_manifest_copy_startup": "Not run; separate authorization/qualification",
+  "limitations": "0700 POSIX privacy only; inherited ACLs, privileged/sameUID processes, tool startup/client qualification not proven",
+  "freeze_sha256": "65d6db92f2865490c1c2b81f117087d7b2f6aec1213f1a2ec2ad7757b207a22b"
+}

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-12T19:38:18.134460+00:00",
+  "status": "unresolved",
+  "operation": "cat .run/functions/enable-revocation-before-67a5zkov/update.go.current.patch",
+  "result": "aborted before dispatch",
+  "reason": "UNKNOWN",
+  "scope": "Root exact patch-output read only; no content or product test result",
+  "boundary": "No retry/rephrasing/alternate recovery/reconstruction/reassignment of exact patch output. Preexisting independent current-source review is separate and must not supply this held output."
+}

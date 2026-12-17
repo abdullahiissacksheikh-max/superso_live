@@ -79,6 +79,15 @@ func TestCORSAllowsEveryCustomHeaderInTheSDKSources(t *testing.T) {
 			t.Skipf("%s not present (backend-only checkout)", root)
 		}
 		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+			// Management has a separate trusted-tooling transport and explicitly denies
+			// browser Origin. Its privileged headers do not belong to runtime app CORS.
+			if strings.Contains(filepath.ToSlash(path), "/src/management/") {
+				if d != nil && d.IsDir() {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+
 			if err != nil || d.IsDir() || !(strings.HasSuffix(path, ".ts") || strings.HasSuffix(path, ".dart")) {
 				return nil
 			}
@@ -96,6 +105,42 @@ func TestCORSAllowsEveryCustomHeaderInTheSDKSources(t *testing.T) {
 	for h, where := range found {
 		if !allowed(allow, h) {
 			t.Errorf("SDK header %q (%s) is not in the CORS AllowHeaders", h, where)
+		}
+	}
+}
+
+func TestDashboardRulePreconditionsAreAllowedOnlyOnDashboardCORS(t *testing.T) {
+	app := fiber.New(fiber.Config{DisableStartupMessage: true})
+	app.Use(corsMiddleware())
+	app.All("/*", func(c *fiber.Ctx) error { return c.SendStatus(204) })
+	for _, item := range []struct {
+		path, origin string
+		status       int
+		allowMatch   bool
+		allowOrigin  string
+	}{
+		{"/api/v1/projects/fixture/database/rules", "http://localhost:5173", 204, true, "http://localhost:5173"},
+		{"/api/v1/projects/fixture/database/rules", "https://untrusted.example", 204, false, ""},
+		{"/v1/database/query", "https://customer.example", 204, false, "https://customer.example"},
+		{"/v1/management/projects/fixture/database/rules", "https://superso.live", 403, false, ""},
+	} {
+		req := httptest.NewRequest("OPTIONS", item.path, nil)
+		req.Header.Set("Origin", item.origin)
+		req.Header.Set("Access-Control-Request-Method", "PUT")
+		req.Header.Set("Access-Control-Request-Headers", "Authorization,Content-Type,If-Match")
+		res, e := app.Test(req)
+		if e != nil {
+			t.Fatal(e)
+		}
+		res.Body.Close()
+		if res.StatusCode != item.status || res.Header.Get("Access-Control-Allow-Origin") != item.allowOrigin {
+			t.Fatalf("CORS origin boundary failed for %s", item.path)
+		}
+		if item.allowMatch && !allowed(res.Header.Get("Access-Control-Allow-Headers"), "If-Match") {
+			t.Fatal("dashboard browser cannot send resource CAS")
+		}
+		if strings.HasPrefix(item.path, "/v1/") && allowed(res.Header.Get("Access-Control-Allow-Headers"), "If-Match") {
+			t.Fatal("dashboard-only header expanded SDK or management CORS")
 		}
 	}
 }

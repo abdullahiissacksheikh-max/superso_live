@@ -1,0 +1,731 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Superso infrastructure configuration v1",
+  "description": "Structural authoring contract for the programmable-platform candidate. Core validation checks project identity, scope, dependency graphs, expression limits, revision conflicts and authorized transitions.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "superso.infrastructure/v1"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+    },
+    "base_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "project_revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^(|[a-f0-9]{64})$"
+        }
+      },
+      "required": [
+        "project_revision"
+      ]
+    },
+    "collections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/collection"
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      }
+    },
+    "indexes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/index"
+      }
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/policy"
+      }
+    },
+    "deletions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deletion"
+      }
+    },
+    "enforcement": {
+      "$ref": "#/$defs/enforcement"
+    },
+    "observed": {
+      "type": "object",
+      "readOnly": true,
+      "description": "Server snapshot metadata. Core does not reconcile this field as desired state."
+    }
+  },
+  "required": [
+    "schema",
+    "project_id",
+    "base_url"
+  ],
+  "$defs": {
+    "collectionReference": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^ref:[A-Za-z0-9_-]{1,128}(?:/[A-Za-z0-9_-]{1,128}/[A-Za-z0-9_-]{1,128})*$",
+          "maxLength": 516
+        }
+      ]
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "ruleExpression": {
+      "oneOf": [
+        {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "public",
+            "true",
+            "false",
+            "deny",
+            "auth",
+            "authenticated",
+            "owner"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "collection": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "maxItems": 32
+                }
+              },
+              "required": [
+                "collection",
+                "field",
+                "in"
+              ]
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "owner_field": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "owner_field"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ruleExpression"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ruleExpression"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "all"
+          ]
+        }
+      ]
+    },
+    "policyExpression": {
+      "oneOf": [
+        {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "enum": [
+            "public",
+            "true",
+            "false",
+            "deny",
+            "auth",
+            "authenticated"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "role": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "collection": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "maxItems": 32
+                }
+              },
+              "required": [
+                "collection",
+                "field",
+                "in"
+              ]
+            }
+          },
+          "required": [
+            "role"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/policyExpression"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "any"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/policyExpression"
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "all"
+          ]
+        }
+      ]
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?:/[A-Za-z0-9_-]{1,128}/[A-Za-z0-9_-]{1,128})*$",
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string"
+        },
+        "parent_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "adopt_rule_head_revision": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/collectionReference"
+            },
+            {
+              "const": "default"
+            }
+          ]
+        },
+        "deploy": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "$ref": "#/$defs/ruleExpression"
+            },
+            "write": {
+              "$ref": "#/$defs/ruleExpression"
+            },
+            "list": {
+              "$ref": "#/$defs/ruleExpression"
+            },
+            "create": {
+              "$ref": "#/$defs/ruleExpression"
+            },
+            "update": {
+              "$ref": "#/$defs/ruleExpression"
+            },
+            "delete": {
+              "$ref": "#/$defs/ruleExpression"
+            }
+          },
+          "required": [
+            "read",
+            "write"
+          ]
+        }
+      },
+      "required": [
+        "scope",
+        "rules"
+      ]
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "collection_id": {
+          "$ref": "#/$defs/collectionReference"
+        },
+        "index_type": {
+          "enum": [
+            "single_field",
+            "composite",
+            "unique",
+            "text",
+            "ttl"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order": {
+                "type": "string",
+                "pattern": "^([aA][sS][cC]|[dD][eE][sS][cC]|)$"
+              },
+              "type": {
+                "enum": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "timestamp"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "type"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "expire_after_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31536000
+        },
+        "ttl": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "paused",
+                "active"
+              ]
+            },
+            "grace_seconds": {
+              "type": "integer",
+              "minimum": 86400
+            },
+            "catch_up_through": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "state",
+            "grace_seconds"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "paused"
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "catch_up_through"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "collection_id",
+        "index_type",
+        "fields"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "const": "ttl"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "expire_after_seconds"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ttl"
+                  ]
+                },
+                {
+                  "required": [
+                    "expire_after_seconds"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "enum": [
+                  "single_field",
+                  "text",
+                  "ttl"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fields": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "const": "composite"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fields": {
+                "minItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "enum": [
+                  "single_field",
+                  "composite",
+                  "unique"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "order": {
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "order"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "enum": [
+                  "text"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "const": "string"
+                    },
+                    "order": {
+                      "pattern": "^([aA][sS][cC]|)$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "index_type": {
+                "enum": [
+                  "ttl"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "fields": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "const": "timestamp"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "users.read",
+            "users.create",
+            "users.update",
+            "users.disable",
+            "users.delete",
+            "payments.merchant",
+            "storage.write",
+            "storage.manage",
+            "notifications.send",
+            "ai.chat",
+            "database.manage"
+          ]
+        },
+        "expression": {
+          "$ref": "#/$defs/policyExpression"
+        }
+      },
+      "required": [
+        "name",
+        "expression"
+      ]
+    },
+    "enforcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "services": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "notifications": {
+              "enum": [
+                "enforced",
+                "report_only"
+              ]
+            },
+            "storage": {
+              "enum": [
+                "enforced",
+                "report_only"
+              ]
+            },
+            "ai": {
+              "enum": [
+                "enforced",
+                "report_only"
+              ]
+            }
+          },
+          "minProperties": 1
+        },
+        "coverage_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "services"
+      ]
+    },
+    "deletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resource_type": {
+          "enum": [
+            "policy",
+            "rule",
+            "index"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_revision": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "confirmation_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource_type",
+        "id",
+        "reason",
+        "expected_revision"
+      ]
+    }
+  }
+}

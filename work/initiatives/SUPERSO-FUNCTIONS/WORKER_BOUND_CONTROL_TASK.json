@@ -1,0 +1,15 @@
+{
+  "id": "ACT-SW01-PROTECTED-NATIVE-WORKER-CONTROL",
+  "status": "in-progress",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:52:56.284878+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:52:56.284878+00:00"
+    ]
+  ],
+  "scope": "Worker-facing constructor binding protected read, exact listen and role evidence to the native control assembly. No executable or authority implementation."
+}

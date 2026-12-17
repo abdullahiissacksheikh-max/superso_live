@@ -1,0 +1,10 @@
+{
+  "decision": "SCOPED_STATIC_FORMAT_DELTA_PASS",
+  "reviewer": "result_delivery",
+  "before": "c072c715de301b12309d7853587303f0224613c9f1013562e8ff9784da4fc4b4",
+  "after": "5217584c6cc63b04c3fdb01012835bbe250e528e849e196379c1734c43e21f43",
+  "import_tokens_equal": true,
+  "all_other_bytes_equal": true,
+  "tests_Go_module_OS_execution_by_reviewer": false,
+  "held_root_patch_accessed": false
+}

@@ -147,8 +147,8 @@ Base path: `/v1/payment`
 | `POST` | `/cancel` | write | Cancel a preauthorized transaction |
 | `POST` | `/hpp/purchase` | write | Initiate HPP (Hosted Payment Page) purchase |
 | `POST` | `/refund` | write | Full or partial refund of a completed transaction (exposed by SDKs as `payment.hpp.refund()`; the registered path is `/v1/payment/refund`, **not** `/v1/payment/hpp/refund`) |
-| `GET` | `/transaction/:id` | read | Get transaction by internal ID |
-| `GET` | `/status` | read | Live status lookup (`?reference_id=` or `?transaction_id=`) |
+| `GET` | `/transaction/:id` | read | Read Core’s recorded transaction by its internal UUID |
+| `GET` | `/status` | read | Provider enquiry through HPP credentials (`?reference_id=` or `?transaction_id=`) |
 
 `currency` is optional on `purchase`, `preauthorize`, and `hpp/purchase`. When omitted, the backend resolves it automatically: the gateway's configured `currency` (see "Save gateway — request body" above), falling back to `"USD"` if the merchant hasn't set one. Only pass `currency` to override that resolution for a specific request.
 
@@ -289,7 +289,20 @@ Both gateways can be active simultaneously. Neither disables the other.
 
 ### Incoming Webhooks
 
-The current Go API does not expose an incoming WaafiPay webhook endpoint. Use the registered transaction routes for payment status checks.
+Superso Core currently has no incoming WaafiPay webhook route. Applications can read the transaction recorded by Core through the official SDK. Live provider enquiry has separate credential requirements.
+
+### Recovering an uncertain Direct Purchase
+
+These behaviors have been verified on programmable-platform candidate `64e13361`. Keep the project's purchase reference and protected order linked throughout recovery.
+
+| Observation | Application or operator action |
+|---|---|
+| Core returns an approved original purchase with matching transaction evidence | Confirm that the protected order, amount and currency match before granting its entitlement. |
+| The request times out or Core returns pending, unknown or IN_PROGRESS | Keep the order unresolved. Preserve the reference and withhold fulfillment. A new reference for the same payment can prompt the customer a second time. |
+| An authorized caller reads the local transaction | Treat the returned status as Core's last recorded outcome. Reading the record does not contact WaafiPay. |
+| A Direct-only project needs fresh provider confirmation | Core's current live enquiry requires HPP credentials and cannot settle this case. Keep the charge reserved pending independently qualified provider evidence. |
+
+The Direct Purchase request itself uses the merchant UID, API user ID and API key, with an optional endpoint override. Existing HPP integrations retain their status enquiry. The [provider dependency record](../../work/tasks/PROG-16.md) tracks the evidence required for Direct-only recovery.
 
 ---
 
@@ -311,19 +324,19 @@ curl -X POST https://api.superso.live/v1/payment/purchase \
   }'
 ```
 
-Response (success):
+Approved original purchase on the programmable-platform candidate (selected fields)
+
 ```json
 {
   "success": true,
-  "message": "Purchase successful",
+  "message": "Purchase request processed",
   "data": {
-    "transaction_id": "uuid",
+    "transaction_id": "<provider-transaction-id>",
     "reference_id": "INV-2026-001",
     "status": "approved",
     "amount": 10.00,
     "currency": "USD",
     "phone": "252615000000",
-    "description": "Order payment",
     "provider_response_code": "2001",
     "provider_error_code": "0",
     "http_status": 200
@@ -339,7 +352,7 @@ Response (declined — HTTP 402):
   "success": false,
   "message": "transaction declined by WaafiPay: responseCode=5001 errorCode=E10101 message=\"The server encountered an error processing the request\"",
   "data": {
-    "transaction_id": "uuid",
+    "transaction_id": "<provider-transaction-id>",
     "status": "declined",
     "provider_response_code": "5001",
     "provider_error_code": "E10101",

@@ -33,6 +33,12 @@ func RegisterSDKRoutes(app *fiber.App, svcs *service.MediaServices, keys apiKeyR
 	}
 	m := app.Group("/v1/media")
 	register(m, h, svcs, scopes, false)
+
+	// F12 — internal webhook routes (no SDK auth — secret header only)
+	app.Post("/internal/rtmp/authorize", h.RtmpAuthorize)
+	app.Post("/internal/rtmp/webhook", h.RtmpWebhook)
+	app.Post("/internal/sip/webhook", h.SipWebhook)
+	app.Post("/internal/sip/africastalking/webhook", h.AfricasTalkingSipWebhook)
 }
 
 // sdkScopes are the API-key chains of the SDK router (nil on the admin router).
@@ -66,12 +72,15 @@ func register(m fiber.Router, h *Handlers, svcs *service.MediaServices, k *sdkSc
 	H := requireHost(svcs)
 	SELF := requireSelf(svcs)
 	SOH := requireSelfOrHost(svcs)
+	HS := requireHostOrServer(svcs)
 
 	// Project-level
 	m.Get("/overview", R(h.Overview)...)
 	m.Get("/usage", R(h.Usage)...)
+	m.Get("/capabilities", R(h.Capabilities)...) // F04 — SFU capability discovery
 	m.Get("/settings", R(h.GetSettings)...)
 	m.Put("/settings", D(h.UpdateSettings)...)
+	m.Get("/regions", R(h.ListRegions)...) // F11 — read-only via SDK key
 	if admin {
 		m.Get("/audit", h.AuditLogs)
 		m.Get("/events", h.EventStream)
@@ -143,6 +152,77 @@ func register(m fiber.Router, h *Handlers, svcs *service.MediaServices, k *sdkSc
 	for _, a := range service.ModerationActions {
 		m.Post(pp+"/"+a, W(S, U, H, P, h.Moderate(a))...)
 	}
+
+	// F08 — Nodes and placement (admin-only for node management; session placement on both)
+	if admin {
+		// Nodes are shared by every project, so only the platform owner sees them.
+		m.Get("/nodes", middleware.SuperAdminOnly, h.ListNodes)
+		m.Post("/nodes/heartbeat", middleware.SuperAdminOnly, h.NodeHeartbeat)
+		m.Post("/nodes/:nodeId/drain", middleware.SuperAdminOnly, h.DrainNode)
+		m.Get("/nodes/stats", middleware.SuperAdminOnly, h.PlacementStats)
+	}
+	m.Get("/sessions/:sessionId/placement", R(S, h.GetSessionPlacement)...)
+
+	// F11 — Regional scaling (GET shared; write/delete admin-only)
+	if admin {
+		m.Put("/regions", h.UpsertRegion)
+		m.Delete("/regions/:regionId", h.DeleteRegion)
+	}
+
+	// F09 — Recording consent
+	m.Put("/sessions/:sessionId/consent", W(S, h.SetConsent)...)
+	m.Get("/sessions/:sessionId/consent", R(S, h.GetConsent)...)
+
+	// F09 — Server-side recording of consenting participants
+	m.Post("/sessions/:sessionId/recording/start", W(S, HS, h.StartRecording)...)
+	m.Post("/sessions/:sessionId/recording/pause", W(S, HS, h.PauseRecording)...)
+	m.Post("/sessions/:sessionId/recording/resume", W(S, HS, h.ResumeRecording)...)
+	m.Post("/sessions/:sessionId/recording/stop", W(S, HS, h.StopRecording)...)
+	m.Get("/sessions/:sessionId/recording", R(S, h.RecordingStatus)...)
+
+	// F09 — Processing jobs
+	m.Post("/sessions/:sessionId/jobs", W(S, HS, h.CreateJob)...)
+	m.Get("/sessions/:sessionId/jobs", R(S, h.ListJobs)...)
+	m.Get("/sessions/:sessionId/jobs/:jobId", R(S, h.GetJob)...)
+	m.Post("/sessions/:sessionId/jobs/:jobId/cancel", W(S, HS, h.CancelJob)...)
+	m.Delete("/sessions/:sessionId/jobs/:jobId", D(S, h.DeleteJob)...)
+
+	// F09 — Worker endpoints (server-key required, admin equivalent on admin router)
+	m.Post("/worker/claim", D(h.WorkerClaim)...)
+	m.Post("/worker/jobs/:jobId/start", D(h.WorkerStart)...)
+	m.Post("/worker/jobs/:jobId/finish", D(h.WorkerFinish)...)
+	m.Post("/worker/jobs/:jobId/fail", D(h.WorkerFail)...)
+
+	// F10 — Viewer leases
+	m.Post("/sessions/:sessionId/leases", W(S, h.IssueViewerLease)...)
+	m.Post("/leases/:leaseToken/renew", W(h.RenewViewerLease)...)
+	m.Post("/leases/:leaseToken/revoke", W(h.RevokeViewerLease)...)
+	// DeliverStream validates a lease and redirects to the CDN content.
+	// Clients must use this endpoint; raw CDN origin URLs are not exposed.
+	m.Get("/leases/:leaseToken/stream", h.DeliverStream)
+	m.Get("/leases/:leaseToken/segments/:fileId", h.DeliverSegment)
+
+	// F12 — E2EE key announcement (participant token required for write; read-key for list)
+	m.Post("/sessions/:sessionId/e2ee/keys", W(S, h.AnnounceE2EEKey)...)
+	m.Get("/sessions/:sessionId/e2ee/keys", R(S, h.ListE2EEKeys)...)
+
+	// F12 — RTMP ingest sources
+	m.Post("/sessions/:sessionId/rtmp-sources", W(S, U, H, h.CreateRtmpSource)...)
+	m.Get("/sessions/:sessionId/rtmp-sources", R(S, h.ListRtmpSources)...)
+	m.Post("/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key", W(S, U, H, h.RegenerateStreamKey)...)
+	m.Delete("/sessions/:sessionId/rtmp-sources/:sourceId", W(S, U, H, h.DeleteRtmpSource)...)
+
+	// F12 — AI pipeline jobs
+	m.Post("/sessions/:sessionId/ai-jobs", W(S, U, H, h.RequestAIJob)...)
+	m.Get("/sessions/:sessionId/ai-jobs", R(S, HS, h.ListAIJobs)...)
+	m.Get("/sessions/:sessionId/ai-jobs/:jobId", R(S, HS, h.GetAIJob)...)
+	m.Post("/sessions/:sessionId/ai-jobs/:jobId/process", W(S, U, H, h.ProcessAIJob)...)
+	m.Delete("/sessions/:sessionId/ai-jobs/:jobId", W(S, U, H, h.CancelAIJob)...)
+
+	// F12 — SIP/telephony
+	m.Post("/sessions/:sessionId/sip/dial", W(S, U, H, h.DialOut)...)
+	m.Get("/sessions/:sessionId/sip/legs", R(S, HS, h.ListSipLegs)...)
+	m.Delete("/sessions/:sessionId/sip/legs/:legId", W(S, U, H, h.HangupSipLeg)...)
 
 	// Voice rooms
 	m.Get("/voice-rooms", R(h.ListVoiceRooms)...)

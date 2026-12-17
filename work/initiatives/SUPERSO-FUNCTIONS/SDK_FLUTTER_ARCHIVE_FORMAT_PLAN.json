@@ -1,0 +1,72 @@
+{
+  "id": "SDK-FLUTTER-ARCHIVE-FORMAT-PLAN",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "scope": "Documentation-only bounded header/PAX key/type inventory of exact retained Flutter archive; no values/source content/extraction/repack/code changes",
+  "parent_task": "SDK_RETAINED_ARCHIVE_COMPATIBILITY_TASK.json",
+  "ownership": [
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_FLUTTER_ARCHIVE_FORMAT_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_FLUTTER_ARCHIVE_FORMAT_PLAN.json"
+  ],
+  "limits": "Exact SHA7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8 and184699bytes; decompression <=128MiB before header metadata; no otherarchives",
+  "review": "Root approval of precise bounded extension before implementation",
+  "structural_inventory": {
+    "archive": ".run/functions/sdk-verification/superso-flutter-candidate.tar.gz",
+    "sha256": "7916f58677dc6cc8b81ce03e2784ec7435911576054b2990fc939d2d6ecbada8",
+    "compressed_bytes": 184699,
+    "expanded_bytes": 890880,
+    "header_count": 154,
+    "type_counts": {
+      "x": 77,
+      "5": 17,
+      "0": 60
+    },
+    "magic_hex_counts": {
+      "757374617200": 154
+    },
+    "local_pax_keys": {
+      "mtime": 77
+    },
+    "pax_payload_size_min_max": [
+      25,
+      28
+    ],
+    "pax_record_length_min_max": [
+      25,
+      28
+    ],
+    "pax_key_bytes_max": 5,
+    "pax_value_length_min_max": [
+      15,
+      18
+    ],
+    "max_consecutive_local_pax_headers": 1,
+    "max_header_name_utf8_bytes": 45,
+    "max_header_name_depth": 4,
+    "max_regular_file_bytes": 71989,
+    "total_regular_file_bytes": 753887,
+    "single_gzip_and_tar_termination_valid": true,
+    "inspection": "Header structure/PAX keys and byte lengths only. Member file payloads and PAX values skipped/not decoded, printed or retained as evidence. No extraction or code."
+  },
+  "document": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/SDK_FLUTTER_ARCHIVE_FORMAT_PLAN.md",
+    "sha256": "47d3bd2fefd0727eb1c15d3c70fb558a1d598fe0203b07331d8d0fcad4113e6a"
+  },
+  "proposed_extension": {
+    "scope": "Flutter only, raw local USTARx, exact one mtime record then one ordinary member; no automatic overrides",
+    "new_bounds": {
+      "pax_payload_each": 1024,
+      "pax_payload_total": 1048576,
+      "records_per_header": 1,
+      "timestamp_ascii_bytes": 64
+    },
+    "timestamp_syntax": "[-+]?[0-9]+(?:\\.[0-9]+)?; lexical-only and ignored; actual values not read/validated in this task",
+    "unsupported": "All other PAX keys/global/GNU/sparse/link/special/override behavior remain denied",
+    "code_status": "Not started; exact3-file source release and independent synthetic review required"
+  },
+  "actual_compatibility_plan": "Future root-authorized default no-write preparer plan only, exact archives/hashes, no apply/repack/execution/build"
+}

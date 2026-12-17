@@ -1,0 +1,37 @@
+{
+  "reviewer": "root",
+  "decision": "CORRECTION_REQUIRED",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "acceptance/functions-external",
+    "-p",
+    "test_prepare_root_review.py",
+    "-v"
+  ],
+  "exit": 1,
+  "run": ".run/functions/external-preparer-root-vk_r1lj4",
+  "findings": [
+    {
+      "id": "EP01",
+      "scope": "strict_json deep nesting",
+      "expected": "SafetyError bounded rejection",
+      "observed": "Unhandled RecursionError from json.loads for1500nested arrays"
+    },
+    {
+      "id": "EP02",
+      "scope": "strict_json numeric overflow",
+      "expected": "Reject nonfinite JSON numeric value",
+      "observed": "1e999 becomesfloat inf; parse_constant does not cover numeric exponent overflow"
+    }
+  ],
+  "fixture_sha256": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+  "scope": "Only synthetic in-memory JSON bytes; no real archive/SDK/build/held work",
+  "reviewer_correction": {
+    "EP01": "Initial narrative incorrectly inferred RecursionError. Exact saved run shows SafetyError not raised:1500nested arrays were accepted. Both independent cases failed assertions, zero test errors. Capture is preserved unchanged; correction requests explicit bounded nesting/finite numeric validation, not a claimed observed parser crash."
+  }
+}

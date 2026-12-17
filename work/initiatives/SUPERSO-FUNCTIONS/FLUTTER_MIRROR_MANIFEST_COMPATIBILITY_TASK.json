@@ -1,0 +1,35 @@
+{
+  "id": "IMP11-FLUTTER-MIRROR-MANIFEST-COMPATIBILITY",
+  "status": "in-progress",
+  "assigned_specialist": "root",
+  "scope": "Exact defaultdryrun helper against pinned finite real manifest, metadata only; no copy/sourcepayload/tool execution",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:26:41.896198+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:26:41.896198+00:00"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T17:29:17.168776+00:00",
+      "decision": "Ordinary exit1 invalid permissions;22manifest-pinned selectedcache0664 files; no security/tool restriction, no copy occurred"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:30:39.868505+00:00",
+      "decision": "Group-policy/code independent review passed; execute corrected candidate metadata-only defaultdryrun, no apply"
+    }
+  ],
+  "requirements": [
+    "Helper1a04+manifestd4be identity fixed",
+    "Defaultdryrun only, no output/apply or fallback",
+    "Profile-deniednetwork child, cleanenv actualHOMEunchanged",
+    "Independent evidence review before compatibility acceptance"
+  ],
+  "next_action": "One new corrected1896 candidate defaultdryrun under identical pinned manifest/profile; preserve original ordinary failure",
+  "updated_at": "2026-12-12T17:30:39.868505+00:00",
+  "failure_evidence": ".run/functions/flutter-mirror-manifest-compatibility"
+}

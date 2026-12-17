@@ -3,10 +3,10 @@ import { ApiResponse } from '../types/index.js';
 import { SdkModule } from '../interfaces/index.js';
 import { AnalyticsModule } from './analytics.js';
 import { NotificationBroadcastModule } from './broadcast.js';
+import { NotificationChannelsModule } from './channels.js';
 import { DevicesModule } from './devices.js';
 import { NotificationEventsModule } from './events.js';
 import { InboxModule } from './inbox.js';
-import { LogsModule } from './logs.js';
 import { PreferencesModule } from './preferences.js';
 import { ProvidersModule } from './providers.js';
 import { QueueModule } from './queue.js';
@@ -18,14 +18,15 @@ import {
   EventListParams,
   EventStatusUpdateRequest,
   EventTemplateMappingInput,
+  EventTestRequest,
   EventUpdateRequest,
   NotificationSendRequest,
-  QueueListParams,
   TriggerRequest,
 } from './requests.js';
 import {
   BroadcastResult,
   EventHistoryResult,
+  EventTemplatesResult,
   NotificationActionResult,
   NotificationSendResult,
   TriggerResult,
@@ -34,7 +35,7 @@ import { SchedulesModule } from './schedules.js';
 import { SendModule } from './send.js';
 import { TemplatesModule } from './templates.js';
 import { TriggerModule } from './trigger.js';
-import { Analytics, EventTemplateMapping, NotificationEvent, NotificationLog, NotificationPage } from './types.js';
+import { Analytics, EventTemplateMapping, NotificationEvent, NotificationPage } from './types.js';
 
 /**
  * NotificationModule is the composition root for every endpoint documented
@@ -46,20 +47,20 @@ import { Analytics, EventTemplateMapping, NotificationEvent, NotificationLog, No
  *   superso.notification.send(request)
  *   superso.notification.broadcast(request)
  *   superso.notification.trigger(request) / .triggerEvent(request)
- *   superso.notification.logs()
  *   superso.notification.analytics()
  *
  *   superso.notification.createEvent() / .updateEvent() / .deleteEvent() /
  *     .listEvents() / .getEvent() / .getEventHistory() / .mapTemplates() /
- *     .updateStatus() — flat, Event-suffixed methods (same pattern as
+ *     .updateStatus() / .getEventTemplates() / .testEvent() — flat, Event-suffixed methods (same pattern as
  *     `trigger()` above) rather than an `.events` submodule property.
  *
  *   superso.notification.templates.list() / .create() / .get() / .update() / .delete() / .preview()
  *   superso.notification.inbox.list() / .read() / .archive() / .star() / .delete() / ...
- *   superso.notification.preferences.get() / .update()
+ *   superso.notification.preferences.get() / .update() / .categories() / .languages() / .preview()
  *   superso.notification.devices.register() / .unregister()
  *   superso.notification.schedules.list() / .create() / .update() / .delete()
- *   superso.notification.queue.list() / .statistics() / .worker() / .cancel()
+ *   superso.notification.queue.list() / .retry() / .cancel()
+ *   superso.notification.channels.list() / .get()
  *   superso.notification.providers.list() / .status()
  *
  * Authentication is always automatic — every call is routed through the
@@ -70,7 +71,6 @@ export class NotificationModule implements SdkModule {
   private readonly sendModule: SendModule;
   private readonly broadcastModule: NotificationBroadcastModule;
   private readonly triggerModule: TriggerModule;
-  private readonly logsModule: LogsModule;
   private readonly analyticsModule: AnalyticsModule;
   private readonly eventsModule: NotificationEventsModule;
 
@@ -81,12 +81,12 @@ export class NotificationModule implements SdkModule {
   readonly devices: DevicesModule;
   readonly preferences: PreferencesModule;
   readonly providers: ProvidersModule;
+  readonly channels: NotificationChannelsModule;
 
   constructor(readonly client: HttpClient) {
     this.sendModule = new SendModule(client);
     this.broadcastModule = new NotificationBroadcastModule(client);
     this.triggerModule = new TriggerModule(client);
-    this.logsModule = new LogsModule(client);
     this.analyticsModule = new AnalyticsModule(client);
     this.eventsModule = new NotificationEventsModule(client);
 
@@ -97,6 +97,7 @@ export class NotificationModule implements SdkModule {
     this.devices = new DevicesModule(client);
     this.preferences = new PreferencesModule(client);
     this.providers = new ProvidersModule(client);
+    this.channels = new NotificationChannelsModule(client);
   }
 
   /** `POST /notifications/send` — docs/notification.md "Send a Notification". */
@@ -177,13 +178,20 @@ export class NotificationModule implements SdkModule {
   }
 
   /**
-   * Delivery/audit history — backed by `GET /notifications/queue/history`
-   * (see logs.ts for why: docs/notification.md references a `/logs`
-   * endpoint by name but never gives it a dedicated spec, and explicitly
-   * states no additional analytics endpoints exist beyond `/analytics`).
+   * `GET /notifications/events/:id/templates` — the event's current
+   * channel → template mappings (`{items, total}`). Added in 0.7.0.
    */
-  logs(params?: QueueListParams): Promise<ApiResponse<NotificationPage<NotificationLog>>> {
-    return this.logsModule.list(params);
+  getEventTemplates(id: string): Promise<ApiResponse<EventTemplatesResult>> {
+    return this.eventsModule.templates(id);
+  }
+
+  /**
+   * `POST /notifications/events/:id/test` — test-fires an event for one
+   * recipient. Server-side (`notifications.send` policy or trusted server
+   * key). Pass `dry_run: true` to avoid real delivery. Added in 0.7.0.
+   */
+  testEvent(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>> {
+    return this.eventsModule.test(id, request);
   }
 
   /** `GET /notifications/analytics` — docs/notification.md "Analytics". */

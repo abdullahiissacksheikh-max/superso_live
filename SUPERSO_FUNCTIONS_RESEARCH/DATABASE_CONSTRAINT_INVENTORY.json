@@ -1,0 +1,3380 @@
+[
+  {
+    "id": "C001",
+    "table": "functions_runtimes",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(runtime_key)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C002",
+    "table": "functions_runtimes",
+    "kind": "INDEX",
+    "expression": "INDEX(status,language)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C003",
+    "table": "functions_runtimes",
+    "kind": "CHECK",
+    "expression": "CHECK(status IN ('qualified','disabled','revoked'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C004",
+    "table": "functions_workers",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(certificate_fingerprint)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C005",
+    "table": "functions_workers",
+    "kind": "INDEX",
+    "expression": "INDEX(pool,last_heartbeat_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C006",
+    "table": "functions_workers",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('active','draining','revoked'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C007",
+    "table": "functions_functions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C008",
+    "table": "functions_functions",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C009",
+    "table": "functions_functions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C010",
+    "table": "functions_functions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,name)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C011",
+    "table": "functions_functions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(runtime_id) REFERENCES functions_runtimes(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_runtimes"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C012",
+    "table": "functions_functions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,id,active_deployment_id) REFERENCES functions_deployments(project_id,environment,function_id,id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+    "references": [
+      "functions_deployments"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C013",
+    "table": "functions_functions",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C014",
+    "table": "functions_functions",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('draft','enabled','disabled','deleting','deleted'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C015",
+    "table": "functions_functions",
+    "kind": "CHECK",
+    "expression": "CHECK(generation IS NULL OR generation >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C016",
+    "table": "functions_functions",
+    "kind": "CHECK",
+    "expression": "CHECK(policy_epoch IS NULL OR policy_epoch >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C017",
+    "table": "functions_functions",
+    "kind": "CHECK",
+    "expression": "CHECK((state='enabled' AND enabled) OR (state IN ('draft','disabled','deleting','deleted') AND NOT enabled))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C018",
+    "table": "functions_objects",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C019",
+    "table": "functions_objects",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C020",
+    "table": "functions_objects",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C021",
+    "table": "functions_objects",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(storage_key)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C022",
+    "table": "functions_objects",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,kind,sha256)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C023",
+    "table": "functions_objects",
+    "kind": "CHECK",
+    "expression": "CHECK(size_bytes>=0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C024",
+    "table": "functions_objects",
+    "kind": "INDEX",
+    "expression": "INDEX(state,unreferenced_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C025",
+    "table": "functions_objects",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('quarantined','verified','rejected','deleting','deleted'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C026",
+    "table": "functions_objects",
+    "kind": "CHECK",
+    "expression": "CHECK(size_bytes IS NULL OR size_bytes >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C027",
+    "table": "functions_sources",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C028",
+    "table": "functions_sources",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C029",
+    "table": "functions_sources",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C030",
+    "table": "functions_sources",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C031",
+    "table": "functions_sources",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C032",
+    "table": "functions_sources",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C033",
+    "table": "functions_sources",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,object_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C034",
+    "table": "functions_sources",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,function_id,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C035",
+    "table": "functions_sources",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('quarantined','validated','rejected'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C036",
+    "table": "functions_builds",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C037",
+    "table": "functions_builds",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C038",
+    "table": "functions_builds",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C039",
+    "table": "functions_builds",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C040",
+    "table": "functions_builds",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C041",
+    "table": "functions_builds",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,source_id) REFERENCES functions_sources(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_sources"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C042",
+    "table": "functions_builds",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(runtime_id) REFERENCES functions_runtimes(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_runtimes"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C043",
+    "table": "functions_builds",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,retry_of) REFERENCES functions_builds(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C044",
+    "table": "functions_builds",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,function_id,state,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C045",
+    "table": "functions_builds",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('queued','leased','running','succeeded','failed','canceled','timed_out','retry_wait'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C046",
+    "table": "functions_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C047",
+    "table": "functions_versions",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C048",
+    "table": "functions_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C049",
+    "table": "functions_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C050",
+    "table": "functions_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C051",
+    "table": "functions_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,build_id) REFERENCES functions_builds(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C052",
+    "table": "functions_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(runtime_id) REFERENCES functions_runtimes(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_runtimes"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C053",
+    "table": "functions_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C054",
+    "table": "functions_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(function_id,number)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C055",
+    "table": "functions_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(build_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C056",
+    "table": "functions_versions",
+    "kind": "CHECK",
+    "expression": "CHECK(number IS NULL OR number >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C057",
+    "table": "functions_versions",
+    "kind": "CHECK",
+    "expression": "CHECK(number>=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C058",
+    "table": "functions_configurations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C059",
+    "table": "functions_configurations",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C060",
+    "table": "functions_configurations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C061",
+    "table": "functions_configurations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C062",
+    "table": "functions_configurations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C063",
+    "table": "functions_configurations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(function_id,revision)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C064",
+    "table": "functions_configurations",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,function_id,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C065",
+    "table": "functions_configurations",
+    "kind": "CHECK",
+    "expression": "CHECK(revision IS NULL OR revision >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C066",
+    "table": "functions_configurations",
+    "kind": "CHECK",
+    "expression": "CHECK(jsonb_typeof(environment_variables)='object' AND jsonb_typeof(limits)='object' AND jsonb_typeof(invocation_policy)='object' AND jsonb_typeof(retry_policy)='object')",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C067",
+    "table": "functions_secrets",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C068",
+    "table": "functions_secrets",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C069",
+    "table": "functions_secrets",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C070",
+    "table": "functions_secrets",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,name)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C071",
+    "table": "functions_secrets",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,id,active_version_id) REFERENCES functions_secret_versions(project_id,environment,secret_id,id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+    "references": [
+      "functions_secret_versions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C072",
+    "table": "functions_secrets",
+    "kind": "CHECK",
+    "expression": "CHECK(policy_epoch IS NULL OR policy_epoch >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C073",
+    "table": "functions_secret_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C074",
+    "table": "functions_secret_versions",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C075",
+    "table": "functions_secret_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C076",
+    "table": "functions_secret_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,secret_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C077",
+    "table": "functions_secret_versions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,secret_id) REFERENCES functions_secrets(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_secrets"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C078",
+    "table": "functions_secret_versions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(secret_id,number)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C079",
+    "table": "functions_secret_versions",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,secret_id,created_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C080",
+    "table": "functions_secret_versions",
+    "kind": "CHECK",
+    "expression": "CHECK(number IS NULL OR number >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C081",
+    "table": "functions_secret_versions",
+    "kind": "CHECK",
+    "expression": "CHECK((purged_at IS NULL AND ciphertext IS NOT NULL AND wrapped_key IS NOT NULL AND nonce IS NOT NULL) OR (purged_at IS NOT NULL AND revoked AND ciphertext IS NULL AND wrapped_key IS NULL AND nonce IS NULL))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C082",
+    "table": "functions_secret_refs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C083",
+    "table": "functions_secret_refs",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C084",
+    "table": "functions_secret_refs",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C085",
+    "table": "functions_secret_refs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,configuration_id) REFERENCES functions_configurations(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_configurations"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C086",
+    "table": "functions_secret_refs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,secret_id) REFERENCES functions_secrets(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_secrets"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C087",
+    "table": "functions_secret_refs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,secret_id,version_id) REFERENCES functions_secret_versions(project_id,environment,secret_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_secret_versions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C088",
+    "table": "functions_secret_refs",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(configuration_id,name)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C089",
+    "table": "functions_grants",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C090",
+    "table": "functions_grants",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C091",
+    "table": "functions_grants",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C092",
+    "table": "functions_grants",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,configuration_id) REFERENCES functions_configurations(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_configurations"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C093",
+    "table": "functions_grants",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(configuration_id,service)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C094",
+    "table": "functions_grants",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,configuration_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C095",
+    "table": "functions_grants",
+    "kind": "CHECK",
+    "expression": "CHECK(mode IN ('service','caller') AND service IN ('database','storage','realtime','auth','media','notification','payment','ai'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C096",
+    "table": "functions_deployments",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C097",
+    "table": "functions_deployments",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C098",
+    "table": "functions_deployments",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C099",
+    "table": "functions_deployments",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C100",
+    "table": "functions_deployments",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C101",
+    "table": "functions_deployments",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,version_id) REFERENCES functions_versions(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_versions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C102",
+    "table": "functions_deployments",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,configuration_id) REFERENCES functions_configurations(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_configurations"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C103",
+    "table": "functions_deployments",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,rollback_of) REFERENCES functions_deployments(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_deployments"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C104",
+    "table": "functions_deployments",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(function_id,activation_generation)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C105",
+    "table": "functions_deployments",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,function_id,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C106",
+    "table": "functions_deployments",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('preparing','ready','failed','canceled','active','superseded'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C107",
+    "table": "functions_deployments",
+    "kind": "CHECK",
+    "expression": "CHECK(activation_generation IS NULL OR activation_generation >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C108",
+    "table": "functions_deployments",
+    "kind": "CHECK",
+    "expression": "CHECK(expected_generation IS NULL OR expected_generation >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C109",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C110",
+    "table": "functions_executions",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C111",
+    "table": "functions_executions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C112",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C113",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,deployment_id) REFERENCES functions_deployments(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_deployments"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C114",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,input_object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C115",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,result_object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C116",
+    "table": "functions_executions",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,retry_of) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C117",
+    "table": "functions_executions",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,function_id,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C118",
+    "table": "functions_executions",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,actor_key_id,subject_id,created_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C119",
+    "table": "functions_executions",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('queued','leased','running','retry_wait','succeeded','failed','timed_out','canceled','dead_letter'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C120",
+    "table": "functions_executions",
+    "kind": "CHECK",
+    "expression": "CHECK(attempt_count IS NULL OR attempt_count >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C121",
+    "table": "functions_attempts",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C122",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C123",
+    "table": "functions_attempts",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C124",
+    "table": "functions_attempts",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,execution_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C125",
+    "table": "functions_attempts",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C126",
+    "table": "functions_attempts",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(worker_id) REFERENCES functions_workers(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_workers"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C127",
+    "table": "functions_attempts",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(execution_id,number)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C128",
+    "table": "functions_attempts",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,execution_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C129",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('leased','running','succeeded','failed','timed_out','canceled','uncertain'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C130",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(number IS NULL OR number >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C131",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(lease_generation IS NULL OR lease_generation >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C132",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(duration_ms IS NULL OR duration_ms >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C133",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(cpu_ms IS NULL OR cpu_ms >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C134",
+    "table": "functions_attempts",
+    "kind": "CHECK",
+    "expression": "CHECK(peak_memory_bytes IS NULL OR peak_memory_bytes >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C135",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C136",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C137",
+    "table": "functions_jobs",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C138",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C139",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,build_id) REFERENCES functions_builds(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C140",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,deployment_id) REFERENCES functions_deployments(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_deployments"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C141",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id,execution_id) REFERENCES functions_executions(project_id,environment,function_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C142",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id,attempt_id) REFERENCES functions_attempts(project_id,environment,execution_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C143",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(worker_id) REFERENCES functions_workers(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_workers"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C144",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK(num_nonnulls(build_id,deployment_id,execution_id)=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C146",
+    "table": "functions_jobs",
+    "kind": "INDEX",
+    "expression": "INDEX(state,available_at,project_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C147",
+    "table": "functions_jobs",
+    "kind": "INDEX",
+    "expression": "INDEX(lease_expires_at) WHERE state IN ('leased','running')",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C148",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('queued','leased','running','retry_wait','terminal'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C149",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK(generation IS NULL OR generation >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C150",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK(attempt_count IS NULL OR attempt_count >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C151",
+    "table": "functions_jobs",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(lease_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C152",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK((kind='execution' AND execution_id IS NOT NULL AND build_id IS NULL AND deployment_id IS NULL) OR (kind='build' AND build_id IS NOT NULL AND execution_id IS NULL AND deployment_id IS NULL) OR (kind='readiness' AND deployment_id IS NOT NULL AND build_id IS NULL AND execution_id IS NULL))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C153",
+    "table": "functions_jobs",
+    "kind": "CHECK",
+    "expression": "CHECK((kind='execution') OR attempt_id IS NULL)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C154",
+    "table": "functions_triggers",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C155",
+    "table": "functions_triggers",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C156",
+    "table": "functions_triggers",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C157",
+    "table": "functions_triggers",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C158",
+    "table": "functions_triggers",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,http_secret_version_id) REFERENCES functions_secret_versions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_secret_versions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C159",
+    "table": "functions_triggers",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(function_id,name)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C160",
+    "table": "functions_triggers",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,event_type,enabled)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C161",
+    "table": "functions_triggers",
+    "kind": "CHECK",
+    "expression": "CHECK(type IN ('event','schedule','signed_http'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C162",
+    "table": "functions_triggers",
+    "kind": "CHECK",
+    "expression": "CHECK(revision IS NULL OR revision >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C163",
+    "table": "functions_schedules",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C164",
+    "table": "functions_schedules",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C165",
+    "table": "functions_schedules",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C166",
+    "table": "functions_schedules",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,trigger_id) REFERENCES functions_triggers(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_triggers"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C167",
+    "table": "functions_schedules",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(trigger_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C168",
+    "table": "functions_schedules",
+    "kind": "INDEX",
+    "expression": "INDEX(next_due_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C169",
+    "table": "functions_schedules",
+    "kind": "CHECK",
+    "expression": "CHECK(revision IS NULL OR revision >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C170",
+    "table": "functions_schedules",
+    "kind": "CHECK",
+    "expression": "CHECK(overlap IN ('skip','queue') AND misfire='coalesce_latest' AND revision>=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C171",
+    "table": "functions_deliveries",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C172",
+    "table": "functions_deliveries",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C173",
+    "table": "functions_deliveries",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C174",
+    "table": "functions_deliveries",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,trigger_id) REFERENCES functions_triggers(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_triggers"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C175",
+    "table": "functions_deliveries",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C176",
+    "table": "functions_deliveries",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(trigger_id,event_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C177",
+    "table": "functions_deliveries",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(trigger_id,scheduled_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C178",
+    "table": "functions_deliveries",
+    "kind": "INDEX",
+    "expression": "INDEX(state,next_attempt_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C179",
+    "table": "functions_deliveries",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('pending','admitted','skipped','dead_letter'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C180",
+    "table": "functions_deliveries",
+    "kind": "CHECK",
+    "expression": "CHECK(attempts IS NULL OR attempts >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C181",
+    "table": "functions_deliveries",
+    "kind": "CHECK",
+    "expression": "CHECK(trigger_revision IS NULL OR trigger_revision >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C182",
+    "table": "functions_outbox",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C183",
+    "table": "functions_outbox",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C184",
+    "table": "functions_outbox",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C185",
+    "table": "functions_outbox",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,payload_object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C186",
+    "table": "functions_outbox",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,origin_execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C187",
+    "table": "functions_outbox",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(event_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C188",
+    "table": "functions_outbox",
+    "kind": "CHECK",
+    "expression": "CHECK(depth BETWEEN 0 AND 3)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C189",
+    "table": "functions_outbox",
+    "kind": "INDEX",
+    "expression": "INDEX(occurred_at) WHERE published_at IS NULL",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C190",
+    "table": "functions_outbox",
+    "kind": "CHECK",
+    "expression": "CHECK(schema_version IS NULL OR schema_version >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C191",
+    "table": "functions_outbox",
+    "kind": "CHECK",
+    "expression": "CHECK(depth IS NULL OR depth >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C192",
+    "table": "functions_quotas",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C193",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C194",
+    "table": "functions_quotas",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C195",
+    "table": "functions_quotas",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C196",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(running>=0 AND queued>=0 AND reserved_storage_bytes>=0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C197",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(revision IS NULL OR revision >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C198",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(max_concurrency IS NULL OR max_concurrency >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C199",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(max_queue IS NULL OR max_queue >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C200",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(max_storage_bytes IS NULL OR max_storage_bytes >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C201",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(running IS NULL OR running >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C202",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(queued IS NULL OR queued >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C203",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(reserved_storage_bytes IS NULL OR reserved_storage_bytes >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C204",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(storage_bytes IS NULL OR storage_bytes >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C205",
+    "table": "functions_quotas",
+    "kind": "CHECK",
+    "expression": "CHECK(max_concurrency BETWEEN 1 AND 4 AND max_queue BETWEEN 1 AND 100 AND max_storage_bytes BETWEEN 1048576 AND 1073741824)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C206",
+    "table": "functions_reservations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C207",
+    "table": "functions_reservations",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C208",
+    "table": "functions_reservations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C209",
+    "table": "functions_reservations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C210",
+    "table": "functions_reservations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,build_id) REFERENCES functions_builds(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C211",
+    "table": "functions_reservations",
+    "kind": "CHECK",
+    "expression": "CHECK(num_nonnulls(execution_id,build_id)=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C212",
+    "table": "functions_reservations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(execution_id,kind)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C213",
+    "table": "functions_reservations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(build_id,kind)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C214",
+    "table": "functions_reservations",
+    "kind": "INDEX",
+    "expression": "INDEX(expires_at) WHERE settled_at IS NULL",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C215",
+    "table": "functions_usage_records",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C216",
+    "table": "functions_usage_records",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C217",
+    "table": "functions_usage_records",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C218",
+    "table": "functions_usage_records",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,attempt_id) REFERENCES functions_attempts(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C219",
+    "table": "functions_usage_records",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,build_id) REFERENCES functions_builds(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C221",
+    "table": "functions_usage_records",
+    "kind": "CHECK",
+    "expression": "CHECK(quantity>=0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C224",
+    "table": "functions_usage_records",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,occurred_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C225",
+    "table": "functions_usage_records",
+    "kind": "CHECK",
+    "expression": "CHECK(quantity IS NULL OR quantity >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C226",
+    "table": "functions_usage_daily",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C227",
+    "table": "functions_usage_daily",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C228",
+    "table": "functions_usage_daily",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C229",
+    "table": "functions_usage_daily",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C230",
+    "table": "functions_usage_daily",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,day,meter)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C231",
+    "table": "functions_usage_daily",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,day)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C232",
+    "table": "functions_usage_daily",
+    "kind": "CHECK",
+    "expression": "CHECK(quantity IS NULL OR quantity >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C233",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C234",
+    "table": "functions_log_chunks",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C235",
+    "table": "functions_log_chunks",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C236",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,build_id) REFERENCES functions_builds(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_builds"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C237",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,deployment_id) REFERENCES functions_deployments(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_deployments"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C238",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,attempt_id) REFERENCES functions_attempts(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C239",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C240",
+    "table": "functions_log_chunks",
+    "kind": "CHECK",
+    "expression": "CHECK(num_nonnulls(build_id,deployment_id,attempt_id)=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C244",
+    "table": "functions_log_chunks",
+    "kind": "CHECK",
+    "expression": "CHECK(sequence IS NULL OR sequence >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C245",
+    "table": "functions_audit",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C246",
+    "table": "functions_audit",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C247",
+    "table": "functions_audit",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C248",
+    "table": "functions_audit",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,created_at,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C249",
+    "table": "functions_audit",
+    "kind": "INDEX",
+    "expression": "INDEX(request_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C250",
+    "table": "functions_idempotency",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C251",
+    "table": "functions_idempotency",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C252",
+    "table": "functions_idempotency",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C253",
+    "table": "functions_idempotency",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,function_id) REFERENCES functions_functions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_functions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C254",
+    "table": "functions_idempotency",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,actor_hash,operation,key)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C255",
+    "table": "functions_idempotency",
+    "kind": "INDEX",
+    "expression": "INDEX(expires_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C256",
+    "table": "functions_idempotency",
+    "kind": "CHECK",
+    "expression": "CHECK(response_status IS NULL OR response_status >= 0)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C257",
+    "table": "functions_dead_letters",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C258",
+    "table": "functions_dead_letters",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C259",
+    "table": "functions_dead_letters",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C260",
+    "table": "functions_dead_letters",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C261",
+    "table": "functions_dead_letters",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,delivery_id) REFERENCES functions_deliveries(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_deliveries"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C262",
+    "table": "functions_dead_letters",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,last_attempt_id) REFERENCES functions_attempts(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C263",
+    "table": "functions_dead_letters",
+    "kind": "CHECK",
+    "expression": "CHECK(num_nonnulls(execution_id,delivery_id)=1)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C264",
+    "table": "functions_dead_letters",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(execution_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C265",
+    "table": "functions_dead_letters",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(delivery_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C266",
+    "table": "functions_dead_letters",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,created_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C267",
+    "table": "functions_operations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C268",
+    "table": "functions_operations",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C269",
+    "table": "functions_operations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C270",
+    "table": "functions_operations",
+    "kind": "INDEX",
+    "expression": "INDEX(project_id,environment,state,created_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C271",
+    "table": "functions_operations",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('pending','draining','purging','succeeded','failed'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C272",
+    "table": "functions_service_operations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C273",
+    "table": "functions_service_operations",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C274",
+    "table": "functions_service_operations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C275",
+    "table": "functions_service_operations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id) REFERENCES functions_executions(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_executions"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C276",
+    "table": "functions_service_operations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id,attempt_id) REFERENCES functions_attempts(project_id,environment,execution_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C277",
+    "table": "functions_service_operations",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,result_object_id) REFERENCES functions_objects(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_objects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C278",
+    "table": "functions_service_operations",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(execution_id,operation_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C279",
+    "table": "functions_service_operations",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('pending','succeeded','failed','uncertain'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C280",
+    "table": "functions_job_leases",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C281",
+    "table": "functions_job_leases",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT",
+    "references": [
+      "projects"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C282",
+    "table": "functions_job_leases",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,job_id) REFERENCES functions_jobs(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_jobs"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C283",
+    "table": "functions_job_leases",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(worker_id) REFERENCES functions_workers(id) ON DELETE RESTRICT",
+    "references": [
+      "functions_workers"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C284",
+    "table": "functions_job_leases",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,execution_id,execution_attempt_id) REFERENCES functions_attempts(project_id,environment,execution_id,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_attempts"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C285",
+    "table": "functions_job_leases",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(job_id,generation)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C286",
+    "table": "functions_job_leases",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(worker_id,claim_request_id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C287",
+    "table": "functions_job_leases",
+    "kind": "CHECK",
+    "expression": "CHECK(environment IN ('development','production') AND kind IN ('build','execution','readiness'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C288",
+    "table": "functions_job_leases",
+    "kind": "CHECK",
+    "expression": "CHECK((kind='execution' AND execution_id IS NOT NULL AND execution_attempt_id IS NOT NULL) OR (kind IN ('build','readiness') AND execution_id IS NULL AND execution_attempt_id IS NULL))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C289",
+    "table": "functions_job_leases",
+    "kind": "CHECK",
+    "expression": "CHECK(state IN ('leased','running','succeeded','failed','timed_out','canceled','uncertain'))",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C290",
+    "table": "functions_job_leases",
+    "kind": "INDEX",
+    "expression": "INDEX(lease_expires_at)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C291",
+    "table": "functions_jobs",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,id,lease_id) REFERENCES functions_job_leases(project_id,environment,job_id,id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED",
+    "references": [
+      "functions_job_leases"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C292",
+    "table": "functions_log_chunks",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,lease_id) REFERENCES functions_job_leases(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_job_leases"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C293",
+    "table": "functions_usage_records",
+    "kind": "FOREIGN KEY",
+    "expression": "FOREIGN KEY(project_id,environment,lease_id) REFERENCES functions_job_leases(project_id,environment,id) ON DELETE RESTRICT",
+    "references": [
+      "functions_job_leases"
+    ],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C294",
+    "table": "functions_usage_records",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(lease_id,meter)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C295",
+    "table": "functions_log_chunks",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(lease_id,sequence)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C296",
+    "table": "functions_executions",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,function_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  },
+  {
+    "id": "C297",
+    "table": "functions_job_leases",
+    "kind": "UNIQUE",
+    "expression": "UNIQUE(project_id,environment,job_id,id)",
+    "references": [],
+    "verification": [
+      "T-DB",
+      "T-SCHEMA-SEMANTICS"
+    ]
+  }
+]

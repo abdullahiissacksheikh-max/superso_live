@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-12-11T18:31:02.219754+00:00",
+  "environment": "local disposable fixtures/candidate builds only",
+  "candidate": "feature/superso-functions ceae0d3 plus uncommitted manifest; review hashes identify scoped snapshot",
+  "checks": [
+    {
+      "command": "python3 SUPERSO_FUNCTIONS_RESEARCH/validate_research.py --check",
+      "result": "26 passed,2 historical preservation failures reconciled separately",
+      "scope": "Static blueprint; no runtime proof"
+    },
+    {
+      "command": "go test -race -count=1 on control,migrations,persistence,security,broker,orchestration; go vet same packages",
+      "result": "Independent49 test/subtests passed at REVIEW-FOUNDATIONS snapshot",
+      "scope": "Before later native main/lifecycle/scopes integration; re-review pending"
+    },
+    {
+      "command": "go test -race ./internal/modules/functions/control -count=1",
+      "result": "PASS after native JWT+SQL handlers, project relabel and metadata-only erasure fixture added",
+      "scope": "Local synthetic identity, PostgreSQL Unix-only; no worker execution"
+    },
+    {
+      "command": "go build -o ../.run/functions/superso-api-candidate ./cmd/api",
+      "result": "PASS",
+      "scope": "Candidate build only; no shared API startup"
+    },
+    {
+      "command": "npm SDK typecheck/build/test/pack + candidate external app",
+      "result": "Author194 tests PASS; independent full193 baseline and updated7 Functions tests PASS",
+      "scope": "Candidate wire tests/build; no live API"
+    },
+    {
+      "command": "flutter test; targeted analyzer; candidate external Web/Android/iOS/macOS builds",
+      "result": "Author299 tests PASS; independent298 baseline + updated9 Functions tests PASS; targeted analyzer clean; full analyzer82 infos",
+      "scope": "Candidate mock wire/build; no live API/registry; Linux/Windows target host unavailable"
+    },
+    {
+      "command": "Frontend npm ci --ignore-scripts; npm run build -- --outDir ../.run/functions/frontend-dist",
+      "result": "PASS before later workspace panels; latest UI build/tests active",
+      "scope": "Compilation only. First build lacked explicit local VITE_API_URL and generated production fallback assets; no requests used those assets; replace with explicit-stage build before preview"
+    },
+    {
+      "command": "go test -json ./... -count=1 (test database env cleared)",
+      "result": "PASS358 test/subtests;159 SKIPPED;0 failures",
+      "scope": "Existing unit/local fixture regression only. Shared integration/DB-dependent skipped cases remain unverified. Sanitized summary .run/functions/go-regression-summary.json"
+    },
+    {
+      "command": "python3 local/engineering-tools/qualify-stages.py --functions --regression (initial attempt)",
+      "result": "FAILED494 passes,1skip,25failed tests; sanitized result retained",
+      "scope": "Outer API network sandbox conflicts with legacy/Functions Unix-socket-owned DB fixture processes; failures not converted to passes. Canonical native-regression rerun will use clean env and owned DBs without API sandbox; API stage processes remain localhost-sandboxed."
+    },
+    {
+      "command": "Catalog/cursor/control/management independent go test -race +vet",
+      "result": "56 test/subtests PASS,0skip; REVIEW-CATALOG.md",
+      "scope": "Local owner metadata/history, signed logical snapshot cursors; no retained MVCC, runtime or full owner rate gate"
+    },
+    {
+      "command": "Latest stable-package disposable DB regression (execution/buildplane/ownerrate explicitly excluded while authored)",
+      "result": "FAILED519pass,1skip,16failedFunctions fixture tests; legacy services passed in this attempt",
+      "scope": "Nested self-owned fixture DSNs lacked explicit port and inherited outer regression PGPORT, resolving wrong port within their PRIVATE socket directories. Fixed explicit port/service/passfile/password/options and added hostile-environment target regression; no failures promoted."
+    },
+    {
+      "command": "python3 -B local/engineering-tools/qualify-stages.py --functions --regression",
+      "result": "PASS672test/subtests;1SKIPPED;0failures; noexcludedpackages; samebinary42metadataDevelopment/Stagingchecks",
+      "scope": "Owned disposable databases/syntheticidentities; nohostruntime/provider/sharedstage proof. ExactsourcecapturedinREGRESSION_CANDIDATE_SOURCE.json; evidenceMETADATA_AND_REGRESSION_VERIFICATION.json. Latercodechangesrequirerelevantverification."
+    },
+    {
+      "command": "python3 -B local/engineering-tools/qualify-stages.py --functions",
+      "result": "54 checks passed on the same API binary across disposable Development/Staging fixtures",
+      "scope": "Metadata and fail-closed authentication/route checks only; no shared stage, qualified runtime, paid provider or function execution. See METADATA_STAGE_VERIFICATION_54.json."
+    }
+  ],
+  "mandatory_unverified": [
+    "126 complete future specifications",
+    "All5 language lifecycles",
+    "Qualified sandbox OP01-OP10",
+    "Development E2E",
+    "Staging E2E",
+    "Full UI20 live workflows",
+    "All79 operations",
+    "Concurrent programmable checkpoint/integration",
+    "Release/SDK publication/official skill promotion"
+  ]
+}

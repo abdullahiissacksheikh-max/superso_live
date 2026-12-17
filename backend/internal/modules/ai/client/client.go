@@ -16,9 +16,11 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"time"
 
 	aierrors "superso.io/core/internal/modules/ai/errors"
+	"superso.io/core/internal/netguard"
 )
 
 // ── Common types ──────────────────────────────────────────────────────────────
@@ -75,13 +77,20 @@ type Config struct {
 	TimeoutSeconds int
 }
 
+var publicTransport = netguard.PublicTransport()
+
 // NewProvider returns the correct Provider implementation for the given config.
 func NewProvider(cfg Config) (Provider, error) {
 	to := time.Duration(cfg.TimeoutSeconds) * time.Second
 	if to <= 0 {
 		to = 30 * time.Second
 	}
-	hc := &http.Client{Timeout: to}
+	hc := &http.Client{Timeout: to, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	// The base URL comes from the project owner. Self-hosted models on private
+	// addresses need the operator to allow them.
+	if os.Getenv("AI_ALLOW_PRIVATE_ENDPOINTS") != "true" {
+		hc.Transport = publicTransport
+	}
 
 	switch cfg.ProviderName {
 	case "openai":
@@ -117,23 +126,7 @@ type providerErrBody struct {
 	} `json:"error"`
 }
 
-// parseProviderError extracts the error code and human-readable message from a
-// provider error response body. Falls back to the raw body if JSON parsing fails.
-func parseProviderError(data []byte) (code, message string) {
-	var body providerErrBody
-	if err := json.Unmarshal(data, &body); err == nil && body.Error.Message != "" {
-		c := body.Error.Code
-		if c == "" {
-			c = body.Error.Type
-		}
-		return c, body.Error.Message
-	}
-	return "", truncate(string(data), 300)
-}
-
-// postJSON sends a JSON POST request and decodes the response body into out.
-// On error it logs the provider HTTP status and response body (never the API key)
-// and returns a wrapped sentinel error with the provider's original message.
+// Neither upstream text nor URLs are safe for client errors or diagnostics.
 func postJSON(ctx context.Context, hc *http.Client, url, bearerToken string, extraHeaders map[string]string, body interface{}, out interface{}) (int, error) {
 	b, err := json.Marshal(body)
 	if err != nil {
@@ -141,7 +134,7 @@ func postJSON(ctx context.Context, hc *http.Client, url, bearerToken string, ext
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(b))
 	if err != nil {
-		return 0, err
+		return 0, aierrors.ErrProviderAPIError
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if bearerToken != "" {
@@ -152,62 +145,40 @@ func postJSON(ctx context.Context, hc *http.Client, url, bearerToken string, ext
 	}
 	resp, err := hc.Do(req)
 	if err != nil {
-		return 0, fmt.Errorf("%w: %s", aierrors.ErrProviderTimeout, err.Error())
+		return 0, aierrors.ErrProviderTimeout
 	}
 	defer resp.Body.Close()
-	data, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return resp.StatusCode, err
+	const maxBody = 16 << 20
+	data, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+	if err != nil || len(data) > maxBody {
+		return resp.StatusCode, aierrors.ErrProviderAPIError
 	}
-
-	if resp.StatusCode >= 400 {
-		// Log the exact provider response so operators can diagnose account/quota issues
-		// without needing to reproduce the request.
-		slog.Warn("ai provider error",
-			"http_status", resp.StatusCode,
-			"body", truncate(string(data), 500),
-		)
-
-		errCode, errMsg := parseProviderError(data)
-		if errMsg == "" {
-			errMsg = fmt.Sprintf("status %d", resp.StatusCode)
-		}
-
-		switch {
-		case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
-			// 401/403: bad API key or account deactivated.
-			return resp.StatusCode, fmt.Errorf("%w [%s]: %s", aierrors.ErrProviderAuthFailed, errCode, errMsg)
-
-		case resp.StatusCode == 429:
-			// OpenAI (and compatible providers) return 429 for both real rate limiting
-			// AND for exhausted billing quota (code: "insufficient_quota").
-			// These are operationally very different — distinguish them explicitly.
-			switch errCode {
-			case "insufficient_quota", "billing_not_active", "account_deactivated":
-				return resp.StatusCode, fmt.Errorf("%w: insufficient quota or billing issue — %s", aierrors.ErrProviderAPIError, errMsg)
-			default:
-				return resp.StatusCode, fmt.Errorf("%w [%s]: %s", aierrors.ErrProviderRateLimited, errCode, errMsg)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		slog.Warn("ai provider error", "http_status", resp.StatusCode)
+		switch resp.StatusCode {
+		case http.StatusUnauthorized, http.StatusForbidden:
+			return resp.StatusCode, aierrors.ErrProviderAuthFailed
+		case http.StatusTooManyRequests:
+			var body providerErrBody
+			if json.Unmarshal(data, &body) == nil {
+				code := body.Error.Code
+				if code == "" {
+					code = body.Error.Type
+				}
+				switch code {
+				case "insufficient_quota", "billing_not_active", "account_deactivated":
+					return resp.StatusCode, fmt.Errorf("%w: insufficient quota or billing issue", aierrors.ErrProviderAPIError)
+				}
 			}
-
-		case resp.StatusCode == http.StatusNotFound:
-			return resp.StatusCode, fmt.Errorf("%w: model not found — %s", aierrors.ErrProviderAPIError, errMsg)
-
+			return resp.StatusCode, aierrors.ErrProviderRateLimited
 		default:
-			return resp.StatusCode, fmt.Errorf("%w: status %d [%s]: %s", aierrors.ErrProviderAPIError, resp.StatusCode, errCode, errMsg)
+			return resp.StatusCode, aierrors.ErrProviderAPIError
 		}
 	}
-
-	if err := json.Unmarshal(data, out); err != nil {
-		return resp.StatusCode, fmt.Errorf("decode response: %w", err)
+	if json.Unmarshal(data, out) != nil {
+		return resp.StatusCode, aierrors.ErrProviderAPIError
 	}
 	return resp.StatusCode, nil
-}
-
-func truncate(s string, n int) string {
-	if len(s) <= n {
-		return s
-	}
-	return s[:n] + "…"
 }
 
 // ── OpenAI ────────────────────────────────────────────────────────────────────
@@ -428,7 +399,9 @@ func (c *geminiClient) Chat(ctx context.Context, req ChatRequest) (*ChatResponse
 	for _, m := range req.Messages {
 		if m.Role == "system" {
 			si := &geminiContent{Role: "user"}
-			si.Parts = []struct{ Text string `json:"text"` }{{Text: m.Content}}
+			si.Parts = []struct {
+				Text string `json:"text"`
+			}{{Text: m.Content}}
 			body.SystemInstruction = si
 			continue
 		}
@@ -437,7 +410,9 @@ func (c *geminiClient) Chat(ctx context.Context, req ChatRequest) (*ChatResponse
 			role = "model"
 		}
 		gc := geminiContent{Role: role}
-		gc.Parts = []struct{ Text string `json:"text"` }{{Text: m.Content}}
+		gc.Parts = []struct {
+			Text string `json:"text"`
+		}{{Text: m.Content}}
 		body.Contents = append(body.Contents, gc)
 	}
 

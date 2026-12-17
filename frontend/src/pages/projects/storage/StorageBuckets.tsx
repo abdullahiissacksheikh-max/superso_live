@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   listBuckets, createBucket, updateBucket, deleteBucket,
@@ -40,6 +40,12 @@ function formatBytes(bytes: number) {
 
 export default function StorageBuckets() {
   const { id: projectId } = useParams<{ id: string }>();
+  return projectId ? <BucketList key={projectId} projectId={projectId} /> : null;
+}
+
+function BucketList({projectId}: {projectId: string}) {
+  const revision = useRef(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [buckets, setBuckets] = useState<StorageBucket[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -49,32 +55,38 @@ export default function StorageBuckets() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // Resolve the effective quota_bytes to submit, given the preset/custom selection.
-  const resolveQuotaBytes = (): number | null => {
-    if (quotaSelection === 'unlimited') return null;
-    if (quotaSelection === 'custom') {
-      const gb = parseFloat(customQuotaGB);
-      return gb > 0 ? Math.round(gb * GB) : null;
-    }
-    return quotaSelection;
-  };
+  // Only explicit Unlimited can remove the cap. Overflow would serialize as null.
+  const gb = Number(customQuotaGB);
+  const bytes = Math.round(gb * GB);
+  const invalid = quotaSelection === 'custom' && (gb < 0.1 || !Number.isSafeInteger(bytes));
+  const canCreate = !saving && !!form.name.trim() && !invalid;
 
   const load = () => {
-    if (!projectId) return;
+    const request = ++revision.current;
     setLoading(true);
+    setError('');
+    setLoadFailed(false);
     listBuckets(projectId)
-      .then((r) => setBuckets(r.data.data))
-      .catch(() => setError('Failed to load buckets'))
-      .finally(() => setLoading(false));
+      .then((r) => {
+        if (request === revision.current) setBuckets(r.data.data ?? []);
+      })
+      .catch(() => {
+        if (request === revision.current) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (request === revision.current) setLoading(false);
+      });
   };
 
   useEffect(load, [projectId]);
 
   const handleCreate = async () => {
-    if (!projectId || !form.name) return;
+    if (!canCreate) return;
+    setError('');
+    const quota_bytes = quotaSelection === 'custom' ? bytes : quotaSelection === 'unlimited' ? null : quotaSelection;
     setSaving(true);
     try {
-      await createBucket(projectId, { ...form, quota_bytes: resolveQuotaBytes() });
+      await createBucket(projectId, { ...form, quota_bytes });
       setShowCreate(false);
       setForm(emptyForm);
       setQuotaSelection('unlimited');
@@ -88,25 +100,32 @@ export default function StorageBuckets() {
   };
 
   const handleToggleActive = async (b: StorageBucket) => {
-    if (!projectId) return;
+    if (saving) return;
+    setSaving(true);
     try {
       await updateBucket(projectId, b.id, { is_active: !b.is_active });
       load();
     } catch {
       setError('Failed to update bucket');
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async (b: StorageBucket) => {
-    if (!projectId || !confirm(`Delete bucket "${b.name}"? This cannot be undone.`)) return;
+    if (saving || !confirm(`Delete bucket "${b.name}"? This cannot be undone.`)) return;
+    setSaving(true);
     try {
       await deleteBucket(projectId, b.id);
       load();
     } catch {
       setError('Failed to delete bucket');
+    } finally {
+      setSaving(false);
     }
   };
 
+  if (loadFailed) return <div role="alert">Failed to load buckets <button onClick={load}>Retry</button></div>;
   if (loading) return <div style={{ padding: 32, color: 'var(--text-secondary)' }}>Loading…</div>;
 
   return (
@@ -121,7 +140,7 @@ export default function StorageBuckets() {
           </p>
         </div>
         <button
-          onClick={() => setShowCreate(true)}
+          disabled={saving} onClick={() => {setError(''); setShowCreate(true);}}
           style={{
             padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none',
             background: 'var(--accent)', color: 'var(--text-on-accent)', fontSize: 'var(--text-sm)',
@@ -132,7 +151,7 @@ export default function StorageBuckets() {
         </button>
       </div>
 
-      {error && <div style={{ marginBottom: 16, color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{error}</div>}
+      {error && !showCreate && <div role="alert" style={{ marginBottom: 16, color: 'var(--error)', fontSize: 'var(--text-sm)' }}>{error}</div>}
 
       {/* Create modal */}
       {showCreate && (
@@ -140,11 +159,13 @@ export default function StorageBuckets() {
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex',
           alignItems: 'center', justifyContent: 'center', zIndex: 1000,
         }}>
-          <div style={{
+          <fieldset disabled={saving} aria-label="New bucket" style={{
+            margin: 0, minWidth: 0, maxHeight: '90vh', overflowY: 'auto',
             background: 'var(--bg-primary)', borderRadius: 'var(--radius-lg)', padding: 32,
             width: 480, maxWidth: '90vw', border: '1px solid var(--border-default)',
           }}>
             <h3 style={{ margin: '0 0 20px', color: 'var(--text-primary)' }}>New Bucket</h3>
+            {error && <div role="alert">{error}</div>}
             {([
               { label: 'Name *', key: 'name', type: 'text' },
               { label: 'Description', key: 'description', type: 'text' },
@@ -195,7 +216,7 @@ export default function StorageBuckets() {
             <div style={{ marginBottom: 16 }}>
               <label style={{ display: 'block', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginBottom: 6 }}>Storage Limit</label>
               <select
-                value={typeof quotaSelection === 'number' ? quotaSelection : quotaSelection}
+                aria-label="Storage Limit" value={quotaSelection}
                 onChange={(e) => {
                   const v = e.target.value;
                   setQuotaSelection(v === 'unlimited' || v === 'custom' ? v : Number(v));
@@ -215,7 +236,7 @@ export default function StorageBuckets() {
                   type="number"
                   min={0.1}
                   step={0.1}
-                  placeholder="Size in GB"
+                  aria-label="Size in GB" aria-invalid={invalid} placeholder="Size in GB"
                   value={customQuotaGB}
                   onChange={(e) => setCustomQuotaGB(e.target.value)}
                   style={{
@@ -226,12 +247,13 @@ export default function StorageBuckets() {
                 />
               )}
               <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary, var(--text-secondary))', marginTop: 6, lineHeight: 1.5 }}>
-                Unlimited buckets have no storage cap and never reject uploads for quota reasons. Choose a limit only if you want one enforced.
+                {invalid ? <span role="alert">Enter a valid size of at least 0.1 GB.</span> : 'Unlimited removes the bucket cap. Project limits still apply.'}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 24 }}>
               <button
                 onClick={() => {
+                  setError('');
                   setShowCreate(false);
                   setForm(emptyForm);
                   setQuotaSelection('unlimited');
@@ -241,11 +263,11 @@ export default function StorageBuckets() {
               >Cancel</button>
               <button
                 onClick={handleCreate}
-                disabled={saving || !form.name}
-                style={{ padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', cursor: 'pointer', fontSize: 'var(--text-sm)', opacity: saving || !form.name ? 0.6 : 1 }}
+                disabled={!canCreate}
+                style={{ padding: '8px 16px', borderRadius: 'var(--radius-md)', border: 'none', background: 'var(--accent)', color: 'var(--text-on-accent)', cursor: 'pointer', fontSize: 'var(--text-sm)', opacity: !canCreate ? 0.6 : 1 }}
               >{saving ? 'Creating…' : 'Create'}</button>
             </div>
-          </div>
+          </fieldset>
         </div>
       )}
 
@@ -304,7 +326,7 @@ export default function StorageBuckets() {
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
-                  onClick={() => handleToggleActive(b)}
+                  disabled={saving} onClick={() => handleToggleActive(b)}
                   style={{
                     padding: '6px 12px', borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--border-default)', background: 'transparent',
@@ -314,7 +336,7 @@ export default function StorageBuckets() {
                   {b.is_active ? 'Disable' : 'Enable'}
                 </button>
                 <button
-                  onClick={() => handleDelete(b)}
+                  disabled={saving} onClick={() => handleDelete(b)}
                   style={{
                     padding: '6px 12px', borderRadius: 'var(--radius-md)',
                     border: '1px solid transparent', background: 'rgba(239,68,68,0.08)',

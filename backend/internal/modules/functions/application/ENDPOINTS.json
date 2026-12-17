@@ -1,0 +1,13 @@
+{
+ "canonical_inventory_total":79,
+ "package_implemented_contract_count":4,
+ "audience":"application",
+ "native_mount":"/v1",
+ "operations":[
+  {"operation_id":"A01","method":"POST","path":"/v1/functions/{functionId}/invoke","sdk_methods":["invoke","invokeAsync"],"success_statuses":[200,202]},
+  {"operation_id":"A02","method":"GET","path":"/v1/functions/executions/{executionId}","sdk_methods":["getExecution"],"success_statuses":[200]},
+  {"operation_id":"A03","method":"GET","path":"/v1/functions/executions/{executionId}/result","sdk_methods":["getResult"],"success_statuses":[200]},
+  {"operation_id":"A04","method":"POST","path":"/v1/functions/executions/{executionId}/cancel","sdk_methods":["cancelExecution"],"success_statuses":[202]}
+ ],
+ "not_claimed":["other75operations","qualified_runtime_execution","native_auth_registration","live_private_custody","Development_or_Staging_runtime_acceptance"]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "superso.functions.pool-worker-plan/1",
+  "status": "DISABLED_UNRENDERED_TEMPLATE_PENDING_CLI",
+  "deployment_stage": "@EXPLICIT_STAGE@",
+  "pool": "@BUILD_EXECUTION_OR_READINESS@",
+  "worker_id": "@PRIVILEGED_OPERATOR_REGISTERED_UUID@",
+  "certificate_fingerprint_sha256": "@EXACT_LEAF_DER_SHA256@",
+  "control_url": "https://@QUALIFIED_PRIVATE_CONTROL_TLS_NAME@:@PRIVATE_PORT@",
+  "tls": {
+    "certificate_file": "@CREDENTIALS_DIRECTORY@/worker-cert.pem",
+    "private_key_file": "@CREDENTIALS_DIRECTORY@/worker-key.pem",
+    "control_ca_file": "@CREDENTIALS_DIRECTORY@/control-ca.pem",
+    "verify_server_name": "@EXACT_PRIVATE_CERTIFICATE_SAN@",
+    "minimum_version": "TLS1.3"
+  },
+  "supervisor": {
+    "asset_root": "/var/lib/superso-functions-assets/@POOL@",
+    "work_root": "/var/lib/superso-functions-workers/@INSTANCE@",
+    "uid": "@QUALIFIED_NONROOT_GUEST_UID@",
+    "gid": "@QUALIFIED_NONROOT_GUEST_GID@",
+    "qualification_public_key_file": "@CREDENTIALS_DIRECTORY@/qualification-public-key",
+    "artifact_verifier_keys_file": "@CREDENTIALS_DIRECTORY@/artifact-public-keys.json",
+    "signed_qualification_receipt": "@EXTERNALLY_SIGNED_HOST_POOL_RUNTIME_RECEIPT@",
+    "privileged_launcher_interface": "PENDING_QUALIFIED_NARROW_LAUNCHER_NO_BROAD_ROOT_FALLBACK"
+  },
+  "asset_pin_inventory_file": "@REVIEWED_ASSET_PIN_MANIFEST@",
+  "runtime_keys": [],
+  "slots": 0,
+  "guest_network_interface": false,
+  "untrusted_source_execution_on_host": false,
+  "host_environment_forwarding": false,
+  "host_mounts_or_container_socket": false,
+  "database_credentials_available_to_worker_or_guest": false,
+  "receipt_signing_private_key_available_to_worker": false,
+  "guest_agent_and_result_bridge": "PENDING_QUALIFIED_IMPLEMENTATION",
+  "local_test_adapters": { "allowed": false, "production_allowed": false },
+  "health_interface": "PENDING_REVIEWED_LOCAL_HEALTH_INTERFACE_NOT_A_CURRENT_HTTP_ROUTE"
+}

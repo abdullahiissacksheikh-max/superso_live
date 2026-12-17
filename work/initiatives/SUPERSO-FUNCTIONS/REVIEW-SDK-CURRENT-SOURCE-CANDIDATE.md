@@ -1,0 +1,13 @@
+# Current-source private SDK candidate independent review
+
+Scoped pass. Private npm archive SHA-256 `0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f`, 314,136 bytes, is accepted by the separately authorized reviewed ordinary-USTAR npm validator (`d5df694c…`). All721 actual member lengths/hashes exactly equal717 staged dist outputs plus package.json/README/LICENSE/CHANGELOG. Content totals1,500,977 bytes. No source/test/config/log/extra member appears. Actual package identity remains supersosdk0.5.2 with existing main/module/types/files contract and valid emitted ESM marker.
+
+Metadata confirms sorted regular0644 USTAR members, uid/gid/mtime0, empty owner names, no PAX, and gzip mtime0/empty filename. This checks the produced artifact's encoding; it is not a second-build reproducibility claim.
+
+The189 exact approved source/metadata/test inputs reconcile before/copy/after/current hashes and modes. The132-file TypeScript tool inventory reconciles before/after/current hashes and modes; Node/profile identities remain separately recorded. The two compiler ledgers contain exactly179/182 staged TS inputs plus46 pinned builtin declarations each, with zero unexpected inputs. Stage configs match recorded hashes, exclude automatic types and constrain test files. Frozen artifact byte identities were checked for1,119 run files without executing or dumping their payloads.
+
+Recorded compiler/test/pack commands use the reviewed sandbox-exec profile, actual HOME unchanged, clean named environment and owned TMPDIR, with exit0 and empty stderr. Exact saved Functions mock output recounts7tests/7passes/0failures/skips/cancelled/todo. The initial summary regex failed on Node's human-reporter prefix; its exit1/error and correction remain preserved. The successful SDK child output was reparsed, not rerun or relabeled as a failed product test.
+
+Independent execution was limited to bounded in-memory archive validation and standard-library metadata/hash comparisons, wrapped in the exact existing profile. No extraction, consumer staging, SDK/compiler/test rerun, SDK JavaScript load, npm/network/install/publish or held verification occurred. Recorded author execution was reviewed, not independently repeated. No blocking discrepancy found.
+
+This closes only the reviewed private current-source npm artifact/evidence slice. It proves neither current Flutter/coordinated SDK freshness, external framework/platform/browser/device acceptance, live Development/Staging services/runtime, published package/skill release nor parent17task acceptance. Network-denial behavior was not newly exercised. Later source changes are outside this candidate snapshot.

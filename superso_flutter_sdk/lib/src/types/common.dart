@@ -138,7 +138,7 @@ class PaginatedResult<T> {
       'PaginatedResult(items: ${items.length}, pagination: $pagination)';
 }
 
-/// HTTP verbs supported by the shared [SupersoHttpClient].
+/// HTTP verbs supported by the shared `SupersoHttpClient`.
 enum HttpMethod {
   /// HTTP `GET`.
   get('GET'),

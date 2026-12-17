@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-12T19:46:54.050480+00:00",
+  "scope": "Existing installed first-party engineering tool metadata only; no Go compile/test/DB/guest",
+  "tools": [
+    {
+      "path": "/Users/abdullahi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.13.darwin-arm64/bin/go",
+      "version_observed": "go1.25.13 darwin/arm64",
+      "sha256": "688f4be1e01180bf1c2b12c73d3cce90c8329ea10499d0c3110e617d501d2d2f",
+      "bytes": 14167280,
+      "mode": 365
+    },
+    {
+      "path": "/opt/homebrew/Cellar/postgresql@16/16.13/bin/postgres",
+      "version_observed": "PostgreSQL16.13",
+      "sha256": "d4cf545b3463cb8e5a828aa3c9b6228f0fa0c3da11a835a803ca305be32e4c64",
+      "bytes": 8300080,
+      "mode": 365
+    },
+    {
+      "path": "/opt/homebrew/Cellar/postgresql@16/16.13/bin/pg_ctl",
+      "version_observed": "PostgreSQL16.13",
+      "sha256": "7f9cb96c1b39398715cc81332e458cba452c0790645d4eca331583277ce9936e",
+      "bytes": 111984,
+      "mode": 365
+    }
+  ],
+  "selection": "Default/usr/local/go1.23.2 is below repository go1.25 directive. Explicit existingcached1.25.13 verified; do not download/upgrade/globalconfigure.",
+  "future_env": [
+    "GOENV=off",
+    "GOTOOLCHAIN=local",
+    "GOPROXY=off",
+    "GOSUMDB=off"
+  ],
+  "runtime_qualified": false
+}

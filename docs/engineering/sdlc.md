@@ -17,7 +17,7 @@ Implementation is not complete until affected documentation, contracts, SDK comp
 | Database structure | registered migrations |
 | Design tokens | `frontend/src/theme/index.css` |
 | Task status | [task registry](../../work/TASK_REGISTRY.md); AUTH VNEXT detail in its own status file |
-| Releases | candidate manifests exist; approved releases/tags not established |
+| Releases | [release registry](../../releases/RELEASE_REGISTRY.md) and approved candidate manifests; dated release records are evidence, not new deployment authority |
 | Decisions | [ADRs](../decisions/README.md) |
 | Production health | actual monitoring (none documented as operating) |
 
@@ -58,3 +58,17 @@ Each evidence entry records command/method, date, revision plus dirty-state iden
 ## Documentation-only change-impact exercise
 
 Simulated change: add an auth request field. Required updates would be the route/DTO contract, auth service guide, JS and Flutter request models/examples, provider/security matrix, migration plan only if storage changes, task and release compatibility record. Since no application change is authorized here, no source or fixture is modified or executed. The reviewer checks this dependency reasoning, not endpoint behavior.
+
+## Knowledge organization gate
+
+Apply the [documentation policy](documentation-policy.md) before creating/relocating Markdown: canonical reuse, protected no-loss history, root exceptions, reference verification and read-only validation. Documentation-only tasks qualify links, consistency, tool fixtures and independent review; API startup, shared migrations, staging deployment and Production promotion are not applicable when no product/runtime candidate changes. Record this rationale rather than fabricating runtime passes. Product changes retain all applicable gates and post-release verification.
+
+## Reuse and operational continuity
+
+Discover existing knowledge → reuse established solutions → verify only necessary changed/unresolved conditions → implement only genuine gaps. A short feature prompt still follows task registration, relevant context, architecture/impact (both SDKs), implementation/tests, independent review, Development and same-candidate Staging acceptance, explicit owner release approval, authorized push/deploy, required SDK publication, post-release checks and living documentation/handover. Apply only relevant stages; documentation-only changes do not deploy. Canonical lifecycle spelling remains `pending → in-progress → approval → passed → done`.
+
+After release approval, use the [authoritative Production Master Runbook](../operations/SUPERSO_PRODUCTION_INFRASTRUCTURE_MASTER_RUNBOOK.md); reuse its existing SSH/source/build/backup/activation/rollback process, not a new deployment architecture. Shared Miftax dependencies require care and do not authorize changes to Miftax. Unattended VPS and Flutter publication automation are separate optional capabilities; npm OIDC is configured awaiting first genuine release. None blocks unrelated feature work. Actual scoped-identity/runtime/compatibility/backup/owner-approval gaps still gate their applicable operation. All runbook observations keep their original evidence dates/tags; a documentation exercise is not fresh execution.
+
+## SDK and skill impact gate
+
+Apply the [living skill policy](sdk-skills.md) for five independent decisions: backend, JS SDK, Flutter SDK, JS skill, Flutter skill. Changes to a published contract require the affected skill to be synchronized, example/inventory/drift validated, independently reviewed and packaged before full release closure. Targeted corrections preserve unaffected knowledge; skill revision is separate from SDK version.

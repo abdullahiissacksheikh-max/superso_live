@@ -19,3 +19,27 @@ test('expired inbox cannot poll but owned cleanup allowed',async()=>{let f=fixtu
 test('failed create uses quota and no automatic fallback',async()=>{let f=fixture();f.client.createInboxWithOptions=async()=>{throw Error('sensitive error')};await assert.rejects(f.h.create(),/PROVIDER_REQUEST_FAILED/);await assert.rejects(f.h.create(),/CREATE_BUDGET/)});
 test('timeout bounds unresponsive provider request',async()=>{let f=fixture();f.client.createInboxWithOptions=()=>new Promise(()=>{});const h=new MailHarness(f.client,{requestMs:5});await assert.rejects(h.create(),/REQUEST_TIMEOUT/)});
 test('OTP requires consumer and approved bounded wait parameters',async()=>{let f=fixture();await f.h.create();await assert.rejects(f.h.otp(policy),/OTP_CONSUMER_REQUIRED/);await assert.rejects(f.h.wait({...policy,maxPolls:100}),/INVALID_WAIT_POLICY/)});
+
+test('offline JSON plan executes create/list/inbox/wait/otp/cleanup without leaking code',async()=>{
+ const {main}=await import('../mailslurp.mjs');const {Readable}=await import('node:stream');let output='',error='';
+ const steps=[{command:'create'},{command:'list'},{command:'inbox'},{command:'wait',policy:{sender:'sender@example.invalid',subject:'Verification'}},{command:'otp',policy:{sender:'sender@example.invalid',subject:'Verification'}},{command:'cleanup'}];
+ const status=await main(['run'],{env:{},input:Readable.from([JSON.stringify(steps)]),output:{write:s=>{output+=s}},error:{write:s=>{error+=s}}});
+ assert.equal(status,0,error);const result=JSON.parse(output);assert.equal(result.mode,'synthetic');assert.equal(result.results[4].result.status,'validated-extracted');assert(!output.includes('001234'));assert(!output.includes('example.invalid'));
+});
+test('timed-out late successful create is cleaned without retry',async()=>{
+ const {runPlan}=await import('../mailslurp.mjs');let alive=false,creates=0,deletes=0;
+ const client={createInboxWithOptions:async()=>{creates++;await new Promise(r=>setTimeout(r,20));alive=true;return{id,emailAddress:'late@example.invalid',expiresAt:new Date(Date.now()+60000)}},deleteInbox:async()=>{deletes++;alive=false}};
+ const h=new MailHarness(client,{requestMs:5});await assert.rejects(runPlan([{command:'create'}],h),/REQUEST_TIMEOUT/);
+ await new Promise(r=>setTimeout(r,30));assert.equal(creates,1);assert.equal(deletes,1);assert.equal(alive,false);assert.equal(h.created.size,0);assert.equal(h.uncertainCreates,0);
+});
+test('rejected create metadata remains owned for plan cleanup',async()=>{
+ const {runPlan}=await import('../mailslurp.mjs');
+ for(const metadata of [{emailAddress:null,expiresAt:new Date(Date.now()+60000)},{emailAddress:'fixture@example.invalid'},{emailAddress:'fixture@example.invalid',expiresAt:new Date(Date.now()+999999999)}]){
+  let deletes=0;const h=new MailHarness({createInboxWithOptions:async()=>({id,...metadata}),deleteInbox:async target=>{assert.equal(target,id);deletes++}});
+  await assert.rejects(runPlan([{command:'create'}],h));assert.equal(deletes,1);assert.equal(h.created.size,0);
+ }
+});
+test('unknown timed-out creation stays explicitly uncertain and is never retried',async()=>{
+ const {runPlan}=await import('../mailslurp.mjs');let creates=0;const h=new MailHarness({createInboxWithOptions:()=>{creates++;return new Promise(()=>{})}},{requestMs:5});
+ await assert.rejects(runPlan([{command:'create'}],h),/REQUEST_TIMEOUT/);assert.equal(h.uncertainCreates,1);assert.equal(creates,1);
+});

@@ -1,0 +1,28 @@
+{
+  "id": "INC-FUNCTIONS-NPM-PREFIX",
+  "status": "in-progress",
+  "updated_at": "2026-12-12T09:13:42.364839+00:00",
+  "intended_directory": "/Users/abdullahi/Desktop/superso_functions/.run/functions/media-tool-qualification-k5uk64yk",
+  "observed_npm_prefix": "/Users/abdullahi",
+  "command": "npm install --ignore-scripts --no-audit --no-fund --save-exact --registry=https://registry.npmjs.org @roamhq/wrtc@0.10.0 (cwd intended tool directory; missing explicit --prefix)",
+  "observed_result": "npm reported added8packages; intendeddirectory hasno package-lock; readonlynpm prefix thenreturnedHome",
+  "baseline": "Narrow inspection completed; three preexisting manifest baselines before installer unknown and left untouched.",
+  "scripts_executed": false,
+  "native_addon_loaded": false,
+  "production_modified": false,
+  "action": "Four conclusively new package roots moved to protected quarantine after independent attribution review and hash-verified backups; no other Home correction.",
+  "permission_request": "Owner expressly authorized narrow inspection/reversal; no additional permission pending.",
+  "owner_authorization": "Latest owner message expressly permits narrow inspection and reversal of conclusively attributable installer changes, protected recoverable backup required; uncertain paths untouched.",
+  "correction_evidence": ".run/functions/npm-prefix-recovery-jetvbrec/correction-result.json",
+  "review": "REVIEW-NPM-PREFIX-REMEDIATION.md",
+  "remaining_issue": "Exact preinstall manifest baseline unavailable; uncertain edits retained, not full restoration.",
+  "affected_paths": [
+    "/Users/abdullahi/node_modules/webidl-conversions",
+    "/Users/abdullahi/node_modules/domexception",
+    "/Users/abdullahi/node_modules/@roamhq/wrtc-darwin-arm64",
+    "/Users/abdullahi/node_modules/@roamhq/wrtc",
+    "/Users/abdullahi/package.json",
+    "/Users/abdullahi/package-lock.json",
+    "/Users/abdullahi/node_modules/.package-lock.json"
+  ]
+}

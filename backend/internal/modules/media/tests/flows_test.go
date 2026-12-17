@@ -283,7 +283,7 @@ func TestStageMediaStateAndForceMute(t *testing.T) {
 	e := getEnv(t)
 	a := newTenant(t, e)
 	host, u := newUser(t, e, a, "Host"), newUser(t, e, a, "U")
-	s := createLiveSession(t, e, a, host, map[string]any{"session_mode": "webinar"})
+	s := createLiveSession(t, e, a, host, map[string]any{"session_mode": "webinar", "waiting_room": false})
 	mustJoin(t, e, a, s.ID, host, nil)
 	ju := mustJoin(t, e, a, s.ID, u, nil)
 	pid := ju.Participant.ID

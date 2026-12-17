@@ -1,0 +1,26 @@
+{
+  "timestamp": "2026-12-12T19:22:40.895803+00:00",
+  "reviewer": "root (independent of build_recovery author)",
+  "status": "passed",
+  "scope": "PB01 phase-A binder source and pure renderer tests; not rendered policy enforcement",
+  "source_sha256": "915ef889b7fa7960723b04288226ab31dea7b39f345bf7b06e285d44ac3f9c6c",
+  "evidence": [
+    ".run/functions/binder-independent-k4c7ticv/result.json",
+    ".run/functions/binder-root-independent-ryinmw5d/result.json"
+  ],
+  "tests": {
+    "author": 17,
+    "root": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "finding": "PB01 closed: fixed workspace and actual HOME authority; outside/alias/weak owned roots rejected before rendering",
+  "static_probe_review": "Marker prints constant JSON. FS probe accesses only three fixed synthetic sentinels; unexpected denied-path opens close without reading/writing bytes. Explicit private fixture remains read-only; outside hash checked by parent. No network, Mach, tool or SDK calls.",
+  "profile_sha256": "621654871b611f2045279039939bff19b15922b3087d42a897d8df62e38b23a9",
+  "limitations": [
+    "Rendered profile not parsed or executed",
+    "No copied library map or native/tool startup",
+    "No hostile tenant isolation or Firecracker acceptance",
+    "Only future separately reviewed launcher may qualify initial true/marker/synthetic FS probes; stop first failure without policy widening"
+  ]
+}

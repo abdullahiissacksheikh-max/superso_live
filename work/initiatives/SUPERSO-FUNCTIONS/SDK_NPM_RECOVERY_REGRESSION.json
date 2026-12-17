@@ -1,0 +1,23 @@
+{
+  "updated_at": "2026-12-12T09:19:59.202387+00:00",
+  "scope": "Current official candidate SDK local unit regression; no published package or shared stage proof",
+  "candidate_version": "0.5.2 (repository candidate; no version change)",
+  "work": ".run/functions/npm-sdk-regression-ictp4zr8",
+  "compiler_exit": 0,
+  "initial_run": {
+    "tests": 194,
+    "passed": 192,
+    "skipped": 2,
+    "failed": 0,
+    "reason": "Owned output lacked two first-party monorepo inventory paths"
+  },
+  "followup": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "selection": "Exact two skipped monorepo parity tests; unchanged emitted tests moved to an owned layout with exact first-party source links"
+  },
+  "combined_distinct_test_cases_passed": 194,
+  "independent_review": "REVIEW-SDK-UI-RECOVERY.md; scoped evidence passed with recorded source-attribution limits",
+  "build_outputs": "Unique owned .run path; no npm lifecycle script, global installation or existing SDK output deletion"
+}

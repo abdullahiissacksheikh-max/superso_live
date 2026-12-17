@@ -1,0 +1,22 @@
+{
+  "schema": "superso.functions.private-broker-plan/1",
+  "status": "DISABLED_UNRENDERED_TEMPLATE_PENDING_IMPLEMENTATION",
+  "deployment_stage": "@EXPLICIT_STAGE@",
+  "listen": { "numeric_private_or_loopback_ip": "@PRIVATE_NUMERIC_IP@", "port": "@PRIVATE_PORT@" },
+  "tls": {
+    "server_certificate_file": "@CREDENTIALS_DIRECTORY@/server-cert.pem",
+    "server_private_key_file": "@CREDENTIALS_DIRECTORY@/server-key.pem",
+    "worker_client_ca_file": "@CREDENTIALS_DIRECTORY@/worker-client-ca.pem",
+    "minimum_version": "TLS1.3",
+    "require_verified_client_certificate": true
+  },
+  "database_url_credential_file": "@CREDENTIALS_DIRECTORY@/scoped-stage-database-url",
+  "capability_signer_reference": "@DEDICATED_CAPABILITY_SIGNER_CUSTODY_REFERENCE@",
+  "tenant_secret_custody_reference": "@DEDICATED_TENANT_VAULT_NOT_ENGINEERING_INFISICAL@",
+  "required_online_guards": ["worker_certificate", "lease", "absolute_deadline", "original_policy_epoch", "current_revocation", "exact_grants", "resource_ancestry", "service_rules", "budget", "operation_deduplication"],
+  "default_service_action_policy": "DENY",
+  "qualified_service_actions": [],
+  "paid_provider_calls_allowed": false,
+  "guest_receives_raw_sql_or_provider_credentials": false,
+  "implementation": "PENDING_QUALIFIED_W09_W11_W12_PRIVATE_SERVICE_BRIDGE"
+}

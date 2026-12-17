@@ -2,7 +2,7 @@
 /// `media.<sessionId>`).
 ///
 /// Source of truth: `backend/internal/modules/media/service/events.go`.
-/// [MediaEvents.all] is exactly the backend's `AllEvents` list (77 names),
+/// [MediaEvents.all] is exactly the backend's `AllEvents` list (105 names),
 /// including the nine permission-decision names (`camera_permission_granted`,
 /// ...), which are also grouped in [MediaEvents.permissionDecisions].
 ///
@@ -267,9 +267,70 @@ abstract final class MediaSpeakerQueueEvents {
   static const String done = 'speaker_queue.done';
 }
 
+/// F05 opt-in host-succession event names.
+abstract final class MediaSuccessionEvents {
+  /// A succession offer was sent to a candidate (`{participant}`).
+  static const String offered = 'succession.offered';
+
+  /// A succession offer was accepted; a new host is now set (`{participant}`).
+  static const String accepted = 'succession.accepted';
+
+  /// A succession offer was declined (`{participant}`).
+  static const String declined = 'succession.declined';
+}
+
+/// F09 recording consent event names.
+abstract final class MediaRecordingEvents {
+  /// Wire event for recording consent requested.
+  static const String consentRequested = 'recording.consent_requested';
+  /// Wire event for recording consent updated.
+  static const String consentUpdated = 'recording.consent_updated';
+
+  /// The server started capturing: show participants that they are recorded.
+  static const String started = 'recording.started';
+  /// Wire event for recording stopped.
+  static const String stopped = 'recording.stopped';
+}
+
+/// F09 processing job event names.
+abstract final class MediaJobEvents {
+  /// Wire event for job created.
+  static const String created = 'job.created';
+  /// Wire event for job state changed.
+  static const String stateChanged = 'job.state_changed';
+  /// Wire event for job done.
+  static const String done = 'job.done';
+  /// Wire event for job failed.
+  static const String failed = 'job.failed';
+}
+
+/// F10 viewer lease event names.
+abstract final class MediaViewerEvents {
+  /// Wire event for viewer lease expiring.
+  static const String leaseExpiring = 'viewer.lease_expiring';
+}
+
+/// F06 calling lifecycle event names.
+abstract final class MediaCallEvents {
+  /// An invitee received a ring invitation (`{invite_id, caller_name, ring_deadline}`).
+  static const String invited = 'call.invited';
+
+  /// An invitee accepted the call (`{invite_id, invitee_id}`).
+  static const String accepted = 'call.accepted';
+
+  /// An invitee declined the call (`{invite_id, invitee_id}`).
+  static const String declined = 'call.declined';
+
+  /// A pending invite passed its ring deadline (`{invite_id, invitee_id}`).
+  static const String missed = 'call.missed';
+
+  /// The call session was terminated before acceptance (`{invite_id}`).
+  static const String cancelled = 'call.cancelled';
+}
+
 /// The complete Media event catalogue.
 abstract final class MediaEvents {
-  /// Exactly the backend's `service.AllEvents` (77 names).
+  /// Exactly the backend's `service.AllEvents` (105 names, including F05–F12 events).
   static const Set<String> all = <String>{
     MediaSessionEvents.started,
     MediaSessionEvents.updated,
@@ -348,6 +409,42 @@ abstract final class MediaEvents {
     MediaSpeakerQueueEvents.updated,
     MediaSpeakerQueueEvents.promoted,
     MediaSpeakerQueueEvents.done,
+    // F05 opt-in succession
+    MediaSuccessionEvents.offered,
+    MediaSuccessionEvents.accepted,
+    MediaSuccessionEvents.declined,
+    // F06 calling lifecycle
+    MediaCallEvents.invited,
+    MediaCallEvents.accepted,
+    MediaCallEvents.declined,
+    MediaCallEvents.missed,
+    MediaCallEvents.cancelled,
+    // F09 recording consent and processing jobs
+    MediaRecordingEvents.consentRequested,
+    MediaRecordingEvents.consentUpdated,
+    MediaRecordingEvents.started,
+    MediaRecordingEvents.stopped,
+    MediaJobEvents.created,
+    MediaJobEvents.stateChanged,
+    MediaJobEvents.done,
+    MediaJobEvents.failed,
+    // F10 viewer leases
+    MediaViewerEvents.leaseExpiring,
+    // F12 E2EE key exchange
+    MediaE2EEEvents.keyAnnounced,
+    MediaE2EEEvents.epochChanged,
+    // F12 RTMP ingest
+    MediaRtmpEvents.sourceLive,
+    MediaRtmpEvents.sourceEnded,
+    // F12 AI pipeline
+    MediaAIJobEvents.jobRequested,
+    MediaAIJobEvents.jobCancelled,
+    MediaAIJobEvents.jobCompleted,
+    MediaAIJobEvents.jobFailed,
+    // F12 SIP telephony
+    MediaSipEvents.legDialing,
+    MediaSipEvents.legConnected,
+    MediaSipEvents.legEnded,
   };
 
   /// The nine moderator permission decisions (grant / revoke / reject of
@@ -363,4 +460,42 @@ abstract final class MediaEvents {
     MediaPermissionEvents.screenRevoked,
     MediaPermissionEvents.screenRejected,
   };
+}
+
+/// F12 E2EE key exchange event names.
+abstract final class MediaE2EEEvents {
+  /// Wire event for e2ee key announced.
+  static const String keyAnnounced = 'e2ee.key_announced';
+  /// Wire event for e2ee epoch changed.
+  static const String epochChanged = 'e2ee.epoch_changed';
+}
+
+/// F12 RTMP ingest event names.
+abstract final class MediaRtmpEvents {
+  /// Wire event for rtmp source live.
+  static const String sourceLive = 'rtmp.source_live';
+  /// Wire event for rtmp source ended.
+  static const String sourceEnded = 'rtmp.source_ended';
+}
+
+/// F12 AI pipeline event names.
+abstract final class MediaAIJobEvents {
+  /// Wire event for ai job requested.
+  static const String jobRequested = 'ai.job_requested';
+  /// Wire event for ai job cancelled.
+  static const String jobCancelled = 'ai.job_cancelled';
+  /// Wire event for ai job completed.
+  static const String jobCompleted = 'ai.job_completed';
+  /// Wire event for ai job failed.
+  static const String jobFailed = 'ai.job_failed';
+}
+
+/// F12 SIP telephony event names.
+abstract final class MediaSipEvents {
+  /// Wire event for sip leg dialing.
+  static const String legDialing = 'sip.leg_dialing';
+  /// Wire event for sip leg connected.
+  static const String legConnected = 'sip.leg_connected';
+  /// Wire event for sip leg ended.
+  static const String legEnded = 'sip.leg_ended';
 }

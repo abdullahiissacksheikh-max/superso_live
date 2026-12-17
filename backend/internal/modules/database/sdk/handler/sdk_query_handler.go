@@ -45,7 +45,7 @@ func (h *SDKQueryHandler) ExecuteQuery(c *fiber.Ctx) error {
 		req.Explain = false
 	}
 
-	result, err := h.svcs.Query.Execute(c.Context(), projectID, &req)
+	result, err := h.svcs.Query.Execute(c.UserContext(), projectID, &req)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -114,7 +114,7 @@ func (h *SDKQueryHandler) Count(c *fiber.Ctx) error {
 	// Force count mode regardless of what the caller sent.
 	req.Count = true
 
-	result, err := h.svcs.Query.Execute(c.Context(), projectID, &req)
+	result, err := h.svcs.Query.Execute(c.UserContext(), projectID, &req)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -167,7 +167,7 @@ func (h *SDKQueryHandler) Exists(c *fiber.Ctx) error {
 
 	// Mode 1: specific document lookup.
 	if body.DocID != "" {
-		doc, err := h.svcs.Document.Get(c.Context(), projectID, body.Collection, body.DocID)
+		doc, err := h.svcs.Document.Get(c.UserContext(), projectID, body.Collection, body.DocID)
 		exists := err == nil && doc != nil
 		return response.Success(c, fiber.StatusOK, "exists check complete", fiber.Map{
 			"exists":     exists,
@@ -182,7 +182,7 @@ func (h *SDKQueryHandler) Exists(c *fiber.Ctx) error {
 	req.Count = true
 	req.Limit = 1
 
-	result, err := h.svcs.Query.Execute(c.Context(), projectID, &req)
+	result, err := h.svcs.Query.Execute(c.UserContext(), projectID, &req)
 	if err != nil {
 		return sdkDBError(c, err)
 	}

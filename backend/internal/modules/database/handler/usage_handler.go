@@ -48,7 +48,7 @@ func (h *UsageHandler) GetUsage(c *fiber.Ctx) error {
 		to = time.Now().UTC()
 	}
 
-	rows, err := h.usageSvc.GetRange(c.Context(), projectID, from, to)
+	rows, err := h.usageSvc.GetRange(c.UserContext(), projectID, from, to)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load usage")
 	}
@@ -63,7 +63,7 @@ func (h *UsageHandler) GetSettings(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
 
-	settings, err := h.settingsSvc.Get(c.Context(), projectID)
+	settings, err := h.settingsSvc.Get(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load settings")
 	}
@@ -83,7 +83,7 @@ func (h *UsageHandler) UpdateSettings(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	settings, err := h.settingsSvc.Update(c.Context(), projectID, updates)
+	settings, err := h.settingsSvc.Update(c.UserContext(), projectID, updates)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to update settings")
 	}

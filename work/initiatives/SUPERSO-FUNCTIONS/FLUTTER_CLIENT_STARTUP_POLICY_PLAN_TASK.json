@@ -1,0 +1,39 @@
+{
+  "id": "IMP11-FLUTTER-CLIENT-STARTUP-POLICY-PLAN",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN_TASK.json",
+    "NEW FLUTTER_CLIENT_STARTUP_POLICY_PLAN.md",
+    "NEW FLUTTER_CLIENT_STARTUP_POLICY_PLAN.json"
+  ],
+  "scope": "Read-only installed public Flutter client startup/cache/config/analytics policy investigation before any qualification command",
+  "restrictions": [
+    "No binary launch/doctor/pub/analyze/test/probe/network/copy/cachewrite",
+    "No user preferences/analytics ID/gitconfig/credential/oldproject reads",
+    "No direct snapshot/skip-lock workaround or held scope"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Read-only plan accepted only; next scopes separately released"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Read-only plan accepted only; next scopes separately released"
+    }
+  ],
+  "independent_reviewer": "root",
+  "updated_at": "2026-12-12T16:57:13.626347+00:00",
+  "outputs": [
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.md",
+    "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.json"
+  ],
+  "next_action": "Finite public source/package/Git closure investigation; no tool startup or mirror copying",
+  "independent_review": "REVIEW-FLUTTER-READONLY-TOOL-PLANS.json"
+}

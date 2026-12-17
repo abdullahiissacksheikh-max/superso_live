@@ -1,0 +1,63 @@
+{
+  "task": "IMP07-DASHBOARD-SOFTWARE-CLOSURE",
+  "status": "approval",
+  "reviewer": "Root toassignindependentQA; authornotselfapproved",
+  "workflow_inventory": "frontend/tests/functions/DASHBOARD_SOFTWARE_CLOSURE.md",
+  "workflow_count": 20,
+  "workflow_method": "Progressive static/source/contract review, NOTall20liveacceptance",
+  "implemented": [
+    "DUI01 latestselected build/version/deployment GET+signal+state+ancestry",
+    "DUI02 HistoryexpiredcursorfirstpageRecovery withfilter/scope preservation",
+    "DUI03 latestoperationstatusreceipt/read generation +signal/ancestry/noautopoll",
+    "DUI04 domainacceptedreceiptfocus only/noUIKithookchanges"
+  ],
+  "failures_preserved": [
+    ".run/functions/dashboard-inspection-before.log6failurecases",
+    ".run/functions/dashboard-cursor-before.log3failurecases",
+    ".run/functions/dashboard-operation-status-before.log4failurecases"
+  ],
+  "final": {
+    "captured_at": "2026-12-12T12:15:39.996924+00:00",
+    "scope": "Real React/router/jsdom software tests with mocked services; no browser or live backend/stage proof",
+    "test_counts": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    "exit": {
+      "mockedReactExit": 0,
+      "appTypeScriptExit": 0,
+      "scope": "No browser/runtime/backend/stage tests"
+    },
+    "source6_drift": [],
+    "source_capture": ".run/functions/dashboard-closure-frozen-source.json",
+    "review": "Independent QA pending",
+    "remaining": "All20x7/browser/theme/mobile/zoom/actualkeyboard+Development/Staging/serverqualification unchanged pending"
+  },
+  "run_directory": ".run/functions/dashboard-closure-final-j2ov1ag3",
+  "changed_sources": [
+    "frontend/src/components/functions/shared.tsx",
+    "frontend/src/components/functions/OperationStatus.tsx",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx",
+    "frontend/tests/functions/ui.test.tsx"
+  ],
+  "source_sha256": {
+    "frontend/src/components/functions/shared.tsx": "a3f157068a4bb74d2c8a85a2f69e035b38579c92ec51ab1b4eeccb82debfb313",
+    "frontend/src/components/functions/OperationStatus.tsx": "8421933d89d6f518c82d2f5f3c9ab5ab1085c4a20385fccd8387668deb8b51d7",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "d0b38e0d03d2e6ae500b7c521852d7ae00722fc6f87e6de5d709147df76e15b4",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "29ee4260a84bf7057dd0403a89f76c9f79273a541e928337a3cb4cd80f96f42b",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "aedc346798f8c58cf3190e509e9045ac4e23fb5e95593764a1e276ec24b75d7f",
+    "frontend/tests/functions/ui.test.tsx": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4"
+  },
+  "unchanged_scope": "No API/service/sharedrouter/APIkey/backend/SDK/nativeAuth/sourceguard/W10/nativeassembly edits, no browser/alternativebrowser/installs/provider/Production",
+  "known_gaps": [
+    "ApiErrorsafeRequestIDnotexposedbysharedtype; no inventedfield",
+    "M33deployment/timefiltersneedcoordinatedAPI",
+    "HistoricalUI11nolivestreamclaim",
+    "Trigger/scheduler/ingress/runtimequalificationseparate",
+    "Realstage/20x7/browser/fullaccessibilitypending"
+  ]
+}

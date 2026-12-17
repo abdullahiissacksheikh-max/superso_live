@@ -1,0 +1,49 @@
+{
+  "id": "IMP09-CREATE-RUNTIME-GUIDANCE-PLAN",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "DG08 read-only selectedruntime facts/create scope/source workflow guidance proposal; no source/tests",
+  "requirements": [
+    "Only actual qualified selectedregistry facts/existingprojectcontext; no extrarequest",
+    "No guessed filenames/versions/routes/options/hostqualifications",
+    "Parent envbadge alreadyexists; no newendpoint/SDK/heldscope"
+  ],
+  "acceptance": [
+    "Actualcontext/runtime/canonicalguidance map and preciseOverview/newtest ownership",
+    "Rootreview then laterrelease afterDG04QAfreeze"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/CREATE_RUNTIME_GUIDANCE_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/CREATE_RUNTIME_GUIDANCE_PLAN.json"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:44:41.475220+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:44:41.475613+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:47:02.844441+00:00",
+      "decision": "Actualcontext/registry/manifest guidance plan submitted; no source/tests; existingfixturedependency recorded"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:52:53.982592+00:00",
+      "decision": "Rootapprovedcurrentcontext/registryguard, scopedkeying andtruthfulguide"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:52:53.982592+00:00",
+      "decision": "Planintegrated; exact2filesource released afterQA122freeze/rootfixture snapshot"
+    }
+  ],
+  "test_results": [],
+  "independent_reviewer": "root",
+  "next_action": "Review matchedcontext guard/keyedvisit/fixturedecision; exactsource release only afterDG04QAfrozen",
+  "updated_at": "2026-12-12T15:52:53.982592+00:00",
+  "independent_review": "REVIEW-CREATE-RUNTIME-GUIDANCE-PLAN.json"
+}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-12T17:39:02.004717+00:00",
+  "verdict": "PASSED directory-kind code delta, synthetic scope only",
+  "reviewer": "build_recovery",
+  "source": {
+    "local/engineering-tools/functions_flutter_mirror.py": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+    "local/engineering-tools/tests/test_functions_flutter_mirror.py": "4e884e410584753a1ed9b26585f22349f7b8d955440acaa2d1c55538cb34f4c8",
+    "local/engineering-tools/tests/test_functions_flutter_mirror_recovery_review.py": "6fc9261abef47a0ee342a89aecc791f55a6368b3d7dd06bfb42723c9bb722d24",
+    "local/engineering-tools/tests/test_functions_flutter_mirror_additional_review.py": "24738c0eaf36d00a33709dc0a8abc8122525090183405928b3f7becf9c68b455"
+  },
+  "stable_before_after": true,
+  "results": {
+    "methods": 28,
+    "pass": 28,
+    "fail": 0,
+    "skip": 0,
+    "capture": ".run/functions/flutter-mirror-independent/directory-corrected.txt"
+  },
+  "inspection": [
+    "Only directory_metadata passes is_directory=True",
+    "Structural root.git/objects/pack/refs and allowed ref namespace parents accepted as directories",
+    "HEAD/index/pack file paths stay disallowed asdirectories; same regular-file allowlist remains for regular/link paths",
+    "Original reviewer fixtures unchanged, all prior FM01\u201308 regressions pass"
+  ],
+  "excluded": [
+    "Realmanifest/defaultdryrun",
+    "Installedsource/copy/tool/Git/startup",
+    "Held gates"
+  ],
+  "remaining": "Actual manifest compatibility, copying, privacy/startup/client qualification remain separate",
+  "freeze_sha256": "6d06161e6786a44413b4532520bc06ace6cd4ba90c67d277ab43ee7e4324b8c1"
+}

@@ -1,0 +1,11 @@
+# M04 enable revocation source review
+
+Static review passes for the two frozen root-authored files. No Go test, compile, vet, API, database, provider or qualifier was executed. Source digests exactly match `ENABLE_REVOCATION_INTEGRATION_TASK.json`. This is a source decision, not full component acceptance.
+
+The validation decision reaches the existing outer transaction’s policy fencing and live cancellation branch. Validation errors return before the update; deferred rollback remains. The transaction persists the resulting function, idempotent reply and audit before commit. A valid cached replay returns before validation or mutations, so it cannot repeat that outer branch. Cancellation retains project/environment/function and live-state predicates. No additional transaction or verifier path is introduced. No blocking defect was found in this bounded source seam.
+
+The synthetic fixture retains missing-hook denial, failed-enable rollback, disable/replay and prior scope checks. Its new enable/replay assertions require one generation/epoch change, one validator dispatch and cancellation of a newly queued execution. The unrelated execution belongs to another function in the **same project**; this is not a cross-project tenant test. New assertions have not run. Audit/idempotency row cardinality and cross-project behavior are not newly verified here.
+
+Required execution and the real native adapter/concrete qualified verifier remain open. The adapter must honor the supplied transaction lifetime and must not separately commit or mutate the epoch/cancel/audit/idempotency decisions owned by Update. “Exactly once” here describes the outer branch under that contract, not arbitrary hook side effects. Interface compile compatibility, actual readiness, host qualification and full M04/parent completion are not approved. Any future actual-test proposal first needs the specifically permitted disposable-fixture contract review and root execution release.
+
+The root’s affected patch-output read remains **UNRESOLVED**; this report does not reread, quote, forward or recreate that output. The separately aborted evidence-name inventory also remains unresolved and was not retried or reconstructed. Prior held scopes remain untouched.

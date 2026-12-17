@@ -1,0 +1,37 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-UI-PLAN",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "EXTERNAL_REACT_FLOW_UI_PLAN_TASK.json",
+    "NEW EXTERNAL_REACT_FLOW_UI_PLAN.md",
+    "NEW EXTERNAL_REACT_FLOW_UI_PLAN.json"
+  ],
+  "scope": "Exact artifact-public-API interactive nonproduction React flow design only; root review before source/test/build release",
+  "restrictions": [
+    "No source writes/SDKmethod/credential/API/browser/network execution",
+    "FrozenReact/SDKruns unchanged",
+    "OfficialSDKonly; no management credentials/newHTTPclient/held scope"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:07:41.412974+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:07:41.412974+00:00"
+    }
+  ],
+  "independent_reviewer": "root",
+  "updated_at": "2026-12-12T17:07:41.412974+00:00",
+  "outputs": [
+    "EXTERNAL_REACT_FLOW_UI_PLAN.md",
+    "EXTERNAL_REACT_FLOW_UI_PLAN.json"
+  ],
+  "next_action": "Author frozen interactive official-SDK application and exact fresh helper variant proposal",
+  "decision": "Plan accepted for source implementation and new helper proposal only; no method/test/browser/live execution release"
+}

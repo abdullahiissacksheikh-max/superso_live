@@ -1,0 +1,64 @@
+{
+  "id": "IMP08-AUTH-SUBJECT-NATIVE",
+  "status": "blocked",
+  "history": [
+    "pending",
+    "in-progress: root approved new Check/Read native seam; DTO published to result_delivery",
+    "approval: author exact reader50racepass; root to assign independent reviewer",
+    "passed",
+    "blocked"
+  ],
+  "assigned_specialist": "build_recovery",
+  "scope": [
+    "NEW auth/service/functions_subject_metadata.go",
+    "NEW dedicated functions_subject_metadata_test.go/fixtures/evidence"
+  ],
+  "dependencies": [
+    "AUTH_SUBJECT_METADATA_DECISIONS.json",
+    "REVIEW-AUTH-SUBJECT-METADATA-DESIGN.md"
+  ],
+  "requirements": [
+    "Only real bound application user, caller mode, current tenant/project/key/account/policy; no fake owner/service subject",
+    "Exact {} input and id+nullable public_id<=512B; historical operation snapshot replay after current authorization; no credentials/contact/name/provider/rawmetadata",
+    "No current six-action allowlist/dispatcher/API/SDK/nativeassembly/W10 modification or provider calls"
+  ],
+  "acceptance": [
+    "Actual isolated SQL tests for native reader or exact concrete seam proposal as assigned",
+    "Independent security/source review; default failclosed; no unsupported sameTX claim",
+    "Use -vet=off and exact new allowlist; no affected source-bound/custody/vet requests"
+  ],
+  "modified_files": [
+    "backend/internal/modules/auth/service/functions_subject_metadata.go",
+    "backend/internal/modules/auth/service/functions_subject_metadata_test.go",
+    "backend/internal/modules/auth/service/FUNCTIONS_SUBJECT_METADATA_EVIDENCE.json"
+  ],
+  "implementation_evidence": [
+    "backend/internal/modules/auth/service/FUNCTIONS_SUBJECT_METADATA_EVIDENCE.json"
+  ],
+  "test_results": [
+    {
+      "test_pass": 50,
+      "test_fail": 0,
+      "test_skip": 0,
+      "race_exit": 0,
+      "package_pass": true,
+      "source_unchanged": true,
+      "vet": "Not run; explicit -vet=off exact allowlist under current restrictions"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "blockers": [
+    "Additional native Authservice static-analysis request aborted before dispatch; no result, no retry"
+  ],
+  "next_action": "Retain frozen functional source/evidence; permitted candidate component code/review may continue, full acceptance/release withheld",
+  "updated_at": "2026-12-12T11:23:10.692532+00:00",
+  "review_evidence": "REVIEW-AUTH-SUBJECT-NATIVE.md",
+  "independent_results": {
+    "race_events": 51,
+    "failed": 0,
+    "skipped": 0,
+    "vet": "explicitly disabled; not claimed"
+  },
+  "functional_verification": "51exact independent race events passed; no source correction needed",
+  "static_analysis": "AUTH_SUBJECT_NATIVE_VET_GAP.json unresolved; no skipped-to-pass conversion"
+}

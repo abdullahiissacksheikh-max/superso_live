@@ -99,7 +99,10 @@ func (s *paymentService) reserveOriginal(ctx context.Context, gw *paymentmodel.P
 				if err2 == nil {
 					return nil, nil, paymenterrors.ErrIdempotencyInProgress
 				}
-				// Reconciled to a non-charge outcome: the key was released.
+				if !errors.Is(err2, paymenterrors.ErrTransactionNotFound) {
+					return nil, nil, paymenterrors.ErrPersistence
+				}
+				// Only a confirmed missing reservation permits another attempt.
 				break
 			}
 			if isOpenHPPSession(existing) {
@@ -152,7 +155,27 @@ func sameAmount(a, b *float64) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
 	}
-	return math.Abs(*a-*b) < 0.005
+	ac, aok := paymentMinorUnits(*a)
+	bc, bok := paymentMinorUnits(*b)
+	return aok && bok && ac == bc
+}
+
+// Payment amounts must already represent finite, exact supported cents.
+// Reject excess precision before reservation rather than silently formatting
+// the requested amount to a different two-decimal value on the provider wire.
+func paymentMinorUnits(value float64) (int64, bool) {
+	if math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
+		return 0, false
+	}
+	scaled := value * 100
+	if scaled > 9007199254740991 || value != math.Round(scaled)/100 {
+		return 0, false
+	}
+	return int64(math.Round(scaled)), true
+}
+func validPaymentAmount(value float64) bool {
+	units, ok := paymentMinorUnits(value)
+	return ok && units > 0
 }
 
 // normalizePhone keeps the digits of a wallet number (rate-limit keys and
@@ -199,6 +222,9 @@ func (s *paymentService) reserveChild(ctx context.Context, gw *paymentmodel.Paym
 	if amount == nil {
 		amount = orig.Amount
 	}
+	if amount == nil || !validPaymentAmount(*amount) {
+		return nil, nil, nil, paymenterrors.ErrInvalidAmount
+	}
 	m := metaFrom(ctx)
 	key := ""
 	if h := strings.TrimSpace(m.IdempotencyKey); h != "" {
@@ -234,7 +260,7 @@ func (s *paymentService) reserveChild(ctx context.Context, gw *paymentmodel.Paym
 		UserID:         orig.UserID,
 		Actor:          m.Actor,
 		IdempotencyKey: key,
-		RawResponse:    map[string]interface{}{},
+		RawResponse:    map[string]interface{}{"original_transaction_id": orig.TransactionID},
 	}
 	row, err := s.repo.ReserveChild(ctx, orig, child, rule)
 	if err != nil {
@@ -251,9 +277,17 @@ func (s *paymentService) reserveChild(ctx context.Context, gw *paymentmodel.Paym
 }
 
 // finalize records the provider outcome on the reserved row.
-func (s *paymentService) finalize(ctx context.Context, row *paymentmodel.PaymentTransaction, result *paymentdto.PaymentResult, raw map[string]interface{}) {
+func (s *paymentService) finalize(ctx context.Context, row *paymentmodel.PaymentTransaction, result *paymentdto.PaymentResult, raw map[string]interface{}) error {
 	if row == nil {
-		return
+		return paymenterrors.ErrPersistence
+	}
+	if row.ParentTransactionID != nil {
+		copyRaw := map[string]interface{}{}
+		for k, v := range raw {
+			copyRaw[k] = v
+		}
+		copyRaw["original_transaction_id"] = row.RawResponse["original_transaction_id"]
+		raw = copyRaw
 	}
 	out := paymentrepo.TransactionOutcome{
 		Status:        result.Status,
@@ -271,7 +305,15 @@ func (s *paymentService) finalize(ctx context.Context, row *paymentmodel.Payment
 	}
 	if err := s.repo.FinalizeTransaction(context.WithoutCancel(ctx), row.ProjectID, row.ID, out); err != nil {
 		slog.Error("payment: finalize transaction", "id", row.ID, "error", err)
+		return paymenterrors.ErrPersistence
 	}
+	// The repository's existing UPDATE does not report affected-row counts.
+	// Re-read the project-scoped row before reporting durable success.
+	persisted, err := s.repo.GetTransactionByID(context.WithoutCancel(ctx), row.ID, row.ProjectID)
+	if err != nil || persisted == nil || persisted.Status != out.Status || (out.TransactionID != "" && persisted.TransactionID != out.TransactionID) || (out.ReleaseKey && persisted.IdempotencyKey != "") {
+		return paymenterrors.ErrPersistence
+	}
+	return nil
 }
 
 // finalizeTimeout marks a reserved row whose provider call failed at the
@@ -309,17 +351,26 @@ func (s *paymentService) tryReconcile(ctx context.Context, row *paymentmodel.Pay
 		return false
 	}
 	res, err := s.TransactionLookup(ctx, row.ProjectID, paymentdto.TransactionLookupRequest{ReferenceID: row.ReferenceID, TransactionID: row.TransactionID})
-	if err != nil || res == nil || res.Status != paymentmodel.TxApproved {
+	if err != nil || res == nil {
 		return false
 	}
 	state := lookupState(res.Raw)
-	if state == "" {
+	if state == "" || state == paymentmodel.TxPending || state != res.Status {
 		return false
 	}
-	if row.TransactionID != "" && res.TransactionID != "" && res.TransactionID != row.TransactionID {
+	if res.TransactionID == "" || (row.TransactionID != "" && res.TransactionID != row.TransactionID) {
 		return false
 	}
-	if amt, ok := lookupAmount(res.Raw); ok && row.Amount != nil && math.Abs(amt-*row.Amount) >= 0.005 {
+	ref, _ := res.Raw["referenceId"].(string)
+	if ref == "" || ref != row.ReferenceID {
+		return false
+	}
+	amt, ok := lookupAmount(res.Raw)
+	if row.Amount != nil && (!ok || math.Abs(amt-*row.Amount) >= 0.005) {
+		return false
+	}
+	currency, _ := res.Raw["currency"].(string)
+	if row.Currency != "" && !strings.EqualFold(strings.TrimSpace(currency), row.Currency) {
 		return false
 	}
 	if state != paymentmodel.TxApproved {
@@ -339,42 +390,74 @@ func (s *paymentService) tryReconcile(ctx context.Context, row *paymentmodel.Pay
 			raw[k] = v
 		}
 	}
-	s.finalize(ctx, row, &out, raw)
-	return true
+	return s.finalize(ctx, row, &out, raw) == nil
 }
 
 // lookupAmount reads the transaction amount from a provider lookup, if any.
 func lookupAmount(params map[string]interface{}) (float64, bool) {
-	for _, k := range []string{"amount", "txAmount"} {
-		switch v := params[k].(type) {
-		case float64:
-			return v, true
-		case string:
-			if f, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil {
-				return f, true
-			}
+	var amount float64
+	found := false
+	for _, k := range []string{"amount", "txAmount", "tranAmount"} {
+		raw, present := params[k]
+		if !present {
+			continue
 		}
+		var value float64
+		switch v := raw.(type) {
+		case float64:
+			value = v
+		case string:
+			var err error
+			value, err = strconv.ParseFloat(strings.TrimSpace(v), 64)
+			if err != nil {
+				return 0, false
+			}
+		default:
+			return 0, false
+		}
+		if _, valid := paymentMinorUnits(value); !valid || (found && !sameAmount(&value, &amount)) {
+			return 0, false
+		}
+		amount, found = value, true
 	}
-	return 0, false
+	return amount, found
 }
 
 // lookupState maps the transaction state reported by a provider lookup to a
-// local status; "" when absent or unrecognised.
+// local status; "" when absent, unrecognised or contradictory. Do not guess
+// numeric status IDs or accept generic SUCCESS/COMPLETED as payment approval.
 func lookupState(params map[string]interface{}) string {
-	for _, k := range []string{"state", "transactionStatus", "status"} {
-		v, _ := params[k].(string)
-		switch strings.ToUpper(strings.TrimSpace(v)) {
-		case "APPROVED", "SUCCESS", "COMPLETED":
-			return paymentmodel.TxApproved
-		case "DECLINED", "REJECTED":
-			return paymentmodel.TxDeclined
-		case "FAILED", "ERROR":
-			return paymentmodel.TxFailed
-		case "CANCELLED", "CANCELED":
-			return paymentmodel.TxCancelled
+	state := ""
+	for _, k := range []string{"state", "transactionStatus", "status", "tranStatusDesc"} {
+		raw, exists := params[k]
+		if !exists {
+			continue
 		}
+		v, ok := raw.(string)
+		if !ok || strings.TrimSpace(v) == "" {
+			return ""
+		}
+		var next string
+		switch strings.ToUpper(strings.TrimSpace(v)) {
+		case "APPROVED":
+			next = paymentmodel.TxApproved
+		case "DECLINED":
+			next = paymentmodel.TxDeclined
+		case "FAILED":
+			next = paymentmodel.TxFailed
+		case "CANCELLED", "CANCELED":
+			next = paymentmodel.TxCancelled
+		case "PENDING":
+			next = paymentmodel.TxPending
+		default:
+			return ""
+		}
+		if state != "" && state != next {
+			return ""
+		}
+		state = next
 	}
-	return ""
+	return state
 }
 
 func replayResult(t *paymentmodel.PaymentTransaction) *paymentdto.PaymentResult {

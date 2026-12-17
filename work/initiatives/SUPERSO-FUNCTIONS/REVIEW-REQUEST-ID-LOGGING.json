@@ -1,0 +1,165 @@
+{
+  "id": "REVIEW-REQUEST-ID-LOGGING",
+  "updated_at": "2026-12-12T13:47:44.259659+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_LOG_EMISSION_REVIEW_PASS",
+  "findings": [],
+  "combined_manifest": "REQUEST_ID_LOGGING_COMBINED_SOURCE.json",
+  "source3_sha256_before": {
+    "backend/pkg/logger/request.go": "bd873ca0b9b1bd4c41c478ee4ff011c1b760987b1143ea2ceeafb2e5d3ec5c74",
+    "backend/pkg/logger/request_test.go": "9fdb5e8e84367396b81ed863e1178a4e863571a9899cbd08e38a535a4b5797bd",
+    "backend/cmd/api/main.go": "1c35e30c379addeab5c9c1b6778a7f207ff39dd16dad2b8eb0496214b85aaddd"
+  },
+  "source3_sha256_after": {
+    "backend/pkg/logger/request.go": "bd873ca0b9b1bd4c41c478ee4ff011c1b760987b1143ea2ceeafb2e5d3ec5c74",
+    "backend/pkg/logger/request_test.go": "9fdb5e8e84367396b81ed863e1178a4e863571a9899cbd08e38a535a4b5797bd",
+    "backend/cmd/api/main.go": "1c35e30c379addeab5c9c1b6778a7f207ff39dd16dad2b8eb0496214b85aaddd"
+  },
+  "source_drift": [],
+  "reviewer_fixture": {
+    "path": "backend/pkg/logger/request_recovery_review_test.go",
+    "sha256": "2135eb03e43ea7453ee4766825384ffb727b751e22194580bcd4fc91d4538e85"
+  },
+  "run_directory": ".run/functions/request-id-logging-qa-a0y6bdbf",
+  "verification": {
+    "command": [
+      "go",
+      "test",
+      "-vet=off",
+      "-race",
+      "-count=1",
+      "-json",
+      "./pkg/logger",
+      "-run",
+      "^TestRequestCompletion"
+    ],
+    "exit": 0,
+    "test_events": {
+      "pass": 16,
+      "fail": 0,
+      "skip": 0
+    },
+    "author_events": 10,
+    "reviewer_events": 6,
+    "events": [
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryUsesConfiguredFinalStatus/wrapped-error",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryUsesConfiguredFinalStatus/handler-selected-status",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryUsesConfiguredFinalStatus",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryNeverUsesOverwrittenResponseHeader",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryRecordsDetachedAcrossContextReuse",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionRecoveryUnoptedPanicKeepsFrameworkFinalization",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus/success",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus/coded",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus/returned_fiber_error",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus/returned_error",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus/recovered_panic",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFinalStatus",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionFallbackClearsPartialBody",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionUnoptedErrorUnchanged",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionNestedOptInsAndContextReuse",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/pkg/logger",
+        "Test": "TestRequestCompletionConcurrentRequests",
+        "Action": "pass"
+      }
+    ],
+    "package_terminal": [
+      {
+        "package": "superso.io/core/pkg/logger",
+        "action": "pass"
+      }
+    ],
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./pkg/logger"
+      ],
+      "exit": 0,
+      "diagnostics": 0,
+      "capture": ".run/functions/request-id-logging-qa-a0y6bdbf/logger-vet.log"
+    },
+    "main_registration": "Static only: exactly one app.Use(logger.RequestCompletion()), after logger.Init and before existing recover. Main not executed or API started."
+  },
+  "independent_cases": [
+    "Actual configured error handler decides final status; wrapped Fiber error remains500 under main-style direct type assertion, alternate handler-selected418 is recorded",
+    "Outgoing response-header canary is never used as log ID; private local UUID remains source",
+    "Owned slog records retained until after pooled request reuse still contain only detached UUID/status attrs, without URI/query material",
+    "Unopted recovered panic still reaches framework handler once and emits no completion despite incoming UUID header"
+  ],
+  "source_review": [
+    "Existing slog.Default captured at middleware construction; private owned test factory avoids global logger mutation",
+    "Downstream completion read synchronously; no request context retained or asynchronous goroutine started",
+    "Opted returned error finalized by actual app.ErrorHandler once, error-handler returned failure resets body and attempts static response.Error500, returnsnil to avoid recursion",
+    "Unopted request returns original error untouched; repeated EnsureRequestID/NoStore does not itself emit records",
+    "Helper emits static message plus private RequestID UUID/final status; no request path/query/header/body/config/token/error content attrs"
+  ],
+  "limits": [
+    "In-memory Fiber/private owned slog only; no API listener/server/DB/provider/browser/host credentials",
+    "Emission only: no durable retention, drain, transport delivery, operations/OP or shared-stage proof",
+    "Existing global recover/stack/default-logger policy is unchanged; this review does not assert all application logs contain no error data",
+    "Trusted configured error/log handlers must obey their own contracts; no guarantee of recovery from arbitrary platform callback panic or persistent sink failure",
+    "No custody/Auth/assembly/held vet, oracle lookup/delegation/workerconfig result recovery, or broad tests",
+    "No author source edits; raw author artifacts/failure history untouched"
+  ]
+}

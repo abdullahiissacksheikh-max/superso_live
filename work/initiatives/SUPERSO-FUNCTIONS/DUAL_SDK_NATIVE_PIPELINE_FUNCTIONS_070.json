@@ -1,0 +1,74 @@
+{
+  "updated_at": "2026-12-17T01:26:10+03:00",
+  "status": "passed",
+  "author": "Functions engineering",
+  "independent_reviewer": "Independent reviewer approved local client parity and archive custody only",
+  "scope": "External candidate npm and Flutter apps against loopback native application API, PostgreSQL, AES input/results, native leases/admission/accounting; physical worker outcomes/host/key/physicalquota qualification EXPLICITLY SIMULATED",
+  "evidence": ".run/functions/dual-sdk-native-cipher-FINAL.jsonl",
+  "report_path": ".run/functions/external-npm-native-2045879060/REPORT.json",
+  "package_artifacts": {
+    "artifact_sha256": "0e3d3262c58f4f4c1b17d72223d557f95b4dd6f8797441060ab900c302f97653",
+    "candidate_version": "0.7.0",
+    "flutter_artifact_sha256": "4263e9c6ac44edfebc048d27370026180740beec7b3dc33236813a3edde6ccb9",
+    "flutter_scenarios": 8,
+    "npm_scenarios": 8,
+    "physical_worker": "SIMULATED: trusted fixture outcome only",
+    "published": false,
+    "scope": "native local API+PostgreSQL+AES custody+official candidate package",
+    "shared_staging_verified": false,
+    "flutter_source_manifest": "work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_FLUTTER_SOURCE_MANIFEST_FINAL.json",
+    "flutter_source_files": 68,
+    "regeneration_reason": "Functions execution metadata, terminal state and numeric parity"
+  },
+  "checks": [
+    "sync completed",
+    "async accepted",
+    "idempotent replay",
+    "execution status",
+    "persisted JSON result",
+    "explicit cancellation",
+    "invalid API-key denial",
+    "cross-project denial"
+  ],
+  "native_authentication": "Actual shared APIKeyMiddleware+native resolver and trusted-server allowlisted test keys; application-user login/browser auth not covered",
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/sdk_pipeline_test.go": "30b8c95919676cf92c1050b21acb26107833c239f684fb6876b84733d6f78716",
+    "backend/internal/modules/functions/custody/flutter_pipeline_fixture_test.go": "37ee7efee957d4fb117b883e6f5ca1f5da377c2306bdb835bf7dc3fec9dfa814",
+    "backend/internal/modules/functions/custody/input_test.go": "91bc7a8f5e60ad33c3266c93462a93044e3495b2debb01d0402e95592f34b72b",
+    "local/engineering-tools/functions-sdk-candidate.mjs": "f690cc2d76fbc28b62b4d87d815b8387dd993010fda4815d6c7e555f61e359c7",
+    "local/engineering-tools/functions-flutter-candidate.dart": "e97b06dda095c73fb180304aeea23d32671c2314a1384756a5a43fe7a563baa3",
+    "backend/internal/modules/extauth/middleware/apikey.go": "1ea6fdf0b4a306edced82dc372262666cf81ca5e20e1e4cf5cde31c040a37cfb"
+  },
+  "verification": {
+    "go_race_test_pass": 1,
+    "go_race_test_fail": 0,
+    "go_race_test_skip": 0,
+    "external_apps": 2,
+    "scenarios_per_app": 8,
+    "vet_capture": ".run/functions/dual-sdk-native-cipher-FINAL-vet.txt",
+    "vet_exit": 0
+  },
+  "limits": [
+    "Local candidate source artifacts only; no registry/published verification",
+    "Flutter test VM +Node externalfixture, not Android/iOS/macOS/Web production builds or React browserapp",
+    "No real tenant code/microVM execution, sharedstage or production verification",
+    "Fresh combined backend and stage acceptance still open"
+  ],
+  "restriction": "Unknown prior terminal verification stays UNRESOLVED; no reproduction/bypass",
+  "review_findings": [
+    {
+      "id": "DP01",
+      "finding": "Initial macOS tar included AppleDouble sidecars and provenance xattrs beyond intendedsourceallowlist",
+      "correction": "Child-only COPYFILE_DISABLE plus portableustar/no-xattrs/no-acls; strict pre-extraction header allowlist/noDot/noLinks/noXattrs/bounds; publicentryrequired",
+      "status": "corrected and independentlyverified",
+      "proof": ".run/functions/dual-sdk-native-cipher-DP01-metadata-corrected.jsonl",
+      "earlier_failed_correction": ".run/functions/dual-sdk-native-cipher-DP01-corrected-author.jsonl",
+      "previous_candidate_record": "DUAL_SDK_NATIVE_PIPELINE_DP01_BEFORE.json"
+    }
+  ],
+  "independent_review": "FINAL_CLOSURE.md",
+  "previous_record": "DUAL_SDK_NATIVE_PIPELINE_FINAL_BEFORE.json",
+  "custody_observations": [
+    "The superseded record pointed at external-npm-native-1609796021, whose REPORT.json Flutter digest differs from the record: commit 713358d replaced that archive in place without rerunning the scenarios. That directory is left as found."
+  ]
+}

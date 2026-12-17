@@ -86,6 +86,7 @@ const userColumns = `
 // userColumnsWithPassword extends userColumns to include password_hash.
 // Used only by auth-critical lookups (login). The extra field is scanned
 // directly into model.AuthUser.PasswordHash (json:"-", never serialized).
+// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 const userColumnsWithPassword = `
 	id, COALESCE(public_id, '') AS public_id, project_id, email, phone,
 	provider, provider_uid, full_name, username, avatar_url,

@@ -1,0 +1,29 @@
+{
+  "generated": {
+    "08_DATABASE_SCHEMA.md": [
+      "schema.proposed.json",
+      "DATABASE_CONSTRAINT_INVENTORY.json"
+    ],
+    "09_API_ENDPOINTS_CONTRACT.md": [
+      "openapi.functions.proposed.json",
+      "ENDPOINT_INVENTORY.json"
+    ],
+    "17_TESTING_AND_VERIFICATION.md": [
+      "TEST_CASE_INVENTORY.json"
+    ],
+    "18_IMPLEMENTATION_ROADMAP.md": [
+      "IMPLEMENTATION_TASK_INVENTORY.json"
+    ],
+    "illustrative_schema.sql": [
+      "schema.proposed.json",
+      "DATABASE_CONSTRAINT_INVENTORY.json"
+    ],
+    "TRACEABILITY_MATRIX.json": [
+      "REQUIREMENT_INVENTORY.json"
+    ]
+  },
+  "manual": "All other Markdown/inventories/semantic contracts are reviewed canonical sources, except validation/audit reports explicitly emitted by --report. No import-time writes. Legacy helpers delegate safely to research_tools.",
+  "read_only": "python3 SUPERSO_FUNCTIONS_RESEARCH/research_tools.py --check",
+  "explicit_generation": "python3 SUPERSO_FUNCTIONS_RESEARCH/research_tools.py --write",
+  "source_boundary": "Only this research folder; no application/config/SDK/schema changes"
+}

@@ -20,11 +20,13 @@ type oauthProvider struct { endpoints OAuthEndpoints; client *http.Client }
 type oauthProfile struct { ID, Email, Name, Picture string; EmailVerified bool }
 
 func defaultOAuthEndpoints(name string) OAuthEndpoints {
+	// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 	if name == "google" { return OAuthEndpoints{
 		Authorize: "https://accounts.google.com/o/oauth2/v2/auth",
 		Token: "https://oauth2.googleapis.com/token",
 		UserInfo: "https://openidconnect.googleapis.com/v1/userinfo",
 	} }
+	// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 	return OAuthEndpoints{
 		Authorize: "https://www.facebook.com/v22.0/dialog/oauth",
 		Token: "https://graph.facebook.com/v22.0/oauth/access_token",

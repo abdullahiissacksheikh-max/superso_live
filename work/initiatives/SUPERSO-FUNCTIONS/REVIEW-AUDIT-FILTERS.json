@@ -1,0 +1,154 @@
+{
+  "updated_at": "2026-12-12T15:20:11.516481+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_FRONTEND_REVIEW_PASS",
+  "findings": [],
+  "combined_capture": ".run/functions/overview-audit-qa-zugbp7mg",
+  "combined_mocked_counts": {
+    "overview-author": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "audit-author": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "overview-reviewer": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "audit-reviewer": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "existing-author": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "existing-reviewer": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "request-id": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "m33": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "combined_pass": 89,
+  "all_test_process_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "app_typescript_exit": 0,
+  "source_snapshot_before": {
+    "overview": {
+      "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "88dc241f3431903ced98e1ff2a7d56d8bf6eaf6d0818f001d69e7466b4cf4365",
+      "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988"
+    },
+    "audit": {
+      "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+      "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04"
+    },
+    "protected": {
+      "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+      "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+      "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75",
+      "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+      "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+      "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+      "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+      "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91",
+      "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "29ee4260a84bf7057dd0403a89f76c9f79273a541e928337a3cb4cd80f96f42b"
+    }
+  },
+  "source_snapshot_after": {
+    "overview": {
+      "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "88dc241f3431903ced98e1ff2a7d56d8bf6eaf6d0818f001d69e7466b4cf4365",
+      "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988"
+    },
+    "audit": {
+      "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+      "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04"
+    },
+    "protected": {
+      "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+      "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+      "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75",
+      "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+      "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+      "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+      "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+      "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91",
+      "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "29ee4260a84bf7057dd0403a89f76c9f79273a541e928337a3cb4cd80f96f42b"
+    }
+  },
+  "source_drift": [],
+  "configuration_release": "Explicit root signal sent only after all tests/typecheck/source-after complete; later Configuration edits excluded from this89snapshot. No current-source rehash after release claimed.",
+  "limits": [
+    "Mocked React/router/jsdom and in-memory Axios only; no real browser/API/backend/DB/network/provider/install/SDK operation",
+    "No fullUI01/UI19/20x7/accessibility/theme/shared-stage/runtime/release acceptance",
+    "No169backend rerun or held oracle/delegation/fixture/workerconfig/result recovery",
+    "No author source edits; root owns bounded task lifecycle integration"
+  ],
+  "id": "REVIEW-AUDIT-FILTERS",
+  "source_scope": "Audit2files; author root independently reviewed",
+  "scoped_source_sha256": {
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+    "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04"
+  },
+  "focused_tests": {
+    "author": 5,
+    "reviewer": 3
+  },
+  "reviewer_fixture": {
+    "path": "frontend/tests/functions/audit-filters-recovery-review.test.tsx",
+    "sha256": "42c3cfc0be7abecbb8b6488aad13580f648a17d4f82da5f3942bed2b68477414"
+  },
+  "contract_review": "Existing M59 ListAudit source validates status32/search100 UTF8 scalars/NUL and exact outcome, action-or-audit-ID strpos only, created_at sort. UI invents no actor/resource/request/time filters.",
+  "review": [
+    "Unicode scalar bounds match native validation including surrogates/NUL rejection; no trim/NFC normalization",
+    "Draft/applied/clear state and visit-keyed History make identical Apply first-page and preserve applied query during refresh",
+    "Project-keyed workspace resets before A-B-A requests, existing AbortSignal/current-resource guards handle late rows/errors/request IDs",
+    "Existing owner service/History and request-ID display reused; no diagnostics fabricated or metadata expanded"
+  ],
+  "independent_cases": [
+    "Actual Audit UI through in-memory shared Axios maps only exact raw supported query, escaped applied text",
+    "Refresh uses applied filters despite different valid unapplied draft",
+    "Invalid search scalars/overlimit combining sequences and tampered sort do not reach service"
+  ],
+  "preparation_history": "Root task records initial wrong heredoc path/harness unresolved-entry preparation failure; no product failure inferred and history untouched."
+}

@@ -1,0 +1,56 @@
+{
+  "reviewer": "root",
+  "decision": "SCOPED_SYNTHETIC_REVIEW_PASS",
+  "updated_at": "2026-12-12T15:14:40.774363+00:00",
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "acceptance/functions-external",
+    "-p",
+    "test_prepare*.py",
+    "-v"
+  ],
+  "exit": 0,
+  "test_methods_pass": 30,
+  "fail": 0,
+  "skip": 0,
+  "run_directory": ".run/functions/external-preparer-final-review-0my6vsgh",
+  "source_sha256_before": {
+    "acceptance/functions-external/prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+    "acceptance/functions-external/README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+    "acceptance/functions-external/test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c",
+    "acceptance/functions-external/test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+    "acceptance/functions-external/test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba"
+  },
+  "source_sha256_after": {
+    "acceptance/functions-external/prepare.py": "4e58c95bc4d078ea5cfbf9eab3992348592a28939dc491cc31c4f50c1effcafb",
+    "acceptance/functions-external/README.md": "a111b170d6c59c6ca744e68590da08385179035723c096c496f9601e69232400",
+    "acceptance/functions-external/test_prepare.py": "83360c23f6f085734504c61398aba654ea9e70fa764fc223e280482be3cce97c",
+    "acceptance/functions-external/test_prepare_root_review.py": "ed326a0e76e16839f9701aeb4f9309ba4164454b24757b8459b0cb3c78a1105d",
+    "acceptance/functions-external/test_prepare_root_correction.py": "3e08ad09b59487b0e1520eb841e5cb09bb1df5c67edaf1b2d23adc1391c3a6ba"
+  },
+  "sources_unchanged": true,
+  "findings_resolved": [
+    "EP01 explicit nesting/nodes bounded beforedecode",
+    "EP02 finite numeric parsing; safe inttoken length; surrogate validation"
+  ],
+  "independent_cases": [
+    "ActualCLI generic rejection deep synthetic archive beforeoutput",
+    "Frozen plan stages originallyvalidated archivebytes afterinput changes",
+    "Output parent replaced bysymlink failsclosed and leaves target untouched",
+    "Escaped JSON delimiters/quotes and validUnicode remain data"
+  ],
+  "historical_captures": [
+    ".run/functions/external-preparer-root-vk_r1lj4/initial-review.log",
+    ".run/functions/external-preparer-correction-review-kvn3s1_t/report.json"
+  ],
+  "limits": [
+    "Synthetic owned archives only; actual retained package archive compatibility not verified",
+    "Strict USTAR only, unsupported PAX/GNU archives failclosed; no repack or liberalization",
+    "No SDK/sourcebuild/dependencyinstallation/platform scaffold/browser/live-stage/registry/heldverification"
+  ]
+}

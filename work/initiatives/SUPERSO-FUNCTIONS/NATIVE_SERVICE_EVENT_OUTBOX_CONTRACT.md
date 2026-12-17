@@ -1,0 +1,48 @@
+# Native service event/outbox contract proposal
+
+2026-12-12 — qa_recovery; A05 documentation-only, root independent review requested. No implementation approval or activation. [Structured contract/evidence](NATIVE_SERVICE_EVENT_OUTBOX_CONTRACT.json).
+
+Existing code has a useful native outbox primitive; actual Database Document producer integration is missing in the four released files. The smallest safe next milestone is **one create transaction plus a minimal typed recorder**, not a service-wide event bus or a callback after commit. Other service writers and held consumer/proof paths remain unassessed.
+
+## Current evidence
+
+`orchestration.AppendOutbox(ctx, tx, Event)` already uses the caller transaction, native active-project/environment check, DB occurrence time, stable globally unique event identity and exact immutable-field replay/conflict comparison. It never commits or publishes hints. It does not authenticate producer/origin/transaction ownership, derive recursion depth, or establish backlog capacity.
+
+`DispatchOutbox` atomically creates pending pinned deliveries and marks an event published. Exact enabled event-type matching with empty resource_filter is supported; nonempty filters fail closed. Its1..100 limit bounds event candidates, not explicit per-event fanout. It does not admit executions. The inspected hash projection does not select origin_execution_id; no end-to-end origin/recursion guarantee is established by this file. No held consumer was inspected to fill the gap.
+
+`DocumentService` commits repository calls before asynchronous audit/usage/history/counts/realtime work. Its five existing realtime literals are database.document.created/updated/patched/deleted/restored hints; RestoreVersion uses updated and HardDelete emits no hint here. Hint payloads contain data/path/doc_id and are **not** approved Functions payloads. Repository Create/Update/Patch/SoftDelete/Restore/HardDelete use their DB handle without a caller-TX mutation hook. An outbox append in a later goroutine/transaction would lose crash atomicity. No bulk/query/collection writer inventory is claimed.
+
+## Controlling producer semantics
+
+- **atomicity:** For a qualified supported mutation, exact native domain row write and AppendOutbox must use one actual Core transaction. Project/lifecycle/environment guard precedes domain row locks; append reuses that TX, no new connection/global fence. API success only after owner commit. Keep native validation/rules/schema and legacy auxiliary effects intact.
+- **minimal event:** First candidate is metadata-only document creation: actual returned internal document UUID as resource_id, project/env from trusted native state, existing created literal only after root approves durable mapping, schema version fixed by approved registry, optional payload nil. No doc.Data/path/doc_id/owner/secret/credential contents copied. No new event/action name invented.
+- **event identity:** Backend event UUID once per actual mutation operation; stable while retrying only its same rolled-back TX/dispatch, never request-correlation ID, attempt ID or fresh ID after uncertain commit. Append replay/conflict protects event identity, not domain mutation exactly-once. Domain idempotency policy is separate; no new client header or automatic retry is introduced.
+- **occurrence:** Use existing DB clock first insertion; replay keeps original occurrence because caller Event has no occurred_at override. Do not derive history ordering or erasure from HTTP/body timestamps.
+- **delivery identity:** Existing (trigger_id,event_id) is consumer-ingestion dedup, first admitted graph must remain separately qualified. Stable logical execution downstream idempotency is separate from delivery attempt and worker attempt identities. Producer does not choose deployment or forge trigger snapshot.
+- **origin recursion:** A trusted native origin authority must explicitly distinguish external root from Functions-caused mutation and derive actual logical execution/causal depth. Absence of context is unknown, not external depth0. Never trust document fields/headers/actor string. Root must approve increment/suppression behavior at depth3; existing helper rejects depth>3, so do not clamp/reset/omit or silently drop event. Until real origin contract exists, no qualified live wiring for unknown/function-originated calls.
+- **retry:** Publisher/dispatch retries act on same durable row, never repeat domain mutation. After unknown commit, retain uncertainty and resolve known identity before retry. Consumer max5/age24h and execution max1/default or qualified<=3 are different budgets. No new automatic replay of uncertain paid/external effects.
+- **retention:** Canonical7d published outbox retention is not permission to delete unpublished/unknown backlog or referenced payloads. Delivery/deadletter30d and object/native holds need their own guarded cleanup. No event age or published flag is physical erasure proof.
+- **capacity:** No outbox backlog/fanout cap is proved by batchlimit100. Define positive per-project/operator backlog/storage/fanout/backoff budgets before activation, atomically admitted under reviewed locks; do not borrow execution queue100 or metrics31day limits. Missing budget/provider is unavailable in qualified mode, not silent best-effort fallback.
+- **default compatibility:** Legacy constructors remain unqualified/off; do not make Functions schema/remote worker a hidden requirement for unrelated existing writes. New explicitly enabled construction requires complete same-DB/origin/policy/registry dependencies; failure then rolls back the supported mutation, never silently omits the outbox.
+- **privacy:** Only bounded whitelisted event identity metadata; no payload logs/transient-hint reuse. Error classes distinguish domain conflict, event identity conflict and unavailable producer; do not remap outbox failure as document already-exists. Request UUID correlation is diagnostic only, never durable event identity.
+
+## Exact proposed next standalone scope
+
+- Narrow existing backend/internal/modules/database/repository/document_repository.go Create SQL extraction only; preserve legacy path/interface behavior
+- NEW backend/internal/modules/database/repository/document_create_transaction.go: private SQL-executor/shared Create primitive and repository-owned transaction path with mandatory typed trusted recorder; no postcommit append
+- NEW backend/internal/modules/functions/orchestration/document_producer.go: fixed-purpose minimal created-event adapter reusing existing AppendOutbox; no duplicate outbox/queue implementation
+- NEW dedicated repository/orchestration test files and evidence after exact fixture contract/source/test release
+
+Can prove one native document row and minimal outbox row commit/rollback together without guest, provider, held proof, consumer activation or full service support. Private executor refactor avoids duplicating legacy SQL/validation semantics. Full activation still waits the named real dependencies.
+
+Before code, root must supply the actual transaction/DB-binding interface from its approved context, approve schema1 metadata-only durable meaning for the existing database.document.created literal and nil-payload projection, and resolve origin/depth and enabled/off behavior. Do not guess a generic database API or retrieve a held fixture definition. Keep the existing Create SQL in one shared private executor path rather than copy its semantics into a Functions domain-SQL bypass. Do not wire document_service/main/constructors or activate a loop in this milestone.
+
+A source-only contract does not qualify a fake origin provider. Unknown context cannot become an external root; Functions-caused calls need actual native ancestry without reopening held proof here. Depth>3 must not be clamped/reset or silently omitted; root must choose explicit recursion failure/suppression semantics. Until then no live qualified origin wiring is implied.
+
+## Crash and acceptance boundaries
+
+Before commit, any supported mutation/outbox failure rolls back both. After successful commit, durable event survival does not depend on HTTP response, transient hint or remote worker. Unknown commit remains uncertain; retrying the dispatcher must never repeat the business mutation. Event/delivery/execution/worker attempts have distinct identity and retry budgets. Outbox7-day published retention, delivery/deadletter30-day history and referenced object holds must not be conflated with permission to erase unpublished/unknown work.
+
+Future acceptance requires exact owned SQL fixtures and root source/test release: rollback and commit-loss cases, real same-TX/DB/project scope, immutable event conflict, minimal projection/no private logs, native origin/depth spoof denial, legacy-off/enabled-unavailable behavior, row/recorder invariants and independent review. Full producer coverage needs all declared mutation paths, including bulk/query and restore/delete variants. Positive backlog/fanout/fair retry/maintenance software and current admission proof remain separate, not hardware-only limitations.
+
+Only the four root-released source files were read; hashes and exact symbols are in the JSON. Imports/held paths were not followed. README integration bullets are foundation history, not a global absence audit or fresh test evidence. No code/test/database/API/provider/host/network/install, generic Runner/DB lookup, oracle/delegation/worker-config recovery, trigger proof/SQL011 registration or activation occurred. Root review is the next decision; all complete service/IMP16/platform/stage/runtime/release gates remain open.

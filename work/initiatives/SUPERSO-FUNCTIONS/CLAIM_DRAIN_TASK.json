@@ -1,0 +1,58 @@
+{
+  "id": "IMP12-ACT-SW10-CLAIM",
+  "owner": "root",
+  "status": "done",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T03:54:19.886834+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T03:54:19.886934+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T03:55:13.299128+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T03:56:09.737612+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T03:56:16.431424+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T03:57:25.118707+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T03:57:25.119261+00:00"
+    ]
+  ],
+  "scope": "backend/internal/modules/functions/workerpool/claim.go and claim_test.go",
+  "acceptance": "One-use preclaim slot transferred to one guestbridge.Host run, stop success only releases after return. Retain on unknown, duplicate rejection, synthetic cases authored, independent static review.",
+  "dependencies": [
+    "LocalDrain",
+    "guestbridge.Host",
+    "trusted physical Stopper"
+  ],
+  "updated_at": "2026-12-14T03:57:25.119261+00:00",
+  "tests": "standalone gofmt only. Three methods authored, NOT_RUN",
+  "reviewer": "result_delivery",
+  "hashes": [
+    "a12b51d055944ea4f4f6f456526ee4803c07c6f2dfd33db644fdab589f5836db",
+    "63d239186a161988844bf0f672bc56f7c88bb9f1e3adc26fcd616158217870ad"
+  ],
+  "finding": "CD01 missing one-use transfer",
+  "before": "/Users/abdullahi/Desktop/superso_functions/.run/functions/claim-CD01-before-mrz6yq2_",
+  "correction": "CD01 atomic one-use Transfer, concurrent and sequential reuse cases. One transfer minted per physical launch by trusted adapter mandatory. Standalone gofmt only, 4 methods not run.",
+  "current": [
+    "242c5a6643fee6ba044b867946b21443fd07d3bf360efd1ab415f6c8b22ab638",
+    "0ba50d7ca374f6408419a5f93ef7246c16a47475e7ca9b621cfc8009752d0fb7"
+  ],
+  "review": "REVIEW-CLAIM-DRAIN-CD01.md",
+  "limits": "Static implementation only. No adapter mint authority, daemon or physical execution acceptance. Four methods not run."
+}

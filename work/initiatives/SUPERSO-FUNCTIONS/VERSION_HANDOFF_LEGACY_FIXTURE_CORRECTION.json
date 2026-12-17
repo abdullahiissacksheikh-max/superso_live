@@ -1,0 +1,12 @@
+{
+  "executor": "root",
+  "updated_at": "2026-12-12T15:38:03.139763+00:00",
+  "scope": "Only two existingversionlatest-selection fixture iterations use canonical projectUUID/path/currentprojectcontext/DTOget; builds/deployments unchanged. All stale-response/assertions retained. No relaxed productionvalidation.",
+  "file": "frontend/tests/functions/ui.test.tsx",
+  "before_sha256": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4",
+  "after_sha256": "36f6b3dce0d98198d3c1f404061fc3ff72c7f3ffae29b49362731e3f208d707a",
+  "recoverable_backup": ".run/functions/version-handoff-legacy-fixture-3kt7kxau/ui-before.tsx",
+  "test_status": "Not run during concurrentlyownedLifecycle author source edit; newcandidate combinedrun +independentQA required",
+  "independent_reviewer": "qa_recovery/root separate scoped review pending",
+  "scope_clarification": "Canonicalproject/data/path/context change applies only versions2iterations. Sharedfinally nowalso calls resetMetadata for all6iterations; build/deployment fixturedata/routes/assertions are unchanged, but cleanup line is shared. No source change after communicated36f6freeze."
+}

@@ -12,10 +12,12 @@ import (
 
 // validPermissions is the complete set of supported permission values.
 var validPermissions = map[string]bool{
-	"read":        true,
-	"write":       true,
-	"delete":      true,
-	"users:admin": true,
+	"functions:invoke":         true,
+	"functions:read-execution": true,
+	"read":                     true,
+	"write":                    true,
+	"delete":                   true,
+	"users:admin":              true,
 	// ARCH-07: exact server scope for merchant-side payment mutations.
 	"payments:server": true,
 }

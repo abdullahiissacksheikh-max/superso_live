@@ -1,0 +1,75 @@
+{
+  "updated_at": "2026-12-12T06:40:15.113591+00:00",
+  "status": "FAILED",
+  "capture": {
+    "updated_at": "2026-12-12T06:37:25.380120+00:00",
+    "exit_code": 1,
+    "source_unchanged": true,
+    "changed_paths": [],
+    "source_file_count": 1245,
+    "report": ".run/functions/combined-recovery-q_js3xsy/stage-report.json",
+    "scope": "Frozen complete backend plus official SDK candidate/native cipher fixture and owned local stages; no shared Neon or real microVM qualification"
+  },
+  "regression": {
+    "scope": "Disposable regression databases and clean environment; canonical native tests without API sandbox (owned Unix-socket fixture processes require it); synthetic fixtures",
+    "pass_tests": 1978,
+    "skip_tests": 1,
+    "skipped_tests": [
+      {
+        "package": "superso.io/core/internal/modules/media/tests",
+        "test": "TestWebSDKInterop"
+      }
+    ],
+    "failed_tests": [
+      "TestCatalogSignedCursorAndSnapshotBoundary",
+      "TestReviewCancellationRequiresSameOriginalPhysicalIncarnation/worker",
+      "TestReviewCancellationRequiresSameOriginalPhysicalIncarnation/generation",
+      "TestReviewCancellationRequiresSameOriginalPhysicalIncarnation",
+      "TestAllLogParentsActualIndexCustodyAndClosure/execution",
+      "TestAllLogParentsActualIndexCustodyAndClosure",
+      "TestUnknownTerminalClosureAndUnavailableCustodyFailClosed",
+      "TestDeclaredParentMismatchForEveryPhysicalStreamIsUnavailable/execution",
+      "TestDeclaredParentMismatchForEveryPhysicalStreamIsUnavailable",
+      "TestConsumedAttemptCountsRequireAllPhysicalHistory"
+    ],
+    "failed_packages": [
+      "superso.io/core/internal/modules/functions/catalog",
+      "superso.io/core/internal/modules/functions/deployments",
+      "superso.io/core/internal/modules/functions/logs"
+    ],
+    "exit_code": 1,
+    "selectors": [
+      "AUTH_CREDIT_TEST_DATABASE_URL",
+      "AUTH_CREDIT_USAGE_TEST_DATABASE_URL",
+      "AUTH_IDENTITY_TEST_DATABASE_URL",
+      "AUTH_LEDGER_TEST_DATABASE_URL",
+      "AUTH_OTP_TEST_DATABASE_URL",
+      "AUTH_PROVIDER_TEST_DATABASE_URL",
+      "AUTH_TEMPLATE_TEST_DATABASE_URL",
+      "AUTH_UPGRADE_TEST_DATABASE_URL",
+      "MEDIA_TEST_DATABASE_URL",
+      "WEBSITE_SETTINGS_TEST_DATABASE_URL"
+    ],
+    "excluded_active_packages": [],
+    "filter": null,
+    "failure_diagnostics": [
+      "migration_test.go:76: 008 additive entities=2 new-table constraints=20 existing-table deferred constraint-triggers=1; all original constraint definitions identical",
+      "catalog_test.go:468: ERROR: analytics event time unavailable (SQLSTATE 23514)",
+      "review_test.go:168: changed worker physical incarnation accepted state= err=ERROR: immutable analytics physical ancestry (SQLSTATE 23514)",
+      "review_test.go:168: changed generation physical incarnation accepted state= err=ERROR: immutable analytics physical ancestry (SQLSTATE 23514)",
+      "logs_test.go:190: ERROR: analytics event time unavailable (SQLSTATE 23514)",
+      "logs_test.go:185: ERROR: immutable analytics physical ancestry (SQLSTATE 23514)",
+      "logs_test.go:190: ERROR: analytics event time unavailable (SQLSTATE 23514)",
+      "logs_test.go:190: ERROR: analytics event time unavailable (SQLSTATE 23514)"
+    ]
+  },
+  "api_stage_checks": "NOT RUN: harnessstoppedonregressionfailure",
+  "scope": "Currentfrozencandidate inownedlocaldisposableinfrastructure; no sharedstage/runtimeacceptance",
+  "correction_assignments": {
+    "catalog/catalog_test.go": "build_recovery",
+    "deployments/review_test.go": "qa_recovery (root independentreview required)",
+    "logs/logs_test.go": "result_delivery"
+  },
+  "all_17_tasks_done": false,
+  "unknown_restriction": "UNRESOLVED; not retried/bypassed"
+}

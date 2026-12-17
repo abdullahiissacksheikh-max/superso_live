@@ -1,0 +1,62 @@
+{
+  "id": "IMP10-SDK-BUILD-EXECUTION-PRECONDITIONS",
+  "status": "done",
+  "assigned_specialist": "root",
+  "scope": "Qualify installed sandbox-exec support for a trivial firstpartyNode child under deny-network policy; no SDK/test/build/netattempt/browser/tenantcode",
+  "requirements": [
+    "One exact probe with unchangedHOME/cleanenv/ownedTMPDIR",
+    "No network request attempted, no credentials read, no install/config changes",
+    "If unavailable/rejected stop; no unsandboxed/alternate-profile retry",
+    "Not Firecracker/publichostile isolation or browser acceptance"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:34:33.725759+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:34:52.886678+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T15:34:52.979835+00:00",
+      "decision": "Exactpolicy childprobe collected; require independent evidence review ifpassed; no retry/fallback ifunavailable"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:41:21.848960+00:00",
+      "decision": "Independentpolicy/evidencereview accepted configuredtrivialNodeinvocation only; no exercisednetworkdenial/compiler/SDK/browser/hostileisolation test"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:41:21.848960+00:00",
+      "decision": "Boundedplanning/toolcapability evidence integrated; actualcandidateexecution separate registeredchild"
+    }
+  ],
+  "next_action": "Independent policy/provenance review; actualSDK recipe separate release",
+  "test_results": {
+    "executor": "root",
+    "updated_at": "2026-12-12T15:34:52.886678+00:00",
+    "command": [
+      "/usr/bin/sandbox-exec",
+      "-f",
+      "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+      "/opt/homebrew/bin/node",
+      "-e",
+      "process.stdout.write(\"firstparty_sdk_child_profile_loaded\\n\")"
+    ],
+    "exit": 0,
+    "run_directory": ".run/functions/sdk-network-deny-profile-d6otc2pz",
+    "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+    "node_sha256": "fe1c0128a4c0163b034ec06b8b290494830ccb49922b5ce9ca4edf497a083e5f",
+    "stdout_static_marker": true,
+    "stderr_bytes": 0,
+    "network_attempts": 0,
+    "scope": "InstalledOS policy application to trivial firstpartyNode child only; no actualSDK/test/compiler/network/browser/tenantcode or Firecracker qualification",
+    "no_fallback": true
+  },
+  "independent_reviewer": "qa_recovery",
+  "independent_review": "REVIEW-SDK-CURRENT-SOURCE-BUILD-PLAN.json",
+  "updated_at": "2026-12-12T15:41:21.848960+00:00"
+}

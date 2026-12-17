@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/google/uuid"
+	"superso.io/core/internal/authz"
 
 	"superso.io/core/internal/modules/project/dto"
 	"superso.io/core/internal/modules/project/model"
@@ -141,6 +142,9 @@ func (s *projectService) DeleteProject(ctx context.Context, id, developerID uuid
 	if _, err := s.setArchivedState(ctx, id, developerID, true); err != nil {
 		return nil, err
 	}
+	// Authoritative owned archive succeeded; lifecycle ports receive this actual
+	// owner, never a body-supplied mutation actor.
+	ctx = authz.WithMutationDetails(ctx, developerID.String(), "projects.delete", id.String())
 	res := &DeleteResult{}
 	failed := false
 	for _, st := range s.beforeDelete {

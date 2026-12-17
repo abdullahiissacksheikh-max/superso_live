@@ -259,7 +259,7 @@ class ChatResponse {
 
   @override
   String toString() =>
-      'ChatResponse($provider/$model, ${totalTokens} tokens, ${latencyMs}ms)';
+      'ChatResponse($provider/$model, $totalTokens tokens, ${latencyMs}ms)';
 }
 
 /// A documented gateway provider.
@@ -290,10 +290,10 @@ class AIError extends SupersoError {
   /// Creates an AI error.
   const AIError(
     String message, {
-    int? status,
-    String? code,
-    Object? details,
-  }) : super(message: message, status: status, code: code, details: details);
+    super.status,
+    super.code,
+    super.details,
+  }) : super(message: message);
 }
 
 /// The requested provider is unknown, not configured, or not enabled.
@@ -303,21 +303,20 @@ class AIError extends SupersoError {
 class AIProviderError extends AIError {
   /// Creates a provider error.
   const AIProviderError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
-  ]) : super(message,
-            status: status, code: 'AI_PROVIDER_ERROR', details: details);
+  ]) : super(status: status, code: 'AI_PROVIDER_ERROR', details: details);
 }
 
 /// The requested model is unavailable or was rejected by the provider.
 class AIModelError extends AIError {
   /// Creates a model error.
   const AIModelError(
-    String message, [
+    super.message, [
     int? status,
     Object? details,
-  ]) : super(message, status: status, code: 'AI_MODEL_ERROR', details: details);
+  ]) : super(status: status, code: 'AI_MODEL_ERROR', details: details);
 }
 
 /// Wraps an AI call, normalizing failures into the AI error hierarchy.

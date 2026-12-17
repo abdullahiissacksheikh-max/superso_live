@@ -1407,3 +1407,16 @@ A  supersosdk/tests/auth-vnext-contract.test.ts
 ?? supersosdk/.github/
 ?? work/
 ```
+
+## Continuation preservation checkpoint — 7 December 2026
+
+Resumed main at `16004f32b34c3a6c887104ad14dfd9596ef1153d` with a clean working tree before this continuation's edits. Intervening owner/release commits are preserved; they are not OPS execution or authority for production actions. The original dirty-tree hashes above remain historical; they are not compared against a newer owner release as if it were unauthorized drift.
+
+Current Git tree IDs (tracked source preservation, not fingerprints of actual environment files):
+
+- `backend`: `287129e1bd282340b9c82c0ce073b46c64a513dc`
+- `frontend`: `066bbd3500f33b1ece0c35a62ccae6f8f3053ca8`
+- `supersosdk`: `ab05eea93d0088a9adf62b8843a5633e3aa6996c`
+- `superso_flutter_sdk`: `09f7498465078d6b4e145e099b8cf3a19fb20716`
+
+Completion check: compare tracked diffs for these source roots against this HEAD; helper/documentation changes are separate. No actual env/secret file read or hash.

@@ -1,0 +1,126 @@
+{
+  "task": "NATIVE-ANALYTICS-M57-M58",
+  "status": "approval",
+  "author": "build_recovery",
+  "reviewer": "root to assign independent analytics/schema reviewer; not self-approved",
+  "created_at": "2026-12-12T04:41:54.930811+00:00",
+  "ownership": [
+    "NEW analytics/**",
+    "NEW control/analytics_http.go and tests",
+    "PROPOSED functions_008_* migration files only; no registration or 005 edits"
+  ],
+  "acceptance": [
+    "exact approved Usage/Metrics DTO and only from,to,function_id filters",
+    "UTC closed-open arbitrary intervals <=31days, default24h, hourly bounded buckets",
+    "native active-owner/current-project isolation, no cache fabrication",
+    "actual accurate native counters and exact latency quantiles; unknown coverage unavailable",
+    "forward-only durable typed samples survive30d raw deletion with explicit retention",
+    "canonical31entities/290constraints remain baseline, extensions separately inventoried",
+    "real disposable PostgreSQL idempotency/concurrency/retention/restore evidence and independent review"
+  ],
+  "restriction": {
+    "status": "UNRESOLVED",
+    "message": "This content can't be shown",
+    "affected_verification": "unknown; not reproduced/bypassed/reconstructed"
+  },
+  "design_approval": "root approved 2026-12-12: exact M57/M58 semantics, first execution lease queue only, two additive008 tables,32d events, global coverage and nanosecond boundary grid mapping",
+  "updated_at": "2026-12-12T05:14:52.289226+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/analytics/read_test.go": "f2623f3af625949d02012bfeb54ab4cc64c36cc97a0b171292f8ac6a5da9b480",
+    "backend/internal/modules/functions/analytics/semantics_test.go": "8b5fa016900ccdecb00a162dcbe70b73c50f7de88e6400cd4ca9e8093a523d63",
+    "backend/internal/modules/functions/analytics/migration_test.go": "6563a1eb8526300b9dec7af88c0d5b7662833c9fecf63368db024ab02cd560ab",
+    "backend/internal/modules/functions/analytics/model.go": "c027e557d60a3eabd91066501afd21a04b279042bfdf50bf9c4e4eb6c00f1de3",
+    "backend/internal/modules/functions/analytics/read.go": "9581ac29efd1f0b7088b00787fc5ebf4266bdbf315000a0c0e66bc4f88ba80bc",
+    "backend/internal/modules/functions/analytics/README.md": "f6732d6e99fc1dfa5b7fa063d56ed4c8c68169729e1a731e89b365d6950fc2ce",
+    "backend/internal/modules/functions/analytics/SCHEMA_EXTENSION.md": "012f87f554bd8b1c5a4facfbf367f0629aa3a7c2820e43468f94c5e0fbb6400d",
+    "backend/internal/modules/functions/migrations/008_analytics_events.sql": "0852dc0941102a36c2aa7904d2141ba8be2da398d5d26c45e60b1fe8973daa2f",
+    "backend/internal/modules/functions/migrations/analytics_extension.go": "9ddc6679b369452321075d7c72b8e37fde2afbeffcc21c8269cbd49ede243901",
+    "backend/internal/modules/functions/control/analytics_http.go": "c61a43e67404cca22507381f81d82a78c0a71408be601775740e7bb7b8c7db06",
+    "backend/internal/modules/functions/control/analytics_http_test.go": "4b85bf9ed2e454942643ffd3c8a9a78557b711c4fb19c14a586e95268e382777"
+  },
+  "dependency_sha256": {
+    "backend/internal/modules/functions/migrations/001_native_schema.sql": "d132573c66d175b4128b620e5de82092bf1084814e897e190633a3d821e9adb1",
+    "backend/internal/modules/functions/migrations/003_claim_fairness_indexes.sql": "22ccad1e0a111b8cbdbf8302a285093cfa3010595bd9c11eca6c38e0301384b4",
+    "backend/internal/modules/functions/migrations/002_worker_request_rate.sql": "8d392ff84dcfce362f65f8886288a8f5aafca708cd90181b8ae0e7421a7ddc44",
+    "backend/internal/modules/functions/migrations/006_readiness_profile.sql": "a8f0b3492059d710e6cb5e94943e1550662a450852acb7bcec55aca133f56c82",
+    "backend/internal/modules/functions/migrations/005_usage_rollups.sql": "762eae58d716fb070bb43e2a7ea660e1439c866c9aa365d405f28d092ac93a5e",
+    "backend/internal/modules/functions/migrations/009_broker_response_holds.sql": "9dbfa635e8336ec4e3d85e5dcaddb132359eaf7d8e48d22e5a633f83e64a2319",
+    "backend/internal/modules/functions/migrations/004_object_storage_accounting.sql": "f33e1c6320972fc93f0cb0f2d8da3ee4567d04485c28b375198edf23d5a44604",
+    "backend/internal/modules/functions/migrations/007_lease_log_closure.sql": "2666bb21d4b1e0f1fa7051f263f8eeb82cad36dec374afd3361f5ab8ae3fd454",
+    "backend/internal/modules/functions/migrations/usage_rollups_review_test.go": "a947879ebe1b2c6c6fa46305377f0f1d96b17cd3b62a17ac5921b71e0fd314a2",
+    "backend/internal/modules/functions/migrations/usage_rollups_test.go": "38a0022469acb0e6093c600b9f026ff20fb732cb1fa31ba46bf112cb7e26c6a3",
+    "backend/internal/modules/functions/migrations/migrations.go": "617c2790a24bfe6e6d610d2eb728a3ea701ea874b5085cdd9b4381195c4c2b84",
+    "backend/internal/modules/functions/migrations/migrations_test.go": "97f464381c733747b4ec97c8cdf197d62d9d1999eb0d44792ffe020178809598",
+    "backend/internal/modules/functions/control/http.go": "89a3463fd51e5a71ebfb36a0d515b7583030761397fb075616dc522961d6de24",
+    "backend/internal/modules/functions/control/model.go": "20a470d3b57c607659bfa12349584c137bd5476a2d881442693c0b682d481056",
+    "backend/internal/modules/functions/control/rate_http.go": "418485ea184a0f06f989c84f71d8a1803ac70159c8726f5b3c1c57bda401a9fe",
+    "backend/internal/modules/functions/accounting/sql.go": "91452a7ec86e80d39bbf89b11eccabde395274ed0d229e4f4897387b9f9b216d",
+    "backend/internal/modules/functions/accounting/model.go": "1dc0f80a09bd3db9fe350a7f114e2302f7a4b307340ef37c00e7f2f464ccfcfd"
+  },
+  "checks": {
+    "scoped_race": {
+      "analytics_all_cases": 25,
+      "new_native_control_http_cases": 10,
+      "total_pass": 35,
+      "fail": 0,
+      "skip": 0,
+      "command": "go -C backend test -race -count=1 -json ./internal/modules/functions/analytics ./internal/modules/functions/control -run 'TestAnalytics|TestNativeAnalyticsHTTP'",
+      "evidence": ".run/functions/analytics-author/capture.jsonl",
+      "scope": "All current analytics tests +new native analytics HTTP fixture, not full control/backend regression"
+    },
+    "vet": "analytics,control,migrations PASS",
+    "linux_package_compile": "amd64+arm64 analytics,control,migrations PASS; compile only, no binary execution",
+    "source_fidelity": "11 owned code/SQL/docs and17 separately captured dependencies unchanged before/after scoped capture",
+    "tracked_git_diff_check": "PASS"
+  },
+  "schema_extension": {
+    "migration": "functions_008_analytics_events",
+    "registered_in_All": false,
+    "new_entities": 2,
+    "new_table_constraints": 20,
+    "additional_existing_table_deferred_constraint_triggers": 1,
+    "original_constraint_definitions": "all retained identical, verified in disposable PostgreSQL",
+    "canonical_baseline": "31 entities/290 constraints preserved as historical canonical baseline;008 extensions inventoried separately",
+    "request": "SCHEMA_EXTENSION.md"
+  },
+  "proofs": [
+    "Fresh/upgrade forward capture and no guessed legacy backfill",
+    "Actual native usage-record/005 observer lineage, logical counters, CPU/memory all pools and original occurred_at semantics",
+    "One first execution lease queue observation, retry physical durations, exact integer percentile_disc",
+    "First charge actual reservation/reference endTX attribution, unknown/ambiguous function unavailable, historical charges not refunded",
+    "Broker initiation counted once across outcome updates, typed observations survive raw meter/service/execution/attempt/job/lease deletion",
+    "UTC session independence and exact nanosecond bounds on microsecond event grid;31day/745bucket bound",
+    "Native owner/current project/function isolation, fresh commits/no cache, exact DTO/null semantics",
+    "Active-writer NOWAIT upgrade fails without partial schema; waiting writer captured after observer/coverage commit",
+    "Six legacy future/nonfinite event-time classes abort upgrade atomically; deadlines excluded",
+    "Forward finish with old005marker but missing typed sample history is unavailable, not zero/P95",
+    "Bounded32day prune advances durable floor before delete, recent31day samples retained",
+    "Owned quiescent pg_dump/restore preserves observations, coverage, original constraints and active observers"
+  ],
+  "initial_failures_preserved": [
+    {
+      "evidence": ".run/functions/analytics-initial.log",
+      "finding": "test SQL reused parameter as integer attempt number and bigint generation; PostgreSQL42P08",
+      "correction": "explicit test-only integer casts; native counter proof passed"
+    },
+    {
+      "evidence": ".run/functions/analytics-preflight-second.log",
+      "finding": "initial inventory test expected entire original-table constraint set unchanged; deferred008 attribution constraint-trigger is an additional pg_constraint contype=t",
+      "correction": "assert every original definition identical and explicitly verify/inventory one added deferred trigger; no canonical constraint hidden or rewritten"
+    }
+  ],
+  "not_claimed": [
+    "full control/backend candidate regression",
+    "shared stage or Production migrations, deployment or provider/guest execution",
+    "historical exact coverage before008 or outside retained typed coverage",
+    "Production backup RPO/missing-WAL restore acceptance",
+    "independent approval or complete M57/M58/platform acceptance"
+  ],
+  "remaining": [
+    "Independent analytics/schema/HTTP review and any corrections",
+    "Root All/static-route registration and project hard-erase/relabel extension integration AFTER review",
+    "Explicit bounded prune maintenance owner/assembly",
+    "Coordinated same-candidate regression and shared-stage acceptance",
+    "Production migration/release/deployment remains separately denied"
+  ]
+}

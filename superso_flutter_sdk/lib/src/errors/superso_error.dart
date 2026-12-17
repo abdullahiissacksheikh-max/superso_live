@@ -211,7 +211,7 @@ class NetworkError extends SupersoError {
   ]) : super(message: message, code: 'NETWORK_ERROR', details: details);
 }
 
-/// The request was cancelled via a [CancelToken] before it completed.
+/// The request was cancelled via a `CancelToken` before it completed.
 ///
 /// This has no TypeScript equivalent by name — the JS SDK surfaces an aborted
 /// `fetch` as a [NetworkError]. Dart separates it so callers can distinguish

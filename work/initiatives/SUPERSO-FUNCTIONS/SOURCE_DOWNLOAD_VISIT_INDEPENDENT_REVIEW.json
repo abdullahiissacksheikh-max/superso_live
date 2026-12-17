@@ -1,0 +1,37 @@
+{
+  "id": "DG03-SOURCE-DOWNLOAD-STAGE-B-INDEPENDENT-REVIEW",
+  "status": "done",
+  "reviewer": "result_delivery",
+  "ownership": [
+    "NEW frontend/tests/functions/source_download_visit_recovery_review.test.tsx",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/REVIEW-SOURCE-DOWNLOAD-VISIT.md",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/SOURCE_DOWNLOAD_VISIT_INDEPENDENT_REVIEW.json"
+  ],
+  "scope": "Independent frozen Stage B only; no product edits, browser or real downloads",
+  "run": ".run/functions/source-download-visit-review-2i913jq2",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed",
+    "done"
+  ],
+  "approval_decision": "Independent result_delivery scoped review PASS; parent retains integration/next-stage authority",
+  "report": "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-SOURCE-DOWNLOAD-VISIT.md",
+  "report_sha256": "ac7d895fd2ee114d3d7a02fcdb29c28d046a1ce82b9fe86d16153b20a16fb62c",
+  "reviewer_fixture_sha256": "cbb7ec00a48dd6c0a64c7571c65278caec006d5e6cfabc5a321eb7f940a5274c",
+  "freeze_sha256": "c2576c863a84694d6f3d028ac77987fa104346038937dfb24b55877bf7b7546f",
+  "mocked_pass": 162,
+  "fail": 0,
+  "skip": 0,
+  "app_typecheck_exit": 0,
+  "source_invariance": true,
+  "blocking_findings": [],
+  "full_dashboard_gates": "open; not claimed",
+  "limits": [
+    "Mocked React/jsdom only",
+    "No actual browser/download/network/API",
+    "RawAxios/Blob request-ID gap open",
+    "No product edits or held verification"
+  ]
+}

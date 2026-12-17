@@ -1,11 +1,46 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { mediaService, type MediaSettings, type UpdateSettingsRequest } from '../../../services/media.service';
+import { mediaService, type MediaSettings, type UpdateSettingsRequest, type MediaCapabilities } from '../../../services/media.service';
 import { errorText } from './shared';
+
+// TURN username and credential are write-only. An unrelated edit must
+// never synthesize replacements from an intentionally redacted response.
+function editableSettings(s: MediaSettings): UpdateSettingsRequest {
+  return {
+    enabled: s.enabled,
+    max_sessions: s.max_sessions,
+    max_publishers_per_session: s.max_publishers_per_session,
+    max_participants_per_session: s.max_participants_per_session,
+    max_session_duration_sec: s.max_session_duration_sec,
+    connection_timeout_sec: s.connection_timeout_sec,
+    voice_rooms_enabled: s.voice_rooms_enabled,
+    webrtc_enabled: s.webrtc_enabled,
+    turn_enabled: s.turn_enabled,
+    turn_url: s.turn_url ?? '',
+    max_video_bitrate_kbps: s.max_video_bitrate_kbps,
+    max_audio_bitrate_kbps: s.max_audio_bitrate_kbps,
+    default_resolution: s.default_resolution,
+    default_fps: s.default_fps,
+    stun_urls: s.stun_urls ?? [],
+    noise_suppression: s.noise_suppression,
+    echo_cancellation: s.echo_cancellation,
+    waiting_room_default: s.waiting_room_default,
+    screen_share_default: s.screen_share_default,
+    moderation_enabled: s.moderation_enabled,
+    analytics_enabled: s.analytics_enabled,
+    audit_enabled: s.audit_enabled,
+  };
+}
 
 export default function MediaSettingsPage() {
   const { id } = useParams<{ id: string }>();
+  return <ProjectMediaSettings key={id} />;
+}
+
+function ProjectMediaSettings() {
+  const { id } = useParams<{ id: string }>();
   const [settings, setSettings] = useState<MediaSettings | null>(null);
+  const [capabilities, setCapabilities] = useState<MediaCapabilities | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -16,35 +51,15 @@ export default function MediaSettingsPage() {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    mediaService
-      .getSettings(id)
-      .then((s) => {
+    // Load settings and capabilities in parallel.
+    Promise.all([
+      mediaService.getSettings(id),
+      mediaService.getCapabilities(id).catch(() => null),
+    ])
+      .then(([s, caps]) => {
+        setCapabilities(caps);
         setSettings(s);
-        setForm({
-          enabled: s.enabled,
-          max_sessions: s.max_sessions,
-          max_publishers_per_session: s.max_publishers_per_session,
-          max_participants_per_session: s.max_participants_per_session,
-          max_session_duration_sec: s.max_session_duration_sec,
-          connection_timeout_sec: s.connection_timeout_sec,
-          voice_rooms_enabled: s.voice_rooms_enabled,
-          webrtc_enabled: s.webrtc_enabled,
-          turn_enabled: s.turn_enabled,
-          turn_url: s.turn_url ?? '',
-          turn_username: s.turn_username ?? '',
-          max_video_bitrate_kbps: s.max_video_bitrate_kbps,
-          max_audio_bitrate_kbps: s.max_audio_bitrate_kbps,
-          default_resolution: s.default_resolution,
-          default_fps: s.default_fps,
-          stun_urls: s.stun_urls ?? [],
-          noise_suppression: s.noise_suppression,
-          echo_cancellation: s.echo_cancellation,
-          waiting_room_default: s.waiting_room_default,
-          screen_share_default: s.screen_share_default,
-          moderation_enabled: s.moderation_enabled,
-          analytics_enabled: s.analytics_enabled,
-          audit_enabled: s.audit_enabled,
-        });
+        setForm(editableSettings(s));
       })
       .catch((e) => setError(errorText(e, 'Failed to load settings')))
       .finally(() => setLoading(false));
@@ -56,6 +71,7 @@ export default function MediaSettingsPage() {
     try {
       const updated = await mediaService.updateSettings(id, form);
       setSettings(updated);
+      setForm(editableSettings(updated));
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (e) {
@@ -69,7 +85,7 @@ export default function MediaSettingsPage() {
   if (error || !settings) return <PageError message={error ?? 'Settings not found'} />;
 
   return (
-    <div style={{ padding: 32, maxWidth: 720 }}>
+    <fieldset aria-label="Media settings" disabled={saving} style={{ border: 0, margin: 0, minWidth: 0, padding: 32, maxWidth: 720 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28 }}>
         <div>
           <h2 style={{ fontSize: 'var(--text-xl)', fontWeight: 'var(--font-semibold)', color: 'var(--text-primary)', margin: 0 }}>
@@ -161,7 +177,7 @@ export default function MediaSettingsPage() {
           onChange={(v) => setForm({ ...form, turn_enabled: v })}
         />
         <TextRow label="TURN URL" value={form.turn_url ?? ''} placeholder="turn:your-turn-server.com:3478" onChange={(v) => setForm({ ...form, turn_url: v })} />
-        <TextRow label="TURN Username" value={form.turn_username ?? ''} placeholder="username" onChange={(v) => setForm({ ...form, turn_username: v })} />
+        <TextRow label="TURN Username" value={form.turn_username ?? ''} placeholder="Leave empty to keep current username" onChange={(v) => setForm({ ...form, turn_username: v || undefined })} />
         <TextRow label="TURN Credential" value={form.turn_credential ?? ''} placeholder="•••••••• (leave empty to keep current)" onChange={(v) => setForm({ ...form, turn_credential: v || undefined })} isPassword />
         <TextRow label="STUN URLs (comma-separated)" value={(form.stun_urls ?? []).join(', ')} placeholder="stun:stun.l.google.com:19302" onChange={(v) => setForm({ ...form, stun_urls: v.split(',').map((x) => x.trim()).filter(Boolean) })} />
       </Section>
@@ -217,7 +233,47 @@ export default function MediaSettingsPage() {
           onChange={(v) => setForm({ ...form, analytics_enabled: v })}
         />
       </Section>
-    </div>
+
+      {/* Session type presets (F04 policy editor) */}
+      <Section title="Session Type Presets">
+        <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-secondary)' }}>
+          <p style={{ margin: '0 0 10px', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
+            Apply recommended defaults for a session type. You can still adjust individual settings below.
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {SESSION_TYPE_PRESETS.map((preset) => (
+              <button
+                key={preset.name}
+                onClick={() => setForm({ ...form, ...preset.overrides })}
+                style={presetBtnStyle}
+              >
+                {preset.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* Capabilities (F04) */}
+      {capabilities && (
+        <Section title="Project Capabilities">
+          <div style={{ padding: '14px 16px', backgroundColor: 'var(--bg-secondary)' }}>
+            <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', marginBottom: 12 }}>
+              <CapEntry label="SFU mode" value={capabilities.sfu_mode} />
+              <CapEntry label="Codecs" value={[...(capabilities.audio_codecs ?? []), ...(capabilities.video_codecs ?? [])].join(', ')} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 6 }}>
+              {Object.entries(capabilities.features).map(([k, v]) => (
+                <span key={k} style={{ fontSize: 'var(--text-xs)', color: v ? '#16a34a' : 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: v ? '#16a34a' : 'var(--border-default)', flexShrink: 0 }} />
+                  {k.replace(/_/g, ' ')}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Section>
+      )}
+    </fieldset>
   );
 }
 
@@ -283,6 +339,42 @@ function NumberRow({ label, hint, value, onChange, min, max }: { label: string; 
 /** Allowed values of `default_resolution` (service/settings.go validation). */
 const RESOLUTIONS = ['180p', '360p', '480p', '540p', '720p', '1080p', '1440p', '2160p'];
 
+/** Session type presets — quick-apply sane defaults for each experience. */
+const SESSION_TYPE_PRESETS = [
+  {
+    name: 'Meeting',
+    overrides: {
+      waiting_room_default: false, screen_share_default: true,
+      moderation_enabled: false, default_resolution: '720p', default_fps: 30,
+      max_publishers_per_session: 20,
+    },
+  },
+  {
+    name: 'Webinar',
+    overrides: {
+      waiting_room_default: true, screen_share_default: false,
+      moderation_enabled: true, default_resolution: '1080p', default_fps: 30,
+      max_publishers_per_session: 5,
+    },
+  },
+  {
+    name: 'Classroom',
+    overrides: {
+      waiting_room_default: true, screen_share_default: false,
+      moderation_enabled: true, default_resolution: '720p', default_fps: 24,
+      max_publishers_per_session: 10,
+    },
+  },
+  {
+    name: 'Audio Only',
+    overrides: {
+      webrtc_enabled: false, voice_rooms_enabled: true,
+      waiting_room_default: false, screen_share_default: false,
+      max_video_bitrate_kbps: 0, default_fps: 0,
+    },
+  },
+];
+
 function SelectRow({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
   return (
     <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border-default)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, backgroundColor: 'var(--bg-secondary)' }}>
@@ -329,6 +421,21 @@ function PageLoading() {
 function PageError({ message }: { message: string }) {
   return <div style={{ padding: 32 }}><p style={{ fontSize: 'var(--text-sm)', color: 'var(--error)' }}>{message}</p></div>;
 }
+
+function CapEntry({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{label}</p>
+      <p style={{ margin: '2px 0 0', fontSize: 'var(--text-sm)', color: 'var(--text-primary)', fontWeight: 'var(--font-medium)' }}>{value || '—'}</p>
+    </div>
+  );
+}
+
+const presetBtnStyle: React.CSSProperties = {
+  height: 32, padding: '0 14px', borderRadius: 'var(--radius-md)',
+  border: '1px solid var(--border-default)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-secondary)',
+  fontSize: 'var(--text-sm)', cursor: 'pointer',
+};
 
 const primaryBtnStyle: React.CSSProperties = {
   height: 36, padding: '0 16px', borderRadius: 'var(--radius-md)',

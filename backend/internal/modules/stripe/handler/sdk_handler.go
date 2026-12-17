@@ -110,14 +110,14 @@ func (h *SDKStripeHandler) CreatePaymentIntent(c *fiber.Ctx) error {
 	}
 	slog.Debug("stripe SDK: create payment intent", "project_id", pid,
 		"amount_minor", req.AmountMinor, "currency", req.Currency, "order_id", req.OrderID)
-	pi, err := h.svc.CreatePaymentIntent(c.Context(), pid, req)
+	pi, err := h.svc.CreatePaymentIntent(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: create payment intent failed", "error", err)
 		return mapSDKErr(c, err)
 	}
 	// ARCH-07: the signed-in end user owns the payment intent.
 	if uid := sdkUserID(c); uid != "" && pi != nil {
-		if err := h.svc.SetPaymentIntentOwner(c.Context(), pid, pi.StripePIID, uid); err != nil {
+		if err := h.svc.SetPaymentIntentOwner(c.UserContext(), pid, pi.StripePIID, uid); err != nil {
 			slog.Error("stripe SDK: record payment intent owner", "error", err)
 		}
 	}
@@ -138,7 +138,7 @@ func (h *SDKStripeHandler) GetPaymentIntent(c *fiber.Ctx) error {
 	}
 	// ARCH-07: the payment read rule (paymenthandler.CanRead).
 	if m := paymenthandler.CallerMeta(c); !m.Trusted {
-		owner, oerr := h.svc.PaymentIntentOwner(c.Context(), pid, piID)
+		owner, oerr := h.svc.PaymentIntentOwner(c.UserContext(), pid, piID)
 		if oerr != nil && !errors.Is(oerr, sql.ErrNoRows) {
 			// Fail closed on a lookup error (closure review L1).
 			return response.Error(c, fiber.StatusInternalServerError, "failed to load payment intent")
@@ -147,7 +147,7 @@ func (h *SDKStripeHandler) GetPaymentIntent(c *fiber.Ctx) error {
 			return mapSDKErr(c, stripeerrors.ErrPaymentIntentNotFound)
 		}
 	}
-	pi, err := h.svc.GetPaymentIntent(c.Context(), pid, piID)
+	pi, err := h.svc.GetPaymentIntent(c.UserContext(), pid, piID)
 	if err != nil {
 		return mapSDKErr(c, err)
 	}
@@ -172,7 +172,7 @@ func (h *SDKStripeHandler) CapturePaymentIntent(c *fiber.Ctx) error {
 	}
 	req.StripePaymentIntentID = piID
 	slog.Debug("stripe SDK: capture payment intent", "project_id", pid, "pi_id", piID)
-	pi, err := h.svc.CapturePaymentIntent(c.Context(), pid, req)
+	pi, err := h.svc.CapturePaymentIntent(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: capture failed", "error", err)
 		return mapSDKErr(c, err)
@@ -194,7 +194,7 @@ func (h *SDKStripeHandler) CancelPaymentIntent(c *fiber.Ctx) error {
 	}
 	req := stripedto.CancelPaymentIntentRequest{StripePaymentIntentID: piID}
 	slog.Debug("stripe SDK: cancel payment intent", "project_id", pid, "pi_id", piID)
-	pi, err := h.svc.CancelPaymentIntent(c.Context(), pid, req)
+	pi, err := h.svc.CancelPaymentIntent(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: cancel failed", "error", err)
 		return mapSDKErr(c, err)
@@ -217,10 +217,10 @@ func (h *SDKStripeHandler) CreateCustomer(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 	slog.Debug("stripe SDK: create customer", "project_id", pid, "email", req.Email)
-	cust, err := h.svc.CreateCustomer(c.Context(), pid, req)
+	cust, err := h.svc.CreateCustomer(c.UserContext(), pid, req)
 	if err == nil && cust != nil {
 		if uid := sdkUserID(c); uid != "" {
-			if oerr := h.svc.SetCustomerOwner(c.Context(), pid, cust.StripeCustomerID, uid); oerr != nil {
+			if oerr := h.svc.SetCustomerOwner(c.UserContext(), pid, cust.StripeCustomerID, uid); oerr != nil {
 				slog.Error("stripe SDK: record customer owner", "error", oerr)
 			}
 		}
@@ -248,7 +248,7 @@ func (h *SDKStripeHandler) GetCustomer(c *fiber.Ctx) error {
 	// readable only by that user or a trusted server key — no key-only
 	// transition read.
 	if m := paymenthandler.CallerMeta(c); !m.Trusted {
-		owner, oerr := h.svc.CustomerOwner(c.Context(), pid, customerID)
+		owner, oerr := h.svc.CustomerOwner(c.UserContext(), pid, customerID)
 		if oerr != nil && !errors.Is(oerr, sql.ErrNoRows) {
 			return response.Error(c, fiber.StatusInternalServerError, "failed to load customer")
 		}
@@ -256,7 +256,7 @@ func (h *SDKStripeHandler) GetCustomer(c *fiber.Ctx) error {
 			return mapSDKErr(c, stripeerrors.ErrCustomerNotFound)
 		}
 	}
-	cust, err := h.svc.GetCustomer(c.Context(), pid, customerID)
+	cust, err := h.svc.GetCustomer(c.UserContext(), pid, customerID)
 	if err != nil {
 		return mapSDKErr(c, err)
 	}
@@ -281,7 +281,7 @@ func (h *SDKStripeHandler) CreateSetupIntent(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 	slog.Debug("stripe SDK: create setup intent", "project_id", pid, "customer_id", req.StripeCustomerID)
-	si, err := h.svc.CreateSetupIntent(c.Context(), pid, req)
+	si, err := h.svc.CreateSetupIntent(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: create setup intent failed", "error", err)
 		return mapSDKErr(c, err)
@@ -308,7 +308,7 @@ func (h *SDKStripeHandler) CreateCheckoutSession(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 	slog.Debug("stripe SDK: create checkout session", "project_id", pid, "mode", req.Mode)
-	cs, err := h.svc.CreateCheckoutSession(c.Context(), pid, req)
+	cs, err := h.svc.CreateCheckoutSession(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: create checkout session failed", "error", err)
 		return mapSDKErr(c, err)
@@ -339,7 +339,7 @@ func (h *SDKStripeHandler) Refund(c *fiber.Ctx) error {
 	}
 	slog.Debug("stripe SDK: refund", "project_id", pid,
 		"pi_id", req.StripePaymentIntentID, "amount_minor", req.AmountMinor)
-	ref, err := h.svc.Refund(c.Context(), pid, req)
+	ref, err := h.svc.Refund(c.UserContext(), pid, req)
 	if err != nil {
 		slog.Warn("stripe SDK: refund failed", "error", err)
 		return mapSDKErr(c, err)
@@ -363,7 +363,7 @@ func (h *SDKStripeHandler) Webhook(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusNotFound, "not found")
 	}
-	err = h.svc.HandleWebhook(c.Context(), pid, c.Body(), c.Get("Stripe-Signature"))
+	err = h.svc.HandleWebhook(c.UserContext(), pid, c.Body(), c.Get("Stripe-Signature"))
 	switch {
 	case err == nil:
 		return c.SendStatus(fiber.StatusOK)

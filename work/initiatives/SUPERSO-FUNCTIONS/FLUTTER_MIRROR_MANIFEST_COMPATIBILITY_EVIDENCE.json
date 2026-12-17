@@ -1,0 +1,12 @@
+{
+  "exit": 1,
+  "helper_sha256": "1896e25c8c1aeb03763ac55b3f5c64470ebde562ac3466b0a44e6c357a17bad5",
+  "helper_after_sha256": "1896e25c8c1aeb03763ac55b3f5c64470ebde562ac3466b0a44e6c357a17bad5",
+  "default_dry_run": true,
+  "no_apply": true,
+  "HOME_unchanged": true,
+  "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+  "run": ".run/functions/flutter-mirror-manifest-corrected-u359x27e",
+  "stdout": "",
+  "stderr_bytes": 932
+}

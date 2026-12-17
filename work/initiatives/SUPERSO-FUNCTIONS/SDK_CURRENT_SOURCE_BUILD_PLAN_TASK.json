@@ -1,0 +1,49 @@
+{
+  "id": "IMP10-SDK-CURRENT-SOURCE-BUILD-PLAN",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:41:21.848960+00:00",
+      "decision": "Independentdesignreview passed correctedexactrecipe; actualsource/tool snapshot and profiledexecution independentlyrequired; no SDKbuildclaimed bydoc"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:41:21.848960+00:00",
+      "decision": "Boundedplanning/toolcapability evidence integrated; actualcandidateexecution separate registeredchild"
+    }
+  ],
+  "scope": "Metadata-only exact latest-source private npm SDK candidate stage/compile/pack/test recipe; no sourcecopy/build/pack/SDKcommand",
+  "ownership": [
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_BUILD_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_BUILD_PLAN.json",
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_BUILD_PLAN_TASK.json"
+  ],
+  "acceptance": [
+    "Exact currentsource/dependency/artifact allowlists and isolation recipe",
+    "Existinginstalled trustedcompiler resolution sufficiency/remaininggates identified",
+    "No npm install/lifecycle/cache/network/source-tree deletion; finite scoped tests only after release"
+  ],
+  "restrictions": "No env/credential/Mediaaddon/probe/browser/heldchecks; no execution before root/independent review",
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_BUILD_PLAN.json",
+    "sha256": "06f7be69e503e2b2194778f607404cb71ab88444997376dd1fd3d9ab3560c3b1",
+    "document_sha256": "ce1eea895a6ca4467e321a18cb60f8a8bb4f942aed8a3a4a4041d89d55e2f777"
+  },
+  "next_action": "QA independent review of SB01 corrected frozen metadata; root exact SDKexecution release still required",
+  "SB01_initial_plan": {
+    "directory": ".run/functions/sdk-source-plan-SB01-before-_wbngifa",
+    "sha256": {
+      "SDK_CURRENT_SOURCE_BUILD_PLAN.md": "b779feeaa759f7afa1ee5fd5d38663f94077665da45dbe44b5776d64d54a2450",
+      "SDK_CURRENT_SOURCE_BUILD_PLAN.json": "a2bb11190aaac6e6217961343987d40ef2a591819de0533e8c8284cf17a3488f"
+    }
+  },
+  "independent_reviewer": "qa_recovery",
+  "independent_review": "REVIEW-SDK-CURRENT-SOURCE-BUILD-PLAN.json",
+  "updated_at": "2026-12-12T15:41:21.848960+00:00"
+}

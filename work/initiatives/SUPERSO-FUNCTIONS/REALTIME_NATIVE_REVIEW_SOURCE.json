@@ -1,0 +1,10 @@
+{
+  "backend/internal/modules/realtime/engine/acceptance.go": "e3480a3aa45024582af154d323df7ede5c065c0f1f274f211f894f297b31444c",
+  "backend/internal/modules/realtime/engine/acceptance_test.go": "11e68bdf5541cf822a1fa62f28827258c1ea127b9330d9a5472d51b1fe879ee7",
+  "backend/internal/modules/realtime/service/functions_publish.go": "8748cfaa0eb3d968785fab26902e092387bfe2e6cfb366e106a828d5299d7832",
+  "backend/internal/modules/realtime/service/functions_publish_test.go": "eaa581f8b6ece618ee0c3c6a4e01328555e1535b9ba1de9eaa21565be0a7b34f",
+  "backend/internal/modules/functions/broker/realtime.go": "a1acbe4736946ee87c434e1452ae30acebd3be1ad4c1a72e08c5fdfe77ae710a",
+  "backend/internal/modules/functions/broker/realtime_test.go": "0f2acbc77eb81bb92963bfe465b3fddf8b7244f51be4bcbf49de896abcbc1357",
+  "backend/internal/modules/functions/broker/realtime_rate.go": "8883a8c2fc4147cf3c002c0ddc21755b2d331f9e4eddb29f116a486c9f05eef4",
+  "backend/internal/modules/functions/broker/REALTIME.md": "2d76e2f65780c35f6281356d7711144c7ca8273c73cda21461ecd1628b1977b1"
+}

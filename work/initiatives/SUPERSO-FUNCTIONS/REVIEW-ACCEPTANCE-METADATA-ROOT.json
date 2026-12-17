@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root",
+  "updated_at": "2026-12-12T12:30:56.182324+00:00",
+  "result": "failed",
+  "scope": "Independent metadata-only validator source and two synthetic regression methods; no product/held verification",
+  "source_sha256": "c06ef6d4600534aa50f34737a04e95b0edbeb705f8fd483c848b5a63f3b3c12e",
+  "original_failure": ".run/functions/acceptance-metadata-root-review-e5z6wjn4",
+  "findings": [
+    {
+      "id": "AM01",
+      "severity": "medium",
+      "issue": "Allowed blocked task/spec status and in-progress\u2192blocked\u2192in-progress lifecycle rejected",
+      "required_correction": "Allow truthful open blocked state and explicit return through implementation, never skip approval/pass"
+    },
+    {
+      "id": "AM02",
+      "severity": "low",
+      "issue": "Integer inventory counters accept floating JSON tokens17.0/126.0",
+      "required_correction": "Require exact int type, not bool or float"
+    }
+  ],
+  "reviewer_file": "local/engineering-tools/tests/test_functions_acceptance_metadata_root_review.py",
+  "reviewer_file_sha256": "85a64cbab14e423391567578daacbf4c170f88f4887b18bf0239d1369cfd3ff3",
+  "test_methods": 2,
+  "failed_subcases": 4,
+  "next_action": "Author corrections then independently rerun unchanged reviewer tests and inspect refrozen source"
+}

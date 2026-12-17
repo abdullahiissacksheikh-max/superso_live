@@ -13,7 +13,7 @@ import 'auth_types.dart';
 ///
 /// Exposed at `superso.auth.password`.
 class PasswordModule {
-  /// Creates a password module bound to [client].
+  /// Creates a password module bound to `client`.
   const PasswordModule(this._client);
 
   final SupersoHttpClient _client;

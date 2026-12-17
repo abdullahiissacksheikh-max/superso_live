@@ -1,0 +1,95 @@
+{
+  "task": "IMP16-H01-SECRET-AUTH",
+  "status": "approval",
+  "author": "build_recovery",
+  "updated_at": "2026-12-12T10:03:13.204007+00:00",
+  "scope": "Isolated actual tenant-secret HMAC authentication with private owned sameDB/sameTX lifetime binding; no ingress route/admission/transport activation",
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/native_auth.go": "5ecfa67d0b5733419dc80607a74ab34221cb17f530ec708defac96b3891a26da",
+    "backend/internal/modules/functions/custody/http_auth.go": "cb25c6de782b632a76fa94736de43f5de47ec009cf203a03ee973fa0591a3064",
+    "backend/internal/modules/functions/custody/http_auth_test.go": "df179fb600e77fd2e8dd205e24872c3f47a45399c1d92b8cefc087f078a65e3b",
+    "backend/internal/modules/functions/custody/HTTP_AUTH.md": "cd21164ed8dbcc1302470ef12f1c7be0da3c5623c4396944f1c5ccc7776b092f"
+  },
+  "verification": {
+    "test_pass": 47,
+    "test_fail": 0,
+    "test_skip": 0,
+    "race_exit": 0,
+    "package_pass": true,
+    "source_unchanged": true,
+    "reviewer_fixture_unchanged": true,
+    "custody_vet": "UNRESOLVED/notrun: affected verification boundary remains"
+  },
+  "exact_auth_capture": ".run/functions/http-secret-auth-author/HA01-corrected-auth-race.jsonl",
+  "source_before": ".run/functions/http-secret-auth-author/HA01-source-before.json",
+  "source_after": ".run/functions/http-secret-auth-author/HA01-source-after.json",
+  "go_test_process_exit": 0,
+  "historical_pre_boundary": {
+    "capture": ".run/functions/http-secret-auth-author/race-final.jsonl",
+    "race_exit": 0,
+    "case_pass": 44,
+    "case_fail": 0,
+    "case_skip": 0,
+    "vet_capture": ".run/functions/http-secret-auth-author/vet-final.txt",
+    "vet_exit": 0,
+    "source": {
+      "backend/internal/modules/functions/httpingress/native_auth.go": "5ecfa67d0b5733419dc80607a74ab34221cb17f530ec708defac96b3891a26da",
+      "backend/internal/modules/functions/custody/http_auth.go": "a8217bbb8d1c327fe7df39d738e486174e119660f615cb139c8a552511296c99",
+      "backend/internal/modules/functions/custody/http_auth_test.go": "df179fb600e77fd2e8dd205e24872c3f47a45399c1d92b8cefc087f078a65e3b"
+    },
+    "current_hash_matches": {
+      "backend/internal/modules/functions/httpingress/native_auth.go": true,
+      "backend/internal/modules/functions/custody/http_auth.go": false,
+      "backend/internal/modules/functions/custody/http_auth_test.go": true
+    },
+    "limit": "custody/http_auth.go later adds final bound/context check; historical vet does not cover that later change; pure package had no matching tests and is not counted as testpass"
+  },
+  "preserved_failures": [
+    ".run/functions/http-secret-auth-author/race-initial.jsonl"
+  ],
+  "corrected_initial_issues": [
+    "Use built-in SQL sha256/convert_to rather than requiring extra digest extension; initial driver details remained behind sanitized ErrUnavailable",
+    "Replace impossible NULL policy_epoch fixture (NOT NULL violation) with genuine native deleted-trigger test",
+    "Make ciphertext corruption deterministic"
+  ],
+  "independent_review": {
+    "reviewer": "QA assigned by root pending",
+    "decision": "open; no self-approval"
+  },
+  "remaining_gates": [
+    "current custody vet unresolved under newly conveyed affected-verification boundary",
+    "independent auth-only review",
+    "H01 prebuffer/attempt-rate/immutable HTTP proof/durable admission/public gate/currentproducer-worker qualification not implemented by this slice"
+  ],
+  "restrictions": [
+    "No affected custody source-bound/trigger tests or custody vet after new boundary",
+    "Private W10 source/read hold unchanged",
+    "Nativeassembly and other historical restricted verification unresolved; no retry/reconstruction"
+  ],
+  "integration": "No existing Go source/migration/README/route/SDK/harness changed. Shared custody package compilation by other authors may include these new complete files; no combined snapshot proof claimed.",
+  "prior_frozen_verification": {
+    "test_pass": 44,
+    "test_fail": 0,
+    "test_skip": 0,
+    "package_pass": true,
+    "orchestrator_exit": 143,
+    "orchestrator_stopped": "new restriction received while exact permitted auth tests running; terminated owned parent to prevent queued custody vet dispatch; go process completed and package pass observed",
+    "pure_httpingress_vet_exit": 0,
+    "current_custody_vet": "UNRESOLVED; not run after newly conveyed affected-verification boundary",
+    "source_unchanged": true
+  },
+  "corrections": [
+    {
+      "finding": "HA01",
+      "reviewer_failure": ".run/functions/http-auth-independent-header-regression.jsonl",
+      "issue": "aggregate header budget skipped name-only entries with nil/empty values",
+      "fix": "check size after every header name, after each value, and after the complete header loop before body cloning/native/key use",
+      "reviewer_source": {
+        "backend/internal/modules/functions/custody/http_auth_recovery_review_test.go": "7de4bf93027ea6942e77a97022bcd8d7eacc91d2010623c85e042b506748e87b"
+      },
+      "reviewer_unchanged": true,
+      "reviewer_decision": "pending independent correction review"
+    }
+  ],
+  "previous_go_test_process_exit": "unknown; final package pass and44case passes captured after owned wrapper terminated; no separate Go exitcode captured"
+}

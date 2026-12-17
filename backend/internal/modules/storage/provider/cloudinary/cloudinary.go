@@ -5,7 +5,7 @@ package cloudinary
 import (
 	"bytes"
 	"context"
-	"crypto/sha1"
+	"crypto/sha1" // #nosec G505 -- Cloudinary's signature API requires SHA-1
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -319,7 +319,7 @@ func (p *Provider) GenerateSignedURL(ctx context.Context, providerID string, opt
 	}
 	toSign += p.cfg.APISecret
 
-	h := sha1.New()
+	h := sha1.New() // #nosec G401 -- Cloudinary's signature API requires SHA-1
 	h.Write([]byte(toSign))
 	sig := fmt.Sprintf("%x", h.Sum(nil))
 
@@ -376,7 +376,7 @@ func (p *Provider) sign(params map[string]string) string {
 	}
 	payload := strings.Join(parts, "&") + p.cfg.APISecret
 
-	h := sha1.New()
+	h := sha1.New() // #nosec G401 -- Cloudinary's signature API requires SHA-1
 	h.Write([]byte(payload))
 	return fmt.Sprintf("%x", h.Sum(nil))
 }

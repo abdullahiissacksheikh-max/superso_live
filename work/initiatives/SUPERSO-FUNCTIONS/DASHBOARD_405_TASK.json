@@ -1,0 +1,44 @@
+{
+  "id": "DASHBOARD-405-STATIC-INTEGRATION-REVIEW",
+  "status": "approval",
+  "scope": [
+    "frontend/src/services/functions.service.ts",
+    "Functions navigation/routes named source",
+    "Canonical endpoint inventory and root-supplied405 manifest inputs",
+    "REVIEW-DASHBOARD-405.md"
+  ],
+  "acceptance": [
+    "Static endpoint/route mapping and concrete gaps only; no product acceptance inferred",
+    "No patch/tree/Git, tests, analyzer, browser, DG10 or held verification"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-14T04:08:51.320002+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-14T04:08:51.320002+00:00",
+      "decision": "Root authorized narrow static review; exact manifest path requested."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T04:10:03.821545+00:00",
+      "decision": "Static findings D40501 stale parent project loader and D40502 four unrepresented detail reads submitted to root; no product changes or executed acceptance."
+    }
+  ],
+  "report": "REVIEW-DASHBOARD-405.md",
+  "source_hashes": {
+    "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+    "frontend/src/routes/AppRoutes.tsx": "c9a3678616f7e3d595dd2bb7d9a5e51d9a6d6aefb2d9f7568e4bb889b1ac42d0",
+    "frontend/src/pages/projects/ProjectLayout.tsx": "b40061ca849bb8fb778efc6c307c2ae64ca0c157ed4e858204273d3113aac5a1",
+    "frontend/src/pages/projects/functions/FunctionsWorkspace.tsx": "cfb580a1e452c43c509563733402a2a1317a5f35fe97760efea613b2fa4753e2",
+    "frontend/src/pages/projects/functions/FunctionDetails.tsx": "01e3b763f89c190c73fb2661f82e9597ea6b146a9832b96692eb381f65698f5f",
+    "frontend/src/pages/projects/functions/FunctionsProjectSettings.tsx": "2c62ffa92f116d8ea31dc8cee1cdf6582e728d5bc8f45e020d02a8a347c02ae4"
+  },
+  "findings": [
+    "D40501",
+    "D40502"
+  ],
+  "execution": "NOT RUN"
+}

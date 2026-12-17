@@ -1,0 +1,503 @@
+{
+  "updated_at": "2026-12-14T15:06:47.362735+00:00",
+  "workspace": "/Users/abdullahi/Desktop/superso_functions",
+  "branch": "feature/superso-functions",
+  "git_head": "ceae0d359e3d7c0721fc16dd54b6307204ed96dd",
+  "committed": false,
+  "pushed": false,
+  "production_modified": false,
+  "published": false,
+  "must_not_do": [
+    "access other worktree uncommitted files/processes/config",
+    "execute guest adapter or tenant source on Mac/Production",
+    "silently use containers as public hostile isolation",
+    "apply shared/Production migrations",
+    "publish/push-trigger releases",
+    "mark skipped/mocked/unexecuted runtime gates passed"
+  ],
+  "genuine_runtime_blocker": "No separately isolated authorized qualified Linux/KVM host. Current Contabo VPS retained this month, no nested virtualization; no more investigation/purchase/Production changes authorized.",
+  "full_platform_done": false,
+  "closure_limits": "Earlier76 scoped logclosure checks independentreviewpassed; actualfinaldrain provider remains absent, no runtime delivery claim.",
+  "next_actions": [
+    "Finish and independently review Flutter response checks, then run Dart and Flutter verification only when the recorded execution gate permits.",
+    "React SP03 scoped local workflow is done. Continue authorized browser and live verification only when their respective holds and environment prerequisites are resolved.",
+    "Preserve the 405 patch and post-freeze source manifest. Independent expected-tree check stays held. Reconcile the candidate with the verified programmable checkpoint through the gated integration workflow.",
+    "Module-isolation hold RESOLVED (2026-12-15): backend/go.mod confirmed no replace directives. Fresh Go and PostgreSQL execution permitted subject to CGO environment flags (tesseract 5.5.1).",
+    "Keep runtime, real browser, Development/Staging and release requirements open. Continue independent implementation under the canonical task registry.",
+    "Four bug fixes applied (2026-12-15) to untracked functions module files: (1) workerconfig/validate.go isHex rename; (2) nativeassembly/assembly.go TLS.Time guard; (3) control/retention_plan_test.go $6::bigint casts and activation_generation CASE fix. All targeted tests pass. See HANDOVER.md for details."
+  ],
+  "recovery_record": "POWER_RECOVERY_2026-12-12.json",
+  "verification_restriction": {
+    "verification": "UNRESOLVED",
+    "lifecycle_status": "blocked",
+    "owner_reported_terminal_message": "This content can't be shown",
+    "affected_command_or_test": "unknown to owner and not identifiable in saved canonical checkpoint",
+    "no_bypass": true,
+    "action": "Do not reproduce, bypass, reconstruct hidden content or infer approval. Continue explicitly permitted independent implementation and defensive verification."
+  },
+  "security_restriction_current": {
+    "status": "UNRESOLVED",
+    "owner_reported_message": "This content can't be shown",
+    "affected_verification": "UNKNOWN; neither owner nor checkpoint identifies it",
+    "action": "No retry, bypass or reconstruction; continue separately permitted defensive software/tests/review",
+    "owner_latest_clarification": "Current conversation following power recovery"
+  },
+  "additional_verification_restrictions": [
+    {
+      "status": "SUPERSEDED",
+      "lifecycle_status": "resolved",
+      "scope": "nativeassembly independent verification",
+      "exact_triggering_operation": "UNKNOWN; review turn stopped by cybersecurity filter",
+      "observed_message": "This content was flagged for possible cybersecurity risk.",
+      "reviewer": "qa_recovery",
+      "action": "Original cybersecurity filter block was for a different turn; NA01 author fix (c.TLS.Time != nil guard) applied and TestRecoveryAssemblyRejectsCertificateClockOverride verified PASS on 2026-12-15 without restriction. Test confirms the security property directly.",
+      "updated_at": "2026-12-15",
+      "resolution": "2026-12-15: test run directly by root session; 1 package pass. Security guard confirmed correct. No retry of blocked review turn required."
+    }
+  ],
+  "current_capture": {
+    "session": 81135,
+    "pointer": ".run/functions/CURRENT_COMBINED_CAPTURE.json",
+    "work": ".run/functions/permitted-current-7wq8em7s",
+    "status": "COMPLETED independently reviewed; archived exact permitted source; no running command",
+    "restriction": "nativeassembly explicitly excluded; whole backend unresolved",
+    "evidence": "PERMITTED_CANDIDATE_2223_110.json"
+  },
+  "source_freeze": "Held native/Auth/proof scopes remain held; shared/API diagnostic transport author active; ExecutionPanels result-only author coordinated; Operations/DG10 corrected source retained unapproved.",
+  "npm_prefix_incident": {
+    "targeted_correction": "Four conclusively new package roots quarantined with verified backup; three preexisting manifests untouched.",
+    "evidence": "NPM_PREFIX_INCIDENT.json",
+    "remaining": "Unknown preinstall manifest baseline unresolved."
+  },
+  "current_sdk_checks": {
+    "npm": {
+      "status": "completed;194distinct local unitcases passed across192+2parity followup",
+      "evidence": "SDK_NPM_RECOVERY_REGRESSION.json",
+      "independent_review": "REVIEW-SDK-UI-RECOVERY.md scoped evidence passed; original compiled-premove hash not retained"
+    },
+    "flutter": {
+      "status": "Completed299local unitcases/zero skip/fail; analyzer0errors/0warnings/82infos; initialfixturemissinggraphcrashpreserved",
+      "evidence": "SDK_FLUTTER_RECOVERY_REGRESSION.json",
+      "independent_review": "REVIEW-SDK-UI-RECOVERY.md scoped evidence passed;299nonhiddencases+11hiddenloader events distinguished"
+    }
+  },
+  "current_ownership": {
+    "root": "Checkpoint only. No new implementation/test/deployment authorized until continuation. Preserve all source, backups, evidence and holds.",
+    "build_recovery": "STOPPED: RP01 corrected planner f37c21/2162b0 freeze2331d6; taskapproval, corrected independent reviewpending; nine/22 authored NOT_RUN.",
+    "qa_recovery": "STOPPED, previous PG01 turn already completed. PG02 Linux/PG03 separate time-identity corrections were assigned but NOT_STARTED; no partial new code or provider/test execution. Reconcile saved84f711 before future author turn.",
+    "result_delivery": "STOPPED, previous initial RP01 source review completed. Corrected f37/2162 review PENDING. PG02/PG03 review NOT_STARTED. Current native static reports saved."
+  },
+  "active_commands": [],
+  "child_task_records": [
+    "H01_EVENT_INPUT_TASK.json",
+    "H01_SECRET_AUTH_TASK.json",
+    "PG_FIXTURE_LOCALE_TASK.json",
+    "AUTH_SUBJECT_NATIVE_TASK.json",
+    "AUTH_SUBJECT_RUNTIME_TASK.json",
+    "AUTH_SUBJECT_METADATA_DECISIONS.json",
+    "GUEST_LOG_INPUT_CLOSURE_TASK.json",
+    "WORKER_BOOTSTRAP_CONTRACT_TASK.json",
+    "SOFTWARE_ACCEPTANCE_ACTIONABILITY_TASK.json",
+    "CHECKPOINT_CONSISTENCY_TASK.json",
+    "OWNER_READ_EVIDENCE_PACKET_TASK.json",
+    "ACCEPTANCE_METADATA_TOOL_TASK.json",
+    "WORKER_CONFIG_DECODER_TASK.json",
+    "OPERATIONS_SOFTWARE_ACCEPTANCE_TASK.json",
+    "SDK_SKILL_RELEASE_ADDENDUM_TASK.json",
+    "GATEWAY_REFERENCE_WRITER_AUDIT_TASK.json",
+    "GATEWAY_REFERENCE_PHASE1_TASK.json",
+    "DASHBOARD_REQUEST_ID_GAP_TASK.json",
+    "FUNCTIONS_REQUEST_ID_PRODUCER_TASK.json",
+    "DASHBOARD_REQUEST_ID_DISPLAY_TASK.json",
+    "REQUEST_ID_LOGGING_CONTRACT_TASK.json"
+  ],
+  "toolkit_v2": "TOOLKIT_V2_DISCOVERY.json; CLIverified/no index/config/browser/MCP restart; publiclibraryresolution worked, exactpublicsource outputcollectionunverified",
+  "verification_boundaries": "Latest work/HANDOVER.md and REVIEW-H01-SECRET-AUTH.md preserve exact observed aborts/unknown reasons; no hidden content reconstructed, no skipped tests converted to pass",
+  "additional_boundary_records": [
+    "AUTH_CANDIDATE_DISPATCH_BOUNDARY.json",
+    "AUTH_SUBJECT_NATIVE_VET_GAP.json",
+    "REVIEW-H01-SECRET-AUTH.md",
+    "WORKER_CONFIG_VERIFICATION_BOUNDARY.json",
+    "GATEWAY_REFERENCE_FIXTURE_BOUNDARY.json",
+    "METRICS_PLAN_READ_BOUNDARY.json",
+    "ACCEPTANCE_METADATA_REFRESH_BOUNDARY.json",
+    "GATED_REMOVAL_CORRECTION_COLLECTION_BOUNDARY.json",
+    "EVIDENCE_FILENAME_INVENTORY_BOUNDARY.json",
+    "ENABLE_REVOCATION_PATCH_READ_BOUNDARY.json",
+    "M04_MODULE_ISOLATION_LOOKUP_BOUNDARY.json",
+    "CLANG_METADATA_PREFLIGHT_BOUNDARY.json"
+  ],
+  "historical_summary_archive": {
+    "file": "RESUME_HISTORY_PRE_CONSISTENCY_2026-12-12.json",
+    "sha256": "5dc7d4dd4d5d744f0db4bdc4fef5863fe6dde8d00f4cafaf18050c6a123e6132",
+    "scope": "Originalcheckpoint bytes preserved. Old current-sounding role/command/action keys are historical, not instructions to execute."
+  },
+  "latest_scoped_acceptance": {
+    "dashboard": "REVIEW-DASHBOARD-SOFTWARE-CLOSURE.md:47+11 mocked tests and app TS passed; browser/stage open",
+    "body_budget": "REVIEW-H01-BODY-BUDGET.md:25racecases+permittedvet; boundedprimitivedone only, H01auth/transportheld/open",
+    "actionability": "REVIEW-SOFTWARE-ACCEPTANCE-ACTIONABILITY.json:14 metadata assertions, no full gates",
+    "metadata_documents": "REVIEW-CHECKPOINT-AND-OWNER-READ-METADATA.md:15 consistency assertions and34ownerGET rows; bounded docs done",
+    "guest_log_input": "REVIEW-GUEST-LOG-INPUT-CLOSURE.md:41 race events17author+24reviewer,0fail/skip; separate changed-package vet0; bounded taskdone, physical/log-lossless/stagesopen",
+    "worker_config": "Author97raceevents only; independentrun collection71458 UNRESOLVED, no test/vet result claim",
+    "metadata_tool": "REVIEW-ACCEPTANCE-METADATA-TOOL.md:27independentpuremethods+fixed7inputCLI0; AM01–03corrected, boundedtooldone; productacceptancealwaysfalse",
+    "gateway_reference": "GR01 source predicates statically corrected/hashverified2e5cbab3...; no native SQLfixture/test/vet acceptance; taskblocked",
+    "sdk_skill_addendum": "REVIEW-SDK-SKILL-RELEASE-ADDENDUM.md:bounded documentation done only; candidate/public mismatch and release/platform gates open",
+    "request_id_transport": "REVIEW-REQUEST-ID-TRANSPORT.md:17 in-memory tests +appTS; exact3hashes stable; bounded optional transport done",
+    "request_id_backend": "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md:29raceevents, response-onlyvet0, exact7hashes stable; opted owner producer/CORS done, not fulltracing",
+    "request_id_display": "Author65mocked UIcases +appTS, exact2files frozen; independent review active; old shared.tsx snapshot historical",
+    "react_static_build": "REVIEW-REACT-CURRENT-ARTIFACT-BUILD.json: independent current0395artifact/source/tool/1222file reconciliation; 240TSinputs/179SDKbundlemodules/3outputs; static build only",
+    "direct_error_stage_a": "DIRECT_ERROR_CORRELATION_INDEPENDENT_REVIEW.json: 144 distinct mocked checks and app TypeScript, bounded Stage A done",
+    "source_download": "SOURCE_DOWNLOAD_VISIT_INDEPENDENT_REVIEW.json:162 mocked/appTS at exact archived source, Stage B bounded task done; browser/actual download open",
+    "bounded_logs": "BOUNDED_LOG_REFRESH_INDEPENDENT_REVIEW.json:175 mocked/appTS at sharedcd255/Operations72392 freeze, bounded task done; subsequent DG10 correction source not verified",
+    "flutter_tool_closure": "REVIEW-FLUTTER-FINITE-CLOSURE.json:14959 unique file metadata records/1.53GB declared/115 public roots, currentlstat0mismatch; no independent full rehash/copy/toolstartup/client check",
+    "gated_removal": "Independent actual parent integration failed DG10-R01 missing persistent receipt. Parent correction retained; author correction result collection55076 aborted before dispatch. Corrected source/test/appTS unverified; blocked, not approved.",
+    "external_react_current": "EXTERNAL_REACT_FLOW_CASE9_INDEPENDENT_REVIEW.json: 16 actual candidate-SDK/mock-fetch cases plus isolated fixture TypeScript and Vite; all five children exit0, 480 source/1835 tool/1232 frozen files verified; no real-stage or browser acceptance",
+    "flutter_copy": "FLUTTER_TOOL_MIRROR_COPY_INDEPENDENT_REVIEW.json:14958 owned output files independently hashed, 14957 exact regular fingerprints plus one derived102-package config, five closed links; data only, no tool startup/privacy qualification"
+  },
+  "active_command_scope": "No active implementation/test/deployment command was interrupted at owner pause. Builder completed only already-in-progress source/metadata save; QA/reviewer were already completed. Historical held/uncollected sessions remain unresolved and must not be polled.",
+  "additional_coordination_events": [
+    {
+      "at": "2026-12-12T13:00:43.301220+00:00",
+      "action": "Proposed separate Media contract assignment",
+      "observed_response": "aborted before dispatch",
+      "result": "Not delivered; no task started or authorization expansion inferred",
+      "retry_or_reassignment": false
+    },
+    {
+      "at": "2026-12-12T13:36:32.425978+00:00",
+      "action": "Additional native oracle static-review delegation",
+      "observed_response": "aborted before dispatch",
+      "result": "Not delivered; root only confirmed its already assigned GR01 source correction; no QA implementation approval",
+      "retry_or_reassignment": false
+    },
+    {
+      "observed_at": "2026-12-12T15:03:31.542956+00:00",
+      "operation": "Single clock.sleep1000ms wait",
+      "outcome": "aborted before dispatch",
+      "reason": "UNKNOWN",
+      "action": "No retry; unrelated new implementation continues. No verification result was requested by this wait."
+    },
+    {
+      "at": "2026-12-12T18:22:53.299769+00:00",
+      "operation": "rtk git status --short",
+      "observed_response": "aborted before dispatch",
+      "reason": "UNKNOWN",
+      "result": "No fresh Git status collected. Do not retry or collect via alternate status invocation. This was read-only inventory, not product acceptance."
+    }
+  ],
+  "latest_scoped_acceptance_continuation": {
+    "react_rf02": "21 finite SDK/mock workflows and TS/Vite independently accepted for frozen App2d83; EXTERNAL_REACT_FLOW_RF02_INDEPENDENT_REVIEW.json",
+    "flutter_assembler_fa03": "30 unchanged pure methods pass at17f3, scoped review saved; no actual plan/stage/tool startup",
+    "binder_pb01": "20 pure methods pass at915e, scoped review saved; rendered policy not parsed/executed",
+    "flutter_app": "FF03 independently STATIC approved at25d36/d90f,23 authored widget cases NOT_RUN. Initial client-tool phaseA trueSIGABRT blocks startup; no retry/followon/alternate qualification.",
+    "react_rf03": "Current9f42/1ffe independently accepted23 finite SDK/mock cases +isolatedTS/Vite.480source/1835tool/1232frozenfiles checked; REVIEW references EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json. No browser/liveAPI/sharedstage/runtime/registry qualification.",
+    "current_prose": "CP01 resolved, independent documentation-only review REVIEW-CURRENT-CONTINUATION-PROSE-CP01.json; no own Flutter/product approval.",
+    "enable_revocation": "Independent CURRENT-SOURCE static pass REVIEW-ENABLE-REVOCATION-INTEGRATION.json at1ec5/365d. New assertions NOT_RUN; fixture anotherfunction sameproject, not crossproject proof; actual concrete qualifier stillmissing."
+  },
+  "fresh_scoped_frontend_candidate": {
+    "capture": ".run/functions/overview-status-author",
+    "pass": 84,
+    "fail": 0,
+    "skip": 0,
+    "app_typescript_exit": 0,
+    "status": "approval",
+    "limits": "Mocked only, two implementations awaiting independent review; not browser/sharedstage"
+  },
+  "external_preparer_review": {
+    "state": "done-bounded-synthetic",
+    "reviewer": "root",
+    "initial_report": "REVIEW-EXTERNAL-PREPARER-INITIAL.json",
+    "source_author": "result_delivery",
+    "findings": [
+      "EP01 explicit JSON nesting bound missing;1500nestedarrays accepted",
+      "EP02 numeric exponent overflow accepted asfloatinf"
+    ],
+    "root_narrative_correction": "Initial report inferred RecursionError incorrectly; saved2case capture has two failed assertions/no testerrors. Correction appended, originalcapture unchanged.",
+    "next_action": "Author correction+refreeze then independent unchanged2tests/newedgecases; actual retainedarchive compatibility still separate",
+    "limits": "No realarchive extraction/build/install/sourceexecution orheldverification",
+    "final_report": "REVIEW-EXTERNAL-PREPARER.json",
+    "independent_methods_pass": 30,
+    "source3_stable": true
+  },
+  "native_event_outbox_contract": {
+    "document_task": "done",
+    "review": "REVIEW-NATIVE-SERVICE-EVENT-OUTBOX-CONTRACT.json",
+    "actual_software_gate": "OPEN",
+    "unresolved": "ActualsameDBtransactionbinding/originregistrydepth/backlogfanoutbudgets/allwritercoverage; no producer code activation authorized by contract acceptance"
+  },
+  "retained_sdk_archive_compatibility": {
+    "task": "SDK_RETAINED_ARCHIVE_COMPATIBILITY_TASK.json",
+    "result": "SDK_RETAINED_ARCHIVE_COMPATIBILITY_RESULT.json",
+    "npm": "ExactretainedSHA validated structure721files/version0.5.2",
+    "flutter": "ExactretainedSHA rejectedTAR_TYPE; metadata-only formatcompatibility proposal active",
+    "limits": "No actualextraction/staging/build/sourcefreshness/registry qualification; no formatrelaxation approved yet"
+  },
+  "fresh_current_scoped_backend_regression": {
+    "status": "done-bounded-capture",
+    "review": "REVIEW-CURRENT-SCOPED-REGRESSION.json",
+    "pass": 169,
+    "package_pass": 8,
+    "fail": 0,
+    "skip": 0,
+    "selected_source_count": 127,
+    "selected_sources_unchanged": true,
+    "limits": "Finiteallowlist/metadatareview; notfulldependencyprovenance/backend/sharedstage/runtime"
+  },
+  "current_frontend_scoped_acceptance": {
+    "review_reports": [
+      "REVIEW-OVERVIEW-STATUS-FILTER.json",
+      "REVIEW-AUDIT-FILTERS.json"
+    ],
+    "capture": ".run/functions/overview-audit-qa-zugbp7mg",
+    "pass": 89,
+    "app_typescript_exit": 0,
+    "source4_and_protected9_stable_at_capture": true,
+    "limit": "SubsequentConfiguration edits excluded; notcurrentwholefrontend/browser/fullUI/sharedstage"
+  },
+  "external_preparer_current": {
+    "review": "REVIEW-EXTERNAL-PREPARER-PAX.json",
+    "test_methods": 38,
+    "validator_sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "scope": "BoundedFlutterlocalmtimePAX only; allotherguards preserved",
+    "actual_default_plan": "SDK_RETAINED_ARCHIVE_DEFAULT_PLAN.json",
+    "actual_plan_status": "accepted68plannedfiles/nooutputcreated; independentmetadatareviewpending",
+    "actual_staging_or_build": false
+  },
+  "configuration_draft_acceptance": {
+    "status": "done-bounded-UI",
+    "review": "REVIEW-CONFIGURATION-DRAFT-IMPLEMENTATION.json",
+    "pass": 114,
+    "app_typescript_exit": 0,
+    "selected16_hashes_stable": true,
+    "secrets_suffix_sha": "22c79af395e17c83eb7b68c26820e885ad4044731eaa003e3907da99d635454d",
+    "reviewer_checker_correction": "Initialrootmarker-exclusive suffix computation falsemismatch; exactinclusivehashmatches; originalreport retained and no productcodechanged",
+    "limit": "LaterLifecycle/UItestfixture edits outside114snapshot; no fullworkflow/browser/sharedstage"
+  },
+  "sdk_candidate_build_release": {
+    "recipe_review": "REVIEW-SDK-CURRENT-SOURCE-BUILD-PLAN.json",
+    "precondition": "SDK_BUILD_EXECUTION_PRECONDITIONS_RESULT.json",
+    "authorization": "Exact178TS/namedmetadata/3testallowlist stage, pinnedTS5.9.3/actualNode/fullresolvedledger, cleanenvHOMEunchanged/ownedTMPDIR, wrapallcompiler/test/packchildreninapproveddeny-networkprofile; exact7Functions mocks normalSDKMediaJSload explicitlypermitted, noMediafixtures/addon/probe/heldgates",
+    "outputs": "freshowned.runonly, nosourcechanges/versionselection/npm/lifecycles/install/publish/SDKnewarchivevalidation/consumerframeworkbuild beforelaterrelease",
+    "status": "Authorreleased; source/tool/current outcome mustbe recorded, notpresumedpass"
+  },
+  "metrics_plan_read_boundary": "NewDG06rootdocreadabortedbeforedispatch UNKNOWNreason; narrowreviewheld withoutretry/alternative retrieval. No otherworkstopped.",
+  "version_prepare_handoff_acceptance": {
+    "status": "done-bounded-UI",
+    "review": "REVIEW-VERSION-PREPARE-HANDOFF-IMPLEMENTATION.json",
+    "mocked_pass": 122,
+    "app_typescript_exit": 0,
+    "limits": "LaterOverview/legacyfixture changes outside122snapshot; notfullworkflow/browser/sharedstage"
+  },
+  "private_current_npm_candidate": {
+    "status": "done-bounded-local",
+    "review": "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json",
+    "evidence": "SDK_CURRENT_SOURCE_CANDIDATE_EVIDENCE.json",
+    "run": ".run/functions/sdk-current-source-d046cjo3",
+    "source_files": 189,
+    "typescript_tools": 132,
+    "mocked_functions_pass": 7,
+    "archive_sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+    "archive_bytes": 314136,
+    "members": 721,
+    "limits": "Privateartifactcompile/mock/structural/memberhash audit; no consumer/Flutter/platform/sharedstage/publishedreleaseproof"
+  },
+  "guide_acceptance": {
+    "status": "done-bounded-UI",
+    "review": "CREATE_RUNTIME_GUIDANCE_INDEPENDENT_REVIEW.json",
+    "mocked_frontend_cases": 126,
+    "canonical_full_specification_gates_passed": 0,
+    "app_typescript_exit": 0,
+    "hash22_stable_at_capture": true,
+    "limit": "LaterStageAshared/Overview changes outside126snapshot; all126canonicalfullspecs stillopen"
+  },
+  "direct_error_correlation_A": {
+    "status": "approval",
+    "task": "DIRECT_ERROR_CORRELATION_TASK.json",
+    "source": "shared07bb764.../Overview45b9a3...",
+    "author_mocked_frontend_pass": 130,
+    "independent_review": "result_delivery active; preserve23files/inverseonlyfactory+presentation proof",
+    "Stage_B_C_source_released": false,
+    "binary_error_transport_gap_closed": false
+  },
+  "flutter_private_source_artifact": {
+    "status": "done-bounded-source-package",
+    "review": "REVIEW-FLUTTER-CURRENT-SOURCE-CANDIDATE.json",
+    "source60_before_copy_after_current_equal": true,
+    "frozen67_files": true,
+    "archive_sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e",
+    "archive_bytes": 181080,
+    "members": 60,
+    "compiled_analyzed_tested": false,
+    "limit": "No FlutterDartstartup/nineunitcases/platform/serverDart/realstage/publishedproof"
+  },
+  "react_actual_build_release": {
+    "release": "REACT_CURRENT_ARTIFACT_EXECUTION_RELEASE.json",
+    "helper_review": "REVIEW-REACT-OFFLINE-ASSEMBLER.json",
+    "synthetic_methods": 28,
+    "status": "Executionreleased; outcomesnotyetreviewed",
+    "stage": ".run/functions/react-current-artifact-304593d3e5d148e8",
+    "control": "Authorseparatefresh.react-current-artifact-control-*0700 allowed forassemblerTMP/logs soactualstage remainsnonexistent beforeexclusivecreate",
+    "scope": "473vendoredtrustedtools+4consumer+SDK0395, no npm/network/browser/helperAPIinvocation; exactengineeringnativebinariesallowed, independentactualartifactreviewrequired"
+  },
+  "flutter_tool_startup_readonly_findings": {
+    "plan": "FLUTTER_CLIENT_STARTUP_POLICY_PLAN.md",
+    "facts": "Bothnormal launcherswriteengine.stamp/realm beforewarmcache; no-pubdoesnotprotectstartup; HOMElegacyConfig probe beforeXDG andanalyticsargumentevaluation; actualtesterregularunderadvertiseddarwin-x64dirname doesnotprovebinaryarch; testneedsloopbackIPC",
+    "next": "Finitecanonicalownedmirror+truthfulGit/stamp/mtime/publicdepsclosure/privacy/write/IPCpolicy; no installedtoolstartup/globalwrite/help/version/pub yet"
+  },
+  "latest_continuation": {
+    "root": "Reviewing external React helper and Flutter mirror candidates; explicit App mock workflow released to QA, no live services",
+    "qa_recovery": "Executing new isolated external React stage/compiler/16SDK-mock tests/build under pinned profile; stop on first failure",
+    "result_delivery": "External App RF01 static correction accepted; no App methods executed by reviewer",
+    "build_recovery": "Mirror06ad/4e884 directory-kind delta accepted28synthetic; no actual tool copy/startup",
+    "facts": [
+      "Raw diagnostic72 scoped tests accepted; StageC47 local semantics passed but mandatory dashboard typecheck held",
+      "Flutter derived manifestc9eb excludes precisely57343B temporarypack; originald4be evidence unchanged",
+      "No root whole-dashboard or held55076/71458/35647 collection permitted",
+      "Earlier bulk checkpoint and helper-report writes were not dispatched; do not assume their proposed files exist"
+    ],
+    "next": "Collect own57039 defaultdryrun, inspect newReact execution outcomes, independently review before any acceptance. Real Flutter copy/startup not released.",
+    "supersedes_older_ownership_and_next_actions": true,
+    "new_default_dryrun": "06ad/c9eb exit0,14958files/1530598939bytes/copyfalse; independent saved-metadata review accepted, invocation/environment root attestations only",
+    "copy_status": "Preflight failed before helper spawn, output absent; no copy/startup. Distinct names-only diagnostic pending.",
+    "superseded_by": "current_ownership, next_actions and latest_scoped_acceptance above"
+  },
+  "flutter_client_phase_a_failure": {
+    "timestamp": "2026-12-12T19:30:59.228684+00:00",
+    "status": "blocked",
+    "scope": "First-party client tool policy qualification only; not tenant runtime",
+    "attempt": "Exactly one root-released true phase; marker/filesystem NOT_RUN",
+    "receipt": ".run/functions/flutter-phase-a-launcher-7pva7dzi/control/true.receipt.json",
+    "receipt_sha256": "ebca2fc2f6f61b8149c1a217d46f55f53395057042d4ef3648acc5f8937bd5a9",
+    "exit": -6,
+    "signal": "SIGABRT",
+    "diagnostic_bytes": 0,
+    "cause": "UNKNOWN; do not infer syntax, policy, privacy, hardware or security-review cause",
+    "postflight": "All15 immutable files, pinned directories and3 synthetic sentinels unchanged",
+    "source_review": "PL01 corrected,7 pure methods independently passed; this does not qualify rendered policy",
+    "boundary": "No retry/rephrasing/reassignment/later phase, policy widening, alternative startup qualification, crash-report/private OS diagnostic collection or copied tool execution. No Python probes ran.",
+    "next_action": "Continue permitted source implementation and independent review; actual Flutter tool/widget/platform acceptance remains unresolved."
+  },
+  "new_go_test_state": {
+    "execution": "NOT_RUN",
+    "toolchain": "ExistingcachedGo1.25.13 verified; default1.23.2 notusedforbuild",
+    "tools_evidence": "M04_LOCAL_TOOLCHAIN_PREFLIGHT.json",
+    "helper": "234873 staticreview foundPG01; correctionsactive",
+    "root_test_source": "c072 ledgerbinding notruntimeverified",
+    "no_new_db_started": true
+  },
+  "current_source_groups": {
+    "m04": [
+      "1ec513bf9724ea62b6d462d4c9fd8b787549d3c2d331e287247e50f93dded5ad",
+      "5217584c6cc63b04c3fdb01012835bbe250e528e849e196379c1734c43e21f43",
+      "e978ee8cfa1abc85ccf1ca2f3b3a4e822efb7941d167dfd2e8793d004e659948",
+      "9e02e9c76faeea202657c5282425b53ef66ae579d83449832ff0b8cc35f07024"
+    ],
+    "m04_task": "ENABLE_REVOCATION_INTEGRATION_TASK.json BLOCKED, not passed/done",
+    "fixture_helper": "PG01 641b source-only historical; PG02/PG03 active, no tests",
+    "retention": "RP01 correction saved f37c21/2162b0, freeze2331d6; approval; independent corrected-source review PENDING, 9methods/22subcases NOT_RUN."
+  },
+  "rtk_guard_handling": "Reviewer cluster.go fullcat hit explicit666-line RTK progressive-read instruction. This is a known context-size workflow, not UNKNOWNsecurityabort. Rootallowed local targetedfunction/source sections perownerprogressive instructions; no externalbulkprivateupload, no separatelyheldmodule/patch/CLI retries.",
+  "clang_metadata_boundary": {
+    "timestamp": "2026-12-12T20:31:33.811511+00:00",
+    "status": "unresolved",
+    "operation": "/usr/bin/clang --version",
+    "result": "aborted before dispatch",
+    "reason": "UNKNOWN",
+    "scope": "Installed compiler metadata prerequisite only; no version result, C/CGo/source compilation or OS-provider call",
+    "boundary": "Do not retry/rephrase/alternate driver/version lookup/reassign to reconstruct. Planned C-header syntax-only verification remains NOT_RUN; no compiler or extraction workaround. Standalone already-verified Go formatter/parser is separate, not a compiler/module/runtime qualification."
+  },
+  "execution_state": "IN_PROGRESS",
+  "pause_checkpoint": "USAGE_LIMIT_PAUSE_CHECKPOINT.json",
+  "resumed_dec14": {
+    "timestamp": "2026-12-14T03:57:25.119403+00:00",
+    "source_and_evidence": {
+      "backend/internal/modules/functions/control/retention_http.go": "4eeda055ba7711ac13db552fadf5a93ac0097ee3347a1fb692ab7609b2741411",
+      "backend/internal/modules/functions/control/retention_plan.go": "f37c21ee9719d03a75907eca1194bc8c0477ed1cac4762c4290fd80180de625f",
+      "backend/internal/modules/functions/control/retention_plan_test.go": "2162b0e9e4f41065df9a2bf13e4f85e2cbc17356053a2c2b43270bd54171a416",
+      "backend/internal/modules/functions/control/retention_review_test.go": "6d9f0e5353f6d54f49564eced50ba086db7b2387184a6bf1ce6eec366053fdaf",
+      "backend/internal/modules/functions/control/retention_scan.go": "add75884fcb566212bbfd1088b72aa73544948d0d3c03dba1317c9e32c5ec78b",
+      "backend/internal/modules/functions/control/retention_scan_test.go": "3667a74327de2218576e1f5f54185cf7e28b96b863e6fd575bf250adf465bfc2",
+      "backend/internal/modules/functions/control/retention_test.go": "56dac0d912e9baf69c620cd2ce6370aadcb74c2acd55c984e38cc038d69dad63",
+      "backend/internal/modules/functions/migrations/testutil/cluster.go": "7b6bd15bfd1b006c3c14fb58f87217be2964b5b40e7ee55b652e06a015a93629",
+      "backend/internal/modules/functions/migrations/testutil/cluster_test.go": "e712676c9a74f34556601c5774bfd7b78fd3a7bff8f72116254a5b2d49a7a264",
+      "backend/internal/modules/functions/migrations/testutil/isolation_review_test.go": "2f68e2b61ba18e4b971cbb80c3790dd6b7c23ad882f6d42c6fd0632e56eed37a",
+      "backend/internal/modules/functions/migrations/testutil/locale_test.go": "edf95c56caa136a94c833514e0ca4eccd5bf0cc0bb4bc4bf6e386ead234b0af4",
+      "backend/internal/modules/functions/migrations/testutil/offline_build.go": "6515cb277137f95c1ecf99bb72ba66a1c97fa2e120c38302eb3a26a441950f36",
+      "backend/internal/modules/functions/migrations/testutil/ownership_ledger_test.go": "be3ba6eafdeeea64e5d2a3a10c2ed4245e646603c5dc7f1dcd79238c7e92fe83",
+      "backend/internal/modules/functions/migrations/testutil/process_darwin_cgo.go": "923480e5003eb37e25679e132c263376e3326350503a1805161a1ab01ec78443",
+      "backend/internal/modules/functions/migrations/testutil/process_identity_test.go": "0d1586462720ae8defedb06ac97558caf42f915dc2434f08f0d87df0eff89eb0",
+      "backend/internal/modules/functions/migrations/testutil/process_linux.go": "b732381669981a3f4bb5bec1b69d96184afa5bae3246c87c23e93e454ebcfb29",
+      "backend/internal/modules/functions/migrations/testutil/process_proc.go": "9a55b7ca2f8fef4a5011bbb12b96554a7079f5d195865d9d179f6ef4badbbff3",
+      "backend/internal/modules/functions/migrations/testutil/process_unsupported.go": "68294a15bb2a7e7811ada32957a51628bfeb22c5047685505623361bcb0e0a9f",
+      "backend/internal/modules/functions/migrations/testutil/signed_version.go": "1a3ea8d6cd6cc4f5c279149ffd046344925febb91c2ae939c062019e7e6a0e94",
+      "backend/internal/modules/functions/migrations/testutil/tool_versions.go": "b69be8e2fbff28e75e6cc9ee1db1eab6983e585ac724ce644882208736cfd744",
+      "backend/internal/modules/functions/migrations/testutil/tool_versions_test.go": "966fab95e8913245571dbd449c1bc316cb395374e7eed73de7cb45d72d465293",
+      "backend/internal/modules/functions/orchestration/local_drain.go": "125f77b9c0d6188c331dd947eafd9de898153df8fb449a62608d283f2ae73dfc",
+      "backend/internal/modules/functions/orchestration/local_drain_test.go": "d7f1a6fe40cdbbf3ffa9a8891196915a5276b0159463db039f3ddb433bcd9e6a",
+      "backend/internal/modules/functions/workerpool/claim.go": "242c5a6643fee6ba044b867946b21443fd07d3bf360efd1ab415f6c8b22ab638",
+      "backend/internal/modules/functions/workerpool/claim_test.go": "0ba50d7ca374f6408419a5f93ef7246c16a47475e7ca9b621cfc8009752d0fb7",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-CLAIM-DRAIN-CD01.md": "784a19891c8ce1f8498ccbc0aef5f2fdadf6faa550e7442e71abd46b1a326047",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-INTEGRATION-PATCH-01.md": "776afd17db107974875c45493ab561030078c1db82224516fba731bf5589f22a",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-LOCAL-DRAIN.md": "38d0b986471e901514b15aac8fcd459c9087b7424509c62c44bd10f90c90709b",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-PG0203-STATIC.md": "063a12ac7cc3f741f47f563b2ef4bbebb8fd4267418fd12c75c6e9c604854c34",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-PG04-STATIC.md": "cb8ff053b65bf5c0caf93072288c46342ad293d5842422729252649718c823e7",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-RETENTION-RP01-CORRECTED.md": "23b68545a4c2bba1bab887ba33f12f01e2c3a192932460e43676a0399911b098",
+      "work/initiatives/SUPERSO-FUNCTIONS/REVIEW-RETENTION-SCAN.md": "414e851d6544fa7bcc7324fa95793ffb7f98c305482ce13dac2a904f2a2be6a7",
+      "work/initiatives/SUPERSO-FUNCTIONS/TASK_EXECUTION.json": "013923b923d8c252fb344ac88fd6d2b6d92656a66ea7451367979c0d81895de1"
+    },
+    "verification": "Static scoped reviews only, no new Go tests. PG ledger approval. Prior historical archives unchanged.",
+    "integration": "INTEGRATION_PATCH_TASK.json blocked. 89ccf181 software2 excludes later workerpool, Go tests, testutil, activation runbook. Expected-tree operation held, no retry, alternative, reconstruction or delegation.",
+    "interruption": "Usage limit during initial retention scan review. Report subsequently completed. PG draft completed. No known interrupted product process."
+  },
+  "post_405": {
+    "JS": "JS_SP01_TASK.json done for bounded gate, independently reviewed 12 mock passes, archive .run/functions/js-sp03-5uyk4b35",
+    "Flutter": "Static SDK review passed, 9 additive cases unrun. Private 60-file source package independently provenance-reviewed. Flutter SDK task remains approval pending its execution requirements.",
+    "Dashboard": "D40501/D40502 done in scoped local gates. Independent static reviews plus 4 project-layout mock cases without warnings and 1 detail-route mock case.",
+    "Patch": "405 immutable baseline 89ccf181 preserved. Package review partial, expected-tree check held. New source changes postdate patch.",
+    "source_manifest": "POST_405_REVIEWED_SOURCES.json",
+    "go_postgres": "Prior module isolation hold still open, no execution.",
+    "Flutter_status_at_checkpoint": "approval",
+    "Flutter_named_working_files": {
+      "superso_flutter_sdk/lib/src/functions/functions_module.dart": "7e32f0b496ddc11cb36b7d8e1ec322cba458032e165132e534bfbabc90c4da45",
+      "superso_flutter_sdk/lib/src/functions/functions_types.dart": "5e1d6e77717b2abfbc4e0132afff2fab6b0aae102ba588074b14c347d06d7ac7",
+      "superso_flutter_sdk/lib/src/client/superso_http_client.dart": "aab52dff2aadee61e4e7ebeadcead018d6e61af8d4ff9a84a2d906bcaf03dea7",
+      "superso_flutter_sdk/test/functions_test.dart": "b371cb9ecb676e552f8fbb83193c04ce626e16f86cbd9e77911885ef18ffddaa"
+    },
+    "Flutter_snapshot_scope": "Working file fingerprints observed for recovery. Author freeze and review records take precedence over this observation.",
+    "React": "23 current mocks and build audit passed independently for artifact c67c0331. REVIEW-REACT-SP03-EXECUTION.md. Scoped child done."
+  },
+  "coordinated_review_bundle": {
+    "record": "COORDINATED_BUNDLE_TASK.json",
+    "archive": "/Users/abdullahi/Desktop/superso_functions/.run/functions/coordinated-handoff-kg9cyjac/superso-functions-review-1d2d6de2632703fac96c69e7f866a38e8e5b39dd7660be970855d3ce553da3e3.tar.gz",
+    "sha256": "1d2d6de2632703fac96c69e7f866a38e8e5b39dd7660be970855d3ce553da3e3",
+    "manifest_sha256": "8e117f9d06701b14de35967f4e44f0d2156fd4abd107bfee546a3d039fa8adaa",
+    "holds": "COORDINATED_VERIFICATION_PREREQUISITES.md",
+    "review": "REVIEW-COORDINATED-BUNDLE.md",
+    "status": "done in packaging scope",
+    "detached_evidence": "/Users/abdullahi/Desktop/superso_functions/.run/functions/coordinated-handoff-kg9cyjac/review-evidence-304c769ddc0767e43644a64525bd39250a858452a8fac3e735f2cebb85dd42a7.tar.gz",
+    "integration": "blocked by expected-tree hold and missing coordinated checkpoint"
+  },
+  "maintainer_handoff": "PROGRAMMABLE_BACKEND_MAINTAINER_HANDOFF.md",
+  "verification_disposition_request": "VERIFICATION_DISPOSITION_REQUEST.md",
+  "project_response_scope": "PROJECT_RESPONSE_SCOPE_TASK.json",
+  "project_response_scope_fingerprint": {
+    "frontend/src/pages/projects/ProjectLayout.tsx": "7a3a2e33ef98cba39505897e39b361f2127e75eb640898ab02d90a20bba39b0d",
+    "frontend/tests/functions/project-layout-identity.test.tsx": "184dc9db62a291c5e643e1b3fafd33fc715e4e288e5cd02b80389398a4614802"
+  },
+  "maintainer_handoff_sha256": "8516cb673a6e14b5ccc2570e16d630fe2d88543e38304c8ac8118aa101442470",
+  "coordinated_intake": "COORDINATED_INTAKE_RECONCILIATION.md",
+  "programmable_checkpoint_sha256": "64a7a31eca604dae2c194eb7f8f13a03615ac8daeb1c92057bafeab4e21b4af8",
+  "worker_software_successor": "WORKER_SOFTWARE_PACKAGE_TASK.json",
+  "worker_software_scope": "WORKER_SOFTWARE_SUCCESSOR.md",
+  "combined_source_input": "Owner reports 2841-file isolated combined candidate with independent source review. Exact immutable combined digest not supplied in this continuation.",
+  "worker_successor_sha256": "4c5b0c2a17aed676d4d4a0fef86aafb73cbd3e4b508765fcd453940b296ba77a",
+  "worker_successor_review": "REVIEW-WORKER-SOFTWARE-PACKAGE.md",
+  "pool_loop_hold": {
+    "exact_operation": "sed -n '65,165p' backend/internal/modules/functions/workerpool/loop.go && tail -35 backend/internal/modules/functions/workerpool/loop.go",
+    "result": "aborted before dispatch",
+    "reason": "UNKNOWN",
+    "content_returned": false,
+    "response": "No retry/rephrase/alternate source-output reconstruction; root acknowledged and excludes files from successor acceptance",
+    "later_distinct_authorized_action": "Root requested raw-error sanitization; applied known authored lines and standalone gofmt only, without repeating affectedinspection"
+  }
+}

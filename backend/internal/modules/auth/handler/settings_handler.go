@@ -32,7 +32,7 @@ func (h *SettingsHandler) GetSettings(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	settings, err := h.svc.GetSettings(c.Context(), projectID, developerID)
+	settings, err := h.svc.GetSettings(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -69,7 +69,7 @@ func (h *SettingsHandler) UpdateSettings(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	settings, err := h.svc.UpdateSettings(c.Context(), projectID, developerID, &req)
+	settings, err := h.svc.UpdateSettings(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		// Structured, dev-safe diagnostic for the 500 case: identifies the
 		// project/admin/operation and the underlying error without ever

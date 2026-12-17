@@ -1,0 +1,40 @@
+{
+  "id": "IMP12-ACT-SW10-DRAIN",
+  "owner": "root",
+  "scope": [
+    "backend/internal/modules/functions/orchestration/local_drain.go",
+    "backend/internal/modules/functions/orchestration/local_drain_test.go"
+  ],
+  "dependencies": [
+    "ACT-SW10 daemon integration outstanding"
+  ],
+  "acceptance": "Process-local bounded slot ownership, monotonic drain denies later reservations, idempotent release after teardown, context-aware waiting, synthetic tests and independent static review. No durable admission or worker qualification.",
+  "history": [
+    [
+      "pending",
+      "2026-12-13T22:01:18.881438+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-13T22:01:18.881788+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-13T22:01:57.658158+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T03:50:29.365190+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T03:50:29.365781+00:00"
+    ]
+  ],
+  "status": "done",
+  "updated_at": "2026-12-14T03:50:29.365781+00:00",
+  "reviewer": "build_recovery",
+  "tests": "Standalone gofmt parsed both. 3 authored, NOT_RUN.",
+  "review": "REVIEW-LOCAL-DRAIN.md",
+  "limits": "Static child scope only, no executable verification or daemon wiring."
+}

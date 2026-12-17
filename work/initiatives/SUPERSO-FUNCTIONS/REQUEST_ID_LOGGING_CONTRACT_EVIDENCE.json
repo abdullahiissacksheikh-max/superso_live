@@ -1,0 +1,58 @@
+{
+  "task": "IMP12-REQUEST-ID-LOGGING-CONTRACT",
+  "status": "approval",
+  "updated_at": "2026-12-12T13:41:44.009208+00:00",
+  "scope": "New opt-in slog request-completion helper; main registration root-owned and pending independent review",
+  "actual_source_contracts": {
+    "backend/pkg/logger/logger.go": "Init(env) sets default slog logger: production JSON/info, other environments text/debug; no request logging API",
+    "backend/cmd/api/main.go": "logger.Init startup; global recover->alias->CORS; no installed Fiber request logger in inspected registration. Global ErrorHandler maps *fiber.Error.Code else500 and response.Error. Functions prefix NoStore registered before owner authentication; nested owner NoStore exists",
+    "backend/pkg/response/request_id.go": "RequestID(c) reads only private local UUID, returns empty absent/nil; EnsureRequestID opts in and ignores inbound header",
+    "backend/internal/modules/functions/control/http.go NoStore": "EnsureRequestID then Cache-Control:no-store then c.Next, no logging",
+    "installed Fiber v2.52.5 middleware/logger/logger.go": "Runs c.Next, invokes c.App().ErrorHandler on returned error before status emission; errorhandler failure sends500. Existing dependency inspected only; no install"
+  },
+  "proposal": {
+    "files": [
+      "NEW backend/pkg/logger/request.go",
+      "NEW backend/pkg/logger/request_test.go",
+      "backend/cmd/api/main.go single middleware registration"
+    ],
+    "composition": "Single new logger package helper reusing slog.Default; register once globally before recover. No second logging backend, no NoStore callback/logging edits. Emit only when response.RequestID is nonempty after downstream completion. Repeated NoStore only reuses private UUID, cannot emit duplicate records",
+    "fields": [
+      "Static message http_request_completed",
+      "request_id from response.RequestID only",
+      "final response status integer"
+    ],
+    "exclude": [
+      "Raw request/response headers",
+      "URI/path/query/body/host/config",
+      "Tokens/secrets/audit/execution IDs",
+      "Error strings/stack/payload data",
+      "High-cardinality metrics labels"
+    ],
+    "errors": "For opted-in returned errors, invoke actual current app.ErrorHandler exactly once, then log final response status and return nil. Non-opted-in requests return existing error unchanged. ErrorHandler failure needs explicit500 fallback matching installed Fiber semantics. Register outside recover so recovered panics return through finalization; no panic/stack data added to this log",
+    "test_seam": "In-memory Fiber app.Test and owned slog.NewJSONHandler bytes.Buffer; install helper with explicit *slog.Logger test dependency or direct handler private factory, avoiding global slog replacement/races. No listener/DB/provider. Cases success/coded error/returned fiber error/generic error/recovered panic/errorhandler failure, inbound spoof ignored, unopted request no record, repeated NoStore-like opt-ins exactly one record, concurrent distinct UUID/status, reused context no stale record, no URI/query/header/body canary exposure"
+  },
+  "limits": [
+    "Only new logger/request.go and request_test.go changed; no main/UI/backend producer7 edits",
+    "In-memory Fiber app.Test and private slog buffers only; no global slog replacement/listener/DB/network/provider action",
+    "Exact selected new tests with -vet=off only; no held checks retried",
+    "No log drain/retention/operations acceptance claim"
+  ],
+  "next_action": "Independent review of two frozen helper files; root owns single main.go registration outside recovery",
+  "source_sha256": {
+    "backend/pkg/logger/request.go": "bd873ca0b9b1bd4c41c478ee4ff011c1b760987b1143ea2ceeafb2e5d3ec5c74",
+    "backend/pkg/logger/request_test.go": "9fdb5e8e84367396b81ed863e1178a4e863571a9899cbd08e38a535a4b5797bd"
+  },
+  "verification": [
+    {
+      "command": "go test -race -vet=off ./pkg/logger -run '^TestRequestCompletion' -count=1 -json",
+      "capture": ".run/functions/request-id-logging-author/tests.jsonl",
+      "test_events": {
+        "pass": 10,
+        "fail": 0,
+        "skip": 0
+      },
+      "exit_code": 0
+    }
+  ]
+}

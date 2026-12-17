@@ -1,0 +1,21 @@
+# Include in an HTTPS server block. Define superso_media_origin as a trusted
+# API origin with room affinity. This example forwards every request for
+# lease revalidation. Disable provider URL logging and caching at every hop.
+location ~ ^/v1/media/leases/[A-Za-z0-9_-]+/(stream|segments/[0-9a-fA-F-]+)$ {
+    limit_except GET { deny all; }
+    access_log off;
+    # Route origin errors through the approved redacting log collector.
+    proxy_pass http://superso_media_origin;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header Authorization "";
+    proxy_set_header Cookie "";
+    proxy_set_header Referer "";
+    proxy_cache off;
+    proxy_buffering off;
+    proxy_read_timeout 20s;
+    proxy_redirect off;
+    proxy_hide_header Cache-Control;
+    add_header Cache-Control "private, no-store" always;
+    add_header Referrer-Policy "no-referrer" always;
+}

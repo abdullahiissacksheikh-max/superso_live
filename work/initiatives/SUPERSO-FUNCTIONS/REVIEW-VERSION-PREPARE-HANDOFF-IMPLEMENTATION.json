@@ -1,0 +1,61 @@
+{
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_PASS",
+  "task": "IMP09-VERSION-PREPARE-HANDOFF-IMPLEMENTATION",
+  "author_manifest": ".run/functions/version-prepare-handoff-author/frozen-source.json",
+  "source": {
+    "LifecyclePanels.tsx": "85e3f54858f6add4db9f71c6218ab688dd5f6c3708f0f1dfbd4b420b8d058703",
+    "version-prepare-handoff.test.tsx": "c658531cc9d22d6c6a67f42bc309e28d91df5a2fd2a5dea40e42bd743d906f03"
+  },
+  "reviewer_fixture": {
+    "path": "frontend/tests/functions/version-prepare-handoff-recovery-review.test.tsx",
+    "sha256": "59a24f13e595ceb82d43ce9dc8d8d5833eb86c727f344da01fd89698933ac62d",
+    "cases": 5
+  },
+  "capture": ".run/functions/version-handoff-qa-yfhuxwzs",
+  "results": {
+    "mocked_pass": 122,
+    "fail": 0,
+    "skip": 0,
+    "harnesses_exit_zero": 11,
+    "app_typescript_exit": 0,
+    "typescript_diagnostic_bytes": 0,
+    "author_and_protected_and_legacy_source_stable": true,
+    "remaining_fixtures_stable": true
+  },
+  "findings": [],
+  "legacy_root_fixture_review": {
+    "before": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4",
+    "after": "36f6b3dce0d98198d3c1f404061fc3ff72c7f3ffae29b49362731e3f208d707a",
+    "record": "VERSION_HANDOFF_LEGACY_FIXTURE_CORRECTION.json",
+    "conclusion": "Diff preserves all late-response/rejection/abort assertions; two version branches gain canonical scoped project data/path/context, with shared resetMetadata teardown. Build/deployment branch data remain unchanged. Fresh47legacy cases pass."
+  },
+  "independent_cases": [
+    "Closed hint accessor rejection without invocation, inherited/hidden extra field rejection and null-prototype data record support",
+    "Actual M20/M24 service-to-in-memory Axios request/body/key, uppercase response IDs and accepted failed-state response with no activation",
+    "Refresh immediately masks previously valid source link; foreign refreshed metadata does not restore it",
+    "Synthetic events against disabled fields during pending M24 cannot alter submitted/current version or configuration or duplicate submit",
+    "Late failed M24 after new same-path visit cannot expose stale error/request ID or refresh current scope"
+  ],
+  "source_review": [
+    "Hint is exact own-data record and binds canonical nonzero IDs/environment; no config/redirect/authority/auto action",
+    "Source link requires current M20; destination fresh M20 is separately keyed by draft edit and complete scope",
+    "Actual location identity plus monotonic per-component visit remounts p/f/env/location and Back/Forward reentry; no key-cache reuse",
+    "Synchronous draft ref blocks same-event stale submission, version edits clear configuration, busy ref fences synthetic events; async reads never assign drafts",
+    "M24 response must match current scope/version/configuration and one known lifecycle state, allowing historical replay states; no preparing-only assumption or automatic activation",
+    "Unchanged-intent uncertain retry preserves key; changed version/configuration changes intent; late outcomes fenced by keyed action lifetime"
+  ],
+  "setup_history": [
+    {
+      "missing_fixture": "ui-recovery-review.test.tsx",
+      "correction": "Actual existing fixture dashboard_closure_recovery_review.test.tsx; no author/product edit or test failure."
+    }
+  ],
+  "limitations": [
+    "React/jsdom mocks/in-memory Axios only; no browser/network/server/DB/SDK/provider/guest/tenant/runtime execution.",
+    "No new endpoint/service/model/Configuration/shared/transport changes or held verification.",
+    "No full workflow/20x7/browser/platform/shared-stage/readiness/physical runtime/full17task acceptance.",
+    "This snapshot becomes historical after any later source edit; capture-complete signal delivered before future release."
+  ],
+  "ownership": "Only new reviewer fixture and REVIEW-VERSION-PREPARE-HANDOFF-IMPLEMENTATION.md/json authored."
+}

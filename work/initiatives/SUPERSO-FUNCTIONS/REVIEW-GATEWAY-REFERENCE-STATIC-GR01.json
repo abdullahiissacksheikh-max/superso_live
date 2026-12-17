@@ -1,0 +1,15 @@
+{
+  "id": "GR01",
+  "reviewer": "/root",
+  "updated_at": "2026-12-12T13:00:43.301220+00:00",
+  "result": "static finding; correction requested",
+  "scope": "New positive-only gateway reference source only; no execution/SQL/compile/vet result",
+  "source_sha256_declared_by_author": "1ea0ee73b21ebf10d9813bff38a6c5eb11e4e984816bf1f9a457308f08541d2a",
+  "root_hash_before_review_verified": false,
+  "finding": "Six direct-reference CTEs filter by object ID but take row locks before checking project/environment in the final ancestry result",
+  "impact": "Scope correctness and potential foreign-row locking on mismatched observation; no exploit or data disclosure demonstrated",
+  "required_correction": "Scope every direct-reference CTE and quota projection by exact project/environment, with grouped execution input/result predicate; retain positive-only decisions and no absence-proof claim",
+  "tests": "No SQL tests run; cross-project lock isolation remains an unexecuted future criterion",
+  "boundary": "GATEWAY_REFERENCE_FIXTURE_BOUNDARY.json; current custodyvet held",
+  "next_action": "Author source-only correction/refreeze, then permitted static correction review; no blocked fixture API recovery"
+}

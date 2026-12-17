@@ -1,0 +1,121 @@
+{
+  "id": "IMP09-CREATE-RUNTIME-GUIDANCE-IMPLEMENTATION",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Overview create-only actual registryfacts/contextrecap/strictsubmit guard; list/status unchanged; newmocktests",
+  "requirements": [
+    "Actualcurrentqualifiedselectedrow and strict matchingUUID parentcontext beforecreate",
+    "No extraguidancerequests/fakefacts/guessedfilenames/workerclaims",
+    "Retire p/context/env createvisits immediately; unchangedintent replay preserved",
+    "No other source/shared/service/SDK/backend/held changes"
+  ],
+  "acceptance": [
+    "Meaningful currentcontext/qualifiedrow/guide/norequest/synthetic/race/replay tests",
+    "FreshaffectedmockedUI/appTS onrootupdatedfixture",
+    "Freeze2files then independentreview; prior122snapshot historical"
+  ],
+  "modified_files": [
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+    "frontend/tests/functions/create-runtime-guidance.test.tsx"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T15:55:11.784465+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T15:55:11.784760+00:00",
+      "decision": "Rootexplicit2file source release; approved matchingctx/qualifiedguard/keyedcreatevisit; rootlegacy47fixture57aa206 frozen"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:03:13.181726+00:00",
+      "decision": "Create-only keyed scope/currentqualifiedguard+actualfacts implemented;10new+109affectedmockedPASS0fail/skip and appTSexit0; frozen2files/protectedsource/rootfixture verified"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:20:04.820105+00:00",
+      "decision": "Independentreview126DISTINCTFRONTENDmocked cases119affected+7reviewer/appTS0/22hashesstable. This countisNOT126canonicalfullspecification gates. Rootlegacyfixture adaptation independentlyreviewed."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:20:04.820105+00:00",
+      "decision": "Boundedactualregistryfacts/currentcreatecontextGUIDE accepted; no browser/sharedstage/runtime/wholeIMP09claim"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/same-event-before.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/create-runtime-guidance-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit; owned app-final.tsbuildinfo"
+    }
+  ],
+  "independent_reviewer": "result_delivery",
+  "next_action": "Independent review frozen Overview/newtest2files; no selfapproval/livequalification",
+  "updated_at": "2026-12-12T16:20:04.820105+00:00",
+  "independent_review": "CREATE_RUNTIME_GUIDANCE_INDEPENDENT_REVIEW.json"
+}

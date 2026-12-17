@@ -1,0 +1,128 @@
+{
+  "id": "IMP09-DIRECT-ERROR-CORRELATION",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "DG03StageA shared additivecaptureProblem factory +Overview atomicerrorpresentation only",
+  "requirements": [
+    "OnlyactualApiErrorvalidatedRID; ordinaryError.message; unknownstaticfallback",
+    "All existingquery/createguards/body/idempotency/replay unchanged",
+    "Actualclear/success/scope handling; no hooks/APIclient/model/StageB/C edits"
+  ],
+  "acceptance": [
+    "Meaningful helper/correlation/stale/clear/scope/no-details mockedcases",
+    "FreshaffectedUI/appTS withownedoutputs",
+    "Freeze3files and independentreview; old126snapshot historical"
+  ],
+  "modified_files": [
+    "frontend/src/components/functions/shared.tsx",
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx",
+    "frontend/tests/functions/direct-error-correlation.test.tsx"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:20:36.490558+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:20:36.491087+00:00",
+      "decision": "RootexplicitStageA release; purefactory/Overview only, B/C held"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:24:46.331568+00:00",
+      "decision": "11new+119affectedmockedtests=130PASS0fail/skip and appTSexit0; source frozen; additive/presentation-only inversehash checks and protectedfiles verified"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:36:35.409689+00:00",
+      "decision": "Independent144distinctFRONTENDmocks/appTS0/23stablehashes/inverseonlyfactory+presentation proof passed; nofindings"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:36:35.409689+00:00",
+      "decision": "BoundedStageAerrorpresentationaccepted; StageB/Creadguards andrawAxios/Blobtrace transportgap separateopen"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/direct-error-correlation-author/new-tests-final.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/create-guidance.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-final.tsbuildinfo"
+    }
+  ],
+  "independent_reviewer": "result_delivery",
+  "next_action": "Independent review frozen StageA3files; StageB/C still unreleased",
+  "updated_at": "2026-12-12T16:36:35.409689+00:00",
+  "independent_review": "DIRECT_ERROR_CORRELATION_INDEPENDENT_REVIEW.json"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "RETENTION-CLEANUP-GAP-RECONCILIATION",
+  "status": "approval docs/sourceonly",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T20:15:11.644824+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T20:15:11.644824+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T20:15:11.644824+00:00",
+      "decision": "Boundedcurrentgap/reuse/proposal submitted; noexistingtask/source/testchanges"
+    }
+  ],
+  "coordination": "Reused QA RETENTION_EXECUTOR_GAP_READONLY_CHECKPOINT.json and reviewerconfirmation; no duplicatebroadsearch/import/prooflookup",
+  "current_source": {
+    "backend/internal/modules/functions/control/retention.go": "0c6b39f1946ee15c6ac8a5a4eb98c44ebb65833ff77c2af998d388f952f9aad5",
+    "backend/internal/modules/functions/deletion/cleanup.go": "b0829e1d325c779ef2848432f0ccb44886d992ba5cf122a894383abd212c1a68",
+    "backend/internal/modules/functions/deletion/store.go": "9990e97858c4669dcafa20a1a854532fe41b1c5b2af486ca9b6828ab6235bfde",
+    "backend/internal/modules/functions/gateway/cleanup.go": "a7b3f7dd34d8bd6229ee490e57100df1623b0ce58e3dec841cfead7c49a7e213"
+  },
+  "judgment": "Notstale inpermittedreferences: M31durableenqueue exists, no retentionconsumerfound; this isnot whole-repositoryabsenceproof and heldpackages wereexcluded",
+  "existing": {
+    "M30_M31": "Strictcurrentowner/project/env/livefunction policy read/write; defaults30days/5successversions; bounds7..90days,2..20versions; atomicpendingretention_cleanup+policy/idempotency/audit",
+    "M60": "getOperation includes retention_cleanup but only returnsoperation projection",
+    "gateway_CleanupOrphans": "Fixed24hgeneratedowned encryptedquarantine.tmp cleanup; notcurrentfunctionpolicy/versionretention executor",
+    "deletion_Cleanup": "Explicitkindfunction_delete only; retention_cleanup rejected before physicalproof processing; cannotretirealivefunction asretention shortcut",
+    "review": "REVIEW-RETENTION.md historical18focusedrace+vet approvesmetadata/enqueueonly; no newexecution"
+  },
+  "minimal_dependency_ready_proposal": {
+    "files": [
+      "NEWbackend/internal/modules/functions/control/retention_plan.go",
+      "NEWbackend/internal/modules/functions/control/retention_plan_test.go"
+    ],
+    "purpose": "Internalboundedread-onlyplanner forpendingM31operation, currentpolicy and retainedsuccessfulversionprotectset; no HTTP/SDK/schema or operationcompletion/erasure claim",
+    "contract": [
+      "Callerprovidedtrustednativecontext; explicitoperationUUID andpositiveboundedbatch limit, nofakeowner or externalservice credential",
+      "SameTXproject\u2192function\u2192operation scope guards; exactkind/resource/project/env/state; reloadlatestcurrentstoredpolicy/defaultdecoder, notstaleM31request",
+      "Deterministicboundedversion/objectidentifiercandidate/protectedmetadata; preserve active/candidate/execution/hold/rollbackstrongrefs perexistingapprovedgraph, neverguess newgraph",
+      "Use rootexistingqualifiedreachability contract onceexplicitpublicinterface/source released; missing/unknown \u2192 retain/pending, nevereligibleerasure",
+      "No state=succeeded/refund/objectdeletion/pruning/fileIO. No unboundedJSON array inoperationmetadata. Rootowns laterdispatcher/composition/stateintegration"
+    ],
+    "limits": "Planneris anindependentlyachievable missingsoftwarecore, NOTfullcleanupworker. Fullconsumer needsreachability/writerinterlock, candidateage, qualifiedbyteerasure/ledgerproof and loopcomposition."
+  },
+  "required_engineering_contracts_before_destructivecode": [
+    "CurrentM31operationsstoreonlyfunctionID, notpolicysnapshot/revision: queuedolderoperation MUSTreconcile currentpolicy beforeeachcandidate/irreversibleaction, neverapplystaleoldpolicy",
+    "Existingreleasedservicesdonotdefine/maintainunreferenced_since; cannotpretendcreated_at provescontinuousunreferenced_days. Identifyexistingnativefield or separatelyapprove durablelastreferenceepoch/writercontract; unknownage \u2192 retain",
+    "Define/reuse exactstrongvsweak retentionreference matrix inclactive/candidate/retainedrollback/executions/source/input/results/outbox/broker/logs/liveleases/unsettledreservation/retentionhold; do not duplicate heldoracle implementation",
+    "Reuse existingCore reachability/guardedbyteerasure/signedsettlement publiccontracts onlyafterrelevantrelease; do notcall wholefunctionDeleteCleanup or quarantineCleanup asretentionexecutor",
+    "Actualconsumer/discoveryscheduling and boundedoperationclaim/progress semantics remainsoftwaregaps, notautomaticKVM/host blockers"
+  ],
+  "acceptance_proposal": [
+    "ExactnewnamedownedPGcases onlyafterrootcoderelease/frozenrecoveryhelper/moduleverification; no testsnow",
+    "Crossowner/project/env/resource/kind/deleted/archive/fence denial; currentpolicy replacedwhileolderpendingop retained; malformedstoredpolicyfailclosed",
+    "7/90day and2/20version edges, deterministicprotectedset/batchcursor/currentSQLclock; no created_at-as-unreferenced-age shortcut",
+    "Active/candidate/rollback/physicallease/unsettled/storagecharge/dedup/unknownlegacyrefretention; missingoracle/erasure/ledger stayspending",
+    "Concurrentrepeatplanner/operationreplay sideeffectfree; source/audit/quota/objectbytesunchanged; no physicalsuccessfromdispatch",
+    "Independentreviewafterauthorfreeze; actualcleanup/erase/host/stage/backupacceptance separate"
+  ],
+  "not_performed": [
+    "Implementation edits",
+    "Tests/DB/Go/module/OSprobes",
+    "Heldmetrics/proof/sourceproof/custody/nativeassembly/workerconfig/credentials or genericDBlookup"
+  ],
+  "next": "Rootchoose exactnon-destructiveplanner/refcontract scope or separatelyreleasefullconsumercontracts; keepexistingIMP02-M30-M31open",
+  "supersession": {
+    "report": "RETENTION_PLANNER_CONTRACT_PROPOSAL.json",
+    "correction": "Approved chapter08 and native001 already define unreferenced_at; no new age field/table. Actual writer maintenance is not verified and not asserted missing globally.",
+    "original_saved": ".run/functions/retention-planner-design-readonly/initial-RETENTION_CLEANUP_GAP_RECONCILIATION.json"
+  }
+}

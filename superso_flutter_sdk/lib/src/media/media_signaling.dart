@@ -427,7 +427,7 @@ class MediaSignalingInfo {
 /// Exposed at `superso.media.websocket`, and returned by
 /// `superso.media.publishers.join()` / `superso.media.subscribers.join()`.
 class MediaSignalingConnection {
-  /// Creates a signaling connection bound to [client]. Pass the shared
+  /// Creates a signaling connection bound to the HTTP client. Pass the shared
   /// [tokens] store so tokens issued by `join` are reused automatically.
   MediaSignalingConnection(
     this._client, {
@@ -684,16 +684,21 @@ class MediaSignalingConnection {
   }
 
   Future<void> _teardownSocket() async {
-    final frameSub = _frameSub;
-    final stateSub = _stateSub;
+    final frameCancel = _frameSub?.cancel();
+    final stateCancel = _stateSub?.cancel();
     final socket = _socket;
     _frameSub = null;
     _stateSub = null;
     _socket = null;
     _wasConnected = false;
-    await frameSub?.cancel();
-    await stateSub?.cancel();
-    await socket?.dispose();
+    try {
+      await Future.wait<void>([
+        if (frameCancel != null) frameCancel,
+        if (stateCancel != null) stateCancel,
+      ]);
+    } finally {
+      await socket?.dispose();
+    }
   }
 
   Future<void> _open() async {

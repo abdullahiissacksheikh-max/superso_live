@@ -1,0 +1,27 @@
+{
+  "scope": "private object gate/assigned source+artifact read boundary/transfer budget/HTTP plus separately scoped W11 registration; broker/artifactclosure excluded",
+  "initial_source": "OBJECT_TRANSFER_RECOVERY_BEFORE.json",
+  "expected_deltas": [
+    "custody/assigned.go OT01 completeChargeguard",
+    "workerapi/objects_http.go OT02 readcloser lifetime",
+    "workerapi/server.go W11registration +OT03 abortsentinel"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/workerengine/custody_authority.go": "27fd4e8a9999e641d7a923d6744b5d0fbaf63d8b2f216a80276fb4fd8e1b7bc4",
+    "backend/internal/modules/functions/workerengine/custody_authority_test.go": "ea09ac775b28ab297db916ce0d92728193d3ad136c59b101e8474ebd76597048",
+    "backend/internal/modules/functions/custody/transfer_budget.go": "acaefa5684923b2af6710251d5260d0dc93c8d1ac5577744dd93a56c1b707fcd",
+    "backend/internal/modules/functions/custody/transfer_budget_test.go": "32f8e78b208388bc4474e9199e1a8b781c5532c893307e1fdfaf6fa5c9c01cec",
+    "backend/internal/modules/functions/custody/assigned.go": "7fb9d3bd1e9f9060283838d51becd65c326c52807ad9d3ff9e5e1f2b04a732c1",
+    "backend/internal/modules/functions/custody/assigned_test.go": "a4a75c0726553e77e748462b79777f8e8b6cf3e8e0f329ac834618adbe8c57f5",
+    "backend/internal/modules/functions/workerobjects/objects.go": "95471c7c9cd6a1bb92b66362172b44b39424e9e03d68ee86479d5ebc35ecf708",
+    "backend/internal/modules/functions/workerobjects/objects_test.go": "fade2e7b6667505a59d845d44dfe21a60ed5bd10447152af663b2e6497b943c0",
+    "backend/internal/modules/functions/workerapi/objects_http.go": "2ac3a645344e436c54a23c73a91c06c22a018c153a69ac90e151cba78f03e7a3",
+    "backend/internal/modules/functions/workerapi/objects_http_test.go": "c5b70e3c317bfb26e9f787e7a7c4a20e7595f7480dfdc730393b8de642ea38ba",
+    "backend/internal/modules/functions/workerapi/server.go": "9c03f79a065dfdd4584d8b2861950997cc8ac46ced63a7094ca7a73e7c051764",
+    "backend/internal/modules/functions/custody/owner_retry_pipeline_test.go": "c32fe35a1e80c98e7d061ddcfe93d95926d025e0ab17850f764f51d341164981",
+    "backend/internal/modules/functions/workerengine/custody_authority_recovery_review_test.go": "df54ee5e0e1d0a0a11bbdc4bad674e58f3dfad81a316a7ce0091021b51254bdd",
+    "backend/internal/modules/functions/custody/assigned_recovery_review_test.go": "fada87bb37e7634bacd9f3abd2bab1f68c92f36695bf1f6e164f2ecbfda83c8f",
+    "backend/internal/modules/functions/workerapi/objects_recovery_review_test.go": "65000600bca550e3e92c54172a828429f8690b904881a143653bce71f93db73c",
+    "backend/internal/modules/functions/workerapi/secrets_registration_recovery_review_test.go": "75144726a734d178fa4c214186a4e28ae0ed5271ff4e8968ac68a9fc2eabc8fe"
+  }
+}

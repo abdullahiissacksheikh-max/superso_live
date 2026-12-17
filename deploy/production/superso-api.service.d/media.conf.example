@@ -1,0 +1,6 @@
+[Service]
+# Install as media.conf only on an approved API host. Never share this
+# directory across processes. Persistent state survives service restart.
+StateDirectory=superso-media
+StateDirectoryMode=0700
+Environment=MEDIA_CAPTURE_ROOT=/var/lib/superso-media/capture

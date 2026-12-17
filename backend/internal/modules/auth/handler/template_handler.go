@@ -31,7 +31,7 @@ func (h *TemplateHandler) ListTemplates(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	templates, err := h.svc.ListTemplates(c.Context(), projectID, developerID)
+	templates, err := h.svc.ListTemplates(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -54,7 +54,7 @@ func (h *TemplateHandler) GetTemplate(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid template type")
 	}
 
-	t, err := h.svc.GetTemplate(c.Context(), projectID, developerID, model.TemplateType(tType))
+	t, err := h.svc.GetTemplate(c.UserContext(), projectID, developerID, model.TemplateType(tType))
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -85,7 +85,7 @@ func (h *TemplateHandler) UpsertTemplate(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	t, err := h.svc.UpsertTemplate(c.Context(), projectID, developerID, model.TemplateType(tType), &req)
+	t, err := h.svc.UpsertTemplate(c.UserContext(), projectID, developerID, model.TemplateType(tType), &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

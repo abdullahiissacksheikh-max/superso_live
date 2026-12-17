@@ -126,6 +126,7 @@ func (m SignalMessage) withEnvelope() SignalMessage {
 
 // Session is the configuration of one signaling connection.
 type Session struct {
+	Epoch            int64
 	WS               *websocket.Conn
 	SFU              *SFU
 	Room             RoomKey
@@ -138,6 +139,7 @@ type Session struct {
 	IdleTimeout      time.Duration
 	// OnDisconnect is invoked exactly once after the connection is torn
 	// down, with the server-initiated close code ("" for a client close).
+	OnPing       func()
 	OnDisconnect func(connID uuid.UUID, serverCode string)
 
 	writeMu    sync.Mutex
@@ -174,7 +176,7 @@ func (s *Session) Run() {
 		return
 	}
 	room := s.SFU.Room(s.Room, s.ProjectID)
-	conn := &Conn{ID: connID, ParticipantID: s.ParticipantID, Role: s.Role, PC: pc}
+	conn := &Conn{Epoch: s.Epoch, ID: connID, ParticipantID: s.ParticipantID, Role: s.Role, PC: pc}
 
 	pc.OnICECandidate(func(c *webrtc.ICECandidate) {
 		if c == nil {
@@ -216,7 +218,7 @@ func (s *Session) Run() {
 		})
 	}
 
-	room.Join(conn, func(code, reason string) {
+	if !room.Join(conn, func(code, reason string) {
 		s.closeMu.Lock()
 		if s.serverCode == "" {
 			s.serverCode = code
@@ -229,7 +231,11 @@ func (s *Session) Run() {
 			_ = s.WS.Close()
 		}
 		s.writeMu.Unlock()
-	})
+	}) {
+		_ = pc.Close()
+		s.SFU.removeRoomIfEmpty(room)
+		return
+	}
 	defer room.Leave(conn)
 
 	ready := SignalMessage{
@@ -296,6 +302,9 @@ func (s *Session) Run() {
 			}
 		case "ping":
 			s.send(SignalMessage{Type: "pong"})
+			if s.OnPing != nil {
+				s.OnPing()
+			}
 		default:
 			s.sendError("UNKNOWN_TYPE", "unrecognised message type")
 		}

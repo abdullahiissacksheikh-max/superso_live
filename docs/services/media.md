@@ -1,6 +1,68 @@
 # Media service
 
-Status: describes the working tree on 2026-12-04 (base `c167bce` plus uncommitted AUTH VNEXT changes). Method: static source reading; no live verification. Owner: project owner.
+Historical snapshot below the integration notes describes the working tree on 2026-12-04 (base `c167bce` plus uncommitted AUTH VNEXT changes). Method: static source reading; no live verification. Owner: project owner.
+
+## Integration notes, 17 December 2026
+
+The combined candidate retains the in-process SFU, canonical Storage Engine and project AI Gateway. The API is the sole migration owner. Media workers must start against a compatible catalog. Keep project credentials in the canonical services. For service recovery, allow the API to recover recordings and renew active placements before enabling new ingress. Inspect pending and failed worker events before resuming delivery.
+
+### Same-host owner routing
+
+With no node ID, use the existing embedded profile. For a privately isolated same-host cluster, set a unique `MEDIA_NODE_ID`, `MEDIA_NODE_REGION` and positive `MEDIA_NODE_CAPACITY` on each API. Assign each process a dedicated loopback HTTP listener. Set the identical `MEDIA_NODE_ROUTES` table on every participant, for example `primary=127.0.0.1:8101,other=127.0.0.1:8102`. Use the same stage, project database and authenticated service configuration. Reserve every listed listener exclusively for its designated API. The relay carries scoped credentials over loopback, so use only a trusted, isolated network namespace. It cannot establish peer identity on a shared machine. Do not use this profile for remote hosts.
+
+The table rejects missing local names, duplicate names or addresses, hostnames, privileged ports, non-loopback addresses and IPv4-mapped IPv6 addresses. The database selects the current regional placement and epoch. Only operator-defined listeners receive requests. The relay performs one direct request, follows no redirect and never automatically retries a mutation. The recipient repeats authorization and checks the epoch. Unknown destinations, stale epochs or a second handoff fail closed. Refresh placement and reconcile any uncertain mutation before retrying. Without a routing table, clustered operation requires an independent affinity layer.
+
+This path covers active and waiting session-scoped SDK and dashboard routes, WebSocket signaling, authenticated RTMP and SIP callbacks. Project-wide requests, archived resources and lease-token paths retain their own routing. Keep multi-host transport, long outage recovery, production capacity, public ingress and paid carrier acceptance as distinct qualifications.
+
+### Private multi-host owner routing
+
+For separate hosts, set all three file references `MEDIA_NODE_TLS_CA`, `MEDIA_NODE_TLS_CERT` and `MEDIA_NODE_TLS_KEY` on every node. Use absolute regular files, private-key mode 0600 and a dedicated stage CA. The certificate chain must be valid for server and client authentication with one exact DNS SAN named `<node-id>.media.internal`. Each node ID is a lowercase DNS label. The only permitted destinations are operator-configured private or loopback IP literals on ports 1024–65535. Do not reuse public API listeners. The local table entry selects this process's dedicated private listener, and each node requires a separate certificate and private key. Partial configurations fail closed.
+
+TLS 1.3 validates client and server chains, checks the destination node name and restricts peer identities to the configured table. The private listener filters paths and requires a forwarding epoch. The canonical application router performs normal authentication on the receiving side. No client-specified proxy target or system proxy is consulted. Both local and multi-host operation require identity key alignment, isolated project state per stage and stable service-to-service network policy. Separate-host latency, host firewall policy, certificate rotation and physical networking still require deployment qualification. The automated two-node TLS tests use ephemeral local certificates and separate loopback ports. They include signaling, callbacks, API key checks, job transitions and actual encrypted media. No customer or platform keys are needed.
+
+### Authenticated membership snapshots
+
+The default profile preserves unsigned key announcements. To require authenticated key announcements, configure every API process for this stage with the same dedicated Ed25519 issuer using `MEDIA_MEMBERSHIP_SIGNER_FILE`. Supply an absolute path to a regular owner-only PKCS#8 PEM file. Keep the issuer separate from TLS and API signing keys. Distribute the raw 32-byte public key to clients through a separately trusted channel. Avoid mixed signed and unsigned writers. Pin the new issuer on clients before switching the stage as a unit.
+
+In signed mode only active, user-linked participants may announce canonical base64url SPKI P-256 or X25519 public keys. The latest key may be repeated. A change requires a strictly greater epoch within the nonnegative PostgreSQL integer range. Listing keys may include a `membership` proof for each participant's latest active announcement. Historical rows, departed members and unsigned profiles have no proof. The signature binds the project, session, participant, key ID, epoch, algorithm, public key, issue time and expiry. A proof lasts 30 seconds. Departure stops renewal but cannot retract a proof already issued.
+
+Use the SDK `verifyMediaMembership` helper with the independent issuer pin and expected project, session, participant and epoch. Refresh by listing before expiration and on membership changes. Refuse absent, invalid, expired or mismatched proofs before distributing keys. Maintain synchronized clocks and rotate media keys on membership changes. Applications remain responsible for device authentication, proof of key possession and confidential key distribution. A membership proof grants no API access.
+
+### Ownership recovery and local connectors
+
+Clustered admission binds each signaling connection and RTP publisher to the current placement epoch. If the same process receives a successor lease after an outage, the prior generation must drain at heartbeat before retry. A delayed disconnect cannot close the new seat. Deferred recorder finalization compares the captured recorder instance under the recording lock. Reconnect with fresh room state after placement changes. This is recovery evidence for a forced lease loss, not a prolonged host outage drill.
+
+The local MediaMTX bridge terminates a stalled FFmpeg relay after ten seconds without successful RTP writes and reaps it before retry. The local SIP profile acknowledges a repeated successful INVITE answer on the same dialog without changing its media target. Contradictory directions or non-loopback addressing fail closed. Validate real provider timing, metering and carrier behavior separately.
+
+### Local acceptance and encryption boundary
+
+Set `MEDIA_BROWSER_INTEROP=1` with Chrome, Node, frontend dependencies, current SDK sources and a fresh disposable `MEDIA_TEST_DATABASE_URL`. Run the Media integration tests with race detection. `TestRegionalCommandAffinity`, `TestRegionalCallbackAffinity`, `TestRegionalOwnerAdmissionAndFailover` and `TestBrowserSDKInterop` exercise two local listeners, project isolation, stale handoff refusal, callback state transitions and ownership change. The browser uses actual SDK joins and WebSocket negotiation through the non-owner. Loopback-only test peers omit external ICE servers.
+
+The browser fixture verifies both public-key announcements through the API and pins each participant's expected public key locally. It verifies the signed membership with the JavaScript SDK and rejects incorrect project and epoch inputs. The two SDK clients derive matching P-256 ECDH keys and wrap separate ephemeral audio and video keys inside the fixture. Native Chrome sender and receiver encoded transforms must authenticate more than five frames per kind and the receiver must decode multiple video frames. Synthetic oscillator and canvas sources avoid device access. This proves a two-party browser flow. Physical Flutter clients require separate native qualification. The historical Node wrtc harness retains its own provenance and acceptance requirements.
+
+### Mixed browser and native Dart qualification
+
+For a three-peer run of `TestBrowserSDKInterop`, also set `MEDIA_NATIVE_INTEROP=1`, ensure the Dart VM is on PATH and resolve the candidate Flutter SDK dependencies locally. The native peer uses the Flutter SDK from this tree to join, verify signed membership, announce an X25519 key, signal through the two-node route and authenticate at least 80 Opus and 80 VP8 frames. It re-encrypts each received sample with distinct outbound keys. The browser verifies the signed native announcement and authenticates at least eight returned frames of each kind. An embedded Pion WebRTC endpoint handles loopback ICE, DTLS, SRTP and RTP sample assembly. It assembles contiguous VP8 packets through the final marker before passing encoded samples over a private pipe. The Chrome subscriber must independently decrypt both tracks and decode video. The test creates fresh per-track keys for each run. This isolated fixture pre-provisions the third peer, while the browser pair exercises ECDH wrapping.
+
+From the integration root, with the prerequisites above and a dedicated disposable test database configured, run the focused test as follows.
+
+```sh
+(cd superso_flutter_sdk && flutter pub get --offline)
+(cd backend && MEDIA_BROWSER_INTEROP=1 MEDIA_NATIVE_INTEROP=1 ../local/go.sh test -count=1 -race -v ./internal/modules/media/tests -run '^TestBrowserSDKInterop$')
+```
+
+For the full regression on a prepared integration worktree with a fresh `.run/p10` slot, set both flags on `bash local/engineering-tools/core-regression.sh` alongside the other qualification flags. Native mode defaults to disabled. Requesting it without browser mode or resolved dependencies fails the run.
+
+### Mobile encoded-frame binding
+
+The [native example](../../acceptance/media/native_peer/lib/native_tracks.dart) uses the candidate SDK and an independently authenticated peer. In `acceptance/media/native_peer`, run `flutter pub get --offline`, `dart analyze` and `flutter test --no-pub`. The example is private and outside both published SDKs.
+
+1. Require device authentication and a current signed peer announcement. Call `NativeTracks.bind` with the trusted issuer, pinned peer key, project, session, participant, epoch and four independent random 32-byte keys for transmit and receive audio and video. Establish the keys over authenticated application channels. Never pass clear keys to a routing service.
+2. After Flutter initializes, call `FlutterEncodedTracks.attach(tracks)`. Give the resulting fresh `instance` only to the corresponding native host on the same Flutter engine. Instantiate [Android EncryptedTracks](../../acceptance/media/native_peer/android/EncryptedTracks.java) or [iOS EncryptedTracks](../../acceptance/media/native_peer/ios/EncryptedTracks.swift) with its binary messenger and that instance. Install both hooks before negotiation. A compatible encoded-frame source and sink are required. The stock flutter_webrtc frame cryptor has a different wire format.
+3. On the main thread call `transform` with outbound true between encode and packetization, or false after complete depacketization and before decode. Use audio or video as the kind. Preserve timestamps and track identity separately. Serialize calls per track for ordered delivery. Only submit returned bytes to the next stage. Never forward the original input on error. The envelope adds 32 bytes. Both input and output are limited to 4 MiB. Each instance allows eight outstanding operations with a two-second native timeout.
+4. On cancellation, null output, timeout, membership change or transport loss, stop both pipelines and call `close()` on the native host and Dart binding. A binding expires with its membership proof and rejects duplicate nonces. Refresh the proof before expiry and obtain a fresh epoch, directional keys and instance when rebinding. A channel ID identifies the local callback, never an authenticated device.
+
+The messenger tests cover encryption, authentication, replay refusal, fresh channel IDs and cancellation. The Android and iOS clients compile against Flutter platform libraries. Camera capture, native codec callbacks, physical playback and background transitions remain device qualifications.
 
 ## Overview
 Video, audio, voice rooms, screen share, moderation, breakout and waiting rooms, whiteboard and related session features.

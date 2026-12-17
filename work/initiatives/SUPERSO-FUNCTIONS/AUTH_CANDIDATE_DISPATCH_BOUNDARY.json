@@ -1,0 +1,14 @@
+{
+  "updated_at": "2026-12-12T11:08:58.067654+00:00",
+  "status": "UNRESOLVED; no delivered authorization",
+  "observed_result": "aborted before dispatch",
+  "stated_reason": null,
+  "affected_requests": [
+    "Root coordination response concerning proposed test-only export bridge and external actual-cipher/original-authority candidate fixture",
+    "Root subsequent hold-status coordination message"
+  ],
+  "last_observed_author_state": "Bridge/fixture not written or executed; author explicitly awaiting boundary decision. Existing approved adapter/native SQL/common authorization component work continues separately.",
+  "handling": "Do not repeat/rephrase/reassign the affected requests or use alternative fixture to obtain the same held acceptance. No test result/permission/approval inferred. No hidden cause reconstructed.",
+  "configuration_gate": "M21 existing validator supports only database/storage/realtime and caller mode only database; ordinary owner cannot create Auth candidate config. No management/parser edits authorized. Synthetic candidate rows are not owner API acceptance.",
+  "exposure": "Global ParseAction/ValidWireCall/ordinary six-action API remain unchanged; private candidate implementation is not full Runtime/lease/cipher integration approval."
+}

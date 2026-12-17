@@ -13,10 +13,12 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
+	aiservice "superso.io/core/internal/modules/ai/service"
 	"superso.io/core/internal/modules/media/engine"
 	mediaerr "superso.io/core/internal/modules/media/errors"
 	"superso.io/core/internal/modules/media/model"
@@ -26,12 +28,29 @@ import (
 
 // MediaServices is the Media Engine service container.
 type MediaServices struct {
-	store  *repository.Store
-	sfu    *engine.SFU
-	events Publisher
-	bus    *bus
-	users  UserDirectory
-	tokens *TokenSigner
+	inbound        *inboundSIP
+	atControl      *atControl
+	issuer         *memberIssuer
+	mesh           *ownerMesh
+	routes         map[string]string
+	node           uuid.UUID
+	epochLocks     [64]sync.Mutex
+	owned          sync.Map       // session UUID to placement epoch
+	bridges        sync.Map       // connector ID to active bridge
+	recordingLocks [64]sync.Mutex // serialize scope changes and capture lifecycle per session
+	store          *repository.Store
+	sfu            *engine.SFU
+	// saving counts recordings of ended sessions still being stored.
+	saving      sync.WaitGroup
+	savingRooms sync.Map
+	stopping    atomic.Bool
+	events      Publisher
+	bus         *bus
+	users       UserDirectory
+	tokens      *TokenSigner
+	notif       NotificationSender  // F06 optional ring delivery
+	aiSvc       aiservice.AIService // optional AI Gateway (per-project, nil = no AI)
+	recordings  *MediaStorageIntegration
 
 	// conns counts live signaling connections per participant (this process).
 	connMu sync.Mutex
@@ -45,6 +64,7 @@ type MediaServices struct {
 }
 
 type connState struct {
+	epoch        int64
 	sessionID    uuid.UUID
 	total        int
 	publishers   int
@@ -134,6 +154,16 @@ func (s *MediaServices) SetPublisher(p Publisher) {
 	s.events = p
 }
 
+// SetRecordingStorage enables playback of recordings held by the Storage Engine.
+func (s *MediaServices) SetRecordingStorage(m *MediaStorageIntegration) { s.recordings = m }
+
+// Recordings returns the recording storage, or nil when none is wired.
+func (s *MediaServices) Recordings() *MediaStorageIntegration { return s.recordings }
+
+// SetAIService wires the platform AI Gateway for per-project AI processing.
+// When nil, AI job processing falls back to the stub error path.
+func (s *MediaServices) SetAIService(svc aiservice.AIService) { s.aiSvc = svc }
+
 // SetUserDirectory wires the Auth module as the identity source of truth.
 func (s *MediaServices) SetUserDirectory(dir UserDirectory) { s.users = dir }
 
@@ -146,6 +176,9 @@ func (s *MediaServices) Tokens() *TokenSigner { return s.tokens }
 // Reconcile repairs state after a process start: SFU state lived in memory,
 // so no participant can still be connected and no track still flowing.
 func (s *MediaServices) Reconcile(ctx context.Context) error {
+	if err := s.store.ReconcileConnectors(ctx, uuid.Nil); err != nil {
+		return err
+	}
 	n, err := s.store.MarkAllConnectedLeft(ctx)
 	if err != nil {
 		return err

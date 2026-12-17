@@ -75,6 +75,9 @@ func RegisterStorageRoutes(api fiber.Router, svcs *storageservice.StorageService
 	s.Post("/uploads/initiate", h.InitiateUpload)
 	s.Get("/uploads", h.ListUploads)
 	s.Get("/uploads/:uploadId", h.GetUpload)
+	s.Put("/uploads/:uploadId/parts/:index", h.Upload(storageservice.UploadPart))
+	s.Post("/uploads/:uploadId/complete", h.Upload(storageservice.UploadComplete))
+	s.Delete("/uploads/:uploadId", h.Upload(storageservice.UploadAbort))
 
 	// Provider configuration
 	s.Get("/providers", h.ListProviderConfigs)

@@ -1,0 +1,32 @@
+{
+  "schema": "superso.functions.worker-control-plan/1",
+  "status": "DISABLED_UNRENDERED_TEMPLATE_PENDING_CLI",
+  "deployment_stage": "@EXPLICIT_STAGE@",
+  "listen": { "numeric_private_or_loopback_ip": "@PRIVATE_NUMERIC_IP@", "port": "@PRIVATE_PORT@" },
+  "tls": {
+    "minimum_version": "TLS1.3",
+    "require_verified_client_certificate": true,
+    "server_certificate_file": "@CREDENTIALS_DIRECTORY@/server-cert.pem",
+    "server_private_key_file": "@CREDENTIALS_DIRECTORY@/server-key.pem",
+    "worker_client_ca_file": "@CREDENTIALS_DIRECTORY@/worker-client-ca.pem"
+  },
+  "database": {
+    "url_credential_file": "@CREDENTIALS_DIRECTORY@/stage-database-url",
+    "expected_target_record": "@APPROVED_ISOLATED_DB_TARGET_RECORD@",
+    "least_privilege_role_policy_ref": "@REVIEWED_ROLE_POLICY_RECORD@",
+    "run_migrations_on_start": false
+  },
+  "lease_replay": {
+    "dedicated_key_id": "@DEDICATED_WORKER_REPLAY_KEY_ID@",
+    "dedicated_key_credential_file": "@CREDENTIALS_DIRECTORY@/worker-replay-key",
+    "replay_window_seconds_max": 60,
+    "reuse_dashboard_jwt_or_tenant_key": false
+  },
+  "registry": { "source": "functions_workers", "identity": "verified_leaf_DER_SHA256", "online_revocation_required": true },
+  "qualifications": { "verifier_key_inventory_file": "@CREDENTIALS_DIRECTORY@/qualification-public-keys.json", "signed_receipt_index": "@SIGNED_RECEIPT_INDEX_PATH@" },
+  "backend_interfaces_required": ["Cipher", "Qualifications", "Assignments", "Successes", "Teardown"],
+  "pool_slots": { "build": 0, "execution": 0, "readiness": 0 },
+  "missing_dependency_policy": "REFUSE_CLAIMS_AND_SUCCESS",
+  "public_proxy_exposure": false,
+  "health_interface": "PENDING_REVIEWED_LOCAL_HEALTH_INTERFACE_NOT_A_CURRENT_HTTP_ROUTE"
+}

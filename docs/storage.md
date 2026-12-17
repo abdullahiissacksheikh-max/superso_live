@@ -505,56 +505,24 @@ The token response includes a relative `signed_url` field. This checkout does no
 
 ### Chunked Uploads
 
-For large files (>100 MB). Initiate an upload session, then upload chunks.
+Use local or S3 buckets with a permitted MIME type and sufficient size and quota. Cloudinary requires its existing direct upload flow. The SDK property is `storage.uploads` in JS and Dart. The authenticated user owns the upload, or the originating API key for anonymous writes. Use that identity throughout. A dashboard administrator can manage project uploads through the admin API.
+
+1. Call `create` with bucket ID, file name, MIME type, total size and requested chunk size. Use snake_case request keys in JS and camelCase named arguments in Dart. The server reserves the full size against ordinary and concurrent uploads. Respect the bucket file limit. There are at most 10,000 parts.
+2. Use the returned `chunk_size` (at most 2,097,152 bytes) even when you requested more. Call `putPart(id, index, bytes)` sequentially from zero with Uint8Array or Uint8List. Only the last part can be shorter. The HTTP payload is a JSON object with a standard base64 string in `data`.
+3. On interruption, call `status(id)` and resume at `uploaded_chunks` (Dart `uploadedChunks`). Repeating identical bytes at an acknowledged index is safe. A conflicting replay or a gap fails.
+4. Call `complete(id)` once all bytes are acknowledged. Retry after a lost response or temporary provider failure. Only a complete session returns a file ID. To abandon unfinished work, call `abort(id)` (terminal failed status). Expiry and abort release quota. The worker retries outstanding provider cleanup. Drain active files and cleanup intents before switching destinations.
+
+File responses expose metadata as a JSON object and tags as an array, including empty values. Progress is a percentage from 0 through 100. The SDK examples are in the [candidate Storage guide](../skills/candidates/programmable-platform/storage.md.in). These additions require the matching candidate package.
+
+Admin routes relative to the project storage prefix:
 
 ```
-POST /uploads/initiate    — start a chunked upload session
-GET  /uploads             — list upload sessions
-GET  /uploads/:uploadId   — get session status
-```
-
-**Initiate**
-
-```json
-POST /uploads/initiate
-{
-  "bucket_id": "...",
-  "file_name": "video.mp4",
-  "mime_type": "video/mp4",
-  "total_size": 524288000,
-  "chunk_size": 5242880
-}
-```
-
-**Session object**
-
-```json
-{
-  "id": "...",
-  "project_id": "...",
-  "bucket_id": "...",
-  "file_name": "video.mp4",
-  "mime_type": "video/mp4",
-  "total_size": 524288000,
-  "chunk_size": 5242880,
-  "total_chunks": 100,
-  "uploaded_chunks": 47,
-  "received_bytes": 246415360,
-  "progress": 47.0,
-  "status": "in_progress",
-  "file_id": null,
-  "expires_at": "2026-07-07T12:00:00Z",
-  "created_at": "2026-07-06T12:00:00Z",
-  "updated_at": "2026-07-06T12:05:00Z"
-}
-```
-
-Status values: `pending` → `in_progress` → `complete` | `failed` | `expired`
-
-**List sessions**
-
-```
-GET /uploads?status=in_progress&limit=50&offset=0
+POST   /uploads/initiate
+GET    /uploads
+GET    /uploads/:uploadId
+PUT    /uploads/:uploadId/parts/:index
+POST   /uploads/:uploadId/complete
+DELETE /uploads/:uploadId
 ```
 
 ---
@@ -1084,7 +1052,12 @@ await fetch('https://api.superso.live/v1/storage/files/upload', {
 ```
 POST   /v1/storage/uploads              — initiate chunked upload   (scope: write)
 GET    /v1/storage/uploads/:uploadId    — get upload session status  (scope: read)
+PUT    /v1/storage/uploads/:uploadId/parts/:index
+POST   /v1/storage/uploads/:uploadId/complete
+DELETE /v1/storage/uploads/:uploadId
 ```
+
+Session mutations require write scope and the storage.write policy. Status requires read scope. Use the signed URL returned by token creation as supplied. HEAD does not consume a redemption. GET counts toward the configured download limit.
 
 ### API key scopes
 
@@ -1486,7 +1459,7 @@ Documented and hardened the Project Provider Configuration workflow. No backend 
 
 - New [Project Provider Configuration](#project-provider-configuration) section: ownership model, resolution pipeline diagram, and the Providers page field reference.
 - New [External Application Workflow](#external-application-workflow) section under SDK API: the two-call integration (create bucket → upload file) and the full internal resolution chain (API key → project → bucket → provider config → Cloudinary → database → realtime).
-- New [Quota](#quota) section: documents current `quota_bytes` behavior (positive integer required; non-positive values fall back to a 10 GB default) and flags `NULL`/`-1` "unlimited" semantics as a recommended future enhancement, not yet implemented, since it would require changing the upload-path quota check.
+- New [Quota](#quota--unlimited-and-limited-buckets) section: documents current `quota_bytes` behavior (positive integer required; non-positive values fall back to a 10 GB default) and flags `NULL`/`-1` "unlimited" semantics as a recommended future enhancement, not yet implemented, since it would require changing the upload-path quota check.
 
 ### Cloudinary Signed/Unsigned Credential Fix (2026-07)
 

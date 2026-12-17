@@ -1,0 +1,20 @@
+[Unit]
+Description=Encrypted PostgreSQL base snapshot for Superso %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+OnFailure=superso-pg-backup-alert@%i.service
+
+[Service]
+Type=oneshot
+User=superso-backup
+Group=superso-backup
+EnvironmentFile=/etc/superso/physical-%i.env
+Environment=RESTIC_CACHE_DIR=/var/cache/superso-physical-%i
+CacheDirectory=superso-physical-%i
+ExecStart=/usr/local/bin/superso-pg-physical.sh base %i
+TimeoutStartSec=7200
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

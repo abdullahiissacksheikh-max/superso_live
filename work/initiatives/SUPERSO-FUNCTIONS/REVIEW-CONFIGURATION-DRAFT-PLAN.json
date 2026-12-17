@@ -1,0 +1,14 @@
+{
+  "reviewer": "root",
+  "decision": "SCOPED_PLAN_PASS_CONDITIONAL_SOURCE_RELEASE",
+  "updated_at": "2026-12-12T15:17:05.289270+00:00",
+  "plan_sha256": "abd00198478d54526648154f85a15034183bea896275b65ec26bb9732459eee9",
+  "decisions": [
+    "Preserve complete supported retry_policy readonly; defaultnewdraftnone1none; no editable retry/capabilityswitch",
+    "Validate complete detached sixfield row beforeoneatomicstate update; unsupported row leaves entiredraft unchanged",
+    "Key currentproject/function/environment beforeeditor/history render and guard stale rowcallbacks/A-B-A/unmount",
+    "Exact ConfigurationPanel-only +newtest scope; SecretsPanel/service/shared unaffected"
+  ],
+  "source_release_condition": "Only after qa_recovery currentOverview/Audit frozen mock/appTS capture completion signal; no edit before rootexplicitrelease",
+  "limits": "Plan/docreview only; no configuration implementation/load/save/platform acceptance yet"
+}

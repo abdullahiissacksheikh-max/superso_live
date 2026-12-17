@@ -1,0 +1,28 @@
+{
+  "id": "ACT-SW08-WORKER-CONTROL-TLS",
+  "status": "approval",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:02:58.316012+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:02:58.316012+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T15:04:00.266802+00:00"
+    ]
+  ],
+  "scope": "workerapi/control_tls.go and control_tls_test.go only. TLS 1.3 verified client roots and bounded server identity construction from injected protected PEM. No runtime IO.",
+  "updated_at": "2026-12-14T15:06:19.493472+00:00",
+  "source": {
+    "backend/internal/modules/functions/workerapi/control_tls.go": "ee911195c5101e2a7aa79647273e8ef4f55199e392221eefbdbb524ba8267852",
+    "backend/internal/modules/functions/workerapi/control_tls_test.go": "f83e55019e50a835b1c2bd8f93ba9bfd88658d7e51a8c56ad0cd600cce15d94a"
+  },
+  "tests": "standalone pinned gofmt parsed final source. Authored Go tests not run.",
+  "review": "REVIEW-WORKER-CONTROL-CORRECTED.md",
+  "coverage_review": null,
+  "verification": "Static pass. Go compile/tests and live control listener remain open."
+}

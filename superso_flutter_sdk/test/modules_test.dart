@@ -166,6 +166,22 @@ void main() {
       addTearDown(h.superso.dispose);
     });
 
+    test('resumable upload sends exact bytes and decodes completion', () async {
+      final h = harness((r) async => ok(<String, dynamic>{
+        'id': 'u', 'status': 'complete', 'file_id': 'f', 'progress': 100,
+      }));
+      addTearDown(h.superso.dispose);
+      final uploads = h.superso.storage.uploads;
+      await uploads.putPart('u', 0, Uint8List.fromList([0, 255, 1]));
+      expect(jsonDecode(h.requests.single.body)['data'], 'AP8B');
+      expect(h.requests.single.url.path, '/v1/storage/uploads/u/parts/0');
+      final completed = (await uploads.complete('u')).data;
+      expect(completed.fileId, 'f');
+      expect(completed.toString(), contains(', 100%,'));
+      await uploads.abort('u');
+      expect(h.requests.map((r) => r.method), ['PUT', 'POST', 'DELETE']);
+    });
+
     test('a non-positive chunk size is rejected', () {
       final h = harness((_) async => ok(null));
       expect(
@@ -497,6 +513,42 @@ void main() {
       expect(PaymentStatus.pending.isTerminal, isFalse);
       expect(PaymentStatus.approved.isTerminal, isTrue);
       expect(PaymentStatus.declined.isTerminal, isTrue);
+    });
+
+    test('purchase and transaction reads expose the exact status from Core',
+        () async {
+      for (final wire in <String?>[
+        'approved',
+        'declined',
+        'pending',
+        'unknown',
+        'timeout',
+        'failed',
+        'cancelled',
+        'expired',
+        'Future_State',
+        '',
+        null,
+      ]) {
+        final h = harness((_) async => ok({
+              if (wire != null) 'status': wire,
+              'transaction_id': 'txn-1',
+            }));
+        addTearDown(h.superso.dispose);
+        final payment = h.superso.payment;
+        final result = (await payment.purchase(
+          accountNo: '252615000000',
+          amount: 10,
+          referenceId: 'ref-1',
+        ))
+            .data;
+        final transaction = (await payment.transactions.get('txn-1')).data;
+        expect(result.rawStatus, wire);
+        expect(transaction.rawStatus, wire);
+        expect(result.status, PaymentStatus.fromWire(wire));
+        expect(transaction.status, wire == null ? null : result.status);
+        expect(result.isApproved, wire == 'approved');
+      }
     });
 
     test('a 422 becomes GatewayNotConfiguredError', () async {

@@ -1,0 +1,115 @@
+{
+  "id": "REVIEW-M33-HISTORY-FILTER-FRONTEND",
+  "updated_at": "2026-12-12T14:52:55.982987+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_FRONTEND_REVIEW_PASS",
+  "findings": [],
+  "author_manifest": ".run/functions/m33-history-filter-ui-author/frozen-source.json",
+  "source_sha256_before": {
+    "author": {
+      "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+      "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+      "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75"
+    },
+    "protected": {
+      "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+      "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+      "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+      "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+      "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91"
+    }
+  },
+  "source_sha256_after": {
+    "author": {
+      "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+      "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+      "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75"
+    },
+    "protected": {
+      "frontend/src/services/api.ts": "eebf0b10e7bb9777967c745b956be860c4fcf9419eea499be44f708b05a98c73",
+      "frontend/src/types/admin.types.ts": "3ce6fec5d21b59b9a0a84c3f74c5e8000463514c159314a8b04c7b4e209f03c5",
+      "frontend/tests/api-client/request-id.test.mjs": "d287a39f2af5d4afc537b47d9acb58175be559ba94201f68f06f894455a467de",
+      "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+      "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91"
+    }
+  },
+  "source3_and_protected5_drift": [],
+  "reviewer_fixture": {
+    "path": "frontend/tests/functions/execution-history-filters-recovery-review.test.tsx",
+    "sha256": "c6c0c4d423927832da6c8fd672121363d2d76d485f197f24dc60c4576ca373d9"
+  },
+  "run_directory": ".run/functions/m33-history-ui-qa-_098lmjv",
+  "verification": {
+    "counts": {
+      "new-author": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "new-reviewer": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "existing-author": {
+        "tests": 47,
+        "pass": 47,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "existing-reviewer": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      "request-id-display": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    },
+    "total_pass": 78,
+    "test_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "app_typescript_exit": 0,
+    "app_typescript_output": "owned run/app.tsbuildinfo; original tsconfig.app.json; noEmit",
+    "transport_test": "Actual executions service through in-memory Axios adapter only; no HTTP/browser/server"
+  },
+  "review": [
+    "UI explicitly UTC-Z subset of accepted backend RFC3339; manual calendar/leap/nanosecond/ordering/ceil-overflow validation; no Date.parse/default/span/future policy",
+    "Applied filters separate from draft; valid Apply/Clear atomic, same Apply refreshes visit, status preserved, cursor reset without mixed filter/old cursor",
+    "Scoped keyed inner component remounts before project/function/environment new request, including A-B-A; abort/generation fencing keeps late rows/errors out",
+    "Only existing M33 executions service receives new typed query fields; actual shared client preserves exact strings and AbortSignal, no SDK/other endpoint expansion",
+    "Local invalid draft makes no request or diagnostic ID; existing actual backend error remains tied to unchanged applied query, separate from local alert",
+    "Applied summary truthful, generic empty not fabricated execution completion; no copy/focus/transport changes"
+  ],
+  "independent_cases": [
+    "UTC pre-epoch/century/leap/max-safe-bound/nanosecond validation while Date.parse forbidden",
+    "Actual M33 shared Axios adapter path/method/params/AbortSignal/unwrap mapping",
+    "Clear cancels applied-filter pending error, preserves state and ignores old request ID",
+    "Invalid draft no service call/new request ID; prior applied summary remains",
+    "Batched Apply/state change never pairs new fields with old cursor",
+    "Late filtered A response cannot restore state after A-B-A navigation"
+  ],
+  "limits": [
+    "Mocked React/router/jsdom and in-memory Axios only; no backend/database/browser/network/install/SDK/canonical edits",
+    "No actual M33 frontend/backend end-to-end/shared-stage/fullUI09/theme/device/runtime/release acceptance",
+    "No oracle/Runner/DB lookup, delegation or workerconfig/held result retry",
+    "Protected request-ID transport/shared display sources unchanged; older snapshots remain historical",
+    "No author source edits; root owns bounded task integration"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "task": "native-encrypted-execution-results",
+  "status": "approval",
+  "owner": "result_delivery",
+  "scope": "New custody/results.go and results_test.go only; result reader and execution success publication adapters. No shared source edits.",
+  "acceptance": [
+    "Current native actor and tenant ancestry checks before and after encrypted IO",
+    "Pending/expired and fixed safe failure projection",
+    "Authenticated finite JSON <=256KiB including explicit null",
+    "Original open lease/epoch fenced publication; native reservation charge remains engine settlement responsibility",
+    "Actual cipher and disposable PostgreSQL tests; independent review remains open"
+  ],
+  "dependencies": [
+    "custody.Objects",
+    "nativeauth.Authority",
+    "accounting.Ledger",
+    "workerengine.Successes and existing settlement"
+  ],
+  "verification": {
+    "command": "go test -race -json -count=1 -run '^TestResults' ./internal/modules/functions/custody",
+    "passed_test_and_subtest_count": 21,
+    "fail_count": 0,
+    "skip_count": 0,
+    "result": "PASS",
+    "log": ".run/functions/native-result-author.jsonl",
+    "vet": "go vet ./internal/modules/functions/custody: PASS"
+  },
+  "independent_review": "pending",
+  "runtime_qualification": "not performed",
+  "design": "Results implements application.ResultReader and execution-only workerengine.Successes with Database identity seam. No shared source edited, no import cycle. Caller must dispatch non-execution successes. Reader hard payload TTL is terminal_at + 7 days; fixed error map never copies stored codes/messages. Publisher inserts verified uncharged native objects after authenticated gateway IO; only the engine charges the original reservation in its fenced transaction.",
+  "safe_error_mapping": {
+    "failed": "USER_ERROR: Function execution failed",
+    "timed_out": "EXECUTION_TIMED_OUT: Function execution timed out",
+    "canceled": "EXECUTION_CANCELED: Function execution was canceled",
+    "dead_letter": "UNCERTAIN_EFFECTS: Function execution could not be safely completed"
+  },
+  "authority_boundary": "Current native owner/admin or application API-key/real subject only; unknown internal execution actors deny success pending a qualified native authority adapter.",
+  "unresolved_previous_verification": "Owner reported terminal text: This content can't be shown. Exact affected verification unknown and unresolved; no reconstruction, reproduction, bypass or retry attempted. Newly scoped defensive tests are separately authorized.",
+  "reviewer": "root to assign independent nonauthor reviewer",
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/results.go": "72bca80cfe8a85abd485a6144a1857b063c70a82ccb2d63ec4582dc0edc2a8bb",
+    "backend/internal/modules/functions/custody/results_test.go": "df95e30534673f49864b4e08f80053c27a82cf8cd40d109e912ede98e3b609ff"
+  },
+  "limits": [
+    "Host/runtime/key-policy/physicalquota/meter/stop are explicitly simulated trust providers in fixture; no guest or tenant code executed",
+    "Independent review remains open; no claim of full task/platform DONE",
+    "Native gateway attestation/key custody/physical orphan quota/reconciliation and host isolation qualification remain mandatory",
+    "Root must assemble same-DB result reader and execution-success mux; no build/readiness success fallback",
+    "No native success authority for internal trigger actors is installed; unknown actors fail closed",
+    "Previous unknown content-display rejection remains unresolved; no retry/bypass/reconstruction"
+  ],
+  "impact": "New backend internal custody adapters only; stable A01/A03/M35 and W04 schemas unchanged; no SDK/dashboard edits or migration. Native accounting compatibility and current auth covered in actual isolated SQL/cipher fixtures. Full same-candidate regression/stage/runtime verification remains root gates.",
+  "updated_at": "2026-12-12T05:50:00.130620+00:00",
+  "post_io_hardening": "Exact native object/charge metadata rechecked after gateway IO; same-TX malicious gateway metadata mutation regresses reader and publication rollback.",
+  "fixture_corrections": [
+    {
+      "reason": "008 current analytics observer integration: keep immutable charge-event time; import genuine legacy source chronology before installing current observer for retention fixtures",
+      "previous_test_sha256": "8dbc8aee6fa063f39d9705f5e81b9ac135747d1ee17ea450febde195f7516e72",
+      "current_test_sha256": "df95e30534673f49864b4e08f80053c27a82cf8cd40d109e912ede98e3b609ff",
+      "source_unchanged": "custody/results.go",
+      "no_trigger_bypass": "Historical fixture omits008 until imported source facts exist, then applies AnalyticsExtension before every read. Current observers are never disabled; raw usage pruned while native markers retained and aggregate dates follow source day.",
+      "verification": {
+        "command": "go test -race -json -count=1 -run '^TestResults' ./internal/modules/functions/custody",
+        "log": ".run/functions/results-008-fixture-correction.jsonl",
+        "pass": 23,
+        "fail": 0,
+        "skip": 0,
+        "vet": "custody PASS"
+      },
+      "review": "Root/independent fixture delta review pending"
+    }
+  ]
+}

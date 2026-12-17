@@ -54,7 +54,20 @@ func NewDocumentRepository(db *database.DB) DocumentRepository {
 	return &documentRepository{db: db}
 }
 
+// TransactionalDocumentCreateRepository reuses the exact native insert/error
+// mapping in a caller-owned transaction. It performs no collection provisioning.
+type TransactionalDocumentCreateRepository interface {
+	DocumentRepository
+	CreateTx(context.Context, *sql.Tx, *model.Document) (*model.Document, error)
+}
+
+func (r *documentRepository) CreateTx(ctx context.Context, tx *sql.Tx, doc *model.Document) (*model.Document, error) {
+	return r.create(ctx, tx, doc)
+}
 func (r *documentRepository) Create(ctx context.Context, doc *model.Document) (*model.Document, error) {
+	return r.create(ctx, r.db, doc)
+}
+func (r *documentRepository) create(ctx context.Context, executor documentExecutor, doc *model.Document) (*model.Document, error) {
 	dataJSON, err := json.Marshal(doc.Data)
 	if err != nil {
 		return nil, fmt.Errorf("documentRepository.Create marshal: %w", err)
@@ -70,7 +83,7 @@ func (r *documentRepository) Create(ctx context.Context, doc *model.Document) (*
 	doc.SizeBytes = sizeBytes
 	doc.Version = 1
 
-	_, err = r.db.ExecContext(ctx, `
+	_, err = executor.ExecContext(ctx, `
 		INSERT INTO db_documents
 		  (id, project_id, collection, doc_id, path, data, version, size_bytes,
 		   is_deleted, created_by, updated_by, created_at, updated_at)
@@ -80,6 +93,9 @@ func (r *documentRepository) Create(ctx context.Context, doc *model.Document) (*
 		doc.CreatedBy, doc.UpdatedBy, now, now,
 	)
 	if err != nil {
+		if mapped := NormalizeIndexWriteError(err); mapped != err {
+			return nil, mapped
+		}
 		if isUniqueViolation(err) {
 			return nil, dbErrors.ErrDocumentExists
 		}
@@ -169,23 +185,9 @@ func (r *documentRepository) Patch(ctx context.Context, projectID uuid.UUID, pat
 }
 
 func (r *documentRepository) SoftDelete(ctx context.Context, projectID uuid.UUID, path string, deletedBy *string) error {
-	now := time.Now().UTC()
-	res, err := r.db.ExecContext(ctx, `
-		UPDATE db_documents
-		SET is_deleted = TRUE, deleted_at = $3, updated_by = $4, updated_at = $3
-		WHERE project_id = $1 AND path = $2 AND is_deleted = FALSE`,
-		projectID, path, now, deletedBy,
-	)
-	if err != nil {
-		return fmt.Errorf("documentRepository.SoftDelete: %w", err)
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return dbErrors.ErrDocumentNotFound
-	}
-	return nil
+	_, err := r.softDelete(ctx, r.db, projectID, path, deletedBy, nil, 0)
+	return err
 }
-
 func (r *documentRepository) Restore(ctx context.Context, projectID uuid.UUID, path string) (*model.Document, error) {
 	row := r.db.QueryRowContext(ctx, `
 		UPDATE db_documents
@@ -266,6 +268,9 @@ func (r *documentRepository) SumSizeBytes(ctx context.Context, projectID uuid.UU
 // ── History ───────────────────────────────────────────────────────────────────
 
 func (r *documentRepository) AddHistory(ctx context.Context, h *model.DocumentHistory) error {
+	return r.addHistory(ctx, r.db, h)
+}
+func (r *documentRepository) addHistory(ctx context.Context, executor documentExecutor, h *model.DocumentHistory) error {
 	dataJSON, err := json.Marshal(h.Data)
 	if err != nil {
 		return err
@@ -273,7 +278,7 @@ func (r *documentRepository) AddHistory(ctx context.Context, h *model.DocumentHi
 	h.ID = uuid.New()
 	h.CreatedAt = time.Now().UTC()
 
-	_, err = r.db.ExecContext(ctx, `
+	_, err = executor.ExecContext(ctx, `
 		INSERT INTO db_document_history
 		  (id, project_id, document_id, document_path, version, operation, data, changed_by, changed_by_type, created_at)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
@@ -346,7 +351,7 @@ func (r *documentRepository) scan(row *sql.Row) (*model.Document, error) {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, dbErrors.ErrDocumentNotFound
 		}
-		return nil, fmt.Errorf("documentRepository.scan: %w", err)
+		return nil, NormalizeIndexWriteError(fmt.Errorf("documentRepository.scan: %w", err))
 	}
 	if err := json.Unmarshal(dataJSON, &d.Data); err != nil {
 		return nil, fmt.Errorf("documentRepository.scan unmarshal: %w", err)

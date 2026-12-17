@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-12T19:22:39.561254+00:00",
+  "verdict": "CHANGES_REQUESTED strongerFF02 static scope",
+  "prior_FF01": "PriorFF01scopedapproval/report preserved; this is explicitlynewstrongeridentityrequirement, notretroactiveauthorfailure",
+  "source": {
+    "acceptance/functions-external/flutter/lib/functions_app.dart": "68d2afdc45c006a3aa63beab7733aefeff4d2edcf16e2cd4ae5a990e2daaf0c3",
+    "acceptance/functions-external/flutter/lib/main.dart": "62a1ab51ff3212c6eb8c14288f57df1171ad7993c560c7b7635d65c2d6102257",
+    "acceptance/functions-external/flutter/tests/flow_widget_test.dart": "c7d19bc93ae49995dc7aa1d55704a6e3d67668bba83427a9951618bf6574f464",
+    "acceptance/functions-external/flutter/README.md": "54d29ec5a3f3604f8f4611ac234b95520883c2acef61ebd55e8a7bebd4dd2cf3"
+  },
+  "source_freeze_sha256": "c51662c962ea3cd3c4aa92a9f4a5a4c8a18dda16144fb7d43138790e31fe4f3c",
+  "static_preservation": {
+    "Appinverse_exact_to_priorFF01": true,
+    "test_inverse_exact_to_prior20": true,
+    "nineteen_oldcasebodies_exact": true,
+    "one_case_only_matching_fifth_newID_fixture": true,
+    "main_unchanged": true,
+    "SDK11b3c11ledgerpins_stable": true
+  },
+  "positive_delta": "Pendingnewinvoke nowhidesoldUIhandle/result but retainsfactuntil checkedvalidateddifferentID; sameIDcontradictions fail",
+  "finding": {
+    "id": "FF02",
+    "remaining_path": "JSONinputonChanged \u2192 _editWork \u2192 _clearWork clears _terminalFact forunchangedauth/config/function",
+    "trace": "KnownXsucceeded\u2192JSONonlyedit\u2192newinvocation sameXfailed receipt canbypass priorfact",
+    "root_decision": "StrongerFF02identityrequirement covers JSON-onlydraftchanges; rootagreedholdapproval and assignedauthorcorrection+additive22ndunexecutedregression"
+  },
+  "widget_cases_authored": 21,
+  "widget_cases_executed": 0,
+  "no_execution": [
+    "Dart/Flutter/analyzer/compiler/pub/widgettests",
+    "Appmethods/SDKmodules",
+    "Profile/helper/browser/API/network",
+    "Held verification"
+  ],
+  "next": "Waitauthorcorrectedfreeze thenstaticrecheck; reviewerownsreportonly"
+}

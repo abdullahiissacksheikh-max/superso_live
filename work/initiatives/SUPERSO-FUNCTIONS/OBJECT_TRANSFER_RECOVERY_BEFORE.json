@@ -1,0 +1,17 @@
+{
+  "scope": "initial root frozen object authority/assigned transfer source snapshot before independent checks",
+  "source_sha256": {
+    "backend/internal/modules/functions/workerengine/custody_authority.go": "27fd4e8a9999e641d7a923d6744b5d0fbaf63d8b2f216a80276fb4fd8e1b7bc4",
+    "backend/internal/modules/functions/workerengine/custody_authority_test.go": "ea09ac775b28ab297db916ce0d92728193d3ad136c59b101e8474ebd76597048",
+    "backend/internal/modules/functions/custody/transfer_budget.go": "acaefa5684923b2af6710251d5260d0dc93c8d1ac5577744dd93a56c1b707fcd",
+    "backend/internal/modules/functions/custody/transfer_budget_test.go": "32f8e78b208388bc4474e9199e1a8b781c5532c893307e1fdfaf6fa5c9c01cec",
+    "backend/internal/modules/functions/custody/assigned.go": "22fe2a5fc0f7b2603b3ac1c38e3cac3692bb232bb1f6d5b877e7f7e7510a4ba5",
+    "backend/internal/modules/functions/custody/assigned_test.go": "a4a75c0726553e77e748462b79777f8e8b6cf3e8e0f329ac834618adbe8c57f5",
+    "backend/internal/modules/functions/workerobjects/objects.go": "95471c7c9cd6a1bb92b66362172b44b39424e9e03d68ee86479d5ebc35ecf708",
+    "backend/internal/modules/functions/workerobjects/objects_test.go": "fade2e7b6667505a59d845d44dfe21a60ed5bd10447152af663b2e6497b943c0",
+    "backend/internal/modules/functions/workerapi/objects_http.go": "58992092835a7b5c5b565331e06e181fded6dfa59fbd4b1454633ec2ab786db4",
+    "backend/internal/modules/functions/workerapi/objects_http_test.go": "c5b70e3c317bfb26e9f787e7a7c4a20e7595f7480dfdc730393b8de642ea38ba",
+    "backend/internal/modules/functions/workerapi/server.go": "20dce8ce52c26b316e86a4832dd5a497317e54a5a783a28d1cfa59af6fc6a661",
+    "backend/internal/modules/functions/custody/owner_retry_pipeline_test.go": "c32fe35a1e80c98e7d061ddcfe93d95926d025e0ab17850f764f51d341164981"
+  }
+}

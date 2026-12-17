@@ -1,0 +1,78 @@
+{
+  "task": "IMP09-OVERVIEW-STATUS-FILTER",
+  "status": "approval",
+  "updated_at": "2026-12-12T15:04:02.378517+00:00",
+  "scope": "Existing M02 five-state overview filter and query lifecycle only",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "88dc241f3431903ced98e1ff2a7d56d8bf6eaf6d0818f001d69e7466b4cf4365",
+    "frontend/tests/functions/overview-status.test.tsx": "a7f34d3d0808fdb288cbb6879f85b186d4db0594cad11f08e82530d9261c9988"
+  },
+  "verification": [
+    {
+      "capture": ".run/functions/overview-status-author/new-tests-final.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/overview-status-author/typescript.log",
+      "result": "App TypeScript noEmit exit0; owned app.tsbuildinfo"
+    }
+  ],
+  "implemented": [
+    "Labeled All states plus exact draft/enabled/disabled/deleting/deleted",
+    "Optional status omitted forAll; initial/page2 same search/status",
+    "Render-tagged query identity immediately hides prior list/cursor; old async results cannot cross query/project/A-B-A visits",
+    "Initial/Loadmore AbortController cleanup including unmount; Loadmore reentry suppressed",
+    "Filtered empty is No matching functions; create/runtimequalified behavior left intact"
+  ],
+  "coordination": "Root Audit source frozen before combined checks; both Audit hashes unchanged; sources/captures in frozen-source.json",
+  "limits": [
+    "Only released2files changed; no DG03/DG08/shared/transport/backend/SDK expansion",
+    "No browser/network/install/API/DB/provider",
+    "Newmockedtests only, not browser/live/stage acceptance"
+  ],
+  "next_action": "Independent review of frozen Overview2files; browser/DevStaging remains separate",
+  "scope_limits": [
+    "Only Overview and newtest edited; DG03/DG08/shared/transport/backend/SDK unchanged",
+    "7newoverviewtests+77affectedmockedtests green; no actualbrowser/live/stageclaim",
+    "No network/install/API/DB/provider/heldverification",
+    "Existing source hash/provenance preserved; independentreview notselfapproved"
+  ]
+}

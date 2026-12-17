@@ -90,6 +90,10 @@ type Query struct {
 	// collection's list rule: matching documents satisfy at least one
 	// predicate. Never read from client JSON.
 	Owner []OwnerPred `json:"-"`
+	// QualifiedFilterIndex is set only by QueryService after scoped managed
+	// metadata qualifies the filter expression. It is a planning hint, not an
+	// authorization decision or a guarantee of the planner's chosen scan.
+	QualifiedFilterIndex bool `json:"-"`
 }
 
 // OwnerPred is one ownership condition: Field "" means created_by,

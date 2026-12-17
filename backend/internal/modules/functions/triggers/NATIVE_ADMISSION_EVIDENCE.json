@@ -1,0 +1,105 @@
+{
+  "task": "IMP16-NATIVE-TRIGGER-ADMISSION",
+  "status": "approval",
+  "scope": "Native same-transaction trigger admission and dedicated encrypted input custody; no production activation",
+  "ownership": [
+    "execution/trigger_*.go",
+    "triggers/native_*.go",
+    "custody/trigger_*.go",
+    "scoped tests and documentation"
+  ],
+  "shared_edits": "Root-approved exclusive neutral helper extraction; legacy wrappers preserved",
+  "dependencies": [
+    "current qualified producer",
+    "current dedicated trigger authority",
+    "qualified runtime/host/secret/grant policy",
+    "actual cipher gateway and dedicated key policy"
+  ],
+  "acceptance": [
+    "real disposable PostgreSQL + cipher graph/ledger atomicity",
+    "dedicated trigger identity and current delivery ancestry",
+    "global fence without lock-order deadlock",
+    "current policy and expiry before/after cipher IO",
+    "independent review"
+  ],
+  "verification": {
+    "compile": "execution compile PASS; native trigger adapter not implemented yet",
+    "first_legacy_regression": ".run/functions/trigger-neutral-admission-helper-regression.jsonl:90PASS/2FAIL008fixture mutations preserved",
+    "fixture_correction": ".run/functions/trigger-neutral-fixture-008-correction-v2.jsonl:7cases/subcasesPASS",
+    "refrozen_full_execution": ".run/functions/trigger-neutral-admission-helper-refrozen.jsonl:97racePASS,0FAIL/skip",
+    "vet": "execution PASS",
+    "independent_review": "pending",
+    "new_native_cases": {
+      "capture": ".run/functions/trigger-native-expanded-author.jsonl",
+      "race_cases_subcases_passed": 65,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "real SQL/AES/receipt +SIMULATED producer/host/artifact/key qualification"
+    },
+    "clock_boundary": ".run/functions/trigger-native-clock-boundary-author.jsonl:1pure trusted-clock fixturePASS",
+    "affected_regression": {
+      "capture": ".run/functions/trigger-native-refrozen-author.jsonl",
+      "passed": 326,
+      "failed": 1,
+      "skipped": 0,
+      "status": "FAILED",
+      "failure": "Existing TestArtifactRegisteredOutputNativeTerminalChargesExactIDOnce first Complete returns qualified worker capability unavailable; unchanged narrow recheck also FAILED",
+      "followup": ".run/functions/trigger-wave-unchanged-artifact-completion-recheck.jsonl",
+      "root_note": "Root suspects pending010 integration; cause not yet proven. No foreign corrections or further reruns by this author."
+    },
+    "final_author_scope": {
+      "capture": ".run/functions/trigger-native-final-author.jsonl",
+      "race_cases_subcases_passed": 79,
+      "failed": 0,
+      "skipped": 0,
+      "vet": "execution/triggers/custodyPASS",
+      "claim": "Real native SQL/AES/receipt/ledger/graph; SIMULATED qualified producer/host/artifact/key policy; no guest/provider execution"
+    }
+  },
+  "deployment": "not authorized",
+  "restricted_verification": "UNRESOLVED: historical content cannot be shown; no reproduction or bypass",
+  "source_before": {
+    "execution/admission.go": "c22e0ab9d03434784a347e353958134c3b3434177cfb7df8b24463afa356d770",
+    "execution/rates.go": "a456ae2748bcc36fb030337164f3339adddfe91cbb664a0e240c9ef7a8e93375"
+  },
+  "checkpoint": "Schedule-only native transaction/custody implemented and source frozen for independent review; no assembly or runtime provider enabled",
+  "source_current": {
+    "execution/admission.go": "3acab37fd1ac38454bf6fc171b1d4763ca020c07b2259165ac51b0940b637732",
+    "execution/rates.go": "e7c43b5b30ecf57d19822305d4ef56d33facb4260f4b1296df832b0d04d17b9e",
+    "execution/execution_test.go": "0166720424f347cda2e7577235cbe9f90bdb8cbc40c0664726f734f1fab93821",
+    "execution/owner_retry_test.go": "f6ce0292926830c15a2de0cb8a6992a7101f27b4a225c48147461a584079fddb",
+    "execution/trigger_contract.go": "74889adfef98cbcd3d694c7d4b1d9e166c5d58bceb6c22e71c5e1fa5b09da530"
+  },
+  "remaining_software_gates": [
+    "event payload/template mapping",
+    "signed HTTP native ingestion integration",
+    "actual qualified scheduler/producer/runtime/host/secret/grant providers",
+    "separately reviewed current trigger delivery authority in broker/W11 if needed",
+    "independent review and fresh combined candidate"
+  ],
+  "reviewer": "root-assigned independent reviewer pending; author cannot self-approve",
+  "source_frozen": {
+    "backend/internal/modules/functions/execution/admission.go": "3acab37fd1ac38454bf6fc171b1d4763ca020c07b2259165ac51b0940b637732",
+    "backend/internal/modules/functions/execution/rates.go": "e7c43b5b30ecf57d19822305d4ef56d33facb4260f4b1296df832b0d04d17b9e",
+    "backend/internal/modules/functions/execution/trigger_contract.go": "74889adfef98cbcd3d694c7d4b1d9e166c5d58bceb6c22e71c5e1fa5b09da530",
+    "backend/internal/modules/functions/execution/trigger_native.go": "b567dca2595903295e3af31693f3db5de5ca6d6eb1326059351d0d3016eb7a7f",
+    "backend/internal/modules/functions/triggers/native_admission.go": "f90ed094adc220ef9f9c7e62d2d629032f817b2ce75659c7924ec22dbaf0c415",
+    "backend/internal/modules/functions/triggers/native_occurrence.go": "d2e05cd01b35def46f1df94c2601b5e4f1d4beac6585f11310be3f04cfcfcc43",
+    "backend/internal/modules/functions/triggers/native_occurrence_test.go": "9c4afae6cbae7c861fe9dd9a01e81bf3f969e66297d3b45082e03febb8e085c0",
+    "backend/internal/modules/functions/custody/trigger_input.go": "77e124c9c769aec6dfa60222a458c96fda9f46bd54fb3a4dc0902c3e9a2d0d09",
+    "backend/internal/modules/functions/custody/trigger_input_test.go": "deb82553a255e440a5d639a4c2b5e5b222330edb54ca539bd0a99d965a769fec"
+  },
+  "source_capture": ".run/functions/trigger-native-TNI01-frozen-source.json",
+  "callback_guards": "All native scope/config/deployment/version/runtime/artifact/secret-reference and SQL-only encrypted-envelope SHA256 identity, quota/reservation/current input charge are guarded before/after policy/MAC/Put/Open; exact native directcharge delta only",
+  "TNI01": {
+    "status": "approval(root independent targeted refresh)",
+    "correction": "Retain complete public version fields/manifestJSONB/keyID, replace raw signed_manifest/signature with SQL-only length+SHA256 so valid retained proof is not duplicated as bytea hex",
+    "changed": [
+      "backend/internal/modules/functions/execution/trigger_native.go",
+      "backend/internal/modules/functions/custody/trigger_input_test.go"
+    ],
+    "verification": ".run/functions/trigger-version-snapshot-corrected-author.jsonl:80race cases/subcasesPASS,0FAIL/skip; execution/triggers/custody vetPASS",
+    "healthy_fixture": ".run/functions/trigger-large-retained-proof-author-v3.jsonl:1PASS; actual valid ZIP+canonical retained signed manifest within2KiB of1MiB, AES/ledger/native010version; old rawbytea JSON representation proven>2MiB",
+    "prior_root_independent": "root reported340affected3pkg racePASS/0FAIL/skip+vet3 on prior9frozen source; TNI01 remains separate refresh"
+  }
+}

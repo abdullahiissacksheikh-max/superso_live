@@ -1,0 +1,64 @@
+{
+  "task": "IMP09-M33-HISTORY-FILTER-UI",
+  "status": "approval",
+  "updated_at": "2026-12-12T14:46:44.382300+00:00",
+  "scope": "Approved M33 frontend3files implementation frozen for independent review",
+  "document": "M33_HISTORY_FILTER_FRONTEND_PLAN.md",
+  "proposed_files": [
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx",
+    "frontend/src/services/functions.service.ts narrow execution-filter type/signature",
+    "NEW frontend/tests/functions/execution-history-filters.test.tsx"
+  ],
+  "decisions": [
+    "Root approved UTC-Z strict calendar/nano/order/ceiloverflow validation without Date.parse",
+    "Clear deployment/time preserves immediate status; apply even identical resets firstpage",
+    "Keyed tenant/function/environment inner state clears before new-scope request",
+    "Shared History empty text retained with truthful applied-filter admission-time summary"
+  ],
+  "operations": [
+    "Permitted mocked UI new/affected suites",
+    "App TypeScript noEmit"
+  ],
+  "limits": [
+    "No shared request-ID/transport/backend/canonical/SDK source edits",
+    "No browser/network/install/provider/API/DB action",
+    "All protected request-ID source/test hashes compared to earlier freezes; results in new manifest",
+    "No actual browser/shared-stage/full UI acceptance inferred"
+  ],
+  "next_action": "Independent review frozen UI3files; actual browser/sharedstage remains separate",
+  "source_sha256": {
+    "frontend/src/pages/projects/functions/panels/ExecutionPanels.tsx": "6116545002d02862cb34fb9919aa366c983fbe757aa19d261f9ba32a3e8e88b6",
+    "frontend/src/services/functions.service.ts": "423d4de7b2f09275d2b5998af718719bcf7cfe01a35ba08a83eaec3c526c42eb",
+    "frontend/tests/functions/execution-history-filters.test.tsx": "71b4ee199a1b7615e73a9be23b904994b7489082d7692506b0e31d5dc66a9a75"
+  },
+  "verification": [
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/new-tests-first.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/existing-author.tap",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/existing-reviewer.tap",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/request-id-display.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-ui-author/typescript.log",
+      "result": "App TypeScript noEmit exit0, owned app.tsbuildinfo"
+    }
+  ]
+}

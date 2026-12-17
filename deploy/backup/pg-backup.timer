@@ -1,0 +1,12 @@
+# systemd timer — daily at 02:00 UTC
+# Install: /etc/systemd/system/superso-pg-backup@.timer
+[Unit]
+Description=Daily Superso PostgreSQL backup — %i
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target

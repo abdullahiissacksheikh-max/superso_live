@@ -147,6 +147,7 @@ func (s *phoneService) SendOTP(ctx context.Context, projectID uuid.UUID, phone, 
 	// is detached so neither its latency nor its errors reveal an account.
 	if deliver {
 		// A fresh context: the request context is pooled and reused by Fiber.
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go func() {
 			send, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
@@ -388,10 +389,13 @@ func (s *phoneService) Login(ctx context.Context, projectID uuid.UUID, req *extD
 
 	// Record login + new-device events.
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordDevice(bgCtx, user.ID, projectID, ua, hints)
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
 		authModel.EventLogin, ip, ua, map[string]string{"phone": req.Phone, "provider": "phone"})
 	if deviceInfo.IsNewDevice {
+		// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 		go s.tracking.RecordActivity(bgCtx, user.ID, projectID,
 			authModel.EventNewDevice, ip, ua,
 			map[string]string{"browser": deviceInfo.Browser, "os": deviceInfo.OS, "platform": deviceInfo.Platform})
@@ -481,6 +485,7 @@ func (s *phoneService) ConfirmPhoneChange(ctx context.Context, projectID uuid.UU
 		return err
 	}
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, userID, projectID,
 		authModel.EventPhoneChanged, "", "", map[string]string{"new_phone": req.NewPhone})
 	return nil

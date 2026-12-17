@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-12-12T18:24:14.451783+00:00",
+  "decision": "Retain a validated terminal fact until a validated different execution ID or full client/auth/function/config visit retirement. A new invocation intent alone is not a new server identity.",
+  "scope": "External React RF02 and Flutter FF02 client fixtures; no endpoint/server contract change",
+  "reason": "Terminal identity is immutable; clearing the display while waiting for another receipt must not erase known state evidence.",
+  "history": "Flutter FF01 previously allowed reset on new intent and passed static review for that scope. FF02 is an explicitly stronger defensive requirement; prior reports remain historical, not rewritten.",
+  "acceptance": "Reject same-ID contradictory status/cancel/result/invocation responses; allow legitimate new IDs and nonterminal progression; preserve original assertions and record fixture identity corrections.",
+  "verification": "New source/tests require independent static review and separate permitted execution. No new test result inferred.",
+  "clarifications": {
+    "timestamp": "2026-12-12T19:24:48.095784+00:00",
+    "scope": "RF03/FF03 defensive correction; not a new endpoint or SDK contract",
+    "input_draft": "JSON-only input edit retires active UI work/handle but does not retire known terminal execution identity.",
+    "function_draft": "Same canonical trimmed lowercase function UUID is unchanged scope; different or empty function scope may retire identity.",
+    "fixture_integrity": "An old Flutter test reused a failed execution ID as a newly running execution. The second receipt and subsequent result must instead share a distinct valid ID; retain all original behavioral assertions and preserve old source."
+  }
+}

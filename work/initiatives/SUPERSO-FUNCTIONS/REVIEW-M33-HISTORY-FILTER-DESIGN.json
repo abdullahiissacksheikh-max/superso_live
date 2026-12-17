@@ -1,0 +1,74 @@
+{
+  "id": "REVIEW-M33-HISTORY-FILTER-DESIGN",
+  "updated_at": "2026-12-12T14:15:41.526876+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "DESIGN_ACCEPTABLE_WITH_REQUIRED_CLARIFICATIONS; NO CODE_APPROVAL",
+  "blocking_security_objections_to_root_semantics": [],
+  "reviewed_source_document_sha256": {
+    "M33_HISTORY_FILTER_DESIGN.json": "d69c59062995a4d3c1cdbf3364f7f1a9ba75dab28402c8b928a0b642219aca89",
+    "M33_HISTORY_FILTER_CONTRACT_FINDINGS.md": "d839be25dd914c963517fcf7765fbed21e2700991f7ac6e3a5ddcd75ed2b5451",
+    "M33_HISTORY_FILTER_CONTRACT_EVIDENCE.json": "45d02a14dccda92b9fa500186a6ae4dfda4b4278a22123220886674be56f33c1"
+  },
+  "current_source_document_sha256_at_report": {
+    "M33_HISTORY_FILTER_DESIGN.json": "d69c59062995a4d3c1cdbf3364f7f1a9ba75dab28402c8b928a0b642219aca89",
+    "M33_HISTORY_FILTER_CONTRACT_FINDINGS.md": "d839be25dd914c963517fcf7765fbed21e2700991f7ac6e3a5ddcd75ed2b5451",
+    "M33_HISTORY_FILTER_CONTRACT_EVIDENCE.json": "45d02a14dccda92b9fa500186a6ae4dfda4b4278a22123220886674be56f33c1"
+  },
+  "source_evidence_limit": "Independently checked chapter09/OpenAPI six query declarations and UI09 requirement; catalog/parser/signer and approved fixture behavior are attributed author source evidence, not freshly executed or recovered definitions.",
+  "confirmed_gap": "Canonical M33 query keys limit/cursor/status/search/sort/environment do not supply existing UI09 deployment/time interactions. Root proposal is an explicit additive extension, not existing capability.",
+  "findings": [
+    {
+      "id": "MHF01",
+      "status": "required documentary clarification",
+      "issue": "Earlier findings/evidence recommend31days and to<=snapshot; root DESIGN explicitly chooses no span/default/future restriction. The old recommendations must remain historical, not competing controlling instructions.",
+      "action": "Append an explicit supersession/decision pointer in the living task/evidence/findings when root integrates this design; preserve original historical research/verification bytes. No new cap or future rejection."
+    },
+    {
+      "id": "MHF02",
+      "status": "required precision acceptance criterion, no implemented bug claimed",
+      "issue": "Exact from<to may ceil to equal microsecond SQL bounds; that is a valid empty interval. Nano-to-micro conversion or timestamp formatting can also overflow a representable endpoint.",
+      "action": "Validate exact normalized instants before rounding; ceil both bounds, allow equal rounded endpoints with truthful empty200, reject only malformed/unrepresentable/overflow bounds. Avoid unbounded UnixNano/int64 epoch arithmetic across the full supported RFC3339 range. Bind exact normalized ns instants, not rounded SQL predicates."
+    },
+    {
+      "id": "MHF03",
+      "status": "required compatibility acceptance criterion, no implemented bug claimed",
+      "issue": "Merely adding omitempty to zero uuid.UUID/time.Time fields does not ensure serialized omission under ordinary Go encoding/json. Legacy no-filter scope/cursor hashes could change even when new values are absent.",
+      "action": "Use representation/custom serialization that truly omits absent filter fields. Preserve old signatures, payload limits and binding behavior; verify an authentic pre-extension no-filter token, not a new token emitted with the changed encoder. New filters must reject that old unfiltered binding; equivalent canonical UUID/time spellings share binding."
+    }
+  ],
+  "acceptance_criteria": [
+    "M33 only: add deployment_id and paired from/to; keep all other HTTP/catalog kinds rejecting them, including direct service Options validation. No new route, entity, response field or public SDK method.",
+    "Keep existing auth/tenant/function/environment/rate/no-store checks; validate deployment ancestry in the same current transaction on every page, including cursors and future/empty ranges. Nonexistent or foreign project/function/environment use the same nonrevealing404. Historical deployment states remain eligible; no active/ready restriction.",
+    "Canonical hyphenated nonzero UUID input, case-insensitive input normalized lowercase; reject URN/braces/nonhyphenated/zero/empty/malformed forms and duplicate keys rather than relying on permissive uuid.Parse alone.",
+    "Both times present or absent; strict finite representable RFC3339, bounded ASCII syntax, at most9 fraction digits, calendar/offset validation, exact UTC normalization and from<to. Reject excess fractional precision, malformed offsets, unsupported leap-second/representation and overflow rather than silent truncation. Document the exact grammar before code.",
+    "Filter admission created_at in [from,to), not start/event/terminal time. Ceil both SQL endpoints on the PostgreSQL microsecond grid and retain exact UTC ns values in cursor binding. A nonempty ns interval containing no stored microsecond instant is a successful empty result.",
+    "No31day cap, default window or future rejection. Existing limit1..100/default20 and query deadline still apply; future [from,to) combines with created_at<=initial SQL snapshot. No snapshot clamp that changes the requested filter identity. Snapshot is a timestamp fence, not immutable MVCC/status history.",
+    "Parameterize UUID/time predicates; preserve existing status/search/sort/environment and (created_at,id) keyset directions/tie breaking. Check query-bound/index use in the future narrow review without inventing a new retention/history policy or implicit migration.",
+    "Current cursor filter fields are canonical exact bounds/deployment plus old fields. Status/search/sort/env/parent/actor changes remain bound; limit remains intentionally unbound. No-filter old serialization and token caps remain compatible; adding/removing/changing any new filter invalidates a cursor.",
+    "Timezone-equivalent instants, equivalent fractional spelling and UUID case must canonicalize alike; two exact ns ranges with the same rounded SQL predicates still bind differently. Future tests include minimum/maximum supported years and ceiling overflow without UnixNano wrap.",
+    "Capture original canonical chapter09/OpenAPI bytes before controlled extension. Record explicit M33 parameter amendments using the approved generator/parity path; endpoint79/entity/spec ID denominators unchanged. Preserve historical reports, do not relabel pre-extension fixtures as new filter verification.",
+    "Backend implementation release remains exact catalog/catalog.go, NEW catalog/execution_filters.go, control/catalog_http.go and new focused tests. No shared managementOptions broadening or unrelated endpoint change. Root authorizes code/tests separately after the contract decision.",
+    "Frontend phase is separate after backend review: typed M33 query, explicit timezone/precision, draft/applied distinction, cursor reset on changed applied filters, refresh/reconnect preserve applied values, scope navigation and late-response fencing. Do not silently round entered precision while claiming ns support or mutate other frozen transport/display files.",
+    "Future permitted tests only with -vet=off and explicit catalog/control allowlist using already approved catalog setup/principal/seed interface. No generic Runner/DB definition recovery, oracle setup recreation, held source/proof/Auth/assembly/cipher operations or broad regression. Browser/shared-stage/fullUI09 acceptance remains open."
+  ],
+  "precision_examples": [
+    {
+      "range": "[.000000001,.000000999) within one second",
+      "SQL_grid_bounds": "[.000001,.000001)",
+      "expected": "200 with zero rows, not validation failure"
+    },
+    {
+      "range": "[.000000000,.000000001)",
+      "SQL_grid_bounds": "[.000000,.000001)",
+      "expected": "includes timestamp exactly .000000"
+    }
+  ],
+  "recommendation": "Root may finalize the additive M33-only decision after recording MHF01\u201303 and release exact disjoint implementation. No implementation/test/API/browser authorization or acceptance follows from this document.",
+  "limits": [
+    "Documentation/metadata reading only; no code/tests/DB/API/browser/provider/network execution",
+    "No historical research contract/evidence rewritten",
+    "No generic Runner/DB definition or blocked oracle fixture/clarification/delegation/workerconfig result retrieval",
+    "No actual catalog filter/cursor/SQL implementation correctness or performance proved",
+    "Full parent17/spec126 and browser/stage/runtime/release acceptance remains open"
+  ]
+}

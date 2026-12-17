@@ -1,0 +1,8 @@
+{
+  "files": {
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "9ee4dbb4077a686909d74c2581a9a11b793fb3cce3455a58cb0bc290f18ea4af",
+    "frontend/tests/functions/audit-filters.test.tsx": "d99bea62aa9f7b8df86cf78c717324564e1ef0aca42879a0e9b40870fd59af04"
+  },
+  "scope": "M59 AuditPanel UI only; other panels untouched",
+  "capture": ".run/functions/audit-filters-author-h4avzslw/new-tests.tap"
+}

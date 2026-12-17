@@ -1,0 +1,70 @@
+{
+  "id": "ACT-SW10-PRIVATE-LOCAL-READINESS",
+  "status": "approval",
+  "scope": [
+    "backend/internal/modules/functions/workerconfig/readiness.go",
+    "backend/internal/modules/functions/workerconfig/readiness_test.go"
+  ],
+  "acceptance": [
+    "Pure fail-closed evaluation of exact named fresh trusted checks",
+    "Bounded diagnostic enums only, no route/launch/ticket/admission/physical proof",
+    "Source and synthetic authored tests; exact standalone gofmt only; no compiler/module/test/PG or held verification"
+  ],
+  "dependencies": [
+    "Trusted composition must supply actual current protected probes and trusted clock/positive freshness policy; no issuance implemented",
+    "No existing workerconfig held collection/source/verification was reconstructed; package compilation/name compatibility remains unverified"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-14T15:00:52.088987+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-14T15:00:52.088987+00:00",
+      "decision": "Registered exact two-file scope, requesting current named check/source contract before authoring."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T15:02:27.039441+00:00",
+      "decision": "Exact two-file source freeze for independent static review. Pinned standalone gofmt succeeded; no compiler/module/Go tests/provider/PG or held verification."
+    }
+  ],
+  "source": {
+    "backend/internal/modules/functions/workerconfig/readiness.go": {
+      "sha256": "bfd9c7a842a1f183d506463deb65495f7e59a21244ad79bd77a68f132151f7a2",
+      "bytes": 4646
+    },
+    "backend/internal/modules/functions/workerconfig/readiness_test.go": {
+      "sha256": "0f6d4eea58fc80220b9a5f0b9cd40189a3d7d7b4eb56e835fced9a8935a23d63",
+      "bytes": 4696
+    }
+  },
+  "contract": "deploy/functions/ACTIVATION_RUNBOOK.md:91",
+  "checks": [
+    "process",
+    "scoped database target+connectivity",
+    "verified mTLS",
+    "current registry/receipt/trust/revocation",
+    "clock skew<=5 seconds",
+    "verified assets",
+    "gateway",
+    "custody",
+    "broker",
+    "measured capacity",
+    "safe drain"
+  ],
+  "test_methods": [
+    "TestLocalReadinessFreshProtectedObservations",
+    "TestLocalReadinessEveryRequiredCheckFailsClosed",
+    "TestLocalReadinessInputBoundsAndDuplicateDenial",
+    "TestLocalReadinessFreshnessAndSkewExactBoundaries",
+    "TestLocalReadinessDiagnosticsOrderedAndDetached"
+  ],
+  "test_execution": "AUTHORED NOT RUN",
+  "diagnostic_bound": "At most 11 check+diagnostic enum pairs, or one invalid-input enum; no unbounded string/error/context payload",
+  "scope_note": "All API types/functions private. checksSatisfied reports supplied observations only, never ticket/admission/launch/physical proof. No route, actual dependency probe, registration or composition.",
+  "evidence": ".run/functions/worker-readiness-author/frozen-source.json",
+  "independent_review": "REVIEW-WORKER-READINESS.md",
+  "review_status": "static pass; runtime verification pending"
+}

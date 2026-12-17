@@ -1,0 +1,66 @@
+{
+  "id": "DASHBOARD_SOFTWARE_CLOSURE_INDEPENDENT_REVIEW",
+  "updated_at": "2026-12-12T12:20:43.471928+00:00",
+  "reviewer": "qa_recovery",
+  "decision": "SCOPED_SOFTWARE_REVIEW_PASS",
+  "scope": "Frozen DUI01\u201304 only; actual browser/live/stage/20x7 acceptance remains open",
+  "author_manifest": ".run/functions/dashboard-closure-frozen-source.json",
+  "source_sha256_before": {
+    "frontend/src/components/functions/shared.tsx": "a3f157068a4bb74d2c8a85a2f69e035b38579c92ec51ab1b4eeccb82debfb313",
+    "frontend/src/components/functions/OperationStatus.tsx": "8421933d89d6f518c82d2f5f3c9ab5ab1085c4a20385fccd8387668deb8b51d7",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "d0b38e0d03d2e6ae500b7c521852d7ae00722fc6f87e6de5d709147df76e15b4",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "29ee4260a84bf7057dd0403a89f76c9f79273a541e928337a3cb4cd80f96f42b",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "aedc346798f8c58cf3190e509e9045ac4e23fb5e95593764a1e276ec24b75d7f",
+    "frontend/tests/functions/ui.test.tsx": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4"
+  },
+  "source_sha256_after": {
+    "frontend/src/components/functions/shared.tsx": "a3f157068a4bb74d2c8a85a2f69e035b38579c92ec51ab1b4eeccb82debfb313",
+    "frontend/src/components/functions/OperationStatus.tsx": "8421933d89d6f518c82d2f5f3c9ab5ab1085c4a20385fccd8387668deb8b51d7",
+    "frontend/src/pages/projects/functions/panels/LifecyclePanels.tsx": "d0b38e0d03d2e6ae500b7c521852d7ae00722fc6f87e6de5d709147df76e15b4",
+    "frontend/src/pages/projects/functions/panels/ConfigurationPanels.tsx": "29ee4260a84bf7057dd0403a89f76c9f79273a541e928337a3cb4cd80f96f42b",
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx": "aedc346798f8c58cf3190e509e9045ac4e23fb5e95593764a1e276ec24b75d7f",
+    "frontend/tests/functions/ui.test.tsx": "bff56ab42e7dbbb6234f33feeb8e7f1d1e6e3f6c6581a440cc387a10f31339d4"
+  },
+  "source_drift": [],
+  "reviewer_fixture": {
+    "path": "frontend/tests/functions/dashboard_closure_recovery_review.test.tsx",
+    "sha256": "ad0d5e9e81c6b542698cd6b565b7716f22b8a1f091cdb1fce7a28ece5a5904b9"
+  },
+  "run_directory": ".run/functions/dashboard-qa-gbicqnmv",
+  "test_results": {
+    "author-ui": {
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "review-ui": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "app_typescript": {
+    "exit": 0,
+    "config": "frontend/tsconfig.app.json",
+    "build_info_output": ".run/functions/dashboard-qa-gbicqnmv/app-corrected.tsbuildinfo",
+    "initial_failed_invocation": {
+      "exit": 2,
+      "reason": "Reviewer relocated config changed vite/client type resolution; not product failure",
+      "log": ".run/functions/dashboard-qa-gbicqnmv/app-typescript.log"
+    },
+    "corrected_log": ".run/functions/dashboard-qa-gbicqnmv/app-typescript-corrected.log"
+  },
+  "findings": [],
+  "remaining": [
+    "Actual browser OS_PERMISSION boundary unchanged",
+    "Complete 20 workflows x7 states/theme/responsive/zoom/real keyboard acceptance",
+    "Actual tenant sessions/Development/Staging/backend and qualified worker lifecycle",
+    "M33 deployment/time filters and shared ApiError request-ID contract remain coordinated gaps",
+    "Historical log pages are not live streaming; trigger/schedule mutation gates remain closed"
+  ],
+  "report": "REVIEW-DASHBOARD-SOFTWARE-CLOSURE.md"
+}

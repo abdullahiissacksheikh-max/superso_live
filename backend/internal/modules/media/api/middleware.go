@@ -14,6 +14,7 @@ import (
 )
 
 // ParticipantTokenHeader carries a participant token on REST calls.
+// #nosec G101 -- error codes, column lists, header names, URLs or JSON key names; no secret value
 const ParticipantTokenHeader = "X-Media-Participant-Token"
 
 // adminProject runs after middleware.JWTProtected: it requires the
@@ -29,7 +30,7 @@ func adminProject(projects projectRepo.ProjectRepository) fiber.Handler {
 		if err != nil {
 			return fail(c, err)
 		}
-		if _, err := projects.FindByID(c.Context(), pid, adminID); err != nil {
+		if _, err := projects.FindByID(c.UserContext(), pid, adminID); err != nil {
 			return fail(c, mediaerr.New(mediaerr.CodeProjectAccessDenied, "project not found or not owned by you"))
 		}
 		c.Locals(localSurface, SurfaceAdmin)
@@ -103,12 +104,15 @@ func sessionScope(svcs *service.MediaServices, param string, voiceOnly bool) fib
 		if err != nil {
 			return fail(c, err)
 		}
-		sess, err := svcs.SessionInProject(c.Context(), projectID(c), sid)
+		sess, err := svcs.SessionInProject(c.UserContext(), projectID(c), sid)
 		if err != nil {
 			return fail(c, err)
 		}
 		if voiceOnly && !sess.VoiceRoom {
 			return fail(c, mediaerr.New(mediaerr.CodeSessionNotFound, "voice room not found"))
+		}
+		if handled, e := routeOwner(c, svcs, sess, false); handled {
+			return e
 		}
 		c.Locals(localSession, sess)
 		return c.Next()
@@ -123,7 +127,7 @@ func participantScope(svcs *service.MediaServices) fiber.Handler {
 		if err != nil {
 			return fail(c, err)
 		}
-		p, err := svcs.ParticipantInSession(c.Context(), session(c).ID, pid)
+		p, err := svcs.ParticipantInSession(c.UserContext(), session(c).ID, pid)
 		if err != nil {
 			return fail(c, err)
 		}
@@ -142,7 +146,7 @@ func resolveMember(c *fiber.Ctx, svcs *service.MediaServices) (*model.LivePartic
 		if err != nil || claims.SessionID != sess.ID || claims.ProjectID != sess.ProjectID {
 			return nil, mediaerr.New(mediaerr.CodeUnauthorized, "invalid participant token")
 		}
-		p, err := svcs.ParticipantInSession(c.Context(), sess.ID, claims.ParticipantID)
+		p, err := svcs.ParticipantInSession(c.UserContext(), sess.ID, claims.ParticipantID)
 		if err != nil {
 			return nil, mediaerr.New(mediaerr.CodeUnauthorized, "invalid participant token")
 		}
@@ -152,9 +156,31 @@ func resolveMember(c *fiber.Ctx, svcs *service.MediaServices) (*model.LivePartic
 		return p, nil
 	}
 	if uid := userID(c); uid != nil {
-		return svcs.ParticipantByUser(c.Context(), sess.ID, *uid)
+		return svcs.ParticipantByUser(c.UserContext(), sess.ID, *uid)
 	}
 	return nil, nil
+}
+
+// requireHostOrServer admits a privileged participant, or a trusted server key
+// acting for the project.
+func requireHostOrServer(svcs *service.MediaServices) fiber.Handler {
+	host := requireHost(svcs)
+	return func(c *fiber.Ctx) error {
+		if extMiddleware.IsTrustedServer(c) {
+			return c.Next()
+		}
+		return host(c)
+	}
+}
+
+// canManage reports whether the caller runs this session: the dashboard, a
+// trusted server or a privileged participant.
+func canManage(c *fiber.Ctx, svcs *service.MediaServices) bool {
+	if surface(c) == SurfaceAdmin || extMiddleware.IsTrustedServer(c) {
+		return true
+	}
+	me, err := resolveMember(c, svcs)
+	return err == nil && me != nil && !me.Status.IsRemoved() && service.IsPrivileged(session(c), me)
 }
 
 // requireHost (SDK) requires the caller to be a privileged participant of

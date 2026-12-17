@@ -1,0 +1,50 @@
+{
+  "id": "IMP13-PG-FIXTURE-LOCALE",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed",
+    {
+      "status": "done",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "scope": "Pure child-environment helper only; current frozen source unchanged and independently reviewed; no API/shared DB/whole task acceptance"
+    }
+  ],
+  "assigned_specialist": "root",
+  "scope": [
+    "functions/migrations/testutil/cluster.go Command child environment only",
+    "NEW functions/migrations/testutil/locale_test.go"
+  ],
+  "requirements": [
+    "Pin LC_ALL=C for private test PostgreSQL subprocesses, preserve global shell and tool configuration",
+    "No API/shared data/Production/source-bound verification or affected vet execution"
+  ],
+  "acceptance": [
+    "Pure child environment tests and independent review; no repeated full suite"
+  ],
+  "implementation_evidence": {
+    "scope": "Pure owned-child environment construction tests; no PG/server/SQL/runtime or vet",
+    "work": ".run/functions/pg-locale-pure-exdba009",
+    "exit_code": 0,
+    "passed_test_events": 3,
+    "failed_test_events": 0,
+    "source_before": {
+      "backend/internal/modules/functions/migrations/testutil/cluster.go": "4ae2faeba6c9da08e0c011e14accafcd95ff12acbe97205c813e53bae31312cf",
+      "backend/internal/modules/functions/migrations/testutil/locale_test.go": "edf95c56caa136a94c833514e0ca4eccd5bf0cc0bb4bc4bf6e386ead234b0af4"
+    },
+    "source_after": {
+      "backend/internal/modules/functions/migrations/testutil/cluster.go": "4ae2faeba6c9da08e0c011e14accafcd95ff12acbe97205c813e53bae31312cf",
+      "backend/internal/modules/functions/migrations/testutil/locale_test.go": "edf95c56caa136a94c833514e0ca4eccd5bf0cc0bb4bc4bf6e386ead234b0af4"
+    }
+  },
+  "next_action": "Retain child-only locale pin; no broad/affected verification replay",
+  "updated_at": "2026-12-12T12:24:40.708253+00:00",
+  "modified_files": [
+    "backend/internal/modules/functions/migrations/testutil/cluster.go",
+    "backend/internal/modules/functions/migrations/testutil/locale_test.go"
+  ],
+  "independent_reviewer": "qa_recovery",
+  "independent_evidence": "REVIEW-PG-FIXTURE-LOCALE.md"
+}

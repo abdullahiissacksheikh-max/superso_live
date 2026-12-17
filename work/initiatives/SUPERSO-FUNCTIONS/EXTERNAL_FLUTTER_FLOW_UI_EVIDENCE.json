@@ -1,0 +1,119 @@
+{
+  "task": "IMP10-EXTERNAL-FLUTTER-FLOW-UI",
+  "status": "approval; FF03 source-only authored/unexecuted",
+  "author": "result_delivery",
+  "source_freeze": ".run/functions/external-flutter-flow-author-ghh__1yh/frozen-source.json",
+  "source_freeze_sha256": "a6f82df1347c3d95bfa4a584d6285a272d1c92a60cc39a363c0b4f96de105d7f",
+  "files": {
+    "acceptance/functions-external/flutter/lib/functions_app.dart": {
+      "sha256": "25d36a949651111239a038db84535c7031815b8421a76cc01d4ee2b3110d313c",
+      "bytes": 31872
+    },
+    "acceptance/functions-external/flutter/lib/main.dart": {
+      "sha256": "62a1ab51ff3212c6eb8c14288f57df1171ad7993c560c7b7635d65c2d6102257",
+      "bytes": 1532
+    },
+    "acceptance/functions-external/flutter/tests/flow_widget_test.dart": {
+      "sha256": "d90f3bdce029901e3903936f99484262f878331cc1f878252f94b4eb598a721d",
+      "bytes": 33270
+    },
+    "acceptance/functions-external/flutter/README.md": {
+      "sha256": "24b46af08eec026311edf2bb03e2c3685fcb7ceff91ae218940ffa51c9b5bb17",
+      "bytes": 7490
+    }
+  },
+  "authorised_scope": "TwoFlutterproductionfiles (newApp+mainmount), newwidgettest+README, own task/evidence only",
+  "public_API_correspondence": {
+    "proof": ".run/functions/external-flutter-flow-author-ghh__1yh/public-api-correspondence.json",
+    "sha256": "a7cf28ea1b55bcfcc09be7ba2452d3bbd218e82a4f99fa90365ef55e20047465",
+    "selected_files": 11,
+    "SDK_version": "0.7.0",
+    "private_source_archive_sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e",
+    "scope": "Selected authoritative publicAPI file hashes match retained sourcearchive ledger; no new archive/module/test execution"
+  },
+  "main_preservation": {
+    "proof": ".run/functions/external-flutter-flow-author-ghh__1yh/main-inverse.json",
+    "sha256": "600457c4944a3b73cf586b9a947d5677715e1582f2c0b496db3aaa61da1f90e2",
+    "verifyFunctions_exact_bytes": true,
+    "old_main_retained": ".run/functions/external-flutter-flow-author-ghh__1yh/main-before.dart"
+  },
+  "implementation": [
+    "Defaultempty exactnonproductiontargetpolicy; invalid/changedpolicy retiresscope",
+    "Explicit officialSuperso configure/login/fiveFunctions only; no startup/polling/customHTTP",
+    "PublicSupersoHttpClient injection forrealSDK mocks only; exactconfig/credential/initialtoken/retrypolicy checks",
+    "Memoryonly secretcontrollers clear; token clearers+retiredclientdispose; no storage/logging",
+    "Session/auth/subject/function/execution/generation/CancelToken fences; predispatch exactintent matching",
+    "Stable UUIDv4 intent key fromstdlibRandom.secure after uncertainty; explicit acknowledged newintent",
+    "Null/false/zero/failure/accepted/cancel_requested vs terminal; conditional knownterminal consistency",
+    "RetryPolicy.none plus supported RequestOptions(disableRetry:true); localstop isnotservercancel",
+    "AccessiblelabelledMaterialfields/buttoncontrols/liveRegionnotices; actualdevicea11y unverified"
+  ],
+  "authored_widget_cases": 23,
+  "verification": {
+    "Dart_Flutter_startup": "NOT_RUN",
+    "analyzer_compiler_pub": "NOT_RUN",
+    "SDK_module_constructor_methods": "NOT_RUN",
+    "widget_tests": "NOT_RUN;23 authored only",
+    "helper_staging_archivevalidation": "NOT_RUN",
+    "browser_API_network_provider_runtime": "NOT_RUN",
+    "static_identity_checks": "Pythonstdlib sourcehashes/mainbyteinverse/selectedAPIledgercompare only, no productexecution"
+  },
+  "dependencies": {
+    "production_new_dependencies": "none; existingFlutter+officialSDK only",
+    "intent_UUID": "DartstdlibRandom.secure; noUUIDpackage",
+    "future_widget_stage_dev_dependencies": "ExistingSDKlock http1.7.0 +flutter_test SDK; approval/cacheclosure stage stillrequired",
+    "skill": "Installedsuperso-flutter-sdk0.5.1 outdated; actual0.7publicsource used, no skillupdate/acquisitioncommands"
+  },
+  "staging_gap": {
+    "accepted_preparer_unchanged_sha256": "d5df694cc31b29e34d770cfe67d38ada1e618525aac0e7dd4effc3ede35f1348",
+    "cause": "FixedCONSUMERS copiesonlyFluttermain.dart; importedfunctions_app.dart andtestnotstaged",
+    "proposal": "README distinctfreshpurestdlibFlutter-onlyassembler usingpinnedacceptedarchive(data,flutter), exactb3c11/fourconsumerinputs, generatedunpublishedrelativeSDKpubspec/testvariant, no resolver/subprocess/network/overwrite",
+    "status": "Distinct inert assembler authored/root pure checks historical; consumer binding refresh only, actualplan held pending new release"
+  },
+  "limitations": [
+    "Source/testauthorship only; no mockedpass/compiler/platform qualification",
+    "Futureclienttool/cache/dependency/SDKrootordinaryDartloads needexactrelease",
+    "No serverDart/tenant/runtime qualification",
+    "No held dashboard/native/typecheck/metadata CLI work",
+    "OldFlutter/React/SDK/preparer captures remainhistoricalunchanged"
+  ],
+  "next": "Independent build_recovery FF03 static review; no tool/test/helper/defaultplan execution released",
+  "FF01": {
+    "status": "Authored pending independentstaticreview",
+    "oldfreeze": "FF01-before/frozen-source.json",
+    "terminalfact_sources": [
+      "validatedterminalinvocationreceipt",
+      "validatedterminalstatus",
+      "validatedterminalcancelresponse",
+      "validatedM35result"
+    ],
+    "enforcement": "RejectsameID contradictory/nonterminalstatus/cancel/resultbeforeoverwrite; cancellationguardusesfactevenlastmetadata running",
+    "retirement": "Handle/context/auth/functionchanges; nofabricatedM34fields",
+    "old16coverage": "15casebodiesexact; oneapprovedorderchange preservesallassertions;4newcasesappended",
+    "preservation_proof": "FF01-preservation.json",
+    "README": "OldREADMEpreserved;rootapproved16\u219220+factclarification"
+  },
+  "FF02": {
+    "requirement": "Explicitstrongeridentityfence;notretroactiveFF01failure",
+    "priorFF01": "Preservedexactsource/staticapprovalhistoryFF02-before",
+    "preservation_proof": "FF02-preservation.json",
+    "old20coverage": "19bodiesexact;case3onlynewmatchingfifthreceipt/resultID,allassertionsretained",
+    "newcase": "SameIDsucceeded\u2192failedandrunningreceiptsreject; retrykeepskey/body;legitnewIDaccepts",
+    "terminalfact": "Retainedwhileawaitingnewinvoke;clearedonlyvalidateddifferenthandle/fullvisit;UIhandle/outputimmediatelyhidden"
+  },
+  "FF03": {
+    "prior_cases": 21,
+    "current_cases_authored_not_run": 23,
+    "old_cases_byte_identical": 20,
+    "one_authorized_case": "known terminal metadata rejects contradictory result, but running can progress to success",
+    "all_existing_expect_lines_equal": true,
+    "reason": "Prior failed then running/result same ID contradicted stronger immutable terminal identity; second receipt/result now share distinct UUID",
+    "shared_fixture_delta": "Optional allowedFunction default unchanged; defaultfalse exact other-ID result route enabled only authorized progression case",
+    "new_cases": [
+      "FF03 JSON-only edit retains terminal identity while retiring visible work",
+      "FF03 case-only canonical function edit cannot retire terminal identity"
+    ],
+    "main_unchanged": true,
+    "verification": "Source-only textual/hash checks; no Dart/Flutter/SDK/helper execution"
+  }
+}

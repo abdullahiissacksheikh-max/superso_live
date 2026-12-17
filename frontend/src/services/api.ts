@@ -1,4 +1,5 @@
 import axios, {
+  AxiosHeaders,
   type AxiosInstance,
   type AxiosResponse,
   type InternalAxiosRequestConfig,
@@ -30,12 +31,57 @@ export function sdkEndpoint(path: string): URL {
 export class ApiError extends Error {
   code?: string;
   status?: number;
-  constructor(message: string, code?: string, status?: number) {
+  requestId?: string;
+  constructor(message: string, code?: string, status?: number, requestId?: string) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
+    this.requestId = validRequestId(requestId);
   }
+}
+
+// Optional diagnostic metadata only: preserve actual response bytes, never
+// synthesize an ID or expose arbitrary error details. The Database producer may
+// echo opaque IDs, so this is a display bound rather than a UUID wire rule.
+function validRequestId(value: unknown): string | undefined {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 128) return undefined;
+  for (let i = 0; i < value.length; i++) {
+    const unit = value.charCodeAt(i);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const low = value.charCodeAt(++i);
+      if (!(low >= 0xdc00 && low <= 0xdfff)) return undefined;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return undefined;
+  }
+  if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value) || /^\p{White_Space}+$/u.test(value)) return undefined;
+  return new TextEncoder().encode(value).length <= 128 ? value : undefined;
+}
+
+// Raw errors remain untouched. Only this transport can associate an identity
+// with an actually observed response header; UI callers never inspect headers.
+const observedRequestIds = new WeakMap<object, string>();
+export function requestIdForError(error: unknown): string | undefined {
+  if (error instanceof ApiError) return validRequestId(error.requestId);
+  return error !== null && typeof error === 'object' ? observedRequestIds.get(error) : undefined;
+}
+
+function responseRequestId(error: unknown, headers: AxiosResponse['headers'] | undefined): string | undefined {
+  let bodyId: string | undefined;
+  if (error !== null && typeof error === 'object' && !Array.isArray(error) && Object.hasOwn(error, 'details')) {
+    const details = (error as ErrorDetail).details;
+    if (details !== null && typeof details === 'object' && !Array.isArray(details) && Object.hasOwn(details, 'request_id')) {
+      bodyId = validRequestId(details.request_id);
+    }
+  }
+  let headerId: string | undefined;
+  if (headers instanceof AxiosHeaders) {
+    headerId = validRequestId(headers.get('X-Request-Id'));
+  } else if (headers !== null && typeof headers === 'object' && !Array.isArray(headers)) {
+    const values = Object.entries(headers).filter(([key]) => key.toLowerCase() === 'x-request-id');
+    if (values.length === 1) headerId = validRequestId(values[0][1]);
+  }
+  return bodyId !== undefined && headerId !== undefined && bodyId !== headerId
+    ? undefined : bodyId ?? headerId;
 }
 
 const api: AxiosInstance = axios.create({
@@ -60,6 +106,9 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
   (error) => {
+    // A reused rejection identity must never retain diagnostics from a prior
+    // response, including when its next rejection has no response at all.
+    if (error !== null && typeof error === 'object') observedRequestIds.delete(error);
     if (axios.isAxiosError(error)) {
       if (error.response?.status === 401) {
         tokenStore.clear();
@@ -86,12 +135,19 @@ api.interceptors.response.use(
         if (status === 403 && code === 'PASSWORD_CHANGE_REQUIRED') {
           window.dispatchEvent(new CustomEvent('superso:password-change-required'));
         }
-        return Promise.reject(new ApiError(msg, code, status));
+        return Promise.reject(new ApiError(msg, code, status, responseRequestId(data.error, error.response?.headers)));
       }
       if (data?.errors) {
         const first = Array.isArray(data.errors) ? data.errors[0]?.message : Object.values(data.errors)[0];
-        if (first) return Promise.reject(new ApiError(first, undefined, status));
+        if (first) return Promise.reject(new ApiError(first, undefined, status, responseRequestId(undefined, error.response?.headers)));
       }
+      // Otherwise-unwrapped Axios errors (including Blob responses) preserve
+      // their identity/body/config. Optional header diagnostics cannot replace
+      // the original rejection, even when malformed header access throws.
+      try {
+        const requestId = responseRequestId(undefined, error.response?.headers);
+        if (requestId !== undefined) observedRequestIds.set(error, requestId);
+      } catch { /* Diagnostic metadata is optional. */ }
     }
     return Promise.reject(error);
   },

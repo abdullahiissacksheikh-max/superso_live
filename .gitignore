@@ -49,3 +49,6 @@ coverage/
 **/.pub-cache/
 **/*.tgz
 **/pubspec.lock
+
+# Flutter iOS build artifacts (generated; not source)
+acceptance/media/flutter_participant/ios/

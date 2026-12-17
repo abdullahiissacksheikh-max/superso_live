@@ -1,0 +1,49 @@
+{
+  "id": "IMP08-OWNER-READ-EVIDENCE-PACKET",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "bounded task scope only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "scope": "Reviewed documentation-only deliverable integrated in isolated working tree; no parent/software/runtime gate promoted"
+    }
+  ],
+  "assigned_specialist": "root",
+  "scope": [
+    "NEW METADATA_ENDPOINT_ACCEPTANCE_MATRIX.md",
+    "NEW METADATA_ENDPOINT_ACCEPTANCE_MATRIX.json"
+  ],
+  "requirements": [
+    "Every owner GET operation exactlyonce using saved endpoint/test metadata only",
+    "Separate declaredreview text and historical HTTP checklabels from actual completeendpointacceptance",
+    "No product/source/archive/heldoutput/tests/credentials/remoteaccess"
+  ],
+  "acceptance": [
+    "ExactownerreadIDs/count/schema references; allshared-stage/fullendpoint flagsfalse",
+    "Independentdocumentaryreview beforepassed/done"
+  ],
+  "dependencies": [
+    "SOFTWARE_ACCEPTANCE_ACTIONABILITY A02",
+    "Historical permitted2223/110 metadata"
+  ],
+  "modified_files": [
+    "METADATA_ENDPOINT_ACCEPTANCE_MATRIX.json",
+    "METADATA_ENDPOINT_ACCEPTANCE_MATRIX.md"
+  ],
+  "test_results": [
+    "Metadata assertion:34exact ownerGETIDs; savedlabels exist; allfull/sharedstageflagsfalse"
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Independent saved-metadata/document review only",
+  "updated_at": "2026-12-12T12:24:40.708253+00:00",
+  "review_evidence": "REVIEW-CHECKPOINT-AND-OWNER-READ-METADATA.md"
+}

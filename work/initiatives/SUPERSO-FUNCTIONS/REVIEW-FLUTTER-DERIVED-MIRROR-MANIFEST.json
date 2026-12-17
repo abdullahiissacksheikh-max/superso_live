@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-12T17:35:02.334138+00:00",
+  "verdict": "PASSED exact saved-metadata delta only",
+  "reviewer": "build_recovery",
+  "source_sha256": "d4bece58dfd17052bc0f2fadcff1ff8d4e9a2f168fd523043c5a0ab85c8e8a91",
+  "derived_sha256": "c9eb179cd715eae43b32b10ee4eb6873584498f6dc6c1d3222af2d4fc52d29cd",
+  "original_unchanged": true,
+  "derived_stable": true,
+  "only_changed_top_fields": [
+    "regular_files",
+    "counts",
+    "copy_input_derivation"
+  ],
+  "exact_one_record_removal": true,
+  "preserved_order_and_record_values": true,
+  "new_regular_files": 14958,
+  "new_bytes": 1530598939,
+  "retained_git_pack_files": 81,
+  "provenance_full_record_original_counts_and_hash": true,
+  "scope": "In-memory comparison of these two saved JSON metadata files only; no path following/helper/source/Git/tool/copy/startup/held gates",
+  "remaining": "Helper defaultdryrun and actualcopy/startup/privacy/client qualification separate"
+}

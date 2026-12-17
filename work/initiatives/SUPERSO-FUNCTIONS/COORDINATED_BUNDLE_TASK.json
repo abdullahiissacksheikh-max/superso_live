@@ -1,0 +1,41 @@
+{
+  "id": "COORDINATED-BUNDLE",
+  "status": "done",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T09:24:03.838990+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T09:24:03.838990+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T09:25:10.198261+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T09:26:44.212700+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T09:26:44.212700+00:00"
+    ]
+  ],
+  "scope": "Immutable base patch plus explicit reviewed successor files and evidence. No tree replay, apply or combined acceptance.",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/coordinated-handoff-kg9cyjac",
+  "updated_at": "2026-12-14T09:26:44.212700+00:00",
+  "archive": "/Users/abdullahi/Desktop/superso_functions/.run/functions/coordinated-handoff-kg9cyjac/superso-functions-review-1d2d6de2632703fac96c69e7f866a38e8e5b39dd7660be970855d3ce553da3e3.tar.gz",
+  "archive_sha256": "1d2d6de2632703fac96c69e7f866a38e8e5b39dd7660be970855d3ce553da3e3",
+  "manifest_sha256": "8e117f9d06701b14de35967f4e44f0d2156fd4abd107bfee546a3d039fa8adaa",
+  "source_paths": 32,
+  "overlay_files": 27,
+  "local_checks": "Exact member byte replay in archive reader; no Git replay. Gitleaks on overlay scope exit 0.",
+  "reviewer": "sdk_review",
+  "limitations": "Handoff provenance only, combination and promotion gates open.",
+  "review": "REVIEW-COORDINATED-BUNDLE.md",
+  "detached_evidence": "/Users/abdullahi/Desktop/superso_functions/.run/functions/coordinated-handoff-kg9cyjac/review-evidence-304c769ddc0767e43644a64525bd39250a858452a8fac3e735f2cebb85dd42a7.tar.gz",
+  "detached_evidence_sha256": "304c769ddc0767e43644a64525bd39250a858452a8fac3e735f2cebb85dd42a7",
+  "integration_acceptance": "blocked; packaging verification scope complete"
+}

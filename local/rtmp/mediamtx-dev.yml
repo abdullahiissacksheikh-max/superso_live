@@ -1,0 +1,27 @@
+# Superso Media — mediamtx dev config
+# Bridges RTMP publish events to the backend webhook.
+# Start with: RTMP_WEBHOOK_SECRET=<secret> local/rtmp/start-rtmp-dev.sh
+
+logLevel: info
+logDestinations: [stdout]
+
+rtsp: false
+rtmp: true
+rtmpAddress: :1935
+hls: false
+webrtc: false
+srt: false
+
+authMethod: internal
+authInternalUsers:
+  - user: any
+    pass:
+    permissions:
+      - action: publish
+      - action: read
+
+paths:
+  "~.*":
+    runOnOnline: bash /Users/abdullahi/Desktop/superso_media/local/rtmp/rtmp-notify.sh publish
+    runOnOnlineRestart: false
+    runOnOffline: bash /Users/abdullahi/Desktop/superso_media/local/rtmp/rtmp-notify.sh publish_done

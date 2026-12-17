@@ -1,0 +1,37 @@
+[
+  {
+    "npm": "invoke",
+    "flutter": "invoke",
+    "endpoint_id": "A01",
+    "path": "POST /v1/functions/{functionId}/invoke",
+    "semantics": "mode=sync; completed or accepted outcome"
+  },
+  {
+    "npm": "invokeAsync",
+    "flutter": "invokeAsync",
+    "endpoint_id": "A01",
+    "path": "POST /v1/functions/{functionId}/invoke",
+    "semantics": "mode=async; accepted handle"
+  },
+  {
+    "npm": "getExecution",
+    "flutter": "getExecution",
+    "endpoint_id": "A02",
+    "path": "GET /v1/functions/executions/{executionId}",
+    "semantics": "actor-owned metadata"
+  },
+  {
+    "npm": "getResult",
+    "flutter": "getResult",
+    "endpoint_id": "A03",
+    "path": "GET /v1/functions/executions/{executionId}/result",
+    "semantics": "actor-owned terminal result;409 pending;410 expired"
+  },
+  {
+    "npm": "cancelExecution",
+    "flutter": "cancelExecution",
+    "endpoint_id": "A04",
+    "path": "POST /v1/functions/executions/{executionId}/cancel",
+    "semantics": "explicit server cancellation;202 pending termination"
+  }
+]

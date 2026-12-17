@@ -1,0 +1,36 @@
+{
+  "id": "ACT-SW-SOFTWARE-SUCCESSOR-01",
+  "status": "done",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:05:53.163686+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:05:53.163686+00:00"
+    ],
+    [
+      "approval",
+      "2026-12-14T15:05:53.163686+00:00"
+    ],
+    [
+      "passed",
+      "2026-12-14T15:06:47.362735+00:00"
+    ],
+    [
+      "done",
+      "2026-12-14T15:06:47.362735+00:00"
+    ]
+  ],
+  "scope": "Six reviewed new Go source/test files and evidence. No composition, module execution or hosted qualification.",
+  "path": "/Users/abdullahi/Desktop/superso_functions/.run/functions/worker-software-successor-vwvn4bhp",
+  "archive": "/Users/abdullahi/Desktop/superso_functions/.run/functions/worker-software-successor-vwvn4bhp/functions-worker-software-4c5b0c2a17aed676d4d4a0fef86aafb73cbd3e4b508765fcd453940b296ba77a.tar.gz",
+  "archive_sha256": "4c5b0c2a17aed676d4d4a0fef86aafb73cbd3e4b508765fcd453940b296ba77a",
+  "manifest_sha256": "419e4d96d8cf32b6e59829c659180d7c5798695a09c34874b0968d891abd0e61",
+  "members": 12,
+  "scan_exit": 0,
+  "updated_at": "2026-12-14T15:06:47.362735+00:00",
+  "review": "REVIEW-WORKER-SOFTWARE-PACKAGE.md",
+  "limits": "Packaging and static source review scope. Combined identity and worker executable acceptance not established."
+}

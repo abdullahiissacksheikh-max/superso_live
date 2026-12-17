@@ -1,0 +1,21 @@
+{
+  "executor": "root",
+  "updated_at": "2026-12-12T15:34:52.886678+00:00",
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-f",
+    "/Users/abdullahi/Desktop/superso_functions/.run/functions/sdk-network-deny-profile-d6otc2pz/sdk-firstparty.sb",
+    "/opt/homebrew/bin/node",
+    "-e",
+    "process.stdout.write(\"firstparty_sdk_child_profile_loaded\\n\")"
+  ],
+  "exit": 0,
+  "run_directory": ".run/functions/sdk-network-deny-profile-d6otc2pz",
+  "profile_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+  "node_sha256": "fe1c0128a4c0163b034ec06b8b290494830ccb49922b5ce9ca4edf497a083e5f",
+  "stdout_static_marker": true,
+  "stderr_bytes": 0,
+  "network_attempts": 0,
+  "scope": "InstalledOS policy application to trivial firstpartyNode child only; no actualSDK/test/compiler/network/browser/tenantcode or Firecracker qualification",
+  "no_fallback": true
+}

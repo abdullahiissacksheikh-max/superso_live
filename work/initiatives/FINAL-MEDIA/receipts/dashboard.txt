@@ -1,0 +1,22 @@
+VITE_API_URL=/api/v1 npm run build
+dist/index.html                      0.88 kB │ gzip:   0.46 kB
+dist/assets/index-BDRaIWvw.css      67.88 kB │ gzip:  12.50 kB
+dist/assets/browser-BoWduoKG.js     70.75 kB │ gzip:  19.70 kB
+dist/assets/index-woGTPlZ0.js    1,714.84 kB │ gzip: 381.90 kB
+✓ built in 384ms
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✔ pending while in flight; "Saving…" only on that control; success only after the server responds (2.390875ms)
+✔ failure: confirmed state untouched, server error (with code) shown, pending cleared, no retry (0.177791ms)
+✔ rapid repeated clicks: a second submission while pending is refused (no duplicate request) (0.334459ms)
+✔ declined confirmation: nothing sent, never pending (0.140791ms)
+✔ panel unmounts while pending (participant left / session ended / navigation): settles silently (0.12975ms)
+✔ successText: custom and suppressed notices (0.15325ms)
+✔ LatestOnly: an older read that resolves last never overwrites newer server state (0.136ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.832792

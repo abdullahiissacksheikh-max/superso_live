@@ -1,6 +1,6 @@
 /// Barrel export for the Auth module.
 ///
-/// [AuthModule] is the only thing the rest of the SDK needs to import — the
+/// `AuthModule` is the only thing the rest of the SDK needs to import — the
 /// submodule classes and models are re-exported so advanced consumers can
 /// reference them directly (for typing a variable, or unit-testing a submodule
 /// in isolation).

@@ -1,0 +1,10 @@
+{
+  "scope": "H01 pure raw-body signature primitive only; no durable endpoint",
+  "three_frozen_author_hashes_match_before_after": true,
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/README.md": "1359e02134b961ecf5754fe82d48a706180021795ea7b966491d4825b4787f15",
+    "backend/internal/modules/functions/httpingress/signature_test.go": "cf155a398dbc5c0eb4dd1a1c1757d54e41fde6606df66963469b34c59c0d4018",
+    "backend/internal/modules/functions/httpingress/signature.go": "dbdd61f41fdc30edfdce66da44f57a6e086f946a45bab21b04e58d5775a31b7d",
+    "backend/internal/modules/functions/httpingress/signature_recovery_review_test.go": "6c71615dbcf126bba2cc7de0c3a12eb206d75f02794ee7c74098561c32d2351a"
+  }
+}

@@ -9,9 +9,11 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"superso.io/core/internal/database"
 	dbErrors "superso.io/core/internal/modules/database/errors"
+	"superso.io/core/internal/modules/database/indexengine"
 	"superso.io/core/internal/modules/database/model"
 )
 
@@ -122,7 +124,14 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 	// remaining from the cursor position, not the whole collection.
 	var total int64
 	countSQL := fmt.Sprintf(`SELECT COUNT(*) FROM db_documents WHERE %s`, whereSQL)
-	if err := r.db.QueryRowContext(ctx, countSQL, args...).Scan(&total); err != nil {
+	queryArgs := args
+	if q.QualifiedFilterIndex {
+		// pgx consumes this typed protocol option before SQL parameter binding.
+		// Fresh Parse/Bind preserves applicability of scoped partial indexes
+		// without a named generic plan, global setting, or SQL value interpolation.
+		queryArgs = append([]interface{}{pgx.QueryExecModeExec}, args...)
+	}
+	if err := r.db.QueryRowContext(ctx, countSQL, queryArgs...).Scan(&total); err != nil {
 		if mapped := mapQueryPgError(err); mapped != err {
 			return nil, mapped
 		}
@@ -154,7 +163,22 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 		selectSQL, whereSQL, orderSQL, limit, q.Offset,
 	)
 
-	rows, err := r.db.QueryContext(ctx, querySQL, args...)
+	queryCtx := ctx
+	if useFilteredCandidates(q, total, limit) {
+		// COUNT is a hint from an earlier statement, not a snapshot or a work
+		// bound. Keep the outer LIMIT even if concurrent writes grow this set.
+		querySQL = fmt.Sprintf(`WITH "superso_filtered" AS MATERIALIZED (
+			SELECT * FROM db_documents WHERE %s
+		)
+		SELECT %s FROM "superso_filtered"
+		ORDER BY %s LIMIT %d OFFSET %d`, whereSQL, selectSQL, orderSQL, limit, q.Offset)
+		// Bound only this candidate's data fetch and optional actual Explain.
+		// This cooperative driver budget does not bound rows or temporary space.
+		var cancel context.CancelFunc
+		queryCtx, cancel = context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+	}
+	rows, err := r.db.QueryContext(queryCtx, querySQL, queryArgs...)
 	if err != nil {
 		if mapped := mapQueryPgError(err); mapped != err {
 			return nil, mapped
@@ -187,7 +211,7 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 
 	var explain *model.QueryExplain
 	if q.Explain {
-		explain, err = r.runExplain(ctx, querySQL, args)
+		explain, err = r.runExplain(queryCtx, querySQL, queryArgs)
 		if err != nil {
 			return nil, err
 		}
@@ -203,19 +227,39 @@ func (r *queryRepository) Execute(ctx context.Context, projectID uuid.UUID, q *m
 	}, nil
 }
 
+func useFilteredCandidates(q *model.Query, total int64, limit int) bool {
+	if q == nil || !q.QualifiedFilterIndex || q.Count || q.Offset != 0 || len(q.OrderBy) != 0 || len(q.Select) != 0 || q.Distinct != "" || q.StartAfter != nil || q.StartAt != nil || q.EndBefore != nil || q.EndAt != nil {
+		return false
+	}
+	cap := limit
+	if cap > 50 {
+		cap = 50
+	}
+	if total <= 0 || total > int64(cap) {
+		return false
+	}
+	for _, filter := range q.Where {
+		switch filter.Operator {
+		case model.OpGreaterThan, model.OpGreaterThanEq, model.OpLessThan, model.OpLessThanEq, model.OpBetween:
+			return true
+		}
+	}
+	return false
+}
+
 // ── Query Explain ──────────────────────────────────────────────────────────
 
 // explainPlanNode mirrors the subset of Postgres's `EXPLAIN (FORMAT JSON)`
 // node shape this repository actually reads. Field names match Postgres's
 // JSON output verbatim (they use spaces, hence the struct tags).
 type explainPlanNode struct {
-	NodeType            string             `json:"Node Type"`
-	RelationName        string             `json:"Relation Name"`
-	IndexName           string             `json:"Index Name"`
-	TotalCost           float64            `json:"Total Cost"`
-	ActualRows          float64            `json:"Actual Rows"`
-	ActualLoops         float64            `json:"Actual Loops"`
-	RowsRemovedByFilter float64            `json:"Rows Removed by Filter"`
+	NodeType            string            `json:"Node Type"`
+	RelationName        string            `json:"Relation Name"`
+	IndexName           string            `json:"Index Name"`
+	TotalCost           float64           `json:"Total Cost"`
+	ActualRows          float64           `json:"Actual Rows"`
+	ActualLoops         float64           `json:"Actual Loops"`
+	RowsRemovedByFilter float64           `json:"Rows Removed by Filter"`
 	Plans               []explainPlanNode `json:"Plans"`
 }
 
@@ -476,12 +520,7 @@ func mapQueryPgError(err error) error {
 // collection. The regex guard makes a non-numeric value evaluate to SQL
 // NULL — naturally excluded by the comparison — the same way a genuinely
 // missing field (already NULL from `->>'field'`) was already handled.
-func safeNumericExpr(fieldExpr string) string {
-	return fmt.Sprintf(
-		"(CASE WHEN %s ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN (%s)::numeric ELSE NULL END)",
-		fieldExpr, fieldExpr,
-	)
-}
+func safeNumericExpr(fieldExpr string) string { return indexengine.NumericExpression(fieldExpr) }
 
 // ── filter builder ────────────────────────────────────────────────────────────
 
@@ -611,15 +650,8 @@ func buildFilter(f model.QueryFilter, argIdx *int) (string, []interface{}, error
 		return s, []interface{}{jsonValue(f.Value)}, nil
 
 	case model.OpTextSearch:
-		// Real full-text word search via Postgres's text search engine —
-		// not indexed today (the "text" index type documented in §14 is not
-		// wired to any GIN/tsvector index), so this runs unindexed until
-		// that's built. It genuinely performs full-text matching in the
-		// meantime; it does not fake the result.
-		s := fmt.Sprintf(
-			"to_tsvector('english', COALESCE(%s, '')) @@ plainto_tsquery('english', $%d)",
-			fieldExpr, *argIdx,
-		)
+		// Query and GIN DDL share the exact expression and English analyzer.
+		s := fmt.Sprintf("%s @@ plainto_tsquery('english', $%d)", indexengine.TextSearchExpression(fieldExpr), *argIdx)
 		*argIdx++
 		return s, []interface{}{jsonValue(f.Value)}, nil
 
@@ -664,20 +696,8 @@ func buildFilter(f model.QueryFilter, argIdx *int) (string, []interface{}, error
 // "name"          → data->>'name'
 // "address.city"  → data->'address'->>'city'
 func jsonbFieldExpr(field string) string {
-	parts := strings.Split(field, ".")
-	if len(parts) == 1 {
-		return fmt.Sprintf("data->>'%s'", escapeField(parts[0]))
-	}
-	var sb strings.Builder
-	sb.WriteString("data")
-	for i, p := range parts {
-		if i == len(parts)-1 {
-			sb.WriteString(fmt.Sprintf("->>'%s'", escapeField(p)))
-		} else {
-			sb.WriteString(fmt.Sprintf("->'%s'", escapeField(p)))
-		}
-	}
-	return sb.String()
+	// Preserve historical quote stripping; index definitions reject such fields.
+	return indexengine.TextField(escapeField(field))
 }
 
 // jsonbFieldExprRaw builds a JSONB *raw* (non-text) extraction expression for

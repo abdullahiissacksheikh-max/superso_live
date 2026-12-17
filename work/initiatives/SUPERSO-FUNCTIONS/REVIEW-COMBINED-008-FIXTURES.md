@@ -1,0 +1,7 @@
+# Independent combined-regression fixture corrections
+
+Reviewer: root; correction authors: build_recovery/catalog, qa_recovery/deployments, result_delivery/logs. Scoped PASSED:16targetedracechecks and3packagevet, exactsource/evidence in [record](COMBINED_008_FIXTURE_CORRECTIONS_REVIEW.json).
+
+Compared the failed1245filemanifest: exactly these3testfileschanged. Catalog preserves signed cursor/keyset/exactcount/excludelater checks using actualDBclock strictlyaftertheverifiedsnapshot. Deployment worker/generation drift requires exact strongerSQL23514 beforemetering; replacement/token cases stillreachandfailnativeoriginal-incarnation checks. Allcasesretainfulllease/job/deploymenttuple andzero-usage rollback assertions. Logs preserve originalphysicalfinishtimes andsupplytruthfulterminaltimes; existingparent/custody/closure/history/cursor/negativeassertionsremain. No observerdisabled,productguardweakened,testskippedorhistoricalfailurealtered.
+
+Priorfullcapture1978passes/1skip/10failureevents remainsFAILED. Correctedfullunfilteredcandidate stillrequiresitsown resultandunchangedsourceproof. Unknownrestrictedverification staysUNRESOLVED.

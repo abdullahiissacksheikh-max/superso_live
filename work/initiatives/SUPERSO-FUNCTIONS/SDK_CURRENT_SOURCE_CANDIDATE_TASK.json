@@ -1,0 +1,58 @@
+{
+  "id": "IMP10-SDK-CURRENT-SOURCE-PRIVATE-CANDIDATE",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T15:55:47.510798+00:00",
+      "decision": "Independentexact189source/132tool/copy-after-current/resolutionledgers/7mockpass/721memberhash/profile/config/marker/archiveaudit reconciled; validatoraccepted noextraction"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T15:55:47.510798+00:00",
+      "decision": "Boundedprivatecurrent-source npm candidate/artifact locallyaccepted; notfullSDK/platform/React/Flutter/sharedstage/registry/coordrelease"
+    }
+  ],
+  "scope": "Exact178sourceTS staged SDK compile, sevenFunctions mocks and privateUSTARpack under reviewedOSprofile; no newarchivevalidation/consumerbuild",
+  "ownership": [
+    "NEW .run/functions/sdk-current-source-* outputs",
+    "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_CANDIDATE_TASK.json",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_CANDIDATE_EVIDENCE.json"
+  ],
+  "acceptance": [
+    "Exact nofollow source/tool snapshots before/copied/after",
+    "Profile every compiler/test/pack child; no fallback",
+    "Audited compilerresolver, exact7mock tests only",
+    "Official packagecontract private deterministicarchive ledgers then independentartifactreview"
+  ],
+  "restrictions": "ActualHOME unchanged; no npm/install/lifecycle/network/global/source/oldartifact edits; no heldMedia/interop/addon/probe/browser/provider/API; stopbeforeactualnewarchivevalidation",
+  "run": ".run/functions/sdk-current-source-d046cjo3",
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/SDK_CURRENT_SOURCE_CANDIDATE_EVIDENCE.json",
+    "sha256": "e59254f66f07e90aeb7b4a6a157ffb2de689b8f68756eba0152ebc398ed26829",
+    "frozen_artifacts_sha256": "17017426169344eb2faf88df68bfd195d9db18c69edc009f7ed3d91f4ddc8921",
+    "archive_sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f"
+  },
+  "next_action": "PlanactualexternalReactartifactconsumption and independentFluttercurrent-source recipe; no publish/versionchange",
+  "test_results": {
+    "library_compile": 0,
+    "scoped_test_compile": 0,
+    "Functions_mock_tests": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0
+    },
+    "pack_child_exit": 0,
+    "library_output_files": 717,
+    "test_output_files": 182
+  },
+  "independent_reviewer": "qa_recovery",
+  "independent_review": "REVIEW-SDK-CURRENT-SOURCE-CANDIDATE.json",
+  "updated_at": "2026-12-12T15:55:47.510798+00:00"
+}

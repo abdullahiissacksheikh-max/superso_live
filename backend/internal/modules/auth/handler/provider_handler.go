@@ -34,7 +34,7 @@ func (h *ProviderHandler) ListProviders(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	providers, err := h.svc.ListProviders(c.Context(), projectID, developerID)
+	providers, err := h.svc.ListProviders(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -56,7 +56,7 @@ func (h *ProviderHandler) GetProvider(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid provider")
 	}
 
-	p, err := h.svc.GetProvider(c.Context(), projectID, developerID, provider)
+	p, err := h.svc.GetProvider(c.UserContext(), projectID, developerID, provider)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -88,7 +88,7 @@ func (h *ProviderHandler) UpsertEmailProvider(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(fiber.Map{"success": false, "errors": errs})
 	}
 
-	p, err := h.svc.UpsertEmailProvider(c.Context(), projectID, developerID, &req)
+	p, err := h.svc.UpsertEmailProvider(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -111,7 +111,7 @@ func (h *ProviderHandler) UpsertGoogleProvider(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	p, err := h.svc.UpsertGoogleProvider(c.Context(), projectID, developerID, &req)
+	p, err := h.svc.UpsertGoogleProvider(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -134,7 +134,7 @@ func (h *ProviderHandler) UpsertFacebookProvider(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	p, err := h.svc.UpsertFacebookProvider(c.Context(), projectID, developerID, &req)
+	p, err := h.svc.UpsertFacebookProvider(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -163,7 +163,7 @@ func (h *ProviderHandler) UpsertPhoneProvider(c *fiber.Ctx) error {
 		req.OTPExpiry = 300
 	}
 
-	p, err := h.svc.UpsertPhoneProvider(c.Context(), projectID, developerID, &req)
+	p, err := h.svc.UpsertPhoneProvider(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

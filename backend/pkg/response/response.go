@@ -6,9 +6,9 @@ import "github.com/gofiber/fiber/v2"
 
 // Response is the standard JSON envelope returned by every endpoint.
 type Response struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message,omitempty"`
-	Data    interface{} `json:"data,omitempty"`
+	Success bool         `json:"success"`
+	Message string       `json:"message,omitempty"`
+	Data    interface{}  `json:"data,omitempty"`
 	Error   *ErrorDetail `json:"error,omitempty"`
 }
 
@@ -23,10 +23,8 @@ type ErrorDetail struct {
 	// single error — e.g. { "collection": "...", "doc_id": "...",
 	// "project_id": "...", "user_id": "...", "operation": "...",
 	// "request_id": "...", "timestamp": "..." }. Optional, and currently
-	// only ever populated by the Database module (see
-	// internal/modules/database/errcontext) — every other module's error
-	// responses are byte-identical to before this field existed, since
-	// they never set it (omitempty).
+	// populated by Database error context and opt-in request correlation.
+	// Requests without either retain their previous omitted-details envelope.
 	Details map[string]interface{} `json:"details,omitempty"`
 }
 
@@ -46,6 +44,7 @@ func Error(c *fiber.Ctx, statusCode int, errMsg string) error {
 		Error: &ErrorDetail{
 			Code:    "ERROR",
 			Message: errMsg,
+			Details: withRequestID(c, nil),
 		},
 	})
 }
@@ -59,6 +58,7 @@ func CodedError(c *fiber.Ctx, statusCode int, code, message string) error {
 		Error: &ErrorDetail{
 			Code:    code,
 			Message: message,
+			Details: withRequestID(c, nil),
 		},
 	})
 }
@@ -74,7 +74,7 @@ func CodedErrorWithDetails(c *fiber.Ctx, statusCode int, code, message string, d
 		Error: &ErrorDetail{
 			Code:    code,
 			Message: message,
-			Details: details,
+			Details: withRequestID(c, details),
 		},
 	})
 }
@@ -89,8 +89,8 @@ func AuthError(c *fiber.Ctx, statusCode int, code, message string, retryAfter in
 // when the caller has extra structured debugging context worth surfacing
 // alongside the machine-readable auth error code (e.g. which permission was
 // required vs. which permissions the presented API key actually carries).
-// AuthError delegates here with details=nil so every existing call site is
-// unaffected.
+// AuthError delegates here with details=nil. Requests that have not opted into
+// correlation retain their prior envelope.
 func AuthErrorWithDetails(c *fiber.Ctx, statusCode int, code, message string, retryAfter int, policy map[string]any, details map[string]interface{}) error {
 	return c.Status(statusCode).JSON(Response{
 		Success: false,
@@ -99,7 +99,7 @@ func AuthErrorWithDetails(c *fiber.Ctx, statusCode int, code, message string, re
 			Message:    message,
 			RetryAfter: retryAfter,
 			Policy:     policy,
-			Details:    details,
+			Details:    withRequestID(c, details),
 		},
 	})
 }

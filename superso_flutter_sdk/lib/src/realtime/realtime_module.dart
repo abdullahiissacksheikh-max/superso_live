@@ -72,7 +72,7 @@ class _Correlator {
 ///
 /// Exposed at `superso.realtime.rest`.
 class RealtimeRestClient {
-  /// Creates a REST client bound to [client].
+  /// Creates a REST client bound to `client`.
   const RealtimeRestClient(this._client);
 
   final SupersoHttpClient _client;

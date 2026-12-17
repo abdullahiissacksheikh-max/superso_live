@@ -1,0 +1,10 @@
+# Install: /etc/systemd/system/superso-pg-backup-freshness@.timer
+[Unit]
+Description=Daily Superso backup freshness check — %i
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

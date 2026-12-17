@@ -18,6 +18,7 @@ import {
   EventListParams,
   EventStatusUpdateRequest,
   EventTemplateMappingInput,
+  EventTestRequest,
   EventUpdateRequest,
   InboxCategoriesParams,
   InboxCountParams,
@@ -27,6 +28,7 @@ import {
   NotificationSendRequest,
   PreferenceGetParams,
   PreferenceListParams,
+  PreferencePreviewRequest,
   PreferenceResetRequest,
   PreferenceUpdateRequest,
   QueueListParams,
@@ -41,28 +43,31 @@ import {
 import {
   BroadcastResult,
   EventHistoryResult,
+  EventTemplatesResult,
   InboxActionResult,
   InboxCountResult,
   NotificationActionResult,
   NotificationSendResult,
+  PreferencePreviewResult,
   PreferenceResetResult,
   TriggerResult,
 } from './responses.js';
 import {
   Analytics,
+  ChannelDetail,
   Device,
   EventTemplateMapping,
   InboxItem,
   InboxList,
+  LanguageOption,
+  NotificationChannel,
   NotificationEvent,
-  NotificationLog,
   NotificationPage,
   NotificationPreference,
+  PreferenceCategory,
   ProviderConfigMap,
   ProviderStatusMap,
   QueueItem,
-  QueueStatistics,
-  QueueWorkerStatus,
   Schedule,
   Template,
   TimezoneOption,
@@ -93,10 +98,10 @@ export interface IInboxModule {
   get(id: string): Promise<ApiResponse<InboxItem>>;
   read(id: string): Promise<ApiResponse<InboxActionResult>>;
   unread(id: string): Promise<ApiResponse<InboxActionResult>>;
-  readAll(userId: string): Promise<ApiResponse<InboxActionResult>>;
+  readAll(userId?: string): Promise<ApiResponse<InboxActionResult>>;
   archive(id: string): Promise<ApiResponse<InboxActionResult>>;
   restore(id: string): Promise<ApiResponse<InboxActionResult>>;
-  archiveAll(userId: string): Promise<ApiResponse<InboxActionResult>>;
+  archiveAll(userId?: string): Promise<ApiResponse<InboxActionResult>>;
   star(id: string): Promise<ApiResponse<InboxActionResult>>;
   unstar(id: string): Promise<ApiResponse<InboxActionResult>>;
   click(id: string): Promise<ApiResponse<InboxActionResult>>;
@@ -106,7 +111,7 @@ export interface IInboxModule {
   search(params: InboxSearchParams): Promise<ApiResponse<InboxList>>;
   delete(id: string): Promise<ApiResponse<InboxActionResult>>;
   deletePermanent(id: string): Promise<ApiResponse<InboxActionResult>>;
-  deleteAll(userId: string): Promise<ApiResponse<InboxActionResult>>;
+  deleteAll(userId?: string): Promise<ApiResponse<InboxActionResult>>;
 }
 
 export interface ITemplatesModule {
@@ -139,14 +144,13 @@ export interface INotificationEventsModule {
   mapTemplates(id: string, templates: EventTemplateMappingInput[]): Promise<ApiResponse<EventTemplateMapping[]>>;
   updateStatus(id: string, request: EventStatusUpdateRequest): Promise<ApiResponse<NotificationEvent>>;
   getHistory(id: string, params?: EventHistoryParams): Promise<ApiResponse<EventHistoryResult>>;
+  templates(id: string): Promise<ApiResponse<EventTemplatesResult>>;
+  test(id: string, request: EventTestRequest): Promise<ApiResponse<TriggerResult>>;
 }
 
 export interface IQueueModule {
   list(params?: QueueListParams): Promise<ApiResponse<NotificationPage<QueueItem>>>;
-  get(id: string): Promise<ApiResponse<QueueItem>>;
-  statistics(): Promise<ApiResponse<QueueStatistics>>;
-  worker(): Promise<ApiResponse<QueueWorkerStatus>>;
-  history(params?: QueueListParams): Promise<ApiResponse<NotificationPage<QueueItem>>>;
+  retry(id: string): Promise<ApiResponse<null>>;
   cancel(id: string): Promise<ApiResponse<NotificationActionResult>>;
 }
 
@@ -160,21 +164,25 @@ export interface IDevicesModule {
 export interface IPreferencesModule {
   listAll(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
   list(params?: PreferenceListParams): Promise<ApiResponse<NotificationPage<NotificationPreference>>>;
-  get(params: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
-  update(request: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
-  reset(request: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
+  get(params?: PreferenceGetParams): Promise<ApiResponse<NotificationPreference>>;
+  update(request?: PreferenceUpdateRequest): Promise<ApiResponse<NotificationPreference>>;
+  reset(request?: PreferenceResetRequest): Promise<ApiResponse<PreferenceResetResult>>;
   defaults(): Promise<ApiResponse<NotificationPreference>>;
   timezones(): Promise<ApiResponse<TimezoneOption[]>>;
   frequencies(): Promise<ApiResponse<DeliveryFrequencyOption[]>>;
+  categories(userId?: string): Promise<ApiResponse<PreferenceCategory[]>>;
+  languages(): Promise<ApiResponse<LanguageOption[]>>;
+  preview(request?: PreferencePreviewRequest): Promise<ApiResponse<PreferencePreviewResult>>;
+}
+
+export interface INotificationChannelsModule {
+  list(): Promise<ApiResponse<ChannelDetail[]>>;
+  get(channel: NotificationChannel): Promise<ApiResponse<ChannelDetail>>;
 }
 
 export interface IProvidersModule {
   list(): Promise<ApiResponse<ProviderConfigMap>>;
   status(): Promise<ApiResponse<ProviderStatusMap>>;
-}
-
-export interface ILogsModule {
-  list(params?: QueueListParams): Promise<ApiResponse<NotificationPage<NotificationLog>>>;
 }
 
 export interface IAnalyticsModule {

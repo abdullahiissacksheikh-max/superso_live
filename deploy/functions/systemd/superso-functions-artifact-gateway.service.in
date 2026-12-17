@@ -1,0 +1,78 @@
+# UNRENDERED REVIEW TEMPLATE. No referenced command currently constitutes a
+# qualified runnable service. Do not install/enable on the existing VPS.
+# @...@ placeholders and absent approved manifests MUST block activation.
+[Unit]
+Description=Private encrypted Functions artifact gateway
+Documentation=file:/@REVIEWED_ACTIVATION_RUNBOOK_PATH@
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/gateway/activation.json
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/gateway/activation.pub
+
+[Service]
+Type=exec
+User=@GATEWAY_UNIX_USER@
+Group=@ROLE_UNIX_GROUP@
+UMask=0077
+WorkingDirectory=/var/lib/superso-functions-gateway
+StateDirectory=superso-functions-gateway
+StateDirectoryMode=0700
+RuntimeDirectory=superso-functions-gateway
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/libexec/superso/functions-gateway check /etc/superso-functions/@DEPLOYMENT_STAGE@/gateway
+ExecStart=/usr/libexec/superso/functions-gateway run /etc/superso-functions/@DEPLOYMENT_STAGE@/gateway
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+Delegate=no
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=@PRIVATE_CONTROL_CIDR@
+ReadOnlyPaths=/etc/superso-functions/@DEPLOYMENT_STAGE@
+# The storage owner is shared for encrypted data only. Hide the ticket slot
+# and high-water state even when an approval arrives after daemon startup.
+TemporaryFileSystem=/run/superso-functions-approval-@DEPLOYMENT_STAGE@:ro
+TemporaryFileSystem=/var/lib/superso-functions-maintenance-@DEPLOYMENT_STAGE@:ro
+ReadWritePaths=@PRIVATE_DATA_ROOT@ @REVOCATION_JOURNAL_ROOT@
+MemoryAccounting=yes
+CPUAccounting=yes
+TasksAccounting=yes
+IOAccounting=yes
+MemoryMax=@MEASURED_ROLE_MEMORY_MAX@
+CPUQuota=@MEASURED_ROLE_CPU_QUOTA_PERCENT@
+TasksMax=@QUALIFIED_ROLE_HOST_TASK_LIMIT@
+LimitNOFILE=@QUALIFIED_ROLE_FD_LIMIT@
+LimitCORE=0
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+# Eight fixed role files provisioned read-only and owned by the service UID.
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

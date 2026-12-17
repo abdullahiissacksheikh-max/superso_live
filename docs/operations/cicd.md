@@ -18,7 +18,7 @@ PR → static analysis → tests → security checks (dependency, secret scan) �
 | Frontend | API URL is compiled in, so build one artifact per environment from the same commit and record each digest |
 | Roles | author, reviewer, release operator, approver |
 
-## Enforcement gaps today
+## Historical platform-pipeline assessment — 6 December 2026 (superseded where noted)
 No required checks or branch protection were remotely verified. Historical operator builds occurred on the VPS; this is reported history, not current live evidence. Local candidate manifests may record digests, but no verified production deployment trail is established. Adopting the platform pipeline needs a separate approved mission.
 
 The worktree contains [SDK publish workflow](../../supersosdk/.github/workflows/publish-npm.yml): manual `workflow_dispatch`, main-only guard, `npm-release` environment, typecheck/build/test/pack checks, then publish. Its placement under the SDK tree is source presence only; whether it is committed, installed in the publishing repository, configured with trusted publishing or protected environment reviewers is unverified. No workflow was run or changed here. Do not describe this as a functioning platform CI/CD pipeline.
@@ -26,3 +26,15 @@ The worktree contains [SDK publish workflow](../../supersosdk/.github/workflows/
 ## Evidence and tool gate
 
 Use [terminal toolkit](../engineering/tools/terminal-toolkit.md) to select lint/security tools in a separately authorized implementation task. Rule downloads, provider calls and publication are not authorized by tool installation. An artifact is releasable only after the exact candidate and environment checks in the [release manifest](../../releases/RELEASE_TEMPLATE.md) pass. Documentation is not automated enforcement.
+
+## Fresh read-only automation qualification — 7 December 2026
+
+[Actual publisher/auth evidence](../../work/initiatives/OPS-READINESS/release-automation-evidence.md) supersedes the earlier remote-activation unknowns above: existing GitHub CLI and SSH authenticate the expected owner; canonical SDK source scopes match existing dedicated release repository main commits. JS manual publish workflow exists remotely with id-token permission and npm-release, but0runs; environment metadata has no protection rules/branch policy. Owner approval remains a documented requirement, not a technically enforced environment gate. No npm OIDC success is established. Flutter's inspected release tree/API has no workflows; owner-reported prepared publishing needs exact workflow location or separately authorized implementation. Both registries report0.5.2; publication existence does not identify its authentication mechanism.
+
+No platform pipeline was created, workflow dispatched, package published or environment protection changed. SDK workflow presence/configuration is not an operational platform deployment pipeline. Future approved releases must verify actual run head_sha against candidate and record OIDC/job/publication evidence.
+
+## Final continuity classification — owner clarification
+
+The [authoritative Master Runbook](SUPERSO_PRODUCTION_INFRASTRUCTURE_MASTER_RUNBOOK.md) establishes the existing operator-driven release workflow and historical successful deployment/restore evidence. Unattended VPS CI/CD is a separate unverified/deferred capability, not a reason to reinvestigate/rebuild the established VPS. Prior statements about missing automated deployment evidence do not mean operator deployment is unavailable.
+
+Flutter pub.dev publication is owner-confirmed and recorded0.5.2; absent GitHub Actions limits only optional automatic publishing. npm OIDC is configured and awaiting its first genuinely needed release, without a test-only version/dispatch. These automation enhancements do not block unrelated features. Keep genuine candidate, Staging, migration/backup, scoped-security and owner release gates. [Release management](release.md) documents each SDK independently.

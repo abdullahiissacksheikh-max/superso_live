@@ -38,7 +38,7 @@ func (h *SDKCollectionHandler) ListCollections(c *fiber.Ctx) error {
 		parentPath = &p
 	}
 
-	cols, err := h.svcs.Collection.List(c.Context(), projectID, parentPath)
+	cols, err := h.svcs.Collection.List(c.UserContext(), projectID, parentPath)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -54,12 +54,12 @@ func (h *SDKCollectionHandler) ListCollections(c *fiber.Ctx) error {
 // GET /v1/database/collections/:collection
 func (h *SDKCollectionHandler) GetCollection(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	path := strings.TrimSpace(c.Params("collection"))
+	path := strings.TrimSpace(strings.Clone(c.Params("collection")))
 	if path == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "collection path is required")
 	}
 
-	col, err := h.svcs.Collection.Get(c.Context(), projectID, path)
+	col, err := h.svcs.Collection.Get(c.UserContext(), projectID, path)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -82,7 +82,7 @@ func (h *SDKCollectionHandler) CreateCollection(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "path or name is required")
 	}
 
-	col, err := h.svcs.Collection.Create(c.Context(), projectID, req.Path, req.Name, req.ParentPath)
+	col, err := h.svcs.Collection.Create(c.UserContext(), projectID, req.Path, req.Name, req.ParentPath)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -93,7 +93,7 @@ func (h *SDKCollectionHandler) CreateCollection(c *fiber.Ctx) error {
 // PATCH /v1/database/collections/:collection
 func (h *SDKCollectionHandler) UpdateCollection(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	path := strings.TrimSpace(c.Params("collection"))
+	path := strings.TrimSpace(strings.Clone(c.Params("collection")))
 	if path == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "collection path is required")
 	}
@@ -112,7 +112,7 @@ func (h *SDKCollectionHandler) UpdateCollection(c *fiber.Ctx) error {
 	}
 
 	// Upsert with updated name — this updates the existing row.
-	col, err := h.svcs.Collection.Create(c.Context(), projectID, path, req.NewName, nil)
+	col, err := h.svcs.Collection.Create(c.UserContext(), projectID, path, req.NewName, nil)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -123,7 +123,7 @@ func (h *SDKCollectionHandler) UpdateCollection(c *fiber.Ctx) error {
 // DELETE /v1/database/collections/:collection
 func (h *SDKCollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	path := strings.TrimSpace(c.Params("collection"))
+	path := strings.TrimSpace(strings.Clone(c.Params("collection")))
 	if path == "" {
 		return response.CodedError(c, fiber.StatusBadRequest, "COLLECTION_PATH_INVALID", "collection path is required")
 	}
@@ -133,7 +133,7 @@ func (h *SDKCollectionHandler) DeleteCollection(c *fiber.Ctx) error {
 		return err
 	}
 
-	if err := h.svcs.Collection.Delete(c.Context(), projectID, path); err != nil {
+	if err := h.svcs.Collection.Delete(c.UserContext(), projectID, path); err != nil {
 		return sdkDBError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "collection deleted", nil)
@@ -195,6 +195,7 @@ func sdkDBError(c *fiber.Ctx, err error) error {
 
 	var de *dbErrors.DatabaseError
 	if dbErrors.As(err, &de) {
+		dbErrors.MergeSafeDetails(details, de.Details)
 		return response.CodedErrorWithDetails(c, de.StatusCode, de.Code, de.Message, details)
 	}
 	return response.CodedErrorWithDetails(c, fiber.StatusInternalServerError, "INTERNAL_ERROR", "an internal error occurred", details)
@@ -224,6 +225,9 @@ func getUserID(c *fiber.Ctx) *string {
 // (ARCH-03: before this, callers tested err, which is nil after a written
 // response, so every denial was ignored and the operation ran.)
 func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation string) (bool, error) {
+	if err := sdkCollectionGuard(c, svcs, collection); err != nil {
+		return false, sdkDBError(c, err)
+	}
 	projectID := extMiddleware.GetProjectID(c)
 	userID := getUserID(c)
 
@@ -240,10 +244,10 @@ func checkRule(c *fiber.Ctx, svcs *dbSvc.DatabaseServices, collection, operation
 	// ARCH-03: only a create provisions (it materializes the collection), so
 	// a denied update/delete never writes a rule row as a side effect.
 	if operation == "create" {
-		_ = svcs.Rules.EnsureDefault(c.Context(), projectID, collection, "system:write-init")
+		_ = svcs.Rules.EnsureDefault(c.UserContext(), projectID, collection, "system:write-init")
 	}
 
-	allowed, err := svcs.Rules.Evaluate(c.Context(), projectID, collection, operation, userID)
+	allowed, err := svcs.Rules.Evaluate(c.UserContext(), projectID, collection, operation, userID)
 	if err != nil || !allowed {
 		var userIDStr string
 		if userID != nil {

@@ -13,7 +13,6 @@ import (
 	"testing"
 
 	"github.com/gofiber/fiber/v2"
-	"superso.io/core/internal/authz"
 	projectRepository "superso.io/core/internal/modules/project/repository"
 	securityRoutes "superso.io/core/internal/modules/security"
 
@@ -320,7 +319,7 @@ func TestARCH08SecurityOwnerAPI(t *testing.T) {
 	c := c1Setup(t)
 	app := fiber.New(fiber.Config{DisableStartupMessage: true})
 	dbs := dbService.NewDatabaseServices(c.e.db)
-	securityRoutes.RegisterRoutes(app.Group("/api/v1"), authz.NewStore(c.e.db), projectRepository.NewProjectRepository(c.e.db), dbs.Rules, testSecret)
+	securityRoutes.RegisterRoutes(app.Group("/api/v1"), fixturePolicyStore(t, c.e), projectRepository.NewProjectRepository(c.e.db), dbs.Rules, testSecret)
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)

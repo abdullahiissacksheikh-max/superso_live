@@ -23,7 +23,7 @@ abstract interface class SdkModule {
 /// an unreferenced socket eventually, but a Flutter `State` that leaks a live
 /// `StreamController` triggers the framework's own leak diagnostics and keeps
 /// the connection open. Modules that need it (realtime, media) implement this,
-/// and [Superso.dispose] fans out to all of them.
+/// and `Superso.dispose` fans out to all of them.
 abstract interface class Disposable {
   /// Releases every resource held by this object.
   ///

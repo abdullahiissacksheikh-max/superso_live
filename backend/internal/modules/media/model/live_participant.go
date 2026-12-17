@@ -228,6 +228,7 @@ type LiveParticipant struct {
 	StageRequestedAt     *time.Time `json:"stage_requested_at,omitempty"`
 	StagePromotedAt      *time.Time `json:"stage_promoted_at,omitempty"`
 	StageDemotedAt       *time.Time `json:"stage_demoted_at,omitempty"`
+	StageExpiresAt       *time.Time `json:"stage_expires_at,omitempty"`
 	ScreenRequestedAt    *time.Time `json:"screen_requested_at,omitempty"`
 	ScreenStartedAt      *time.Time `json:"screen_started_at,omitempty"`
 	ApprovedBy           *uuid.UUID `json:"approved_by,omitempty"`
@@ -244,4 +245,7 @@ type LiveParticipant struct {
 	LeftAt      *time.Time `json:"left_at,omitempty"`
 	LastSeenAt  *time.Time `json:"last_seen_at,omitempty"`
 	DurationSec int        `json:"duration_sec"`
+
+	// F05 opt-in succession: set while this participant holds an unanswered host offer.
+	SuccessionOffered bool `db:"succession_offered" json:"succession_offered,omitempty"`
 }

@@ -1,0 +1,39 @@
+{
+  "id": "IMP11-FLUTTER-MIRROR-DIRECTORY-KIND-DELTA",
+  "status": "done",
+  "assigned_specialist": "root",
+  "scope": "Git structural parent directories allowed only for directory records; strict regular-file namespace unchanged",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:38:17.464493+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:38:17.464493+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:38:17.464493+00:00"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:39:31.275251+00:00"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:39:31.275251+00:00"
+    }
+  ],
+  "failure_capture": ".run/functions/flutter-selected-manifest-62eb5ojs",
+  "author_test_evidence": ".run/functions/flutter-mirror-author/git-directory-final.log",
+  "author_synthetic_cases": 19,
+  "source_hashes": {
+    "local/engineering-tools/functions_flutter_mirror.py": "06ad324e5e39a10c0edb71c757c954d36ec478c91256ddead931abd135b783a7",
+    "local/engineering-tools/tests/test_functions_flutter_mirror.py": "4e884e410584753a1ed9b26585f22349f7b8d955440acaa2d1c55538cb34f4c8"
+  },
+  "next_action": "Independent unchanged regression and source review before new defaultdryrun candidate",
+  "independent_reviewer": "build_recovery",
+  "independent_review": "REVIEW-FLUTTER-MIRROR-DIRECTORY-POLICY.json",
+  "updated_at": "2026-12-12T17:39:31.275251+00:00"
+}

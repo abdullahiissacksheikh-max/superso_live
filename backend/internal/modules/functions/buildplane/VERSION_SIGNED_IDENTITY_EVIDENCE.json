@@ -1,0 +1,64 @@
+{
+  "task": "IMP03-VERSION-SIGNED-IDENTITY",
+  "status": "approval",
+  "history": [
+    "pending registered by root after concrete persisted signature gap audit",
+    "in-progress approved3nullablecolumns/exact canonicalpayload/signature retention/replay; no All registration",
+    "approval: author5files frozen; independent review requested, no selfapproval"
+  ],
+  "ownership": [
+    "new migrations/010_version_signed_identity.sql and tests",
+    "buildplane/versions.go persistence delta",
+    "new buildplane/version_signed_identity_test.go and docs/evidence"
+  ],
+  "acceptance": [
+    "exact alreadyverified bytes/key/signature inserted atomically",
+    "legacyNULL explicitUNKNOWN,no updateadoption",
+    "knownshape+JSONBprojection binding+immutableidentity",
+    "replay authenticates retainedproof/currentobject,neveradoptslegacy",
+    "stable publicVersion/API/31canonical290baseline",
+    "independent review"
+  ],
+  "restrictions": "Separate permitted new functional SQL/crypto scope only. Nativeassembly independent review separately BLOCKED/UNRESOLVED after terminal review restriction; no retry/reconstruction/hypothesis followup. No Production/sharedDB/VM/compiler/tenant/provider action.",
+  "verification": [
+    {
+      "command": "go -C backend test -race -count=1 -json ./internal/modules/functions/buildplane ./internal/modules/functions/migrations -run '^TestSignedVersion010|^TestVersionIdentity010'",
+      "capture": ".run/functions/version-identity-author/final.jsonl",
+      "passes": 15,
+      "failures": 0,
+      "skips": 0,
+      "package_cases": {
+        "buildplane": 5,
+        "migrations": 10
+      },
+      "source_before": ".run/functions/version-identity-author/source-before.json",
+      "source_after": ".run/functions/version-identity-author/source-after.json",
+      "source_unchanged": true,
+      "scope": "new explicit010 ownedPG functional/Ed25519/staticbytes only; actualdump/restore preservesexactbytes+legacyNULL+immutabletrigger; simulated policy/custody; no runtime/hostclaim"
+    },
+    {
+      "command": "go -C backend vet ./internal/modules/functions/buildplane ./internal/modules/functions/migrations",
+      "result": "PASS"
+    }
+  ],
+  "remaining_gates": [
+    "independent review",
+    "root All010 registration+legacyfixture compatibility",
+    "private signedidentity transfer and actual nativeSQL/cipher Assignments consumer",
+    "actual supervisor/runtime qualification"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/migrations/010_version_signed_identity.sql": "4d65e42994c2ac3423cbb00cc5626bc4e1e3ef9c057046c462d20f09662bfd59",
+    "backend/internal/modules/functions/migrations/010_version_signed_identity_test.go": "90f37dfd0ebecec50b1e6470892a3e8c83a1b67bf190ef0758e53e23e4266d4f",
+    "backend/internal/modules/functions/buildplane/versions.go": "3aad5c147a5be9edac047e95c5ca65a69a01a771468385f0cd8e0addf7df8e70",
+    "backend/internal/modules/functions/buildplane/version_signed_identity_test.go": "7cb32c31a0b52bd42190c8ea29058aa09c1b75897c642c11812ab9ef0b1f2ad2",
+    "backend/internal/modules/functions/buildplane/VERSION_SIGNED_IDENTITY.md": "a46b4d4158cb6c7da05ea24d07ab072b73d7a3ce44ba774d7c8e0d619a0b9e60"
+  },
+  "affected_existing_fixtures": [
+    "buildplane TestSimulatedArtifactVerificationGateAndTransactionalVersion currently uses All009; no broadpackagepass claimed until root010registration or approvedtesthelper",
+    "custody native artifact success/version positives currently use All009; root integration required",
+    "legacy INSERTseed versions remainvalidUNKNOWNafter010; no backfill required"
+  ],
+  "fact": "Before delta candidate ManifestSignature was verified then discarded; only JSONB manifest persisted. This is a concrete software proof-retention gap, not a claim of runtime exploitation.",
+  "historical_initial_capture": ".run/functions/version-identity-author/initial.jsonl (15passes before tighter isolatedobjectkeyfixture+restore additions)"
+}

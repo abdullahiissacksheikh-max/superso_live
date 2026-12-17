@@ -1,0 +1,89 @@
+{
+  "task": "IMP10-EXTERNAL-REACT-FLOW-UI-PLAN",
+  "status": "approval; root review before source or execution",
+  "artifact": {
+    "sha256": "0395ff4bf658f8cc4a696d2f9092aa63d12d4f66e4cef1e31d75aafd784e6d5f",
+    "public_files": {
+      "index.d.ts": "38fd544f59a8551b894b36e6635e39816c1110458d5919c9b450be5fafa9daa1",
+      "src/config/SupersoConfig.d.ts": "f8b8525e11cb28993d374cefb69a3550059425755966e8e571f8e20b785e3903",
+      "src/auth/auth.d.ts": "7342b15bb289cf4c790967bd9c7862fa67d7af78dab26ac4c37161bbe6fb3a9c",
+      "src/auth/interfaces.d.ts": "bdc9ef5c67f490e38ef30ab31d0f575ff227de224db2cbd3e2512125975555c2",
+      "src/auth/types.d.ts": "e1e252c9d1f0477b428d6de61f54a894fdf84fe79d5ab6574eb57aa8f2e128ce",
+      "src/types/common.d.ts": "1aab802d65f9c8d2a2bd8c955a7ab4555b6ee3befcc8c362984eb0be697c463c",
+      "src/functions/functions.d.ts": "857e943e67e947e328252af5ebf3ad55cc39c0f7152c70d0bc6bbda3426ccf46",
+      "src/functions/types.d.ts": "6d22318f9816790d864fd75985a7a6853ec731e6aa2fa5e9ec97325637a3ec62",
+      "src/errors/SupersoError.d.ts": "150c096f21be0912c2ce252d93ff4fc076e4b8a16d6dd2f5e48211810f016a9e",
+      "src/functions/functions.js": "c8a00cee4e9bf3fe71231830807448d946be1206a465b48cc465b1a4de9b1fc6",
+      "src/auth/auth.js": "81f8c39b48a1c9df3f5a8742393dc31f74d6503b6c7e5619687a5841630bc630"
+    },
+    "scope": "Public declarations and targeted public method source read only; no SDK/constructor/method executed."
+  },
+  "problem": "Current App is static pending text; exported verifyFunctions is uninvoked. Static bundle success does not implement interactive workflows.",
+  "proposed_source_scope": [
+    "NEW acceptance/functions-external/react/src/App.tsx",
+    "acceptance/functions-external/react/src/main.tsx (mount App with empty-by-default approvedTargets policy; preserve existing uninvoked verifyFunctions export)",
+    "NEW acceptance/functions-external/react/tests/flows.test.tsx",
+    "NEW acceptance/functions-external/react/README.md"
+  ],
+  "not_changed": [
+    "SDK source/client/HTTP transport",
+    "backend/API/provider/worker/canonical contract",
+    "frozen assembler/wrapper/manifest/current SDK and React runs",
+    "existing frontend product panels/shared tests"
+  ],
+  "exact_public_calls": {
+    "configuration": "new Superso({baseUrl,apiKey,timeoutMs}) only on explicit valid Configure event; no initial accessToken/refreshToken/defaultHeaders",
+    "login": "auth.login({email,password,options:{sendLoginAlertEmail:false,sendLoginAlertSMS:false}}); install current returned data.access_token through setAccessToken only for same client/visit",
+    "local_disconnect": "clearAccessToken/clearRefreshToken then retire client/visit and all handles; no fabricated server logout/revocation",
+    "sync": "functions.invoke(functionId,input,{idempotencyKey,signal})",
+    "async": "functions.invokeAsync(functionId,input,{idempotencyKey,signal})",
+    "status": "functions.getExecution(executionId,{signal})",
+    "result": "functions.getResult(executionId,{signal})",
+    "cancel": "functions.cancelExecution(executionId,reason,{idempotencyKey,signal}); existing SDK accepts reason <=200 Unicode codepoints"
+  },
+  "controls": [
+    "Explicit nonproduction target configuration plus application API key; default blank/disabled. No production/API endpoint default, no credentials from env, cookie, URL, storage or owner session.",
+    "ApprovedTarget policy injected to App: exact stage Development/Staging, full versioned baseURL, projectUUID, logical project environment. Default[] in canonical entry. User cannot label an arbitrary server nonproduction; root must approve target tuples at separately authorized fixture release. Tests inject synthetic .invalid targets under fetch mock.",
+    "Explicit application-user email/password login, configure status without key/token echo, local Disconnect, functionUUID and bounded JSON input, separate Invoke sync/Invoke async, manual Refresh status/Get result, explicit Confirm server cancellation with reason.",
+    "No auto login/invoke/poll/result fetch/cancel on mount/render/configuration/receipt/status change. Every network action is a user intent through official SDK. Browser execution/live account entry remains separately gated."
+  ],
+  "lifetimes": [
+    "Configuration draft edit/target change or disconnect immediately retires client and increments visit; clears auth/result/receipt/intents/errors and secret fields before render. Same base/key/project/environment A-B-A is a new visit; no accepted cached identity.",
+    "Password cleared on submit and every outcome; API-key input cleared after Configure while key remains only SDK memory. No persistent storage or console/request/error object logging. Drop references on disconnect; JS strings/browser password managers are not cryptographic-erasure guarantees.",
+    "Auth login API has no RequestOptions/signal parameter: do not invent cancellation. Fence completion to exact captured client+config+login attempt before token/UI installation; abandoned client is never reused. Re-login creates new auth epoch and retires old execution handles.",
+    "Function/input edits retire old invoke/result/cancel intents and mask old receipts; use immediate refs/edit generation to prevent same-event stale submission. Busy mutation fields are disabled and ref-guarded; disconnect remains available.",
+    "Function operations use real RequestOptions.signal and new AbortController per attempt. Local stop-waiting/abort never means server execution canceled. Global current action sequence prevents late status/result from overwriting a newer cancel or visit."
+  ],
+  "receipts": [
+    "Validate execution project/function/logical environment and ID against current target/function; result.execution_id must match current handle. Server auth is authoritative; client checks do not impersonate app user or establish infrastructure isolation.",
+    "invoke kind accepted shows accepted execution/actual state, no invented output; kind completed renders actual result union including failures. invokeAsync only accepted. No HTTP200/202 display invented where SDK envelope exposes kind but no status.",
+    "Success result displays actual SDK-decoded output including null/false/0/empty string. Failure/timed_out/canceled/dead_letter displays actual result error, no output. GET409 not ready and410 expired remain actual typed error states; never inferred solely from local clock.",
+    "Cancel response cancel_requested=true with running/queued state means requested, not canceled. Actual terminal state is displayed as returned; no automatic activation/result call. Reads/cancel operate only on current validated returned execution handle.",
+    "SupersoError rendered as static safe explanation plus bounded status and backendCode/code, no raw details/error/config/headers/tokens. Unknown errors generic. Actual result JSON uses escaped text/pre, no HTML injection or fabricated fallback diagnostics."
+  ],
+  "idempotency": [
+    "Create one UUID per explicit mutation intent, capture exact parsed input/function/mode/config/auth epoch or execution/reason. Freeze snapshot; Retry same request reuses same mode/body/key with fresh signal.",
+    "Network timeout/local abort/unknown5xx may leave admitted work. Preserve intent and expose explicit retry, not automatic retry or new UUID. Starting another invocation is separate explicit intent with warning that earlier work may exist.",
+    "Editing config/subject retires old intent; no replay under new authority. Edited function/input/reason cannot silently reuse old key; same-event edits block stale submissions. No key/token/input persistence."
+  ],
+  "input_and_accessibility": [
+    "Validate nonzero UUIDs, strict finite JSON/UTF8 scalar text, depth32 and encoded256KiB limit before official SDK call. Reject unsafe integer input rather than silently round; retain JavaScript-number semantics for representable decimals. Do not write another serializer/HTTP client.",
+    "Explicit form labels/help, password fields, autocomplete policy, fieldsets busy, aria-live status and role alert for errors, keyboard submits and stable focus; no auto polling/focus jumps. Result text wraps/escapes; display limit truthful."
+  ],
+  "future_verification": [
+    "Separate source/impact/author release then exact new app/test hashes and independent source review. Existing frozen source runs stay unchanged.",
+    "Fresh test stage from0395, with same single React/ReactDOM19.2.3 copy for component and tests. Reuse pinned existing React/jsdom/esbuild harness in owned outputs; fail unexpected fetch and never fall back to real network. Actual artifact SDK constructor/publicmethods are allowed ONLY under later explicit mock-test release, including disclosed ordinary Media JS module dependency, not held Media fixtures/addons.",
+    "Component fixtures assert0startup/config fetches; real SDK login+XAPIkey/bearer+five Functions route bodies/methods; synthetic credentials only; no backend/provider/API. No service method mocks substitute for SDK transport behavior.",
+    "Adversarial cases: config/login/function A-B-A and ignored-abort/late login/status/result/cancel; no secret DOM/log/storage after clear; actual accepted/completed failure/null results; cancelrequested versus terminal;409/410/typed and malformed errors; uncertain sync/async/cancel retry exact key/body and explicit new intent; same-event edits/busy duplicate submit; keyboard/labels/focus/escape.",
+    "Current assembler freezes4consumer allowlist and cannot silently stage new App/tests. Root must release a NEW finite manifest/helper variant or new separately reviewed staging policy for5production input files plus finite test inputs, preserving473vendors/721SDK0395. Do not alter/reuse frozen accepted stage or claim old lock resolves new app.",
+    "After mocks, fresh approved profile-wrapped noEmit/listFiles and Vite build with0395 resolver/modulehash audit and output ledgers. No npm/install/lifecycle/network. Root independent actual evidence review required.",
+    "Actual browser/OS permission workflow, real nonproduction account/target/API/CORS/auth/provider policies, Firecracker/native Functions execution and Development/Staging workflows remain separate owner/coordinated gates; no final platform/fullSDK claims."
+  ],
+  "not_performed": [
+    "app/source/test edits",
+    "SDK/constructor/method/fetch/browser/API/credential execution",
+    "copy/staging/compile/bundle/npm/network",
+    "held source/Media/oracle/Authcandidate/Metricdoc recovery"
+  ],
+  "independent_reviewer": "root pending"
+}

@@ -19,7 +19,7 @@ const esbuild = req('esbuild');
 const work = mkdtempSync(resolve(tmpdir(), 'apikeys-ui-'));
 const out = resolve(work, 'ui.test.mjs');
 await esbuild.build({
-  entryPoints: [resolve(here, 'ui.test.tsx')],
+  entryPoints: [process.argv[2] ? resolve(process.argv[2]) : resolve(here, 'ui.test.tsx')],
   outfile: out, bundle: true, platform: 'node', format: 'esm', jsx: 'automatic',
   nodePaths: [resolve(frontend, 'node_modules')],
   define: { 'import.meta.env.VITE_API_URL': 'undefined' },

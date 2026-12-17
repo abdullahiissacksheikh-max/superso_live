@@ -25,7 +25,7 @@ func (h *OverviewHandler) GetOverview(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
 
-	stats, err := h.svc.Get(c.Context(), projectID)
+	stats, err := h.svc.Get(c.UserContext(), projectID)
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, "failed to load overview")
 	}

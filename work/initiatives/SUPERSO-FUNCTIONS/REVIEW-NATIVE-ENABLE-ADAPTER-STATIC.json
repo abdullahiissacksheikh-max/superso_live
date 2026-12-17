@@ -1,0 +1,21 @@
+{
+  "decision": "SCOPED_STATIC_PASS",
+  "reviewer": "result_delivery",
+  "author": "build_recovery",
+  "source_sha256": {
+    "backend/internal/modules/functions/control/native_enable.go": "3149d395a29216157689076dfc66ffb470fe74e9caa974d8b006fcbfc86a53c7",
+    "backend/internal/modules/functions/control/native_enable_test.go": "341c1fa8f9d29b01c0a52f3e1d8ae52f25acccb700258ce5f92113f7d0fd407a",
+    ".run/functions/native-enable-adapter-author/frozen-source.json": "9a0c06fd507dd4bfaa5a30fc4ddb2dcffa9bcd2fc4672395980b169d6cbb3919"
+  },
+  "report_sha256": "5b0ad6e486d85abf50cf80a79bb722c59bfe8229d68a269c30b5a3707ba11e38",
+  "findings": [],
+  "runtime_question": "Resolved intentional mutable function default versus pinned active version/build/runtime; no equality required per root accepted M04 contract",
+  "tests_compile_vet_SQL_executed": false,
+  "tests_authored_only": {
+    "top_methods": 5,
+    "named_subcases": 21
+  },
+  "operational_or_full_M04_acceptance": false,
+  "concrete_qualified_verifier": "Absent; mandatory separate dependency",
+  "held_reads_or_recovery": false
+}

@@ -1,0 +1,91 @@
+{
+  "id": "IMP09-DASHBOARD-REQUEST-ID-DISPLAY",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Investigate then implement Functions-only error display of actual validated ApiError.requestId; source proposal required before writes",
+  "requirements": [
+    "Display only actual validated transport property; no generated/config/audit/execution-ID fallback",
+    "Preserve current retry/loading/navigation/focus/tenant safeguards and theme tokens",
+    "Do not dump details or add fake controls",
+    "No browser retry, network, new dependencies, SDK/backend edits or other worktree access"
+  ],
+  "acceptance": [
+    "Existing UI component contract and exact file ownership before code",
+    "Fresh permitted mock tests for new display and affected existing Functions UI cases, app TypeScript, sourcefreeze and independent review",
+    "Real browser/shared-stage/full workflow acceptance stays separately open"
+  ],
+  "modified_files": [
+    "frontend/src/components/functions/shared.tsx",
+    "frontend/tests/functions/request-id-display.test.tsx"
+  ],
+  "dependencies": [
+    "Independently reviewed optional ApiError.requestId transport",
+    "Backend owner correlation implementation under independent review"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T13:27:28.641522+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T13:28:02.902286+00:00",
+      "decision": "Inspect actual Functions shared resource/error component; source proposal before implementation"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T13:31:24.578334+00:00",
+      "decision": "Root exact source release implemented; 7 new +47 affected author +11 unchanged reviewer mocked cases pass and app TypeScript exit0; independent review pending"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T13:43:33.943603+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "70mockedcases+appTS, exact2sourcehashes stable"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T13:43:33.943603+00:00",
+      "scope": "Resource/action validated-ID display only; no fullbrowser/sharedstage/workflow acceptance"
+    }
+  ],
+  "test_results": [
+    {
+      "capture": ".run/functions/request-id-display-author/new-tests-final.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/existing-author.tap",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/existing-reviewer.tap",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/typescript.log",
+      "result": "App tsc noEmit exit0; owned app.tsbuildinfo"
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "next_action": "Preserve exact70-case source; qualified browser/shared-stage acceptance and full platform integration remain open",
+  "updated_at": "2026-12-12T13:43:33.943603+00:00",
+  "proposed_source_files": [
+    "frontend/src/components/functions/shared.tsx",
+    "NEW frontend/tests/functions/request-id-display.test.tsx"
+  ],
+  "findings": {
+    "actual_resource_path": "frontend/src/components/functions/shared.tsx",
+    "requested_path_absent": "frontend/src/pages/projects/functions/shared.tsx",
+    "component_contract": "Local Functions ErrorState(error:string,retry?:()=>void) uses existing alert/message/Sign in link/platform secondary Reconnect Button; no exported global UIKit ErrorState found by targeted frontend search",
+    "proposal": "Optional requestId retained separately from existing error string in useResource and useAction; only ApiError property; clear across request/success/manual error/scope changes; plain text inside existing ErrorState alert with muted theme token and bounded wrapping, no new controls",
+    "compatibility": "No required caller prop changes; preserve message/auth/retry/navigation/loading/focus and scope cancellation behavior; other frozen files unchanged"
+  },
+  "review_evidence": "REVIEW-DASHBOARD-REQUEST-ID-DISPLAY.md"
+}

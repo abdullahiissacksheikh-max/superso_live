@@ -7,10 +7,13 @@ package tests
 import (
 	"context"
 	"database/sql"
+	"fmt"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
@@ -22,24 +25,70 @@ func TestMigration014UpgradePath(t *testing.T) {
 	if dsn == "" {
 		t.Skip("MEDIA_TEST_DATABASE_URL not set")
 	}
-	ctx := context.Background()
+	u, err := mediaMigrationWorkspaceDSN(dsn)
+	if err != nil {
+		t.Fatal("expected disposable workspace media migration database")
+	}
+	if value := os.Getenv("DATABASE_URL"); value != "" && value == dsn {
+		t.Fatal("refusing shared database configuration")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
 	root, err := sql.Open("pgx", dsn)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatal("open migration fixture failed")
 	}
 	defer root.Close()
-	dbName := "media_upgrade_" + strings.ReplaceAll(uuid.NewString()[:8], "-", "")
+	mediaMigrationWorkspaceServer(t, root, strings.TrimPrefix(u.Path, "/"))
+	dbName := "prog_qa_media_migration_" + strings.ReplaceAll(uuid.NewString(), "-", "")
+	childURL := *u
+	childURL.Path = "/" + dbName
+	if _, err := mediaMigrationWorkspaceDSN(childURL.String()); err != nil || dbName == strings.TrimPrefix(u.Path, "/") || len(dbName) > 63 {
+		t.Fatal("invalid child fixture identity")
+	}
 	if _, err := root.ExecContext(ctx, "CREATE DATABASE "+dbName); err != nil {
-		t.Fatalf("create database: %v", err)
+		t.Fatal("create fresh migration fixture failed")
 	}
-	defer func() { _, _ = root.ExecContext(ctx, "DROP DATABASE IF EXISTS "+dbName+" WITH (FORCE)") }()
-	u, _ := url.Parse(dsn)
-	u.Path = "/" + dbName
-	db, err := database.Connect(u.String())
+	t.Logf("created owned media migration fixture %s", dbName)
+	var childOID uint32
+	var childOwner string
+	// On failed identity observation retain the new database, never guess.
+	if err := root.QueryRowContext(ctx, `SELECT oid,pg_get_userbyid(datdba) FROM pg_database WHERE datname=$1`, dbName).Scan(&childOID, &childOwner); err != nil || childOID == 0 || childOwner != "postgres" {
+		t.Fatal("child fixture identity unavailable; retained")
+	}
+	defer func() {
+		if t.Failed() {
+			t.Logf("retained failed media migration fixture %s", dbName)
+			return
+		}
+		cleanup, stop := context.WithTimeout(context.Background(), 20*time.Second)
+		defer stop()
+		var oid uint32
+		var owner string
+		var active int
+		err := root.QueryRowContext(cleanup, `SELECT oid,pg_get_userbyid(datdba),(SELECT count(*) FROM pg_stat_activity WHERE datname=$1) FROM pg_database WHERE datname=$1`, dbName).Scan(&oid, &owner, &active)
+		if err != nil || oid != childOID || owner != childOwner || active != 0 {
+			t.Error("child fixture identity or connections changed; retained")
+			return
+		}
+		if _, err = root.ExecContext(cleanup, "DROP DATABASE "+dbName); err != nil {
+			t.Error("child fixture cleanup failed; retained")
+			return
+		}
+		var count int
+		if err = root.QueryRowContext(cleanup, `SELECT count(*) FROM pg_database WHERE datname=$1`, dbName).Scan(&count); err != nil || count != 0 {
+			t.Error("child fixture absence not verified")
+			return
+		}
+		t.Logf("removed owned media migration fixture %s", dbName)
+	}()
+	db, err := database.Connect(childURL.String())
 	if err != nil {
-		t.Fatal(err)
+		t.Fatal("connect child migration fixture failed; retained")
 	}
+	// LIFO: close all child connections before cleanup observes active count.
 	defer db.Close()
+	mediaMigrationWorkspaceServer(t, db.DB, dbName)
 
 	// 1. Bring the database to the pre-014 schema.
 	var before, m014 []migrations.Migration
@@ -152,5 +201,45 @@ func TestMigration014UpgradePath(t *testing.T) {
 	// 6. Re-running is a no-op (idempotent guards).
 	if _, err := db.ExecContext(ctx, m014[0].SQL); err != nil {
 		t.Fatalf("014 is not idempotent: %v", err)
+	}
+}
+
+// Fresh allocation is the caller's duty; reject every other endpoint/identity.
+func mediaMigrationWorkspaceDSN(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("invalid fixture URL")
+	}
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil || u.Scheme != "postgres" || u.Host != "" || u.User != nil || u.Fragment != "" || !regexp.MustCompile(`^/prog_qa_media_migration_[0-9a-f]{32}$`).MatchString(u.Path) || q.Get("host") != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" || q.Get("port") != "55510" || q.Get("user") != "postgres" || q.Get("sslmode") != "disable" {
+		return nil, fmt.Errorf("expected disposable workspace fixture")
+	}
+	for key, values := range q {
+		if len(values) != 1 || (key != "host" && key != "port" && key != "user" && key != "sslmode") {
+			return nil, fmt.Errorf("invalid fixture options")
+		}
+	}
+	return u, nil
+}
+func mediaMigrationWorkspaceServer(t *testing.T, db *sql.DB, expected string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	var name, user, port, sockets string
+	var unix bool
+	err := db.QueryRowContext(ctx, `SELECT current_database(),current_user,inet_server_addr() IS NULL,current_setting('port'),current_setting('unix_socket_directories')`).Scan(&name, &user, &unix, &port, &sockets)
+	if err != nil || name != expected || user != "postgres" || !unix || port != "55510" || sockets != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" {
+		t.Fatal("refusing unqualified migration fixture server")
+	}
+}
+func TestMediaMigrationWorkspaceFixtureDSNGuard(t *testing.T) {
+	valid := "postgres:///prog_qa_media_migration_" + strings.Repeat("a", 32) + "?host=%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket&port=55510&user=postgres&sslmode=disable"
+	if u, err := mediaMigrationWorkspaceDSN(valid); err != nil || u == nil {
+		t.Fatal("qualified fixture rejected")
+	}
+	for _, raw := range []string{"", strings.Replace(valid, "postgres:///", "postgres://localhost/", 1), strings.Replace(valid, "postgres:///", "postgres://postgres@/", 1), strings.Replace(valid, "postgres:", "postgresql:", 1), strings.Replace(valid, "prog_qa_media_migration_", "unowned_", 1), strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("a", 31), 1), strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("A", 32), 1), strings.Replace(valid, "%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket", "%2Ftmp", 1), strings.Replace(valid, "&port=55510", "", 1), strings.Replace(valid, "port=55510", "port=5432", 1), strings.Replace(valid, "user=postgres", "user=other", 1), strings.Replace(valid, "sslmode=disable", "sslmode=require", 1), valid + "&user=postgres", valid + "&host=%2Ftmp", valid + "&password=x", valid + "&service=x", valid + "&search_path=public", valid + "#fragment", valid + "&bad=%ZZ", valid + "&bad=x;y"} {
+		if _, err := mediaMigrationWorkspaceDSN(raw); err == nil {
+			t.Fatal("unsafe fixture accepted")
+		}
 	}
 }

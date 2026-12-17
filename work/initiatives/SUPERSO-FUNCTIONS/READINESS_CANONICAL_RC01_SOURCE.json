@@ -1,0 +1,12 @@
+{
+  "backend/internal/modules/functions/deployments/manifest_identity.go": "17face5877b57352bc85c313bc4c710eedaaeb3e9f26284f9c569c9890592ebf",
+  "backend/internal/modules/functions/deployments/prepare.go": "4059e98ed8c78fd6ad7cf17ae1431694a76ad32d2124fb2a724fd9b3ed3e66f9",
+  "backend/internal/modules/functions/workerengine/readiness.go": "4689274a20c36792847996c87b67099f2f27201f80dcd95fa1d4926d783fa215",
+  "backend/internal/modules/functions/migrations/testutil/signed_version.go": "1a3ea8d6cd6cc4f5c279149ffd046344925febb91c2ae939c062019e7e6a0e94",
+  "backend/internal/modules/functions/deployments/deployments_test.go": "32c7af3bf404a9c22a2c20ef29164b7df6eb7d0446f0fa8f0862bb2aed78e81a",
+  "backend/internal/modules/functions/workerengine/readiness_test.go": "00101a0e4d55b78f17bc1390784305215b681bf6dfd2a14d765e7a53a701d6f7",
+  "backend/internal/modules/functions/workerengine/review_test.go": "1db1fed1ed43f12acd7ceae67542b331eb5b1d608200a2e0d78e3cb46280bec6",
+  "backend/internal/modules/functions/deployments/manifest_identity_test.go": "13e96d91ea1d550ed97696203295e639c38778c9d07fe0445e957b0cf552e99c",
+  "backend/internal/modules/functions/migrations/testutil/offline_build.go": "6515cb277137f95c1ecf99bb72ba66a1c97fa2e120c38302eb3a26a441950f36",
+  "backend/internal/modules/functions/deployments/candidate_snapshot.go": "6a45e3b2c7bdcf3a9d17f67728c86069e8eda7982eb839354912bbe51d740e73"
+}

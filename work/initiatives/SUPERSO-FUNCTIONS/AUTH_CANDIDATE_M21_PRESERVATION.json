@@ -1,0 +1,7 @@
+{
+  "path": "backend/internal/modules/functions/management/configurations.go",
+  "captured_before_2223": "9bae25247ea6371e66bc990b419797ff6f34dfda221aa69aa3bb19dfd22e1063",
+  "current": "9bae25247ea6371e66bc990b419797ff6f34dfda221aa69aa3bb19dfd22e1063",
+  "matches": true,
+  "scope": "Digest comparison only; no additional ZIP entry read, no source content reported"
+}

@@ -1,0 +1,19 @@
+{
+  "decision": "SCOPED_STATIC_PASS",
+  "reviewer": "result_delivery",
+  "RP01": "resolved in reviewed source; functional verification NOTRUN",
+  "source_sha256": {
+    "backend/internal/modules/functions/control/retention_plan.go": "f37c21ee9719d03a75907eca1194bc8c0477ed1cac4762c4290fd80180de625f",
+    "backend/internal/modules/functions/control/retention_plan_test.go": "2162b0e9e4f41065df9a2bf13e4f85e2cbc17356053a2c2b43270bd54171a416",
+    ".run/functions/retention-plan-author/frozen-source.json": "2331d6569afe0c72556dc87fa03cc175bada8dda5b9f95383b6350703c186bd3"
+  },
+  "production_delta": "Only global scoped invalid-ancestry EXISTS guard before successful-window selection",
+  "original_tests_exact_prefix": true,
+  "authored_top_methods": 9,
+  "authored_named_subcases": 22,
+  "findings": [],
+  "report_sha256": "23b68545a4c2bba1bab887ba33f12f01e2c3a192932460e43676a0399911b098",
+  "compiler_tests_module_DB_OS_provider_execution": false,
+  "held_source_or_result_recovery": false,
+  "full_component_consumer_erasure_acceptance": false
+}

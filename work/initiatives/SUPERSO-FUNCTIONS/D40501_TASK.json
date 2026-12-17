@@ -1,0 +1,90 @@
+{
+  "id": "D40501",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    {
+      "status": "approval",
+      "at": "2026-12-14T04:11:50.980065+00:00",
+      "decision": "Scoped route-visit fix+4mocked regressions authored/frozen; no execution"
+    },
+    {
+      "status": "in-progress",
+      "decision": "Authorized fixture asyncact-only correction; preserve allassertions, scopedrerunreleased"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-14T09:00:54.389063+00:00",
+      "decision": "Fixture asyncactonly correction4PASS0warnings/stderr; independent root implementation approval stillrequired"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-14T09:01:27.534451+00:00",
+      "decision": "Independent production-source review and root exact fixture delta review. Scoped local acceptance."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-14T09:01:27.534451+00:00",
+      "decision": "Independent production-source review and root exact fixture delta review. Scoped local acceptance."
+    }
+  ],
+  "ownership": [
+    "frontend/src/pages/projects/ProjectLayout.tsx",
+    "NEW frontend/tests/functions/project-layout-identity.test.tsx",
+    "D40501_TASK.json",
+    "NEW own preservation/freeze .run/functions/d40501-*"
+  ],
+  "scope": "Project route identity visit fencing only; no stale project/error/loading first render or A-B-A",
+  "acceptance": [
+    "Preserve exact existing source before edit",
+    "ProjectID-keyed visit lifetime; effect cleanup fences prior promises",
+    "Immediate route-change first render cannot expose old project/error",
+    "Focused mocked regressions authored; static review before execution"
+  ],
+  "verification": "Focusedauthorfixture4PASS0warnings0stderr only; no independentimplementationapproval",
+  "independent_reviewer": "root",
+  "work": ".run/functions/d40501-author-92if51jx",
+  "before_sha256": "b40061ca849bb8fb778efc6c307c2ae64ca0c157ed4e858204273d3113aac5a1",
+  "source_freeze": ".run/functions/d40501-author-92if51jx/frozen-source.json",
+  "source_freeze_sha256": "d4ac293c70cc42a79e0c0526680be41135af80ae9804b0a1691dd022b7d1aff1",
+  "files": {
+    "frontend/src/pages/projects/ProjectLayout.tsx": {
+      "sha256": "262e30e0b7b1ba9aa1a38a499e9b5702a4c5c72237bcd8b637a3073939a01ece",
+      "bytes": 26714,
+      "mode": 420
+    },
+    "frontend/tests/functions/project-layout-identity.test.tsx": {
+      "sha256": "4a379e00c616e128912aa437de54e206e0c301a7a91719d0b60a323ee1b5671c",
+      "bytes": 5630,
+      "mode": 420
+    },
+    ".run/functions/d40501-author-92if51jx/SOURCE_DIFF.patch": {
+      "sha256": "e7af21bc9fe293c0522b02a98467be901f4c171326201626a6c955ca188593e2",
+      "bytes": 1319,
+      "mode": 420
+    },
+    ".run/functions/d40501-author-92if51jx/PROPOSAL.json": {
+      "sha256": "24070d162c44f26fe485de9eb92ab9cdef637775d8eb7164836e64c2b08e18b7",
+      "bytes": 2425,
+      "mode": 420
+    }
+  },
+  "proposal": ".run/functions/d40501-author-92if51jx/PROPOSAL.json",
+  "next_action": "Coordinated combined branch regression and shared-stage acceptance.",
+  "harness_requirements": [
+    "In-memory projectService.getById stub only, no HTTP/network",
+    "Normal React/jsdom harness; inert AvatarDropdown alias to avoid AuthProvider/session startup",
+    "matchMedia DOM support; import.meta.env.VITE_FUNCTIONS_ENABLED=false",
+    "Real ProjectLayout and ThemeProvider, synthetic DOM theme storage only; no actual account or credential",
+    "No test/analyzer/browser/whole-app TypeScript execution authorized now"
+  ],
+  "mock_fixture": ".run/functions/d40501-fixture-02t2enkh",
+  "mock_result": "4 passed, zero act warnings, failures or skips. No live browser or full-app type verification.",
+  "act_correction_work": ".run/functions/d40501-act-author-aw_2zdmy",
+  "act_correction_evidence": ".run/functions/d40501-act-author-aw_2zdmy/EVIDENCE.json",
+  "act_correction_freeze": ".run/functions/d40501-act-author-aw_2zdmy/frozen-source-results.json",
+  "act_correction_freeze_sha256": "c42d32a52b2b3f4c53b05c13fd732b0fdcb92950d50e18cd83f1c06fd05165ab",
+  "updated_at": "2026-12-14T09:01:27.534451+00:00",
+  "review": "REVIEW-D40501.md"
+}

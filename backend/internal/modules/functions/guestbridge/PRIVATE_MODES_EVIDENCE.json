@@ -1,0 +1,60 @@
+{
+  "task": "guestbridge-private-readiness-build-boundary",
+  "status": "approval",
+  "author": "database specialist",
+  "updated_at": "2026-12-11T21:55:03.417128+00:00",
+  "source_sha256": {
+    "backend/cmd/functions-guest-agent/main.go": "7c53e396a039470c5bb0408ed54db5437341d277de986f8739c3e8f024c8dcd5",
+    "backend/internal/modules/functions/guestbridge/agent.go": "654adfb2ffa1540f20bc6522b35dff7c03ecedaa520bf0a10c0b357fab8a03e6",
+    "backend/internal/modules/functions/guestbridge/agent_linux.go": "36ae9de143e89438595ee5a0b687251742eada9fc0f68b60cf5a45570d1e1245",
+    "backend/internal/modules/functions/guestbridge/agent_other.go": "18720d84f2afffd4fd2de31b184fc809b2ffc796f6784fcbf8aaaf0bba3e393c",
+    "backend/internal/modules/functions/guestbridge/artifact.go": "45f20a3cb558d13b9cf21761a344ce2557912af7cbb287880b141d51c706014b",
+    "backend/internal/modules/functions/guestbridge/artifact_test.go": "d332d108e5ecf9d40b5e34a8976d030dcb2ba9b5af0abe6eed8d8fad26d3cdd9",
+    "backend/internal/modules/functions/guestbridge/boot.go": "db956adb3ff6f7268c234b966e00c2c6076149a985a32317d59cfd9dd7ccf9d9",
+    "backend/internal/modules/functions/guestbridge/bridge_test.go": "f2047865be5865a5c7d3f76a836577420a88b317a01ace1de28a09988f9a18e3",
+    "backend/internal/modules/functions/guestbridge/build_test.go": "7271e6d4727d82f4712656c1d2770fb8c5562b731fa6305dd0dd94e1c8adf7cf",
+    "backend/internal/modules/functions/guestbridge/host.go": "8fb57f5921a6c8c801ba0b9ef63d0420f250b09d37d088c27f9701ef3422d658",
+    "backend/internal/modules/functions/guestbridge/host_linux.go": "9470c2471446b404ae13ecd5a0416a6506997fbc77f68ea7a54b15816f8a4b51",
+    "backend/internal/modules/functions/guestbridge/host_other.go": "58249f630d70d6b6d0bde8541071fee96bfb0452fab486b3ab8923125085fb90",
+    "backend/internal/modules/functions/guestbridge/native.go": "39df0205a5c1135fe908bbf84129f56e19bea9051b64e5fbb6c1d52f7e76a297",
+    "backend/internal/modules/functions/guestbridge/protocol.go": "940b440621df7e027011e6c8e9f7bd83291d879446891589232e7f95bb92a0d1",
+    "backend/internal/modules/functions/guestbridge/readiness_test.go": "ac6ee7360c8b4b9f3242e2cac6b843b447d72e89b4944e478d3e856e12cb3eeb",
+    "backend/internal/modules/functions/guestbridge/source.go": "ba195491ccfd9a4af6f926ace86fb81b7ecde97a2494513ac6fccb762d5a27a6",
+    "backend/internal/modules/functions/guestbridge/source_linux.go": "61f5c404b00ac52201bf0a088609ab7949eb4a5932ebfe8200053774080a4ebe"
+  },
+  "checks": {
+    "race": {
+      "pass": 75,
+      "fail": 0,
+      "skip": 0
+    },
+    "native_vet": "passed",
+    "linux_amd64_vet": "passed",
+    "linux_amd64_command_crossbuild": "passed",
+    "linux_arm64_command_crossbuild": "passed"
+  },
+  "evidence": ".run/functions/guestbridge-pm01-corrected.jsonl",
+  "independent_reviewer": null,
+  "not_executed": [
+    "RunGuest",
+    "fixedRunner",
+    "native guest source filesystem",
+    "adapter",
+    "handler",
+    "builder",
+    "tenant compiler/dependency",
+    "VMM/KVM"
+  ],
+  "mandatory_remaining": [
+    "independent review",
+    "native original current guard/host/stop/custody/log integration",
+    "actual qualified build image/profile/builder",
+    "source/artifact/provenance qualification",
+    "runtime languages and Development/Staging acceptance"
+  ],
+  "build_success": "always unavailable until qualified artifact/provenance transfer and verification",
+  "wire_contract": "public API/W10/execution frame unchanged; private signed build/readiness only",
+  "review_corrections": {
+    "PM01": "Post-Seal context/deadline guard before accepted source; native Seal retains directory/inode abort authority until receiver final check/release, and checks cancellation after fsync."
+  }
+}

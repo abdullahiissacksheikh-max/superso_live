@@ -2,7 +2,7 @@ name: superso_flutter_sdk
 description: >-
   Official Flutter SDK for Superso Core: Auth, Database, Storage, Realtime,
   Media, Notifications, Payments and AI behind one strongly-typed client.
-version: 0.7.0
+version: 0.8.0
 repository: https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk
 issue_tracker: https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk/issues
 documentation: https://docs.superso.io
@@ -19,6 +19,7 @@ environment:
   flutter: ">=3.19.0"
 
 dependencies:
+  cryptography: ^2.7.0
   flutter:
     sdk: flutter
   # HTTP transport. Chosen over dart:io's HttpClient so the SDK works

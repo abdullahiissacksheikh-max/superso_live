@@ -58,7 +58,7 @@ func (h *WebSocketHandler) CheckUpgrade(c *fiber.Ctx) error {
 	}
 
 	hash := hashAPIKey(apiKey)
-	key, err := h.keyRepo.FindByKeyHash(c.Context(), hash)
+	key, err := h.keyRepo.FindByKeyHash(c.UserContext(), hash)
 	if err != nil || key == nil {
 		return response.CodedError(c, fiber.StatusUnauthorized, "API_KEY_INVALID",
 			"invalid or revoked API key")
@@ -83,7 +83,7 @@ func (h *WebSocketHandler) CheckUpgrade(c *fiber.Ctx) error {
 		return response.CodedError(c, fiber.StatusForbidden, "INSUFFICIENT_PERMISSIONS", "API key does not have the required permission")
 	}
 
-	if !h.svcs.IsEnabled(c.Context(), key.ProjectID) {
+	if !h.svcs.IsEnabled(c.UserContext(), key.ProjectID) {
 		return response.CodedError(c, fiber.StatusForbidden, "REALTIME_DISABLED",
 			"realtime is not enabled for this project")
 	}

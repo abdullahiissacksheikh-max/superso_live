@@ -1,0 +1,53 @@
+{
+  "task": "IMP03-GATEWAY-REFERENCE-PHASE1",
+  "status": "corrected source-only freeze; acceptance blocked",
+  "decision": "work/initiatives/SUPERSO-FUNCTIONS/GATEWAY_REFERENCE_PHASE1_DECISION.json",
+  "source": {
+    "backend/internal/modules/functions/custody/gateway_reference.go": "2e5cbab3bf65f1a40ddf3debe2d1d33f133ece9a3718639de2803743d5fb544f",
+    "backend/internal/modules/functions/custody/gateway_reference_test.go": "a91837da2cbc0f1058fa84fa7adfef00092afa3687e3f344945d91ab7e8ae8a0",
+    "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_README.md": "bceefa3c77748380a14dc300bb28e44b399acf70bb0cd3bfa526b30e0ed4093a"
+  },
+  "authored": [
+    "Positive-only existing CoreReferenceOracle implementation; no Unreferenced branch and nil counts",
+    "Mandatory current sameDB maintenance-purpose policy; project/quota/object ordered native locks; fixed bounded nonpayload projections",
+    "Projection equality before/after policy and single cancellable callback; DB clock checks and deferred transaction rollback",
+    "New synthetic static metadata graph/case helpers plus unexecuted pure missing-capability test"
+  ],
+  "incomplete": [
+    "Generic migration Runner/database access fixture initialization is unresolved/held",
+    "Native fixture helper/cases are not connected to a native TestGatewayReference entry point",
+    "No actual disposable SQL fixture initialized or exercised; README fixture description is intended design, not executed evidence",
+    "No compile, test, race, vet or functional correctness result exists for this source checkpoint"
+  ],
+  "verification": {
+    "tests_executed": false,
+    "database_operations": false,
+    "compile_executed": false,
+    "vet_executed": false,
+    "source_formatting_only": "gofmt on the two new Go files; no analyzer workaround"
+  },
+  "boundaries": [
+    "GATEWAY_REFERENCE_FIXTURE_BOUNDARY.json: unresolved affected fixture lookup/clarification; no retry/rephrasing/alternative retrieval",
+    "Current custody vet remains held; full task cannot pass/done",
+    "Workerconfig collection71458 remains held; no retrieval/rerun",
+    "Prior excluded accounting/auth_subject_candidate.go search match preserved in writer-audit history and unused; no repetition"
+  ],
+  "ownership": "Exactly these three new source/doc files plus this evidence; no existing production/shared/test/schema files edited",
+  "review": "Corrected source frozen for independent permitted static review; no functional or full acceptance claim",
+  "prior_source_freeze": {
+    "source": {
+      "backend/internal/modules/functions/custody/gateway_reference.go": "1ea0ee73b21ebf10d9813bff38a6c5eb11e4e984816bf1f9a457308f08541d2a",
+      "backend/internal/modules/functions/custody/gateway_reference_test.go": "a91837da2cbc0f1058fa84fa7adfef00092afa3687e3f344945d91ab7e8ae8a0",
+      "backend/internal/modules/functions/custody/GATEWAY_REFERENCE_README.md": "9f351aae2a7d400eb0609908eaa5c92f9c6b893a0495364ae042545076b7eb1e"
+    },
+    "evidence_sha256": "31328a90eb52b0e9aacf602da9993a1df0bb9213b1846f3eb0f74cba75d5a0fe"
+  },
+  "correction": {
+    "finding": "GR01",
+    "authority": "Root static review / REVIEW-GATEWAY-REFERENCE-STATIC-GR01.json",
+    "required": "Project/environment predicates before direct-reference locks and within quota projection; grouped execution OR",
+    "verification": "Own-source static text inspection only; no SQL/test/compile/vet/API lookup or held dependency recovery",
+    "implemented": "All six direct-reference CTEs constrain project_id=$1 AND environment=$2 before FOR SHARE; execution OR grouped; quota projection equally scoped. Ancestry check retained defensively.",
+    "future_unexecuted_case": "Cross-project observation must not read/lock another project reference rows; actual concurrent SQL fixture remains unexecuted/held."
+  }
+}

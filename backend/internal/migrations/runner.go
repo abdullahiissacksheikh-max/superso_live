@@ -1,19 +1,6 @@
-// Package migrations provides the core automatic migration runner for Superso Core.
-//
-// Architecture:
-//   - Each module owns its migrations under internal/modules/<name>/migrations/
-//   - Migrations are SQL files embedded into the binary at compile time
-//   - On startup, main.go collects every module's []Migration slice and passes
-//     them all to Runner.Run — the runner applies only what is pending
-//   - A schema_migrations table tracks every applied migration by name
-//   - Every migration runs inside its own transaction; a failure rolls back
-//     the SQL and leaves schema_migrations untouched
-//
-// Adding a new module's migrations:
-//  1. Create internal/modules/<name>/migrations/<version>_<description>.sql
-//  2. Create internal/modules/<name>/migrations/migrations.go that embeds
-//     the files and exports an All []migrations.Migration slice
-//  3. Append <name>migrations.All to the allMigrations slice in main.go
+// Package migrations applies the ordered catalog through the dedicated
+// migrate command. API and worker startup verify the ledger read-only.
+// Runner.Run remains for isolated module and historical schema fixtures.
 package migrations
 
 import (
@@ -41,7 +28,8 @@ type Migration struct {
 
 // Runner applies pending migrations and tracks applied ones in schema_migrations.
 type Runner struct {
-	db *database.DB
+	db   *database.DB
+	conn *sql.Conn
 }
 
 // NewRunner constructs a Runner using the application's shared DB connection.
@@ -54,6 +42,11 @@ func NewRunner(db *database.DB) *Runner {
 // transactions. Returns the first error encountered; subsequent migrations
 // are not attempted.
 func (r *Runner) Run(ctx context.Context, migrations []Migration) error {
+	return locked(ctx, r.db.DB, func(c *sql.Conn) error {
+		return (&Runner{conn: c}).runFixture(ctx, migrations)
+	})
+}
+func (r *Runner) runFixture(ctx context.Context, migrations []Migration) error {
 	if err := r.ensureTable(ctx); err != nil {
 		return fmt.Errorf("migrations: cannot create schema_migrations table: %w", err)
 	}
@@ -81,7 +74,7 @@ func (r *Runner) Run(ctx context.Context, migrations []Migration) error {
 // ensureTable creates schema_migrations if it does not already exist.
 // Safe to call on every startup.
 func (r *Runner) ensureTable(ctx context.Context) error {
-	_, err := r.db.ExecContext(ctx, `
+	_, err := r.conn.ExecContext(ctx, `
 		CREATE TABLE IF NOT EXISTS schema_migrations (
 			id         BIGSERIAL    PRIMARY KEY,
 			name       VARCHAR(255) NOT NULL UNIQUE,
@@ -94,7 +87,7 @@ func (r *Runner) ensureTable(ctx context.Context) error {
 // isApplied returns true when the named migration is already in schema_migrations.
 func (r *Runner) isApplied(ctx context.Context, name string) (bool, error) {
 	var exists bool
-	err := r.db.QueryRowContext(ctx,
+	err := r.conn.QueryRowContext(ctx,
 		`SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE name = $1)`,
 		name,
 	).Scan(&exists)
@@ -105,7 +98,7 @@ func (r *Runner) isApplied(ctx context.Context, name string) (bool, error) {
 // Both the migration SQL and the schema_migrations INSERT succeed or both
 // roll back, so the database is never left in a partially-migrated state.
 func (r *Runner) apply(ctx context.Context, m Migration) error {
-	tx, err := r.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
+	tx, err := r.conn.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
 	if err != nil {
 		return fmt.Errorf("begin transaction: %w", err)
 	}
@@ -121,5 +114,8 @@ func (r *Runner) apply(ctx context.Context, m Migration) error {
 		return fmt.Errorf("record migration in schema_migrations: %w", err)
 	}
 
+	if err := held(ctx, tx); err != nil {
+		return err
+	}
 	return tx.Commit()
 }

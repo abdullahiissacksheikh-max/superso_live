@@ -1,0 +1,15 @@
+{
+  "id": "ACT-SW08-PROTECTED-CONTROL-MATERIAL",
+  "status": "in-progress",
+  "history": [
+    [
+      "pending",
+      "2026-12-14T15:51:29.376968+00:00"
+    ],
+    [
+      "in-progress",
+      "2026-12-14T15:51:29.376968+00:00"
+    ]
+  ],
+  "scope": "Two new workerconfig files. Load pinned inert control config and borrow targeted TLS and replay credentials to an authorized native composer. No stage DB credential, activation or execution."
+}

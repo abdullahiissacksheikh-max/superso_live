@@ -1,0 +1,18 @@
+{
+  "decision": "ROOT_CASE9_CORRECTED_EXTERNAL_REACT_FLOW_EXECUTION_RELEASE",
+  "authority": "Explicit parent /root NEW_TASK after independent CASE9_CORRECTION_DIFF static acceptance; fresh workflow only, not a held verification",
+  "helper_run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+  "hashes": {
+    "assemble.py": "98451eb6949056459979fb25b2456c18dd39dd54bcfac5cc2f30b94fa2354ac1",
+    "prepare_flow_tests.mjs": "2213c84deaf2c00b46f5d25ac55db7432117ec0a02f077a5ca0842c549a28361",
+    "build-current.mjs": "163995a626e52c3cff1c98747b87283a3938c8114ec985a3f5f4eb68bcb39787",
+    "approved-manifest.json": "5b3bbb41e2ca07f57e195819a0e468c79daff8cca92bf6e498b2d58fbdb5ad2b",
+    "test-tool-policy.json": "92767a06e865b95c88d4426e82011b30953bec7cb155b99b3d8cb1ab8b493db8"
+  },
+  "App_sha256": "cd993f95067a7ce66a253db4790b302328f642b1b39511d3098854b6f6b8c212",
+  "tests_sha256": "841de85ef68c307da0dd3324b9e9faf9f2a5c3b4d57286dd7830fb8073926635",
+  "scope": "Same released5+1/473vendor/7210395 staging/fixtureTS/testprep/16SDKmock/Vite onlyifpass; exact5c358 profile/cleanenv/actualHOMEunchanged/180s/logbounds/no fallback/noinstall/no realservices/browser/held scopes",
+  "previous_failed_capture": "Preserve cafdf576084b47b2 and control-flow-z_jd3_o9 unchanged; no reuse of their stage/test outputs",
+  "stop": "First failure including connected-precommit scheduling assertion stops; no detached-click weakening/retry/policywidening",
+  "updated_at": "2026-12-12T17:45:07.841667+00:00"
+}

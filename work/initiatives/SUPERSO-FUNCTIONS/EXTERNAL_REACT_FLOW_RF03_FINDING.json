@@ -1,0 +1,21 @@
+{
+  "id": "RF03",
+  "timestamp": "2026-12-12T19:23:17.819017+00:00",
+  "reviewer": "root",
+  "status": "in-progress",
+  "affected_source": "acceptance/functions-external/react/src/App.tsx",
+  "affected_sha256": "2d83b2b7ddd8c492daec90457bf1de322358a6aa8b0d0eb57212339e8ffcc215",
+  "finding": "JSON-only draft changes call editWork -> clearWork -> clearTerminalFact, discarding a known terminal identity fact despite unchanged authentication/config/function scope.",
+  "required_correction": "Retire UI work and current handle but retain terminal fact for input-only edit; clear only on full scope retirement or validated different execution ID. Add observable same-ID contradictory new-receipt regression, preserve all21 prior test bodies.",
+  "historical_evidence": "RF02 exact frozen source still passed21 mocks and TS/Vite. These checks did not cover RF03. Do not retroactively change captures or claim later source verified.",
+  "author": "qa_recovery after bounded launcher freeze",
+  "independent_reviewer": "build_recovery queued",
+  "execution": "NOT_RUN; source correction pending",
+  "dependencies": [
+    "Existing stronger client terminal identity decision"
+  ],
+  "no_changes": [
+    "No SDK/API/backend contract change",
+    "No current tool/tenant execution or held verification"
+  ]
+}

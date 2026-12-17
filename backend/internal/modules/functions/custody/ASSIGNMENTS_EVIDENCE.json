@@ -1,0 +1,47 @@
+{
+  "task": "IMP04-NATIVE-ASSIGNMENT-RESOLVER",
+  "status": "approval",
+  "scope": "Concrete native SQL/cipher assignment resolver behind existing workerengine.Assignment and private assignment route",
+  "ownership": [
+    "new custody/assignments*.go/tests/docs",
+    "new workerengine/assignment_scope*.go",
+    "narrow workerengine/proof.go Assignment boundary",
+    "narrow management transactional configuration reader only if confirmed necessary",
+    "root-approved workerengine/custody_authority.go optional assignment-only native snapshot guard; other callers remain nilguard",
+    "root-approved workerapi/engine_http.go workerData only plus new assignment_response_test.go; complete existing JSON envelope cap before write"
+  ],
+  "design": "Root approved concrete W10 scope+neutral management reader; ASSIGNMENTS_DESIGN.md complete. Canonical W02 is heartbeat; existing assignment endpoint is W10.",
+  "acceptance": [
+    "Original verified lease context in same ordered transaction",
+    "Exact SourceManifest hash for build; retained010 signed artifact identity for readiness/execution",
+    "Actual current configuration/input ledger and authenticated cipher bytes",
+    "Native owner/app authorization; trigger deny",
+    "Complete pre/post callback scope fences; readiness strips secrets/grants",
+    "Real SQL/cipher defensive tests and independent review",
+    "Complete Assignment and existing ordinary HTTP success envelope including newline bounded320KiB before plaintext write; typed unavailable on overflow/encoding error"
+  ],
+  "restrictions": "No nativeassembly edits,010 edits,activation,wire additions,provider/guest/production calls; historical restricted verification unresolved",
+  "checkpoint": "Final10 source frozen unchanged; affected4packages615racePASS/0FAIL/0SKIP andvet4PASS. Root-assigned independent security/QA review pending; no assembly or enablement.",
+  "source_before": {
+    "management/configurations.go": "ae742da7438598317762db41234854e6c948eb5d5a4f6e8d43dc1f5a1a1e99fa",
+    "workerengine/proof.go": "c642543b8b358d1f8b077200cfa91a13c77d795ea51caeabfa4125fff86e1ce4"
+  },
+  "scope_extension_authorization": "Root explicitly approved checked private authority helper with optional assignment guard before FIRST resolveTx and after FINAL resolveTx; no other engine operation changed",
+  "verification": {
+    "own_scoped": ".run/functions/assignment-native-all-author.jsonl:39PASS/0FAIL/skip; explicitnull+readonlyreplay assignment-native-null-author.jsonl:1PASS",
+    "vet": "management/workerengine/custody/workerapi PASS",
+    "affected_author": ".run/functions/assignment-native-final-author.jsonl:615racePASS/0FAIL/0SKIP,4packagesPASS; final source10 stable and frozen trigger9 stable",
+    "runtime_claim": "Real SQL/AES/Ed25519/privatelease/currentnativeowner/app; explicitSIMULATED host/runtime/scanner/key-purpose/meter/stop fixture providers; no compiler/guest/provider",
+    "summary": ".run/functions/assignment-native-final-summary.json"
+  },
+  "source_capture": ".run/functions/assignment-native-final-source.json",
+  "impact": "Native private W10 authority/data projection implementation with same wire schema and invoke-only application status semantics; security+QA review required. No schema/public/SDK interface or runtime activation change.",
+  "reviewer": "Root to assign independent reviewer; author has not self-approved",
+  "remaining_gates": [
+    "Independent W10 resolver/authority/transactional reader review",
+    "Separate review of shared workerData full-envelope bound",
+    "Fresh root same-candidate integrated regression/API evidence",
+    "Qualified retained artifact purpose-key provider and native resolver assembly; no activation implied",
+    "Shared-stage/runtime acceptance and existing restricted verification remain unverified"
+  ]
+}

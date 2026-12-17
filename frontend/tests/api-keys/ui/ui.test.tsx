@@ -144,7 +144,7 @@ test('edit offers only Read, Write and Delete and keeps an existing users:admin 
     <EditApiKeyModal apiKey={privileged} isOpen isSubmitting={false} onClose={() => {}} onUpdate={async (_id, payload) => { sent.push(payload.permissions ?? []); }} />,
   );
   assert.ok(![...el.querySelectorAll('button')].some(b => /users:admin/i.test(b.textContent ?? '')), 'no users:admin toggle');
-  assert.match(text(el), /server-only user administration access\. It is kept unchanged/);
+  assert.match(text(el), /server-only user administration access \(\/v1\/users only\)\. It is never converted and stays as is/);
   await act(async () => { el.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
   await flush();
   assert.deepEqual(sent, [['delete', 'users:admin']], 'privileged grant is not silently revoked');

@@ -45,7 +45,7 @@ Source: [backend/internal/modules/ai/routes/admin_routes.go](../../backend/inter
 Source: [backend/internal/modules/ai/sdk/routes/sdk_routes.go](../../backend/internal/modules/ai/sdk/routes/sdk_routes.go)
 
 ## Data model
-`ai_providers`, `ai_usage_limits`, `ai_usage_logs`.
+`ai_providers`, `ai_usage_limits`, `ai_usage_logs`, `ai_chat_admissions`.
 
 ### Tables
 Extracted from `CREATE TABLE` statements; later `ALTER TABLE` changes are not reflected, so "no" can mean the tenant key is indirect or added later. Migrations are authoritative.
@@ -68,3 +68,13 @@ Historical results and gate rules: [testing](../engineering/testing.md).
 
 ## Change history
 See `git log -- backend/internal/modules/ai`. No per-service release history is recorded.
+
+## ENG-047 candidate admission and settlement
+
+The additive ai_002_chat_admissions migration runs after ai_001. Apply the candidate catalog in a disposable database first. Existing usage rows remain immutable. A request reserves one project-scoped admission before dispatch. The limits row serializes decisions under read committed isolation. Both pending and settled calls count against the UTC daily request limit. A configured token threshold compares observed usage since UTC midnight, Sunday or month start. One admitted completion can cross the threshold because the actual provider token count is unknown before dispatch. These thresholds cannot guarantee a fixed monetary ceiling.
+
+Finalization moves the reservation into the immutable log atomically, including when the client cancels. Provider authentication or rate refusal consumes one request. Unknown token spend, an unfinished admission or an unmetered successful response holds subsequent token-limited calls in the affected window. Count outstanding admissions by project and age. Investigate a hold using the admission ID and independent provider evidence. Never refund it on timeout alone or edit historical usage. Quiesce callers and inspect outstanding admissions before reverting the API. Retain both tables for the next startup.
+
+Provider redirects are refused. Typed errors omit upstream text. Set the final endpoint on the project provider. Preserve the existing public SDK request and response models. The disposable AI broker tests use a local provider and private worker TLS.
+
+For local tests use the loopback provider. DeepSeek integration requires separate approval under [provider isolation](../engineering/testing.md#provider-isolation-for-eng-047). An inherited key or model setting never authorizes a request.

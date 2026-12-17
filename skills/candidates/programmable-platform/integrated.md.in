@@ -1,0 +1,21 @@
+# Superso 0.8.0 unpublished candidate
+
+Select only the archive whose digest matches the custody manifest. Keep installed 0.7.0 guides for the published clients. This candidate pairs the Storage, Media and Functions APIs with the integrated backend. Verify candidate declarations in candidate-inventory and the application versus trusted-tool split in candidate-classification/entrypoint-partitions.json.
+
+Use the [Storage guide](storage-candidate.md) for upload ownership, chunk transfer and resume. Keep trusted provisioning in a separate server process as described in the [management guide](management-candidate.md).
+
+For Media, request HLS leases only. Use the session thumbnail URL for recording posters. Require consent and authorized access before exporting individual recordings. Keep result references opaque and use the project AI Gateway. Surface failed or cancelled jobs independently from successful completion. Local SIP and RTMP fixtures cannot certify carrier operation or external ingress.
+
+For Functions, retain execution identifiers for status and cancellation and reuse the original idempotency key for a retry of the same request. Treat an unknown state as unresolved. Never treat an accepted asynchronous invocation as a successful result. Deployment, worker control and custody remain trusted operations.
+
+The version-specific changelog accompanying this guide documents request and event changes. Verify the installed candidate declarations before using a new member. The published inventories remain authoritative for published packages only.
+
+When signed membership is required, call media.e2ee.listKeys in JavaScript or media.listE2EEKeys in Flutter. Verify each returned key with verifyMediaMembership using an independently pinned 32-byte Ed25519 public key and the expected project, session, participant and epoch. Refresh before the 30-second validity window ends. Reject absent or stale proofs. Device identity and possession still require independent verification.
+
+## Candidate boundaries
+
+Use the paired [package README](candidate-readme.md) and [change history](candidate-changelog.md) alongside the extracted API. Keep secrets, server grants, carrier credentials and service authority files outside application bundles. A missing qualified Functions runtime is an unavailable operation. Do not treat admission as successful execution or retry with a new idempotency key after a timeout.
+
+The Flutter encoded-frame example lives in the backend checkout under `acceptance/media/native_peer`. The SDK archive does not install the native host codecs. Bind transport callbacks to the intended participant, direction and key epoch. On transform failure close the binding and stop the track. Do not send plaintext as a fallback. Reject frame replay and rejoin with fresh membership after ownership loss. Browser and simulator testing does not certify physical hardware.
+
+A bucket's explicit unlimited setting removes only the bucket quota. It cannot waive project storage limits. Recheck status after an interrupted multipart transfer and preserve the upload owner, byte offsets and part identifiers. Use only the project's AI Gateway and the canonical Storage Engine.

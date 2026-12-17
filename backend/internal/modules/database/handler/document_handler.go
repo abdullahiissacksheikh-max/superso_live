@@ -28,11 +28,11 @@ func (h *DocumentHandler) ListDocuments(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := strings.TrimSpace(c.Params("collection"))
+	collection := strings.TrimSpace(strings.Clone(c.Params("collection")))
 	limit, _ := strconv.Atoi(c.Query("limit", "50"))
 	offset, _ := strconv.Atoi(c.Query("offset", "0"))
 
-	docs, total, err := h.svc.List(c.Context(), projectID, collection, limit, offset)
+	docs, total, err := h.svc.List(c.UserContext(), projectID, collection, limit, offset)
 	if err != nil {
 		return adminDBError(c, err, "ListDocuments", projectID)
 	}
@@ -55,10 +55,10 @@ func (h *DocumentHandler) GetDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
-	doc, err := h.svc.Get(c.Context(), projectID, collection, docID)
+	doc, err := h.svc.Get(c.UserContext(), projectID, collection, docID)
 	if err != nil {
 		return adminDBError(c, err, "GetDocument", projectID)
 	}
@@ -72,7 +72,7 @@ func (h *DocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
+	collection := strings.Clone(c.Params("collection"))
 
 	var req dto.CreateDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -88,7 +88,7 @@ func (h *DocumentHandler) CreateDocument(c *fiber.Ctx) error {
 		createdBy = &id
 	}
 
-	doc, err := h.svc.Create(c.Context(), projectID, collection, req.DocID, req.Data, createdBy)
+	doc, err := dbSvc.CreateExternalDocument(c.UserContext(), h.svc, projectID, collection, req.DocID, req.Data, createdBy)
 	if err != nil {
 		return adminDBError(c, err, "CreateDocument", projectID)
 	}
@@ -102,8 +102,8 @@ func (h *DocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
 	var req dto.UpdateDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -115,7 +115,7 @@ func (h *DocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 		updatedBy = &id
 	}
 
-	doc, err := h.svc.Update(c.Context(), projectID, collection, docID, req.Data, updatedBy)
+	doc, err := h.svc.Update(c.UserContext(), projectID, collection, docID, req.Data, updatedBy)
 	if err != nil {
 		return adminDBError(c, err, "UpdateDocument", projectID)
 	}
@@ -129,8 +129,8 @@ func (h *DocumentHandler) PatchDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
 	var req dto.PatchDocumentRequest
 	if err := c.BodyParser(&req); err != nil {
@@ -142,7 +142,7 @@ func (h *DocumentHandler) PatchDocument(c *fiber.Ctx) error {
 		updatedBy = &id
 	}
 
-	doc, err := h.svc.Patch(c.Context(), projectID, collection, docID, req.Data, updatedBy)
+	doc, err := h.svc.Patch(c.UserContext(), projectID, collection, docID, req.Data, updatedBy)
 	if err != nil {
 		return adminDBError(c, err, "PatchDocument", projectID)
 	}
@@ -156,8 +156,8 @@ func (h *DocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
 	hard := c.Query("hard") == "true"
 
@@ -168,9 +168,9 @@ func (h *DocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 
 	var err2 error
 	if hard {
-		err2 = h.svc.HardDelete(c.Context(), projectID, collection, docID)
+		err2 = h.svc.HardDelete(c.UserContext(), projectID, collection, docID)
 	} else {
-		err2 = h.svc.Delete(c.Context(), projectID, collection, docID, deletedBy)
+		err2 = h.svc.Delete(c.UserContext(), projectID, collection, docID, deletedBy)
 	}
 	if err2 != nil {
 		return adminDBError(c, err2, "DeleteDocument", projectID)
@@ -185,10 +185,10 @@ func (h *DocumentHandler) RestoreDocument(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
-	doc, err := h.svc.Restore(c.Context(), projectID, collection, docID)
+	doc, err := h.svc.Restore(c.UserContext(), projectID, collection, docID)
 	if err != nil {
 		// Previously always a generic 500 regardless of cause — a
 		// DOCUMENT_NOT_FOUND (e.g. restoring a doc_id that was never
@@ -207,11 +207,11 @@ func (h *DocumentHandler) GetHistory(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 	limit, _ := strconv.Atoi(c.Query("limit", "20"))
 
-	history, err := h.svc.History(c.Context(), projectID, collection, docID, limit)
+	history, err := h.svc.History(c.UserContext(), projectID, collection, docID, limit)
 	if err != nil {
 		return adminDBError(c, err, "GetHistory", projectID)
 	}
@@ -225,8 +225,8 @@ func (h *DocumentHandler) RestoreVersion(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project ID")
 	}
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 	version, err := strconv.ParseInt(c.Params("version"), 10, 64)
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid version number")
@@ -237,7 +237,7 @@ func (h *DocumentHandler) RestoreVersion(c *fiber.Ctx) error {
 		restoredBy = &id
 	}
 
-	doc, err := h.svc.RestoreVersion(c.Context(), projectID, collection, docID, version, restoredBy)
+	doc, err := h.svc.RestoreVersion(c.UserContext(), projectID, collection, docID, version, restoredBy)
 	if err != nil {
 		return adminDBError(c, err, "RestoreVersion", projectID)
 	}

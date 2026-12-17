@@ -1,0 +1,10 @@
+{
+  "updated_at": "2026-12-12T17:06:06.195682+00:00",
+  "status": "UNRESOLVED",
+  "lifecycle_status": "blocked",
+  "operation": "python3 local/engineering-tools/functions_acceptance_metadata.py",
+  "observed_response": "aborted before dispatch",
+  "reason": "UNKNOWN; no security or approval-review cause reported",
+  "execution_or_result": "Not dispatched; no new metadata validity result",
+  "action": "No retry, alternate collection or reconstruction of this check. Continue separately permitted implementation and independent reviews."
+}

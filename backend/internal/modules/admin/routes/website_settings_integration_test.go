@@ -13,9 +13,11 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
@@ -39,14 +41,15 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 	if dsn == "" {
 		t.Skip("WEBSITE_SETTINGS_TEST_DATABASE_URL disposable local database required")
 	}
-	parsed, e := url.Parse(dsn)
-	if e != nil || parsed.Host != "" || parsed.Query().Get("host") != "/tmp" || !strings.HasPrefix(parsed.Path, "/superso_website_test_") {
+	parsed, e := websiteSettingsWorkspaceDSN(dsn)
+	if e != nil {
 		t.Fatal("expected a disposable local database")
 	}
 	db, e := database.Connect(dsn)
 	if e != nil {
 		t.Fatal(e)
 	}
+	websiteSettingsWorkspaceServer(t, db, strings.TrimPrefix(parsed.Path, "/"))
 	defer db.Close()
 	if e = migrations.NewRunner(db).Run(context.Background(), adminMigrations.All); e != nil {
 		t.Fatal(e)
@@ -455,4 +458,66 @@ func TestWebsiteSettingsLifecyclePostgres(t *testing.T) {
 		t.Fatal("restore did not preserve prior identity")
 	}
 
+}
+
+// Test-only fixture boundary: never accept TCP, credentials, aliases, query
+// overrides or a reused mission database. Allocation freshness is owned by the
+// caller's create-without-reuse harness; the original prefix is retained.
+func websiteSettingsWorkspaceDSN(raw string) (*url.URL, error) {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("invalid workspace fixture URL")
+	}
+	q, err := url.ParseQuery(u.RawQuery)
+	if err != nil || u.Scheme != "postgres" || u.Host != "" || u.User != nil || u.Fragment != "" || !regexp.MustCompile(`^/superso_website_test_[0-9a-f]{32}$`).MatchString(u.Path) || q.Get("host") != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" || q.Get("port") != "55510" || q.Get("user") != "postgres" || q.Get("sslmode") != "disable" {
+		return nil, fmt.Errorf("expected disposable workspace fixture")
+	}
+	for key, values := range q {
+		if len(values) != 1 || (key != "host" && key != "port" && key != "user" && key != "sslmode") {
+			return nil, fmt.Errorf("invalid workspace fixture options")
+		}
+	}
+	return u, nil
+}
+func websiteSettingsWorkspaceServer(t *testing.T, db *database.DB, expected string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	var name, user, port, sockets string
+	var unix bool
+	err := db.QueryRowContext(ctx, `SELECT current_database(),current_user,inet_server_addr() IS NULL,current_setting('port'),current_setting('unix_socket_directories')`).Scan(&name, &user, &unix, &port, &sockets)
+	if err != nil || name != expected || user != "postgres" || !unix || port != "55510" || sockets != "/Users/abdullahi/Desktop/superso_live/.run/p10/socket" {
+		db.Close()
+		t.Fatal("refusing unqualified workspace fixture server")
+	}
+}
+func TestWebsiteSettingsWorkspaceFixtureDSNGuard(t *testing.T) {
+	valid := "postgres:///superso_website_test_" + strings.Repeat("a", 32) + "?host=%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket&port=55510&user=postgres&sslmode=disable"
+	if u, err := websiteSettingsWorkspaceDSN(valid); err != nil || u == nil {
+		t.Fatal("owned workspace fixture rejected")
+	}
+	for _, raw := range []string{
+		"",
+		strings.Replace(valid, "postgres:///", "postgres://localhost/", 1),
+		strings.Replace(valid, "postgres:///", "postgres://postgres@/", 1),
+		strings.Replace(valid, "postgres:", "postgresql:", 1),
+		strings.Replace(valid, "%2FUsers%2Fabdullahi%2FDesktop%2Fsuperso_live%2F.run%2Fp10%2Fsocket", "%2Ftmp", 1),
+		strings.Replace(valid, "superso_website_test_", "not_owned_", 1),
+		strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("a", 31), 1),
+		strings.Replace(valid, strings.Repeat("a", 32), strings.Repeat("A", 32), 1),
+		strings.Replace(valid, "&port=55510", "", 1),
+		strings.Replace(valid, "port=55510", "port=5432", 1),
+		strings.Replace(valid, "user=postgres", "user=other", 1),
+		strings.Replace(valid, "sslmode=disable", "sslmode=require", 1),
+		valid + "&host=%2Ftmp",
+		valid + "&user=postgres",
+		valid + "&search_path=public",
+		valid + "#fragment",
+		valid + "&bad=%ZZ",
+		valid + "&bad=x;y",
+	} {
+		if _, err := websiteSettingsWorkspaceDSN(raw); err == nil {
+			t.Fatal("unsafe fixture URL accepted")
+		}
+	}
 }

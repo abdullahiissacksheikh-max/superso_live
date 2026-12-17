@@ -1,0 +1,50 @@
+{
+  "id": "IMP12-FLUTTER-TOOL-MIRROR-CLOSURE-PLAN",
+  "status": "done",
+  "assigned_specialist": "build_recovery",
+  "scope": "Read-only permitted Flutter tool/package/cache/Git metadata finite ownedmirror closure proposal; no launch/copy/write",
+  "requirements": [
+    "Only exactinstalledFlutterroot/packageconfigs and approvedmetadata; neverfollowtargets",
+    "No .git/config/globalprefs/analytics/secrets/oldworkspace/privateunknownpaths",
+    "Finite manifest +truthfulstamps/dependencyrebasing/privacy/IPC strategy",
+    "No Flutter/Dart/binary/help/version/doctor/pub/analysis/test/network/copy/cachewrite"
+  ],
+  "acceptance": [
+    "Exact metadata inventory and explicit unresolved source-release dependencies",
+    "Rootreview before any execution or copy"
+  ],
+  "modified_files": [
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.md",
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_TOOL_MIRROR_CLOSURE_PLAN.json"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T16:32:55.753065+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T16:32:55.753500+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T16:39:33.121404+00:00",
+      "decision": "Permitted2pkgconfig/cache/Git metadata collected; partialfiniteclosure/115publicroot rebasing/privacy/mtime/Git/IPC plan submitted. No targetfollow/copy/launch/tests."
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Read-only plan accepted only; next scopes separately released"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:57:13.626347+00:00",
+      "decision": "Read-only plan accepted only; next scopes separately released"
+    }
+  ],
+  "test_results": [],
+  "independent_reviewer": "root",
+  "next_action": "Finite public source/package/Git closure investigation; no tool startup or mirror copying",
+  "updated_at": "2026-12-12T16:57:13.626347+00:00",
+  "independent_review": "REVIEW-FLUTTER-READONLY-TOOL-PLANS.json"
+}

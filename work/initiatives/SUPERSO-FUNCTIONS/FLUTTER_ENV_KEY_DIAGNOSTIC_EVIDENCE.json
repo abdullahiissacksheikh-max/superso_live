@@ -1,0 +1,19 @@
+{
+  "control": ".run/functions/flutter-env-diagnostic-2d669a741cbc",
+  "exit": 0,
+  "stdout_bytes": 54,
+  "stderr_bytes": 0,
+  "python_after_sha256": "3026f76f6dd251662cb0b42ba688cad7f6a59e43ce9878dce083880470a639a5",
+  "profile_after_sha256": "5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08",
+  "copy_helper_invoked": false,
+  "new_mirror_output_created": false,
+  "original_mirror_output_absent": true,
+  "observed_key_names": {
+    "extra": [
+      "__CF_USER_TEXT_ENCODING"
+    ],
+    "missing": []
+  },
+  "launch_record_sha256": "7388e08ffb0b79eec216c83a411070fe18c7aaf39667df49c34dcaa58c13be06",
+  "scope": "Only sorted extra/missing key names; no values captured; root decision required before any newcopy release"
+}

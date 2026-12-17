@@ -1,0 +1,60 @@
+{
+  "id": "IMP09-DG06-METRICS-RANGE-UNITS-PLAN",
+  "status": "approval",
+  "decision": "Narrow MetricsPanel-only UTC/nanosecond validation and explicit counter labels; root approval/source release required before code",
+  "proposed_files": [
+    "frontend/src/pages/projects/functions/panels/OperationsPanels.tsx (MetricsPanel and private Metrics helpers only)",
+    "NEW frontend/tests/functions/metrics-range-units.test.tsx"
+  ],
+  "unchanged": [
+    "services/DTOs/backend/canonical",
+    "M33 parser and ExecutionPanels",
+    "Audit/Triggers/Schedule sections",
+    "Lifecycle/Configuration/shared transport and request-ID components"
+  ],
+  "range": {
+    "query": [
+      "from",
+      "to",
+      "function_id"
+    ],
+    "default_to": "database wall time",
+    "default_from": "resolved to minus 24h",
+    "validation": "from < to <= DB now; span <=31*24h; optional function same current project/environment",
+    "precision": "RFC3339 offsets accepted by backend; response UTC retains nanos; SQL [ceilMicro(from),ceilMicro(to))",
+    "sql_grid_empty": "Distinct nanosecond bounds may ceil equal and validly select no events",
+    "coverage": "Missing/expired/unknown coverage is unavailable, not zeros. Forward coverage plus retention floor and DB-now minus32d check is server authority.",
+    "metrics": "UTC hourly buckets spanning requested interval; partial edge hours, max745; no client hourly rounding"
+  },
+  "ui_proposal": {
+    "parser": "Explicit UTC-Z subset years0001..9999, real Gregorian calendar/leap checks, HH00..23/mmss00..59, optional1..9 ASCII fractional digits, no Date.parse/timezone/normalization/trim; bounded input. BigInt integer day/nanosecond comparison and exact31d arithmetic.",
+    "wire": "Preserve valid entered nanosecond precision; never serialize through JS Date. Do not compare after microsecond rounding.",
+    "defaults": "Blank initial bounds omit both, invoking actual DB default24h. Each blank bound independently omitted as server permits. Validate pair ordering/span locally only when both explicit. Do not manufacture a browser-clock now or locally reject based on browser time. Future/one-sided invalidity remains authoritative server error.",
+    "display": "Show requested range separately from each successful response returned from/to. Independent usage/metrics calls may resolve DB-default times slightly differently; never claim exact common snapshot.",
+    "scope": "Key private Metrics workspace by project/function scope, resetting drafts/applied range/errors before requests; fence late A-B-A reads and retries. Optional environment context only if actually available in approved props, no guessed query parameter.",
+    "draft": "Edits do not change active query; explicit apply atomically validates both; invalid input no service calls/fabricated request ID; response retry uses applied range.",
+    "unavailable": "Loading/errors not replaced by numeric zero; null quantiles Unavailable; true zero retained. Empty bucket array says no buckets, no fabricated samples.",
+    "numbers": "Only nonnegative safe-integer response counts/quantiles rendered as exact decimal; unsafe/nonfinite/malformed values labelled outside exact display range/unavailable, never rounded or zeroed. No backend/DTO expansion."
+  },
+  "units": {
+    "execution_count": "Committed logical admissions in range at creation, not completions or physical attempts.",
+    "cpu_ms": "Recorded physical CPU milliseconds across build/readiness/execution; no prorating or billing claim.",
+    "memory_mib_ms": "Allocated MiB multiplied by actual duration milliseconds across physical pools; not measured RSS, peak or current memory.",
+    "storage_bytes": "New logical object charged bytes in range; not occupancy, net change, byte-days or erasure refund.",
+    "broker_calls": "Distinct durably initiated operations at creation regardless known outcome; excludes denied-before-ledger/retries; not provider invoice.",
+    "success_failed_timed_out": "Logical terminal transitions at terminal_at for exactly those states; canceled/dead_letter not failed.",
+    "queue_p95_ms": "Nearest-rank p95 of first execution lease queue wait ms; retries not added.",
+    "duration_p95_ms": "Nearest-rank p95 of physical execution duration observations all attempts; excludes build/readiness. Null=no observations only on successful known coverage."
+  },
+  "acceptance_tests": [
+    "Calendar/leap/scalar/ASCII/depth-free bounded text; reject local/offset subset with honest UTC-Z label, invalid dates/hour/leapsecond/>9fraction/whitespace",
+    "Exact nanosecond order,31d accepted/+1ns rejected, valid ceil-equal range accepted; wide years no UnixNano/Date millisecond overflow",
+    "Blank/one-sided/both explicit mapping and raw nanos preserved through actual usage/metrics in-memory adapter",
+    "No browser-clock future assumption; actual400/503 shown with validated request ID only; no invented defaults/coverage",
+    "Applied-vs-draft, same apply refresh, project/function A-B-A and ignored-abort late success/error/retry fencing",
+    "Zero,null,unknown/error,unsafe numeric display and explicit CPU/memory/storage/latency semantics",
+    "Affected mocked suite/appTS only after DG04 capture complete and coordinated author freeze; protected source hashes unchanged"
+  ],
+  "inspection_limits": "Only released source/docs/canonical M57/M58 metadata read; no tests/API/DB/network/provider or held scope. Existing analytics README/schema headers are historical pending-integration prose, not current integration acceptance.",
+  "independent_reviewer": "root pending"
+}

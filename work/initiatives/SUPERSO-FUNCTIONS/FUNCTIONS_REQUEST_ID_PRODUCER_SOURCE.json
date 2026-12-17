@@ -1,0 +1,37 @@
+{
+  "updated_at": "2026-12-12T13:25:54.159117+00:00",
+  "scope": "Implement opt-in backend UUID error correlation through existing shared response helpers, Functions owner NoStore middleware and CORS exposure; no public endpoint or authentication change",
+  "files": [
+    {
+      "path": "backend/pkg/response/response.go",
+      "sha256": "fbfeb15c344c59ea6c0219ff477117c13a8974f0a8e458657678b7da671ad663"
+    },
+    {
+      "path": "backend/pkg/response/request_id.go",
+      "sha256": "ed2684f25baa15daab28fcc2f2867833351b074922bdab3de365ce67d3fc0d9c"
+    },
+    {
+      "path": "backend/pkg/response/request_id_test.go",
+      "sha256": "d6134995170f1af8391159d07c25561eb801592a237dba9b800a12ce2f104b03"
+    },
+    {
+      "path": "backend/internal/modules/functions/control/http.go",
+      "sha256": "0779a381b22a527469a1bf96f3fb114b0f66045b2eb081ee3e8e101e27c9f5c0"
+    },
+    {
+      "path": "backend/internal/modules/functions/control/request_id_test.go",
+      "sha256": "df5148810b35bec82e19aac7c74de3c44ebe8b4b75c61ec38c10d5c541f52892"
+    },
+    {
+      "path": "backend/cmd/api/cors.go",
+      "sha256": "403da8106665cf29683f87f0f3875642f35e48e07d616007006cf00f9646250c"
+    },
+    {
+      "path": "backend/cmd/api/cors_request_id_test.go",
+      "sha256": "59a1c7c7814bb10dc20cd945a7ddd8b0c03f56c9f59ca46135b2bdff3c5a5162"
+    }
+  ],
+  "author_report": ".run/functions/request-id-producer-corrected-kj931ahy/report.json",
+  "post_test_delta": "response.go comment only; no executable change",
+  "independent_review": "pending"
+}

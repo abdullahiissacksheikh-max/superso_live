@@ -1,0 +1,86 @@
+# UNRENDERED REVIEW TEMPLATE. No referenced command currently constitutes a
+# qualified runnable service. Do not install/enable on the existing VPS.
+# @...@ placeholders and absent approved manifests MUST block activation.
+[Unit]
+Description=Private scoped Functions broker/vault bridge (pending implementation)
+Documentation=file:/@REVIEWED_ACTIVATION_RUNBOOK_PATH@
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/activation/approved.broker.json
+AssertPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/broker.json
+
+[Service]
+Type=exec
+User=@BROKER_UNIX_USER@
+Group=@ROLE_UNIX_GROUP@
+UMask=0077
+WorkingDirectory=/var/lib/superso-functions-broker
+StateDirectory=superso-functions-broker
+StateDirectoryMode=0700
+RuntimeDirectory=superso-functions-broker
+RuntimeDirectoryMode=0700
+ExecStartPre=/@PENDING_REVIEWED_ACTIVATION_VALIDATOR_BINARY@ verify --manifest /etc/superso-functions/@DEPLOYMENT_STAGE@/activation/approved.broker.json --role broker
+ExecStart=/@PENDING_REVIEWED_BROKER_BINARY@ --config /etc/superso-functions/@DEPLOYMENT_STAGE@/broker.json
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+KillMode=control-group
+SendSIGKILL=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+Delegate=no
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=@PRIVATE_CONTROL_CIDR@
+IPAddressAllow=@APPROVED_STAGE_DATABASE_EGRESS_CIDR@
+IPAddressAllow=@APPROVED_CUSTODY_EGRESS_CIDR@
+IPAddressAllow=@APPROVED_QUALIFIED_SERVICE_EGRESS_CIDR@
+IPAddressAllow=@PRIVATE_DNS_RESOLVER_CIDR@
+ReadOnlyPaths=/etc/superso-functions/@DEPLOYMENT_STAGE@
+ReadWritePaths=/var/lib/superso-functions-broker /run/superso-functions-broker
+MemoryAccounting=yes
+CPUAccounting=yes
+TasksAccounting=yes
+IOAccounting=yes
+MemoryMax=@MEASURED_ROLE_MEMORY_MAX@
+CPUQuota=@MEASURED_ROLE_CPU_QUOTA_PERCENT@
+TasksMax=@QUALIFIED_ROLE_HOST_TASK_LIMIT@
+LimitNOFILE=@QUALIFIED_ROLE_FD_LIMIT@
+LimitCORE=0
+StandardOutput=journal
+StandardError=journal
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+LoadCredential=server-cert.pem:/@OPERATOR_STAGED_ROLE_CREDENTIAL_DIRECTORY@/server-cert.pem
+LoadCredential=server-key.pem:/@OPERATOR_STAGED_ROLE_CREDENTIAL_DIRECTORY@/server-key.pem
+LoadCredential=worker-client-ca.pem:/@OPERATOR_STAGED_ROLE_CREDENTIAL_DIRECTORY@/worker-client-ca.pem
+LoadCredential=scoped-stage-database-url:/@OPERATOR_STAGED_ROLE_CREDENTIAL_DIRECTORY@/scoped-stage-database-url
+LoadCredential=broker-custody-client-identity:/@OPERATOR_STAGED_ROLE_CREDENTIAL_DIRECTORY@/broker-custody-client-identity
+# Credentials are protected files, not command-line/environment values.
+# A lease/tenant/source payload must never be logged to journald.
+# Type=exec only proves exec success; readiness requires a future reviewed
+# private health interface and online dependencies. No fake Watchdog/Notify set.
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

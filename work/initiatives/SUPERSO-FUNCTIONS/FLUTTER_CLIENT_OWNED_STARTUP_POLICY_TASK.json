@@ -1,0 +1,31 @@
+{
+  "id": "IMP11-FLUTTER-CLIENT-OWNED-STARTUP-POLICY",
+  "status": "approval",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "FLUTTER_CLIENT_OWNED_STARTUP_POLICY_TASK.json",
+    "NEW FLUTTER_CLIENT_OWNED_STARTUP_POLICY_PLAN.md",
+    "NEW FLUTTER_CLIENT_OWNED_STARTUP_POLICY_PLAN.json",
+    "NEW .run/functions/flutter-startup-policy-review-* templates only"
+  ],
+  "scope": "Read-only policy design and inert SBPL templates; no profile parsing/probe/launcher/cache/Git/IPC/network activity",
+  "restrictions": [
+    "ActualHOME unchanged; no user prefs/settings/analytics/global config/cache/originaltool access",
+    "No source re-inventory/tool/native/header/startup/help/version/pub/analyze/test/copy/network/MachIPC",
+    "No stamp/version/snapshot/lock/HOME bypass"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval"
+  ],
+  "independent_reviewer": "root pending",
+  "templates": ".run/functions/flutter-startup-policy-review-35dhav1r",
+  "updated_at": "2026-12-12T18:05:17.151368+00:00",
+  "outputs": [
+    "FLUTTER_CLIENT_OWNED_STARTUP_POLICY_PLAN.md",
+    "FLUTTER_CLIENT_OWNED_STARTUP_POLICY_PLAN.json",
+    ".run/functions/flutter-startup-policy-review-35dhav1r"
+  ],
+  "next_action": "Root independent inert policy review; no actualqualification release"
+}

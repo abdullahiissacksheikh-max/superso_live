@@ -1,0 +1,58 @@
+{
+  "id": "IMP02-M31-READONLY-RETENTION-PLANNER",
+  "status": "done",
+  "scope": [
+    "backend/internal/modules/functions/control/retention_plan.go",
+    "backend/internal/modules/functions/control/retention_plan_test.go"
+  ],
+  "requirements": [
+    "Currentowner/pendingM31/currentpolicy read-only transaction andboundedkeyset/freshnessstamp",
+    "Atmost100rows/20protectedIDs/128KiB; protected|unknown only; noeligible/operationwrite/byteIO",
+    "Approvedunreferenced_at exposedunverified; noagecutoff or newtable",
+    "Noheldoracle/proof/custody/sourceproof/assembly/workerconfig/module/testlookup"
+  ],
+  "acceptance": [
+    "Frozenexactsource/tests+caseinventory forindependentstaticreview",
+    "AuthoredtestsuseexplicitNewWithLedgerenvAPI; no executionwithoutrootrelease"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T20:34:38.679436+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T20:34:38.679436+00:00",
+      "decision": "Rootapprovedconcreteboundedcontract forsourceauthoringonly; formatter/parserallowed, compiler/tests/DB/OSprobes denied"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T20:47:16.038353+00:00",
+      "decision": "Two-file source and authored fixture freeze submitted for independent static review. Source-only gofmt check passed; no compiler/test/DB execution."
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T20:50:40.159587+00:00",
+      "decision": "RP01 independent static finding: globally invalid version ancestry could be hidden by successful-window INNER JOIN. Root released exact source-only correction; initial source and evidence preserved under RP01-before."
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T20:51:15.586460+00:00",
+      "decision": "RP01 source-only correction frozen for independent review. Nine methods/22 named subcases authored; original eight/20 fixture bytes preserved. gofmt parser/formatting only; tests/compiler/DB/vet not run."
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-13T22:00:07.048658+00:00",
+      "decision": "result_delivery REVIEW-RETENTION-RP01-CORRECTED.md static acceptance only. Frozen files integrated in feature worktree. 9 methods/22 subcases NOT_RUN. No consumer or physical cleanup acceptance."
+    },
+    {
+      "status": "done",
+      "at": "2026-12-13T22:00:07.048658+00:00",
+      "decision": "result_delivery REVIEW-RETENTION-RP01-CORRECTED.md static acceptance only. Frozen files integrated in feature worktree. 9 methods/22 subcases NOT_RUN. No consumer or physical cleanup acceptance."
+    }
+  ],
+  "decision_requested": null,
+  "evidence": "RETENTION_PLANNER_IMPLEMENTATION_EVIDENCE.json",
+  "independent_review": "REVIEW-RETENTION-RP01-CORRECTED.json",
+  "updated_at": "2026-12-13T22:00:07.048658+00:00"
+}

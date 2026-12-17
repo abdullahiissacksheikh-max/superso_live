@@ -75,9 +75,12 @@ func (h *sfuHooks) TrackEnded(info engine.TrackInfo, dbID uuid.UUID, st engine.T
 	s := h.s
 	ctx := bg()
 	if dbID != uuid.Nil {
-		warn("EndTrack", s.store.EndTrack(ctx, dbID, s.now(), st.Packets, st.Bytes, st.Keyframes))
+		warn("EndTrack", s.store.EndTrack(ctx, dbID, s.now(), st.Packets, st.Bytes, st.Keyframes, st.Dropped))
 	}
 	s.usage(info.ProjectID, repository.UsageBandwidth, st.Bytes)
+	if st.Dropped > 0 {
+		s.usage(info.ProjectID, repository.UsageDroppedPackets, st.Dropped)
+	}
 	warn("AddSessionEvent", s.store.AddSessionEvent(ctx, info.SessionID, info.ProjectID, &info.ParticipantID, model.SessionEventTrackEnded,
 		map[string]interface{}{"track_id": info.TrackID, "kind": info.Kind, "source": info.Source, "bytes": st.Bytes, "packets": st.Packets}))
 	h.sourceChanged(ctx, info, false)

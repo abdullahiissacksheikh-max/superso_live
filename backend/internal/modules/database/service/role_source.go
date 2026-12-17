@@ -15,7 +15,8 @@ import (
 // privileges (not subject to rules); soft-deleted documents are ignored
 // (the repository only returns live documents).
 type RoleSource struct {
-	docs repository.DocumentRepository
+	collectionGuard func(context.Context, uuid.UUID, string) error
+	docs            repository.DocumentRepository
 }
 
 // NewRoleSource returns a RoleSource over the document repository.
@@ -25,6 +26,11 @@ func NewRoleSource(docs repository.DocumentRepository) *RoleSource { return &Rol
 func (r *RoleSource) RoleDocument(ctx context.Context, projectID uuid.UUID, collection, userID string) (map[string]interface{}, error) {
 	if userID == "" || strings.ContainsAny(userID, "/\\") || strings.Contains(collection, "/") {
 		return nil, nil
+	}
+	if r.collectionGuard != nil {
+		if err := r.collectionGuard(ctx, projectID, collection); err != nil {
+			return nil, err
+		}
 	}
 	d, err := r.docs.Get(ctx, projectID, collection+"/"+userID)
 	if errors.Is(err, dbErrors.ErrDocumentNotFound) {
@@ -37,4 +43,10 @@ func (r *RoleSource) RoleDocument(ctx context.Context, projectID uuid.UUID, coll
 		return nil, nil
 	}
 	return d.Data, nil
+}
+
+// SetCollectionGuard wires the same managed tombstone fence used by runtime
+// document operations, without turning a role lookup into a user-rule check.
+func (r *RoleSource) SetCollectionGuard(guard func(context.Context, uuid.UUID, string) error) {
+	r.collectionGuard = guard
 }

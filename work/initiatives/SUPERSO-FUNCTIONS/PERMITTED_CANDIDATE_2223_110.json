@@ -1,0 +1,46 @@
+{
+  "updated_at": "2026-12-12T09:29:44.294083+00:00",
+  "status": "LOCALLY_VERIFIED_PERMITTED_SCOPE",
+  "capture": ".run/functions/permitted-current-7wq8em7s",
+  "binary_sha256": "46f622ba847a27911ce1cf5082b4f1998ba930a93da0d9ec3440fa3fd5677d94",
+  "permitted_go_pass_test_events": 2223,
+  "failed_tests": [],
+  "failed_packages": [],
+  "skipped_tests": [
+    {
+      "package": "superso.io/core/internal/modules/media/tests",
+      "test": "TestWebSDKInterop"
+    }
+  ],
+  "same_binary_owned_local_api_checks": 110,
+  "source_files": 1365,
+  "source_unchanged": true,
+  "excluded_restricted_packages": [
+    "superso.io/core/internal/modules/functions/nativeassembly"
+  ],
+  "filter": null,
+  "excluded_active_packages": [],
+  "terminal_outcome_evidence": {
+    "file": "regression-outcomes.jsonl",
+    "sha256": "5d3e618d23d282624c05ae7db7c7a6de7b525b5185847d8763ba3019e28d7f99",
+    "events": 2438,
+    "scope": "Terminal package/test outcomes only; raw test Output and other fields are not retained."
+  },
+  "stage_work": ".run/functions/stages/run-5v5o83hp",
+  "scope": "Permitted native SQL/crypto/Go and same-binary disposable local metadata stages. Simulated worker physical outcomes where applicable. No shared-stage, real runtime or full-backend acceptance.",
+  "full_backend_verification": "UNRESOLVED_RESTRICTED_SCOPE",
+  "independent_review": "REVIEW-PERMITTED-CANDIDATE-2223-110.md; scoped evidence passed",
+  "package_terminal_counts": {
+    "passed": 80,
+    "skipped": 134,
+    "raw_skip_reasons": "not retained; do not infer"
+  },
+  "source_archive": {
+    "path": ".run/functions/permitted-current-7wq8em7s/permitted-source.zip",
+    "sha256": "8335a9a43c47220c7706738aa2e138c2e4380835dee7b90047e1fa2658410443",
+    "files": 1365,
+    "bytes": 3018348,
+    "scope": "Exact permitted source files covered by capture; excludes restricted nativeassembly, frontend, environment/secret files and installed dependencies; not a complete reproducible runtime image",
+    "verified_before_source_release": true
+  }
+}

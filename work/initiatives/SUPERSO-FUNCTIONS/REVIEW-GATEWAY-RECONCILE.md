@@ -1,0 +1,21 @@
+# Independent published-object reconciliation review
+
+Reviewer: sdk agent, independent of database author. Local source disposition: PASSED for frozen reconcile.go/reconcile_test.go and reviewer test below; not full OP04/stage/host acceptance.
+
+Read reviewed explicit trusted CoreReferenceOracle guard contract, authenticated metadata observation, immutable scoped states, age and bounded scan/cursor, current decision freshness, zero admission/live-lease counts, encrypted signed durable erasure intent, marker-before-unlink, metadata identity/header recheck, fsync and quota/native commit recovery. The snapshot/observation data locks are released before native guard acquisition; within callback native guard precedes data EX, matching native upload ordering. ReferenceUnknown, nil counts, foreign scope, stale state, missing callback, unavailable Core or missing metadata key retain custody; no missing row is interpreted as no-reference proof. Reachable/held states retain even without counters. Native implementation must hold authoritative references/intent/admission/physical-lease guards until callback and actual transaction commit, with same-transaction quota/policy adapters, never reacquire caller locks through another DB connection.
+
+Independent `go test -race -count=1 -json ./internal/modules/functions/gateway` passed41test/subtest cases,0fail/0skip; `.run/functions/gateway-reconcile-independent.jsonl`. Targeted gateway `go vet` passed with no diagnostics. This includes frozen baseline24, author16reconcile cases and reviewer1. Owned filesystem, actual encrypted/signed headers and durable records execute; Core reference oracle/quota/policy qualification remains simulated. No real tenant code, credential, provider, shared DB, remote host or API was used.
+
+Reviewer TestReviewPublishedIntentSurvivesNativeCommitFailure simulates a guard error AFTER successful physical unlink/callback; first scan reports unsettled/unreconciled and retains the signed encrypted pending intent, next good guard settles a missing-file recovery and removes intent. This is not proof of an actual SQL oracle transaction or logical billing release. Existing author tests cover explicit unknown/freshness/holds/current scope, birth age rather than mutable mtime, real unlink with old-backup denial, key absence, physical quota failure, cursor coverage and concurrent guarded scans. Idempotent native quota is mandatory; test counters themselves are not a production accounting adapter.
+
+No blocking defect found in this scoped source snapshot. Public ReconcilePublished uses real time (test-only private clock advances age); default10minute grace, configured10minutes–24hours, 30second operation budget, maximum100 output candidates and externally attested bounded total inventory. Cursor is a private immutable identity boundary, not a signed public management cursor or a retained MVCC snapshot. New objects may require a later full sweep. Stale concurrent scan and failed actual native commits must preserve current journal/intent state; physical effects are irreversible and retry idempotency is required.
+
+## Mandatory open integrations
+
+Native Core SQL reference/admission/live-lease oracle, native physical accounting adapters, actual current actor/job policy, private mTLS endpoint, scheduler/repeated sweeps and <=24hour orphan operational acceptance are unimplemented/unverified. No adapter fallback may infer absence from error. Real disk durability/power loss, qualified Linux host/key custody/protected current journal, encrypted backup sink and whole-host current-journal transfer remain open. Partial ciphertext/temp cleanup and this published-object API are separate primitives; neither alone proves complete operational orphan reconciliation. No Development/Staging, public hostile-tenant storage or production acceptance.
+
+## Snapshot SHA-256
+
+- backend/internal/modules/functions/gateway/reconcile.go: 44f2ae0854f0687668bcd3412366e0da83a1ff85ef44bcc7ed99b73408d019f1
+- backend/internal/modules/functions/gateway/reconcile_test.go: c36437b1ac2dc64f1e16e2a8df829ad8e4a6e87e01027dbe784d0f06da127c3d
+- backend/internal/modules/functions/gateway/review_test.go: 39df6a91d354cc1ba5df0b4c89e6c79a305a3fd9916a107a969edf0605e3c199

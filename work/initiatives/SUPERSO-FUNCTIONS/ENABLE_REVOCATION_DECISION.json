@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-12T20:04:37.353857+00:00",
+  "status": "implementation decision; bounded independent static review, execution NOT_RUN",
+  "decision": "Return revokeExisting bool with error from EnableValidator. Only outer Store.Update applies policy_epoch/live-execution cancellation, generation, audit and idempotency in its existing transaction.",
+  "why": [
+    "Do not silently discard the existing ActivationValidator revocation decision",
+    "Do not let a nested activation transaction or adapter mutate/commit authority",
+    "Idempotent replay must return immutable original response without requalifying or applying revocation twice"
+  ],
+  "compatibility": [
+    "Internal Go interface only; no new endpoint/request/response or SDK method",
+    "Function runtime_id is a qualified same-family future default, not the immutable active version/build runtime. They may legitimately differ.",
+    "Native adapter must qualify currently active deployments; a ready-only callback is not compatible."
+  ],
+  "installation_gate": [
+    "Concrete independently qualified custody/signature/configuration/secret/policy/worker verifier is still required and missing/held. Adapter alone is never sufficient.",
+    "Never wire a synthetic positive callback or SQL qualified flag into production/native composition.",
+    "Actual runtime and fullM04/sharedDevelopment/Staging acceptance remain open."
+  ],
+  "verification": {
+    "root_plumbing_static": "REVIEW-ENABLE-REVOCATION-INTEGRATION.json at1ec5/365d",
+    "adapter_static": "REVIEW-NATIVE-ENABLE-ADAPTER-STATIC.json at3149/341c; laterdelta must be reviewed separately",
+    "root_test_ledger_binding": "c072; no actual test",
+    "new_go_pg": "NOT_RUN; M04_MODULE_ISOLATION_LOOKUP_BOUNDARY.json remains unresolved, no workaround",
+    "fixture_recovery": "Optional ownership ledger under PG01 correction; no actual provider/PG qualification"
+  },
+  "authority": "Routine implementation within owner-authorized mission; no spending, Production, publication, risk acceptance or restriction override."
+}

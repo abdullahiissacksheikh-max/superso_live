@@ -1,0 +1,8 @@
+{
+  "scope": "W05/W08 private Newserver registration only; native factory/dispatcher excluded",
+  "source_sha256": {
+    "backend/internal/modules/functions/workerapi/server.go": "6faac6b82bdea64b8e571cc11d1bf74d87a232c92eeac7b9464ee9aef2292c36",
+    "backend/internal/modules/functions/workerapi/artifacts_registration_recovery_review_test.go": "b6a36bbef2fba12b33d5de9d5cc302d4d11c1e3519227dfbd8464b2a5cac4cfe",
+    "backend/internal/modules/functions/workerapi/artifacts_http.go": "10b7dcbfc32835f9eadc2a01bfd66f96593ffad87c3ba99232f728ec8782a9f0"
+  }
+}

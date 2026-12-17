@@ -73,7 +73,7 @@ func (h *UserHandler) ActiveActor(c *fiber.Ctx) error {
 	if err != nil {
 		return response.AuthError(c, fiber.StatusUnauthorized, extErrors.ErrInvalidAccessToken.Code, extErrors.ErrInvalidAccessToken.Message, 0, nil)
 	}
-	actor, err := h.userSvc.GetAdminByID(c.Context(), uid, extMiddleware.GetProjectID(c))
+	actor, err := h.userSvc.GetAdminByID(c.UserContext(), uid, extMiddleware.GetProjectID(c))
 	if err != nil {
 		return response.AuthError(c, fiber.StatusUnauthorized, extErrors.ErrInvalidAccessToken.Code, extErrors.ErrInvalidAccessToken.Message, 0, nil)
 	}
@@ -96,7 +96,7 @@ func (h *UserHandler) List(c *fiber.Ctx) error {
 		Limit:    c.QueryInt("limit", 20),
 	}
 
-	users, total, err := h.userSvc.List(c.Context(), projectID, q)
+	users, total, err := h.userSvc.List(c.UserContext(), projectID, q)
 	if err != nil {
 		return internalError(c, err)
 	}
@@ -130,7 +130,7 @@ func (h *UserHandler) Create(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return badRequest(c, "invalid request body")
 	}
-	user, err := h.creator.CreateUser(c.Context(), projectID, &req)
+	user, err := h.creator.CreateUser(c.UserContext(), projectID, &req)
 	switch {
 	case errors.Is(err, extSvc.ErrContactRequired):
 		return c.Status(fiber.StatusUnprocessableEntity).JSON(extDto.APIResponse{Success: false, Message: err.Error(), Error: "CONTACT_REQUIRED"})
@@ -153,7 +153,7 @@ func (h *UserHandler) GetByID(c *fiber.Ctx) error {
 		return badRequest(c, "invalid user id")
 	}
 
-	user, err := h.userSvc.GetAdminByID(c.Context(), id, projectID)
+	user, err := h.userSvc.GetAdminByID(c.UserContext(), id, projectID)
 	if err != nil {
 		return userNotFound(c, err)
 	}
@@ -186,10 +186,10 @@ func (h *UserHandler) Update(c *fiber.Ctx) error {
 
 	// AUD-019: resolve the target in the key's project first, so an id of
 	// another project (or none) is 404, never a validation error.
-	if _, err := h.userSvc.GetAdminByID(c.Context(), id, projectID); err != nil {
+	if _, err := h.userSvc.GetAdminByID(c.UserContext(), id, projectID); err != nil {
 		return userNotFound(c, err)
 	}
-	user, err := h.userSvc.UpdateUser(c.Context(), id, projectID, &req)
+	user, err := h.userSvc.UpdateUser(c.UserContext(), id, projectID, &req)
 	if err != nil {
 		if isUserNotFound(err) {
 			return userNotFound(c, err)
@@ -215,11 +215,11 @@ func (h *UserHandler) Delete(c *fiber.Ctx) error {
 	if protected, err := extMiddleware.ProtectedAdminTarget(c, id); protected {
 		return err
 	}
-	if _, err := h.userSvc.GetAdminByID(c.Context(), id, projectID); err != nil {
+	if _, err := h.userSvc.GetAdminByID(c.UserContext(), id, projectID); err != nil {
 		return userNotFound(c, err)
 	}
 
-	if err := h.userSvc.Delete(c.Context(), id, projectID, h.sessionSvc); err != nil {
+	if err := h.userSvc.Delete(c.UserContext(), id, projectID, h.sessionSvc); err != nil {
 		return userNotFound(c, err)
 	}
 	h.audit(c, "delete", id, eventUserDeletedByAdmin)
@@ -247,7 +247,7 @@ func (h *UserHandler) Disable(c *fiber.Ctx) error {
 		return err
 	}
 
-	user, err := h.userSvc.Disable(c.Context(), id, projectID)
+	user, err := h.userSvc.Disable(c.UserContext(), id, projectID)
 	if err != nil {
 		return userNotFound(c, err)
 	}
@@ -273,7 +273,7 @@ func (h *UserHandler) Enable(c *fiber.Ctx) error {
 		return err
 	}
 
-	user, err := h.userSvc.Enable(c.Context(), id, projectID)
+	user, err := h.userSvc.Enable(c.UserContext(), id, projectID)
 	if err != nil {
 		return userNotFound(c, err)
 	}

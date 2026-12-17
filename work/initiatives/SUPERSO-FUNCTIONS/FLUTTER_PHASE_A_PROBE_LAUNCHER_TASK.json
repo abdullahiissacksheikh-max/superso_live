@@ -1,0 +1,54 @@
+{
+  "id": "IMP10-FLUTTER-PHASE-A-PROBE-LAUNCHER",
+  "status": "blocked",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval"
+  ],
+  "execution_status": "pending; NO execution authorized",
+  "ownership": [
+    "NEW .run/functions/flutter-phase-a-launcher-* only",
+    "FLUTTER_PHASE_A_PROBE_LAUNCHER_TASK.json"
+  ],
+  "scope": "Bounded first-party true/marker/synthetic filesystem launcher proposal only; each phase separately root released; no tool startup/copied native/network/Mach/private preference access",
+  "acceptance": [
+    "Independent root source review",
+    "Three separately selected one-time phases in strict order",
+    "10s owned group/4KiB per stream, stdinDEVNULL close_fds",
+    "Exact sources/profile/runtime/sentinels before-after; only fixed positive append",
+    "First failure locks later phases; no retry/fallback/widening"
+  ],
+  "independent_reviewer": "root",
+  "work": ".run/functions/flutter-phase-a-launcher-7pva7dzi",
+  "proposal": ".run/functions/flutter-phase-a-launcher-7pva7dzi/proposal.json",
+  "launcher_sha256": "1541c74cb3150d6b3d5a20f1537df9b533d20b43a5026c5edaa94576f93631b6",
+  "pins_sha256": "07f57fdc4e4a09a9272129fc133e17be9b2799797210601da0944ebf73b99c32",
+  "next_action": "Continue permitted source implementation and independent review; actual Flutter tool/widget/platform acceptance remains unresolved.",
+  "PL01": {
+    "finding": "Root cold source review: O_RDONLY without O_NONBLOCK could block preflight on FIFO before regular-file type check",
+    "correction": "Only add O_NONBLOCK to readonly nofollow pin open",
+    "preserved_before": ".run/functions/flutter-phase-a-launcher-7pva7dzi/PL01-before",
+    "initial_launcher_sha256": "2198b9d2361d49419b835b0e4d147c0bbfa3c6163339070493a653995cf5db3e",
+    "pure_synthetic_tests": {
+      "path": ".run/functions/flutter-phase-a-launcher-7pva7dzi/test_launcher.py",
+      "mode": 420,
+      "uid": 501,
+      "inode": 229269662,
+      "device": 16777234,
+      "mtime_ns": 1797103669574341590,
+      "nlink": 1,
+      "bytes": 4045,
+      "sha256": "86f0e2177f4c99d067f121d3debe8e480922c891be021532577cf3c79765daf9",
+      "methods_authored": 7,
+      "executed": false,
+      "scope": "Import guard denies Popen; no main/child/profile/probe. FIFO flags asserted before actual nonblocking FIFO open; missing/oversize/symlink/parentalias/duplicateJSON/positive controls. No release/main invocation."
+    },
+    "next_action": "Root independently review and separately execute only finite pure tests under existing legacy deny-network profile; actual three phases still unreleased"
+  },
+  "updated_at": "2026-12-12T19:30:59.228684+00:00",
+  "review_evidence": "FLUTTER_PHASE_A_LAUNCHER_INDEPENDENT_REVIEW.json",
+  "execution_evidence": "FLUTTER_PHASE_A_INITIAL_FAILURE.json"
+}

@@ -1,0 +1,43 @@
+[Unit]
+Description=Process one independently approved Functions inventory permit
+After=postgresql.service
+ConditionPathExists=/run/superso-functions-approval-@DEPLOYMENT_STAGE@/profile
+ConditionPathExists=/etc/superso-functions/@DEPLOYMENT_STAGE@/maintenance.pin
+
+[Service]
+Type=oneshot
+User=@GATEWAY_UNIX_USER@
+Group=@ROLE_UNIX_GROUP@
+UMask=0077
+StateDirectory=superso-functions-maintenance-@DEPLOYMENT_STAGE@
+StateDirectoryMode=0700
+LoadCredential=approval:/etc/superso-functions/@DEPLOYMENT_STAGE@/maintenance.pin
+ExecStart=/usr/libexec/superso/functions-gateway tick @DEPLOYMENT_STAGE@ /run/superso-functions-approval-@DEPLOYMENT_STAGE@/profile %d/approval /var/lib/superso-functions-maintenance-@DEPLOYMENT_STAGE@
+SuccessExitStatus=75
+TimeoutStartSec=70s
+TimeoutStopSec=10s
+KillMode=control-group
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ReadWritePaths=@PRIVATE_DATA_ROOT@ @REVOCATION_JOURNAL_ROOT@
+InaccessiblePaths=/etc/superso-functions/@DEPLOYMENT_STAGE@/gateway
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+LimitCORE=0
+MemoryMax=@MEASURED_ROLE_MEMORY_MAX@
+TasksMax=@QUALIFIED_ROLE_HOST_TASK_LIMIT@
+LimitNOFILE=@QUALIFIED_ROLE_FD_LIMIT@
+StandardOutput=null
+StandardError=journal

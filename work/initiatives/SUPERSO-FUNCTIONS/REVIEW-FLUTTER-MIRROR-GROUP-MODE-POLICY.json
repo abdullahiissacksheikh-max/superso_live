@@ -1,0 +1,18 @@
+{
+  "verdict": "approved-policy-only",
+  "reviewer": "build_recovery",
+  "source_change_reviewed": false,
+  "basis": "Root-reported ordinary compatibility failure and proposed correction, not independently read real manifest/source",
+  "conditions": [
+    "Only original manifest-bound regular file modes may be preserved; reject world-write, suid/sgid/sticky or other special bits and special files",
+    "Fresh owned output root must be exactly0700, actualcurrenteuid owner, a real directory with no alias; assert before creating descendants and before success",
+    "Keep existing exact source mode/hash/mtime/size/path checks, independent output inode checks, no original chmod/global changes",
+    "All descendant creation remains inside this fresh private root; derived package config stays an owned new file with truthful mtime",
+    "Add positive0664 copy test and root-mode assertion; retain negative0666/special-mode and unchanged25synthetic regression"
+  ],
+  "limits": [
+    "0700 is a POSIX mode boundary, not a claim about arbitrary inherited ACLs or privileged/same-UID processes; actual tool activation must separately qualify applicable filesystem policy",
+    "No actual manifest/source/copy/startup/privacy/client qualification granted"
+  ],
+  "at": "2026-12-12T17:28:07.352775+00:00"
+}

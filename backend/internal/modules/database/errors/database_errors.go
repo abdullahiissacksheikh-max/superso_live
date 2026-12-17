@@ -11,6 +11,7 @@ import (
 
 // DatabaseError carries a machine-readable code and an HTTP status suggestion.
 type DatabaseError struct {
+	Details    map[string]interface{}
 	Code       string
 	Message    string
 	StatusCode int
@@ -25,59 +26,59 @@ func newErr(code, msg string, status int) *DatabaseError {
 // Sentinel errors — compare with errors.Is after wrapping.
 var (
 	// Collection errors
-	ErrCollectionNotFound     = newErr("COLLECTION_NOT_FOUND",     "collection not found", 404)
-	ErrCollectionExists       = newErr("COLLECTION_EXISTS",        "collection already exists", 409)
-	ErrCollectionPathInvalid  = newErr("COLLECTION_PATH_INVALID",  "collection path is invalid", 400)
+	ErrCollectionNotFound     = newErr("COLLECTION_NOT_FOUND", "collection not found", 404)
+	ErrCollectionExists       = newErr("COLLECTION_EXISTS", "collection already exists", 409)
+	ErrCollectionPathInvalid  = newErr("COLLECTION_PATH_INVALID", "collection path is invalid", 400)
 	ErrCollectionLimitReached = newErr("COLLECTION_LIMIT_REACHED", "collection has reached its maximum allowed document count (max_collection_size)", 400)
 
 	// Document errors
-	ErrDocumentNotFound      = newErr("DOCUMENT_NOT_FOUND",      "document not found", 404)
-	ErrDocumentExists        = newErr("DOCUMENT_EXISTS",         "document already exists", 409)
-	ErrDocumentTooLarge      = newErr("DOCUMENT_TOO_LARGE",      "document exceeds maximum allowed size", 413)
-	ErrDocumentIDInvalid     = newErr("DOCUMENT_ID_INVALID",     "document ID contains invalid characters", 400)
+	ErrDocumentNotFound  = newErr("DOCUMENT_NOT_FOUND", "document not found", 404)
+	ErrDocumentExists    = newErr("DOCUMENT_EXISTS", "document already exists", 409)
+	ErrDocumentTooLarge  = newErr("DOCUMENT_TOO_LARGE", "document exceeds maximum allowed size", 413)
+	ErrDocumentIDInvalid = newErr("DOCUMENT_ID_INVALID", "document ID contains invalid characters", 400)
 	// RESERVED_FIELD_CONFLICT has no static sentinel here — see
 	// NewReservedFieldError below, which builds a per-call instance naming
 	// the specific offending field.
 
 	// Query errors
-	ErrQueryInvalid          = newErr("QUERY_INVALID",           "query contains invalid operators or fields", 400)
-	ErrQueryOperatorUnknown  = newErr("QUERY_OPERATOR_UNKNOWN",  "unknown query operator", 400)
-	ErrQueryFieldInvalid     = newErr("QUERY_FIELD_INVALID",     "field path is invalid", 400)
-	ErrQueryLimitExceeded    = newErr("QUERY_LIMIT_EXCEEDED",    "query limit exceeds maximum allowed value", 400)
-	ErrQueryPatternInvalid   = newErr("QUERY_PATTERN_INVALID",   "regex or JSON path pattern is invalid", 400)
+	ErrQueryInvalid         = newErr("QUERY_INVALID", "query contains invalid operators or fields", 400)
+	ErrQueryOperatorUnknown = newErr("QUERY_OPERATOR_UNKNOWN", "unknown query operator", 400)
+	ErrQueryFieldInvalid    = newErr("QUERY_FIELD_INVALID", "field path is invalid", 400)
+	ErrQueryLimitExceeded   = newErr("QUERY_LIMIT_EXCEEDED", "query limit exceeds maximum allowed value", 400)
+	ErrQueryPatternInvalid  = newErr("QUERY_PATTERN_INVALID", "regex or JSON path pattern is invalid", 400)
 
 	// Index errors
-	ErrIndexNotFound         = newErr("INDEX_NOT_FOUND",         "index not found", 404)
-	ErrIndexExists           = newErr("INDEX_EXISTS",            "an index with this name already exists", 409)
-	ErrIndexInvalid          = newErr("INDEX_INVALID",           "index definition is invalid", 400)
-	ErrIndexTypeUnknown      = newErr("INDEX_TYPE_UNKNOWN",      "unknown index type", 400)
+	ErrIndexNotFound    = newErr("INDEX_NOT_FOUND", "index not found", 404)
+	ErrIndexExists      = newErr("INDEX_EXISTS", "an index with this name already exists", 409)
+	ErrIndexInvalid     = newErr("INDEX_INVALID", "index definition is invalid", 400)
+	ErrIndexTypeUnknown = newErr("INDEX_TYPE_UNKNOWN", "unknown index type", 400)
 	// INDEX_REQUIRED has no static sentinel — see NewIndexRequiredError below,
 	// which embeds a ready-to-submit index suggestion naming the specific
 	// collection/field.
 
 	// Rules errors
-	ErrRulesInvalid          = newErr("RULES_INVALID",           "security rules definition is invalid", 400)
-	ErrAccessDenied          = newErr("ACCESS_DENIED",           "access denied by security rules", 403)
+	ErrRulesInvalid = newErr("RULES_INVALID", "security rules definition is invalid", 400)
+	ErrAccessDenied = newErr("ACCESS_DENIED", "access denied by security rules", 403)
 
 	// Settings errors
-	ErrSettingsInvalid       = newErr("SETTINGS_INVALID",        "database settings are invalid", 400)
+	ErrSettingsInvalid = newErr("SETTINGS_INVALID", "database settings are invalid", 400)
 
 	// Audit log errors
-	ErrAuditFilterInvalid    = newErr("AUDIT_FILTER_INVALID",    "audit log filter parameters are invalid", 400)
+	ErrAuditFilterInvalid = newErr("AUDIT_FILTER_INVALID", "audit log filter parameters are invalid", 400)
 
 	// History errors
-	ErrVersionNotFound       = newErr("VERSION_NOT_FOUND",       "document version not found", 404)
+	ErrVersionNotFound = newErr("VERSION_NOT_FOUND", "document version not found", 404)
 
 	// Saved query errors
-	ErrSavedQueryNotFound    = newErr("SAVED_QUERY_NOT_FOUND",   "saved query not found", 404)
-	ErrSavedQueryExists      = newErr("SAVED_QUERY_EXISTS",      "a saved query with this name already exists", 409)
-	ErrSavedQueryInvalid     = newErr("SAVED_QUERY_INVALID",     "saved query name or definition is invalid", 400)
+	ErrSavedQueryNotFound = newErr("SAVED_QUERY_NOT_FOUND", "saved query not found", 404)
+	ErrSavedQueryExists   = newErr("SAVED_QUERY_EXISTS", "a saved query with this name already exists", 409)
+	ErrSavedQueryInvalid  = newErr("SAVED_QUERY_INVALID", "saved query name or definition is invalid", 400)
 
 	// Query history errors
-	ErrQueryHistoryNotFound  = newErr("QUERY_HISTORY_NOT_FOUND", "query history entry not found", 404)
+	ErrQueryHistoryNotFound = newErr("QUERY_HISTORY_NOT_FOUND", "query history entry not found", 404)
 
 	// Generic
-	ErrInternalError         = newErr("INTERNAL_ERROR",          "an internal error occurred", 500)
+	ErrInternalError = newErr("INTERNAL_ERROR", "an internal error occurred", 500)
 )
 
 // As unwraps to *DatabaseError for errors.As usage.
@@ -150,4 +151,24 @@ func NewInvalidRulesError(operation string, err error) *DatabaseError {
 func NewRoleSourceError(collection, operation string) *DatabaseError {
 	return newErr("ROLE_SOURCE_NOT_PROTECTED",
 		fmt.Sprintf("collection %q is used as a role source, so its %s rule must be false or role-only", collection, operation), 422)
+}
+
+// NewIndexRequiredWithDetails preserves the released code/status/message while
+// attaching safe, versioned management planning information.
+func NewIndexRequiredWithDetails(collection, field string, details map[string]interface{}) *DatabaseError {
+	err := NewIndexRequiredError(collection, field)
+	err.Details = details
+	return err
+}
+
+// MergeSafeDetails never replaces request/project identity context. Suggestions
+// are generated by Core; neither SQL nor query values belong in error details.
+func MergeSafeDetails(target map[string]interface{}, source map[string]interface{}) {
+	for _, key := range []string{"suggested_index", "query_signature", "capability_version", "supported", "full_coverage", "required_fields", "reason", "validation_required", "ordering_supported"} {
+		if value, ok := source[key]; ok {
+			if _, reserved := target[key]; !reserved {
+				target[key] = value
+			}
+		}
+	}
 }

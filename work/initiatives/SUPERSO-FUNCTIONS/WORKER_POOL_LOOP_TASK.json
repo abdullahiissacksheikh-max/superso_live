@@ -1,0 +1,97 @@
+{
+  "id": "WORKER-POOL-LOOP",
+  "status": "blocked",
+  "history": [
+    "pending",
+    "in-progress",
+    {
+      "status": "in-progress",
+      "decision": "Source/tests frozen; affected independent source inspection UNRESOLVED, no approval or execution",
+      "at": "2026-12-14T15:06:14.503053+00:00"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-14T15:06:47.362735+00:00",
+      "decision": "Exact source inspection aborted before dispatch, reason UNKNOWN. Preserved author freeze, excluded from reviewed successor."
+    }
+  ],
+  "ownership": [
+    "NEW backend/internal/modules/functions/workerpool/loop.go",
+    "NEW backend/internal/modules/functions/workerpool/loop_test.go",
+    "WORKER_POOL_LOOP_TASK.json"
+  ],
+  "scope": "Bounded fixed local polling/supervisory loop over existing RunOne+LocalDrain; no claim.go edits or daemon/qualification wiring",
+  "acceptance": [
+    "Explicit trustedClaim/resultHandoff and bounded fixedpool options",
+    "Graceful stop closes admission while in-flight bounded attempts/handoffs drain",
+    "Uncertain work/failed handoff never retries or reports success",
+    "Synthetic focused tests authored; no execution until separate review/release"
+  ],
+  "verification": {
+    "standalone_pinned_gofmt": "exit0 on exactly2ownedGo files",
+    "Go_module_compile_tests_vet": "NOT_RUN",
+    "PG_provider_guest_daemon": "NOT_RUN",
+    "affected_source_inspection": "UNRESOLVED_ABORTED_BEFORE_DISPATCH"
+  },
+  "independent_reviewer": "root",
+  "source_freeze": {
+    "backend/internal/modules/functions/workerpool/loop.go": {
+      "sha256": "763b25b7668b02668c4899ac53d848fe79d7f834ab24d83d038bedb060635d3c",
+      "bytes": 7082,
+      "mode": 420
+    },
+    "backend/internal/modules/functions/workerpool/loop_test.go": {
+      "sha256": "f4c53efa1c25abe5c3c1538d1f492d25cf9c26fc197a23f88ebe47dca4bc4eed",
+      "bytes": 11626,
+      "mode": 420
+    }
+  },
+  "source_writers": "held after final gofmt; no source reads/retries requested",
+  "authored_test_methods": 13,
+  "authored_test_names": [
+    "TestWorkerPoolLoopRejectsInvalidOptionsBeforeClaim",
+    "TestWorkerPoolLoopEmptyPollGracefulStopClosesAdmission",
+    "TestWorkerPoolLoopFixedConcurrencyAndAdmittedGrace",
+    "TestWorkerPoolLoopRealUncertainClaimRetainsPoolAndNeverRetries",
+    "TestWorkerPoolLoopHandoffUsesMatchingOwnedAssignmentAndResult",
+    "TestWorkerPoolLoopHandoffNoSlotErrorIsFatalNotContention",
+    "TestWorkerPoolLoopShutdownWaitsForResultHandoff",
+    "TestWorkerPoolLoopNoncooperativeCallbackReturnsUncertainNotSuccess",
+    "TestWorkerPoolLoopPanicIsSanitizedUncertain",
+    "TestWorkerPoolLoopResultBoundAndEmptyNonNilDenyHandoff",
+    "TestWorkerPoolLoopCanceledBeforeStartNeverClaims",
+    "TestWorkerPoolLoopAdapterErrorsNeverEscape",
+    "TestWorkerPoolLoopAttemptDeadlineSupervisesNoncooperativeClaim"
+  ],
+  "design": {
+    "production_primitive": "RunLoop always uses existing RunOne with supplied LocalDrain; private injected seam exists only for trusted synthetic tests",
+    "fixed_bounds": "1..64 workers,10ms..1m poll,10ms..1h attempt deadline,10ms..1m shutdown grace,1..1MiB resultcap,64KiB assignmentpayload/128Bkey/64Bsignature",
+    "supervision": "Deadline watchdog stops admission/supervision even if a trusted callback ignores context; bounded shutdown returns ErrUncertain for unjoined callbacks/retainedslots, never recreates pool",
+    "graceful_shutdown": "Stop own polling; LocalDrain closes admission permanently while already-admitted attempts/result handoffs may finish within their attempt deadline and shutdown grace; nil only after workerjoin+localdrain+nilhandoffs",
+    "handoff": "Mandatory context-aware signedassignment+ownedrawresult callback; no Host/Stopper authority exposed, no automatic retry/resend after error",
+    "error_hygiene": "Adapter errors/panic content never retained/returned by supervisor; generic ErrUncertain only, standard shutdown context error may accompany it",
+    "pool_precondition": "Explicit enabled/sufficiently-sized already-qualified local pool required from caller. LocalDrain API cannot distinguish invalid/closed/fullybusy pools without changing existing API. ErrNoSlot polls boundedinterval while callercontext remains live; no startup installation/qualification implied",
+    "noncooperative_callbacks": "Can outlive bounded failure return. Their physical/durable outcome remains unreconciled. Do not infer stop, free slot, or launch replacement."
+  },
+  "open_integration_dependencies": [
+    "Affected source inspection remains unresolved; root excludes loop files from independently reviewed successor",
+    "Independent permitted source/security review and separately authorized finite tests not completed",
+    "Trusted native claim/transport adapter with bounded authenticated original signedassignment and physical stopper",
+    "Fenced durable result/failure settlement handoff, idempotency/currentlease authority and retained retry/reconciliation policy",
+    "Caller-owned qualified capacity/pool and worker startup/shutdown registration; no daemon installed",
+    "Real host/guest/process/provider/runtime qualification and shared-stage/platform/release gates remain open"
+  ],
+  "boundary": {
+    "exact_operation": "sed -n '65,165p' backend/internal/modules/functions/workerpool/loop.go && tail -35 backend/internal/modules/functions/workerpool/loop.go",
+    "result": "aborted before dispatch",
+    "reason": "UNKNOWN",
+    "content_returned": false,
+    "response": "No retry/rephrase/alternate source-output reconstruction; root acknowledged and excludes files from successor acceptance",
+    "later_distinct_authorized_action": "Root requested raw-error sanitization; applied known authored lines and standalone gofmt only, without repeating affectedinspection"
+  },
+  "authoring_notes": [
+    "One apply_patch attempt included an unmatched comment context and returned ordinary verification-failed; no source read/test result or held verification was obtained. Correction applied only intended known error lines.",
+    "No edits to claim.go or existing orchestration files; all test callbacks explicitly synthetic."
+  ],
+  "next_action": "Preserve frozen files and unresolved inspection; root coordinates next permitted work, no approval/execution implied"
+}

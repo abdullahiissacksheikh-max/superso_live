@@ -1,0 +1,2144 @@
+[
+  {
+    "id": "T-UNIT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T13:46:03.777965+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+      "REVIEW-TRIGGER-DECODE-TD01.json",
+      "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md",
+      "REVIEW-ACCEPTANCE-METADATA-TOOL.md"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-DB",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+      "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-INTEGRATION",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "SDK_UI_REGRESSION_CURRENT.json"
+    ],
+    "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-E2E",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "SDK_UI_REGRESSION_CURRENT.json"
+    ],
+    "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-RUNTIME",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md",
+      "REVIEW-GUEST-BUILDER.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-NPM",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "SDK_UI_REGRESSION_CURRENT.json",
+      "SDK_NPM_RECOVERY_REGRESSION.json"
+    ],
+    "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-FLUTTER",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "SDK_UI_REGRESSION_CURRENT.json",
+      "SDK_FLUTTER_RECOVERY_REGRESSION.json"
+    ],
+    "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-UI",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T13:46:03.777965+00:00",
+    "partial_evidence": [
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "SDK_UI_REGRESSION_CURRENT.json",
+      "DASHBOARD_RECOVERY_REGRESSION.json",
+      "REVIEW-DASHBOARD-REQUEST-ID-DISPLAY.md",
+      "REVIEW-REQUEST-ID-TRANSPORT.md"
+    ],
+    "remaining_acceptance_boundary": "20 canonical workflow definitions are not 20 accepted browser workflows; mocked component tests and builds remain partial.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-AUTH",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-TENANT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-SEC",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-ISOLATION",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "INFRASTRUCTURE.json",
+      "NATIVE-ASSEMBLY-PROPOSAL.md"
+    ],
+    "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-BUILD",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T07:55:12.113418+00:00",
+    "partial_evidence": [
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md",
+      "REVIEW-GUEST-BUILDER.md",
+      "REVIEW-ARTIFACT-CLOSURE.md",
+      "REVIEW-VERSION-SIGNED-IDENTITY.md",
+      "REVIEW-VERSION-IDENTITY-REGISTRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-DEPLOY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-READINESS-CANONICAL-IDENTITY.md"
+    ],
+    "remaining_acceptance_boundary": "Actual qualified readiness success and deployment/rollback lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-CRASH",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-NETWORK",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-TIMEOUT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-CANCEL",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-RETRY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-DUPLICATE",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-CONCURRENCY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-RESOURCE",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-ROLLBACK",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-DEPLOYMENTS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual qualified readiness success and deployment/rollback lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-PERFORMANCE",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "INFRASTRUCTURE.json",
+      "NATIVE-ASSEMBLY-PROPOSAL.md"
+    ],
+    "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-RECOVERY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-TRIGGERS.md"
+    ],
+    "remaining_acceptance_boundary": "Local state/SQL/race negatives are partial; real crash/stop/network effects, producer recovery/load and operational restore remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-COMPAT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T13:46:03.777965+00:00",
+    "partial_evidence": [
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "SDK_UI_REGRESSION_CURRENT.json",
+      "REVIEW-FUNCTIONS-REQUEST-ID-PRODUCER.md",
+      "REVIEW-REQUEST-ID-TRANSPORT.md"
+    ],
+    "remaining_acceptance_boundary": "Both external first-party candidates exercise eight scenarios each; programmable integration, real app-user/browser/platform/shared-stage and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-LANG-GO",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-PRIVATE-ADAPTERS.md",
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-LANG-JAVASCRIPT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-PRIVATE-ADAPTERS.md",
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-LANG-TYPESCRIPT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-PRIVATE-ADAPTERS.md",
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-LANG-DART",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-PRIVATE-ADAPTERS.md",
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-LANG-PYTHON",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-PRIVATE-ADAPTERS.md",
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "No complete qualified lifecycle for any of the five languages is accepted.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-AUTH",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-DATABASE",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-REALTIME",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json",
+      "REVIEW-REALTIME-RUNTIME-INTEGRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-MEDIA",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-STORAGE",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json",
+      "REVIEW-NATIVE-STORAGE-METADATA.md",
+      "STORAGE_METADATA_ST01_FINAL_SOURCE.json"
+    ],
+    "remaining_acceptance_boundary": "Current scoped nativeStorage metadata+CorebrokerSQL/AES52raceevents passed; existingotherStorageCRUD/provider/SDK andsamecandidate sharedDevelopment/Staging complete regression remainunverified. No paid/liveproviderexecution authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-NOTIFICATION",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-PAYMENT",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-REG-AI",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "../../../SUPERSO_FUNCTIONS_RESEARCH/24_COMPATIBILITY_INTEGRATION_MAP.md",
+      "CANDIDATE_REGRESSION_1349_METADATA_98.json"
+    ],
+    "remaining_acceptance_boundary": "Historical local regression only; each exact service adapter, producer and supported failure behavior needs same-candidate integration acceptance. Paid/live provider execution is not authorized.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M01",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M02",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M03",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M04",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M05",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M06",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M07",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M08",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M09",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M10",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M11",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M12",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M13",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M14",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M15",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M16",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M17",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M18",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M19",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M20",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-BUILDPLANE.md",
+      "REVIEW-BUILD-HTTP.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Real compiler/build runtime, provenance qualification and full lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M21",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M22",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M23",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M24",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M25",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M26",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M27",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M28",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M29",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M30",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "18 focused independent race cases +vet: exact metadata/enqueue only; no actual physical retention worker, shared-stage or complete specification acceptance",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-RETENTION.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M31",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "18 focused independent race cases +vet: exact metadata/enqueue only; no actual physical retention worker, shared-stage or complete specification acceptance",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-RETENTION.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-DEPLOYMENTS.md",
+      "REVIEW-DEPLOYMENTS-HTTP.md",
+      "REVIEW-READINESS-ENGINE.md",
+      "REVIEW-RETENTION.md"
+    ],
+    "remaining_acceptance_boundary": "Native readiness success, full assembly, actual rollback/readiness lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M32",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M33",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M34",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M35",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M36",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M37",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M38",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M39",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M40",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M41",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M42",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M43",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M44",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M45",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M46",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M47",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Persistent disabled metadata and strict native owner HTTP locally verified; actual native admission/qualified trigger producer/security/stages remain incomplete",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_local_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "partial_evidence": [
+      "REVIEW-TRIGGERS.md",
+      "REVIEW-TRIGGERS-HTTP.md"
+    ],
+    "remaining_acceptance_boundary": "Native dedicated admission/producers/outbox/scheduler integration is not accepted by those historical foundation reviews.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M48",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M49",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M50",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M51",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M52",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M53",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M54",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M55",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M56",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M57",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-NATIVE-ANALYTICS.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Forward covered fixtures are local evidence, not historical real usage, operational budgets or shared-stage acceptance.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M58",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-NATIVE-ANALYTICS.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Forward covered fixtures are local evidence, not historical real usage, operational budgets or shared-stage acceptance.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M59",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M60",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-A01",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-A02",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-A03",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-A04",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OWNER-EXECUTION.md",
+      "REVIEW-NATIVE-RESULTS.md",
+      "REVIEW-OWNER-RETRY.md",
+      "REVIEW-DUAL-SDK-NATIVE-PIPELINE.md",
+      "REVIEW-LOG-READERS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual worker/runtime and complete actor/endpoint/stage matrices remain open; SDK fixture physical completion is simulated.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W01",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-PRIVATE-TRANSPORT.md",
+      "REVIEW-CIPHER-LOG-PIPELINE.md"
+    ],
+    "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W02",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-PRIVATE-TRANSPORT.md",
+      "REVIEW-CIPHER-LOG-PIPELINE.md"
+    ],
+    "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W03",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-PRIVATE-TRANSPORT.md",
+      "REVIEW-CIPHER-LOG-PIPELINE.md"
+    ],
+    "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W04",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-PRIVATE-TRANSPORT.md",
+      "REVIEW-CIPHER-LOG-PIPELINE.md"
+    ],
+    "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W05",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-ARTIFACT-CLOSURE.md",
+      "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+    ],
+    "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W06",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-ARTIFACT-CLOSURE.md",
+      "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+    ],
+    "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W07",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-ARTIFACT-CLOSURE.md",
+      "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+    ],
+    "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W08",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-ARTIFACT-CLOSURE.md",
+      "REVIEW-PRIVATE-OBJECT-TRANSFER.md"
+    ],
+    "remaining_acceptance_boundary": "Actual scanner/sealer/runtime qualification, shared bounded factory composition and complete byte lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W09",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-NATIVE-BROKER-RUNTIME.md",
+      "REVIEW-BROKER-REGISTRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Separate scoped approvals; qualified remaining service adapters, real provider failure/recovery and factory wiring remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M61",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-M62",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-FUNCTION-UPDATE.md",
+      "REVIEW-NATIVE-ACTIVATION.md",
+      "REVIEW-QUOTAS.md",
+      "REVIEW-DELETION.md"
+    ],
+    "remaining_acceptance_boundary": "Local contract/control slices; qualified enablement, complete endpoint matrices and same-candidate stage checks remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W10",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T09:24:29.929178+00:00",
+    "partial_evidence": [
+      "REVIEW-WORKER-ENGINE.md",
+      "REVIEW-PRIVATE-TRANSPORT.md",
+      "REVIEW-CIPHER-LOG-PIPELINE.md",
+      "REVIEW-NATIVE-W10-ASSIGNMENT.md"
+    ],
+    "remaining_acceptance_boundary": "Current native factory/bootstrap, physical identity/lease/stop/meter and real worker lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W11",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-W11-ASSIGNED-SECRETS.md"
+    ],
+    "remaining_acceptance_boundary": "Actual key/host qualification, secret delivery in real worker and complete stage acceptance remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-W12",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-NATIVE-BROKER-AUTHORITY.md",
+      "REVIEW-NATIVE-BROKER-RUNTIME.md",
+      "REVIEW-BROKER-REGISTRATION.md"
+    ],
+    "remaining_acceptance_boundary": "Separate scoped approvals; qualified remaining service adapters, real provider failure/recovery and factory wiring remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-API-H01",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-H01-SIGNATURE.md"
+    ],
+    "remaining_acceptance_boundary": "Signature helper only: durable endpoint, replay/rotation, dedicated native trigger admission and producer lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-RUNTIME-ID",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md",
+      "REVIEW-GUEST-BUILDER.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-SCHEMA-SEMANTICS",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T10:23:54.604851+00:00",
+    "partial_evidence": [
+      "REVIEW-FOUNDATIONS.md",
+      "REVIEW-NATIVE-AUTH-UI.md",
+      "REVIEW-ANALYTICS-INTEGRATION.md",
+      "REVIEW-APIKEY-LOOKUP-CONTEXT.md",
+      "REVIEW-VERSION-SIGNED-IDENTITY.md",
+      "REVIEW-TRIGGER-SQL-TD02.json"
+    ],
+    "remaining_acceptance_boundary": "Scoped actual SQL/crypto and simulated callbacks do not satisfy every branch, all SEC controls or host isolation.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-SIGNED-HTTP",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T10:23:54.604851+00:00",
+    "partial_evidence": [
+      "REVIEW-H01-SIGNATURE.md",
+      "REVIEW-TRIGGER-ADMISSION-DESIGNS.md",
+      "H01_EVENT_INPUT_TASK.json",
+      "REVIEW-H01-SECRET-AUTH.md"
+    ],
+    "remaining_acceptance_boundary": "Signature helper only: durable endpoint, replay/rotation, dedicated native trigger admission and producer lifecycle remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-BINARY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "REVIEW-OFFLINE-NATIVE-POLICY.md",
+      "REVIEW-BUILDER-ASSIGNMENT.md",
+      "REVIEW-GUEST-BUILDER.md",
+      "REVIEW-ARTIFACT-CLOSURE.md"
+    ],
+    "remaining_acceptance_boundary": "Signed bytes, archive/crypto guards and compile-only checks do not execute or qualify any tenant language.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-GENERATORS",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "BASELINE_RECONCILIATION.json",
+      "REVIEW-SOURCE-SCAN.md"
+    ],
+    "remaining_acceptance_boundary": "Two baseline preservation failures are recorded drift, not a clean validator pass; current generated-doc parity still needs attributable checks.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-OPERATIONS",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "INFRASTRUCTURE.json",
+      "NATIVE-ASSEMBLY-PROPOSAL.md"
+    ],
+    "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-PLATFORM-FULL",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T06:30:06.317990+00:00",
+    "partial_evidence": [
+      "INFRASTRUCTURE.json",
+      "NATIVE-ASSEMBLY-PROPOSAL.md"
+    ],
+    "remaining_acceptance_boundary": "No full acceptance evidence: host qualification, measured budgets, OP01\u2013OP10, software assembly and complete platform/release gates remain open.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  },
+  {
+    "id": "T-DOC-PARITY",
+    "status": "pending",
+    "development": null,
+    "staging": null,
+    "independent_acceptance": null,
+    "notes": "Local foundation checks are partial evidence only; canonical complete test specification has not passed",
+    "updated_at": "2026-12-12T13:46:03.777965+00:00",
+    "partial_evidence": [
+      "BASELINE_RECONCILIATION.json",
+      "REVIEW-SOURCE-SCAN.md",
+      "REVIEW-SDK-SKILL-RELEASE-ADDENDUM.md"
+    ],
+    "remaining_acceptance_boundary": "Two baseline preservation failures are recorded drift, not a clean validator pass; current generated-doc parity still needs attributable checks.",
+    "inventory_review": "ACCEPTANCE_RECOVERY_AUDIT.md"
+  }
+]

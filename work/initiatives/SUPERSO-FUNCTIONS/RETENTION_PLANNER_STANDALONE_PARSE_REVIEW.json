@@ -1,0 +1,36 @@
+{
+  "timestamp": "2026-12-12T20:48:27.688267+00:00",
+  "scope": "Independent exact2-file standalone Go formatter/parser; NOT compiler, module, SQL, unit/runtime verification",
+  "argv": [
+    "/Users/abdullahi/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.25.13.darwin-arm64/bin/gofmt",
+    "-l",
+    "backend/internal/modules/functions/control/retention_plan.go",
+    "backend/internal/modules/functions/control/retention_plan_test.go"
+  ],
+  "environment_keys": [
+    "GOENV",
+    "HOME",
+    "LC_ALL",
+    "PATH",
+    "TZ",
+    "__CF_USER_TEXT_ENCODING"
+  ],
+  "HOME_unchanged": true,
+  "exit": 0,
+  "failure": null,
+  "stdout_bytes": 0,
+  "stderr_bytes": 0,
+  "source_before": {
+    "backend/internal/modules/functions/control/retention_plan.go": "78ff6c51e7beca449275fae70bdf93e1e6d412cd522f32c74da86925a53262c8",
+    "backend/internal/modules/functions/control/retention_plan_test.go": "91ccd0dfd3bfba8678f883d2fe265b5356dadd6090c5dba91be838968eb09f1a"
+  },
+  "source_after": {
+    "backend/internal/modules/functions/control/retention_plan.go": "78ff6c51e7beca449275fae70bdf93e1e6d412cd522f32c74da86925a53262c8",
+    "backend/internal/modules/functions/control/retention_plan_test.go": "91ccd0dfd3bfba8678f883d2fe265b5356dadd6090c5dba91be838968eb09f1a"
+  },
+  "source_stable": true,
+  "tool_sha256": "14206608512b602229be3d698dedb8ea9a3bf87628a0bc37423b461190eaec98",
+  "tool_stable": true,
+  "capture": ".run/functions/retention-plan-parser-review-796v5yav",
+  "syntax_format_pass": true
+}

@@ -1,0 +1,18 @@
+{
+  "reviewer": "/root",
+  "updated_at": "2026-12-12T12:30:56.182324+00:00",
+  "schema_proposal": "backend/internal/modules/functions/workerconfig/SCHEMA_PROPOSAL.md",
+  "proposal_sha256": "e31f09c888ae52de854b33ca3910886c09286d9b95d25290fa472e8d30f1c51b",
+  "result": "approved for metadata-only implementation",
+  "decisions": [
+    "Preserve pool-worker-plan/1 existing fields/types, fourDISABLED_CHECK_ONLYsentinels, zero slots/allflagsfalse",
+    "64KiB/depth4 bound, strict Unicode/exactkeys/duplicates, stdlibonly",
+    "Reject URLemptyquery/fragmentdelimiters,userinfo,encodedpaths,IPv6zones,invalidUnicodeDNS",
+    "Reject control/format/line/paragraphseparator pathcharacters; no referencefollow/normalization",
+    "Checked declaration holds no activation authority; copied output/diagnostics never echo privatepathreferences"
+  ],
+  "limitations": [
+    "No operational/host/Production configuration or activation approval",
+    "No held composition/assignment/sourceguard/Auth verification or imports"
+  ]
+}

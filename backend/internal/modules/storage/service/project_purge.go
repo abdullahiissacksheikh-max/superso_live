@@ -46,6 +46,11 @@ func (s *StorageServices) PurgeProjectObjects(ctx context.Context, projectID uui
 	if !ok {
 		return res, fmt.Errorf("storage: repository does not support project purge")
 	}
+	if s.MetadataDatabase() != nil {
+		if err := s.drainUploads(ctx, projectID); err != nil {
+			return res, err
+		}
+	}
 	providers := map[string]storageprovider.Provider{}
 	providerErr := map[string]error{}
 	after := uuid.Nil
@@ -94,8 +99,7 @@ type verifiedDestroyer interface {
 }
 
 // deleteVerified removes one object, requiring confirmation from the
-// provider. Providers without verified deletion fall back to Delete (which
-// for the current S3/local stubs returns "not implemented", i.e. fails safe).
+// provider. Other providers use their idempotent Delete contract.
 func deleteVerified(ctx context.Context, p storageprovider.Provider, f storagerepository.PurgeFile) error {
 	if v, ok := p.(verifiedDestroyer); ok {
 		return v.DestroyVerified(ctx, f.ProviderID, f.MimeType)

@@ -29,7 +29,7 @@ func (h *IdentityHandler) GetFields(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
-	fields, err := h.svc.GetFields(c.Context(), projectID, developerID)
+	fields, err := h.svc.GetFields(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -51,7 +51,7 @@ func (h *IdentityHandler) ReplaceFields(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
-	fields, err := h.svc.ReplaceFields(c.Context(), projectID, developerID, body.Fields)
+	fields, err := h.svc.ReplaceFields(c.UserContext(), projectID, developerID, body.Fields)
 	if errors.Is(err, service.ErrInvalidIdentityFields) {
 		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 	}
@@ -80,7 +80,7 @@ func (h *UserHandler) SetRole(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil || strings.TrimSpace(body.Role) == "" {
 		return response.Error(c, fiber.StatusBadRequest, "role is required")
 	}
-	u, err := h.svc.SetRole(c.Context(), projectID, developerID, userID, body.Role)
+	u, err := h.svc.SetRole(c.UserContext(), projectID, developerID, userID, body.Role)
 	if errors.Is(err, service.ErrInvalidIdentityFields) {
 		return response.Error(c, fiber.StatusUnprocessableEntity, err.Error())
 	}
@@ -109,7 +109,7 @@ func (h *UserHandler) UpdateMetadata(c *fiber.Ctx) error {
 	if err := c.BodyParser(&body); err != nil || body.Metadata == nil {
 		return response.Error(c, fiber.StatusBadRequest, "metadata is required")
 	}
-	u, err := h.svc.UpdateMetadata(c.Context(), projectID, developerID, userID, body.Metadata)
+	u, err := h.svc.UpdateMetadata(c.UserContext(), projectID, developerID, userID, body.Metadata)
 	if errors.Is(err, service.ErrInvalidMetadata) {
 		return response.Error(c, fiber.StatusUnprocessableEntity, "invalid profile metadata")
 	}
@@ -141,7 +141,7 @@ func (h *UserHandler) UpdateProfile(c *fiber.Ctx) error {
 	if err := d.Decode(&body); err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body: only full_name, username, email, phone, country and timezone can be edited")
 	}
-	u, err := h.svc.UpdateProfile(c.Context(), projectID, developerID, userID, &body)
+	u, err := h.svc.UpdateProfile(c.UserContext(), projectID, developerID, userID, &body)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

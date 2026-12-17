@@ -10,12 +10,12 @@ export const catalog = Object.freeze(Object.fromEntries(Object.entries({
 }).map(([path, keys]) => [path, Object.freeze(keys)])));
 export const provisioningTemplate = Object.freeze({
   version: 1, endpoint: 'https://app.infisical.com/api', organization: 'Personal Engineering Center',
-  project: 'Superso Live', projectId: 'OWNER_CONFIRMED_PROJECT_ID', environment: 'dev',
+  project: 'Superso Live', projectId: '87ce25b8-d9b0-44f9-b212-4fb14d11f9b4', environment: 'dev',
   identityId: 'OWNER_CREATED_DEVELOPMENT_MACHINE_IDENTITY_ID',
   tokenSource: 'INFISICAL_TOKEN', lifetimeSeconds: 900, maximumLifetimeSeconds: 3600,
   access: [{ path: '/test-accounts', keys: catalog['/test-accounts'], actions: ['read'] }],
   denied: ['production', 'prod', 'staging', 'writes', 'unrelated-projects', 'imports', 'personal-overrides'],
-  approvedBy: 'OWNER_APPROVAL_REFERENCE', expiresAt: 'OWNER_SET_ISO_TIMESTAMP',
+  approvedBy: 'owner-directive-2026-12-15', expiresAt: '2026-12-16T00:00:00.000Z',
 });
 export function policyError(code = 'IDENTITY_POLICY_DENIED') { const error = new Error(code); error.code = code; return error; }
 /** Production is forbidden independently of any caller supplied policy. */

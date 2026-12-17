@@ -1,0 +1,59 @@
+{
+  "id": "IMP10-EXTERNAL-FLUTTER-FIXTURE-ASSEMBLER",
+  "status": "approval",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval"
+  ],
+  "assigned_specialist": "result_delivery",
+  "ownership": [
+    ".run/functions/flutter-flow-helper-review-z4yv49gi/**",
+    "NEW EXTERNAL_FLUTTER_FIXTURE_ASSEMBLER_TASK.json",
+    "NEW EXTERNAL_FLUTTER_FIXTURE_ASSEMBLER_EVIDENCE.json"
+  ],
+  "scope": "Distinct inert Flutter-only assembler+syntheticfixture source+fixedmanifest/executionproposal; no execution or actualarchive/materialization",
+  "restrictions": [
+    "No helper/synthetic tests untilrootreviewrelease",
+    "No actualarchive extraction/App imports/stagecopy",
+    "No Flutter/Dart/pub/analyzer/compiler/network/runtime",
+    "No acceptedprepare/SDK/frozenruns/globalcache edits or follows"
+  ],
+  "inputs": "Exactb3c11source archive +2appDartfiles+1widgettest; READMEexcluded",
+  "dependencies": "ExactSDK34packageconfig metadata; separatelyapprovedownedtool/publiccache mappings, no guessedroots/pubgraph",
+  "run": ".run/functions/flutter-flow-helper-review-z4yv49gi",
+  "checkpoint": ".run/functions/flutter-flow-helper-review-z4yv49gi/checkpoint-before-FF01.json",
+  "next": "Frozen proposal-only checkpoint; exact helper-tail/CLI review UNKNOWN held; no defaultplan/staging or direct-import workaround",
+  "source_freeze": ".run/functions/flutter-flow-helper-review-z4yv49gi/frozen-source.json",
+  "evidence": "EXTERNAL_FLUTTER_FIXTURE_ASSEMBLER_EVIDENCE.json",
+  "authored_synthetic_methods": 29,
+  "execution": "Historical root 30 pure methods PASS on17f3 before boundary; current consumer pin only not executed",
+  "review_findings": [
+    {
+      "id": "FA01",
+      "status": "authorcorrectionfrozenpendingindependentreview"
+    },
+    {
+      "id": "FA02",
+      "status": "authorcorrectionfrozenpendingindependentreview"
+    }
+  ],
+  "FA03": "Authorcorrectionfrozenpendingrootunchangedtests; notselfapproved",
+  "default_plan": "NOT_LAUNCHED; old identity lookup and new helper-tail read aborted before dispatch; no recovery",
+  "FF03_binding": {
+    "helper_logic_byte_identical_after_pin_normalization": true,
+    "only_source_change": "MANIFEST_SHA literal",
+    "manifest_delta": "3 consumer metadata entries (main unchanged) and consumer provenance only",
+    "historical_root_review": "Root reported 30 pure methods PASS for source17f3 exact prior binding before lookup boundary; not rerun/retrieved",
+    "default_plan": "NOT_LAUNCHED; lookup boundary preserved, no retrieval/retry; separate new release required",
+    "tests_executed_here": false
+  },
+  "proposal": ".run/functions/flutter-flow-helper-review-z4yv49gi/FF03_DEFAULT_PLAN_PROPOSAL.md",
+  "acceptance": "Plan execution blocked on unresolved CLI review; FF03 App separate static review remains possible"
+}

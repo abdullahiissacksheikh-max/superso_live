@@ -1,0 +1,13 @@
+# Request-ID transport independent review
+
+2026-12-12 — qa_recovery. **Scoped frontend transport review passed; no findings.** [Evidence](REVIEW-REQUEST-ID-TRANSPORT.json) records all three frozen author hashes, the reviewer fixture and outputs. Author hashes matched before/after; the six dashboard closure hashes also still match. No author source was edited.
+
+ApiError gains optional diagnostic metadata without changing required constructor arguments or existing message/code/status. Recognized error envelopes preserve only a valid own `error.details.request_id` or an actually visible response header. Conflicting valid sources omit rather than guess; malformed/absent sources may use the sole valid response source. No outgoing request config, token, audit/operation/URL ID, top-level body field or client-generated substitute is consulted. Unknown envelopes and ordinary/network/timeout/cancel errors keep their original identity.
+
+IDs require valid UTF-16/UTF-8, nonempty/non-whitespace-only text, at most128 UTF-8 bytes, and no Cc/Cf/Zl/Zp characters. Accepted text is not truncated, trimmed or normalized. It remains an opaque diagnostic label, not proof of backend UUID generation or authority. Arbitrary details are not copied into ApiError.
+
+Independent execution passed **12 author plus five reviewer in-memory tests**, zero failures/skips/cancellations, and app TypeScript exit0 with owned build-info output. Reviewer cases cover inherited property rejection, valid header fallback from ignored inherited data, normalization-equivalent but byte-different source conflict, mixed-width exact byte boundaries and ambiguous plain-map/array headers. The direct interceptor seam is explicitly component-only because Axios otherwise normalizes headers first. Existing tests cover authentication/session events, recognized validation/string errors, legacy constructors and transport compatibility.
+
+Original Axios-header-normalization fixture failures remain historical fixture corrections, not reproduced product defects. The named REQUEST_ID_TRANSPORT_EVIDENCE.json was a root assumption corrected during review; actual evidence is the task/findings, frozen manifest and saved test/TypeScript logs. No replacement author register or broad recovery was created.
+
+This slice does not create a backend request ID, expose it through CORS or render it in Functions UI. Root’s separately active opt-in UUID/NoStore/CORS implementation needs its own freeze/review. Actual browser/shared-stage/runtime and complete request-ID workflow gates remain open. No browser, HTTP/network, dependency install, SDK edit or held oracle/worker-config verification was used.

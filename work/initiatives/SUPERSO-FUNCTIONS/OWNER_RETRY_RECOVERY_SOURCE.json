@@ -1,0 +1,17 @@
+{
+  "scope": "independent M38 and root registration/shared typed-nil guard correction",
+  "source_sha256": {
+    "backend/internal/modules/functions/execution/owner_retry.go": "3944dcbca51aa9041ad379549b24b01cab5e132cd7324ec0c2b5675b402e0d20",
+    "backend/internal/modules/functions/execution/owner_retry_test.go": "be2dd6d4f5e9e1b22434b1b3a9290977759d4d934303afc6cf02cb5761fdf811",
+    "backend/internal/modules/functions/execution/admission.go": "c22e0ab9d03434784a347e353958134c3b3434177cfb7df8b24463afa356d770",
+    "backend/internal/modules/functions/control/owner_retry_http.go": "5329a1e3533c432d16c4e0d51e96560812d342ab44c758ad44b0fd5a4f22a733",
+    "backend/internal/modules/functions/control/owner_retry_http_test.go": "5ddce6bcaea8aacebc4b91147c6e45c2e4d04327fb5eac100c4f4daf584ceb61",
+    "backend/internal/modules/functions/execution/store.go": "efe67d0d86e0bec4f4ee1c565956d852ed2c4535b3251c1645484de594e31ecf",
+    "backend/internal/modules/functions/control/http.go": "89a3463fd51e5a71ebfb36a0d515b7583030761397fb075616dc522961d6de24",
+    "backend/internal/modules/functions/execution/owner_retry_recovery_review_test.go": "1b68ca32a8e38047f7e298a672244547f5619b14172ea8705e388d8ca78e4bcb",
+    "backend/internal/modules/functions/control/owner_retry_recovery_review_test.go": "c0ed78563ebeec3dc08ee6b816c916be78a3bda7d80f58dca142fe2b5a3ee5d0"
+  },
+  "author_baseline": "execution/OWNER_RETRY_EVIDENCE.json",
+  "expected_delta": "root-owned admission.go legacy Inputs guard + store.go shared Authority guard",
+  "excluded_transient_run": ".run/functions/owner-retry-independent-corrected.jsonl"
+}

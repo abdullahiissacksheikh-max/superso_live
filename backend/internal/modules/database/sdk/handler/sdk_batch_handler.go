@@ -90,10 +90,13 @@ func (h *SDKBatchHandler) Bulk(c *fiber.Ctx) error {
 			fmt.Sprintf("bulk cannot exceed %d documents", maxBatchOperations))
 	}
 
+	if err := sdkCollectionGuard(c, h.svcs, req.Collection); err != nil {
+		return sdkDBError(c, err)
+	}
 	// One rule check for the collection; with an ownership rule (owner_field)
 	// every document is also checked with its own data (ARCH-08).
-	_ = h.svcs.Rules.EnsureDefault(c.Context(), projectID, req.Collection, "system:write-init")
-	if e, eerr := h.svcs.Rules.Expr(c.Context(), projectID, req.Collection, "create"); eerr != nil || !e.UsesOwnership() {
+	_ = h.svcs.Rules.EnsureDefault(c.UserContext(), projectID, req.Collection, "system:write-init")
+	if e, eerr := h.svcs.Rules.Expr(c.UserContext(), projectID, req.Collection, "create"); eerr != nil || !e.UsesOwnership() {
 		if ok, err := checkRule(c, h.svcs, req.Collection, "create"); !ok {
 			return err
 		}
@@ -122,7 +125,7 @@ func (h *SDKBatchHandler) Bulk(c *fiber.Ctx) error {
 			result.Errors = append(result.Errors, fmt.Sprintf("doc[%d] %s: denied by security rules", i, item.DocID))
 			continue
 		}
-		_, err := h.svcs.Document.Create(c.Context(), projectID, req.Collection, item.DocID, item.Data, userID)
+		_, err := dbSvc.CreateExternalDocument(c.UserContext(), h.svcs.Document, projectID, req.Collection, item.DocID, item.Data, userID)
 		if err != nil {
 			result.Failed++
 			result.Errors = append(result.Errors,
@@ -167,11 +170,16 @@ func executeBatchOp(
 		return nil
 	}
 
+	if err := sdkCollectionGuard(c, svcs, op.Collection); err != nil {
+		result.Failed++
+		result.Errors = append(result.Errors, fmt.Sprintf("op[%d]: collection unavailable", i))
+		return nil
+	}
 	// Self-heals a collection that was registered without ever receiving its
 	// own db_rules row. No-op once a collection has any rule row of its own.
 	// ARCH-03 (review R4): only a create provisions, as in checkRule.
 	if ruleOp == "create" {
-		_ = svcs.Rules.EnsureDefault(c.Context(), projectID, op.Collection, "system:write-init")
+		_ = svcs.Rules.EnsureDefault(c.UserContext(), projectID, op.Collection, "system:write-init")
 	}
 
 	var allowed bool
@@ -206,13 +214,13 @@ func executeBatchOp(
 		if op.Data == nil {
 			op.Data = map[string]interface{}{}
 		}
-		_, opErr = svcs.Document.Create(c.Context(), projectID, op.Collection, op.DocID, op.Data, userID)
+		_, opErr = dbSvc.CreateExternalDocument(c.UserContext(), svcs.Document, projectID, op.Collection, op.DocID, op.Data, userID)
 	case "update":
-		_, opErr = svcs.Document.Update(c.Context(), projectID, op.Collection, op.DocID, op.Data, userID)
+		_, opErr = svcs.Document.Update(c.UserContext(), projectID, op.Collection, op.DocID, op.Data, userID)
 	case "patch":
-		_, opErr = svcs.Document.Patch(c.Context(), projectID, op.Collection, op.DocID, op.Data, userID)
+		_, opErr = svcs.Document.Patch(c.UserContext(), projectID, op.Collection, op.DocID, op.Data, userID)
 	case "delete":
-		opErr = svcs.Document.Delete(c.Context(), projectID, op.Collection, op.DocID, userID)
+		opErr = svcs.Document.Delete(c.UserContext(), projectID, op.Collection, op.DocID, userID)
 	}
 
 	if opErr != nil {

@@ -1,0 +1,42 @@
+{
+  "id": "IMP11-FLUTTER-CURRENT-SOURCE-PRIVATE-ARCHIVE",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:10:36.229446+00:00",
+      "decision": "Independent60source/current/copy/after and67runledger hashes/modes/ordinaryUSTARmemberhash/identity/profiledwriter review passed; noextraction/Dartstartup"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:10:36.229446+00:00",
+      "decision": "BoundedcurrentFlutterSOURCEartifact accepted; analyzer/ninecase/clientplatform/serverDart/sharedstage/registry gatesremainopen"
+    }
+  ],
+  "scope": "Exact60sourcefile privatearchive under reviewedOSnetworkdenyprofile, no toolstartup or archivevalidation",
+  "ownership": [
+    "NEW .run/functions/flutter-current-source-* outputs",
+    "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_CANDIDATE_TASK.json",
+    "NEW work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_CANDIDATE_EVIDENCE.json"
+  ],
+  "acceptance": [
+    "Nofollow60file currentplanallowlist before/copied/after stable; extra/missingstop",
+    "BoundedstdlibUSTARgzip writer child under exactprofile, HOME unchanged",
+    "Full source/tool/writer/config/member/archive ledgers thenindependentartifactreview"
+  ],
+  "restrictions": "No SDKsource/version/lock edit, noFlutter/Dart/cache/dependency/pub/analysis/test/app/platform/API/browser/heldwork; stopbeforearchivevalidator/extraction/consumerstaging",
+  "run": ".run/functions/flutter-current-source-90w95cth",
+  "evidence": {
+    "path": "work/initiatives/SUPERSO-FUNCTIONS/FLUTTER_CURRENT_SOURCE_CANDIDATE_EVIDENCE.json",
+    "sha256": "ac0001be0f8433d4be1fc67d4ef71c4752c06b483604dcabdaa4ab7eb8c67c4e",
+    "frozen_artifacts_sha256": "39320b4bbac15f4dd8ee110d58491322fe4806c4173d202bf5f98f32fddf9f80",
+    "archive_sha256": "b3c11fb0eb61f6dda5e25d2db6ce1c2243ea9f870d56dacd513f8659833ebe0e"
+  },
+  "next_action": "Qualifytool/cache/startup/IPC for permittedclientanalysis/nineFunctions mocks; sourcearchive aloneisnotcompiledSDK",
+  "independent_reviewer": "root",
+  "independent_review": "REVIEW-FLUTTER-CURRENT-SOURCE-CANDIDATE.json",
+  "updated_at": "2026-12-12T16:10:36.229446+00:00"
+}

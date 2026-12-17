@@ -30,7 +30,7 @@ func (h *NotificationPolicyHandler) ListNotificationPolicies(c *fiber.Ctx) error
 		return response.Error(c, fiber.StatusBadRequest, "invalid project id")
 	}
 
-	policies, err := h.svc.ListAll(c.Context(), projectID, developerID)
+	policies, err := h.svc.ListAll(c.UserContext(), projectID, developerID)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -52,7 +52,7 @@ func (h *NotificationPolicyHandler) GetNotificationPolicy(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "event type is required")
 	}
 
-	p, err := h.svc.GetByEvent(c.Context(), projectID, developerID, eventType)
+	p, err := h.svc.GetByEvent(c.UserContext(), projectID, developerID, eventType)
 	if err != nil {
 		return mapAuthError(c, err)
 	}
@@ -80,7 +80,7 @@ func (h *NotificationPolicyHandler) UpdateNotificationPolicy(c *fiber.Ctx) error
 	}
 	req.EventType = eventType // enforce from URL param
 
-	updated, err := h.svc.Update(c.Context(), projectID, developerID, &req)
+	updated, err := h.svc.Update(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return mapAuthError(c, err)
 	}

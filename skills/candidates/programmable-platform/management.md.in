@@ -1,0 +1,38 @@
+# Provisioning a disposable project with the candidate SDK
+
+Use this reference in the trusted engineering tool for the exact package identified in `candidate-input.json`. The application continues to use the runtime skill and two runtime settings, `SUPERSO_BASE_URL` and `SUPERSO_API_KEY`. Keep management code and credentials out of the application's import graph, environment and build. The candidate fixture operator supplies the matching dashboard origin, API base ending in `/v1`, project ID and scoped credential handoff. Keep your integration on the assigned disposable project.
+
+## Obtain scoped authorization
+
+Import the management entrypoint shown in the companion [trusted-tool example](management-example.ext). That file exports local workflow helpers. The methods on the client returned by `createManagementTool` are SDK methods. Pass an in-memory credential provider that returns the granted project ID, access token and expiry. Have the trusted runner inject or retrieve the grant from its approved credential store. Verify the target project and origin before using it. A runtime API key, user JWT or app-admin role does not confer management authority.
+
+For device login, use `authorization.start` with the least requested scopes, a client label and an S256 PKCE challenge derived from a locally generated cryptographically random verifier. Present the user code only to the operator on the approved verification page for the same environment. Retain the verifier and device code in the trusted tool. Respect the returned polling interval and expiry when completing the device exchange through `authorization.complete`. On denial or expiry stop and obtain a new approved grant. For CI, use only the assigned project principal and scoped secret. The JS client supports the client-credentials grant through `authorization.complete`; Dart exposes `authorization.clientCredentials`. Keep device codes, receipts, credentials and raw authorization responses out of logs and generated application files.
+
+## Prepare desired state
+
+1. Discover the project with `configuration.discover`, then call `configuration.pull`. Preserve the returned schema, project ID, base URL and baseline, including its opaque string revision. Check the [configuration schema](infrastructure-v1.schema.json) locally, then use Core validation for context-dependent checks. Store only reviewed, nonsecret desired configuration in version control.
+2. Add the minimum resources required. On a new disposable project the fragment below illustrates collection and live rule declarations. Merge entries into the corresponding arrays of the pulled configuration. Where an entry already exists, inspect it by its canonical identity, compare both draft and live state, and review any replacement. Do not append a duplicate or replace an unrelated entry. Collection references of the form `ref:<path>` resolve dependencies inside a plan.
+
+```json
+{
+  "collections": [{"path": "private_items"}],
+  "rules": [{
+    "scope": "ref:private_items",
+    "rules": {"read": "owner", "write": "auth", "list": false, "create": "auth", "update": "owner", "delete": "owner"},
+    "deploy": true
+  }]
+}
+```
+
+3. To provision an index, supply its collection ID or in-plan collection reference, name, supported index type and typed fields, with `asc` or `desc` when ordering applies. On the test project a single-field numeric index may use `{"collection_id":"ref:private_items","name":"rank_index","index_type":"single_field","fields":[{"field":"rank","type":"number","order":"asc"}]}`. Keep TTL paused during setup; enabling deletion requires its own authorized plan. A definition alone does not establish physical readiness.
+4. Use `policies.get` for a known policy. Review its explicit expression, effective default and revision before changing it. For role-driven access, protect the role-source collection from app writes before referencing it. For service enforcement changes, collect representative runtime evidence, including denied cases. Review `security.enforcement` and `security.wouldDeny` through the trusted client. An empty counter is insufficient coverage.
+5. Use the local example's `prepareConfiguration` helper to validate your desired object and request a plan against the saved baseline. Validation and planning do not deploy rules or apply a plan. Save the plan ID, project, base revision, digest, expiry and sanitized impact for review. After a revision conflict, pull and review the new state and prepare a new plan. Keep omitted remote resources. Require an explicit deletion declaration and separate impact review for destructive changes.
+
+## Apply and verify
+
+1. Show the owner the exact commands and impact, including any live rule deployment, enforcement weakening, role-source change or destructive operation. Open the plan with the example's `ownerConfirmationPath` on the assigned dashboard. Only the authorized owner confirms the plan. An agent may poll `readOwnerApproval`; a pending approval means stop before apply.
+2. After the apply decision, use `applyConfirmedPlan` with the matching unexpired approval. Generate a UUID for this operation's idempotency key and reuse that UUID after an uncertain response. The helper sends the approved base revision as the quoted precondition. Record the operation ID. Use `observeOperation` with a bounded timeout. On failure inspect the recorded operation and residual resources. A cleanup-only recovery plan needs fresh approval. Never replay the original mutation as automatic cleanup.
+3. Verify desired state independently. Bind the actual rules, active and draft revisions, policy expression, collection identity and index definition to the approved intent. For physical indexes use `database.indexes.status`, check `state` and `physical_verified` (typed Dart getter `physicalVerified`), then run the intended query. Use `configuration.verify` when you have the expected configuration digest; the plan digest identifies the approved commands and cannot substitute for that value. Verifying a newly pulled digest by itself establishes current consistency only.
+4. Exercise normal application SDK behavior with the intended users and public configuration. For the example, create a document as its owner, check the owner can read it and that another user and a guest cannot, and check listing follows the explicit deny. Check role and policy effects after a plan and reset, cross-project isolation, and dashboard state. Record actual outcomes and manual approvals without credentials. Report blocked or untested requirements explicitly.
+
+The examples in this preview cover the trusted management workflow. Follow the runtime skill for application authentication, document APIs, media, storage, notifications, AI and payments. Leave unreleased or provider-dependent behavior out of completion claims.

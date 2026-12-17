@@ -1,5 +1,8 @@
 # superso_flutter_sdk
 
+**Unpublished 0.8.0 candidate.** Test with the paired local archive and matching backend. The installation instructions below target the published runtime until release. See CHANGELOG.md for Media request changes, Functions and resumable uploads.
+
+
 Official Flutter SDK for **Superso Core** — a unified backend platform providing
 Auth, Database, Storage, Realtime, Media, Notifications, Payments, and AI behind
 a single strongly-typed client.
@@ -669,3 +672,50 @@ flutter test
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Functions candidate (unreleased)
+
+The local candidate uses the existing authenticated shared client and exposes exactly five application methods: `invoke`, `invokeAsync`, `getExecution`, `getResult`, and `cancelExecution`. No owner management, logs, secrets or worker APIs are exposed. Invocation and cancellation require exact `functions:invoke` plus legacy write permission; metadata and results require `functions:read-execution` plus legacy read. Function policy, tenant ancestry and application subject checks remain enforced by the server.
+
+```dart
+final response = await superso.functions.invoke<Map<String, Object?>>(
+  functionId, {'name': 'Ada'}, idempotencyKey: requestUuid,
+  decoder: (value) => Map<String, Object?>.from(value as Map));
+if (response.data case CompletedInvocation<Map<String, Object?>>(result: final result)) {
+  if (result case FunctionSuccess<Map<String, Object?>>(output: final output)) {
+    // Use output. A failure remains FunctionFailure data, not an HTTP exception.
+  }
+}
+final accepted = await superso.functions.invokeAsync(functionId, null,
+  idempotencyKey: anotherRequestUuid);
+await superso.functions.getExecution(accepted.data.execution.id);
+await superso.functions.cancelExecution(accepted.data.execution.id,
+  reason: 'user canceled', idempotencyKey: cancelRequestUuid);
+```
+
+`invoke<T>` and `getResult<T>` require an explicit output decoder; use `<Object?>` with `(value) => value` for raw JSON. A decoder is not run for failure results. A successful output can be null; a missing output is invalid. Pending results throw shared errors (409 `RESULT_NOT_READY`), expired results return 410 `RESULT_EXPIRED`. Inspect `SupersoError.status` and `backendCode`. `RequestOptions.cancelToken` cancels the client wait; use `cancelExecution` for explicit server cancellation. Mutations disable automatic retries even if a custom retry policy enables POST. Retry uncertain transport outcomes only with the original UUID idempotency key and input.
+
+Configure `https://api.superso.live/v1` or an authorized nonproduction URL without adding another `/v1` to module paths. Keep owner credentials out of mobile/web applications. These are candidate methods pending live stage acceptance and coordinated publication, not an assertion about current registry packages or qualified server languages.
+
+## UNRELEASED: infrastructure management from trusted Dart tooling
+
+**Source-only candidate documentation.** Published `superso_flutter_sdk: 0.7.0` does not provide the management library below. No next release version is assigned here. Use only the reviewed local candidate and matching candidate Core/dashboard; do not assume these methods are available from pub.dev yet.
+
+Application configuration remains the ordinary `Superso` client with `SUPERSO_BASE_URL` and `SUPERSO_API_KEY`. Trusted developer tooling separately imports `package:superso_flutter_sdk/superso_management.dart`, with an explicit project and caller-supplied `ManagementCredentialProvider` for authorized short-lived project-bound management credentials. App keys/users/admin roles/trusted runtime keys do not implicitly grant infrastructure authority. Never put management credentials or this tooling into a distributed Flutter/mobile/web/desktop application, generated configuration or logs. Web management transport rejects; IO availability is not proof of authorization or protection against embedding secrets. Core enforces authority.
+
+The [source-only Dart tool helpers](example/tool/management.dart) are separate from the existing Flutter widget example and perform no network request when imported. They are local examples, not additional SDK APIs. Use the existing Flutter SDK/toolchain to resolve this package for trusted Dart tools.
+
+1. Obtain authorized developer access using official `authorization.start` / `authorization.complete` and separate existing owner confirmation, or a separately authorized supported CI grant. Pass a credential provider; the example supplies no default credential or owner-session fallback.
+2. Pull infrastructure, preserve its baseline and exported `base_url`, edit desired state and explicitly prepare. `prepareConfiguration` validates then plans using the original baseline; it does not deploy or silently rebase dashboard changes. `observed` metadata is read-only observation, not authority.
+3. Inspect plan ID/digest/commands/impact and open `ownerConfirmationPath` on the matching candidate dashboard. `readOwnerApproval` only reads the separate owner's decision. `configuration.approve` can redeem an already confirmed receipt, never manufacture owner consent.
+4. Make a separate apply decision. `applyConfirmedPlan` requires matching live approval and a **caller-retained UUID**. Core checks project CAS and plan/approval identity. An uncertain response must not cause a new UUID, implicit retry or replacement plan; inspect the same durable operation where known. A transport failure is not proof that no work was queued.
+5. Observe explicitly with bounded reads. HTTP acceptance and physical `staged`/`activated` phases are not success. Inspect final state, phase, steps/residuals, index `physicalVerified` and unique `constraintEnforced`. Unknown states remain observations, not success. Cancellation is best effort and does not undo work.
+6. Prepare cleanup with `prepareCleanup` only after inspecting a failed/recovery operation. It sends only current `base_revision` plus `recovery_operation_id`, requires fresh owner approval and separate apply, and never replays original commands. Cancelled catalogue definitions may remain reserved until a separately approved deletion/rebuild.
+
+For collection restoration, use **two separately approved plans** when indexes are involved: restore-only first, observe success, then pull a fresh baseline and prepare the index plan. Restore initializes deny-live rules, not application access; later access requires explicit rule deployment. Index changes for the restored collection/descendants cannot share its restore plan (`COLLECTION_RESTORE_REQUIRES_SEPARATE_PLAN`). Helpers never chain approval/apply automatically.
+
+`readFilteredAudit` uses official `audit.list` filters: RFC3339 `from`/`to`, half-open `[from,to)` interval no longer than 30 days, exact actor UUID, and exact canonical command `resource` route (for example `/database/indexes`), not a collection label, generated resource-ID search or prefix. Keep filters and limit unchanged with a cursor. Counts/audit/convergence are not runtime or authorization proof. This example demonstrates no provider access, Production operation, published artifact or live application acceptance.
+
+## Signed Media membership in 0.8.0
+
+Use `media.listE2EEKeys` to obtain the latest key and optional `membership` proof. Pin the raw 32-byte Ed25519 issuer through an independent trusted channel. Pass the listed row, issuer and expected project, session, participant and epoch to `verifyMediaMembership`. Supply the expected values from trusted application state. Reject an absent, expired or mismatched proof when signed membership is required. Refresh the listing before the 30-second lifetime expires and require a fresh proof on membership changes. Keep clocks synchronized. Bind device identity and key possession separately and rotate frame keys when the participant set changes.

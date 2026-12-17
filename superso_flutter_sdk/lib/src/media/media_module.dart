@@ -198,6 +198,8 @@ class MediaSessionsModule {
     String? expiresAt,
     Map<String, dynamic>? metadata,
     String? hostUserId,
+    List<String>? inviteSubjects,
+    int? callRingDeadlineSec,
   }) {
     if (title.trim().isEmpty) {
       throw const ValidationError('Superso: a session title is required.');
@@ -228,6 +230,9 @@ class MediaSessionsModule {
           if (expiresAt != null) 'expires_at': expiresAt,
           if (metadata != null) 'metadata': metadata,
           if (hostUserId != null) 'host_user_id': hostUserId,
+          if (inviteSubjects != null) 'invite_subjects': inviteSubjects,
+          if (callRingDeadlineSec != null)
+            'call_ring_deadline_sec': callRingDeadlineSec,
         },
         decoder: _session,
       ),
@@ -523,6 +528,261 @@ class MediaSessionsModule {
       ),
     );
   }
+
+  // ── F08 Placement ───────────────────────────────────────────────────────
+
+  /// `GET /media/sessions/:sessionId/placement` (R) — current node placement.
+  Future<ApiResponse<SessionPlacement>> getPlacement(String sessionId) {
+    return withMediaErrors(
+      () => _client.get<SessionPlacement>(
+        _sessionPath(sessionId, '/placement'),
+        decoder: (data) => SessionPlacement.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  // ── F09 Consent ─────────────────────────────────────────────────────────
+
+  /// `PUT /media/sessions/:sessionId/consent` (W) — set recording consent.
+  Future<ApiResponse<RecordingConsent>> setConsent(
+    String sessionId,
+    Map<String, dynamic> body,
+  ) {
+    return withMediaErrors(
+      () => _client.put<RecordingConsent>(
+        _sessionPath(sessionId, '/consent'),
+        body: body,
+        options: _asParticipant(_tokens.forSession(sessionId)),
+        decoder: (data) => RecordingConsent.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/consent` (R) — get recording consent.
+  Future<ApiResponse<RecordingConsent>> getConsent(String sessionId, {String? participantId}) {
+    return withMediaErrors(
+      () => _client.get<RecordingConsent>(
+        _sessionPath(sessionId, '/consent'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (participantId != null) 'participant_id': participantId},
+        ),
+        decoder: (data) => RecordingConsent.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  // ── F09 Jobs ────────────────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/jobs` (W) — create a processing job.
+  /// Individual exports need a trusted source_ref containing capture_id and participant_id.
+  Future<ApiResponse<ProcessingJob>> createJob(
+    String sessionId,
+    Map<String, dynamic> body,
+  ) {
+    return withMediaErrors(
+      () => _client.post<ProcessingJob>(
+        _sessionPath(sessionId, '/jobs'),
+        body: body,
+        decoder: (data) => ProcessingJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/jobs` (R) — list processing jobs.
+  Future<ApiResponse<List<ProcessingJob>>> listJobs(String sessionId) {
+    return withMediaErrors(
+      () => _client.get<List<ProcessingJob>>(
+        _sessionPath(sessionId, '/jobs'),
+        decoder: (data) =>
+            _jsonList(_json(data)['jobs']).map(ProcessingJob.fromJson).toList(),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/jobs/:jobId` (R) — get a job by id.
+  Future<ApiResponse<ProcessingJob>> getJob(String sessionId, String jobId) {
+    return withMediaErrors(
+      () => _client.get<ProcessingJob>(
+        _sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}'),
+        decoder: (data) => ProcessingJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `POST /media/sessions/:sessionId/jobs/:jobId/cancel` (W) — cancel a job.
+  Future<ApiResponse<ProcessingJob>> cancelJob(
+      String sessionId, String jobId) {
+    return withMediaErrors(
+      () => _client.post<ProcessingJob>(
+        _sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}/cancel'),
+        body: <String, dynamic>{},
+        decoder: (data) => ProcessingJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `DELETE /media/sessions/:sessionId/jobs/:jobId` (D) — tombstone a job.
+  Future<ApiResponse<void>> deleteJob(String sessionId, String jobId) {
+    return withMediaErrors(
+      () => _client.delete<void>(
+        _sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}'),
+      ),
+    );
+  }
+
+  // ── Server-side recording ──────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/recording/start` (W, host or trusted
+  /// server) — captures participants who each granted consent.
+  Future<ApiResponse<void>> startRecording(String sessionId, {String? breakoutRoomId}) {
+    return withMediaErrors(
+      () => _client.post<void>(
+        _sessionPath(sessionId, '/recording/start'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        body: <String, dynamic>{},
+      ),
+    );
+  }
+  /// Pauses recording for the session or selected breakout room.
+  Future<ApiResponse<void>> pauseRecording(String sessionId, {String? breakoutRoomId}) {
+    return withMediaErrors(
+      () => _client.post<void>(
+        _sessionPath(sessionId, '/recording/pause'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        body: <String, dynamic>{},
+      ),
+    );
+  }
+  /// Resumes recording for the session or selected breakout room.
+  Future<ApiResponse<void>> resumeRecording(String sessionId, {String? breakoutRoomId}) {
+    return withMediaErrors(
+      () => _client.post<void>(
+        _sessionPath(sessionId, '/recording/resume'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        body: <String, dynamic>{},
+      ),
+    );
+  }
+
+  /// `POST /media/sessions/:sessionId/recording/stop` (W, host or trusted
+  /// server) — returns the job that composites the recording.
+  Future<ApiResponse<ProcessingJob>> stopRecording(String sessionId, {String? breakoutRoomId}) {
+    return withMediaErrors(
+      () => _client.post<ProcessingJob>(
+        _sessionPath(sessionId, '/recording/stop'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        body: <String, dynamic>{},
+        decoder: (data) => ProcessingJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/recording` (R) — whether the session is
+  /// being recorded.
+  Future<ApiResponse<bool>> recordingStatus(String sessionId, {String? breakoutRoomId}) {
+    return withMediaErrors(
+      () => _client.get<bool>(
+        _sessionPath(sessionId, '/recording'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        decoder: (data) => _json(data)['recording'] == true,
+      ),
+    );
+  }
+
+  /// Full capture status. recordingStatus retains the original boolean API.
+  Future<ApiResponse<RecordingStatus>> recordingDetails(String sessionId, {String? breakoutRoomId}) =>
+      withMediaErrors(() => _client.get<RecordingStatus>(
+        _sessionPath(sessionId, '/recording'),
+        options: RequestOptions(
+          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},
+          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},
+        ),
+        decoder: (data) => RecordingStatus.fromJson(_json(data)),
+      ));
+
+  // ── F10 Viewer leases ───────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/leases` (W) — issue a viewer lease.
+  ///
+  /// A recording lease (`job_id`) needs a trusted server key or a current
+  /// participant: the signed-in user, or the participant token stored by
+  /// `join`, which is sent automatically (override with [participantToken]).
+  Future<ApiResponse<ViewerLease>> issueViewerLease(
+    String sessionId,
+    Map<String, dynamic> body, {
+    String? participantToken,
+  }) {
+    return withMediaErrors(
+      () => _client.post<ViewerLease>(
+        _sessionPath(sessionId, '/leases'),
+        body: body,
+        options: _asParticipant(participantToken ??
+            _tokens.forSession(sessionId)),
+        decoder: (data) => ViewerLease.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `POST /media/leases/:leaseToken/renew` (W) — renew a viewer lease.
+  Future<ApiResponse<ViewerLease>> renewViewerLease(String leaseToken) {
+    return withMediaErrors(
+      () => _client.post<ViewerLease>(
+        '/media/leases/${encodeSegment(leaseToken)}/renew',
+        body: <String, dynamic>{},
+        decoder: (data) => ViewerLease.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `POST /media/leases/:leaseToken/revoke` (W) — revoke a viewer lease.
+  Future<ApiResponse<void>> revokeViewerLease(String leaseToken) {
+    return withMediaErrors(
+      () => _client.post<void>(
+        '/media/leases/${encodeSegment(leaseToken)}/revoke',
+        body: <String, dynamic>{},
+      ),
+    );
+  }
+
+  /// Private JPEG for a completed video recording under the same lease.
+  String thumbnailUrl(String leaseToken) => '${playbackUrl(leaseToken)}?thumbnail=1';
+
+  /// Authorized live HLS master playlist for a jobless viewer lease.
+  String livePlaybackUrl(String leaseToken) => '${playbackUrl(leaseToken)}?live=master';
+
+  /// URL a media player opens to play a recording lease. It needs no API key:
+  /// the lease token is the authorization, so treat the URL as a secret until
+  /// the lease expires.
+  String playbackUrl(String leaseToken) => _client
+      .resolveUrl('/media/leases/${encodeSegment(leaseToken)}/stream');
+
+  /// `GET /media/leases/:leaseToken/stream` — returns the lease metadata of a
+  /// live-session lease. For a recording, give [playbackUrl] to a player: the
+  /// response is a playlist or a redirect, not lease metadata.
+  Future<ApiResponse<ViewerLease>> streamDelivery(String leaseToken) {
+    return withMediaErrors(
+      () => _client.get<ViewerLease>(
+        '/media/leases/${encodeSegment(leaseToken)}/stream',
+        decoder: (data) => ViewerLease.fromJson(_json(data)),
+      ),
+    );
+  }
 }
 
 // ── Participants (project-level) ────────────────────────────────────────────
@@ -728,6 +988,48 @@ class MediaPermissionsModule {
   }) =>
       _self(sessionId, participantId, 'stop-screen-share', null,
           participantToken);
+
+  // ── F05 opt-in succession ───────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/participants/:participantId/accept-succession`
+  /// (W, P) — accept the pending host-succession offer directed at this participant.
+  Future<ApiResponse<MediaSelfServiceResult>> acceptSuccession(
+    String sessionId,
+    String participantId, {
+    String? participantToken,
+  }) =>
+      _self(sessionId, participantId, 'accept-succession', null,
+          participantToken);
+
+  /// `POST /media/sessions/:sessionId/participants/:participantId/decline-succession`
+  /// (W, P) — decline the pending host-succession offer directed at this participant.
+  Future<ApiResponse<MediaSelfServiceResult>> declineSuccession(
+    String sessionId,
+    String participantId, {
+    String? participantToken,
+  }) =>
+      _self(sessionId, participantId, 'decline-succession', null,
+          participantToken);
+
+  // ── F06 calling lifecycle ─────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/participants/:participantId/accept-call`
+  /// (W, P) — accept the pending ring invite directed at this participant.
+  Future<ApiResponse<MediaSelfServiceResult>> acceptCall(
+    String sessionId,
+    String participantId, {
+    String? participantToken,
+  }) =>
+      _self(sessionId, participantId, 'accept-call', null, participantToken);
+
+  /// `POST /media/sessions/:sessionId/participants/:participantId/decline-call`
+  /// (W, P) — decline the pending ring invite directed at this participant.
+  Future<ApiResponse<MediaSelfServiceResult>> declineCall(
+    String sessionId,
+    String participantId, {
+    String? participantToken,
+  }) =>
+      _self(sessionId, participantId, 'decline-call', null, participantToken);
 
   /// `GET /media/sessions/:sessionId/permission-requests` (R, U, H) —
   /// `{requests, total}`, decoded as the list of pending requests.
@@ -1697,7 +1999,7 @@ class MediaAttendanceModule {
 /// enable simulcast (single-layer SFU). Label each published track with
 /// [MediaSignalingConnection.sendTrackInfo].
 class MediaPublishersModule {
-  /// Creates a publishers module sharing [tokens].
+  /// Creates a publishers module sharing participant tokens.
   MediaPublishersModule(this._client, this._tokens);
 
   final SupersoHttpClient _client;
@@ -1743,7 +2045,7 @@ class MediaPublishersModule {
 ///
 /// Exposed at `superso.media.subscribers`.
 class MediaSubscribersModule {
-  /// Creates a subscribers module sharing [tokens].
+  /// Creates a subscribers module sharing participant tokens.
   MediaSubscribersModule(this._client, this._tokens);
 
   final SupersoHttpClient _client;
@@ -1898,6 +2200,237 @@ class MediaModule implements SdkModule, Disposable {
       () => client.get<MediaSettings>(
         '/media/settings',
         decoder: (data) => MediaSettings.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/capabilities` (R) — F04: snapshot of feature flags and
+  /// numeric limits as currently configured for this project.
+  Future<ApiResponse<MediaCapabilitiesResponse>> getCapabilities() {
+    return withMediaErrors(
+      () => client.get<MediaCapabilitiesResponse>(
+        '/media/capabilities',
+        decoder: (data) => MediaCapabilitiesResponse.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/regions` (R) — F11: list regional scaling nodes for this
+  /// project. Returns an empty list when no regions are configured (single-node
+  /// mode). Write and delete operations are admin-API-only.
+  Future<ApiResponse<List<MediaRegion>>> listRegions() {
+    return withMediaErrors(
+      () => client.get<List<MediaRegion>>(
+        '/media/regions',
+        decoder: (data) =>
+            _jsonList(_json(data)['regions']).map(MediaRegion.fromJson).toList(),
+      ),
+    );
+  }
+
+  // ── F12 E2EE key announcement ──────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/e2ee/keys` (W, participant token required)
+  ///
+  /// Announces a participant's public key for the given [epoch]. Use epoch=0
+  /// for the initial key; increment on rekeying events.
+  Future<ApiResponse<E2EEKey>> announceE2EEKey(
+    String sessionId, {
+    required int epoch,
+    required String publicKey,
+    String algorithm = 'x25519',
+  }) {
+    return withMediaErrors(
+      () => client.post<E2EEKey>(
+        '/media/sessions/${encodeSegment(sessionId)}/e2ee/keys',
+        body: <String, dynamic>{
+          'epoch': epoch,
+          'public_key': publicKey,
+          'algorithm': algorithm,
+        },
+        decoder: (data) => E2EEKey.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/e2ee/keys` (R)
+  ///
+  /// Returns all announced public keys for the session ordered by creation time.
+  Future<ApiResponse<List<E2EEKey>>> listE2EEKeys(String sessionId) {
+    return withMediaErrors(
+      () => client.get<List<E2EEKey>>(
+        '/media/sessions/${encodeSegment(sessionId)}/e2ee/keys',
+        decoder: (data) =>
+            _jsonList(data).map(E2EEKey.fromJson).toList(),
+      ),
+    );
+  }
+
+  // ── F12 RTMP ingest ──────────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/rtmp-sources` (W, host required)
+  Future<ApiResponse<RtmpSource>> createRtmpSource(
+    String sessionId, {
+    required String name,
+  }) {
+    return withMediaErrors(
+      () => client.post<RtmpSource>(
+        '/media/sessions/${encodeSegment(sessionId)}/rtmp-sources',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        body: <String, dynamic>{'name': name},
+        decoder: (data) => RtmpSource.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/rtmp-sources` (R)
+  Future<ApiResponse<List<RtmpSource>>> listRtmpSources(String sessionId) {
+    return withMediaErrors(
+      () => client.get<List<RtmpSource>>(
+        '/media/sessions/${encodeSegment(sessionId)}/rtmp-sources',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        decoder: (data) =>
+            _jsonList(data).map(RtmpSource.fromJson).toList(),
+      ),
+    );
+  }
+
+  /// `POST /media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key` (W, host required)
+  Future<ApiResponse<RtmpSource>> regenerateStreamKey(
+    String sessionId,
+    String sourceId,
+  ) {
+    return withMediaErrors(
+      () => client.post<RtmpSource>(
+        '/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}/regenerate-key',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        body: const <String, dynamic>{},
+        decoder: (data) => RtmpSource.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `DELETE /media/sessions/:sessionId/rtmp-sources/:sourceId` (W, host required)
+  Future<ApiResponse<void>> deleteRtmpSource(
+    String sessionId,
+    String sourceId,
+  ) {
+    return withMediaErrors(
+      () => client.delete<void>(
+        '/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}',
+        options: _asParticipant(tokens.forSession(sessionId)),
+      ),
+    );
+  }
+
+  // ── F12 AI pipeline ──────────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/ai-jobs` (W, host required)
+  Future<ApiResponse<AIJob>> requestAIJob(
+    String sessionId, {
+    required String purpose,
+    String provider = 'internal',
+  }) {
+    if (purpose == 'transcription') {
+      throw UnsupportedError('Transcription unavailable');
+    }
+    return withMediaErrors(
+      () => client.post<AIJob>(
+        '/media/sessions/${encodeSegment(sessionId)}/ai-jobs',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        body: <String, dynamic>{'purpose': purpose, 'provider': provider},
+        decoder: (data) => AIJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/ai-jobs` (R, host or trusted server)
+  Future<ApiResponse<List<AIJob>>> listAIJobs(String sessionId) {
+    return withMediaErrors(
+      () => client.get<List<AIJob>>(
+        '/media/sessions/${encodeSegment(sessionId)}/ai-jobs',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        decoder: (data) => _jsonList(data).map(AIJob.fromJson).toList(),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/ai-jobs/:jobId` (R, host or trusted server)
+  Future<ApiResponse<AIJob>> getAIJob(String sessionId, String jobId) {
+    return withMediaErrors(
+      () => client.get<AIJob>(
+        '/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        decoder: (data) => AIJob.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `POST /media/sessions/:sessionId/ai-jobs/:jobId/process` (W, host
+  /// required) — runs a pending job on [transcript] through the project's AI
+  /// Gateway provider. Transcription jobs cannot be processed.
+  Future<ApiResponse<AIJob>> processAIJob(
+      String sessionId, String jobId, String transcript) {
+    return withMediaErrors(
+      () => client.post<AIJob>(
+        '/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}/process',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        body: <String, dynamic>{'transcript': transcript},
+        decoder: (data) => AIJob.fromJson((data as Map).cast<String, dynamic>()),
+      ),
+    );
+  }
+
+  /// `DELETE /media/sessions/:sessionId/ai-jobs/:jobId` (W, host required)
+  Future<ApiResponse<void>> cancelAIJob(String sessionId, String jobId) {
+    return withMediaErrors(
+      () => client.delete<void>(
+        '/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}',
+        options: _asParticipant(tokens.forSession(sessionId)),
+      ),
+    );
+  }
+
+  // ── F12 SIP telephony ────────────────────────────────────────────────────
+
+  /// `POST /media/sessions/:sessionId/sip/dial` (W, host required)
+  Future<ApiResponse<SipLeg>> dialOut(
+    String sessionId, {
+    required String phoneNumber,
+    String? displayName,
+    String provider = 'internal',
+  }) {
+    return withMediaErrors(
+      () => client.post<SipLeg>(
+        '/media/sessions/${encodeSegment(sessionId)}/sip/dial',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        body: <String, dynamic>{
+          'phone_number': phoneNumber,
+          if (displayName != null) 'display_name': displayName,
+          'provider': provider,
+        },
+        decoder: (data) => SipLeg.fromJson(_json(data)),
+      ),
+    );
+  }
+
+  /// `GET /media/sessions/:sessionId/sip/legs` (R)
+  Future<ApiResponse<List<SipLeg>>> listSipLegs(String sessionId) {
+    return withMediaErrors(
+      () => client.get<List<SipLeg>>(
+        '/media/sessions/${encodeSegment(sessionId)}/sip/legs',
+        options: _asParticipant(tokens.forSession(sessionId)),
+        decoder: (data) => _jsonList(data).map(SipLeg.fromJson).toList(),
+      ),
+    );
+  }
+
+  /// `DELETE /media/sessions/:sessionId/sip/legs/:legId` (W, host required)
+  Future<ApiResponse<void>> hangupSipLeg(String sessionId, String legId) {
+    return withMediaErrors(
+      () => client.delete<void>(
+        '/media/sessions/${encodeSegment(sessionId)}/sip/legs/${encodeSegment(legId)}',
+        options: _asParticipant(tokens.forSession(sessionId)),
       ),
     );
   }

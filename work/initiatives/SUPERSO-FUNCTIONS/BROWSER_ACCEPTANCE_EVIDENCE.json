@@ -1,0 +1,123 @@
+{
+  "task": "Functions-real-browser-acceptance",
+  "status": "approval",
+  "history": [
+    "pending plan authored and root approved exact optional-hook contract",
+    "in-progress approved isolated offline tooling setup attempted",
+    "tooling blocked: required playwright-core offline cache response unavailable; installation/browser/API startup stopped per instruction",
+    "root separately authorized official exact playwright-core dependency after offline stop",
+    "official pinned two-package tool installation verified; no scripts/browser downloads/other dependencies",
+    "approved optional hook/runner implemented and attempted actual localhost-sandboxed browser window",
+    "actual Chrome launch failed OS_PERMISSION; zero browser acceptance cases passed; subcause UNKNOWN",
+    "pure hook/report/input/flag tests+unchanged event evidence tests passed; source frozen for separate independent review; browser OS qualification BLOCKED/UNVERIFIED",
+    "BRC01 author correction: exact owned runner new session/group cleanup TERM thenKILL, stdin/stdout closed even failure; puretests only, no browser retry"
+  ],
+  "ownership": [
+    "new local/engineering-tools/functions-dashboard-browser.mjs",
+    "optional --functions-browser hook in local/engineering-tools/qualify-stages.py",
+    "new browser fixture tests/docs/evidence"
+  ],
+  "contract": "Anonymous stdin bounded/strictschema, validated exactlocalhost/ownedpaths/allowedports, actual isolated Chrome/context+inlineVite under OS localhost-only sandbox, defaultoff, no regression combination, no credentials in argv/env/report/trace/screenshots/console",
+  "tooling": {
+    "command": "npm install --offline --ignore-scripts --no-audit --no-fund --prefix .run/functions/browser-tools playwright@1.65.1",
+    "result": "FAILED ENOTCACHED playwright-core in only-if-cached mode",
+    "retry": "none; no alternate install/download workaround",
+    "browser_started": false,
+    "api_started": false,
+    "frontend_started": false,
+    "official_followup": {
+      "authorization": "root separate explicit official-registry exact required dependency authorization",
+      "versions": {
+        "playwright": "1.65.1",
+        "playwright-core": "1.65.1"
+      },
+      "packages": {
+        "node_modules/playwright": {
+          "version": "1.65.1",
+          "resolved": "https://registry.npmjs.org/playwright/-/playwright-1.65.1.tgz",
+          "integrity": "sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw=="
+        },
+        "node_modules/playwright-core": {
+          "version": "1.65.1",
+          "resolved": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz",
+          "integrity": "sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw=="
+        }
+      },
+      "package_lock_sha256": "2b0b13e110427297aa3960cc9f1d9830c4580d96430da79fceb0289ddfc2d778",
+      "chrome_version": "158.0.8127.109",
+      "chrome_executable_sha256": "4ab5990d1ac700b6739b9e0ed463c3fb2d1421d95f5d43859250213d7c267620",
+      "install_scripts": false,
+      "browser_downloads": false,
+      "unexpected_dependencies": [],
+      "note": "config-only initial /dev/null user+global duplication rejected before resolving; replaced global config with owned empty file, never read user/global credentials"
+    }
+  },
+  "preserved_stage_event_source_sha256": {
+    "local/engineering-tools/qualify-stages.py": "121b47161305753bd78e66a8f771efccf2536a930219358e9d44890a83dbbd21",
+    "local/engineering-tools/tests/test_functions_regression_events.py": "62ffc1c7657d36d65ff512ead7fc6908da889ea96fbaaf472eda17b32d376721"
+  },
+  "stage_event_source_unchanged": true,
+  "verification": [
+    {
+      "command": "python3 -m unittest discover -s local/engineering-tools/tests -p 'test_functions_browser.py'",
+      "result": "PASS4 methods (strict safe reports,19 defensive branches plus positive report)",
+      "log": ".run/functions/browser-tools/contract-tests.txt"
+    },
+    {
+      "command": "python3 -m unittest discover -s local/engineering-tools/tests -p 'test_functions_regression_events.py'",
+      "result": "PASS4 methods; original event fixture SHA unchanged",
+      "log": ".run/functions/browser-tools/event-regression-tests.txt"
+    },
+    {
+      "command": "python3 -m py_compile local/engineering-tools/qualify-stages.py; node --check local/engineering-tools/functions-dashboard-browser.mjs",
+      "result": "PASS syntax only"
+    },
+    {
+      "correction": "BRC01",
+      "tests": "5 browser contract methods PASS including4mocked cleanup paths (timeout/reportoverflow/childexit/writefailure);4 unchanged event methods PASS; syntaxPASS",
+      "logs": [
+        ".run/functions/browser-tools/brc01-contract-tests.txt",
+        ".run/functions/browser-tools/brc01-event-tests.txt"
+      ],
+      "real_browser_launches": 0
+    }
+  ],
+  "restrictions": "No shared/prod/provider/tenant code, no secret retrieval. Nativeassembly independent verification separately blocked/unresolved and not retried. Tooling failure is npm offlinecache, not a security filter claim.",
+  "remaining": [
+    "Independent review of hook/runner source and pure functional contract tests",
+    "Actual browser launch OS qualification; unknown permission subcause not investigated without specific evidence/authorization",
+    "No real browser scenario has passed; planned selectors/workflows not yet browser verified",
+    "Runtime/provider/KVM/trigger positive lifecycle remains separately blocked",
+    "Future precise owned local IPC rule requires evidence and explicit root approval; no broad network allowance",
+    "Static pinned Playwright process launcher uses detached:true on non-Windows (coreBundle.js10328\u201310331). Exact Node group cleanup alone cannot force-kill distinct detached Chrome group when Node cleanup fails. Separate reviewed explicit owned PID/group handoff or parent-owned browser launch still required; no guessed descendant IDs/broadkills."
+  ],
+  "actual_browser": {
+    "result": "FAILED at isolated-browser-launch; acceptance UNVERIFIED/BLOCKED",
+    "stage": "development",
+    "cases_passed": 0,
+    "staging_browser": "not started after development launch failure",
+    "report": ".run/functions/stages/run-vpv3rysr/browser-development-result.json",
+    "parent": ".run/functions/browser-tools/browser-author-run.json",
+    "diagnostic": ".run/functions/browser-tools/launch-diagnostic.json",
+    "diagnostic_class": "OS_PERMISSION",
+    "specific_denial_or_path_class": "UNKNOWN; generic diagnostic does not prove AF_UNIX/IPC or any particular cause",
+    "fallback": "none; no unsandboxed launch/network relaxation/existing profile/production action",
+    "cleanup": "owned context/frontend closed; parent returned, owned PG/API logs/tmp/cache removed; diagnostic-only temporary directory also removed"
+  },
+  "source_sha256": {
+    "local/engineering-tools/functions-dashboard-browser.mjs": "bcf2f8a986ccf39a19301f8c4f46d2d55257c17a31d4ec0f6877e2ee97b09cbc",
+    "local/engineering-tools/qualify-stages.py": "530c24cb497cc60bf2575e51d11123ce77e01eb35ebcdfe8486f757ae523246a",
+    "local/engineering-tools/tests/test_functions_browser.py": "62efeff70b6b66a1445e24a6f8040f37785e2d07ebeeed610748b714cb2dc4dc"
+  },
+  "existing_event_fixture_unchanged": true,
+  "prior_freezes": [
+    {
+      "reason": "BRC01 owned runner processgroup correction",
+      "source_sha256": {
+        "local/engineering-tools/functions-dashboard-browser.mjs": "bcf2f8a986ccf39a19301f8c4f46d2d55257c17a31d4ec0f6877e2ee97b09cbc",
+        "local/engineering-tools/qualify-stages.py": "e720a61cfafa6a9214eb75a7f78ffe939f16cd136b91ce51ea0274e93ccd8dfa",
+        "local/engineering-tools/tests/test_functions_browser.py": "f9fbce6f64af60396e18b49a7eccc300f5f1fb62ff6d4d4e3720da903399412a"
+      }
+    }
+  ]
+}

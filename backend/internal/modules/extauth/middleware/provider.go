@@ -27,7 +27,7 @@ const (
 func ProviderPolicy(repo authRepo.ProviderRepository, provider authModel.ProviderType, operation ProviderOperation) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		projectID := GetProjectID(c)
-		cfg, err := repo.FindByProvider(c.Context(), projectID, provider)
+		cfg, err := repo.FindByProvider(c.UserContext(), projectID, provider)
 		if errors.Is(err, authErrors.ErrProviderNotFound) {
 			// A missing row predates provider controls. Do not silently disable
 			// existing projects during rollout.

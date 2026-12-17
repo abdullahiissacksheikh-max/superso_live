@@ -1740,3 +1740,94 @@ Settings (§3.5).
 - **Bans and kicks** are permanent for the session (no expiry).
 - **Recording, chat, whiteboard, reactions, polls, invitations/share links
   and webhooks are not part of the Media Engine.**
+
+## Server-side recording
+
+| Endpoint | Who | Effect |
+|---|---|---|
+| `POST /v1/media/sessions/:sessionId/recording/start` | host or trusted server | Starts capturing the main room |
+| `POST /v1/media/sessions/:sessionId/recording/stop` | host or trusted server | Stores the tracks and returns the composite job |
+| `GET /v1/media/sessions/:sessionId/recording` | read key | `{ "recording": bool }` |
+
+- **Consent is per participant.** Only participants whose own consent is `granted`
+  are captured, including ones who grant it during the recording. Withdrawing
+  consent discards that participant's tracks. Muted or server-blocked media is not
+  captured. A session-level consent record does not count for capture.
+- Clients receive `recording.started` and `recording.stopped`; show participants
+  that they are being recorded.
+- Refused for end-to-end encrypted sessions, without recording storage, or without
+  FFmpeg on the API host. Breakout rooms are not captured.
+- Stops by itself when the session ends, or after 4 hours. A server shutdown
+  ends live sessions and waits for their recordings to be stored.
+- A track silent for more than about 10 seconds (mute, paused camera) continues
+  in a new segment; each camera or screen keeps one tile. At most 32 tracks are
+  captured at once and 128 segments per recording.
+- The worker composites up to 9 video tracks in a grid and mixes all audio.
+- Capture runs on the API instance that hosts the room and is held in memory until
+  stopped: a restart of that instance loses the recording in progress. Each track
+  uses one FFmpeg process and local disk. If storing the tracks fails, the files
+  stay in the temporary directory named in the error log.
+
+## Processing jobs
+
+`job_type` is `record_composite`, `transcode` or `package_hls`. Creating or
+cancelling a job needs a session host or a trusted server key. `source_ref` may be
+set only by a trusted server key or the dashboard, and is shown only to them and
+to session hosts. A job without a source is for your own worker
+(`/worker/claim`); the platform worker fails it.
+
+- `{"type":"storage","file_id":"..."}` a file of the project in the Storage Engine
+- `{"type":"tracks","tracks":[...]}` captured tracks (created by `recording/stop`)
+- `{"type":"local_file","path":"..."}` an operator-placed file under `MEDIA_WORKER_SOURCE_ROOT`
+
+Playlists and concat lists are refused as sources. The worker writes output only
+through the Storage Engine; a job that cannot be stored fails.
+
+## Recording playback
+
+Recordings are played through a viewer lease issued with `job_id`. Only the
+project owner, a trusted server key or a current participant of the session may
+obtain one. A lease that names a participant (always so for member-issued leases)
+stops serving once that participant leaves or is removed; a server granting later
+playback omits `participant_id`.
+
+- `GET /v1/media/leases/:leaseToken/stream` returns the HLS manifest. The SDKs
+  build this URL with `playbackUrl(leaseToken)`.
+- `GET /v1/media/leases/:leaseToken/segments/:fileId` serves each segment. The
+  manifest links to it, so players need no SDK call. The lease is checked on every
+  request; renew it during playback.
+
+Recordings need an `s3` (planned primary: Contabo Object Storage) or `local`
+storage provider configured for the project. A project with only a Cloudinary
+provider cannot record; its jobs fail.
+
+## AI jobs
+
+`POST .../ai-jobs` records a job; `POST .../ai-jobs/:jobId/process` with
+`{"transcript":"..."}` runs `summary`, `sentiment` or `moderation` through the
+project's AI Gateway provider, limits and usage accounting. The transcript is not
+stored. `transcription` cannot be processed: no speech-to-text is available.
+Reading AI jobs and their results needs a session host or a trusted server key.
+
+## Telephony and ingest limits
+
+- Carrier (Africa's Talking) calls are placed only for projects listed in
+  `MEDIA_SIP_CARRIER_PROJECTS`, at most 5 per session and 30 per project in any
+  hour. With
+  `AFRICAS_TALKING_SANDBOX=true` only the `sandbox` account is used.
+- SIP legs carry signalling state only. No audio is bridged between a phone call
+  and the room, and hanging up does not end the carrier's call.
+- RTMP sources track publish state from the ingest server's webhook. No media is
+  bridged into the room.
+
+## Operator settings
+
+All are off unless set.
+
+| Variable | Effect |
+|---|---|
+| `MEDIA_WORKER_SOURCE_ROOT` | `local_file` job sources must be inside `<root>/<project id>/`. Without it they are refused. |
+| `STORAGE_LOCAL_ROOT` | Enables the `local` storage provider, confined to this directory. Set it for both the API and the worker. |
+| `STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS` | `true` lets a project's S3 endpoint resolve to a private or loopback address. |
+| `AI_ALLOW_PRIVATE_ENDPOINTS` | `true` lets a project's AI `base_url` (for example Ollama) resolve to a private or loopback address. |
+| `MEDIA_SIP_CARRIER_PROJECTS` | Comma-separated project IDs allowed to place carrier calls. |

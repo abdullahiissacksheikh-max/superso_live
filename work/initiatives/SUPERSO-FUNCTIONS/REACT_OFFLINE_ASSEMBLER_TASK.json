@@ -1,0 +1,40 @@
+{
+  "id": "IMP10-REACT-OFFLINE-ASSEMBLER",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "scope": "Generated bounded assembler/Vite wrapper and pure synthetic tests; root independent source review before any real staging/build",
+  "ownership": [
+    "NEW .run/functions/react-assembler-review-*",
+    "REACT_OFFLINE_ASSEMBLER_TASK.json",
+    "REACT_OFFLINE_ASSEMBLER_EVIDENCE.json"
+  ],
+  "restrictions": [
+    "Pure synthetic tempfixture tests only",
+    "No actualSDK/vendor copy/extraction/tool module/native load/compiler/npm/browser/network",
+    "No inert preparer modification/paired Flutter CLI/held scope"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T16:30:02.862458+00:00",
+      "decision": "Rootsource/RA01correction review and28syntheticmethods+staticNodewrappercheck passed; helpers/manifest/rootfixture unchanged"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T16:30:02.862458+00:00",
+      "decision": "Boundedofflineconsumerdesign/helperaccepted; actualSDK/vendorstaging/nativeTooling/typecheck/bundle separateexactrelease"
+    }
+  ],
+  "independent_reviewer": "root",
+  "run": ".run/functions/react-assembler-review-nowrxfuv",
+  "updated_at": "2026-12-12T16:30:02.862458+00:00",
+  "evidence": "REACT_OFFLINE_ASSEMBLER_EVIDENCE.json",
+  "next_action": "Root independent RA01 correction review and unchanged fixture recheck; no actual execution until separate release.",
+  "RA01": "Corrected and refrozen, author28synthetic methods pass; independent root recheck pending",
+  "independent_review": "REVIEW-REACT-OFFLINE-ASSEMBLER.json"
+}

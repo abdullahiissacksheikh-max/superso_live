@@ -1,0 +1,73 @@
+{
+  "task": "IMP09-M33-HISTORY-FILTER-CONTRACT",
+  "status": "approval",
+  "updated_at": "2026-12-12T14:31:10.158789+00:00",
+  "scope": "Approved M33 backend-only additive execution filters, frozen pending independent review",
+  "finding": "UI09 deployment/time interaction exceeds current M33 OpenAPI/chapter09/parser/Options/cursor contract",
+  "supported_fields": [
+    "limit",
+    "cursor",
+    "status",
+    "search",
+    "sort",
+    "environment"
+  ],
+  "proposed_fields_not_yet_approved": [
+    "deployment_id",
+    "from",
+    "to"
+  ],
+  "decisions_required": [
+    "created_at half-open paired range",
+    "maximum31days recommended but not inherited",
+    "initial to<=SQLsnapshot",
+    "microsecond-grid ceil bounds with exact canonical cursor fields",
+    "same-current-scope deployment ancestry404",
+    "absent-filter legacy cursor compatibility"
+  ],
+  "document": "M33_HISTORY_FILTER_CONTRACT_FINDINGS.md",
+  "operations": [
+    "Permitted actual pre-edit synthetic old-encoder capture",
+    "Exact selected NEW pure/HTTP/query and disposableSQL race tests-vetoff"
+  ],
+  "limits": [
+    "No frontend/canonical artifact/SDK/migration edits",
+    "No generic Runner/DB-definition/blockedoracle/proof/Auth/sourceguard/assembly lookup or held tests",
+    "No APIserver/browser/provider/network/sharedDB/Production",
+    "No vet or broad component/platform acceptance claimed",
+    "Legacy fixture immutable; no raw synthetic token/key in chat"
+  ],
+  "next_action": "Independent review frozen backend8-file scope; canonical/frontend phases remain separately gated",
+  "approved_supersession": "M33_HISTORY_FILTER_DESIGN.json after independent MHF01\u201303 review; prior recommendations retained as provenance only",
+  "approved_policy": [
+    "No31day maximum/default/future rejection",
+    "Exact paired UTC from<to then ceil both\u00b5s; equal-grid range empty after ancestry",
+    "Canonical nonzero deployment UUID samecurrenttenant/env/function404 everypage",
+    "New optional fields omitted; zero-initialized cursor decode rejects omitted-field adoption"
+  ],
+  "source_sha256": {
+    "backend/internal/modules/functions/catalog/catalog.go": "4143426e4ebd90ce2e16cb97cf8303cafdc975112bd0513b971bb62402ded63a",
+    "backend/internal/modules/functions/catalog/execution_filters.go": "e43d641b42a0688a8b8369724eb9240af901a3b924a23974f21269eec057a3fe",
+    "backend/internal/modules/functions/catalog/execution_filters_test.go": "12e9ca2474b8958417bd47ddf12d7bf0129f4fbce754cf63b3c430a45ff727bc",
+    "backend/internal/modules/functions/catalog/execution_filters_sql_test.go": "286b5803dba88c0e20ef34f01c89ef74f511b1c9c1e047372bb9f528186b31e1",
+    "backend/internal/modules/functions/catalog/m33_legacy_capture_test.go": "65274e2edd1676d211bc0875ddd79ffbb6283aa8bbb2ee01dbae663f3306c069",
+    "backend/internal/modules/functions/catalog/testdata/m33_legacy_cursor.json": "020300ab23e21fb06a49263743e5995285af6eabb1e4b4faefbdd270feb3a33d",
+    "backend/internal/modules/functions/control/catalog_http.go": "3ce1f31f107e8a964aa050bac672cfa50a1f6cc1725614e067a874b74322d8cf",
+    "backend/internal/modules/functions/control/execution_filters_http_test.go": "401c2d683e60d0ddd177fa7394f08b638eea8d17d5fbb1c4da2548659e0febf6"
+  },
+  "verification": [
+    {
+      "capture": ".run/functions/m33-history-filter-author/legacy-capture.jsonl",
+      "result": "Actual pre-edit old encoder synthetic capture PASS; -vet=off; noDB"
+    },
+    {
+      "capture": ".run/functions/m33-history-filter-author/final-new-tests.jsonl",
+      "result": "42newselectedracepasses,0fail/skip;-vet=off;actualdisposablePG"
+    }
+  ],
+  "preserved_failure": {
+    "capture": ".run/functions/m33-history-filter-author/sql-first.jsonl",
+    "result": "1pass/1fail: optional missing cursor field inherited newly supplied filter; zero-initialized decode correction validated",
+    "corrected_capture": ".run/functions/m33-history-filter-author/sql-corrected.jsonl"
+  }
+}

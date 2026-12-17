@@ -1,0 +1,98 @@
+{
+  "reviewer": "root",
+  "updated_at": "2026-12-12T17:19:36.310237+00:00",
+  "decision": "SCOPED_OBSERVED_RAW_ERROR_DIAGNOSTICS_PASS",
+  "run": ".run/functions/observed-raw-error-root-0bmkwtdz",
+  "tests": [
+    {
+      "file": "observed-raw-error-root-review.test.mjs",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "observed-raw-error.test.mjs",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "request-id.test.mjs",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "request-id-recovery-review.test.mjs",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/api-client/observed-raw-error-display.test.tsx",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/functions/request-id-display.test.tsx",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/functions/request-id-display-recovery-review.test.tsx",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/functions/direct-error-correlation.test.tsx",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/functions/direct_error_correlation_recovery_review.test.tsx",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "file": "frontend/tests/functions/bounded-log-refresh.test.tsx",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "mocked_pass": 72,
+  "fail": 0,
+  "skip": 0,
+  "source_hashes": {
+    "frontend/src/services/api.ts": "32c4e053a7e81594be017b777d950cddc4c97f15ec430b775dd08e213e3319ee",
+    "frontend/src/components/functions/shared.tsx": "0006362e8382aeed9ce09d8f663f2257e0ddeaa6015f1bfa2fede35d635e9176",
+    "frontend/tests/api-client/observed-raw-error.test.mjs": "8eb9081fde5fb55e05a1e394ebbed63c26728cec870b3c70bb2a290e2ba869aa",
+    "frontend/tests/api-client/observed-raw-error-display.test.tsx": "c418a5fa70ccfeb78139eb6b262e15253a5436d001c1afd0c64b43b4393b9b63",
+    "frontend/tests/api-client/observed-raw-error-root-review.test.mjs": "c0098d28b780f8b8c4a92f53aac74b2156009cd9fe70975bcdadd3ef0f1dfb09"
+  },
+  "source_before_after_stable": true,
+  "findings": [],
+  "review": "Raw error identity, body/config/status/auth unchanged; WeakMap stores validated actual response header snapshot only, clears reused objects, optional failures retain rejection; shared guards/messages/idempotency unchanged. Four additional independent frozen/error-reuse/identity/body-hook fixtures passed.",
+  "typecheck": "Whole dashboard appTS held; no substitute analyzer or held DG10/Operations tests run",
+  "checker_correction": "Initial root summary checker expected TAP # counters while Node adapter logs use human \u2139 counters. Corrected saved-log parser only; no test/compiler rerun. Original TypeError terminal retained.",
+  "limitations": [
+    "In-memory Axios adapter/component mocks only, not real HTTP/browser/credentials/native logs/shared stages",
+    "No Blob payload read or response/header lookup in UI; no raw error enrichment/property mutation",
+    "Author initial8pass/2fixture-normalization failures preserved; current69author evidence separate from reviewer72"
+  ]
+}

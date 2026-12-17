@@ -17,12 +17,15 @@ import (
 
 // InboundMessage is a message received from the WebSocket client.
 type InboundMessage struct {
-	Type    string          `json:"type"` // subscribe|unsubscribe|publish|presence|ping
-	Channel string          `json:"channel,omitempty"`
-	Event   string          `json:"event,omitempty"` // for publish
-	Data    json.RawMessage `json:"data,omitempty"`
-	Status  string          `json:"status,omitempty"` // for presence: online|away|busy|invisible
-	ID      string          `json:"id,omitempty"`     // client request ID — echoed in response
+	databaseStateChecked    bool
+	databaseStateAllowed    bool
+	databaseStateGeneration string
+	Type                    string          `json:"type"` // subscribe|unsubscribe|publish|presence|ping
+	Channel                 string          `json:"channel,omitempty"`
+	Event                   string          `json:"event,omitempty"` // for publish
+	Data                    json.RawMessage `json:"data,omitempty"`
+	Status                  string          `json:"status,omitempty"` // for presence: online|away|busy|invisible
+	ID                      string          `json:"id,omitempty"`     // client request ID — echoed in response
 }
 
 // OutboundMessage is a message sent to the WebSocket client.
@@ -109,10 +112,16 @@ func NewClient(
 // and runs the read pump synchronously. Returns when the socket is closed.
 func (c *Client) Run() {
 	c.hub.register <- c
-	go c.writePump()
-	c.readPump() // blocks until disconnect
-	c.cancel()
-	c.hub.unregister <- c
+	// Fiber recycles its WebSocket wrapper immediately after Handle returns.
+	// Both pumps must relinquish the connection first, even on a write error.
+	written := make(chan struct{})
+	go func() { defer close(written); c.writePump() }()
+	defer func() {
+		c.CloseConn()
+		<-written
+		c.hub.unregister <- c
+	}()
+	c.readPump()
 }
 
 // EndSession tells the client its authenticated session is no longer valid
@@ -122,10 +131,14 @@ func (c *Client) EndSession(reason string) {
 	c.Send(OutboundMessage{Type: "error", Code: "SESSION_ENDED", Message: reason})
 }
 
-// CloseConn closes the underlying socket. Only the connection handler calls
-// it, while it still owns the connection.
+// CloseConn interrupts both pumps while the handler still owns the socket.
+// A hijacked transport may defer physical close until the callback returns.
 func (c *Client) CloseConn() {
+	if c.cancel != nil {
+		c.cancel()
+	}
 	if c.conn != nil {
+		_ = c.conn.UnderlyingConn().SetDeadline(time.Now())
 		_ = c.conn.Close()
 	}
 }
@@ -210,15 +223,13 @@ const (
 // readPump continuously reads messages from the WebSocket and forwards them to
 // the hub's inbound channel. It blocks until the connection is closed.
 func (c *Client) readPump() {
-	defer c.conn.Close()
-
 	c.conn.SetReadLimit(maxMsgSize)
 	_ = c.conn.SetReadDeadline(time.Now().Add(readDeadline))
 	c.conn.SetPongHandler(func(string) error {
 		return c.conn.SetReadDeadline(time.Now().Add(readDeadline))
 	})
 
-	for {
+	for c.ctx.Err() == nil {
 		_, raw, err := c.conn.ReadMessage()
 		if err != nil {
 			// Normal close or network error — exit silently.
@@ -237,7 +248,11 @@ func (c *Client) readPump() {
 			continue
 		}
 
-		c.hub.inbound <- clientMsg{client: c, msg: msg}
+		select {
+		case c.hub.inbound <- clientMsg{client: c, msg: msg}:
+		case <-c.ctx.Done():
+			return
+		}
 	}
 }
 
@@ -247,7 +262,7 @@ func (c *Client) writePump() {
 	ticker := time.NewTicker(pingInterval)
 	defer func() {
 		ticker.Stop()
-		c.conn.Close()
+		c.CloseConn()
 	}()
 
 	for {
@@ -285,4 +300,22 @@ func (c *Client) EffectiveUserID(now time.Time) *string {
 		return nil
 	}
 	return c.UserID
+}
+
+// Check membership again after authorization I/O. The short read lock orders
+// the nonblocking enqueue against Unsubscribe without holding any hub lock.
+func (c *Client) sendCurrentMedia(ctx context.Context, msg OutboundMessage, identity *string) bool {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if _, ok := c.channels[msg.Channel]; !ok || ctx.Err() != nil {
+		return false
+	}
+	if identity != nil {
+		current := c.EffectiveUserID(time.Now())
+		if current == nil || *current != *identity {
+			return false
+		}
+	}
+	c.Send(msg)
+	return true
 }

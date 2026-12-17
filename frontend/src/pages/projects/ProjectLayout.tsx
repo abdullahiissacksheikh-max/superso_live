@@ -19,6 +19,13 @@ function detectMobileViewport(): boolean {
 
 export default function ProjectLayout() {
   const { id } = useParams<{ id: string }>();
+  // A new resource visit mounts fresh state before any effect runs. Keys also
+  // retire A's lifetime when visiting B, so returning to A cannot revive it.
+  return <ProjectLayoutVisit key={id ?? ''} />;
+}
+
+function ProjectLayoutVisit() {
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
@@ -47,13 +54,30 @@ export default function ProjectLayout() {
   }, []);
 
   useEffect(() => {
-    if (!id) return;
+    let current = true;
+    setProject(null);
+    setError(null);
+    if (!id) {
+      setIsLoading(false);
+      return () => { current = false; };
+    }
     setIsLoading(true);
     projectService
       .getById(id)
-      .then(setProject)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load project'))
-      .finally(() => setIsLoading(false));
+      .then((value) => {
+        if (!current) return;
+        const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        const matches = value?.id === id ||
+          (typeof value?.id === 'string' && uuid.test(id) && value.id.toLowerCase() === id.toLowerCase());
+        if (!matches) {
+          setError('The project response did not match the requested project.');
+          return;
+        }
+        setProject(value);
+      })
+      .catch((err) => { if (current) setError(err instanceof Error ? err.message : 'Failed to load project'); })
+      .finally(() => { if (current) setIsLoading(false); });
+    return () => { current = false; };
   }, [id]);
 
   useEffect(() => {
@@ -155,6 +179,7 @@ export default function ProjectLayout() {
   const basePath = `/dashboard/projects/${id}`;
 
   const navItems = [
+    ...(import.meta.env.VITE_FUNCTIONS_ENABLED === 'true' ? [{ label: 'Functions', path: `${basePath}/functions`, activePrefix: `${basePath}/functions`, enabled: true }] : []),
     { label: 'Overview',       path: `${basePath}/overview`,          activePrefix: `${basePath}/overview`,      enabled: true },
     { label: 'API Keys',       path: `${basePath}/api-keys`,          activePrefix: `${basePath}/api-keys`,     enabled: true },
     { label: 'Authentication', path: `${basePath}/auth/providers`,    activePrefix: `${basePath}/auth`,         enabled: true },

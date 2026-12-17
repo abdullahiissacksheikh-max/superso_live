@@ -1,0 +1,11 @@
+{
+  "backend/internal/modules/functions/execution/admission.go": "3acab37fd1ac38454bf6fc171b1d4763ca020c07b2259165ac51b0940b637732",
+  "backend/internal/modules/functions/execution/rates.go": "e7c43b5b30ecf57d19822305d4ef56d33facb4260f4b1296df832b0d04d17b9e",
+  "backend/internal/modules/functions/execution/trigger_contract.go": "74889adfef98cbcd3d694c7d4b1d9e166c5d58bceb6c22e71c5e1fa5b09da530",
+  "backend/internal/modules/functions/execution/trigger_native.go": "b567dca2595903295e3af31693f3db5de5ca6d6eb1326059351d0d3016eb7a7f",
+  "backend/internal/modules/functions/triggers/native_admission.go": "f90ed094adc220ef9f9c7e62d2d629032f817b2ce75659c7924ec22dbaf0c415",
+  "backend/internal/modules/functions/triggers/native_occurrence.go": "d2e05cd01b35def46f1df94c2601b5e4f1d4beac6585f11310be3f04cfcfcc43",
+  "backend/internal/modules/functions/triggers/native_occurrence_test.go": "9c4afae6cbae7c861fe9dd9a01e81bf3f969e66297d3b45082e03febb8e085c0",
+  "backend/internal/modules/functions/custody/trigger_input.go": "77e124c9c769aec6dfa60222a458c96fda9f46bd54fb3a4dc0902c3e9a2d0d09",
+  "backend/internal/modules/functions/custody/trigger_input_test.go": "deb82553a255e440a5d639a4c2b5e5b222330edb54ca539bd0a99d965a769fec"
+}

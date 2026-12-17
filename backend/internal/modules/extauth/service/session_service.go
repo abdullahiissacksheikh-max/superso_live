@@ -153,6 +153,7 @@ func (s *sessionService) Create(ctx context.Context, user *authModel.AuthUser, i
 
 	// ── 4. Background device tracking ────────────────────────────────────────
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordDevice(bgCtx, user.ID, user.ProjectID, userAgent, DeviceHints{IP: ip})
 
 	return accessToken, plainRefresh, expiresIn, nil
@@ -209,7 +210,9 @@ func (s *sessionService) Refresh(ctx context.Context, projectID uuid.UUID, plain
 	}
 
 	bgCtx := context.Background()
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.UpdateDeviceActivity(bgCtx, session.UserID, session.ProjectID, uaStr, ip)
+	// #nosec G118 -- detached on purpose: must outlive the request, whose context is pooled and cancelled
 	go s.tracking.RecordActivity(bgCtx, session.UserID, session.ProjectID,
 		authModel.EventRefreshToken, ip, uaStr, nil)
 

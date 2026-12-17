@@ -1,0 +1,67 @@
+{
+  "id": "IMP09-DG03-EXECUTION-RESULT-VISIT",
+  "status": "blocked",
+  "scope": [
+    "ExecutionPanels.tsx terminal result read only",
+    "NEW execution-result-visit.test.tsx"
+  ],
+  "requirements": [
+    "Current actual router Location plus project/function/environment/execution visit, latest request, alive and AbortSignal guards",
+    "Validated current terminal M34 ancestry and M35 execution_id/known terminal state; preserve null output",
+    "Local captureProblem tuple; no mutation key/run, raw error parsing, service/shared/API changes",
+    "Preserve history, Run, cancel and retry bytes"
+  ],
+  "acceptance": [
+    "Meaningful synthetic component tests; inverse source preservation; independent review",
+    "No Operations/DG10 tests or whole appTS; exact held collection stays unresolved"
+  ],
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:16:21.410974+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:16:21.411294+00:00",
+      "decision": "Explicit Stage C release after finite Flutter checkpoint; transport/shared author freeze received"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:18:31.430104+00:00",
+      "decision": "27 permitted mocked cases passed; exact inverse restores original ExecutionPanels; transport/shared freeze matches. Await independent review; whole appTS unavailable under exact root collection hold."
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:22:17.679216+00:00",
+      "decision": "Independent ER01 contradictory terminal state repro; root released state equality check only"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:22:36.683490+00:00",
+      "decision": "SC01 (ER01 alias) state equality author correction frozen;14 direct casesPASS, protected identities and inverse original exact; independent correction review pending"
+    },
+    {
+      "status": "blocked",
+      "at": "2026-12-12T17:25:40.904126+00:00",
+      "decision": "Scoped independent47 mocked review passed; mandatory wholeappTS unavailable under55076 boundary; do not promote whole component"
+    }
+  ],
+  "updated_at": "2026-12-12T17:25:40.904126+00:00",
+  "test_results": [
+    {
+      "capture": ".run/functions/execution-result-visit-author/ER01-corrected.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "source_freeze": ".run/functions/execution-result-visit-author/frozen-source.json",
+  "independent_reviewer": "result_delivery",
+  "mandatory_unresolved": [
+    "Whole appTS collection remains held; no full component/platform DONE claim"
+  ],
+  "scoped_independent_review": "REVIEW-EXECUTION-RESULT-VISIT.md",
+  "scoped_verification": "47 permitted mocked cases passed, SC01 corrected; full type verification held",
+  "next_action": "Preserve accepted local guard-semantics evidence; whole dashboard TypeScript requirement remains held, no alternative analyzer or complete-component DONE claim"
+}

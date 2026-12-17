@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
-	"time"
+	"os"
+	"sync"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/database"
@@ -21,12 +21,8 @@ type IndexRepository interface {
 	GetByName(ctx context.Context, projectID uuid.UUID, collection, name string) (*model.Index, error)
 	List(ctx context.Context, projectID uuid.UUID, collection string) ([]*model.Index, error)
 	ListAll(ctx context.Context, projectID uuid.UUID) ([]*model.Index, error)
-	UpdateStatus(ctx context.Context, id uuid.UUID, status model.IndexStatus, errMsg *string) error
-	// Rename changes only an index's developer-facing name — fields,
-	// index_type, and collection are immutable here since changing them
-	// would require rebuilding the underlying Postgres index, which this
-	// engine does not yet build/manage (see index_service.go's Create:
-	// "we don't build PG indexes here yet").
+	UpdateStatus(ctx context.Context, projectID, id uuid.UUID, status model.IndexStatus, errMsg *string) error
+	// Rename changes metadata only; managed shape/lifecycle changes use native ports.
 	Rename(ctx context.Context, projectID uuid.UUID, id uuid.UUID, name string) (*model.Index, error)
 	Delete(ctx context.Context, projectID uuid.UUID, id uuid.UUID) error
 	IncrementQueryCount(ctx context.Context, id uuid.UUID) error
@@ -34,40 +30,23 @@ type IndexRepository interface {
 	CountActive(ctx context.Context, projectID uuid.UUID) (int64, error)
 }
 
-type indexRepository struct{ db *database.DB }
-
-func NewIndexRepository(db *database.DB) IndexRepository {
-	return &indexRepository{db: db}
+type indexRepository struct {
+	workerSocket     string
+	workerConfigured bool
+	db               *database.DB
+	hooksMu          sync.RWMutex
+	recorder         IndexMutationRecorder
+	maintenanceAudit IndexMaintenanceAudit
 }
 
-func (r *indexRepository) Create(ctx context.Context, idx *model.Index) (*model.Index, error) {
-	fieldsJSON, err := json.Marshal(idx.Fields)
-	if err != nil {
-		return nil, err
-	}
-	now := time.Now().UTC()
-	idx.ID = uuid.New()
-	idx.CreatedAt = now
-	idx.UpdatedAt = now
-
-	_, err = r.db.ExecContext(ctx, `
-		INSERT INTO db_indexes (id, project_id, collection, name, index_type, fields, status, created_at, updated_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-		idx.ID, idx.ProjectID, idx.Collection, idx.Name,
-		string(idx.IndexType), fieldsJSON, string(idx.Status), now, now,
-	)
-	if err != nil {
-		if isUniqueViolation(err) {
-			return nil, dbErrors.ErrIndexExists
-		}
-		return nil, fmt.Errorf("indexRepository.Create: %w", err)
-	}
-	return idx, nil
+func NewIndexRepository(db *database.DB) IndexRepository {
+	path, configured := os.LookupEnv("SUPERSO_INDEX_WORKER_SOCKET")
+	return &indexRepository{db: db, workerSocket: path, workerConfigured: configured}
 }
 
 func (r *indexRepository) Get(ctx context.Context, projectID uuid.UUID, id uuid.UUID) (*model.Index, error) {
 	row := r.db.QueryRowContext(ctx,
-		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at
+		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at, revision, state, implementation_state, definition_fingerprint, generation, physical_verified, constraint_enforced, physical_names, supported_query_signatures, expire_after_seconds, ttl
 		 FROM db_indexes WHERE project_id = $1 AND id = $2`,
 		projectID, id,
 	)
@@ -76,7 +55,7 @@ func (r *indexRepository) Get(ctx context.Context, projectID uuid.UUID, id uuid.
 
 func (r *indexRepository) GetByName(ctx context.Context, projectID uuid.UUID, collection, name string) (*model.Index, error) {
 	row := r.db.QueryRowContext(ctx,
-		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at
+		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at, revision, state, implementation_state, definition_fingerprint, generation, physical_verified, constraint_enforced, physical_names, supported_query_signatures, expire_after_seconds, ttl
 		 FROM db_indexes WHERE project_id = $1 AND collection = $2 AND name = $3`,
 		projectID, collection, name,
 	)
@@ -85,7 +64,7 @@ func (r *indexRepository) GetByName(ctx context.Context, projectID uuid.UUID, co
 
 func (r *indexRepository) List(ctx context.Context, projectID uuid.UUID, collection string) ([]*model.Index, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at
+		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at, revision, state, implementation_state, definition_fingerprint, generation, physical_verified, constraint_enforced, physical_names, supported_query_signatures, expire_after_seconds, ttl
 		 FROM db_indexes WHERE project_id = $1 AND collection = $2 ORDER BY created_at DESC`,
 		projectID, collection,
 	)
@@ -98,7 +77,7 @@ func (r *indexRepository) List(ctx context.Context, projectID uuid.UUID, collect
 
 func (r *indexRepository) ListAll(ctx context.Context, projectID uuid.UUID) ([]*model.Index, error) {
 	rows, err := r.db.QueryContext(ctx,
-		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at
+		`SELECT id, project_id, collection, name, index_type, fields, status, pg_index_name, query_count, last_used_at, error_message, created_at, updated_at, revision, state, implementation_state, definition_fingerprint, generation, physical_verified, constraint_enforced, physical_names, supported_query_signatures, expire_after_seconds, ttl
 		 FROM db_indexes WHERE project_id = $1 ORDER BY collection, created_at DESC`,
 		projectID,
 	)
@@ -107,47 +86,6 @@ func (r *indexRepository) ListAll(ctx context.Context, projectID uuid.UUID) ([]*
 	}
 	defer rows.Close()
 	return r.scanAll(rows)
-}
-
-func (r *indexRepository) UpdateStatus(ctx context.Context, id uuid.UUID, status model.IndexStatus, errMsg *string) error {
-	_, err := r.db.ExecContext(ctx,
-		`UPDATE db_indexes SET status = $2, error_message = $3, updated_at = NOW() WHERE id = $1`,
-		id, string(status), errMsg,
-	)
-	return err
-}
-
-func (r *indexRepository) Rename(ctx context.Context, projectID uuid.UUID, id uuid.UUID, name string) (*model.Index, error) {
-	res, err := r.db.ExecContext(ctx,
-		`UPDATE db_indexes SET name = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
-		projectID, id, name,
-	)
-	if err != nil {
-		if isUniqueViolation(err) {
-			return nil, dbErrors.ErrIndexExists
-		}
-		return nil, fmt.Errorf("indexRepository.Rename: %w", err)
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return nil, dbErrors.ErrIndexNotFound
-	}
-	return r.Get(ctx, projectID, id)
-}
-
-func (r *indexRepository) Delete(ctx context.Context, projectID uuid.UUID, id uuid.UUID) error {
-	res, err := r.db.ExecContext(ctx,
-		`DELETE FROM db_indexes WHERE project_id = $1 AND id = $2`,
-		projectID, id,
-	)
-	if err != nil {
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return dbErrors.ErrIndexNotFound
-	}
-	return nil
 }
 
 func (r *indexRepository) IncrementQueryCount(ctx context.Context, id uuid.UUID) error {
@@ -174,69 +112,57 @@ func (r *indexRepository) CountActive(ctx context.Context, projectID uuid.UUID) 
 	return n, err
 }
 
-func (r *indexRepository) scan(row *sql.Row) (*model.Index, error) {
-	idx := &model.Index{}
-	var fieldsJSON []byte
-	var pgName, errMsg sql.NullString
-	var lastUsed sql.NullTime
+type indexScanner interface{ Scan(...interface{}) error }
 
-	err := row.Scan(
-		&idx.ID, &idx.ProjectID, &idx.Collection, &idx.Name,
-		&idx.IndexType, &fieldsJSON, &idx.Status,
-		&pgName, &idx.QueryCount, &lastUsed, &errMsg,
-		&idx.CreatedAt, &idx.UpdatedAt,
-	)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, dbErrors.ErrIndexNotFound
-		}
-		return nil, fmt.Errorf("indexRepository.scan: %w", err)
+func scanIndex(row indexScanner) (*model.Index, error) {
+	idx := &model.Index{}
+	var fields, physical, signatures, ttl []byte
+	var pgName, errMsg sql.NullString
+	var used sql.NullTime
+	var expiry sql.NullInt64
+	err := row.Scan(&idx.ID, &idx.ProjectID, &idx.Collection, &idx.Name, &idx.IndexType, &fields, &idx.Status, &pgName, &idx.QueryCount, &used, &errMsg, &idx.CreatedAt, &idx.UpdatedAt, &idx.Revision, &idx.State, &idx.ImplementationState, &idx.Fingerprint, &idx.Generation, &idx.PhysicalVerified, &idx.ConstraintEnforced, &physical, &signatures, &expiry, &ttl)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, dbErrors.ErrIndexNotFound
 	}
-	if err := json.Unmarshal(fieldsJSON, &idx.Fields); err != nil {
+	if err != nil {
 		return nil, err
+	}
+	if err = json.Unmarshal(fields, &idx.Fields); err != nil {
+		return nil, err
+	}
+	if err = json.Unmarshal(physical, &idx.PhysicalNames); err != nil {
+		return nil, err
+	}
+	if err = json.Unmarshal(signatures, &idx.SupportedQuerySignatures); err != nil {
+		return nil, err
+	}
+	if len(ttl) > 0 && string(ttl) != "null" {
+		idx.TTL = &model.IndexTTL{}
+		if err = json.Unmarshal(ttl, idx.TTL); err != nil {
+			return nil, err
+		}
+	}
+	if expiry.Valid {
+		idx.ExpireAfterSeconds = &expiry.Int64
 	}
 	if pgName.Valid {
 		idx.PgIndexName = &pgName.String
 	}
-	if lastUsed.Valid {
-		t := lastUsed.Time
-		idx.LastUsedAt = &t
+	if used.Valid {
+		idx.LastUsedAt = &used.Time
 	}
 	if errMsg.Valid {
 		idx.ErrorMessage = &errMsg.String
 	}
 	return idx, nil
 }
-
+func (r *indexRepository) scan(row *sql.Row) (*model.Index, error) { return scanIndex(row) }
 func (r *indexRepository) scanAll(rows *sql.Rows) ([]*model.Index, error) {
-	var out []*model.Index
+	out := []*model.Index{}
 	for rows.Next() {
-		idx := &model.Index{}
-		var fieldsJSON []byte
-		var pgName, errMsg sql.NullString
-		var lastUsed sql.NullTime
-
-		err := rows.Scan(
-			&idx.ID, &idx.ProjectID, &idx.Collection, &idx.Name,
-			&idx.IndexType, &fieldsJSON, &idx.Status,
-			&pgName, &idx.QueryCount, &lastUsed, &errMsg,
-			&idx.CreatedAt, &idx.UpdatedAt,
-		)
+		idx, err := scanIndex(rows)
 		if err != nil {
-			return nil, fmt.Errorf("indexRepository.scanAll: %w", err)
-		}
-		if err := json.Unmarshal(fieldsJSON, &idx.Fields); err != nil {
 			return nil, err
-		}
-		if pgName.Valid {
-			idx.PgIndexName = &pgName.String
-		}
-		if lastUsed.Valid {
-			t := lastUsed.Time
-			idx.LastUsedAt = &t
-		}
-		if errMsg.Valid {
-			idx.ErrorMessage = &errMsg.String
 		}
 		out = append(out, idx)
 	}

@@ -1,0 +1,104 @@
+{
+  "task": "IMP09-DIRECT-ERROR-CORRELATION",
+  "status": "approval",
+  "updated_at": "2026-12-12T16:24:46.331568+00:00",
+  "scope": "StageA only: purecaptureProblem plusOverview atomicpresentation tuples; StageB/C notimplemented",
+  "source_sha256": {
+    "frontend/src/components/functions/shared.tsx": "07bb764275feec0fe4ffc788d0ba90579d7422e70093bc7e3f3ae948c423432b",
+    "frontend/src/pages/projects/functions/FunctionsOverview.tsx": "45b9a3ed5b75c26c24c82b63a63b417c4325cb94731225a3c57386e72f014683",
+    "frontend/tests/functions/direct-error-correlation.test.tsx": "ad27a5a44e7ed4fe173080847472ef4b62e3a72236974c1ec87c0bb321fba6bf"
+  },
+  "implementation": [
+    "captureProblem returns existing ApiError safeproblem+optionalvalidatedRID, ordinary Error.message or staticfallback; no arbitraryvalue stringification/details/rawheaders/UUID",
+    "Overview initial/more/create catches capture message+ID atomically under unchanged actualrequest/scope guards",
+    "All existing readstart/createRetry/resubmit/success/scope clears clearID withmessage; inlineescapedcode/mutedwrapping inside originalRetry alerts",
+    "No hooks/setError/run/APIclient/body/idempotency/query/refactor changes; inversehash source comparison verifies exact approved-only edits"
+  ],
+  "verification": [
+    {
+      "capture": ".run/functions/direct-error-correlation-author/new-tests-final.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/existing-author.tap",
+      "tests": 47,
+      "pass": 47,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/existing-reviewer.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/request-id-display.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/m33-filters.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/audit-filters.tap",
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/overview-status.tap",
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/configuration-draft.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/version-handoff.tap",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/create-guidance.tap",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/direct-error-correlation-author/typescript-final.log",
+      "exit_code": 0,
+      "result": "App TypeScript noEmit, owned app-final.tsbuildinfo"
+    }
+  ],
+  "protected_manifest": ".run/functions/direct-error-correlation-author/frozen-source.json",
+  "preserved_captures": "Initial9newmethods passed; final11aftertwoadditionalstale-error cases passed. No author test/typecheck failures in this slice.",
+  "historical_scope": "Guide independent126snapshot remains tied to oldshared/Overviewcandidate; new130is scopedauthor mock evidence, not canonical specification acceptance.",
+  "limits": [
+    "Independentreview pending; no selfapproval",
+    "No actualbrowser/Development/Staging/runtime/platform qualification",
+    "StageBdownload andStageCresult visitguards still notsource-released/implemented",
+    "RawAxios/BlobID transportgap remainsseparate; no blobbody/header parsing",
+    "No service/model/SDK/backend/held/metricsdoc/network/API/DB/provider changes"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "status": "scoped passed after DP01",
+  "independent_functional_log": ".run/functions/dual-sdk-native-cipher-independent-DP01-corrected.jsonl",
+  "independent_report_path": ".run/functions/external-npm-native-1695497396/REPORT.json",
+  "external_scenarios": {
+    "npm": 8,
+    "flutter": 8
+  },
+  "artifacts": {
+    "npm": {
+      "archive_sha256": "413546dbcca226a898539e5ddb267a45886e55ffd32f75eb3a9bf93b9730dab0",
+      "payload_files": 718,
+      "payload_map_sha256": "4703b3d717792a714280a005b188b7ba72fa685ab929584d676c7877917a5dd7",
+      "no_sidecars_xattrs_links": true,
+      "installed_files_equal_archive": true,
+      "candidate_version": "0.5.2"
+    },
+    "flutter": {
+      "archive_sha256": "f21183ea4a6e9a1baa0bfae870fc820be8a612382aa3d4e2b28274f491e44d6e",
+      "payload_files": 60,
+      "payload_map_sha256": "1b30dfc61079fd7009279ac83f240da0dc4f171463b506a66c2e442e222b8b75",
+      "no_sidecars_xattrs_links": true,
+      "installed_files_equal_archive": true,
+      "candidate_version": "0.7.0"
+    }
+  },
+  "frozen_harness_sha256": {
+    "backend/internal/modules/functions/custody/sdk_pipeline_test.go": "30b8c95919676cf92c1050b21acb26107833c239f684fb6876b84733d6f78716",
+    "backend/internal/modules/functions/custody/flutter_pipeline_fixture_test.go": "37ee7efee957d4fb117b883e6f5ca1f5da377c2306bdb835bf7dc3fec9dfa814",
+    "backend/internal/modules/functions/custody/input_test.go": "91bc7a8f5e60ad33c3266c93462a93044e3495b2debb01d0402e95592f34b72b",
+    "local/engineering-tools/functions-sdk-candidate.mjs": "f690cc2d76fbc28b62b4d87d815b8387dd993010fda4815d6c7e555f61e359c7",
+    "local/engineering-tools/functions-flutter-candidate.dart": "e97b06dda095c73fb180304aeea23d32671c2314a1384756a5a43fe7a563baa3",
+    "backend/internal/modules/extauth/middleware/apikey.go": "832adc57e51c9c30773101f424159cbbd5573cbc5447f0f954b09cbb8c655245"
+  },
+  "candidate_code_package_source_files": 238,
+  "candidate_source_unchanged": true,
+  "transitive_package_locks_match_frozen_author": true,
+  "flutter_runtime_binds_installed_candidate": true,
+  "physical_worker": "SIMULATED only",
+  "published": false,
+  "shared_stage_verified": false,
+  "restriction": "unknown historical verification UNRESOLVED; no reconstruction/bypass"
+}

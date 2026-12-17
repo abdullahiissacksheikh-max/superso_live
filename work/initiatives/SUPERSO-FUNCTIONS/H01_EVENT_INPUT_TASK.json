@@ -1,0 +1,76 @@
+{
+  "id": "IMP16-H01-EVENT-INPUT",
+  "status": "passed",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed"
+  ],
+  "assigned_specialist": "root",
+  "scope": [
+    "NEW httpingress/event.go",
+    "NEW httpingress/event_test.go"
+  ],
+  "dependencies": [
+    "Existing runtime.ValidateJSON",
+    "H01 canonical SignedEvent schema/root approved full-envelope mapping"
+  ],
+  "requirements": [
+    "Strict bounded SignedEvent event_type/data, exact fields, finite JSON/depth/UTF8/duplicate keys using existing validator",
+    "Canonical full-envelope input <=256KiB, raw envelope <=320KiB; preserve numeric precision, no auth/secret/transport/admission/registration change"
+  ],
+  "acceptance": [
+    "Defensive boundary/duplicate/depth/unknown-field/precision tests and independent review",
+    "Never parse before actual caller authentication; helper not public ingress availability"
+  ],
+  "modified_files": [
+    "backend/internal/modules/functions/httpingress/event.go",
+    "backend/internal/modules/functions/httpingress/event_test.go",
+    "backend/internal/modules/functions/httpingress/README.md",
+    "backend/internal/modules/functions/httpingress/event_recovery_review_test.go"
+  ],
+  "implementation_evidence": [
+    ".run/functions/h01-event-input-rhde2xt4/report.json"
+  ],
+  "test_results": [
+    {
+      "command": "go test -race -json -count=1 -o <owned>/httpingress.test ./internal/modules/functions/httpingress",
+      "passed_test_events": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "go vet ./internal/modules/functions/httpingress",
+      "exit_code": 0
+    }
+  ],
+  "independent_reviewer": "qa_recovery",
+  "blockers": [],
+  "next_action": "Integrate helper only after current-secret HMAC verification in separately reviewed native H01 admission/transport; full H01 unavailable",
+  "updated_at": "2026-12-12T09:45:13.326027+00:00",
+  "source_sha256": {
+    "backend/internal/modules/functions/httpingress/event.go": "7bca2d1e6e901dfdfb97169b7caba07e26f44f2b21f1c7cd30bf168df888d9e5",
+    "backend/internal/modules/functions/httpingress/event_test.go": "f2ee09aa2b3f0f62fba467f5e729bfe28e909185648501515e3f6428a4c22782",
+    "backend/internal/modules/functions/httpingress/README.md": "27cf1cbaa3325e947376102c751a2d4c2a5ae733573366cbfdba8da5574dcc52",
+    "backend/internal/modules/functions/httpingress/event_recovery_review_test.go": "bb05f87aed6a82b5138dd071f5632b2531fb90e9cfb0d7f84c6a7b13d2be8b96"
+  },
+  "limitations": [
+    "Not wired to public HTTP/custody/admission",
+    "Existing signature primitive bound remains256KiB until separate reviewed H01 transport integration; pure envelope mapper supports approved320KiBraw/256KiBinput",
+    "New source postdates2223/110snapshot; no integratedcandidate claim"
+  ],
+  "review_evidence": "REVIEW-H01-EVENT-INPUT.md",
+  "review_findings": [],
+  "independent_results": {
+    "race_test_events": 49,
+    "breakdown": {
+      "existing_signature": 26,
+      "new_author": 21,
+      "new_reviewer": 2
+    },
+    "failed": 0,
+    "skipped": 0,
+    "vet_exit": 0
+  }
+}

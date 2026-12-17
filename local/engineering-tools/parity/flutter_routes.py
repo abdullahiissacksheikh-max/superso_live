@@ -35,10 +35,11 @@ def run_inventory_tool(tool: Path, sdk: Path, dart: str = 'dart') -> dict:
         work = Path(tmp) / 'tool'
         work.mkdir()
         for name in ('pubspec.yaml', 'pubspec.lock'):
-            shutil.copy2(tool / name, work / name)
+            source = Path(__file__).with_name(name) if name == 'pubspec.lock' else tool / name
+            shutil.copy2(source, work / name)
         shutil.copytree(tool / 'bin', work / 'bin')
         out = Path(tmp) / 'out'
-        for cmd in ([dart, 'pub', 'get', '--offline'], [dart, 'run', 'bin/extract.dart', str(sdk), str(out)]):
+        for cmd in ([dart, 'pub', 'get', '--offline', '--enforce-lockfile'], [dart, 'run', 'bin/extract.dart', str(sdk), str(out)]):
             proc = subprocess.run(cmd, cwd=work, capture_output=True, text=True)
             if proc.returncode != 0:
                 raise RuntimeError(f'{" ".join(cmd[:3])} failed:\n{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}')
@@ -259,7 +260,7 @@ class Resolver:
         m = re.fullmatch(r'([\w.]+)\s*\((.*)\)', e, re.S)
         if m:
             name, args = m.group(1), m.group(2)
-            if name in ENCODERS:
+            if name in ENCODERS or (name == '_id' and ctx['file'].endswith('functions/functions_module.dart')):
                 return [(':p', [])]
             h = self.helper(ctx['file'], name)
             if h:

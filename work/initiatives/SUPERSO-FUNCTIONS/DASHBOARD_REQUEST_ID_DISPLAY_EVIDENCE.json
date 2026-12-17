@@ -1,0 +1,64 @@
+{
+  "task": "IMP09-DASHBOARD-REQUEST-ID-DISPLAY",
+  "status": "approval",
+  "updated_at": "2026-12-12T13:31:24.578334+00:00",
+  "scope": "Functions-only actual ApiError requestId display in guarded resource/action state; independent review pending",
+  "inspected": [
+    "frontend/src/components/functions/shared.tsx",
+    "frontend/tests/functions/ui.test.tsx selected conventions",
+    "frontend/tests/functions/README.md",
+    "frontend/tests/api-keys/ui/run_ui_tests.mjs",
+    "targeted ErrorState/UIKit symbol inventory under frontend/src"
+  ],
+  "proposed_source_files": [
+    "frontend/src/components/functions/shared.tsx",
+    "NEW frontend/tests/functions/request-id-display.test.tsx"
+  ],
+  "proposed_checks": [
+    "New mocked request-id-display.test.tsx using existing jsdom/esbuild harness",
+    "Existing Functions mocked UI regression",
+    "App TypeScript noEmit with owned build-info file"
+  ],
+  "limits": [
+    "No backend/SDK/global UIKit or other frozen frontend source edited",
+    "No browser/network/install/provider/API/DB execution",
+    "Transport3 source freeze preserved",
+    "Old six-file hash proof does not describe this newly changed shared.tsx; fresh affected mocked regression captured",
+    "Actual browser accessibility/visual/stage qualification and backend producer/CORS separately reviewed"
+  ],
+  "next_action": "Independent review of frozen display source and new mocked tests; live browser remains separately blocked",
+  "source_sha256": {
+    "frontend/src/components/functions/shared.tsx": "75b4d4d92627f85fc38dee3ebedb2d857d0742d5fd98656e8669f1722289ccbf",
+    "frontend/tests/functions/request-id-display.test.tsx": "1112b7064154068412426ee2a6399ee54f97f9049256d024b8786b7acb360b91"
+  },
+  "verification": [
+    {
+      "capture": ".run/functions/request-id-display-author/new-tests-final.tap",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/existing-author.tap",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/existing-reviewer.tap",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "capture": ".run/functions/request-id-display-author/typescript.log",
+      "result": "App tsc noEmit exit0; owned app.tsbuildinfo"
+    }
+  ],
+  "implementation": [
+    "Optional requestId stored atomically with error under existing scope/generation guards",
+    "Refresh/new action/success/scope/manual string setError clear ID; stable-within-visit setter and old-scope fencing",
+    "Existing ErrorState alert renders escaped React code text using muted token, pre-wrap and anywhere wrapping; no extra control or details",
+    "Existing useAction string-only setter interface preserved per root clarification"
+  ]
+}

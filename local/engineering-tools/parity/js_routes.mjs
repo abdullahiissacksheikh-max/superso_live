@@ -107,7 +107,7 @@ function evaluate(node, bindings, depth = 0) {
   if (ts.isCallExpression(node)) {
     const callee = node.expression.getText();
     const short = callee.split('.').at(-1);
-    if (ENCODERS.has(short)) return [{ v: ':p', via: [] }];
+    if (ENCODERS.has(short) || (short === "id" && rel(node.getSourceFile()) === "src/functions/functions.ts")) return [{ v: ':p', via: [] }];
     if (/\.(toString|trim|toLowerCase)$/.test(callee) && ts.isPropertyAccessExpression(node.expression)) return E(node.expression.expression);
     // Inline a path helper: a function whose body returns one expression.
     const decls = ts.isIdentifier(node.expression) ? functions.get(node.expression.text) : undefined;

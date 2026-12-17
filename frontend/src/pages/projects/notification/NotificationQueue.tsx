@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
+import { downloadQueuePage } from './queueCsv';
 import api from '../../../services/api';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -778,7 +779,8 @@ export default function NotificationQueue() {
             Auto Refresh: {autoRefresh ? 'ON' : 'OFF'}
           </button>
           <button
-            onClick={() => showToast('CSV export coming soon')}
+            disabled={loading || !!error || !items.length}
+            onClick={() => downloadQueuePage(items)}
             style={{
               padding: '7px 13px', borderRadius: 'var(--radius-md)',
               border: '1px solid var(--border-default)',
@@ -786,7 +788,7 @@ export default function NotificationQueue() {
               fontSize: '0.75rem', cursor: 'pointer',
             }}
           >
-            Export CSV
+            Export page CSV
           </button>
           <button
             onClick={refreshAll}

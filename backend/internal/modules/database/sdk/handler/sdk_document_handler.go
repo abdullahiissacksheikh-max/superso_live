@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"strings"
 	"strconv"
 
 	"github.com/gofiber/fiber/v2"
@@ -26,7 +27,7 @@ func NewSDKDocumentHandler(svcs *dbSvc.DatabaseServices) *SDKDocumentHandler {
 // GET /v1/database/collections/:collection/documents
 func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
+	collection := strings.Clone(c.Params("collection"))
 
 	owner, ok, err := listScope(c, h.svcs, collection)
 	if !ok {
@@ -43,13 +44,13 @@ func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 	var total int64
 	if len(owner) > 0 {
 		// ARCH-08: ownership rule → server-side filter (same order as List).
-		res, qerr := h.svcs.Query.Execute(c.Context(), projectID, &dto.QueryRequest{Collection: collection, Limit: limit, Offset: offset, Owner: owner})
+		res, qerr := h.svcs.Query.Execute(c.UserContext(), projectID, &dto.QueryRequest{Collection: collection, Limit: limit, Offset: offset, Owner: owner})
 		if qerr != nil {
 			return sdkDBError(c, qerr)
 		}
 		docs, total = res.Documents, res.Total
 	} else {
-		docs, total, err = h.svcs.Document.List(c.Context(), projectID, collection, limit, offset)
+		docs, total, err = h.svcs.Document.List(c.UserContext(), projectID, collection, limit, offset)
 		if err != nil {
 			return sdkDBError(c, err)
 		}
@@ -70,14 +71,14 @@ func (h *SDKDocumentHandler) ListDocuments(c *fiber.Ctx) error {
 // GET /v1/database/collections/:collection/documents/:docId
 func (h *SDKDocumentHandler) GetDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
 	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "read"}); !ok {
 		return err
 	}
 
-	doc, err := h.svcs.Document.Get(c.Context(), projectID, collection, docID)
+	doc, err := h.svcs.Document.Get(c.UserContext(), projectID, collection, docID)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -88,7 +89,7 @@ func (h *SDKDocumentHandler) GetDocument(c *fiber.Ctx) error {
 // POST /v1/database/collections/:collection/documents
 func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
+	collection := strings.Clone(c.Params("collection"))
 	userID := getUserID(c)
 
 	var req dto.CreateDocumentRequest
@@ -100,17 +101,20 @@ func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 	}
 	// If doc_id is provided in the URL (short-form: POST /v1/database/:collection/:docId),
 	// use it — URL param takes precedence over body field.
-	if urlDocID := c.Params("docId"); urlDocID != "" {
+	if urlDocID := strings.Clone(c.Params("docId")); urlDocID != "" {
 		req.DocID = urlDocID
+	}
+	if err := sdkCollectionGuard(c, h.svcs, collection); err != nil {
+		return sdkDBError(c, err)
 	}
 	// A create provisions default rules for a new collection (ARCH-03
 	// self-heal), then the create rule is evaluated with the new data.
-	_ = h.svcs.Rules.EnsureDefault(c.Context(), projectID, collection, "system:write-init")
+	_ = h.svcs.Rules.EnsureDefault(c.UserContext(), projectID, collection, "system:write-init")
 	if ok, err := checkCreateRule(c, h.svcs, collection, req.DocID, req.Data); !ok {
 		return err
 	}
 
-	doc, err := h.svcs.Document.Create(c.Context(), projectID, collection, req.DocID, req.Data, userID)
+	doc, err := dbSvc.CreateExternalDocument(c.UserContext(), h.svcs.Document, projectID, collection, req.DocID, req.Data, userID)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -121,8 +125,8 @@ func (h *SDKDocumentHandler) CreateDocument(c *fiber.Ctx) error {
 // PUT /v1/database/collections/:collection/documents/:docId
 func (h *SDKDocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 	userID := getUserID(c)
 
 	var req dto.UpdateDocumentRequest
@@ -136,7 +140,7 @@ func (h *SDKDocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 		return err
 	}
 
-	doc, err := h.svcs.Document.Update(c.Context(), projectID, collection, docID, req.Data, userID)
+	doc, err := h.svcs.Document.Update(c.UserContext(), projectID, collection, docID, req.Data, userID)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -147,8 +151,8 @@ func (h *SDKDocumentHandler) UpdateDocument(c *fiber.Ctx) error {
 // PATCH /v1/database/collections/:collection/documents/:docId
 func (h *SDKDocumentHandler) PatchDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 	userID := getUserID(c)
 
 	var req dto.PatchDocumentRequest
@@ -162,7 +166,7 @@ func (h *SDKDocumentHandler) PatchDocument(c *fiber.Ctx) error {
 		return err
 	}
 
-	doc, err := h.svcs.Document.Patch(c.Context(), projectID, collection, docID, req.Data, userID)
+	doc, err := h.svcs.Document.Patch(c.UserContext(), projectID, collection, docID, req.Data, userID)
 	if err != nil {
 		return sdkDBError(c, err)
 	}
@@ -173,15 +177,15 @@ func (h *SDKDocumentHandler) PatchDocument(c *fiber.Ctx) error {
 // DELETE /v1/database/collections/:collection/documents/:docId
 func (h *SDKDocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 	userID := getUserID(c)
 
 	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "delete"}); !ok {
 		return err
 	}
 
-	if err := h.svcs.Document.Delete(c.Context(), projectID, collection, docID, userID); err != nil {
+	if err := h.svcs.Document.Delete(c.UserContext(), projectID, collection, docID, userID); err != nil {
 		return sdkDBError(c, err)
 	}
 	return response.Success(c, fiber.StatusOK, "document deleted", nil)
@@ -192,15 +196,15 @@ func (h *SDKDocumentHandler) DeleteDocument(c *fiber.Ctx) error {
 // POST /v1/database/:collection/:docId/restore  (short form)
 func (h *SDKDocumentHandler) RestoreDocument(c *fiber.Ctx) error {
 	projectID := extMiddleware.GetProjectID(c)
-	collection := c.Params("collection")
-	docID := c.Params("docId")
+	collection := strings.Clone(c.Params("collection"))
+	docID := strings.Clone(c.Params("docId"))
 
 	// Restoring requires write permission.
 	if ok, err := checkDocRule(c, h.svcs, docAccess{collection: collection, docID: docID, operation: "restore"}); !ok {
 		return err
 	}
 
-	doc, err := h.svcs.Document.Restore(c.Context(), projectID, collection, docID)
+	doc, err := h.svcs.Document.Restore(c.UserContext(), projectID, collection, docID)
 	if err != nil {
 		return sdkDBError(c, err)
 	}

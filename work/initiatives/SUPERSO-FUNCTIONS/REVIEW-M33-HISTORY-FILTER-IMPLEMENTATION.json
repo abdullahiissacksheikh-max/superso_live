@@ -1,0 +1,465 @@
+{
+  "id": "REVIEW-M33-HISTORY-FILTER-IMPLEMENTATION",
+  "updated_at": "2026-12-12T14:44:21.470858+00:00",
+  "status": "passed within scoped functional/canonical metadata review",
+  "backend_decision": "SCOPED_FUNCTIONAL_REVIEW_PASS",
+  "canonical_decision": "SCOPED_CORRECTED_CANONICAL_REVIEW_PASS",
+  "findings": [
+    {
+      "id": "M33-C01",
+      "type": "canonical wording mismatch; backend compatibility preserved",
+      "status": "corrected and independently verified",
+      "evidence": "OpenAPI M33 description broadly rejects empty query keys; TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility observes baseline cursor=/status=/search=/sort=/environment= accepted200 as absence; source normalization preserves that behavior. New filters and limit empties reject400.",
+      "requested_correction": "Clarify empty rejection refers to limit/deployment_id/from/to; baseline optional empty fields retain absence semantics. No breaking parser change required.",
+      "root_decision": "Preserve all six old semantics; optional cursor/status/search/sort/environment empties remain absence; limit and new deployment_id/from/to strict empty validation retained.",
+      "correction": "Only M33 description changed from first amendment; corresponding derived chapter09 regenerated in owned stage. Current behavior matches preserved passing parser compatibility case. No backend/test change or Go rerun.",
+      "corrected_hashes": {
+        "openapi.functions.proposed.json": "89ca8cb3755d0b4f3eb796c408a7b30404c0e2c2eef3932e251a4ec0c236910e",
+        "09_API_ENDPOINTS_CONTRACT.md": "c086f9b036e6a366ad34da4e5153017d806ca64b63ee6636c411e71ffb7db188"
+      },
+      "first_amendment_preserved": ".run/functions/m33-contract-amend-wq4nnk6k/initial-amendment"
+    }
+  ],
+  "source8_sha256_before": {
+    "backend/internal/modules/functions/catalog/catalog.go": "4143426e4ebd90ce2e16cb97cf8303cafdc975112bd0513b971bb62402ded63a",
+    "backend/internal/modules/functions/catalog/execution_filters.go": "e43d641b42a0688a8b8369724eb9240af901a3b924a23974f21269eec057a3fe",
+    "backend/internal/modules/functions/catalog/execution_filters_test.go": "12e9ca2474b8958417bd47ddf12d7bf0129f4fbce754cf63b3c430a45ff727bc",
+    "backend/internal/modules/functions/catalog/execution_filters_sql_test.go": "286b5803dba88c0e20ef34f01c89ef74f511b1c9c1e047372bb9f528186b31e1",
+    "backend/internal/modules/functions/catalog/m33_legacy_capture_test.go": "65274e2edd1676d211bc0875ddd79ffbb6283aa8bbb2ee01dbae663f3306c069",
+    "backend/internal/modules/functions/catalog/testdata/m33_legacy_cursor.json": "020300ab23e21fb06a49263743e5995285af6eabb1e4b4faefbdd270feb3a33d",
+    "backend/internal/modules/functions/control/catalog_http.go": "3ce1f31f107e8a964aa050bac672cfa50a1f6cc1725614e067a874b74322d8cf",
+    "backend/internal/modules/functions/control/execution_filters_http_test.go": "401c2d683e60d0ddd177fa7394f08b638eea8d17d5fbb1c4da2548659e0febf6"
+  },
+  "source8_sha256_after": {
+    "backend/internal/modules/functions/catalog/catalog.go": "4143426e4ebd90ce2e16cb97cf8303cafdc975112bd0513b971bb62402ded63a",
+    "backend/internal/modules/functions/catalog/execution_filters.go": "e43d641b42a0688a8b8369724eb9240af901a3b924a23974f21269eec057a3fe",
+    "backend/internal/modules/functions/catalog/execution_filters_test.go": "12e9ca2474b8958417bd47ddf12d7bf0129f4fbce754cf63b3c430a45ff727bc",
+    "backend/internal/modules/functions/catalog/execution_filters_sql_test.go": "286b5803dba88c0e20ef34f01c89ef74f511b1c9c1e047372bb9f528186b31e1",
+    "backend/internal/modules/functions/catalog/m33_legacy_capture_test.go": "65274e2edd1676d211bc0875ddd79ffbb6283aa8bbb2ee01dbae663f3306c069",
+    "backend/internal/modules/functions/catalog/testdata/m33_legacy_cursor.json": "020300ab23e21fb06a49263743e5995285af6eabb1e4b4faefbdd270feb3a33d",
+    "backend/internal/modules/functions/control/catalog_http.go": "3ce1f31f107e8a964aa050bac672cfa50a1f6cc1725614e067a874b74322d8cf",
+    "backend/internal/modules/functions/control/execution_filters_http_test.go": "401c2d683e60d0ddd177fa7394f08b638eea8d17d5fbb1c4da2548659e0febf6"
+  },
+  "source_drift": [],
+  "reviewer_fixture_sha256": {
+    "backend/internal/modules/functions/catalog/execution_filters_recovery_review_test.go": "46a17e8da67bdc111042e7776f6f6e41da80920505edc77e864ccfad26776828",
+    "backend/internal/modules/functions/catalog/execution_filters_sql_recovery_review_test.go": "9871e5dbf5a992dade7dcdce4969d73d12f9db60f3a6753f26b8149743893c8b",
+    "backend/internal/modules/functions/control/execution_filters_recovery_review_test.go": "9ccf4b3b7caac5f757e26099a15ff0f0b5fb8cbe6f61a51f377ddaa9ddaac9bd"
+  },
+  "run_directory": ".run/functions/m33-history-qa-t0fs0196",
+  "functional_verification": {
+    "command": [
+      "go",
+      "test",
+      "-vet=off",
+      "-race",
+      "-count=1",
+      "-json",
+      "./internal/modules/functions/catalog",
+      "./internal/modules/functions/control",
+      "-run",
+      "^TestM33History"
+    ],
+    "exit": 0,
+    "test_events": {
+      "pass": 58,
+      "fail": 0,
+      "skip": 0
+    },
+    "author_events": 42,
+    "reviewer_events": 16,
+    "package_terminals": [
+      {
+        "package": "superso.io/core/internal/modules/functions/control",
+        "action": "pass"
+      },
+      {
+        "package": "superso.io/core/internal/modules/functions/catalog",
+        "action": "pass"
+      }
+    ],
+    "events": [
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCeilAcrossCalendarAndEpoch/1969-12-31T23:59:59.999999001Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCeilAcrossCalendarAndEpoch/2024-02-29T23:59:59.999999999-00:01",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCeilAcrossCalendarAndEpoch/1600-03-01T00:00:00.000000001+00:01",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCeilAcrossCalendarAndEpoch/9999-12-31T23:59:59.999999000-00:00",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCeilAcrossCalendarAndEpoch",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryEquivalentCanonicalFilters",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/#00",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:00",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01t00:00:00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:00.1234567890Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:00,1Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:00+24:00",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:00+00:60",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/0000-01-01T00:00:00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/0001-01-01T00:00:00+00:01",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/9999-12-31T23:59:59.999999999Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/9999-12-31T23:59:59-00:01",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-02-30T00:00:00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T00:00:60Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/0001-01-01T00:00:00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/9999-12-31T23:59:59.999999Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/1600-01-01T00:00:00.000000001Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2500-01-01T00:00:00.000000001Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness/2026-01-01T01:00:00.123456789+01:00",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryTimeStrictness",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryFilterNormalization",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryActualLegacyEncoderFixture",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/limit=2&status=queued&search=abc&sort=created_at&environment=development",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/deployment_id=ABCDEF00-0000-4000-8000-000000000001&from=2026-01-01T00%3A00%3A00Z&to=2026-02-01T00%3A00%3A00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/deployment_id=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/from=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/to=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/limit=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/limit=101",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/from=a&from=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/deployment_id=a&deployment_id=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/to=a&to=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/executions/unknown=1",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/deployments/deployment_id=abc",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/builds/from=a&to=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/versions/from=a&to=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation/sources/from=a&to=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryHTTPQueryIsolation",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/from=2026-01-01T00%3A00%3A00Z&%66rom=2026-01-01T00%3A00%3A00Z&to=2026-01-02T00%3A00%3A00Z",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/deployment_id=a&deployment%5fid=b",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/FROM=x&to=y",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/cursor=&status=&search=&sort=&environment=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/deployment_id=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility/from=&to=",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/control",
+        "Test": "TestM33HistoryRecoveryQueryDecodedAliasesAndCompatibility",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryCursorAbsentFieldsCannotInherit",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryRemovingFiltersInvalidatesCursor",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistoryRecoveryEmptyRangeStillFencesDeletedFunction",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistorySQLRangeAndDeployment",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistorySQLCursorExactFilters",
+        "Action": "pass"
+      },
+      {
+        "Package": "superso.io/core/internal/modules/functions/catalog",
+        "Test": "TestM33HistorySQLSnapshotWithWideFutureFilter",
+        "Action": "pass"
+      }
+    ],
+    "scope": "New exact families only; includes6selected owned SQL methods (3author+3reviewer), pure filters/cursor and in-memory HTTP parser cases. No broad or explicit vet run."
+  },
+  "legacy_provenance": {
+    "fixture": "backend/internal/modules/functions/catalog/testdata/m33_legacy_cursor.json",
+    "sha256": "020300ab23e21fb06a49263743e5995285af6eabb1e4b4faefbdd270feb3a33d",
+    "saved_checkpoint": ".run/functions/m33-history-filter-author/legacy-capture-checkpoint.json",
+    "captured_old_catalog_sha256": "89e47f1f82fe4e60ef47fe8213bb0840a24e0b755692f7a1723d15efeb618ac2",
+    "review": "Fixture/checkpoint bytes and unchanged actual-legacy decode/marshal test verified. Capture command/tag/TestM33CaptureLegacyEncoder never executed or regenerated; no old source recovered. Timestamp/old-hash capture provenance is saved author evidence, not freshly reconstructed."
+  },
+  "author_failure_history": {
+    "path": ".run/functions/m33-history-filter-author/sql-first.jsonl",
+    "issue": "Absent cursor fields inherited supplied new query filters. Author zeroes decoded pageCursor before unmarshal. Independent unfiltered-cursor add-filter rejection verifies fix; original failure log untouched."
+  },
+  "metadata_comparison": {
+    "scope": "M33-only canonical/derived metadata comparison; no global validator/generator/source-baseline traversal",
+    "reviewed_current_hashes": {
+      "openapi.functions.proposed.json": "8a9927171b89099fde43fccdc25d8f77937bf799b1283419da0eaca62c00dcb2",
+      "09_API_ENDPOINTS_CONTRACT.md": "4a890fd5870c096bd5bf54c6de1b5f0b99f4fc3c17908a6dd8cb1be190282ba4",
+      "ENDPOINT_INVENTORY.json": "316882f0a4321731444bf15a350f16a0664b3a7caf7b233f67b5fcc4eaee6a84",
+      "TEST_CASE_INVENTORY.json": "2651364c00c13fd496e127358d85d6ffdb7989ccf7311a8d573af13ea3fff39e"
+    },
+    "old_original_hashes": {
+      "openapi.functions.proposed.json": "33674508fd91e1fa98d1bcfa1a16c30b187b9dda285c722139318f6cf938a4de",
+      "09_API_ENDPOINTS_CONTRACT.md": "d81aed6e1b233a3517bc90ac81a4c2844f861b3bbf5c9103ad3d36ff1508f86b",
+      "ENDPOINT_INVENTORY.json": "316882f0a4321731444bf15a350f16a0664b3a7caf7b233f67b5fcc4eaee6a84",
+      "TEST_CASE_INVENTORY.json": "2651364c00c13fd496e127358d85d6ffdb7989ccf7311a8d573af13ea3fff39e"
+    },
+    "non_M33_OpenAPI_deep_equal": true,
+    "OpenAPI_bytes_outside_M33_GET_equal": true,
+    "only_M33_description_and_three_appended_parameters_changed": true,
+    "original_M33_parameters_security_responses_unchanged": true,
+    "chapter09_bytes_outside_M33_equal": true,
+    "chapter09_contains_exact_OpenAPI_description": true,
+    "canonical_two_targets_equal_staged": true,
+    "endpoint_tuple_count": 79,
+    "tuple_identity_and_inventory_content_unchanged": true,
+    "test_spec_count": 126,
+    "spec_ids_statuses_all_content_unchanged": true,
+    "five_other_generated_targets_and_five_historical_reports_hash_unchanged": [
+      "08_DATABASE_SCHEMA.md",
+      "17_TESTING_AND_VERIFICATION.md",
+      "18_IMPLEMENTATION_ROADMAP.md",
+      "illustrative_schema.sql",
+      "TRACEABILITY_MATRIX.json",
+      "GENERATED_ARTIFACTS.json",
+      "ARTIFACT_MANIFEST.json",
+      "DOCUMENTATION_CHECKS.json",
+      "READ_ONLY_CHECK_EVIDENCE.json",
+      "INDEPENDENT_REVIEW.json"
+    ],
+    "historical_drift": "Two current canonical hashes differ from preserved baseline; historical manifests/reports not refreshed, no full current documentation-validation claim",
+    "excluded": "SOURCE_BASELINE.json payload and referred private sources never opened/followed"
+  },
+  "independent_cases": [
+    "Ceiling across epoch/day/leap/month/year bounds; large valid year avoids UnixNano overflow",
+    "Equivalent deployment case/timezone/nanosecond filters normalize identically even empty SQL-grid interval",
+    "Unfiltered cursor cannot inherit added deployment/time fields; dropping filtered bounds invalidates token; limit change stays unbound",
+    "Current deleted-function ancestry still404 on empty grid interval",
+    "Decoded duplicate query aliases/caseunknown reject; baseline optional empty compatibility retained"
+  ],
+  "limits": [
+    "No legacycapture tag or recapture",
+    "No generic Runner/DB lookup, blocked oracle setup/delegation/workerconfig/held source operation",
+    "No global validator/generator or SOURCE_BASELINE payload traversal",
+    "Actual owned native SQL metadata only; synthetic runtime/profile/custody fixture values, no guest/source/cipher/originalclaim execution",
+    "No frontend/browser/shared-stage/fullendpoint/runtime/release approval",
+    "No explicit catalog/control vet run or full component/platform gate inferred; this review executed only the authorized new Go families and metadata comparisons."
+  ],
+  "decision": "SCOPED_BACKEND_AND_CANONICAL_REVIEW_PASS",
+  "corrected_metadata_comparison": {
+    "scope": "Corrected M33-C01 limited metadata review only; no generator/validator/source-baseline traversal",
+    "corrected_two_hashes": {
+      "openapi.functions.proposed.json": "89ca8cb3755d0b4f3eb796c408a7b30404c0e2c2eef3932e251a4ec0c236910e",
+      "09_API_ENDPOINTS_CONTRACT.md": "c086f9b036e6a366ad34da4e5153017d806ca64b63ee6636c411e71ffb7db188"
+    },
+    "corrected_author_report_sha256": "0d01c2965c3aee6e92e77abbfd9d1030b9f8451807e547bb5c0d9c1393f41a18",
+    "first_amendment_hashes_preserved": true,
+    "only_M33_description_changed_from_first_amendment": true,
+    "only_M33_description_and_three_added_parameters_changed_from_original": true,
+    "old_parameters_security_responses_and_all_non_M33_content_unchanged": true,
+    "OpenAPI_bytes_outside_M33_equal_original": true,
+    "chapter09_bytes_outside_M33_equal_original": true,
+    "exact_description_derived_parity": true,
+    "corrected_canonical_two_equal_stage": true,
+    "original_baseline_hashes_still_match": true,
+    "operation_tuples": 79,
+    "spec_records": 126,
+    "tuple_and_spec_full_content_unchanged": true,
+    "five_other_generated_targets_and_five_historical_reports_unchanged": true,
+    "historical_drift_preserved": "Old manifest/review identities remain baseline evidence, not full current documentation acceptance",
+    "no_SOURCE_BASELINE_payload_read": true
+  }
+}

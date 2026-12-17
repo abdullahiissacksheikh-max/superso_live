@@ -9,10 +9,14 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
+	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"superso.io/core/internal/database"
 	realtimeEngine "superso.io/core/internal/modules/realtime/engine"
 	storagedto "superso.io/core/internal/modules/storage/dto"
 	storageerrors "superso.io/core/internal/modules/storage/errors"
@@ -22,7 +26,6 @@ import (
 	localprovider "superso.io/core/internal/modules/storage/provider/local"
 	s3provider "superso.io/core/internal/modules/storage/provider/s3"
 	storagerepository "superso.io/core/internal/modules/storage/repository"
-	"superso.io/core/internal/database"
 )
 
 // ── Hub interface (matches realtime engine) ───────────────────────────────────
@@ -210,9 +213,10 @@ func (s *StorageServices) UploadFile(ctx context.Context, projectID uuid.UUID, r
 		return nil, storageerrors.ErrFileTypeNotAllowed
 	}
 
-	// 4. Quota check — skipped entirely for Unlimited buckets (QuotaBytes < 0).
-	if bucket.QuotaBytes >= 0 && bucket.UsedBytes+size > bucket.QuotaBytes {
-		return nil, storageerrors.ErrBucketQuotaExceeded
+	// 4. Reject path traversal before anything reaches a provider.
+	logicalPath, ok := cleanObjectPath(req.Path)
+	if !ok || fileName != path.Base(fileName) || fileName == "." || fileName == ".." || strings.Contains(fileName, `\`) {
+		return nil, storageerrors.ErrInvalidPath
 	}
 
 	// 5. Build a TeeReader to compute SHA-256 while streaming to provider
@@ -226,15 +230,40 @@ func (s *StorageServices) UploadFile(ctx context.Context, projectID uuid.UUID, r
 		return nil, err
 	}
 
+	// Object stores key by name, so scope every object to its project, bucket
+	// and a fresh ID: equal names must never overwrite or delete each other.
+	folder := req.Path
+	if provider.Name() == "s3" || provider.Name() == "local" {
+		folder = path.Join("projects", projectID.String(), req.BucketID.String(), uuid.NewString(), logicalPath)
+	}
+
+	// Claim quota atomically so concurrent uploads cannot both fit into the
+	// same remaining space. Released again if the upload does not complete.
+	reserved, err := s.repo.ReserveBucketUsage(ctx, req.BucketID, size)
+	if err != nil {
+		return nil, fmt.Errorf("StorageServices.UploadFile reserve quota: %w", err)
+	}
+	if !reserved {
+		return nil, storageerrors.ErrBucketQuotaExceeded
+	}
+	committed := false
+	defer func() {
+		if !committed {
+			if err := s.repo.IncrementBucketUsage(context.WithoutCancel(ctx), req.BucketID, -size, -1); err != nil {
+				slog.Error("storage: quota release failed", "bucket", req.BucketID, "bytes", size, "error", err)
+			}
+		}
+	}()
+
 	// 7. Upload to provider
 	uploadReq := storageprovider.UploadRequest{
-		FileName:     fileName,
-		MimeType:     mimeType,
-		Size:         size,
-		Body:         tee,
-		Folder:       req.Path,
-		Tags:         req.Tags,
-		IsPublic:     req.IsPublic,
+		FileName: fileName,
+		MimeType: mimeType,
+		Size:     size,
+		Body:     tee,
+		Folder:   folder,
+		Tags:     req.Tags,
+		IsPublic: req.IsPublic,
 	}
 	slog.Info("storage: "+provider.Name()+" upload started",
 		"project", projectID, "bucket", bucket.ID, "filename", fileName, "size_bytes", size)
@@ -301,12 +330,20 @@ func (s *StorageServices) UploadFile(ctx context.Context, projectID uuid.UUID, r
 
 	created, err := s.repo.CreateFile(ctx, f)
 	if err != nil {
+		if delErr := provider.Delete(context.WithoutCancel(ctx), result.ProviderID); delErr != nil {
+			slog.Error("storage: orphaned object after failed persist", "provider_id", result.ProviderID, "error", delErr)
+		}
 		return nil, fmt.Errorf("StorageServices.UploadFile persist: %w", err)
 	}
+	committed = true
 	slog.Info("storage: database metadata stored", "project", projectID, "file", created.ID, "provider", created.Provider)
 
-	// 11. Update bucket usage
-	_ = s.repo.IncrementBucketUsage(ctx, req.BucketID, result.Bytes, 1)
+	// 11. Reconcile the reservation with the size the provider stored
+	if result.Bytes != size {
+		if err := s.repo.IncrementBucketUsage(ctx, req.BucketID, result.Bytes-size, 0); err != nil {
+			slog.Error("storage: quota reconcile failed", "bucket", req.BucketID, "error", err)
+		}
+	}
 
 	// 12. Log activity
 	s.logActivity(ctx, projectID, &req.BucketID, &created.ID, "admin", actorID, "upload", "file")
@@ -377,21 +414,25 @@ func (s *StorageServices) DeleteFile(ctx context.Context, id, projectID uuid.UUI
 		return storageerrors.ErrFileNotFound
 	}
 
-	// Delete from provider
+	// Delete from provider. A failed delete keeps the record so it can be
+	// retried instead of leaving an untracked object behind.
 	provider, provErr := s.loadProvider(ctx, projectID, f.Provider)
-	if provErr == nil {
+	switch {
+	case provErr == nil && provider.Name() == f.Provider:
 		if delErr := provider.Delete(ctx, f.ProviderID); delErr != nil {
-			slog.Warn("storage: provider delete failed; continuing with soft-delete", "error", delErr)
+			slog.Error("storage: provider delete failed", "file", id, "error", delErr)
+			return storageerrors.ErrProviderDeleteFailed
 		}
+	default:
+		slog.Warn("storage: file's provider is no longer configured; object not removed",
+			"file", id, "provider", f.Provider, "provider_id", f.ProviderID)
+		return storageerrors.ErrProviderDeleteFailed
 	}
 
 	// Soft-delete in DB
 	if err := s.repo.SoftDeleteFile(ctx, id, projectID); err != nil {
 		return storageerrors.ErrFileNotFound
 	}
-
-	// Decrement bucket counters
-	_ = s.repo.IncrementBucketUsage(ctx, f.BucketID, -f.SizeBytes, -1)
 
 	// Log + usage
 	s.logActivity(ctx, projectID, &f.BucketID, &f.ID, "admin", actorID, "delete", "file")
@@ -404,20 +445,36 @@ func (s *StorageServices) DeleteFile(ctx context.Context, id, projectID uuid.UUI
 // ── Upload (chunked) methods ──────────────────────────────────────────────────
 
 func (s *StorageServices) InitiateUpload(ctx context.Context, projectID uuid.UUID, req storagedto.InitiateUploadRequest, sdkUserID *string) (*storagedto.UploadResponse, error) {
-	bucket, err := s.repo.GetBucketByID(ctx, req.BucketID, projectID)
+	tx, err := s.MetadataDatabase().BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	bucket, err := storagerepository.LockBucket(ctx, tx, projectID, req.BucketID)
 	if err != nil {
 		return nil, storageerrors.ErrBucketNotFound
 	}
-	if !bucket.IsActive {
-		return nil, storageerrors.ErrBucketInactive
+	if err = validateSession(bucket, req.FileName, req.MimeType, req.Path, req.TotalSize); err != nil {
+		return nil, err
 	}
-
 	chunkSize := req.ChunkSize
-	if chunkSize <= 0 {
-		chunkSize = 5242880 // 5 MB
+	if chunkSize < 0 {
+		return nil, storageerrors.ErrChunkSizeMismatch
 	}
-	totalChunks := int((req.TotalSize + chunkSize - 1) / chunkSize)
-
+	if chunkSize == 0 || chunkSize > maxPart {
+		chunkSize = maxPart
+	}
+	totalChunks := int(1 + (req.TotalSize-1)/chunkSize)
+	if totalChunks > 10000 {
+		return nil, storageerrors.ErrChunkSizeMismatch
+	}
+	res, err := tx.ExecContext(ctx, "UPDATE storage_buckets SET reserved_bytes=reserved_bytes+$1 WHERE id=$2 AND (quota_bytes<0 OR used_bytes+reserved_bytes+$1<=quota_bytes)", req.TotalSize, req.BucketID)
+	if err != nil {
+		return nil, err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return nil, storageerrors.ErrBucketQuotaExceeded
+	}
 	var meta []byte
 	if req.Metadata != nil {
 		meta, _ = json.Marshal(req.Metadata)
@@ -440,9 +497,15 @@ func (s *StorageServices) InitiateUpload(ctx context.Context, projectID uuid.UUI
 		SDKUserID:   sdkUserID,
 	}
 
-	created, err := s.repo.CreateUpload(ctx, u)
+	created, err := storagerepository.CreateUploadTx(ctx, tx, u)
 	if err != nil {
 		return nil, fmt.Errorf("StorageServices.InitiateUpload: %w", err)
+	}
+	if _, err = tx.ExecContext(ctx, "UPDATE storage_uploads SET resumable=true WHERE id=$1", created.ID); err != nil {
+		return nil, err
+	}
+	if err = tx.Commit(); err != nil {
+		return nil, err
 	}
 	resp := storagedto.UploadToResponse(created)
 	return &resp, nil
@@ -637,7 +700,7 @@ func (s *StorageServices) GetUsageSummary(ctx context.Context, projectID uuid.UU
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 	dailyResp := make([]storagedto.DailyUsageResponse, len(daily))
 	for i, d := range daily {
-		if d.Date.Truncate(24*time.Hour).Equal(today) {
+		if d.Date.Truncate(24 * time.Hour).Equal(today) {
 			uploadsToday = d.UploadsCount
 			bytesToday = d.BytesUploaded
 		}
@@ -868,11 +931,19 @@ func buildProvider(providerName string, rawConfig map[string]interface{}) (stora
 			AccessKeyID:     strVal(rawConfig, "access_key_id"),
 			SecretAccessKey: strVal(rawConfig, "secret_access_key"),
 			Endpoint:        strVal(rawConfig, "endpoint"),
+			UsePathStyle:    boolVal(rawConfig, "use_path_style"),
+			// The endpoint is tenant-supplied: only the operator may let it
+			// point inside the server's own network.
+			AllowPrivateEndpoint: os.Getenv("STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS") == "true",
 		}
 		return s3provider.New(cfg), nil
 	case "local":
+		basePath, err := localBasePath(strVal(rawConfig, "base_path"))
+		if err != nil {
+			return nil, err
+		}
 		cfg := localprovider.Config{
-			BasePath: strVal(rawConfig, "base_path"),
+			BasePath: basePath,
 			BaseURL:  strVal(rawConfig, "base_url"),
 		}
 		return localprovider.New(cfg), nil
@@ -900,6 +971,23 @@ func (s *StorageServices) logActivity(ctx context.Context, projectID uuid.UUID, 
 	}
 }
 
+// localBasePath confines a tenant's local-provider directory to the operator's
+// STORAGE_LOCAL_ROOT. Without that setting the local provider is unavailable.
+func localBasePath(requested string) (string, error) {
+	root := os.Getenv("STORAGE_LOCAL_ROOT")
+	if root == "" {
+		return "", storageerrors.ErrLocalStorageDisabled
+	}
+	if requested == "" {
+		return root, nil
+	}
+	rel, err := filepath.Rel(root, requested)
+	if err != nil || (rel != "." && !filepath.IsLocal(rel)) {
+		return "", storageerrors.ErrLocalStorageDisabled
+	}
+	return filepath.Join(root, rel), nil
+}
+
 // ── Utility functions ─────────────────────────────────────────────────────────
 
 func generateToken(n int) (string, error) {
@@ -917,6 +1005,15 @@ func strVal(m map[string]interface{}, key string) string {
 		}
 	}
 	return ""
+}
+
+func boolVal(m map[string]interface{}, key string) bool {
+	if v, ok := m[key]; ok {
+		if b, ok := v.(bool); ok {
+			return b
+		}
+	}
+	return false
 }
 
 func mimeAllowed(mime string, allowed []string) bool {
@@ -960,7 +1057,7 @@ func providerConfigToResponse(pc *storagemodel.ProviderConfig) *storagedto.Provi
 }
 
 func tokenToResponse(t *storagemodel.AccessToken, baseURL string) *storagedto.AccessTokenResponse {
-	signedURL := baseURL + "/v1/storage/files/download?token=" + t.Token
+	signedURL := baseURL + DownloadPath + "?token=" + t.Token
 	return &storagedto.AccessTokenResponse{
 		ID:            t.ID,
 		FileID:        t.FileID,

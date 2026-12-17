@@ -1,0 +1,58 @@
+{
+  "id": "IMP17-CHECKPOINT-CONSISTENCY",
+  "status": "done",
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "reviewer": "qa_recovery",
+      "scope": "bounded task scope only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T12:24:40.708253+00:00",
+      "scope": "Reviewed documentation-only deliverable integrated in isolated working tree; no parent/software/runtime gate promoted"
+    }
+  ],
+  "assigned_specialist": "root",
+  "scope": [
+    "RESUME_CHECKPOINT current/historical field reconciliation",
+    "STATUS current summary and ownership pointers",
+    "new local metadata-only checkpoint validator/tests"
+  ],
+  "requirements": [
+    "Preserve original checkpoint and historical evidence unchanged",
+    "Remove stale current-command/source-owner/next-action contradictions; retain exact held boundaries",
+    "No tests of product/runtime/held scopes, source decoding, credentials or external access"
+  ],
+  "acceptance": [
+    "Machine-check latest current role fields and mandatory gate flags; independent QA doc/schema review",
+    "No claim software/platform acceptance from metadata validation"
+  ],
+  "dependencies": [
+    "Latest archived2223 report and native candidate component82 review"
+  ],
+  "modified_files": [
+    "RESUME_CHECKPOINT.json",
+    "STATUS.md",
+    "RESUME_HISTORY_PRE_CONSISTENCY_2026-12-12.json"
+  ],
+  "implementation_evidence": [
+    {
+      "file": "RESUME_HISTORY_PRE_CONSISTENCY_2026-12-12.json",
+      "sha256": "5dc7d4dd4d5d744f0db4bdc4fef5863fe6dde8d00f4cafaf18050c6a123e6132",
+      "scope": "Originalcheckpoint bytes preserved. Old current-sounding role/command/action keys are historical, not instructions to execute."
+    }
+  ],
+  "test_results": [
+    "CHECKPOINT_CONSISTENCY_CHECKS.json:15metadata-only checks passed"
+  ],
+  "independent_reviewer": "qa_recovery",
+  "blockers": [],
+  "next_action": "Independent documentary/schema consistency review; no product acceptance inferred",
+  "updated_at": "2026-12-12T12:24:40.708253+00:00",
+  "review_evidence": "REVIEW-CHECKPOINT-AND-OWNER-READ-METADATA.md"
+}

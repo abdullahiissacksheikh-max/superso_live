@@ -32,7 +32,7 @@ func (h *PhoneHandler) SendOTP(c *fiber.Ctx) error {
 		return badRequest(c, "phone and purpose are required")
 	}
 
-	if err := h.phoneSvc.SendOTP(c.Context(), projectID, req.Phone, req.Purpose, clientIP(c), ""); err != nil {
+	if err := h.phoneSvc.SendOTP(c.UserContext(), projectID, req.Phone, req.Purpose, clientIP(c), ""); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "OTP sent", nil, nil)
@@ -51,7 +51,7 @@ func (h *PhoneHandler) VerifyOTP(c *fiber.Ctx) error {
 		return badRequest(c, "phone, code, and purpose are required")
 	}
 
-	if err := h.phoneSvc.VerifyOTP(c.Context(), projectID, req.Phone, req.Code, req.Purpose); err != nil {
+	if err := h.phoneSvc.VerifyOTP(c.UserContext(), projectID, req.Phone, req.Code, req.Purpose); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "OTP verified", nil, nil)
@@ -70,7 +70,7 @@ func (h *PhoneHandler) Login(c *fiber.Ctx) error {
 		return badRequest(c, "phone and code are required")
 	}
 
-	result, meta, err := h.phoneSvc.Login(c.Context(), projectID, &req, clientIP(c), clientUA(c))
+	result, meta, err := h.phoneSvc.Login(c.UserContext(), projectID, &req, clientIP(c), clientUA(c))
 	if err != nil {
 		return domainError(c, err)
 	}
@@ -116,7 +116,7 @@ func (h *PhoneHandler) ConfirmPhoneChange(c *fiber.Ctx) error {
 		return badRequest(c, "new_phone and code are required")
 	}
 
-	if err := h.phoneSvc.ConfirmPhoneChange(c.Context(), projectID, userID, &req); err != nil {
+	if err := h.phoneSvc.ConfirmPhoneChange(c.UserContext(), projectID, userID, &req); err != nil {
 		return domainError(c, err)
 	}
 	return ok(c, "Phone number changed successfully", nil, nil)

@@ -1,0 +1,119 @@
+{
+  "id": "IMP10-EXTERNAL-REACT-FLOW-UI-IMPLEMENTATION",
+  "status": "done",
+  "assigned_specialist": "qa_recovery",
+  "ownership": [
+    "NEW acceptance/functions-external/react/src/App.tsx",
+    "acceptance/functions-external/react/src/main.tsx narrow mount preserving helper",
+    "NEW acceptance/functions-external/react/tests/flows.test.tsx",
+    "NEW acceptance/functions-external/react/README.md",
+    "NEW .run/functions/react-flow-helper-review-*",
+    "EXTERNAL_REACT_FLOW_UI_IMPLEMENTATION_TASK.json",
+    "EXTERNAL_REACT_FLOW_UI_IMPLEMENTATION_EVIDENCE.json"
+  ],
+  "scope": "Approved official0395 SDK interactive nonproduction flow source + finite staging/test helper proposal; no execution until independent release",
+  "restrictions": [
+    "No tests/compiler/bundle/SDKmethod/API/browser/network execution",
+    "No SDK/transport/backend/product panel/frozen run changes",
+    "Default approvedTargets empty; no credentials/production defaults/held work"
+  ],
+  "history": [
+    "pending",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    "in-progress",
+    "approval",
+    {
+      "status": "passed",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Local interactive React implementation and mock verification only"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T17:58:25.773729+00:00",
+      "decision": "Local interactive React implementation and mock verification only"
+    },
+    "in-progress",
+    {
+      "status": "approval",
+      "decision": "RF02 source/test correction frozen; independent root/result_delivery static review required; no execution"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T18:50:22.372460+00:00",
+      "decision": "Exact local RF02 SDK/mock consumer scope only; no live stage/browser/runtime acceptance"
+    },
+    "in-progress",
+    {
+      "status": "approval",
+      "decision": "RF03 narrow source correction+2cases frozen; independent static review required, no execution"
+    },
+    {
+      "status": "passed",
+      "at": "2026-12-12T19:39:26.276038+00:00",
+      "decision": "Root independent approval of bounded RF03 local/mock source and exact candidate execution; full platform/stage/runtime/release excluded",
+      "review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json"
+    },
+    {
+      "status": "done",
+      "at": "2026-12-12T19:39:26.276038+00:00",
+      "decision": "Root independent approval of bounded RF03 local/mock source and exact candidate execution; full platform/stage/runtime/release excluded",
+      "review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json"
+    }
+  ],
+  "independent_reviewer": "root",
+  "helper_run": ".run/functions/react-flow-helper-review-9n4gnvjd",
+  "updated_at": "2026-12-12T19:39:26.276038+00:00",
+  "evidence": "EXTERNAL_REACT_FLOW_UI_IMPLEMENTATION_EVIDENCE.json",
+  "next_action": "ParentIMP10, realbrowser/sharedstage/runtime/qualification/coordinated release remain open",
+  "RF01": "Corrected/refrozen; original15preserved +16th authored case; no execution",
+  "case9_correction": "Fixture-only precommit stale-action checks frozen; App unchanged; no execution",
+  "independent_review": "EXTERNAL_REACT_FLOW_RF03_INDEPENDENT_REVIEW.json",
+  "accepted_scope": "Local external React source + official0395 SDK finite mocks/fixture TS/offline Vite artifact only",
+  "development_verified": false,
+  "staging_verified": false,
+  "release_ready": false,
+  "RF02": {
+    "finding": "RF02",
+    "status": "approval; independent static review required, NO execution",
+    "cases_authored": 21,
+    "new_cases": 5,
+    "original_case_bodies_changed": [
+      3,
+      4
+    ],
+    "original_other14_unchanged": true,
+    "case3_change": "Only fifth synthetic receipt execution.id and result.execution_id use new matching id(6); all assertions retained",
+    "case4_change": "Only Get result and false-output assertion moved after cancellation/requested assertions; all assertions retained",
+    "unchanged_helper_logic_wrapper_policy": true,
+    "main_unchanged": true,
+    "manifest_sha256": "5046487e56397475b88c1670b30d2ab255ab320b456a400dd3ca1ddc9be5fafa",
+    "source_tests_compilers_SDK_not_executed": true,
+    "prior_accepted_case9_control": ".run/functions/react-current-artifact-control-case9-nv0a1dq4",
+    "prior_failed_control": ".run/functions/react-current-artifact-control-flow-z_jd3_o9",
+    "preserved_before": ".run/functions/react-flow-helper-review-9n4gnvjd/RF02-before"
+  },
+  "current_verification": "RF03 exact23mocked tests+fixtureTS+Vite passed; independent artifact review pending",
+  "RF02_execution_evidence": "EXTERNAL_REACT_FLOW_RF02_EXECUTION_EVIDENCE.json",
+  "RF03": {
+    "finding": "RF03",
+    "status": "approval; static review required, NO execution",
+    "old21_test_bytes_exact_prefix": true,
+    "cases_authored": 23,
+    "new_cases": 2,
+    "App_change": "Optional clearWork keepFact parameter; editWork keeps fact for JSON or unchanged trim/lowercase function resource",
+    "helper_logic_wrapper_policy_main_unchanged": true,
+    "preserved_before": ".run/functions/react-flow-helper-review-9n4gnvjd/RF03-before",
+    "historical_RF02_control": ".run/functions/react-current-artifact-control-rf02-3jqh_8il",
+    "current_source_test_compiler_SDK_Vite_executed": false,
+    "manifest_sha256": "5e0f476e447e46c369ee5eeef6eee3635eff0339f355dcfab23cb1a27d9c8ac7"
+  },
+  "RF03_execution_evidence": "EXTERNAL_REACT_FLOW_RF03_EXECUTION_EVIDENCE.json"
+}

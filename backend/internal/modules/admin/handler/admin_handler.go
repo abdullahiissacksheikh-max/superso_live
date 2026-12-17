@@ -41,7 +41,7 @@ func (h *AdminHandler) Register(c *fiber.Ctx) error {
 		})
 	}
 
-	admin, err := h.service.Register(c.Context(), &req)
+	admin, err := h.service.Register(c.UserContext(), &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -66,7 +66,7 @@ func (h *AdminHandler) Login(c *fiber.Ctx) error {
 		})
 	}
 
-	result, err := h.service.Login(c.Context(), &req)
+	result, err := h.service.Login(c.UserContext(), &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -85,7 +85,7 @@ func (h *AdminHandler) Logout(c *fiber.Ctx) error {
 	if parts := strings.SplitN(c.Get("Authorization"), " ", 2); len(parts) == 2 && strings.EqualFold(parts[0], "Bearer") {
 		token = parts[1]
 	}
-	if err := h.service.Logout(c.Context(), token); err != nil {
+	if err := h.service.Logout(c.UserContext(), token); err != nil {
 		return response.Error(c, 503, "logout could not be completed; try again")
 	}
 	middleware.ClearDashboardSession(c)
@@ -101,7 +101,7 @@ func (h *AdminHandler) Me(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusUnauthorized, "unauthorized")
 	}
 
-	admin, err := h.service.GetByID(c.Context(), adminID)
+	admin, err := h.service.GetByID(c.UserContext(), adminID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -128,7 +128,7 @@ func (h *AdminHandler) UpdateProfile(c *fiber.Ctx) error {
 		})
 	}
 
-	admin, err := h.service.UpdateProfile(c.Context(), adminID, &req)
+	admin, err := h.service.UpdateProfile(c.UserContext(), adminID, &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -159,7 +159,7 @@ func (h *AdminHandler) ChangePassword(c *fiber.Ctx) error {
 	if !ok {
 		return response.Error(c, 401, "session verification required")
 	}
-	result, err := h.service.ChangePassword(c.Context(), adminID, &req, version)
+	result, err := h.service.ChangePassword(c.UserContext(), adminID, &req, version)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}

@@ -1,0 +1,25 @@
+{
+  "updated_at": "2026-12-12T13:43:33.943603+00:00",
+  "scope": "New opt-in request completion logger plus single Core registration; emission only, no durable retention",
+  "authors": {
+    "logger source/tests": "build_recovery",
+    "main registration": "/root"
+  },
+  "files": [
+    {
+      "path": "backend/pkg/logger/request.go",
+      "sha256": "bd873ca0b9b1bd4c41c478ee4ff011c1b760987b1143ea2ceeafb2e5d3ec5c74"
+    },
+    {
+      "path": "backend/pkg/logger/request_test.go",
+      "sha256": "9fdb5e8e84367396b81ed863e1178a4e863571a9899cbd08e38a535a4b5797bd"
+    },
+    {
+      "path": "backend/cmd/api/main.go",
+      "sha256": "1c35e30c379addeab5c9c1b6778a7f207ff39dd16dad2b8eb0496214b85aaddd"
+    }
+  ],
+  "author_capture": ".run/functions/request-id-logging-author",
+  "independent_review": "pending",
+  "main_change": "Single registration before existing recover; API/main never executed"
+}

@@ -1,8 +1,141 @@
 # Changelog
 
+## 0.8.0 (unpublished candidate)
+
+### Core storage
+
+- Add storage.uploads.putPart, complete and abort. Resume via status using the server-selected chunk size. Optional path, tags and metadata accompany creation. Requires the matching resumable Storage API.
+
+### Media
+
+- Added optional membership proofs to announced keys and a verifyMediaMembership helper. Use a separately pinned Ed25519 issuer and refresh listings before the 30-second proof expires.
+
+- Use sessions.thumbnailUrl for the private poster of a completed video recording.
+  Individual exports require a trusted server, capture_id and participant_id.
+  Missing consent returns HTTP 404. Only HLS leases are available.
+- TypeScript compatibility change. CreateJobRequest excludes standalone thumbnail
+  and caption inputs. IssueViewerLeaseRequest excludes DASH and low-latency HLS.
+  Update callers before upgrading. Existing response types retain historical values.
+
+- Use pauseRecording and resumeRecording for session-wide capture controls.
+  Supply breakoutRoomId only when controlling an explicit breakout.
+  A camera grant uses video or camera. Screen sharing requires screen.
+  A live HLS broadcast requires separate live_audio and live_camera grants.
+  For the local SIP gateway, grant sip_audio separately. Leg metadata
+  reports connected_ms after termination when available.
+- Recording controls, AI, RTMP, SIP, consent and lease requests reuse
+  the participant proof for the selected session. Speech transcription
+  is unavailable. Request summary, moderation or sentiment for text.
+  Obtain an HLS lease without a job for livePlaybackUrl. Use playbackUrl
+  for completed jobs. Treat the returned URL as a bearer credential.
+- AI jobs expose result, metadata, start and failure details. Payload IDs
+  use ai_job_id, sip_leg_id and rtmp_source_id. Deduplicate worker events
+  with event_id when supplied, then refresh job state using scoped REST.
+- MediaFrameCipher protects encoded frames with AES-256-GCM. Provision
+  distinct authenticated keys per track, direction and epoch. Refuse calls
+  if encoded transforms cannot be attached. The adapter does not perform
+  device authentication or establish trust in server-announced keys.
+
+- recordingStatus includes paused and partial. Existing code referencing
+  job_id, leg_id or source_id for AI, SIP or RTMP events must migrate to
+  the wire IDs above. For encoded insertable streams use attach on the
+  sender and receiver before negotiation and observe both lifetimes.
+
+### Functions
+
+- Media: reading AI jobs and results needs a session host or trusted server key; job `source_ref` is hidden from other readers.
+- Media: add server-side recording (`startRecording`, `stopRecording`, `recordingStatus`, events `recording.started`/`recording.stopped`). Needs a Core with FFmpeg and readable recording storage.
+- Media: add AI job processing (`ai.process` / `processAIJob`) and `playbackUrl(leaseToken)` for recordings. A recording lease now sends the stored participant token.
+- **Behaviour change in Core:** creating or cancelling processing jobs needs a session host or a trusted server key; listing SIP legs needs a host or trusted server key; a participant may record only their own consent.
+- Add `storage.files.createToken` (`POST /v1/storage/files/:fileId/tokens`): a time-limited download link for a private file, with optional download limit and IP allow-list. Needs the `storage.manage` policy, which trusted server keys pass by default. Additive; needs a Core that serves `GET /v1/storage/files/download`.
+- Add the five application runtime methods `functions.invoke`, `invokeAsync`, `getExecution`, `getResult` and `cancelExecution`, using the existing shared transport. No management, secret or worker API is exported.
+- Preserve accepted versus completed outcomes and successful null output versus terminal execution failures. Require caller-supplied UUID idempotency keys for mutations; do not retry these POST requests automatically.
+- Validate UUID paths and bounded, finite JSON input. Client cancellation is separate from explicit server execution cancellation.
+- Keep package versions unchanged pending the coordinated platform release. These methods are local candidate code; live Development, Staging and published-package acceptance remain pending.
+
 All notable changes to `supersosdk` are documented in this file.
 
-## 0.5.2 (local release candidate; unpublished)
+## 0.7.0
+
+Additive minor release: eight notification methods for backend SDK routes that had no JS method. No breaking SDK API changes. The new routes exist on current backends; the backend behaviour notes below apply regardless of SDK version.
+
+### Added
+
+- `notification.queue.retry(id)` → `POST /v1/notifications/queue/:id/retry`. Server-side: needs the project's `notifications.send` policy (for the signed-in user) or a trusted server key.
+- `notification.preferences.categories(userId?)` → `GET /v1/notifications/preferences/categories` (`PreferenceCategory[]`: `key`, `name`, `enabled`). `user_id` is sent only when given; with a signed-in user the backend takes it from the token.
+- `notification.preferences.languages()` → `GET /v1/notifications/preferences/languages` (`LanguageOption[]`).
+- `notification.preferences.preview(request?)` → `POST /v1/notifications/preferences/preview` (`PreferencePreviewRequest` → `PreferencePreviewResult`: `will_receive`, `blocked_by`, `channels`, `notes`). `user_id` is optional as above and omitted when not given.
+- `notification.getEventTemplates(id)` → `GET /v1/notifications/events/:id/templates` (`EventTemplatesResult`: `{ items, total }`).
+- `notification.testEvent(id, request)` → `POST /v1/notifications/events/:id/test` (`EventTestRequest`, `recipient_id` required; returns `TriggerResult`). Server-side (`notifications.send` policy or trusted server key). The backend does not default `dry_run` — pass `dry_run: true` to avoid real delivery.
+- `notification.channels.list()` / `.get(channel)` → `GET /v1/notifications/channels[/:channel]` (`ChannelDetail`: `channel`, `name`, `description`, `enabled`). New `NotificationChannelsModule` / `INotificationChannelsModule` (named to avoid the Realtime `ChannelsModule`).
+- Path segments are encoded and required arguments (`id`, `channel`, `recipient_id`) are validated before any request (`ValidationError`).
+- Not added on purpose: the backend compatibility aliases `PUT /events/:id`, `PUT /events/:id/templates`, `GET /inbox/users/:userId` and `GET /preferences/users/:userId`. They duplicate routes the SDK already calls (`PATCH /events/:id`, `PATCH /events/:id/templates`, `GET /inbox?user_id=`, `GET /preferences?user_id=`).
+
+### Changed (source-compatible)
+
+- `user_id` is now optional for user-scoped preferences and devices and sent only when given: `preferences.get(params?)`, `preferences.update(request?)`, `preferences.reset(request?)`, `devices.register(request)` (`device_token` and `platform` are still required) and `devices.list()`. `PreferenceGetParams`, `PreferenceUpdateRequest`, `PreferenceResetRequest` and `DeviceRegisterRequest` mark `user_id` optional. With a signed-in user, omit it.
+- `devices.update()` / `devices.unregister()` reject an empty `deviceId` with `ValidationError` before any request (previously an asynchronous `ProviderError`).
+- Docs: `preferences.list()` / `listAll()` are project-wide listings for a trusted server key; with a user token use `preferences.get()`.
+- Errors (unchanged mapping, now tested): 403 `TRUSTED_KEY_REQUIRED` → `TrustedKeyRequiredError` and 401 `MISSING_ACCESS_TOKEN` → `UserTokenRequiredError` pass through unchanged; 403 `FORBIDDEN_USER` and 415 `UNSUPPORTED_MEDIA_TYPE` stay in the module error class (`ProviderError` for preferences/devices) with `status` and `backendCode` set.
+
+### Security notes (backend behaviour)
+- **Notification preferences and devices** are user-scoped like the inbox. With a signed-in user the user id comes from the access token; a different `user_id` → 403 `FORBIDDEN_USER`, and another user's device → 404. Without a token a trusted server key may name any user. `GET /preferences/all` (project-wide) needs a trusted server key (403 `TRUSTED_KEY_REQUIRED`). Request bodies must be JSON objects (otherwise 415 `UNSUPPORTED_MEDIA_TYPE`; the SDK always sends JSON).
+- **Applies even in report-only projects:** `FORBIDDEN_USER`, `TRUSTED_KEY_REQUIRED` for a signed-in (non-trusted) caller of `preferences/all`, and the 415. Only key-only calls without a user token depend on the enforcement mode: report-only projects continue (logged, `X-Superso-Policy: would-deny notifications.user_data`); enforced projects answer 401 `MISSING_ACCESS_TOKEN` (or 403 `TRUSTED_KEY_REQUIRED` for project-wide lists).
+- **Payments:** reading a user's payment (`transaction`, `status`, Stripe `paymentIntents.get`, `customers.get`) requires that user's access token or a trusted / `payments:server` key. A public key without a user token now gets 404 for a user's payment (the 0.5.4 key-only transition reads are removed).
+
+## 0.6.0
+
+Minor release with breaking changes for misconfigured apps and removed no-op methods (ARCH-10, with backend ARCH-08). Requires a backend with ARCH-08 deployed for `auth.users.create()`, the typed policy errors and token-bound inbox behaviour.
+
+### Breaking changes and migration
+
+- **Strict base URL:** a `baseUrl` without an API version segment (e.g. `https://api.superso.live`) now throws `ConfigurationError` at construction (`baseUrl must include the API version, e.g. https://api.superso.live/v1`). The 0.5.3 warning and the payment-only `/v1` compatibility for unversioned bases are removed. *Migration:* use one client with `https://api.superso.live/v1` (or `http://localhost:8080/v1`); delete any second, payment-only client. A reverse proxy that adds the version itself can set `allowUnversionedBaseUrl: true`; its base is then used exactly as given (no `/v1` is added anywhere).
+- **Removed dashboard-only methods:** `notification.queue.get()`, `.statistics()`, `.worker()`, `.history()`, `notification.logs()` and the `LogsModule` / `ILogsModule` exports. They never had an SDK route and rejected with `UnsupportedOperationError` since 0.5.3. *Migration:* delete the calls; use the dashboard. `queue.list()` and `queue.cancel()` remain.
+- **Notification error types:** a `PolicyDeniedError`, `TrustedKeyRequiredError`, `UserTokenRequiredError` or 503 `POLICY_UNAVAILABLE` from a notification, storage, AI or payment call is no longer re-wrapped in the module's own error class (e.g. `InboxError`, `AIProviderError`, `PaymentGatewayError`). *Migration:* catch `PermissionError` / `AuthenticationError` / `ServerError` (or the new classes) or check `err.backendCode`; other errors keep their module classes.
+
+- **Error names:** the new typed errors report `err.name` as `PolicyDeniedError`, `TrustedKeyRequiredError` or `UserTokenRequiredError` (was `PermissionError` / `AuthenticationError` for the same responses). `instanceof PermissionError` / `AuthenticationError` still match. *Migration:* code that compares `err.name` should use `instanceof` or `err.backendCode`.
+- **Backend behaviour (since backend 20b7625), independent of the SDK version:** SDK collection rename/delete need the project's `database.manage` policy or a trusted server key. Once a project is enforced (new projects are; existing projects start report-only, per service), key-only notification send, storage writes/management and AI chat are denied; `storage.write` and `ai.chat` default to "signed-in user". The notification inbox user is taken from the access token.
+
+### Added
+
+- `auth.users.create({ email?, phone?, fullName?, password?, metadata? })` → `POST /v1/users`. At least one of `email`/`phone` (checked before any request). Allowed for a signed-in app admin whom the project's `users.create` policy allows, or a trusted server key on your server — never a public key in a client app.
+- `auth.devices.list()`, `.trust(id)`, `.untrust(id)` → `/v1/auth/devices*` for the signed-in user (type `AuthDevice`).
+- Typed authorization errors mapped centrally by the shared HTTP client, so every module throws them: `PolicyDeniedError` (403 `POLICY_DENIED`, `err.policy` from `error.details.policy`), `TrustedKeyRequiredError` (403 `TRUSTED_KEY_REQUIRED`), `UserTokenRequiredError` (401 `MISSING_ACCESS_TOKEN`). They extend `PermissionError` / `AuthenticationError`, keep `status`, `code` and `backendCode`, so existing `instanceof` checks keep working. `isAuthorizationPolicyError()` returns `true` exactly for those three classes and any error whose `backendCode` is `POLICY_UNAVAILABLE` (503).
+- `AuthorizationErrorCodes`: `POLICY_DENIED`, `TRUSTED_KEY_REQUIRED`, `MISSING_ACCESS_TOKEN`, `POLICY_UNAVAILABLE`, `ROLE_SOURCE_NOT_PROTECTED`, `ROLE_SOURCE_IN_USE`, `FORBIDDEN_USER`, `USER_ID_REQUIRED`.
+
+### Changed
+
+- **Notification inbox:** with a signed-in user the backend takes the inbox user from the token. `inbox.readAll()`, `archiveAll()` and `deleteAll()` take an optional `userId` (sent only when given; `InboxUserScopedRequest.user_id` is optional); list/count/categories/history/search already sent `user_id` only when given. A different `user_id` is rejected with 403 `FORBIDDEN_USER`; non-trusted callers never get a project-wide listing (`USER_ID_REQUIRED`, or `TRUSTED_KEY_REQUIRED` for `listAll()`).
+- `auth.users.*` documentation: a signed-in user allowed by the project's `users.*` policy, or a trusted / `users:admin` key on a server.
+- Payments (unchanged from 0.5.4): a signed-in user only sees and acts on their own transactions; use `order: { collection, docId }` for server-trusted amounts. Refund/reversal/commit/cancel and Stripe capture/cancel/refund accept a trusted server key, a `payments:server` key, or a signed-in user allowed by the project's `payments.merchant` policy (otherwise `TrustedKeyRequiredError`).
+- Intentional difference from the Flutter SDK: plain 403s such as `FORBIDDEN_USER` stay wrapped in the module error (`InboxError`) in JS; Flutter rethrows `PermissionError`.
+
+## 0.5.4
+
+Backward-compatible additions for the backend payment hardening (ARCH-07). Requires a backend with ARCH-07 deployed; against an older backend the new fields and header are ignored.
+
+- **Trusted amounts:** `purchase`, `preauthorize`, `hpp.purchase` and `stripe.paymentIntents.create` accept `order: { collection, docId }`. The server reads the price from that database document (the collection must deny writes to end users) and ignores the client amount; `amount`/`amountMinor` become optional when `order` is given.
+- **Idempotency:** payment calls accept `options.idempotencyKey` (sent as `Idempotency-Key`); the backend uses it for refund, reversal, commit, cancel and Stripe refunds — reuse it to retry one of those safely. `stripe.refunds.create` sends a new key per call when none is given, so two partial refunds of one order are never merged. Purchases, holds and HPP sessions are de-duplicated by `referenceId` alone; `PaymentResult.idempotentReplay` is `true` when the server returned the stored result of an earlier identical request.
+- **Server-only operations:** refunds, reversals, commit, cancel and Stripe capture/cancel/refund now need a server key with the `payments:server` scope; other keys get `403 TRUSTED_KEY_REQUIRED`. Never call them from a browser or mobile app.
+- **Error codes:** new `PaymentErrorCodes` constants for `error.backendCode` (`TRUSTED_KEY_REQUIRED`, `INVALID_TRANSACTION_STATE`, `REFUND_EXCEEDS_ORIGINAL`, `CURRENCY_MISMATCH`, `IDEMPOTENCY_KEY_REUSED`, `IN_PROGRESS`, `PAYMENT_NOT_RECORDED`, `CALLBACK_HOST_NOT_ALLOWED`, `RATE_LIMITED`, `ORDER_NOT_PAYABLE`).
+- **Types:** `amount` / `amountMinor` on the purchase, preauthorize, HPP and PaymentIntent request types are now optional (an `order` may replace them); code that reads these fields as `number` under `strict` needs a check. Call sites that build requests are unaffected.
+- **Errors:** a purchase failure re-thrown as `PurchaseError` keeps the real HTTP status (404/503 were reported as 402).
+- Reads (`transaction`, `status`, Stripe `paymentIntents.get`, `customers.get`): a signed-in user never sees another user's payment; non-server keys get a masked phone number and no provider raw data. Reading a user's payment with a key and no user token still works but is deprecated (response `Deprecation` header) and will need a `payments:server` key in 0.6.0.
+- A repeated purchase with the same `referenceId` returns the stored result only for the same caller, amount, currency and phone; otherwise `409 IDEMPOTENCY_KEY_REUSED`. An HPP retry returns the same `hppUrl`.
+
+## 0.5.3
+
+Backward-compatible fixes (ARCH-05). Canonical configuration: one client with `baseUrl: "https://api.superso.live/v1"` and your project API key.
+
+- **Payments fixed:** all 19 WaafiPay and Stripe methods sent `<baseUrl>/v1/payment/...` (`/v1/v1/...` with the documented base) and failed with 404. Paths are now relative to the versioned base. A second, payment-only client is no longer needed; apps that used one with an unversioned origin keep their exact 0.5.2 payment URLs and see a deprecation warning.
+- **Base URL validation:** the base is trimmed and normalized; invalid values (no http/https, no host, credentials, query, fragment, empty/`.`/`..` segments, repeated version segments) throw `ConfigurationError` (an `Error`/`SupersoError`). A base without a version segment logs a one-time warning and will be rejected in 0.6.0.
+- **Ids encoded:** user and database ids are percent-encoded; empty, `.` and `..` ids are rejected with `ValidationError`.
+- **Dashboard-only methods deprecated:** `notification.queue.get/statistics/worker/history` and `notification.logs()` called routes that do not exist on the SDK API; they now reject with `UnsupportedOperationError` without a request and will be removed in 0.6.0.
+- **Payment reference:** `purchase` and `hpp.purchase` require `referenceId` or `invoiceId`, `preauthorize` requires `referenceId` (the backend always required them).
+- **Errors:** `backendCode` and `retryAfterSeconds` now read the real envelope (`error.code`, `error.retry_after`); new `requiredPermission`.
+- A caller-supplied `signal` no longer disables the request timeout.
+
+## 0.5.2 (published 2026-12-07)
 
 - Add `auth.google` / `auth.facebook` `start()` and `complete()` (redirect handoff with PKCE S256) and `createPkcePair()`. Neither call is retried automatically. Requires the matching backend endpoints.
 - Deprecate `signIn()` on both: the URL it returns cannot work.

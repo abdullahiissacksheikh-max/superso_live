@@ -1,0 +1,132 @@
+--- a/supersosdk/src/management/client.ts
++++ b/supersosdk/src/management/client.ts
+@@ -60,7 +60,7 @@
+ export class ManagementWouldDeny {
+   constructor(private readonly transport: ManagementTransport) {}
+   list(query: T.EvidenceQuery = {}, options?: T.ReadOptions) { return this.transport.request<T.Page<T.WouldDenyBucket>>('GET', '/security/would-deny', undefined, query, options); }
+-  summary(query: Pick<T.EvidenceQuery, 'from' | 'to'> = {}, options?: T.ReadOptions) { return this.transport.request<T.WouldDenySummary>('GET', '/security/would-deny/summary', undefined, query, options); }
++  summary(query: Pick<T.EvidenceQuery, 'from' | 'to'> = {}, options?: T.ReadOptions) { return this.transport.request<T.ObservedWouldDenySummary>('GET', '/security/would-deny/summary', undefined, query, options); }
+ }
+ export class ManagementConfiguration {
+   constructor(private readonly transport: ManagementTransport) {}
+--- a/supersosdk/src/management/types.ts
++++ b/supersosdk/src/management/types.ts
+@@ -28,6 +28,19 @@
+ }
+ export interface WouldDenyBucket { service: string; policy: PolicyName; count: number; day: string; coverage?: Json }
+ export interface WouldDenySummary { totals: readonly Json[]; coverage: Json }
++/** Representation returned by the Core evidence summary read. */
++export interface ObservedWouldDenySummary extends WouldDenySummary {
++  from: string;
++  to: string;
++  project_revision: Revision;
++  totals: readonly { readonly policy: PolicyName; readonly count: number }[];
++  coverage: {
++    readonly best_effort: boolean;
++    readonly request_logs: boolean;
++    readonly tested_flows: readonly string[];
++    readonly limitations: readonly string[];
++  };
++}
+ export interface Configuration { readonly observed?: Json; schema: 'superso.infrastructure/v1'; project_id: string; base_url: string; baseline?: { project_revision: Revision; digest: string }; collections?: readonly CollectionSpec[]; rules?: readonly (RuleDraft & { deploy?: boolean })[]; indexes?: readonly IndexSpec[]; policies?: readonly { name: PolicyName; expression: Expression }[]; enforcement?: EnforcementSpec; deletions?: readonly { resource_type: string; id: string; expected_revision: Revision; reason: string; confirmation_name: string }[] }
+ export interface Validation { valid: boolean; normalized?: Json; digest?: string; project_revision: Revision; errors: readonly { path: string; code: string }[]; warnings: readonly { path: string; code: string }[]; dependencies: readonly Json[] }
+ export interface CommandRequest { id?: string; expected_revision?: Revision; dependencies?: readonly string[]; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; route: string; spec?: Json }
+--- a/supersosdk/tests/management.test.ts
++++ b/supersosdk/tests/management.test.ts
+@@ -207,3 +207,13 @@
+  assert.equal((await fixture(success).sdk.database.indexes.status(I)).data.safe_error,undefined);
+  assert.equal((await fixture(success).sdk.database.indexes.get(I)).data.constraint_enforced,true);
+ });
++
++test('would-deny summary reports counts, bounds and coverage', async () => {
++ const f = fixture({from:'2026-12-01',to:'2026-12-02',project_revision:'9007199254740993',
++  totals:[{policy:'storage.write',count:2}],coverage:{best_effort:true,request_logs:false,tested_flows:[],limitations:['aggregate only']}});
++ const view = (await f.sdk.security.wouldDeny.summary({from:'2026-12-01',to:'2026-12-02'})).data;
++ assert.deepEqual([view.from,view.to,view.project_revision],['2026-12-01','2026-12-02','9007199254740993']);
++ const count: number = view.totals[0].count;
++ assert.deepEqual([view.totals[0].policy,count],['storage.write',2]);
++ assert.deepEqual([view.coverage.best_effort,view.coverage.request_logs,view.coverage.tested_flows,view.coverage.limitations],[true,false,[],['aggregate only']]);
++});
+--- a/superso_flutter_sdk/lib/src/management/models.dart
++++ b/superso_flutter_sdk/lib/src/management/models.dart
+@@ -375,6 +375,42 @@
+ class ManagementWouldDenySummary extends ManagementRecord {
+   /// Creates this typed control-plane value or project-bound module.
+   ManagementWouldDenySummary(super.json);
++
++  /// Start and end of the reported UTC date range.
++  String get from => string('from');
++  String get to => string('to');
++
++  /// Opaque revision of the observed project.
++  String get projectRevision => string('project_revision');
++
++  /// Per-policy counts actually present in the response.
++  List<ManagementWouldDenyTotal> get totals =>
++      List.unmodifiable((fields['totals'] as List).map((item) =>
++          ManagementWouldDenyTotal(Map<String, Object?>.from(item as Map))));
++
++  /// Observation limits reported by Core.
++  ManagementEvidenceCoverage get coverage => ManagementEvidenceCoverage(
++      Map<String, Object?>.from(fields['coverage'] as Map));
++}
++
++/// One aggregated service policy count.
++class ManagementWouldDenyTotal extends ManagementRecord {
++  ManagementWouldDenyTotal(super.json);
++
++  String get policy => string('policy');
++  int get count => fields['count'] as int;
++}
++
++/// Coverage metadata for aggregated would-deny counters.
++class ManagementEvidenceCoverage extends ManagementRecord {
++  ManagementEvidenceCoverage(super.json);
++
++  bool get bestEffort => fields['best_effort'] as bool;
++  bool get requestLogs => fields['request_logs'] as bool;
++  List<String> get testedFlows =>
++      List.unmodifiable(fields['tested_flows'] as List);
++  List<String> get limitations =>
++      List.unmodifiable(fields['limitations'] as List);
+ }
+ 
+ /// Typed control-plane page.
+--- a/superso_flutter_sdk/test/management_test.dart
++++ b/superso_flutter_sdk/test/management_test.dart
+@@ -82,6 +82,35 @@
+ }
+ 
+ void main() {
++  test('would-deny summary reports counts, bounds and coverage', () async {
++    final response = await Fixture(body: {
++      'project_revision': '9007199254740993',
++      'from': '2026-12-01',
++      'to': '2026-12-02',
++      'totals': [
++        {'policy': 'storage.write', 'count': 2}
++      ],
++      'coverage': {
++        'best_effort': true,
++        'request_logs': false,
++        'tested_flows': [],
++        'limitations': ['aggregate only']
++      }
++    })
++        .client()
++        .security
++        .wouldDeny
++        .summary(from: '2026-12-01', to: '2026-12-02');
++    final view = response.data;
++    expect([view.from, view.to, view.projectRevision],
++        ['2026-12-01', '2026-12-02', '9007199254740993']);
++    expect([view.totals.single.policy, view.totals.single.count],
++        ['storage.write', 2]);
++    expect(view.coverage.bestEffort, isTrue);
++    expect(view.coverage.requestLogs, isFalse);
++    expect(view.coverage.testedFlows, isEmpty);
++    expect(view.coverage.limitations, ['aggregate only']);
++  });
+   test(
+       'enforcement reads preserve per-service timestamps and implicit defaults',
+       () async {

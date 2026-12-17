@@ -50,7 +50,7 @@ func (h *APIKeyHandler) Create(c *fiber.Ctx) error {
 		})
 	}
 
-	result, err := h.service.Create(c.Context(), projectID, developerID, &req)
+	result, err := h.service.Create(c.UserContext(), projectID, developerID, &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -79,7 +79,7 @@ func (h *APIKeyHandler) List(c *fiber.Ctx) error {
 		Sort:   c.Query("sort", "newest"),
 	}
 
-	keys, err := h.service.List(c.Context(), projectID, developerID, params)
+	keys, err := h.service.List(c.UserContext(), projectID, developerID, params)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -108,7 +108,7 @@ func (h *APIKeyHandler) GetByID(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid api key id")
 	}
 
-	k, err := h.service.GetByID(c.Context(), keyID, projectID, developerID)
+	k, err := h.service.GetByID(c.UserContext(), keyID, projectID, developerID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -145,7 +145,7 @@ func (h *APIKeyHandler) Update(c *fiber.Ctx) error {
 		})
 	}
 
-	k, err := h.service.Update(c.Context(), keyID, projectID, developerID, &req)
+	k, err := h.service.Update(c.UserContext(), keyID, projectID, developerID, &req)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -170,7 +170,7 @@ func (h *APIKeyHandler) Rotate(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid api key id")
 	}
 
-	result, err := h.service.Rotate(c.Context(), keyID, projectID, developerID)
+	result, err := h.service.Rotate(c.UserContext(), keyID, projectID, developerID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -202,7 +202,7 @@ func (h *APIKeyHandler) SetStatus(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid request body")
 	}
 
-	k, err := h.service.SetActive(c.Context(), keyID, projectID, developerID, req.IsActive)
+	k, err := h.service.SetActive(c.UserContext(), keyID, projectID, developerID, req.IsActive)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}
@@ -231,7 +231,7 @@ func (h *APIKeyHandler) Delete(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "invalid api key id")
 	}
 
-	if err := h.service.Delete(c.Context(), keyID, projectID, developerID); err != nil {
+	if err := h.service.Delete(c.UserContext(), keyID, projectID, developerID); err != nil {
 		return h.mapServiceError(c, err)
 	}
 
@@ -254,7 +254,7 @@ func (h *APIKeyHandler) Copy(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid api key id")
 	}
-	plain, err := h.service.Copy(c.Context(), id, projectID, developerID)
+	plain, err := h.service.Copy(c.UserContext(), id, projectID, developerID)
 	if err != nil {
 		return h.mapServiceError(c, err)
 	}

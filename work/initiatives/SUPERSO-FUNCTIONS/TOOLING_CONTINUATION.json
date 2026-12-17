@@ -1,0 +1,8 @@
+{
+  "scope": "owned isolated fixture only",
+  "unexpected_help_invocation": ".run/ops-readiness/stages/run-07frpc8w",
+  "result": "18 baseline checks passed, cleaned by harness; NOT Functions evidence",
+  "correction": "early --help exit and unknown argument rejection before build/fixture startup; explicit help rerun verified",
+  "production_access": false,
+  "shared_stage_access": false
+}

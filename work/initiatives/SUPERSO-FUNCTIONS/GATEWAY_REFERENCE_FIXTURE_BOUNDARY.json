@@ -1,0 +1,39 @@
+{
+  "id": "GATEWAY-REFERENCE-FIXTURE-DEPENDENCY-BOUNDARY",
+  "updated_at": "2026-12-12T12:53:29.418930+00:00",
+  "status": "UNRESOLVED",
+  "observed_response": "aborted before dispatch",
+  "stated_reason": null,
+  "affected_actions": [
+    {
+      "scope": "Root attempted generic migration Runner/database DB definition inventory/query",
+      "result": "No output or reason; no alternative retrieval authorized"
+    },
+    {
+      "scope": "Root attempted clarification of generic fixture API to result_delivery",
+      "result": "Message not delivered; author remains waiting; no scope expansion inferred"
+    },
+    {
+      "scope": "Separate root timestamp caution coordination message",
+      "result": "Message not delivered; no repeated delivery attempted"
+    },
+    {
+      "scope": "Root collaboration wait",
+      "result": "Aborted; asynchronous independent design report arrived separately; wait not repeated"
+    }
+  ],
+  "implementation_state": "Agent reports new gateway_reference.go authored; no new fixture/test execution yet",
+  "restrictions": [
+    "Do not retry/rephrase/reassign the affected generic API lookup or failed clarification",
+    "Do not use another file/query/channel to reconstruct the unavailable information",
+    "Do not treat an undelivered authorization or clarification as permission",
+    "Preserve current source and independent design evidence; no implementation acceptance claim"
+  ],
+  "existing_limits": [
+    "Current custodyvet already held; no alternate analyzer or package workaround",
+    "No physical erasure/Unreferenced/charge-release authority",
+    "No held assembly/Auth/originalclaim/sourceguard/output accesses"
+  ],
+  "next_action": "Keep affected fixture acceptance unresolved; continue separate permitted documentation and review",
+  "security_reason_inferred": false
+}

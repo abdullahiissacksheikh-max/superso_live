@@ -120,12 +120,12 @@ func (h *SDKPaymentHandler) Purchase(c *fiber.Ctx) error {
 	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
 		return mapSDKErr(c, err, nil)
 	}
-	result, err := h.inner.svc.Purchase(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Purchase(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "purchase", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Purchase successful", result)
+	return response.Success(c, fiber.StatusOK, "Purchase request processed", result)
 }
 
 // Reversal reverses a purchase within 24 hours.
@@ -147,12 +147,12 @@ func (h *SDKPaymentHandler) Reversal(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "reversal", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Reversal(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Reversal(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "reversal", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Reversal successful", result)
+	return response.Success(c, fiber.StatusOK, "Reversal request processed", result)
 }
 
 // Refund refunds a completed transaction (full or partial).
@@ -177,12 +177,12 @@ func (h *SDKPaymentHandler) Refund(c *fiber.Ctx) error {
 	slog.Debug("payment SDK: normalized", "op", "refund",
 		"transaction_id", req.TransactionID, "amount", req.Amount)
 
-	result, err := h.inner.svc.Refund(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Refund(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "refund", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Refund successful", result)
+	return response.Success(c, fiber.StatusOK, "Refund request processed", result)
 }
 
 // Preauthorize reserves funds without deducting them.
@@ -220,12 +220,12 @@ func (h *SDKPaymentHandler) Preauthorize(c *fiber.Ctx) error {
 	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
 		return mapSDKErr(c, err, nil)
 	}
-	result, err := h.inner.svc.Preauthorize(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Preauthorize(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "preauthorize", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Preauthorization successful", result)
+	return response.Success(c, fiber.StatusOK, "Preauthorization request processed", result)
 }
 
 // Commit captures a preauthorized hold.
@@ -247,12 +247,12 @@ func (h *SDKPaymentHandler) Commit(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "commit", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Commit(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Commit(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "commit", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Commit successful", result)
+	return response.Success(c, fiber.StatusOK, "Commit request processed", result)
 }
 
 // CancelHold releases a preauthorized hold.
@@ -274,12 +274,12 @@ func (h *SDKPaymentHandler) CancelHold(c *fiber.Ctx) error {
 	req := raw.Normalize()
 	slog.Debug("payment SDK: normalized", "op", "cancel", "transaction_id", req.TransactionID)
 
-	result, err := h.inner.svc.Cancel(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.Cancel(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "cancel", "error", err)
 		return mapSDKErr(c, err, result)
 	}
-	return response.Success(c, fiber.StatusOK, "Hold cancelled", result)
+	return response.Success(c, fiber.StatusOK, "Cancellation request processed", result)
 }
 
 // HPPPurchase creates a Hosted Payment Page session and returns the HPP URL.
@@ -317,7 +317,7 @@ func (h *SDKPaymentHandler) HPPPurchase(c *fiber.Ctx) error {
 	if err := chargeRateLimit(pid, req.Phone, callMeta(c)); err != nil {
 		return mapSDKErr(c, err, nil)
 	}
-	result, err := h.inner.svc.HPPPurchase(paymentservice.WithCallMeta(c.Context(), callMeta(c)), pid, req)
+	result, err := h.inner.svc.HPPPurchase(paymentservice.WithCallMeta(c.UserContext(), callMeta(c)), pid, req)
 	if err != nil {
 		slog.Warn("payment SDK: service error", "op", "hpp/purchase", "error", err)
 		return mapSDKErr(c, err, result)
@@ -337,7 +337,7 @@ func (h *SDKPaymentHandler) GetTransaction(c *fiber.Ctx) error {
 	if err != nil {
 		return response.Error(c, fiber.StatusBadRequest, "invalid transaction id")
 	}
-	t, err := h.inner.svc.GetTransaction(c.Context(), pid, tid)
+	t, err := h.inner.svc.GetTransaction(c.UserContext(), pid, tid)
 	if err != nil {
 		return mapErr(c, err)
 	}
@@ -365,7 +365,7 @@ func (h *SDKPaymentHandler) GetStatus(c *fiber.Ctx) error {
 		// Only transactions recorded in this project, and never another
 		// signed-in user's (ARCH-07; see canRead). Trusted server keys may look up
 		// any merchant transaction.
-		local, lerr := h.inner.svc.LocalTransaction(c.Context(), pid, req.ReferenceID, req.TransactionID)
+		local, lerr := h.inner.svc.LocalTransaction(c.UserContext(), pid, req.ReferenceID, req.TransactionID)
 		if lerr != nil || !canRead(c, m, local.UserID) {
 			return mapSDKErr(c, paymenterrors.ErrTransactionNotFound, nil)
 		}
@@ -373,7 +373,7 @@ func (h *SDKPaymentHandler) GetStatus(c *fiber.Ctx) error {
 		// identifier the ownership check did not cover).
 		req = paymentdto.TransactionLookupRequest{ReferenceID: local.ReferenceID, TransactionID: local.TransactionID}
 	}
-	result, err := h.inner.svc.TransactionLookup(paymentservice.WithCallMeta(c.Context(), m), pid, req)
+	result, err := h.inner.svc.TransactionLookup(paymentservice.WithCallMeta(c.UserContext(), m), pid, req)
 	if err != nil {
 		return mapSDKErr(c, err, publicResult(result, m.Trusted))
 	}
@@ -426,7 +426,7 @@ func (h *SDKPaymentHandler) GetGatewayConfig(c *fiber.Ctx) error {
 // serveWaafiGateway queries the payment_gateways table and returns WaafiPay public config.
 // No API keys, HPP keys, or merchant credentials are ever included in the response.
 func (h *SDKPaymentHandler) serveWaafiGateway(c *fiber.Ctx, pid uuid.UUID) error {
-	gw, err := h.inner.svc.GetGateway(c.Context(), pid)
+	gw, err := h.inner.svc.GetGateway(c.UserContext(), pid)
 	if err != nil {
 		if errors.Is(err, paymenterrors.ErrGatewayNotFound) {
 			return response.Error(c, fiber.StatusNotFound,
@@ -450,7 +450,7 @@ func (h *SDKPaymentHandler) serveStripeGateway(c *fiber.Ctx, pid uuid.UUID) erro
 		return response.Error(c, fiber.StatusNotFound,
 			"Stripe gateway is not configured for this project — save credentials in the dashboard first")
 	}
-	pubKey, env, status, notFound, err := h.stripeGw.GetPublicGatewayConfig(c.Context(), pid)
+	pubKey, env, status, notFound, err := h.stripeGw.GetPublicGatewayConfig(c.UserContext(), pid)
 	if err != nil {
 		slog.Error("payment/gateway: stripe DB error", "project_id", pid, "error", err)
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
@@ -471,7 +471,7 @@ func (h *SDKPaymentHandler) serveStripeGateway(c *fiber.Ctx, pid uuid.UUID) erro
 // serveDefaultGateway preserves backward-compatible behaviour when no ?gateway= param
 // is supplied. Checks WaafiPay first; falls through to Stripe if WaafiPay is not active.
 func (h *SDKPaymentHandler) serveDefaultGateway(c *fiber.Ctx, pid uuid.UUID) error {
-	waafiGw, waafiErr := h.inner.svc.GetGateway(c.Context(), pid)
+	waafiGw, waafiErr := h.inner.svc.GetGateway(c.UserContext(), pid)
 	if waafiErr == nil && waafiGw.Status == paymentmodel.GatewayStatusActive {
 		return response.Success(c, fiber.StatusOK, "Active gateway configuration", &paymentdto.PublicGatewayResponse{
 			Active:      true,
@@ -481,7 +481,7 @@ func (h *SDKPaymentHandler) serveDefaultGateway(c *fiber.Ctx, pid uuid.UUID) err
 	}
 
 	if h.stripeGw != nil {
-		pubKey, env, status, _, stripeErr := h.stripeGw.GetPublicGatewayConfig(c.Context(), pid)
+		pubKey, env, status, _, stripeErr := h.stripeGw.GetPublicGatewayConfig(c.UserContext(), pid)
 		if stripeErr == nil && status == paymentmodel.GatewayStatusActive {
 			return response.Success(c, fiber.StatusOK, "Active gateway configuration", &paymentdto.PublicGatewayResponse{
 				Active:         true,
@@ -755,7 +755,7 @@ func ResolveOrder(c *fiber.Ctx, projectID uuid.UUID, collection, docID string) (
 		return nil, paymenterrors.ErrOrderNotPayable
 	}
 	uid, _ := c.Locals(extMiddleware.LocalUserID).(string)
-	return orderResolver(c.Context(), projectID, collection, docID, uid)
+	return orderResolver(c.UserContext(), projectID, collection, docID, uid)
 }
 
 // OptionalPayer identifies the end user of an optional access token on

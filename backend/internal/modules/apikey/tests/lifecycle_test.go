@@ -787,7 +787,15 @@ func TestEveryProjectTableIsRemovedWithItsProject(t *testing.T) {
 	e := getEnv(t)
 	// auth_sms_credit_reservations is billing history and is deliberately kept
 	// after its project is deleted (auth_021).
-	explicit := map[string]bool{"permission_audit_log": true, "auth_sms_credit_reservations": true, "auth_sms_audit": true}
+	// Storage must purge provider objects before removing their locators.
+	// A direct cascade here would discard recoverable work after an outage.
+	var guarded int
+	if err := e.db.QueryRowContext(context.Background(), `SELECT count(DISTINCT confrelid) FROM pg_constraint
+ WHERE conrelid='public.storage_upload_intents'::regclass AND contype='f' AND confdeltype='r'
+ AND confrelid IN ('public.storage_uploads'::regclass,'public.storage_provider_configs'::regclass)`).Scan(&guarded); err != nil || guarded != 2 {
+		t.Fatalf("storage purge must guard sessions and destination records: %d %v", guarded, err)
+	}
+	explicit := map[string]bool{"storage_upload_intents": true, "permission_audit_log": true, "auth_sms_credit_reservations": true, "auth_sms_audit": true}
 	rows, err := e.db.QueryContext(context.Background(), `
 		SELECT c.table_name,
 		       EXISTS (

@@ -1,0 +1,31 @@
+{
+  "id": "FLUTTER-TOOL-COPY-ENCODING-PROPOSAL",
+  "status": "approval",
+  "scope": "Fresh firstparty copylauncher/orchestrator proposal only; no execution",
+  "history": [
+    {
+      "status": "pending",
+      "at": "2026-12-12T17:47:56.525761+00:00"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:47:56.525761+00:00"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:47:56.525761+00:00",
+      "decision": "Exact constructedgetuidencoding only, inheritedvalueunread, ASTsyntaxparsed; awaitrootstaticreview before launch"
+    },
+    {
+      "status": "in-progress",
+      "at": "2026-12-12T17:49:33.241066+00:00",
+      "decision": "LC01 rootstaticreview failed: relative ROOT constants retainedoldcontrol/output; noexecutionoccurred; originals preserved LC01-before"
+    },
+    {
+      "status": "approval",
+      "at": "2026-12-12T17:49:33.241066+00:00",
+      "decision": "LC01 corrected actualrelativeconstants+launcherSCRIPTpin; ASTpaths verified exact; freshoutputabsent; noexecution"
+    }
+  ],
+  "proposal": "FLUTTER_TOOL_MIRROR_COPY_ENCODING_PROPOSAL.json"
+}
