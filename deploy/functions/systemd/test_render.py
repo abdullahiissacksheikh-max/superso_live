@@ -38,6 +38,14 @@ class Render(unittest.TestCase):
             raw = json.dumps(spec).encode()
             files = render(raw, sha(raw), path)
             self.assertEqual(len(files), 6)
+            authority = "superso-functions-authority@.service"
+            self.assertIn(b"Before=superso-stg-api.service\n", files[authority])
+            self.assertNotIn(b"Before=superso-api.service\n", files[authority])
+            development = fixture(path)
+            for role in ("worker", "gateway", "authority"):
+                development[role]["values"]["DEPLOYMENT_STAGE"] = "development"
+            encoded = json.dumps(development).encode()
+            self.assertIn(b"Before=superso-api.service\n", render(encoded, sha(encoded), path)[authority])
             self.assertIn(b" -/var/lib/superso-functions/observations/11111111-2222-4333-8444-555555555555", files["superso-functions-launcher@.service"])
             for invalid in ("/var/lib/superso-functions", "/srv/unsafe", "/var/lib/superso-functions/observations/00000000-0000-0000-0000-000000000000"):
                 changed = fixture(path)

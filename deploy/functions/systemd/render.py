@@ -75,6 +75,11 @@ def render(raw, pin, binaries):
         require(set(TOKEN.findall(src.decode())) == set(values))
         result = TOKEN.sub(lambda m: validate(m[1], values[m[1]]), src.decode())
         require(not TOKEN.search(result))
+        if role == "authority" and values["DEPLOYMENT_STAGE"] == "staging":
+            # The protected staging renderer uses a separate API unit.
+            previous = "\nBefore=superso-api.service\n"
+            require(result.count(previous) == 1)
+            result = result.replace(previous, "\nBefore=superso-stg-api.service\n")
         files[name] = result.encode()
     w, l, g, a = (spec[k]["values"] for k in ROLES)
     require(w["DEPLOYMENT_STAGE"] == g["DEPLOYMENT_STAGE"] == a["DEPLOYMENT_STAGE"])
