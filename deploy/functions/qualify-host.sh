@@ -38,6 +38,6 @@ else:
 report['tools_present']={x:shutil.which(x) is not None for x in ('firecracker','jailer')}
 report['remaining_gates']=['signed host/image/adapter receipts','OP01 hostile corpus','OP02–OP09 operational evidence','independent approval']
 print(json.dumps(report,sort_keys=True))
-ready=system=='linux' and report.get('kvm_character_device') and report.get('kvm_api_version')==12 and report.get('required_cgroup_v2_controllers') and all(report['tools_present'].values())
+ready=system=='linux' and arch=='amd64' and report.get('kvm_character_device') and report.get('kvm_api_version')==12 and report.get('required_cgroup_v2_controllers') and all(report['tools_present'].values())
 sys.exit(0 if ready else 3)
 PY

@@ -19,7 +19,7 @@ From the exact candidate root with a trusted Go 1.25.0 toolchain, complete local
     cmp "$FIRST/SHA256SUMS" "$SECOND/SHA256SUMS"
     (cd "$FIRST" && sha256sum -c SHA256SUMS)
 
-On the separately approved Linux target run the following read-only checks. Compare the environment to approved host receipts. Exit 3 means unavailable. Exit 0 only indicates basic capabilities.
+On the separately approved Linux target run the following read-only checks. Compare the environment to approved host receipts. Exit 3 means unavailable or incompatible with the Linux amd64 guest bundle. Exit 0 only indicates basic capabilities. Run `python3 -I deploy/functions/test_qualify_host.py` for the synthetic architecture and KVM response matrix.
 
     deploy/functions/qualify-host.sh
     (cd "$BIN" && sha256sum -c SHA256SUMS)
