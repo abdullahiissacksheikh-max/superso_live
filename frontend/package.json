@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:limited": "tsc --noEmit -p limited/tsconfig.json && vite build --config limited/vite.config.ts",
     "preview": "vite preview"
   },
   "dependencies": {
