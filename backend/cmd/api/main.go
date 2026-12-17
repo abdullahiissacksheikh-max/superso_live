@@ -102,7 +102,12 @@ func requireRuntimeAudience() {
 }
 func main() {
 	requireRuntimeAudience()
-	preflight, modeErr := startupMode(os.Args[1:])
+	args := os.Args[1:]
+	requestLimited := len(args) == 1 && args[0] == "--owner-access"
+	if requestLimited {
+		args = nil
+	}
+	preflight, modeErr := startupMode(args)
 	if modeErr != nil {
 		os.Stderr.WriteString("fatal: unsupported startup arguments\n")
 		os.Exit(2)
@@ -116,6 +121,11 @@ func main() {
 		} else {
 			os.Stderr.WriteString("fatal: " + err.Error() + "\n")
 		}
+		os.Exit(1)
+	}
+	limited, err := limitedServiceMode(requestLimited)
+	if err != nil {
+		os.Stderr.WriteString("fatal: invalid limited service configuration\n")
 		os.Exit(1)
 	}
 	nativeFunctions, err := functionsMode(os.Getenv("FUNCTIONS_NATIVE_RUNTIME_ENABLED"), functionsControlEnabled(), linkedFunctions)
@@ -206,7 +216,7 @@ func main() {
 	// ── Fiber ────────────────────────────────────────────────────────────────
 	app := fiber.New(fiber.Config{
 		AppName:                      cfg.AppName,
-		DisablePreParseMultipartForm: functionsEnabled,
+		DisablePreParseMultipartForm: functionsEnabled || limited,
 		DisableStartupMessage:        cfg.AppEnv == "production",
 		// Client IP for API key "Allowed IPs": a forwarding header is honoured
 		// only from configured trusted proxies (TRUSTED_PROXIES); otherwise
@@ -233,6 +243,10 @@ func main() {
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
 
+	if limited {
+		app.Use(limitedSurface)
+	}
+
 	// Temporary /v1/v1 payment/stripe alias for supersosdk 0.5.2 (ARCH-06).
 	app.Use(legacyV1V1Alias())
 
@@ -250,6 +264,9 @@ func main() {
 	// ── Dependency Injection ─────────────────────────────────────────────────
 	// Admin module
 	aRepo := adminRepository.NewAdminRepository(db)
+	if limited {
+		aRepo = ownerLoginPolicy{aRepo}
+	}
 	middleware.ConfigureAccountLookup(func(ctx context.Context, id uuid.UUID) (middleware.AccountState, error) {
 		// Read the account version and global gate in the same snapshot, so a
 		// concurrent OFF/ON cycle cannot pair a stale version with a fresh gate.
@@ -260,6 +277,9 @@ func main() {
 				(SELECT enabled FROM admin_developer_login_policy WHERE singleton), FALSE)
 			FROM admins WHERE id=$1`, id).Scan(&state.Role, &state.Email, &state.Status,
 			&state.SessionVersion, &state.Deactivated, &state.MustChangePassword, &state.DeveloperLoginBlocked)
+		if limited && state.Role != "super_admin" {
+			state.DeveloperLoginBlocked = true
+		}
 		return state, err
 	})
 	aSvc := adminService.NewAdminService(aRepo, cfg.JWTSecret)
@@ -270,13 +290,37 @@ func main() {
 	pSvc := projectService.NewProjectService(pRepo)
 	pHandler := projectHandler.NewProjectHandler(pSvc)
 
-	// API Key module — shares pRepo for project ownership validation
-	akRepo := apiKeyRepository.NewAPIKeyRepository(db)
 	akCipher, err := apiKeyService.NewSecretCipher(cfg.APIKeyEncryptionKey)
 	if err != nil {
 		slog.Error("invalid API key encryption configuration")
 		os.Exit(1)
 	}
+	api := app.Group("/api/v1")
+	registerOwner := func() {
+		if err := adminHandler.RegisterOwnerSetup(api, db, os.Getenv("SUPER_ADMIN_SETUP_SHA256")); err != nil {
+			slog.Error("invalid owner setup configuration", "error", err)
+			os.Exit(1)
+		}
+		adminRoutes.RegisterAdminRoutes(api, aHandler, cfg.JWTSecret)
+		if !limited {
+			adminRoutes.RegisterDeveloperRoutes(api, db, cfg.JWTSecret)
+		}
+		adminRoutes.RegisterWebsiteSettingsRoutes(api, db, cfg.JWTSecret)
+	}
+	if limited {
+		// Never construct provider services, Media listeners, project lifecycle
+		// hooks, background workers or SDK entrypoints in this profile.
+		registerOwner()
+		api.Get("/projects", middleware.JWTProtected(cfg.JWTSecret), pHandler.List)
+		if err := serveLimited(app, cfg.Port); err != nil {
+			slog.Error("limited service stopped unexpectedly")
+			os.Exit(1)
+		}
+		return
+	}
+
+	// API Key module — shares pRepo for project ownership validation
+	akRepo := apiKeyRepository.NewAPIKeyRepository(db)
 	akSvc := apiKeyService.NewAPIKeyService(akRepo, pRepo, akCipher)
 	akHandler := apiKeyHandler.NewAPIKeyHandler(akSvc)
 
@@ -456,7 +500,6 @@ func main() {
 	)
 
 	// ── Routes ────────────────────────────────────────────────────────────────
-	api := app.Group("/api/v1")
 	api.Use("/projects/:projectId/functions", functionsControl.NoStore)
 	// ARCH-13: tenant isolation for every project-scoped dashboard route.
 	// Registered before all module routers so none of them can be reached
@@ -466,13 +509,7 @@ func main() {
 		_, err := pRepo.FindByID(ctx, pid, developerID)
 		return err
 	}), projectMaintenanceMutationGuard(db))
-	if err := adminHandler.RegisterOwnerSetup(api, db, os.Getenv("SUPER_ADMIN_SETUP_SHA256")); err != nil {
-		slog.Error("invalid owner setup configuration", "error", err)
-		os.Exit(1)
-	}
-	adminRoutes.RegisterAdminRoutes(api, aHandler, cfg.JWTSecret)
-	adminRoutes.RegisterDeveloperRoutes(api, db, cfg.JWTSecret)
-	adminRoutes.RegisterWebsiteSettingsRoutes(api, db, cfg.JWTSecret)
+	registerOwner()
 	websiteCloud := os.Getenv("WEBSITE_CLOUDINARY_CLOUD_NAME")
 	adminRoutes.RegisterWebsiteAssetRoutes(api, db, cfg.JWTSecret, websiteCloud, storageCloudinary.New(storageCloudinary.Config{
 		CloudName: websiteCloud, UploadPreset: os.Getenv("WEBSITE_CLOUDINARY_UPLOAD_PRESET"),

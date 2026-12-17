@@ -29,6 +29,10 @@ import (
 )
 
 func main() {
+	if _, set := os.LookupEnv("SUPERSO_LIMITED_SERVICE"); set {
+		slog.Error("limited service mode excludes Media workers")
+		os.Exit(1)
+	}
 	check := len(os.Args) == 2 && os.Args[1] == "--check"
 	if len(os.Args) > 1 && !check {
 		slog.Error("usage: media-worker [--check]")
