@@ -12,6 +12,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 type ipcOutcome struct {
@@ -26,11 +28,21 @@ func ipcTestFixture(t *testing.T) (string, interopIPCManifest, *os.File) {
 		t.Fatal("fixture nonce failed")
 	}
 	nonce := hex.EncodeToString(b)
-	// Private pure-test staging also stays in the integrated worktree.
-	if err := os.MkdirAll(interopSiblingRoot, 0700); err != nil {
+	// Never write synthetic frames into a registered native attempt tree.
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal("test directory failed")
+	}
+	root, err := os.MkdirTemp(wd, ".ipc-scratch-")
+	if err != nil {
 		t.Fatal("private IPC fixture unavailable")
 	}
-	dir := filepath.Join(interopSiblingRoot, "attempt-"+nonce)
+	t.Cleanup(func() {
+		if os.RemoveAll(root) != nil {
+			t.Error("private fixture cleanup failed")
+		}
+	})
+	dir := filepath.Join(root, "attempt-"+nonce)
 	if err := os.Mkdir(dir, 0700); err != nil {
 		t.Fatal("fixture directory failed")
 	}
@@ -45,7 +57,7 @@ func ipcTestFixture(t *testing.T) (string, interopIPCManifest, *os.File) {
 		}
 		return interopFileIdentity{p, uint64(st.Dev), st.Ino}
 	}
-	sid, err := syscall.Getsid(os.Getpid())
+	sid, err := unix.Getsid(os.Getpid())
 	if err != nil {
 		t.Fatal("session identity failed")
 	}
@@ -112,7 +124,7 @@ func ipcTestTransfer(t *testing.T, dir string, cfg []byte) (context.CancelFunc, 
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	ch := make(chan ipcOutcome, 1)
-	go func() { b, e := interopSiblingTransfer(ctx, cfg, dir); ch <- ipcOutcome{b, e} }()
+	go func() { b, e := interopTransferUnder(ctx, cfg, dir, filepath.Dir(dir)); ch <- ipcOutcome{b, e} }()
 	t.Cleanup(cancel)
 	return cancel, ch
 }
@@ -216,16 +228,16 @@ func TestInteropSiblingCancellationAndBadPeer(t *testing.T) {
 	}
 	m.RootPID = 2147483647
 	ipcTestManifest(t, dir, m)
-	if _, e := interopSiblingTransfer(context.Background(), []byte(`{}`), dir); e == nil {
+	if _, e := interopTransferUnder(context.Background(), []byte(`{}`), dir, filepath.Dir(dir)); e == nil {
 		t.Fatal("bad root peer accepted")
 	}
-	if _, e := interopSiblingTransfer(context.Background(), make([]byte, 32769), dir); e == nil {
+	if _, e := interopTransferUnder(context.Background(), make([]byte, 32769), dir, filepath.Dir(dir)); e == nil {
 		t.Fatal("oversized config accepted")
 	}
 }
 func TestInteropSiblingRootDeathDuringResult(t *testing.T) {
 	dir, m, reader := ipcTestFixture(t)
-	cmd := exec.Command("/opt/homebrew/bin/python3", "-c", "import time;time.sleep(10)")
+	cmd := exec.Command("/bin/sleep", "10")
 	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=" + dir, "TMPDIR=" + dir, "LANG=C", "LC_ALL=C"}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if cmd.Start() != nil {
@@ -234,7 +246,7 @@ func TestInteropSiblingRootDeathDuringResult(t *testing.T) {
 	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
 	m.RootPID = cmd.Process.Pid
 	m.RootPGID = cmd.Process.Pid
-	m.RootSID, _ = syscall.Getsid(cmd.Process.Pid)
+	m.RootSID, _ = unix.Getsid(cmd.Process.Pid)
 	ipcTestManifest(t, dir, m)
 	_, ch := ipcTestTransfer(t, dir, []byte(`{}`))
 	ipcTestRead(t, reader)
@@ -277,5 +289,14 @@ func TestInteropRunnerFixedOutput(t *testing.T) {
 	p, f, ok := interopResult(encode(), allowed)
 	if ok || len(p) > 0 || len(f) > 0 {
 		t.Fatal("unregistered output escaped")
+	}
+}
+
+func TestInteropSiblingLiveGuardRejectsPureFixture(t *testing.T) {
+	dir, _, _ := ipcTestFixture(t)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if _, e := interopSiblingTransfer(ctx, []byte("{}"), dir); e == nil || ctx.Err() != nil {
+		t.Fatal("live supervisor failed to reject scratch root immediately")
 	}
 }
