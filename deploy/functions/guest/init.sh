@@ -4,9 +4,10 @@ set -efu
 mount -t proc proc /proc
 # Kernel arguments are authored by the verified supervisor, never the manifest.
 # Reject absent, duplicated or out-of-profile values rather than use defaults.
-pool= tmp_mib= pids= scratch_mib=
+pool="" tmp_mib="" pids="" scratch_mib=""
 for arg in $(cat /proc/cmdline); do
     case "$arg" in
+        superso.pool|superso.tmp_mib|superso.pids|superso.scratch_mib|superso.pool=|superso.tmp_mib=|superso.pids=|superso.scratch_mib=) exit 78 ;;
         superso.pool=*) test -z "$pool"; pool=${arg#*=} ;;
         superso.tmp_mib=*) test -z "$tmp_mib"; tmp_mib=${arg#*=} ;;
         superso.pids=*) test -z "$pids"; pids=${arg#*=} ;;
