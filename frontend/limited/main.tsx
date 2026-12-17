@@ -61,7 +61,6 @@ function SignIn() {
 }
 
 function SignOut() {
-  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   async function logout() {
@@ -70,7 +69,7 @@ function SignOut() {
     try {
       await authService.logout();
       if (await authService.session() !== null) throw new Error();
-      navigate('/login', { replace: true });
+      window.location.replace('/login');
     } catch {
       setError(true);
     } finally {
