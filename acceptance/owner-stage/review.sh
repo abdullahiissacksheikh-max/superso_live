@@ -10,7 +10,7 @@ work="$PWD/.run/owner-review-$rev"
 test ! -e "$work"
 mkdir -p .run
 mkdir -m 0700 "$work"
-clean() { env -i HOME="$HOME" PATH="$PATH" GOENV=off GOPROXY=off GOTOOLCHAIN=local "$@"; }
+clean() { env -i HOME="$HOME" PATH="$PATH" GOENV=off GOPROXY=off GOTOOLCHAIN=go1.25.0 "$@"; }
 clean python3 -IB acceptance/owner-stage/test_profile.py
 mkdir "$work/payload"
 (cd backend; clean env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=true -mod=readonly -o "$work/payload/api" ./cmd/api)
