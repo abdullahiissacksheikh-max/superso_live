@@ -124,7 +124,7 @@ func main() {
 		os.Exit(1)
 	}
 	if nativeFunctions {
-		if err := validateNativeProfile(cfg.AppEnv); err != nil {
+		if err := validateNativeProfile(cfg.AppEnv, cfg.DatabaseURL); err != nil {
 			os.Stderr.WriteString("fatal: invalid native Functions stage profile\n")
 			os.Exit(1)
 		}
