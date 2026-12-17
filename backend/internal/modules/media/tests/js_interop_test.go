@@ -23,6 +23,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 const interopFixtureRoot = "/Users/abdullahi/Desktop/superso_final_integration/.run/finish/wrtc/interop-fixture"
@@ -126,7 +128,7 @@ func interopRootAlive(m interopIPCManifest) bool {
 	if err != nil || pg != m.RootPGID {
 		return false
 	}
-	sid, err := syscall.Getsid(m.RootPID)
+	sid, err := unix.Getsid(m.RootPID)
 	return err == nil && sid == m.RootSID
 }
 func interopPause(ctx context.Context, m interopIPCManifest, deadline time.Time) error {

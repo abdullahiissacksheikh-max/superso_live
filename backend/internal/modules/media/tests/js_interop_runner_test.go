@@ -12,6 +12,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 type ipcOutcome struct {
@@ -45,7 +47,7 @@ func ipcTestFixture(t *testing.T) (string, interopIPCManifest, *os.File) {
 		}
 		return interopFileIdentity{p, uint64(st.Dev), st.Ino}
 	}
-	sid, err := syscall.Getsid(os.Getpid())
+	sid, err := unix.Getsid(os.Getpid())
 	if err != nil {
 		t.Fatal("session identity failed")
 	}
@@ -234,7 +236,7 @@ func TestInteropSiblingRootDeathDuringResult(t *testing.T) {
 	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
 	m.RootPID = cmd.Process.Pid
 	m.RootPGID = cmd.Process.Pid
-	m.RootSID, _ = syscall.Getsid(cmd.Process.Pid)
+	m.RootSID, _ = unix.Getsid(cmd.Process.Pid)
 	ipcTestManifest(t, dir, m)
 	_, ch := ipcTestTransfer(t, dir, []byte(`{}`))
 	ipcTestRead(t, reader)
