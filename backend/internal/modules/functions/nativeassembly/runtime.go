@@ -12,6 +12,7 @@ import (
 	apikey "superso.io/core/internal/modules/apikey/repository"
 	auth "superso.io/core/internal/modules/extauth/middleware"
 	"superso.io/core/internal/modules/functions/application"
+	"superso.io/core/internal/modules/functions/buildplane"
 	"superso.io/core/internal/modules/functions/buildpolicy"
 	"superso.io/core/internal/modules/functions/control"
 	"superso.io/core/internal/modules/functions/cursor"
@@ -74,8 +75,19 @@ func Assemble(c RuntimeConfig) (*Runtime, error) {
 	if cfg.DB == nil || missing(cfg.AI) || missing(cfg.Storage) || missing(cfg.Realtime) || cfg.Realtime.RealtimeDatabase() != cfg.DB || cfg.RealtimeMaxPerSecond < 1 || cfg.RealtimeMaxPerSecond > 1000 || c.Cursors == nil || missing(c.Secrets) || c.Grants == nil || c.Deployments == nil || c.Deployments.DB != cfg.DB || missing(c.Deployments.Validator) || !validKeys(c.Deployments.ProfileKeys) || !digest(c.Deployments.AdmissionPolicySHA256) || c.Activation == nil || len(c.AssignmentKey) != ed25519.PrivateKeySize || len(c.AssignmentKeyID) < 1 || len(c.AssignmentKeyID) > 80 {
 		return nil, workerengine.ErrUnavailable
 	}
+	buildConfigured := cfg.PoolSlots["build"] > 0 || c.BuildBootAuthority != nil || c.BuildPolicyApprovals != nil
+	if buildConfigured || cfg.VerifierKeys != nil {
+		// Direct assembly must enforce the private profile's key separation too.
+		issuers := map[string]ed25519.PublicKey{"assignment": c.AssignmentKey.Public().(ed25519.PublicKey)}
+		if buildConfigured {
+			issuers["boot"] = c.BuildBootAuthority
+		}
+		if !buildplane.IndependentVerifiers(cfg.VerifierKeys, issuers, c.Deployments.ProfileKeys) {
+			return nil, workerengine.ErrUnavailable
+		}
+	}
 	var signatures map[string][]byte
-	if cfg.PoolSlots["build"] > 0 || c.BuildBootAuthority != nil || c.BuildPolicyApprovals != nil {
+	if buildConfigured {
 		var err error
 		signatures, err = buildpolicy.Approvals(c.BuildBootAuthority, c.BuildPolicyApprovals, time.Now())
 		if err != nil || c.AssignmentKey.Public().(ed25519.PublicKey).Equal(c.BuildBootAuthority) {

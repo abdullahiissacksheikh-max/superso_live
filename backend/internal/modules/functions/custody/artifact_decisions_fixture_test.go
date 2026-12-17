@@ -60,7 +60,7 @@ func NewReviewFixture(t *testing.T) ReviewFixture {
 	}
 	f.closure.Scanner = nil
 	f.closure.Sealer = nil
-	return ReviewFixture{Store: f.closure, Scan: scan, Candidate: seal, Scanner: f.closure.ScanKeys[scan.KeyID], Verifier: f.closure.Buildplane.GatewayKeys[seal.Verification.KeyID], Size: o.SizeBytes, Scope: sc,
+	return ReviewFixture{Store: f.closure, Scan: scan, Candidate: seal, Scanner: f.closure.ScanKeys[scan.KeyID], Verifier: f.closure.Buildplane.VerifierKeys[seal.Verification.KeyID], Size: o.SizeBytes, Scope: sc,
 		Register: func() (ac.Artifact, error) {
 			return f.closure.Register(ctx, f.peer, f.lease.JobID, ac.Register{Proof: artifactLeaseProof(f.lease), SHA256: o.SHA256, SizeBytes: o.SizeBytes, ManifestSHA256: digest(mb), SBOMSHA256: m.SBOMSHA256})
 		},

@@ -23,7 +23,7 @@ import (
 // advisory byte counts are never independent quota authority.
 func (s *Store) CommitVersion(ctx context.Context, tx *sql.Tx, c BuildCompletion, artifactID uuid.UUID) (CommittedVersion, error) {
 	var out CommittedVersion
-	if tx == nil || s.ArtifactVerifier == nil || len(s.ArtifactKeys) == 0 || s.Gateway == nil || len(s.GatewayKeys) == 0 {
+	if tx == nil || s.ArtifactVerifier == nil || len(s.ArtifactKeys) == 0 || s.Gateway == nil || len(s.GatewayKeys) == 0 || !IndependentVerifiers(s.VerifierKeys, s.GatewayKeys, s.ArtifactKeys, s.PolicyKeys) {
 		return out, ErrUnavailable
 	}
 	if c.ProjectID == uuid.Nil || c.FunctionID == uuid.Nil || c.BuildID == uuid.Nil || c.JobID == uuid.Nil || c.LeaseID == uuid.Nil || c.WorkerID == uuid.Nil || artifactID == uuid.Nil || c.Generation < 1 || c.PolicyEpoch < 0 || (c.Environment != "development" && c.Environment != "production") {
@@ -145,7 +145,7 @@ func (s *Store) CommitVersion(ctx context.Context, tx *sql.Tx, c BuildCompletion
 	}
 	files, _ := json.Marshal(manifest.Files)
 	var verified ArtifactVerification
-	if e = signedDecode(candidate.Verification, s.GatewayKeys, "superso.functions.verified-build-artifact/1", &verified); e != nil {
+	if e = signedDecode(candidate.Verification, s.VerifierKeys, "superso.functions.verified-build-artifact/1", &verified); e != nil {
 		return out, e
 	}
 	if !validTime(verified.IssuedAt, verified.ExpiresAt, now) || !validDigest(verified.EvidenceSHA256) || verified.ProjectID != c.ProjectID || verified.FunctionID != c.FunctionID || verified.BuildID != c.BuildID || verified.SourceID != sourceID || verified.JobID != c.JobID || verified.LeaseID != c.LeaseID || verified.WorkerID != c.WorkerID || verified.Environment != c.Environment || verified.Generation != c.Generation || verified.PolicyEpoch != c.PolicyEpoch || verified.ArtifactID != artifactID || verified.ArtifactSHA256 != object.SHA256 || verified.ManifestSHA256 != digest(candidate.Manifest) || verified.SourceSHA256 != source.SHA256 || verified.SourceManifestSHA256 != digest(sourceManifest) || verified.BuildProfileSHA256 != expectedProfile || verified.VerifiedFilesSHA256 != digest(files) {

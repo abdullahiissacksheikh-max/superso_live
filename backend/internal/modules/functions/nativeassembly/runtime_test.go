@@ -69,6 +69,19 @@ func TestRuntimeMountAuthenticatedPlanesOnly(t *testing.T) {
 			return false, workerengine.ErrDenied
 		},
 		Deployments: &deployments.Store{DB: db.DB, Validator: stageDeny{}, ProfileKeys: cfg.ReadinessKeys, AdmissionPolicySHA256: cfg.ReadinessPolicySHA256}}
+	alias := c
+	alias.Services.VerifierKeys = map[string]ed25519.PublicKey{"alias": key.Public().(ed25519.PublicKey)}
+	if _, e := Assemble(alias); e == nil {
+		t.Fatal("assignment key accepted as artifact verifier")
+	}
+	independent, _, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	alias.Services.VerifierKeys["alias"] = independent
+	if _, e := Assemble(alias); e != nil {
+		t.Fatal("independent verifier rejected", e)
+	}
 	r, e := Assemble(c)
 	if e != nil {
 		t.Fatal(e)
@@ -80,7 +93,7 @@ func TestRuntimeMountAuthenticatedPlanesOnly(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	count := 0
-	err := jobs.Run(ctx, time.Second, func(b Batch, e error) {
+	err = jobs.Run(ctx, time.Second, func(b Batch, e error) {
 		count++
 		if e != nil || b != (Batch{}) {
 			t.Errorf("idle sweep %v %v", b, e)

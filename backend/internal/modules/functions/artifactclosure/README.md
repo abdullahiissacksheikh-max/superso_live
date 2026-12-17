@@ -73,10 +73,15 @@ no hidden content was reconstructed and no rejected action was retried.
 For isolated development builds on a development or staging host, the private
 native profile can opt into `ArtifactReviews`. Pin `Artifacts` on the matching
 policy authority, including the scan policy digest, scanner and verification
-public keys, and scanner, verifier and manifest key IDs. The independent Core
-profile must pin the same scan policy and verification keys in its existing
-scan, receipt and artifact rings. Leave the option absent for historical
-digest-only decisions. An enabled bridge has no fallback to those decisions.
+public keys, and scanner, verifier and manifest key IDs. Core must pin that
+scan policy in `ScanDigest`, the scanner in `ScanKeys`, the independent verifier
+in `VerifierKeys` and the manifest signer in `ArtifactKeys`. Reserve
+`ReceiptKeys` for private object custody receipts. Both historical digest-only
+decisions and detached reviews require `VerifierKeys` for
+`superso.functions.verified-build-artifact/1` at registration and version
+commit. There is no receipt-key fallback. An enabled review bridge has no
+fallback to historical decisions. Recompute the native profile digest and
+obtain fresh independent control approval after changing trust.
 
 1. W05 Upload commits encrypted quarantine and its immutable metadata first.
    This is when the generated object ID becomes available. An independently

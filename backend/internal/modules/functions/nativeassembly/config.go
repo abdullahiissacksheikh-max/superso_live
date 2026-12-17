@@ -45,6 +45,7 @@ type Config struct {
 	LogFinalization                                                     workerengine.LogFinalization
 	DeploymentQualifier                                                 nativeauth.Qualifier
 	Gateway                                                             buildplane.Gateway
+	VerifierKeys                                                        map[string]ed25519.PublicKey
 	ReceiptKeys, BuildPolicyKeys, ArtifactKeys, ScanKeys, ReadinessKeys map[string]ed25519.PublicKey
 	BuildAdmissionSHA256, ScanPolicySHA256, ReadinessPolicySHA256       string
 	BuildPolicies                                                       buildplane.PolicyAttestor

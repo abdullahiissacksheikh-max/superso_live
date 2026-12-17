@@ -38,7 +38,7 @@ func versionIdentityFixture(t *testing.T) (*fixture, BuildCompletion, persistenc
 	if e != nil {
 		t.Fatal(e)
 	}
-	verifier := &identityVerifier{base: &fakeArtifactVerifier{f: f, source: source, artifactKey: private}}
+	verifier := &identityVerifier{base: &fakeArtifactVerifier{f: f, source: source, artifactKey: private, verifierKey: f.verifierKey(t)}}
 	f.s.ArtifactKeys = map[string]ed25519.PublicKey{"fixture-artifact": public}
 	f.s.ArtifactVerifier = verifier
 	return f, completion, identity, token, id, verifier
@@ -123,5 +123,61 @@ func TestSignedVersion010ReplayNeverAdoptsUnknownOrInvalidIdentity(t *testing.T)
 				}
 			}
 		})
+	}
+}
+
+func TestVersionVerifierAndGatewayPurposesAreIndependent(t *testing.T) {
+	f, c, identity, token, id, v := versionIdentityFixture(t)
+	ctx := context.Background()
+	fenced := persistence.New(f.s.DB)
+	commit := func() error {
+		return fenced.WithLease(ctx, identity, token, func(tx *sql.Tx) error { _, e := f.s.CommitVersion(ctx, tx, c, id); return e })
+	}
+	verifier, gateway := v.base.verifierKey, f.g.key
+	trusted := f.s.VerifierKeys
+	for _, mode := range []string{"receipt-as-verifier", "verifier-as-receipt", "shared-under-alias", "missing"} {
+		t.Run(mode, func(t *testing.T) {
+			defer func() { v.base.verifierKey, f.g.key, f.s.VerifierKeys = verifier, gateway, trusted }()
+			switch mode {
+			case "receipt-as-verifier":
+				v.base.verifierKey = gateway
+			case "verifier-as-receipt":
+				f.g.key = verifier
+			case "shared-under-alias":
+				f.s.VerifierKeys = map[string]ed25519.PublicKey{"fixture-key": trusted["fixture-key"], "alias": f.s.GatewayKeys["fixture-key"]}
+			case "missing":
+				f.s.VerifierKeys = nil
+			}
+			if e := commit(); !errors.Is(e, ErrUnavailable) {
+				t.Fatal("role violation", e)
+			}
+			var n int
+			if e := f.s.DB.QueryRow("SELECT count(*) FROM functions_versions WHERE build_id=$1", c.BuildID).Scan(&n); e != nil || n != 0 {
+				t.Fatal("mutated version", e)
+			}
+		})
+	}
+	if e := commit(); e != nil {
+		t.Fatal("independent keys", e)
+	}
+}
+
+func TestIndependentVerifiers(t *testing.T) {
+	type ring = map[string]ed25519.PublicKey
+	pub, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IndependentVerifiers(ring{"same-id": pub}, ring{"same-id": other}) {
+		t.Fatal("independent roles rejected")
+	}
+	for _, r := range []ring{nil, {}, {"": pub}, {"invalid": {1}}, {"zero": make([]byte, 32)}, {"one": pub, "alias": pub}, {"one": pub, "two": other}} {
+		if IndependentVerifiers(r, ring{"alias-of-other": other}) {
+			t.Fatal("invalid verifier trust accepted")
+		}
 	}
 }

@@ -221,3 +221,33 @@ func TestAssemblyRejectsMissingTypedNilForeignDBAndUnsafeConfig(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifierKeysFailClosedAndCopied(t *testing.T) {
+	db, _ := testutil.New(t)
+	c := factoryConfig(t, db.DB)
+	if _, err := New(c); err != nil {
+		t.Fatal("build disabled", err)
+	}
+	c.PoolSlots["build"] = 1
+	for _, keys := range []map[string]ed25519.PublicKey{nil, {}, {"zero": make([]byte, 32)}, {"alias": c.ReceiptKeys["operator-test"]}} {
+		c.VerifierKeys = keys
+		if _, err := New(c); err == nil {
+			t.Fatal("invalid verifier ring admitted")
+		}
+	}
+	key, _, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.VerifierKeys = map[string]ed25519.PublicKey{"independent": key}
+	a, err := New(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := key[0]
+	key[0] ^= 255
+	delete(c.VerifierKeys, "independent")
+	if k := a.Buildplane.VerifierKeys["independent"]; len(k) != 32 || k[0] != first {
+		t.Fatal("retained caller verifier material")
+	}
+}
