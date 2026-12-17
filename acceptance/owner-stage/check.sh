@@ -11,6 +11,7 @@ test ! -e "$work"
 mkdir -p "$work"
 env -i HOME="$HOME" PATH="$PATH" npm install --prefix "$work" --offline --ignore-scripts --no-audit --no-fund playwright@1.65.1
 bash deploy/staging/dashboard.sh "$rev" "$work/dashboard"
+bash deploy/production/owner/build-ui.sh "$rev" "$work/limited"
 for target in api migrate media-worker; do
   (cd backend && env -i HOME="$HOME" PATH="$PATH" GOPROXY=off go build -mod=readonly -trimpath -o "$work/$target" "./cmd/$target")
 done
