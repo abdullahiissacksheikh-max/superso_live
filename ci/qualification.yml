@@ -86,7 +86,11 @@ jobs:
           test "${#suites[@]}" -ge 10
           for suite in "${suites[@]}"; do node "$suite"; done
           node --experimental-strip-types --test tests/notification/queue.test.mjs
-          npm run build
+          VITE_API_URL=/api/v1 VITE_FUNCTIONS_ENABLED=true npm run build
+          if grep -rqF 'https://api.superso.live' dist; then
+            echo 'Production API reference in staging build' >&2
+            exit 1
+          fi
           cp -R dist ../bundle/dashboard
       - name: Install pinned Flutter from reviewed archive
         env:
