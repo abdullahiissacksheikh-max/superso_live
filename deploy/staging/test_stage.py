@@ -4,6 +4,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from unittest.mock import patch
 import eligibility as gate
 import health
+import render
+import tempfile
 
 class Stage(unittest.TestCase):
     def setUp(self):
@@ -23,6 +25,45 @@ class Stage(unittest.TestCase):
         for obj,key,val in [(self.run,'head_sha','0'*40),(self.run,'event','pull_request'),(self.job,'run_attempt',0),(self.run,'conclusion','skipped'),(self.job,'conclusion','failure'),(self.step,'conclusion','skipped'),(self.ref['object'],'sha','0'*40)]:
             with patch.dict(obj,{key:val}),self.assertRaises(ValueError):
                 gate.check(*self.args,self.read)
+    def test_native_role_is_explicit_and_bound_to_approved_pin(self):
+        revision=self.args[1]
+        pin='1'*64
+        with tempfile.TemporaryDirectory() as temp:
+            default=Path(temp)/'default'
+            native=Path(temp)/'native'
+            render.render(default,revision,4502)
+            render.render(native,revision,4502,native_pin=pin)
+            name='superso-stg-api.service'
+            for path in default.iterdir():
+                if path.name!=name:
+                    self.assertEqual(path.read_bytes(),(native/path.name).read_bytes())
+            smoke=(default/name).read_text()
+            self.assertIn('SUPERSO_BACKGROUND_WORKERS=management ',smoke)
+            self.assertNotIn('FUNCTIONS_NATIVE_RUNTIME_ENABLED=true',smoke)
+            unit=(native/name).read_text()
+            for item in (
+                'After=superso-stg-index.service', 'Requires=superso-stg-index.service',
+                'ConditionPathExists=/etc/superso/staging/runtime-approved/'+revision,
+                'AssertPathExists=/etc/superso/staging/functions-approved/'+revision+'/'+pin,
+                'TemporaryFileSystem=/run/superso-stg-native:ro,mode=0755',
+                'BindReadOnlyPaths=/etc/superso/staging/functions/'+revision+'/'+pin+'.profile:/run/superso-stg-native/profile',
+                'SupplementaryGroups=superso-authority-client', 'SupplementaryGroups=superso-stg-index',
+                'FUNCTIONS_NATIVE_RUNTIME_ENABLED=true ', 'FUNCTIONS_NATIVE_PROFILE_FILE=/run/superso-stg-native/profile ',
+                'FUNCTIONS_NATIVE_PROFILE_SHA256='+pin+' ', 'BIND_ADDRESS=127.0.0.1 ',
+                'SUPERSO_BACKGROUND_WORKERS=management,infrastructure ', 'IPAddressDeny=any',
+                'IPAddressAllow=localhost', 'LimitCORE=0'):
+                self.assertIn(item,unit)
+            self.assertEqual(unit.count('ExecStart='),1)
+            roles='superso-functions-authority@physical.service superso-functions-authority@policy.service superso-functions-artifact-gateway.service'
+            for dependency in ('After=', 'Requisite='):
+                self.assertIn(dependency+roles,unit.splitlines())
+            self.assertNotIn('Requires=superso-functions-',unit)
+            for invalid in ('','0'*64,'F'*64,'1'*63,'1'*64+'\nUser=root',True):
+                out=Path(temp)/'bad'
+                with self.assertRaises(ValueError):
+                    render.render(out,revision,4502,native_pin=invalid)
+                self.assertFalse(out.exists())
+
     def test_strict_health(self):
         for status in (200,301,401,500,503):
             with patch.object(health.http.client,'HTTPConnection') as http:
