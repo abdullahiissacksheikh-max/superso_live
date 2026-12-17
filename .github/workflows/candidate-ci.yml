@@ -15,29 +15,43 @@ concurrency:
 
 jobs:
   verify:
-    name: Verify candidate (private runners require included usage)
+    name: Verify candidate on approved capacity
     if: >-
       github.ref_type == 'branch' &&
       startsWith(github.ref, 'refs/heads/rc/platform-') &&
-      (github.event.repository.visibility == 'public' || vars.SUPERSO_RC_INCLUDED_RUNS == 'true')
-    runs-on: ubuntu-24.04
+      ((github.sha == vars.SUPERSO_RC_ISOLATED_SHA &&
+        startsWith(vars.SUPERSO_RC_ISOLATED_LABEL, 'superso-ephemeral-') &&
+        github.event_name == 'push' && github.repository == 'abdullahiissacksheikh-max/superso_live') ||
+       (github.sha != vars.SUPERSO_RC_ISOLATED_SHA &&
+        (github.event.repository.visibility == 'public' || vars.SUPERSO_RC_INCLUDED_RUNS == 'true')))
+    runs-on: ${{ github.sha == vars.SUPERSO_RC_ISOLATED_SHA && vars.SUPERSO_RC_ISOLATED_LABEL || 'ubuntu-24.04' }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - if: github.sha != vars.SUPERSO_RC_ISOLATED_SHA
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 1
-      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+      - if: github.sha != vars.SUPERSO_RC_ISOLATED_SHA
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         with:
           go-version: '1.25.0'
           cache: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - if: github.sha != vars.SUPERSO_RC_ISOLATED_SHA
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.7.0'
       - name: Verify exact revision without provider access
         shell: bash
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+          ISOLATED: ${{ github.sha == vars.SUPERSO_RC_ISOLATED_SHA }}
         run: |
           set -euo pipefail
+          if [[ "$ISOLATED" == true ]]; then
+            [[ "$RUNNER_KIND" == self-hosted && "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+            exec env -i PATH=/usr/bin:/bin /usr/local/bin/superso-rc-check "$GITHUB_SHA"
+          fi
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           env -i HOME="$HOME" PATH="$PATH" TMPDIR="$RUNNER_TEMP" \
             python3 -I ci/candidate-check.py --public-dependencies

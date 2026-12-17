@@ -50,3 +50,11 @@ database and provider drills, complete backend and browser qualification,
 independent review, approval and promotion to their separate release gates.
 A CI-only change and test-only Node declarations do not change the SDK
 public interfaces, runtime, distributable versions or portable skill content.
+
+## Single-use isolated capacity
+
+To keep hosted usage disabled, an operator may bind SUPERSO_RC_ISOLATED_SHA to the full reviewed push revision and SUPERSO_RC_ISOLATED_LABEL to a new, unguessable superso-ephemeral- prefixed label. Remove both after the job. Only the private platform repository's candidate push is eligible for this lane. Set both before the push. Never set the hosted flag as a fallback.
+
+Use a disposable runner in a dedicated guest without host mounts, forwarded agents, cloud metadata, deployment credentials or access to internal services. Provision only after independent workflow review. A label alone does not isolate a job. Limit job assignment to the trusted repository and single-use worker. Run project code as a separate unprivileged account with no access to the runner account's state or credentials. The operator supplies /usr/local/bin/superso-rc-check. This fixed entrypoint must reject any argument except the approved revision and any mismatch in the independently provisioned, clean, shallow Git checkout. Check the pinned commit and tree with Git before qualification.
+
+Run python3 -I ci/candidate-check.py --public-dependencies with clean HOME and PATH. SUPERSO_ISOLATED_PROXY=1 selects only the guest-local HTTPS dependency proxy 127.0.0.42:3128. Enforce allowlisted HTTPS mirrors and deny direct egress at the guest boundary. Do not pass a runner token, workspace, cloud identity or service credentials. The command must propagate the actual exit code and preserve the revision-specific PASS line. Require the normal eligibility check, logs, job attempt and evidence review. Destroy the ephemeral guest on completion. This lane does not authorize production, publishing or protected staging installation.

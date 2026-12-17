@@ -76,6 +76,10 @@ def qualify(root, public):
                npm_config_fund='false', npm_config_audit='false')
     network = dict(GOPROXY='https://proxy.golang.org', npm_config_offline='false') if public else {}
 
+    if public and os.environ.get('SUPERSO_ISOLATED_PROXY') == '1':
+        proxy = 'http://127.0.0.42:3128'
+        network.update(HTTPS_PROXY=proxy, https_proxy=proxy, npm_config_https_proxy=proxy)
+
     def run(directory, *args, install=False):
         print(directory, *args, flush=True)
         proc = subprocess.run(args, cwd=root / directory, env={**env, **(network if install else {})},
