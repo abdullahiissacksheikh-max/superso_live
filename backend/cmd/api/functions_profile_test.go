@@ -18,6 +18,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"superso.io/core/internal/database"
 	core "superso.io/core/internal/migrations"
 	admin "superso.io/core/internal/modules/admin/migrations"
 	"superso.io/core/internal/modules/functions/cursor"
@@ -88,6 +89,11 @@ func exerciseProfile(t *testing.T, process, rehearsal bool) {
 	if e := core.NewRunner(db).Run(ctx, all); e != nil {
 		t.Fatal(e)
 	}
+	exerciseProfileOnDB(t, db, ctx, process, rehearsal, nil)
+}
+
+func exerciseProfileOnDB(t *testing.T, db *database.DB, ctx context.Context, process, rehearsal bool, allowShare func()) {
+	t.Helper()
 	dir, e := os.MkdirTemp("/tmp", "role-")
 	if e != nil {
 		t.Fatal(e)
@@ -300,6 +306,13 @@ func exerciseProfile(t *testing.T, process, rehearsal bool) {
 		t.Fatal("denied control started")
 	}
 	setApproval(true)
+	if allowShare != nil {
+		if unexpected, err := prepareNativeFunctions(true, db.DB, "staging"); err == nil {
+			unexpected.Close()
+			t.Fatal("accepted document worker without FOR SHARE privileges")
+		}
+		allowShare()
+	}
 	profile, e := prepareNativeFunctions(true, db.DB, "staging")
 	if e != nil {
 		t.Fatal(e)
