@@ -28,6 +28,9 @@ type PolicyInput struct {
 // command cannot sign, register, or install the returned policy.
 func prepare(r io.Reader, purpose string) ([]byte, error) {
 	raw, e := io.ReadAll(io.LimitReader(r, (256<<10)+1))
+	if e == nil && len(raw) <= 256<<10 && purpose == "drained-eof" {
+		return prepareDrain(bytes.TrimSpace(raw))
+	}
 	if e == nil && len(raw) <= 256<<10 && (purpose == "readiness-admit" || purpose == "readiness-finish") {
 		return prepareReadiness(bytes.TrimSpace(raw), purpose)
 	}
@@ -126,10 +129,14 @@ func assemble(r io.Reader) ([]byte, error) {
 	if !ok || !exact(body, &s) || s.Challenge != "" || s.Issued <= 0 || s.Issued > now || s.Expires <= now || s.Expires-s.Issued > 300 {
 		return nil, denied
 	}
-	if s.Purpose != "artifact-review" && len(raw) > 4096 {
+	if s.Purpose != "artifact-review" && s.Purpose != "drained-eof" && len(raw) > 4096 {
 		return nil, denied
 	}
-	if s.Purpose == "artifact-review" {
+	if s.Purpose == "drained-eof" {
+		if !validDrainResult(s.Result) {
+			return nil, denied
+		}
+	} else if s.Purpose == "artifact-review" {
 		var review ArtifactReview
 		if len(s.Result) > 16<<10 || !exact(s.Result, &review) {
 			return nil, denied

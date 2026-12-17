@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -138,9 +139,66 @@ func TestIndependentLauncherMeterAndRecovery(t *testing.T) {
 	flush := workerlogs.FlushBinding{JobID: j.ID, LeaseID: l.LeaseID, WorkerID: p.ID, ProjectID: j.ProjectID, Environment: j.Environment, Kind: j.Kind, Generation: l.Generation, PolicyEpoch: j.PolicyEpoch}
 	scopeBytes, _ := json.Marshal(flush)
 	sum := sha256.Sum256(scopeBytes)
-	statement := sp.Statement{Deployment: cfg.Deployment.String(), Purpose: "drained-eof", Binding: hex.EncodeToString(sum[:]), Issued: now, Expires: now + 100, Result: json.RawMessage("[]")}
-	signedBytes, _ := json.Marshal(statement)
-	separate, _ := json.Marshal(sp.Envelope{Statement: statement, Signature: ed25519.Sign(control, append([]byte(sp.Domain), signedBytes...))})
+	var env obs.Envelope
+	record, e := root.ReadFile("launcher-stop-" + binding + ".json")
+	if e != nil || !exact(record, &env) {
+		t.Fatal("observation")
+	}
+	phys, e := w.PhysicalScope(p, j, l)
+	if e != nil {
+		t.Fatal("physical")
+	}
+	in := DrainInput{Stage: cfg.Stage, Deployment: cfg.Deployment, Pin: cfg.Launchers[cert], Physical: phys, Evidence: env, Chunks: empty}
+	prepareProof := func(d DrainInput) ([]byte, error) {
+		raw, _ := json.Marshal(d)
+		return prepare(bytes.NewReader(raw), "drained-eof")
+	}
+	for _, mutate := range []func(*DrainInput){
+		func(d *DrainInput) { d.Physical.Lease.Generation++ },
+		func(d *DrainInput) { d.Physical.Lease.LeaseToken = "synthetic" },
+		func(d *DrainInput) { d.Pin.Key = observer },
+		func(d *DrainInput) { d.Deployment = uuid.New() },
+		func(d *DrainInput) { d.Evidence.Stop.NeedsRedaction = false },
+		func(d *DrainInput) { d.Chunks = nil },
+		func(d *DrainInput) { d.Chunks = []workerlogs.FlushChunk{{SHA256: cert, Bytes: 0}} },
+	} {
+		bad := in
+		mutate(&bad)
+		if _, e := prepareProof(bad); e == nil {
+			t.Fatal("invalid drain accepted")
+		}
+	}
+	proof := func(input DrainInput) (sp.Statement, []byte) {
+		message, e := prepareProof(input)
+		if e != nil {
+			t.Fatal("prepare drain")
+		}
+		combined, _ := json.Marshal(struct {
+			Message, Signature []byte
+			Observer           ed25519.PublicKey
+		}{message, ed25519.Sign(control, message), observer})
+		separate, e := assemble(bytes.NewReader(combined))
+		var receipt sp.Envelope
+		if e != nil || !exact(separate, &receipt) || receipt.Statement.Binding != hex.EncodeToString(sum[:]) {
+			t.Fatal("assemble drain")
+		}
+		return receipt.Statement, separate
+	}
+	nonempty := in
+	nonempty.Chunks = make([]workerlogs.FlushChunk, 256)
+	for i := range nonempty.Chunks {
+		nonempty.Chunks[i] = workerlogs.FlushChunk{SHA256: cert, Bytes: 4096}
+	}
+	statement, separate := proof(nonempty)
+	path := "drained-eof-" + statement.Binding + ".json"
+	if root.WriteFile(path, separate, 0600) != nil {
+		t.Fatal("write")
+	}
+	check(false, false)
+	if root.Remove(path) != nil {
+		t.Fatal("remove")
+	}
+	statement, separate = proof(in)
 	if root.WriteFile("drained-eof-"+statement.Binding+".json", separate, 0600) != nil {
 		t.Fatal("redaction receipt")
 	}

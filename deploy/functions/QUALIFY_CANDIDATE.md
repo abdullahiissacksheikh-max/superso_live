@@ -215,3 +215,13 @@ Run immediately within the signed stop validity window. The operator collecting 
     node deploy/functions/check-staging.mjs "$REVISION" "$APPROVED_PROJECTION_SHA256" "$PROJECTION" "$PACKET"
 
 Require exit zero and retain the emitted digests. This correlates a signed teardown and counters with independent pins, challenge output and the SDK log status. Separately verify source and image provenance, observed guest launch, durable settlement and the contents of authorized redacted logs. A positive offline result alone cannot qualify Firecracker. Exercise the synthetic validator with `node deploy/functions/check-staging.test.mjs`.
+
+### Detached redaction receipts
+
+For nonempty execution logs requiring independent filtering, the separately enrolled observer may use `functions-authority prepare drained-eof` and `functions-authority assemble`. The preparer is an offline metadata formatter. It has no signing key, no raw stream or W11 access and no authority to attest to capture. Never use worker reports or a list reconstructed from persisted chunks as the independent observation.
+
+Pass canonical JSON for `cmd/functions-authority.DrainInput` over a private pipe. Select Stage, Deployment and Pin from independently verified enrollment. Supply the token-free Physical claim, its launcher-signed Evidence envelope and the independently filtered ordered Chunks array. Each entry contains SHA256 and Bytes only. Require an explicit array, including when filtering removed all bytes. Reject incomplete capture, unverified EOF, missing patterns, stale lease, truncation or missing independent enrollment before preparation. Never forward any secret material to the launcher or command.
+
+The command validates the detached launcher signature, stop scope, redaction requirement, bounds and freshness. Its unsigned domain-prefixed output binds the original stop window and the exact flush subject including worker, generation and policy epoch. The external signer must compare that output with its independently established identity, filter results and current authorization before signing. Do not sign caller-supplied messages automatically. Use the existing detached assembly format. Publish the resulting envelope through the approved observer-only channel as drained-eof-&lt;binding&gt;.json. The online authority still checks live publication and the independently enrolled observer key. Settlement requires exact SQL sequence and custody agreement.
+
+TestIndependentLauncherMeterAndRecovery exercises the preparation and assembly boundary, mismatch refusal against an empty index, and an explicit empty redacted summary. This test does not qualify a live independent capture service.

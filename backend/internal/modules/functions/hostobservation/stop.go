@@ -156,11 +156,7 @@ func Read(root *os.Root, key ed25519.PublicKey, binding string) (Stop, error) {
 		return zero, denied
 	}
 	raw, e := json.Marshal(env)
-	if e != nil || !bytes.Equal(data, raw) || env.Stop.Binding != binding || !env.Stop.valid(time.Now().Unix()) {
-		return zero, denied
-	}
-	msg, e := json.Marshal(env.Stop)
-	if e != nil || !ed25519.Verify(key, append([]byte(Domain), msg...), env.Signature) {
+	if e != nil || !bytes.Equal(data, raw) || !VerifyEnvelope(env, key, binding) {
 		return zero, denied
 	}
 	current, e := root.Lstat(path)
@@ -168,4 +164,14 @@ func Read(root *os.Root, key ed25519.PublicKey, binding string) (Stop, error) {
 		return zero, denied
 	}
 	return env.Stop, nil
+}
+
+// VerifyEnvelope checks detached evidence against an independently selected pin.
+// Online consumers must also check publication state via Read for revocation.
+func VerifyEnvelope(env Envelope, key ed25519.PublicKey, binding string) bool {
+	if len(key) != ed25519.PublicKeySize || !digest(binding) || env.Stop.Binding != binding || !env.Stop.valid(time.Now().Unix()) {
+		return false
+	}
+	msg, e := json.Marshal(env.Stop)
+	return e == nil && ed25519.Verify(key, append([]byte(Domain), msg...), env.Signature)
 }

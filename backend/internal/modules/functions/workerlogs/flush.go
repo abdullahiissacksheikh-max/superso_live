@@ -59,6 +59,10 @@ var _ workerengine.LogFinalization = (*FlushVerifier)(nil)
 const maxFlushChunks = 10000
 const maxFlushBytes = 1 << 20
 
+// ValidDrainSummary enforces the settlement bounds on independent receipts.
+// An explicit empty list differs from missing evidence.
+func ValidDrainSummary(chunks []FlushChunk) bool { return chunks != nil && validFlushChunks(chunks) }
+
 func validFlushChunks(chunks []FlushChunk) bool {
 	if len(chunks) > maxFlushChunks {
 		return false
