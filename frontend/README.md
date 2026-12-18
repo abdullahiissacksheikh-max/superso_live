@@ -57,3 +57,11 @@ The opt-in runs the same backend binary with isolated development and staging da
 - The JavaScript and Dart clients independently verify that a signed-in reader can still read, both an authenticated update and a guest read receive HTTP 403, and the original document is unchanged. The normal cross-stage session and restore checks run afterward.
 
 The expected successful run reports 132 checks. Desktop light and narrow dark browser contexts cover these workflows. Leaving the confirmation page tests non-approval. It does not cancel an applied operation. The index check covers saved metadata. Physical index creation, real devices, live provider calls, worker execution and shared-stage qualification require separate evidence.
+
+## Limited owner build
+
+From this directory with the locked dependencies cached, run `npm ci --offline --ignore-scripts --no-audit --no-fund` and `npm run build:limited`. Serve only the generated `dist-limited/index.html` and hashed `dist-limited/assets/` files. The normal dashboard build remains separate. This build ignores environment files and the shared public directory.
+
+Serve the HTML at `/`, `/login`, `/admin/setup` and `/admin`. Keep owner access protected at the edge and restrict setup to the approved enrollment window. Require HTTPS, exact same-origin API routes, no-store responses, the `X-Superso-Profile: owner-access` response header and the server's secure HttpOnly cookie. Preserve the browser Origin on writes. Permit only GET and POST on `/api/v1/admin/setup`, POST on `/api/v1/admin/login` and `/api/v1/admin/logout`, and GET on `/api/v1/session` and `/api/v1/admin/me`. Session and profile must agree on an active super admin. The home view has no management controls.
+
+The dedicated Vite config resolves the existing setup and auth service to a restricted same-origin transport. The build rejects unexpected dashboard imports. The API and edge must independently enforce the same access limits.

@@ -148,6 +148,16 @@ func inspect(ctx context.Context, c queryer, all []Migration, release bool) (inv
 // CheckRuntime is deliberately unconditional for ordinary API and media startup.
 // The shared transaction lock keeps a partially upgraded ledger from becoming ready.
 func CheckRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all []Migration) error {
+	return checkRuntime(ctx, db, stage, media, all, nil)
+}
+
+// CheckOwnerRuntime keeps the normal role, ownership, migration lock and exact
+// ledger checks. Only the required application privileges differ.
+func CheckOwnerRuntime(ctx context.Context, db *sql.DB, stage string, all []Migration, setup bool) error {
+	return checkRuntime(ctx, db, stage, false, all, &setup)
+}
+
+func checkRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all []Migration, ownerSetup *bool) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	tx, e := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
@@ -197,6 +207,21 @@ func CheckRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all
 	if user != role {
 		return ErrLedger
 	}
+	if ownerSetup != nil {
+		if err := checkOwnerGrants(ctx, tx, *ownerSetup); err != nil {
+			return err
+		}
+	} else if err := checkServiceGrants(ctx, tx, media); err != nil {
+		return err
+	}
+	if _, pending, e := inspect(ctx, tx, all, false); e != nil || len(pending) > 0 {
+		return ErrLedger
+	}
+	return tx.Commit()
+}
+
+func checkServiceGrants(ctx context.Context, tx *sql.Tx, media bool) error {
+	var ok bool
 	tables := []string{"admins", "projects", "api_keys", "db_documents"}
 	if media {
 		tables = []string{"live_processing_jobs"}
@@ -218,8 +243,5 @@ func CheckRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all
  AND has_sequence_privilege(pg_get_serial_sequence('public.media_worker_events','seq'),'USAGE')`).Scan(&ok) != nil || !ok) {
 		return ErrLedger
 	}
-	if _, pending, e := inspect(ctx, tx, all, false); e != nil || len(pending) > 0 {
-		return ErrLedger
-	}
-	return tx.Commit()
+	return nil
 }

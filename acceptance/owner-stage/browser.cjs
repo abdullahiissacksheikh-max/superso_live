@@ -6,7 +6,7 @@ const { chromium } = require(path.join(dir,'node_modules/playwright'));
 const name = 'stage.superso.invalid';
 let step = 'input';
 async function main() {
-  const {profile, api} = JSON.parse(fs.readFileSync(0,'utf8'));
+  const {profile, api, limited} = JSON.parse(fs.readFileSync(0,'utf8'));
   const cert = fs.readFileSync('edge.pem');
   const pin = crypto.createHash('sha256').update(new crypto.X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
   const edge = https.createServer({cert,key:fs.readFileSync('edge.key')},(req,res)=>{
@@ -69,6 +69,17 @@ async function main() {
       const {data}=await response.json();
       return response.status===200 && data.role==='super_admin' && data.email===email;
     },profile.email));
+    if (limited) {
+      step='authenticated project list and blocked writes';
+      assert.deepEqual(await page.evaluate(async ()=>{
+        const statuses=[];
+        for(const [path,method] of [['projects','GET'],['projects','POST'],['projects/example','DELETE'],
+          ['projects/example/storage/providers','PUT'],['admin/website-settings/assets','POST']]){
+          statuses.push((await fetch('/api/v1/'+path,{method})).status);
+        }
+        return statuses;
+      }),[200,503,503,503,503]);
+    }
     step='logout'; assert.equal(await call('logout',{}),200);
     step='denied'; assert.equal(await call('me'),401);
     console.log('React setup and closure, restricted session and logout passed');
