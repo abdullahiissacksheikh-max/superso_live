@@ -13,6 +13,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -31,7 +32,7 @@ func openDirectory(path string) (int, error) {
 		if part == "" {
 			continue
 		}
-		next, e := unix.Openat(fd, part, unix.O_RDONLY|unix.O_CLOEXEC|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
+		next, e := unix.Openat(fd, part, unix.O_PATH|unix.O_CLOEXEC|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
 		unix.Close(fd)
 		if e != nil {
 			return -1, e
@@ -40,6 +41,36 @@ func openDirectory(path string) (int, error) {
 	}
 	return fd, nil
 }
+
+// Use only the enrolled VMM filesystem credentials on a dedicated thread.
+// Never grant ptrace access or return this thread to the Go scheduler.
+func withVMFiles(p VMEndpoint, fn func() error) error {
+	if p.UID == 0 || p.GID == 0 || p.UID == ^uint32(0) || p.GID == ^uint32(0) {
+		return ErrUnavailable
+	}
+	done := make(chan error, 1)
+	go func() {
+		runtime.LockOSThread()
+		// A locked goroutine exiting retires the OS thread, including on partial failure.
+		if _, e := unix.SetfsgidRetGid(int(p.GID)); e != nil {
+			done <- ErrUnavailable
+			return
+		}
+		if _, e := unix.SetfsuidRetUid(int(p.UID)); e != nil {
+			done <- ErrUnavailable
+			return
+		}
+		gid, ge := unix.SetfsgidRetGid(-1)
+		uid, ue := unix.SetfsuidRetUid(-1)
+		if ge != nil || ue != nil || gid != int(p.GID) || uid != int(p.UID) {
+			done <- ErrUnavailable
+			return
+		}
+		done <- fn()
+	}()
+	return <-done
+}
+
 func procIdentity(p VMEndpoint) error {
 	if p.PID < 1 || p.UID == 0 || p.GID == 0 || p.StartTime == "" || p.Cgroup == "" || len(p.Cgroup) > 4096 || !digest(p.ExecutableSHA256) {
 		return ErrUnavailable
@@ -61,7 +92,12 @@ func procIdentity(p VMEndpoint) error {
 	if e != nil || len(cg) > 4096 || string(cg) != p.Cgroup {
 		return ErrUnavailable
 	}
-	f, e := os.Open(base + "/exe")
+	var f *os.File
+	e = withVMFiles(p, func() error {
+		var err error
+		f, err = os.Open(base + "/exe")
+		return err
+	})
 	if e != nil {
 		return ErrUnavailable
 	}
@@ -129,6 +165,33 @@ func (n *NativeConnector) ConnectSource(ctx context.Context, b Binding) (Control
 	}
 	return n.connect(ctx, b, SourcePort)
 }
+
+// Resolve the last component relative to a pinned directory. A VMM-owned
+// directory may be mode 0700. Never change its permissions for observation.
+func socketStat(p VMEndpoint, fd int, st *unix.Stat_t) error {
+	var dir unix.Stat_t
+	if unix.Fstat(fd, &dir) != nil || dir.Mode&0777 != 0700 {
+		return ErrUnavailable
+	}
+	read := func() error { return unix.Fstatat(fd, "control.vsock", st, unix.AT_SYMLINK_NOFOLLOW) }
+	if dir.Uid == 0 {
+		return read()
+	}
+	if dir.Uid != p.UID {
+		return ErrUnavailable
+	}
+	return withVMFiles(p, read)
+}
+func SocketReady(dir string, uid, gid uint32) bool {
+	fd, e := openDirectory(dir)
+	if e != nil {
+		return false
+	}
+	defer unix.Close(fd)
+	var st unix.Stat_t
+	return socketStat(VMEndpoint{UID: uid, GID: gid}, fd, &st) == nil && st.Mode&unix.S_IFMT == unix.S_IFSOCK && st.Uid == uid && st.Mode&0007 == 0
+}
+
 func (n *NativeConnector) connect(ctx context.Context, b Binding, port uint32) (ControlConn, error) {
 	if port != responsePort && port != Port && port != SourcePort && port != BrokerPort && port != ArtifactPort {
 		return nil, ErrUnavailable
@@ -151,11 +214,10 @@ func (n *NativeConnector) connect(ctx context.Context, b Binding, port uint32) (
 		return nil, ErrUnavailable
 	}
 	var before unix.Stat_t
-	if unix.Fstatat(fd, "control.vsock", &before, unix.AT_SYMLINK_NOFOLLOW) != nil || before.Mode&unix.S_IFMT != unix.S_IFSOCK || before.Uid != p.UID || before.Mode&0007 != 0 {
+	if socketStat(p, fd, &before) != nil || before.Mode&unix.S_IFMT != unix.S_IFSOCK || before.Uid != p.UID || before.Mode&0007 != 0 {
 		return nil, ErrUnavailable
 	}
-	d := net.Dialer{}
-	raw, e := d.DialContext(ctx, "unix", fmt.Sprintf("/proc/self/fd/%d/control.vsock", fd))
+	raw, e := dialPinned(ctx, p, fd, before)
 	if e != nil {
 		return nil, ErrUnavailable
 	}
@@ -184,7 +246,7 @@ func (n *NativeConnector) connect(ctx context.Context, b Binding, port uint32) (
 		return nil, ErrUnavailable
 	}
 	var after unix.Stat_t
-	if unix.Fstatat(fd, "control.vsock", &after, unix.AT_SYMLINK_NOFOLLOW) != nil || before.Ino != after.Ino || before.Dev != after.Dev || procIdentity(p) != nil {
+	if socketStat(p, fd, &after) != nil || before.Ino != after.Ino || before.Dev != after.Dev || procIdentity(p) != nil {
 		return nil, ErrUnavailable
 	}
 	if _, e = io.WriteString(conn, fmt.Sprintf("CONNECT %d\n", port)); e != nil {
@@ -197,4 +259,42 @@ func (n *NativeConnector) connect(ctx context.Context, b Binding, port uint32) (
 
 	ok = true
 	return conn, nil
+}
+
+func dialPinned(ctx context.Context, p VMEndpoint, fd int, before unix.Stat_t) (net.Conn, error) {
+	var dir unix.Stat_t
+	if unix.Fstat(fd, &dir) != nil || dir.Mode&0777 != 0700 || (dir.Uid != 0 && dir.Uid != p.UID) {
+		return nil, ErrUnavailable
+	}
+	var sock int
+	pin := func() error {
+		var err error
+		sock, err = unix.Openat(fd, "control.vsock", unix.O_PATH|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
+		return err
+	}
+	var e error
+	if dir.Uid == 0 {
+		e = pin()
+	} else {
+		e = withVMFiles(p, pin)
+	}
+	if e != nil {
+		return nil, ErrUnavailable
+	}
+	defer unix.Close(sock)
+	var pinned unix.Stat_t
+	if unix.Fstat(sock, &pinned) != nil || pinned.Ino != before.Ino || pinned.Dev != before.Dev {
+		return nil, ErrUnavailable
+	}
+	var raw net.Conn
+	e = withVMFiles(p, func() error {
+		var d net.Dialer
+		var err error
+		raw, err = d.DialContext(ctx, "unix", fmt.Sprintf("/proc/thread-self/fd/%d", sock))
+		return err
+	})
+	if e != nil {
+		return nil, ErrUnavailable
+	}
+	return raw, nil
 }

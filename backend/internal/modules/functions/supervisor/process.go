@@ -35,7 +35,7 @@ var _ io.Writer = (*boundedLog)(nil)
 // descriptors are absent. Jailer must exec the foreground VMM (no daemon mode).
 // Killing that exact process terminates the VM; complete cgroup/socket cleanup is OP01/OP08
 // qualification evidence, not inferred from successful process termination.
-func launchNative(ctx context.Context, p Plan) (Observation, error) {
+func launchNative(ctx context.Context, p Plan) (result Observation, cleanupErr error) {
 	var out Observation
 	if runtime.GOOS != "linux" {
 		return out, ErrUnqualified
@@ -43,6 +43,16 @@ func launchNative(ctx context.Context, p Plan) (Observation, error) {
 	if ctx.Err() != nil {
 		return out, ctx.Err()
 	}
+	layout, e := bindNative(&p)
+	if e != nil {
+		return out, ErrUnqualified
+	}
+	defer func() {
+		if *p.retain || layout.close() != nil {
+			*p.retain = true
+			cleanupErr = ErrUnqualified
+		}
+	}()
 	var logs boundedLog
 	// #nosec G204 -- executable and arguments come from the digest-pinned supervisor plan
 	cmd := exec.Command(p.Executable, p.Arguments...)
@@ -55,14 +65,16 @@ func launchNative(ctx context.Context, p Plan) (Observation, error) {
 		return out, e
 	}
 	out.StartedAt = time.Now().UTC()
-	done := make(chan error, 1)
-	go func() { done <- cmd.Wait() }()
+	done := make(chan struct{})
 	var err error
+	go func() { err = cmd.Wait(); close(done) }()
 	select {
-	case err = <-done:
+	case <-done:
 	case <-ctx.Done():
-		_ = cmd.Process.Kill()
-		err = <-done
+		if !reap(done, func() error { return layout.stop(cmd.Process) }, 2*time.Second) {
+			*p.retain = true
+			return out, ErrUnqualified
+		}
 	}
 	out.FinishedAt = time.Now().UTC()
 	logs.mu.Lock()

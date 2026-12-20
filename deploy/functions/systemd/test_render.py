@@ -44,6 +44,13 @@ class Render(unittest.TestCase):
                 else:
                     units = render(raw, sha(raw), path)
                     self.assertIn(f"LimitNOFILE={limit}\n", units["superso-functions-launcher@.service"].decode())
+                    lines = units["superso-functions-launcher@.service"].decode().splitlines()
+                    for item in ("Slice=system.slice", "Delegate=cpu memory io pids", "DelegateSubgroup=manager",
+                                 "PrivateMounts=yes", "MountFlags=private", "MemorySwapMax=0", "DevicePolicy=closed"):
+                        self.assertIn(item, lines)
+                    self.assertEqual([v for v in lines if v.startswith("DeviceAllow=")],
+                                     ["DeviceAllow=/dev/net/tun m", "DeviceAllow=/dev/kvm rwm"])
+                    self.assertFalse(any("/sys/fs/cgroup" in line for line in lines))
 
     def test_local_control_only(self):
         with tempfile.TemporaryDirectory() as d:

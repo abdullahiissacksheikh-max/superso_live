@@ -44,3 +44,11 @@ Require the reviewed UID and GID map and all seven output files to match. Preser
 Check the effective Linux unit text, supplementary group lists and observed process credentials independently on the host before accepting any run. The offline renderer cannot establish effective systemd overrides, credential custody or a genuine challenge. A map change requires review. Never renumber users to satisfy this check.
 
 For single-host control, set PRIVATE_CONTROL_CIDR to the exact loopback host route `127.0.0.1/32` or `::1/128`. Both units already allow localhost. This avoids adding an unrelated private host. Match the separately verified numeric listener and client certificates. These settings do not authenticate the client or permit activation.
+
+### Launcher placement and cleanup
+
+Use the enrolled worker UID as the systemd instance. The launcher must see its exact manager subgroup under /system.slice/superso-functions-launcher@UID.service with CPU, memory, IO and PID controllers delegated. No writes to the global Firecracker hierarchy are required. The instance must have a private executable tmpfs mounted at its work root with noswap, nosuid, nodev and mode 0700. Only the fresh jail device mount permits device nodes. Keep network access denied and allow only node creation for TUN.
+
+The Jailer must retain the initial directory ownership until device setup finishes and transfer ownership before the VMM starts. Unmodified 1.18.0 has an incompatible ownership sequence on the restricted host. Hold activation until a compatible binary has been built, measured, reviewed, pinned and approved. Do not compensate with broader host access. Allow the reviewed filesystem identity operations for opening the exact VMM executable and private socket. Preserve the process, digest and peer checks.
+
+The launcher sets and verifies the exact leaf limits, including zero swap. Failed termination or missing cleanup evidence prevents a clean receipt. An unreaped jail requires service containment and operator recovery. Confirm the entire service cgroup is empty before clearing residual private mounts and retrying. No automatic restart or reuse of a failed jail.
