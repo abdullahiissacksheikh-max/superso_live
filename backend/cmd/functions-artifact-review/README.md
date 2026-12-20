@@ -69,3 +69,22 @@ policy receipt in both the authority store and its read-only receipts view
 before acknowledgement. The intake waits at most 38 seconds. Core still
 requires the original challenge and policy verification. Without an enrolled
 supervisor, observer and receipt publisher keep this profile disabled.
+
+### Dedicated staging artifact observer
+
+Enroll a separate restricted UID for superso-artifact-observe.service.
+Its only secret is observer.seed. Provide observer.json (the independently
+pinned Ed25519 public key), config.json, workload.json, scan.json,
+object.json, verification.json and review.json as read-only credentials.
+Stream the original source and artifact, in order, through stdin. The
+observer rechecks both archives, policy, lease, gateway, scanner, verifier
+and manifest before signing a short-lived artifact-review statement.
+It never signs caller-provided statements.
+
+The public key must match intake.json Observer and the policy issuer's
+ArtifactObserver field. This dedicated key is valid only for artifact-review.
+Keep the general Observer separate and never copy its private key into
+the artifact service. Legacy profiles without ArtifactObserver retain their
+original trust boundary. Do not enable new review transport with those
+profiles. Install only the exact canonical envelope using the approved
+receipt publisher. A failed or late review must not release a build.

@@ -30,7 +30,7 @@ func (c config) validIssuer() bool {
 	}
 	key := ed25519.NewKeyFromSeed(i.Seed)
 	defer clear(key)
-	return !bytes.Equal(key[32:], c.Observer) && i.scope(c, ed25519.PublicKey(key[32:]), d.Candidate{}).valid()
+	return !bytes.Equal(key[32:], c.ArtifactObserver) && !bytes.Equal(key[32:], c.Observer) && i.scope(c, ed25519.PublicKey(key[32:]), d.Candidate{}).valid()
 }
 
 // Observer approval binds the full immutable candidate plus quota, stage,

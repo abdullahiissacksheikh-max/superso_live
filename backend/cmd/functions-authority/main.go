@@ -28,8 +28,9 @@ import (
 var denied = errors.New("authority unavailable")
 
 type config struct {
-	Artifacts                      *ArtifactPins  `json:",omitempty"`
-	Gateway                        *GatewayIssuer `json:",omitempty"`
+	ArtifactObserver               ed25519.PublicKey `json:",omitempty"`
+	Artifacts                      *ArtifactPins     `json:",omitempty"`
+	Gateway                        *GatewayIssuer    `json:",omitempty"`
 	ledger                         *quotaLedger
 	DispatchPolicy                 bool             `json:",omitempty"`
 	Readiness                      *ReadinessIssuer `json:",omitempty"`
@@ -76,7 +77,7 @@ func load(path, pin string) (config, error) {
 		bytes.Equal(c.Observer, ed25519.NewKeyFromSeed(c.Seed).Public().(ed25519.PublicKey)) {
 		return config{}, denied
 	}
-	if c.Artifacts != nil && !c.validArtifacts() {
+	if !c.validObserver() || c.Artifacts != nil && !c.validArtifacts() {
 		return config{}, denied
 	}
 	if c.Gateway != nil && !c.validGateway() {
@@ -181,7 +182,33 @@ func (c config) exactDecision(root *os.Root, q sp.Request) ([]byte, error) {
 
 // approved is only called with a validated wire request or an internally
 // derived constant purpose and SHA-256 digest. Read every time for revocation.
+// Legacy profiles retain their enrolled observer. A dedicated artifact
+// observer can never sign other policy purposes, even during rotation.
+func (c config) validObserver() bool {
+	k := c.ArtifactObserver
+	if k == nil {
+		return true
+	}
+	if c.Deployment == uuid.Nil || (c.Stage != "staging" && c.Stage != "development") || !c.validArtifacts() || len(k) != ed25519.PublicKeySize || bytes.Equal(k, make([]byte, 32)) {
+		return false
+	}
+	key := ed25519.NewKeyFromSeed(c.Seed)
+	defer clear(key)
+	for _, other := range []ed25519.PublicKey{c.Observer, c.Artifacts.Scanner, c.Artifacts.Verifier, ed25519.PublicKey(key[32:])} {
+		if bytes.Equal(k, other) {
+			return false
+		}
+	}
+	return c.Gateway == nil || !bytes.Equal(k, c.Gateway.Profile.Public)
+}
 func (c config) approved(root *os.Root, q sp.Request) (sp.Statement, error) {
+	auth := c.Observer
+	if q.Purpose == "artifact-review" && c.ArtifactObserver != nil {
+		if !c.validObserver() || q.Deployment != c.Deployment.String() {
+			return sp.Statement{}, denied
+		}
+		auth = c.ArtifactObserver
+	}
 	name := q.Purpose + "-" + q.Binding + ".json"
 	st, e := root.Lstat(name)
 	if e != nil || !st.Mode().IsRegular() || st.Mode().Perm()&0022 != 0 || st.Size() > 2<<20 {
@@ -206,7 +233,7 @@ func (c config) approved(root *os.Root, q sp.Request) (sp.Statement, error) {
 	now := time.Now().Unix()
 	if e != nil || s.Deployment != q.Deployment || s.Purpose != q.Purpose || s.Binding != q.Binding || s.Challenge != "" ||
 		s.Issued < now-300 || s.Issued > now || s.Expires <= now || s.Expires > s.Issued+300 ||
-		!ed25519.Verify(c.Observer, append([]byte(sp.Domain), body...), receipt.Signature) {
+		!ed25519.Verify(auth, append([]byte(sp.Domain), body...), receipt.Signature) {
 		return sp.Statement{}, denied
 	}
 	// An observer may revoke a decision by unlinking or replacing the file.

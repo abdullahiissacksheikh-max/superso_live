@@ -216,13 +216,21 @@ func assess(c config, in inputs, a workload, x ac.Inspection, now time.Time) (bp
 	return v, nil
 }
 func produce(c config, in inputs, stream io.Reader, seed []byte, manifest bool) ([]byte, error) {
+	return issue(c, in, stream, seed, manifest, nil)
+}
+func issue(c config, in inputs, stream io.Reader, seed []byte, manifest bool, obs *observation) ([]byte, error) {
 	if !c.separate() || !validKey(seed) {
 		return nil, denied
 	}
 	key := ed25519.NewKeyFromSeed(seed)
 	defer clear(key)
 	want := c.Verifier
-	if manifest {
+	if obs != nil {
+		if manifest || !obs.distinct(c) {
+			return nil, denied
+		}
+		want = obs.Observer
+	} else if manifest {
 		want = c.Manifest
 	}
 	if !bytes.Equal(key[32:], want) {
@@ -258,7 +266,7 @@ func produce(c config, in inputs, stream io.Reader, seed []byte, manifest bool) 
 	if e != nil {
 		return nil, denied
 	}
-	if !manifest {
+	if !manifest && obs == nil {
 		body, e := json.Marshal(v)
 		if e != nil {
 			return nil, denied
@@ -274,6 +282,9 @@ func produce(c config, in inputs, stream io.Reader, seed []byte, manifest bool) 
 	v.IssuedAt = got.IssuedAt
 	if got != v {
 		return nil, denied
+	}
+	if obs != nil {
+		return obs.receipt(c, in, a, x.Manifest, v.ExpiresAt, key)
 	}
 	sig, e := artifact.Sign(x.Manifest, a.Identity.ArtifactSHA256, c.ManifestID, key)
 	if e != nil || artifact.Verify(x.Manifest, a.Identity.ArtifactSHA256, c.ManifestID, sig, c.Manifest) != nil {
@@ -305,7 +316,7 @@ func read(dir, name string, limit int64) []byte {
 func run() error {
 	dir := os.Getenv("CREDENTIALS_DIRECTORY")
 	manifest := dir == manifestUnit
-	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || (!manifest && dir != verifierUnit && dir != reviewerUnit && dir != intakeUnit) {
+	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || (!manifest && dir != verifierUnit && dir != reviewerUnit && dir != intakeUnit && dir != observerUnit) {
 		return denied
 	}
 	target, e := filepath.EvalSymlinks(dir)
@@ -322,7 +333,14 @@ func run() error {
 	var in inputs
 	entries := map[string]any{"config.json": &c, "workload.json": &in.Workload, "scan.json": &in.Scan, "object.json": &in.Object}
 	key := "verifier.seed"
-	if manifest {
+	var obs *observation
+	if dir == observerUnit {
+		obs = &observation{}
+		entries["observer.json"] = &obs.Observer
+		entries["review.json"] = &obs.Input
+		entries["verification.json"] = &in.Verification
+		key = "observer.seed"
+	} else if manifest {
 		entries["verification.json"] = &in.Verification
 		key = "manifest.seed"
 	}
@@ -337,7 +355,7 @@ func run() error {
 	}
 	seed := read(dir, key, 32)
 	defer clear(seed)
-	b, e := produce(c, in, os.Stdin, seed, manifest)
+	b, e := issue(c, in, os.Stdin, seed, manifest, obs)
 	if e != nil {
 		return denied
 	}

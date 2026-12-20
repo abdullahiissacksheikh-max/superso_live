@@ -101,6 +101,42 @@ func testRoles(t *testing.T) (config, sp.ReviewRequest, []byte, review) {
 		t.Fatal("independent seal")
 	}
 
+	observer, obsKey, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	obs := observation{Observer: observer, Input: got}
+	envelope, err := issue(c, in, bytes.NewReader(input), obsKey.Seed(), false, &obs)
+	var witness sp.Envelope
+	if err != nil || !exact(envelope, &witness) {
+		t.Fatal("observer acceptance")
+	}
+	rawStatement, _ := json.Marshal(witness.Statement)
+	if !ed25519.Verify(observer, append([]byte(sp.Domain), rawStatement...), witness.Signature) || witness.Statement.Purpose != "artifact-review" || witness.Statement.Binding != digest(i) || witness.Statement.Deployment != c.Deployment.String() || witness.Statement.Expires > i.Deadline.Unix() || witness.Statement.Expires <= witness.Statement.Issued {
+		t.Fatal("observer binding")
+	}
+	denyObservation := func(o observation, seed []byte) {
+		if body, err := issue(c, in, bytes.NewReader(input), seed, false, &o); err == nil || len(body) != 0 {
+			t.Fatal("unqualified witness")
+		}
+	}
+	denyObservation(obs, mkey.Seed())
+	badObs := obs
+	badObs.Observer = c.Manifest
+	denyObservation(badObs, mkey.Seed())
+	badObs = obs
+	badObs.Input.Deployment = uuid.New()
+	denyObservation(badObs, obsKey.Seed())
+	badObs = obs
+	badObs.Input.Review.Identity.LeaseID = uuid.New()
+	denyObservation(badObs, obsKey.Seed())
+	badObs = obs
+	badObs.Input.Review.Seal.ManifestSignature = make([]byte, 64)
+	denyObservation(badObs, obsKey.Seed())
+	badObs = obs
+	badObs.Input.Pins.PolicySHA256 = ""
+	denyObservation(badObs, obsKey.Seed())
+
 	reject := func(name string, c config, in inputs, seed, data []byte, manifest bool) {
 		t.Helper()
 		b, err := produce(c, in, bytes.NewReader(data), seed, manifest)

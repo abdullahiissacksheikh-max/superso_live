@@ -69,6 +69,11 @@ func TestIndependentReadinessIssuerAndMeasuredRelease(t *testing.T) {
 	launcher, vm, _ := ed25519.GenerateKey(nil)
 	digest := strings.Repeat("a", 64)
 	cfg := config{DispatchPolicy: true, Stage: "staging", Deployment: uuid.New(), Role: "policy", Socket: filepath.Join(dir, "policy"), Observer: observer, Seed: challenge.Seed(), Readiness: &ReadinessIssuer{KeyID: "probe", Seed: profileKey.Seed(), MaxProjectPending: 1, MaxGlobalPending: 3, EvidenceSHA256: digest}}
+	alias := cfg
+	alias.ArtifactObserver = profileKey.Public().(ed25519.PublicKey)
+	if !cfg.validIssuer() || alias.validIssuer() {
+		t.Fatal("artifact observer cannot be a readiness signer")
+	}
 	physicalObserver, physicalSigner, _ := ed25519.GenerateKey(nil)
 	authority := config{Observer: physicalObserver, DispatchPolicy: true, records: root, Stage: cfg.Stage, Deployment: cfg.Deployment, Role: "physical", Socket: filepath.Join(dir, "physical"), Seed: physical.Seed(), Launchers: map[string]obs.Pin{digest: {Key: launcher, Pool: "readiness", Runtime: "node-v1"}}}
 	policy := sp.Policy{Proof: readinessEndpoint(t, cfg, root), ReadinessEvidence: readinessEndpoint(t, authority, root)}
