@@ -45,6 +45,9 @@ type Request struct {
 	Limits                                                   Limits
 }
 type Plan struct {
+	retain                    *bool
+	launcherUID               uint32
+	limits                    Limits
 	ID, Directory, Executable string
 	Arguments                 []string
 	Deadline                  time.Time
@@ -172,7 +175,7 @@ func prepare(assetRoot, workRoot string, r Request, q Qualification, uid, gid ui
 		}
 	}
 	drives := driveConfiguration(r.Pool)
-	bootArgs := "reboot=k panic=1 pci=off root=/dev/vda ro init=/superso/init console=ttyS0 superso.pool=" + r.Pool + " superso.tmp_mib=" + strconv.Itoa(r.Limits.TmpMiB) + " superso.pids=" + strconv.Itoa(r.Limits.PIDs) + " superso.scratch_mib=" + strconv.Itoa(r.Limits.ScratchMiB)
+	bootArgs := kernelArguments(r)
 	config := map[string]any{
 		"boot-source":    map[string]any{"kernel_image_path": "/kernel", "boot_args": bootArgs},
 		"drives":         drives,
@@ -200,12 +203,20 @@ func prepare(assetRoot, workRoot string, r Request, q Qualification, uid, gid ui
 		}
 	}
 	p.Executable = filepath.Join(dir, "jailer")
-	p.Arguments = []string{"--id", p.ID, "--exec-file", filepath.Join(dir, "firecracker"), "--uid", strconv.FormatUint(uint64(uid), 10), "--gid", strconv.FormatUint(uint64(gid), 10), "--chroot-base-dir", filepath.Join(dir, "jails"), "--cgroup-version", "2", "--cgroup", "cpu.max=" + strconv.Itoa(r.Limits.CPUMillis*100) + " 100000", "--cgroup", "memory.max=" + strconv.Itoa(r.Limits.MemoryMiB<<20), "--cgroup", "pids.max=" + strconv.Itoa(r.Limits.PIDs), "--", "--config-file", "/vm-config.json", "--api-sock", "/firecracker.socket"}
+	// The VMM uses an immutable boot configuration. Guest messages use
+	// control.vsock and teardown uses the supervised foreground process.
+	p.Arguments = []string{"--id", p.ID, "--exec-file", filepath.Join(dir, "firecracker"), "--uid", strconv.FormatUint(uint64(uid), 10), "--gid", strconv.FormatUint(uint64(gid), 10), "--chroot-base-dir", filepath.Join(dir, "jails"), "--cgroup-version", "2", "--resource-limit", "no-file=256", "--", "--no-api", "--config-file", "/vm-config.json"}
 	return p, nil
 }
 
 // Build source is streamed into guest scratch after authenticated admission; it
 // is never represented as an executable application artifact or host mount.
+// Guest init mounts devtmpfs itself. Automatic mounting by the kernel
+// would make that mandatory mount fail with EBUSY before the agent starts.
+func kernelArguments(r Request) string {
+	return "reboot=k panic=1 pci=off root=/dev/vda ro devtmpfs.mount=0 init=/superso/init console=ttyS0 superso.pool=" + r.Pool + " superso.tmp_mib=" + strconv.Itoa(r.Limits.TmpMiB) + " superso.pids=" + strconv.Itoa(r.Limits.PIDs) + " superso.scratch_mib=" + strconv.Itoa(r.Limits.ScratchMiB)
+}
+
 func driveConfiguration(pool string) []map[string]any {
 	drives := []map[string]any{{"drive_id": "rootfs", "path_on_host": "/rootfs.ext4", "is_root_device": true, "is_read_only": true}}
 	if pool == "build" {

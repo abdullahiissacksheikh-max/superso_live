@@ -12,6 +12,7 @@ import (
 )
 
 type Config struct {
+	LauncherUID         uint32 // approved worker peer, distinct from the VMM uid
 	ApplicationRoot     string
 	CurrentLeaseGuard   CurrentLeaseGuard
 	AssetRoot, WorkRoot string
@@ -51,7 +52,12 @@ func New(c Config) (*Supervisor, error) {
 			return nil, ErrInvalid
 		}
 	}
-	return &Supervisor{config: c, probe: ProbeLocal, launch: launchNative, now: time.Now}, nil
+	return &Supervisor{config: c, probe: func() (Host, error) {
+		if !hostLayout(c) {
+			return Host{}, ErrUnqualified
+		}
+		return ProbeLocal()
+	}, launch: launchNative, now: time.Now}, nil
 }
 
 // Run supervises one fresh microVM process; it does not claim an invocation
@@ -108,7 +114,13 @@ func (s *Supervisor) Run(ctx context.Context, receipt SignedQualification, r Req
 	if e != nil {
 		return out, e
 	}
-	defer os.RemoveAll(p.Directory) // Only this call's freshly allocated private tree.
+	retain := false
+	p.retain = &retain
+	defer func() {
+		if !retain {
+			_ = os.RemoveAll(p.Directory)
+		}
+	}()
 	if !r.Limits.Deadline.After(s.now()) {
 		return out, context.DeadlineExceeded
 	}
@@ -120,6 +132,7 @@ func (s *Supervisor) Run(ctx context.Context, receipt SignedQualification, r Req
 	if e = s.config.CurrentLeaseGuard.CheckCurrent(runCtx, binding); e != nil || runCtx.Err() != nil {
 		return out, ErrUnqualified
 	}
+	p.launcherUID, p.limits = s.config.LauncherUID, r.Limits
 	out, e = s.launch(runCtx, p)
 	if runCtx.Err() != nil {
 		return out, runCtx.Err()

@@ -299,3 +299,27 @@ func (a *attempt) ResolveGuest(ctx context.Context, b g.Binding) (*g.Material, e
 	}
 	return m, nil
 }
+
+// watchLease bounds the time a quiet guest can run without fresh authority.
+// Budget 500 ms between probes and 600 ms for a local control response,
+// leaving time for the launcher to reclaim the guest within the 2s grace.
+// The same worker may issue additional checks before individual effects.
+func (a *attempt) watchLease(ctx context.Context, cancel context.CancelFunc) {
+	ticker := time.NewTicker(500 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			probe, stop := context.WithTimeout(ctx, 600*time.Millisecond)
+			err := a.heartbeat(probe)
+			late := probe.Err() != nil
+			stop()
+			if err != nil || late {
+				cancel()
+				return
+			}
+		}
+	}
+}

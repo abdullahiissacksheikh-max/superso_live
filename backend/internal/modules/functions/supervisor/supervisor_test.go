@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
@@ -271,7 +272,18 @@ func TestExecutionPlanCarriesExactResourceArguments(t *testing.T) {
 	f := setup(t)
 	f.r.Limits.TmpMiB = 7
 	f.s.launch = func(_ context.Context, p Plan) (Observation, error) {
+		sep := slices.Index(p.Arguments, "--")
+		if sep < 2 || !slices.Equal(p.Arguments[sep-2:sep], []string{"--resource-limit", "no-file=256"}) {
+			t.Fatal("missing qualified Jailer descriptor limit")
+		}
+		if !slices.Equal(p.Arguments[sep+1:], []string{"--no-api", "--config-file", "/vm-config.json"}) {
+			t.Fatal("unexpected Firecracker management interface")
+		}
 		var cfg struct {
+			Vsock struct {
+				CID    int    `json:"guest_cid"`
+				Socket string `json:"uds_path"`
+			} `json:"vsock"`
 			Boot struct {
 				Args string `json:"boot_args"`
 			} `json:"boot-source"`
@@ -279,6 +291,9 @@ func TestExecutionPlanCarriesExactResourceArguments(t *testing.T) {
 		}
 		if e := json.Unmarshal(p.Config, &cfg); e != nil {
 			t.Fatal(e)
+		}
+		if cfg.Vsock.CID != 3 || cfg.Vsock.Socket != "/control.vsock" {
+			t.Fatal("guest channel missing")
 		}
 		if !bytes.Contains([]byte(cfg.Boot.Args), []byte("superso.pool=execution superso.tmp_mib=7 superso.pids=64 superso.scratch_mib=0")) {
 			t.Fatal(cfg.Boot.Args)
@@ -462,5 +477,25 @@ func TestBuildStagesExactOneGiBScratchWithoutApplicationFile(t *testing.T) {
 	entries, e := os.ReadDir(f.work)
 	if e != nil || len(entries) != 0 {
 		t.Fatal("staged directory leaked", e)
+	}
+}
+
+func TestGuestInitOwnsDeviceMount(t *testing.T) {
+	for _, pool := range []string{"build", "readiness", "execution"} {
+		r := Request{Pool: pool}
+		r.Limits.PIDs = 64
+		pids := "64"
+		r.Limits.TmpMiB = 64
+		scratch := "0"
+		if pool == "build" {
+			r.Limits.PIDs = 128
+			pids = "128"
+			r.Limits.ScratchMiB = 1024
+			scratch = "1024"
+		}
+		want := "reboot=k panic=1 pci=off root=/dev/vda ro devtmpfs.mount=0 init=/superso/init console=ttyS0 superso.pool=" + pool + " superso.tmp_mib=64 superso.pids=" + pids + " superso.scratch_mib=" + scratch
+		if got := kernelArguments(r); got != want {
+			t.Errorf("%s boot arguments %q, want %q", pool, got, want)
+		}
 	}
 }

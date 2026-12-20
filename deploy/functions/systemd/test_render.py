@@ -29,6 +29,51 @@ def fixture(directory):
 
 
 class Render(unittest.TestCase):
+    def test_launcher_descriptor_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for role in module["ROLES"]:
+                (path / ("functions-" + role)).write_bytes(role.encode())
+            spec = fixture(path)
+            for limit in ("255", "256", "512"):
+                spec["launcher"]["values"]["QUALIFIED_ROLE_FD_LIMIT"] = limit
+                raw = json.dumps(spec).encode()
+                if limit == "255":
+                    with self.assertRaises(ValueError):
+                        render(raw, sha(raw), path)
+                else:
+                    units = render(raw, sha(raw), path)
+                    self.assertIn(f"LimitNOFILE={limit}\n", units["superso-functions-launcher@.service"].decode())
+                    lines = units["superso-functions-launcher@.service"].decode().splitlines()
+                    for item in ("Slice=system.slice", "Delegate=cpu memory io pids", "DelegateSubgroup=manager",
+                                 "PrivateMounts=yes", "MountFlags=private", "MemorySwapMax=0", "DevicePolicy=closed"):
+                        self.assertIn(item, lines)
+                    self.assertEqual([v for v in lines if v.startswith("DeviceAllow=")],
+                                     ["DeviceAllow=/dev/net/tun m", "DeviceAllow=/dev/kvm rwm"])
+                    self.assertFalse(any("/sys/fs/cgroup" in line for line in lines))
+
+    def test_local_control_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for role in module["ROLES"]:
+                (path / ("functions-" + role)).write_bytes(role.encode())
+            spec = fixture(path)
+            for addr in ("127.0.0.1/32", "::1/128", "127.0.0.0/8", "::/0",
+                         "127.0.0.2/32", "::ffff:127.0.0.1/128", "169.254.1.1/32"):
+                for role in ("worker", "gateway"):
+                    spec[role]["values"]["PRIVATE_CONTROL_CIDR"] = addr
+                raw = json.dumps(spec).encode()
+                if addr not in ("127.0.0.1/32", "::1/128"):
+                    with self.assertRaises(ValueError):
+                        render(raw, sha(raw), path)
+                    continue
+                units = render(raw, sha(raw), path)
+                for name in ("worker@", "artifact-gateway"):
+                    body = units[f"superso-functions-{name}.service"].decode().splitlines()
+                    self.assertIn("IPAddressDeny=any", body)
+                    self.assertEqual([l for l in body if l.startswith("IPAddressAllow=")],
+                                     ["IPAddressAllow=localhost", "IPAddressAllow=" + addr])
+
     def test_stage_identity_binding(self):
         check = runpy.run_path(str(here / "check_stage_roles.py"))["verify"]
         with tempfile.TemporaryDirectory() as d:

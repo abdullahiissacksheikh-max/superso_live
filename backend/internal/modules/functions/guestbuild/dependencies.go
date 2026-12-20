@@ -66,7 +66,7 @@ func requirements(source string) ([]Package, error) {
 	}
 	lines := strings.ReplaceAll(string(b), "\\\r\n", " ")
 	lines = strings.ReplaceAll(lines, "\\\n", " ")
-	var out []Package
+	out := []Package{}
 	seen := map[string]bool{}
 	for _, line := range strings.Split(lines, "\n") {
 		line = strings.TrimSpace(line)

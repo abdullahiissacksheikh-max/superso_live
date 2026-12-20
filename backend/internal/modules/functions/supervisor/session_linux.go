@@ -40,6 +40,9 @@ func (v *Session) Stop(ctx context.Context, _ g.Binding) error {
 	return nil
 }
 func CheckHost(receipt SignedQualification, c Config) (Qualification, error) {
+	if !hostLayout(c) {
+		return Qualification{}, ErrUnqualified
+	}
 	h, err := ProbeLocal()
 	if err != nil {
 		return Qualification{}, ErrUnqualified
@@ -58,7 +61,18 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 	ready := make(chan struct{})
 	owner := *s
 	var dir string
-	owner.launch = func(ctx context.Context, p Plan) (Observation, error) {
+	owner.launch = func(ctx context.Context, p Plan) (out Observation, err error) {
+		layout, err := bindNative(&p)
+		if err != nil {
+			return Observation{}, ErrUnqualified
+		}
+		defer func() {
+			if *p.retain || layout.close() != nil {
+				*p.retain = true
+				v.clean = false
+				err = ErrUnqualified
+			}
+		}()
 		dir = p.Directory
 		v.VMID = p.ID
 		cmd := exec.Command(p.Executable, p.Arguments...)
@@ -71,14 +85,10 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 		}
 		exited := make(chan struct{})
 		go func() { defer close(exited); _ = cmd.Wait() }()
-		// The Jailer default parent is its executable name. Remove only the
-		// exact UUID allocated by this plan, after reaping the foreground process.
-		expectedGroup := filepath.Join("/sys/fs/cgroup/firecracker", p.ID)
+		expectedGroup := layout.group
 		defer func() {
-			_ = cmd.Process.Kill()
-			<-exited
-			if !v.clean {
-				_ = os.Remove(expectedGroup)
+			if !*p.retain && !reap(exited, func() error { return layout.stop(cmd.Process) }, 2*time.Second) {
+				*p.retain = true
 			}
 		}()
 		jail := filepath.Join(dir, "jails", "firecracker", p.ID, "root")
@@ -93,8 +103,7 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 				return Observation{}, ErrUnqualified
 			case <-tick.C:
 			}
-			st, e := os.Lstat(filepath.Join(jail, "control.vsock"))
-			if e != nil || st.Mode()&os.ModeSocket == 0 {
+			if !g.SocketReady(jail, s.config.UID, s.config.GID) {
 				continue
 			}
 			stat, e := os.ReadFile(proc + "/stat")
@@ -107,7 +116,7 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 				return Observation{}, ErrUnqualified
 			}
 			cg := filepath.Join("/sys/fs/cgroup", strings.TrimSpace(string(group[3:])))
-			if cg != expectedGroup {
+			if cg != expectedGroup || string(group) != "0::"+strings.TrimPrefix(expectedGroup, "/sys/fs/cgroup")+"\n" || !layout.matches(cmd.Process.Pid) {
 				return Observation{}, ErrUnqualified
 			}
 			v.Connector = &g.NativeConnector{Endpoint: g.VMEndpoint{BindingSHA256: artifact.Digest(raw), Directory: jail, PID: cmd.Process.Pid, UID: s.config.UID, GID: s.config.GID, StartTime: fields[19], Cgroup: string(group), ExecutableSHA256: q.FirecrackerSHA256}}
@@ -115,12 +124,17 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 			close(ready)
 			select {
 			case <-ctx.Done():
-				_ = cmd.Process.Kill()
-				<-exited
+				if !reap(exited, func() error { return layout.stop(cmd.Process) }, 2*time.Second) {
+					*p.retain = true
+					return Observation{}, ErrUnqualified
+				}
 			case <-exited:
 			}
 			v.DurationMS = time.Since(started).Milliseconds()
 			// A teardown receipt requires a quiescent cgroup and measured usage.
+			if !layout.matches(0) {
+				return Observation{}, ErrUnqualified
+			}
 			mem, em := os.ReadFile(filepath.Join(cg, "memory.peak"))
 			cpu, ec := os.ReadFile(filepath.Join(cg, "cpu.stat"))
 			peak, ep := strconv.ParseInt(strings.TrimSpace(string(mem)), 10, 64)
@@ -129,7 +143,7 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 				return Observation{}, ErrUnqualified
 			}
 			micros, e := strconv.ParseInt(usage[1], 10, 64)
-			if e != nil || micros < 0 || os.Remove(cg) != nil {
+			if e != nil || micros < 0 {
 				return Observation{}, ErrUnqualified
 			}
 			v.CPUMS = (micros + 999) / 1000

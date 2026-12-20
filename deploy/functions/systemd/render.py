@@ -30,6 +30,9 @@ def sha(raw):
 def validate(key, value):
     require(isinstance(value, str) and 0 < len(value) <= 4096)
     if key == "PRIVATE_CONTROL_CIDR":
+        # No extra private route is required on a single-host deployment.
+        if value in ("127.0.0.1/32", "::1/128"):
+            return value
         net = ipaddress.ip_network(value)
         ranges = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
         require(net.prefixlen == net.max_prefixlen and str(net) == value and
@@ -75,6 +78,10 @@ def render(raw, pin, binaries):
         require(set(TOKEN.findall(src.decode())) == set(values))
         result = TOKEN.sub(lambda m: validate(m[1], values[m[1]]), src.decode())
         require(not TOKEN.search(result))
+        if role == "launcher":
+            # The Jailer requests no-file=256. Never rely on CAP_SYS_RESOURCE
+            # to raise the hard limit inherited from the launcher service.
+            require(int(values["QUALIFIED_ROLE_FD_LIMIT"]) >= 256)
         if role == "authority" and values["DEPLOYMENT_STAGE"] == "staging":
             # The protected staging renderer uses a separate API unit.
             previous = "\nBefore=superso-api.service\n"

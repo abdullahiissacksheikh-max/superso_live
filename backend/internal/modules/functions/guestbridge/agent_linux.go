@@ -154,7 +154,7 @@ func (c *vsockConn) CloseWrite() error {
 type vsockListener struct{ fd int }
 
 func listenHost(port uint32) (*vsockListener, error) {
-	if port != Port && port != SourcePort && port != BrokerPort && port != ArtifactPort {
+	if port != responsePort && port != Port && port != SourcePort && port != BrokerPort && port != ArtifactPort {
 		return nil, ErrUnavailable
 	}
 	fd, e := unix.Socket(unix.AF_VSOCK, unix.SOCK_STREAM|unix.SOCK_CLOEXEC|unix.SOCK_NONBLOCK, 0)
@@ -395,7 +395,7 @@ func (r fixedRunner) runOriginal(ctx context.Context, a Assignment, originalSign
 	return result, nil
 }
 
-// RunGuest is image-only. It accepts one hostCID2 connection and runs one fixed
+// RunGuest is image-only. It accepts a single hostCID2 assignment and runs one fixed
 // trusted adapter. There is no arbitrary command option or host execution path.
 func RunGuest(ctx context.Context) error {
 	p, e := guestBoot()
@@ -414,6 +414,11 @@ func RunGuest(ctx context.Context) error {
 		}
 		defer source.close()
 	}
+	reply, e := listenHost(responsePort)
+	if e != nil {
+		return e
+	}
+	defer reply.close()
 	control, e := listenHost(Port)
 	if e != nil {
 		return e
@@ -424,6 +429,11 @@ func RunGuest(ctx context.Context) error {
 		return e
 	}
 	defer conn.Close()
+	out, e := reply.accept(ctx)
+	if e != nil {
+		return e
+	}
+	defer out.Close()
 	var transfer buildTransfer
 	var l *vsockListener
 	if p.Kind == "build" {
@@ -433,8 +443,12 @@ func RunGuest(ctx context.Context) error {
 		}
 		defer l.close()
 	}
-	if e = serve(ctx, conn, p, fixedRunner{source: source, transfer: &transfer}); e != nil {
+	if e = serve(ctx, &directional{ControlConn: conn, out: out}, p, fixedRunner{source: source, transfer: &transfer}); e != nil {
 		return e
+	}
+	// Complete the return stream before the host opens the artifact lane.
+	if err := out.Close(); err != nil {
+		return ErrUnavailable
 	}
 	if transfer.size > 0 {
 		return transfer.send(ctx, l)
