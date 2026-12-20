@@ -112,4 +112,37 @@ func TestOwnerRuntimeGrants(t *testing.T) {
  deactivated_at=NULL,must_change_password=false WHERE username='owner'`)
 		check(false, true)
 	}
+
+	projects := func(ok bool) {
+		t.Helper()
+		if err := m.CheckOwnerProjectsRuntime(ctx, api.DB, "staging", all); (err == nil) != ok {
+			t.Fatalf("owner projects ready=%v: %v", ok, err)
+		}
+	}
+	projects(false)
+	exec(ddl, `GRANT INSERT(id,developer_id,name,slug,description,environment,status,logo_url,color,region,timezone,is_archived,last_activity_at,created_at,updated_at), UPDATE(name,description,environment,region,timezone,color,logo_url,status,is_archived,updated_at,last_activity_at), DELETE ON public.projects TO superso_stage_local;
+GRANT SELECT(project_id,version), INSERT(project_id), UPDATE(version) ON public.db_collection_project_fences TO superso_stage_local;
+GRANT SELECT ON public.project_security_settings, public.project_security_revisions, public.project_policies TO superso_stage_local;
+GRANT SELECT, INSERT, UPDATE ON public.project_policy_would_deny TO superso_stage_local;
+GRANT SELECT ON public.db_collections, public.db_rules TO superso_stage_local;
+GRANT SELECT, INSERT, UPDATE ON public.db_project_index_maintenance TO superso_stage_local;
+GRANT SELECT, UPDATE ON public.db_indexes, public.db_index_jobs TO superso_stage_local;
+GRANT SELECT(project_id), DELETE ON public.permission_audit_log TO superso_stage_local;
+GRANT SELECT(id,project_id,status) ON public.live_sessions TO superso_stage_local;
+GRANT SELECT(project_id) ON public.storage_files,public.storage_uploads,public.storage_upload_intents TO superso_stage_local;
+`)
+	projects(true)
+	check(false, false)
+	for _, negative := range [][2]string{
+		{"GRANT UPDATE(role) ON admins TO superso_stage_local", "REVOKE UPDATE(role) ON admins FROM superso_stage_local"},
+		{"GRANT SELECT ON api_keys TO PUBLIC", "REVOKE SELECT ON api_keys FROM PUBLIC"},
+		{"GRANT UPDATE(developer_id) ON projects TO superso_stage_local", "REVOKE UPDATE(developer_id) ON projects FROM superso_stage_local"},
+		{"REVOKE DELETE ON projects FROM superso_stage_local", "GRANT DELETE ON projects TO superso_stage_local"},
+		{"GRANT INSERT ON admins TO superso_stage_local", "REVOKE INSERT ON admins FROM superso_stage_local"},
+	} {
+		exec(ddl, negative[0])
+		projects(false)
+		exec(ddl, negative[1])
+		projects(true)
+	}
 }

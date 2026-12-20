@@ -9,20 +9,26 @@ import (
 // Check effective grants, including inherited and PUBLIC privileges. Do not
 // accept table-wide rights even when today's projection covers every column.
 // Newly added columns must remain inaccessible by default.
-func checkOwnerGrants(ctx context.Context, tx *sql.Tx, setup bool) error {
+func checkOwnerGrants(ctx context.Context, tx *sql.Tx, setup, projects bool) error {
+	if setup && projects {
+		return ErrLedger
+	}
 	var clean bool
 	err := tx.QueryRowContext(ctx, `
 SELECT NOT EXISTS (
  SELECT FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND
  CASE WHEN c.relkind='S' THEN has_sequence_privilege(c.oid,'USAGE,SELECT,UPDATE')
       WHEN c.relkind IN ('r','p','v','m','f') THEN
-        has_table_privilege(c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,SELECT WITH GRANT OPTION')
-        OR (c.relname <> 'schema_migrations' AND has_table_privilege(c.oid,'SELECT'))
+        has_table_privilege(c.oid,'TRUNCATE,REFERENCES,TRIGGER,SELECT WITH GRANT OPTION,INSERT WITH GRANT OPTION,UPDATE WITH GRANT OPTION,DELETE WITH GRANT OPTION')
+        OR has_table_privilege(c.oid,'SELECT') <> (c.relname='schema_migrations' OR ($1 AND c.relname IN ('project_security_settings','project_security_revisions','project_policies','project_policy_would_deny','db_collections','db_rules','db_project_index_maintenance','db_indexes','db_index_jobs')))
+        OR has_table_privilege(c.oid,'DELETE') <> ($1 AND c.relname IN ('projects','permission_audit_log'))
+        OR has_table_privilege(c.oid,'INSERT') <> ($1 AND c.relname IN ('project_policy_would_deny','db_project_index_maintenance'))
+        OR has_table_privilege(c.oid,'UPDATE') <> ($1 AND c.relname IN ('project_policy_would_deny','db_project_index_maintenance','db_indexes','db_index_jobs'))
         OR has_any_column_privilege(c.oid,'REFERENCES,SELECT WITH GRANT OPTION,INSERT WITH GRANT OPTION,UPDATE WITH GRANT OPTION')
         OR CASE WHEN current_setting('server_version_num')::int >= 170000
                 THEN has_table_privilege(c.oid,'MAINTAIN') ELSE false END
       ELSE false END
-)`).Scan(&clean)
+)`, projects).Scan(&clean)
 	if err != nil || !clean {
 		return ErrLedger
 	}
@@ -44,6 +50,35 @@ SELECT NOT EXISTS (
 	}
 	for _, name := range []string{"last_login_at", "updated_at", "session_version"} {
 		want[column{"admins", name}] = rights{read: true, update: true}
+	}
+	full := map[string]rights{}
+	if projects {
+		for k, v := range want {
+			if k.table == "projects" {
+				v.insert = true
+				want[k] = v
+			}
+		}
+		for _, name := range strings.Fields("name description environment region timezone color logo_url status is_archived updated_at last_activity_at") {
+			want[column{"projects", name}] = rights{true, true, true}
+		}
+		for _, table := range strings.Fields("permission_audit_log live_sessions storage_files storage_uploads storage_upload_intents") {
+			want[column{table, "project_id"}] = rights{read: true}
+		}
+		for _, name := range []string{"id", "status"} {
+			want[column{"live_sessions", name}] = rights{read: true}
+		}
+		want[column{"db_collection_project_fences", "project_id"}] = rights{read: true, insert: true}
+		want[column{"db_collection_project_fences", "version"}] = rights{read: true, update: true}
+		for _, table := range strings.Fields("project_security_settings project_security_revisions project_policies db_collections db_rules") {
+			full[table] = rights{read: true}
+		}
+		for _, table := range strings.Fields("db_indexes db_index_jobs") {
+			full[table] = rights{read: true, update: true}
+		}
+		for _, table := range strings.Fields("project_policy_would_deny db_project_index_maintenance") {
+			full[table] = rights{true, true, true}
+		}
 	}
 	if setup {
 		for _, name := range []string{"id", "username", "email", "password_hash", "full_name", "phone", "role", "status"} {
@@ -67,15 +102,26 @@ SELECT c.relname,a.attname,has_column_privilege(c.oid,a.attnum,'SELECT'),
 		return ErrLedger
 	}
 	defer rows.Close()
+	seen := make(map[string]bool)
 	for rows.Next() {
 		var col column
 		var got rights
-		if rows.Scan(&col.table, &col.name, &got.read, &got.insert, &got.update) != nil || want[col] != got {
+		if rows.Scan(&col.table, &col.name, &got.read, &got.insert, &got.update) != nil {
+			return ErrLedger
+		}
+		if expected, ok := full[col.table]; ok {
+			if expected != got {
+				return ErrLedger
+			}
+			seen[col.table] = true
+			continue
+		}
+		if want[col] != got {
 			return ErrLedger
 		}
 		delete(want, col)
 	}
-	if rows.Err() != nil || len(want) != 0 {
+	if rows.Err() != nil || len(want) != 0 || len(seen) != len(full) {
 		return ErrLedger
 	}
 	// A closed portal must have a usable account and a completed enrollment.

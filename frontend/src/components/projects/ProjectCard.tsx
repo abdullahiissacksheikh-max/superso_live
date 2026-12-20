@@ -1,3 +1,4 @@
+import { ownerProjects } from '../../ownerProjects';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Project } from '../../types/project.types';
@@ -26,7 +27,7 @@ export default function ProjectCard({ project, onEdit, onArchive, onDelete }: Pr
   const navigate = useNavigate();
   const colorHex = COLOR_MAP[project.color]?.hex ?? '#4546AF';
 
-  const handleOpen = () => navigate(`/dashboard/projects/${project.id}/overview`);
+  const handleOpen = () => navigate(`/dashboard/projects/${project.id}/${ownerProjects ? 'settings' : 'overview'}`);
 
   const envVariant = project.environment === 'production' ? 'info' : 'neutral';
   const statusVariant =

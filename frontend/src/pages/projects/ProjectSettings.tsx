@@ -1,3 +1,4 @@
+import { ownerProjects } from '../../ownerProjects';
 import { useState } from 'react';
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import type { Project, UpdateProjectPayload, ProjectColor, ProjectEnvironment, ProjectRegion } from '../../types/project.types';
@@ -270,11 +271,11 @@ export default function ProjectSettings() {
       </Section>
 
       {/* ── Security (ARCH-08/09) ──────────────────────────────────────── */}
-      <div id="security">
+      {!ownerProjects && <div id="security">
         <Section title="Security">
           <SecurityOverview projectId={project.id} />
         </Section>
-      </div>
+      </div>}
 
       {/* ── Danger Zone ──────────────────────────────────────────────────── */}
       <Section title="Danger Zone" danger>

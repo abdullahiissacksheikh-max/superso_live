@@ -104,7 +104,8 @@ func main() {
 	requireRuntimeAudience()
 	args := os.Args[1:]
 	requestLimited := len(args) == 1 && args[0] == "--owner-access"
-	if requestLimited {
+	projectsOnly := len(args) == 1 && args[0] == "--owner-projects"
+	if requestLimited || projectsOnly {
 		args = nil
 	}
 	preflight, modeErr := startupMode(args)
@@ -123,8 +124,11 @@ func main() {
 		}
 		os.Exit(1)
 	}
-	limited, err := limitedServiceMode(requestLimited)
-	if err != nil {
+	limited := false
+	if !projectsOnly {
+		limited, err = limitedServiceMode(requestLimited)
+	}
+	if err != nil || projectsOnly && !ownerProjectsMode() {
 		os.Stderr.WriteString("fatal: invalid limited service configuration\n")
 		os.Exit(1)
 	}
@@ -192,6 +196,9 @@ func main() {
 	allMigrations := startupMigrations(functionsEnabled)
 	ownerSetupDigest := os.Getenv("SUPER_ADMIN_SETUP_SHA256")
 	checkSchema := func(ctx context.Context) error {
+		if projectsOnly {
+			return migrations.CheckOwnerProjectsRuntime(ctx, db.DB, cfg.AppEnv, allMigrations)
+		}
 		if limited {
 			return migrations.CheckOwnerRuntime(ctx, db.DB, cfg.AppEnv, allMigrations, ownerSetupDigest != "")
 		}
@@ -220,7 +227,7 @@ func main() {
 	// ── Fiber ────────────────────────────────────────────────────────────────
 	app := fiber.New(fiber.Config{
 		AppName:                      cfg.AppName,
-		DisablePreParseMultipartForm: functionsEnabled || limited,
+		DisablePreParseMultipartForm: functionsEnabled || limited || projectsOnly,
 		DisableStartupMessage:        cfg.AppEnv == "production",
 		// Client IP for API key "Allowed IPs": a forwarding header is honoured
 		// only from configured trusted proxies (TRUSTED_PROXIES); otherwise
@@ -247,7 +254,9 @@ func main() {
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
 
-	if limited {
+	if projectsOnly {
+		app.Use(ownerProjectsSurface)
+	} else if limited {
 		app.Use(limitedSurface)
 	}
 
@@ -268,7 +277,7 @@ func main() {
 	// ── Dependency Injection ─────────────────────────────────────────────────
 	// Admin module
 	aRepo := adminRepository.NewAdminRepository(db)
-	if limited {
+	if limited || projectsOnly {
 		aRepo = ownerLoginPolicy{aRepo}
 	}
 	middleware.ConfigureAccountLookup(func(ctx context.Context, id uuid.UUID) (middleware.AccountState, error) {
@@ -281,7 +290,7 @@ func main() {
 				(SELECT enabled FROM admin_developer_login_policy WHERE singleton), FALSE)
 			FROM admins WHERE id=$1`, id).Scan(&state.Role, &state.Email, &state.Status,
 			&state.SessionVersion, &state.Deactivated, &state.MustChangePassword, &state.DeveloperLoginBlocked)
-		if limited && state.Role != "super_admin" {
+		if (limited || projectsOnly) && state.Role != "super_admin" {
 			state.DeveloperLoginBlocked = true
 		}
 		return state, err
@@ -306,7 +315,7 @@ func main() {
 			os.Exit(1)
 		}
 		adminRoutes.RegisterAdminRoutes(api, aHandler, cfg.JWTSecret)
-		if !limited {
+		if !limited && !projectsOnly {
 			adminRoutes.RegisterDeveloperRoutes(api, db, cfg.JWTSecret)
 		}
 		adminRoutes.RegisterWebsiteSettingsRoutes(api, db, cfg.JWTSecret)
@@ -318,6 +327,92 @@ func main() {
 		api.Get("/projects", middleware.JWTProtected(cfg.JWTSecret), pHandler.List)
 		if err := serveLimited(app, cfg.Port); err != nil {
 			slog.Error("limited service stopped unexpectedly")
+			os.Exit(1)
+		}
+		return
+	}
+
+	// Database module — document store backed by PostgreSQL JSONB
+	dbSvcs := dbService.NewDatabaseServices(db)
+	if nativeFunctions && profile.DocumentEvents {
+		if err := dbSvcs.EnableDocumentCreatedEvents(orchestration.DocumentCreatedProducer{MaxBacklog: 1000, MaxFanout: 32}); err != nil {
+			slog.Error("database event producer unavailable")
+			os.Exit(1)
+		}
+	}
+	managedCollections, ok := dbSvcs.Collection.(dbService.ManagedCollectionService)
+	if !ok {
+		slog.Error("managed collection service unavailable")
+		os.Exit(1)
+	}
+	dbSvcs.Roles.SetCollectionGuard(managedCollections.Guard)
+
+	// Project policy checker (ARCH-08): named service policies evaluated with
+	// role documents read from the project's own collections.
+	authzStore := authz.NewStore(db)
+	authz.SetDefault(&authz.Checker{Store: authzStore, Roles: dbSvcs.Roles})
+
+	wireProjectLifecycle := func(drains []projectService.LifecycleStep, storageEnabled bool, storageSvcs *storageService.StorageServices) {
+		projectIndexes, projectIndexesOK := dbSvcs.Index.(dbService.ProjectIndexMaintenanceService)
+		if !projectIndexesOK {
+			slog.Error("project index lifecycle unavailable")
+			os.Exit(1)
+		}
+		retireIndexes := projectService.LifecycleStep{Name: "database index artifacts", Run: projectIndexes.CleanupProjectIndexes}
+		functionsLifecycle := functionsControl.Lifecycle{DB: db.DB}
+		archiveFunctions := projectService.LifecycleStep{Name: "functions authority", Run: functionsLifecycle.RevokeProject}
+		deleteFunctions := projectService.LifecycleStep{Name: "functions internal drain and erasure", Run: functionsLifecycle.DeleteProject}
+
+		pSvc.SetLifecycleSteps(
+			append([]projectService.LifecycleStep{archiveFunctions}, drains...),
+			append(append([]projectService.LifecycleStep{deleteFunctions}, drains...),
+				retireIndexes,
+				projectService.LifecycleStep{Name: "stored objects", External: true, Run: func(ctx context.Context, pid uuid.UUID) error {
+					if !storageEnabled {
+						return requireEmptyStorage(ctx, db.DB, pid)
+					}
+					res, err := storageSvcs.PurgeProjectObjects(ctx, pid)
+					if err != nil {
+						return err
+					}
+					if res.Failed > 0 {
+						return fmt.Errorf("%d stored object(s) could not be removed from the storage provider (%s); %d removed",
+							res.Failed, res.FirstError, res.Deleted)
+					}
+					return nil
+				}},
+			),
+		)
+
+	}
+	protectProjects := func() {
+		// ARCH-13: tenant isolation for every project-scoped dashboard route.
+		// Registered before all module routers so none of them can be reached
+		// for a project the signed-in developer does not own.
+		api.Use("/projects/:projectId", middleware.JWTProtected(cfg.JWTSecret), middleware.ProjectOwner(func(ctx context.Context, pid, developerID uuid.UUID) error {
+			// FindByID refuses a project of another developer.
+			_, err := pRepo.FindByID(ctx, pid, developerID)
+			return err
+		}), projectMaintenanceMutationGuard(db))
+
+	}
+	if projectsOnly {
+		// No hub or media listener exists here. Refuse teardown of a project
+		// with any Media state, leaving cleanup to a qualified full deployment.
+		mediaFence := projectService.LifecycleStep{Name: "media sessions", Run: func(ctx context.Context, pid uuid.UUID) error {
+			var empty bool
+			if e := db.QueryRowContext(ctx, "SELECT NOT EXISTS (SELECT FROM public.live_sessions WHERE project_id=$1)", pid).Scan(&empty); e != nil || !empty {
+				return fmt.Errorf("media cleanup unavailable")
+			}
+			return nil
+		}}
+		wireProjectLifecycle([]projectService.LifecycleStep{mediaFence}, false, nil)
+		protectProjects()
+		adminRoutes.RegisterAdminRoutes(api, aHandler, cfg.JWTSecret)
+		adminRoutes.RegisterWebsiteSettingsRoutes(api, db, cfg.JWTSecret)
+		projectRoutes.RegisterProjectRoutes(api, pHandler, cfg.JWTSecret)
+		if err := serveLimited(app, cfg.Port); err != nil {
+			slog.Error("owner project service stopped unexpectedly")
 			os.Exit(1)
 		}
 		return
@@ -356,26 +451,6 @@ func main() {
 		extSessionRepo,
 		extOTPRepo,
 	)
-
-	// Database module — document store backed by PostgreSQL JSONB
-	dbSvcs := dbService.NewDatabaseServices(db)
-	if nativeFunctions && profile.DocumentEvents {
-		if err := dbSvcs.EnableDocumentCreatedEvents(orchestration.DocumentCreatedProducer{MaxBacklog: 1000, MaxFanout: 32}); err != nil {
-			slog.Error("database event producer unavailable")
-			os.Exit(1)
-		}
-	}
-	managedCollections, ok := dbSvcs.Collection.(dbService.ManagedCollectionService)
-	if !ok {
-		slog.Error("managed collection service unavailable")
-		os.Exit(1)
-	}
-	dbSvcs.Roles.SetCollectionGuard(managedCollections.Guard)
-
-	// Project policy checker (ARCH-08): named service policies evaluated with
-	// role documents read from the project's own collections.
-	authzStore := authz.NewStore(db)
-	authz.SetDefault(&authz.Checker{Store: authzStore, Roles: dbSvcs.Roles})
 
 	// Realtime module — WebSocket hub + settings/usage/audit persistence
 	rtSvcs := rtService.NewRealtimeServices(db)
@@ -480,50 +555,10 @@ func main() {
 		},
 	}
 	endMedia := projectService.LifecycleStep{Name: "media sessions", Run: mediaSvcs.EndAllForProject}
-	projectIndexes, projectIndexesOK := dbSvcs.Index.(dbService.ProjectIndexMaintenanceService)
-	if !projectIndexesOK {
-		slog.Error("project index lifecycle unavailable")
-		os.Exit(1)
-	}
-	retireIndexes := projectService.LifecycleStep{Name: "database index artifacts", Run: projectIndexes.CleanupProjectIndexes}
-	functionsLifecycle := functionsControl.Lifecycle{DB: db.DB}
-	archiveFunctions := projectService.LifecycleStep{Name: "functions authority", Run: functionsLifecycle.RevokeProject}
-	deleteFunctions := projectService.LifecycleStep{Name: "functions internal drain and erasure", Run: functionsLifecycle.DeleteProject}
-
-	pSvc.SetLifecycleSteps(
-		[]projectService.LifecycleStep{archiveFunctions, disconnectRealtime, endMedia},
-		[]projectService.LifecycleStep{
-			deleteFunctions,
-			disconnectRealtime,
-			endMedia,
-			retireIndexes,
-			{Name: "stored objects", External: true, Run: func(ctx context.Context, pid uuid.UUID) error {
-				if !storageEnabled {
-					return requireEmptyStorage(ctx, db.DB, pid)
-				}
-				res, err := storageSvcs.PurgeProjectObjects(ctx, pid)
-				if err != nil {
-					return err
-				}
-				if res.Failed > 0 {
-					return fmt.Errorf("%d stored object(s) could not be removed from the storage provider (%s); %d removed",
-						res.Failed, res.FirstError, res.Deleted)
-				}
-				return nil
-			}},
-		},
-	)
-
+	wireProjectLifecycle([]projectService.LifecycleStep{disconnectRealtime, endMedia}, storageEnabled, storageSvcs)
 	// ── Routes ────────────────────────────────────────────────────────────────
 	api.Use("/projects/:projectId/functions", functionsControl.NoStore)
-	// ARCH-13: tenant isolation for every project-scoped dashboard route.
-	// Registered before all module routers so none of them can be reached
-	// for a project the signed-in developer does not own.
-	api.Use("/projects/:projectId", middleware.JWTProtected(cfg.JWTSecret), middleware.ProjectOwner(func(ctx context.Context, pid, developerID uuid.UUID) error {
-		// FindByID refuses a project of another developer.
-		_, err := pRepo.FindByID(ctx, pid, developerID)
-		return err
-	}), projectMaintenanceMutationGuard(db))
+	protectProjects()
 	registerOwner()
 	if storageEnabled {
 		websiteCloud := os.Getenv("WEBSITE_CLOUDINARY_CLOUD_NAME")

@@ -1,3 +1,4 @@
+import { ownerProjects } from '../../ownerProjects';
 import { storageEnabled } from '../../storageAvailability';
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { Outlet, useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -193,7 +194,7 @@ function ProjectLayoutVisit() {
     { label: 'AI Gateway',     path: `${basePath}/ai/overview`,            activePrefix: `${basePath}/ai`,            enabled: true },
     { label: 'Analytics',      path: `${basePath}/analytics`,              activePrefix: `${basePath}/analytics`,     enabled: true },
     { label: 'Settings',       path: `${basePath}/settings`,          activePrefix: `${basePath}/settings`,     enabled: true },
-  ];
+  ].filter(item => !ownerProjects || item.label === 'Settings');
 
   const activeItem = navItems.find(
     (item) => item.enabled && item.activePrefix !== '' && currentPath.startsWith(item.activePrefix),

@@ -1,3 +1,4 @@
+import { ownerProjects } from '../../ownerProjects';
 import { defaultWebsiteSettings } from '../../services/websiteSettings';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom';
@@ -23,10 +24,21 @@ export default function AdminArea() {
   const { theme, toggleTheme } = useTheme();
   return <div className="admin-access">
     <header className="admin-top"><Link to="/admin" className="admin-brand">{defaultWebsiteSettings.name} <span>Admin</span></Link><div className="admin-actions"><span>{admin?.full_name}</span><Button variant="ghost" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>Theme</Button><Button variant="ghost" isLoading={loggingOut} onClick={() => void signOut()}>Sign out</Button></div></header>
-    {logoutError && <Notice error>{logoutError}</Notice>}<div className="admin-shell"><nav className="admin-nav" aria-label="Administration"><small>PLATFORM ACCESS</small><NavLink to="/admin" end>Overview</NavLink><NavLink to="/admin/developers">Developers</NavLink><NavLink to="/admin/website-settings">Website Settings</NavLink><Link to="/dashboard">Developer dashboard ↗</Link><Link to="/dashboard/change-password">Change password</Link></nav><main className="admin-main" id="admin-main"><Outlet /></main></div>
+    {logoutError && <Notice error>{logoutError}</Notice>}<div className="admin-shell"><nav className="admin-nav" aria-label="Administration"><small>PLATFORM ACCESS</small><NavLink to="/admin" end>Overview</NavLink>{!ownerProjects && <><NavLink to="/admin/developers">Developers</NavLink><NavLink to="/admin/website-settings">Website Settings</NavLink></>}<Link to="/dashboard">Developer dashboard ↗</Link>{!ownerProjects && <Link to="/dashboard/change-password">Change password</Link>}</nav><main className="admin-main" id="admin-main"><Outlet /></main></div>
   </div>;
 }
 export function AdminOverview() {
+  if (!ownerProjects) return <DeveloperOverview />;
+  return <>
+    <div className="admin-heading"><div><h1>Projects</h1><p>Signed in as the platform owner.</p></div>
+      <Link className="admin-link-button" to="/dashboard">Manage projects</Link>
+    </div>
+    <section className="admin-panel"><h2>Owner access</h2>
+      <p>Create, edit, archive and restore projects. Developer accounts, public APIs and project services remain disabled during rollout.</p>
+    </section>
+  </>;
+}
+function DeveloperOverview() {
   const [stats, setStats] = useState<DeveloperStats | null>(null);
   const [error, setError] = useState('');
   const [revision, refresh] = useState(0);

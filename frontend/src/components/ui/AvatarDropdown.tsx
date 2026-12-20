@@ -1,3 +1,4 @@
+import { ownerProjects } from '../../ownerProjects';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../store/authStore';
@@ -185,6 +186,7 @@ export default function AvatarDropdown() {
               onClick={() => go('/admin')}
             />
           )}
+          {!ownerProjects && <>
           <MenuItem
             label="My Profile"
             icon={<ProfileIcon />}
@@ -207,6 +209,7 @@ export default function AvatarDropdown() {
 
           <Divider />
 
+          </>}
           <MenuItem
             label="Sign Out"
             icon={<SignOutIcon />}
