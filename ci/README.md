@@ -47,3 +47,10 @@ rollback, keep traffic isolated, preserve the marker and backup, inspect both
 revisions and the migration ledger, then require a fresh reviewed recovery plan.
 Do not delete a consumed marker to retry. No adapter or rehearsal approval
 confers deployment authority.
+
+### Protected switch recovery
+
+Install the reviewed host controller separately from candidate releases. Use an operator-owned journal and manifests under the stage release lock. Before accepting new work on controller restart, call host_release.recover with the same stage, trusted hooks, release trees and current link used by promote. A missing result after process loss permits only restoration of the measured prior tree while writes are fenced and restoration is verified. A durable result permits health revalidation of its selected tree. A held result, malformed evidence, lost fence or unsafe rollback requires operator intervention. Never clear pending or reuse an authorization manually. A successful controller test grants no installation rights.
+
+The controller tests run with Python cryptography installed using
+`python3 -IB -m unittest discover -s ci -p 'test_*release*.py'`.
