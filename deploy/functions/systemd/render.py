@@ -30,6 +30,9 @@ def sha(raw):
 def validate(key, value):
     require(isinstance(value, str) and 0 < len(value) <= 4096)
     if key == "PRIVATE_CONTROL_CIDR":
+        # No extra private route is required on a single-host deployment.
+        if value in ("127.0.0.1/32", "::1/128"):
+            return value
         net = ipaddress.ip_network(value)
         ranges = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
         require(net.prefixlen == net.max_prefixlen and str(net) == value and
