@@ -93,6 +93,7 @@ RestartSec=5
         cmd='/usr/bin/env APP_ENV=staging FUNCTIONS_CONTROL_PLANE_ENABLED=true'
         if name=='api':
             unit+='SupplementaryGroups=superso-stg-index\n'
+            cmd+=' SUPERSO_STORAGE_ENABLED=false'
             workers='management'
             if native_pin is not None:
                 workers+=',infrastructure'

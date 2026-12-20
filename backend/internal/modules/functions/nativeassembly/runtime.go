@@ -44,6 +44,9 @@ func BindPlatform(c *Config, hub *engine.Hub, master string, rate int) error {
 	c.Realtime = &realtime.FunctionsPublisher{DB: c.DB, Hub: hub}
 	c.RealtimeMaxPerSecond = rate
 	c.Storage = storage.NewStorageServices(db)
+	if err := applyStorageGate(c); err != nil {
+		return err
+	}
 	return nil
 }
 

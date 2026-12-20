@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"superso.io/core/internal/config"
 	"syscall"
 	"time"
 
@@ -47,6 +48,10 @@ func main() {
 	stage := os.Getenv("APP_ENV")
 	if stage == "" {
 		stage = "development"
+	}
+	if enabled, err := config.StorageEnabled(stage); err != nil || !enabled {
+		slog.Error("media-worker: storage unavailable")
+		os.Exit(78)
 	}
 	dbURL := os.Getenv("MEDIA_WORKER_DATABASE_URL")
 	if dbURL == "" && stage == "development" {

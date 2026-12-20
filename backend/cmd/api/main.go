@@ -432,7 +432,15 @@ func main() {
 	// public sessions) may subscribe (F02 — room-scoped subscription filtering).
 	rtSvcs.Hub().SetMediaChannelAuthorizer(mediaSvcs.MediaChannelAllowed)
 	// Storage Engine — enterprise file storage with provider-agnostic architecture
-	storageSvcs := storageService.NewStorageServices(db)
+	storageEnabled, gateErr := config.StorageEnabled(cfg.AppEnv)
+	if gateErr != nil {
+		slog.Error("invalid storage gate")
+		os.Exit(1)
+	}
+	var storageSvcs *storageService.StorageServices
+	if storageEnabled {
+		storageSvcs = storageService.NewStorageServices(db)
+	}
 
 	// Notification Engine — shares auth_integrations for provider credentials (no duplication).
 	// A separate IntegrationRepository instance is created here; both point to the same table.
@@ -490,6 +498,9 @@ func main() {
 			endMedia,
 			retireIndexes,
 			{Name: "stored objects", External: true, Run: func(ctx context.Context, pid uuid.UUID) error {
+				if !storageEnabled {
+					return requireEmptyStorage(ctx, db.DB, pid)
+				}
 				res, err := storageSvcs.PurgeProjectObjects(ctx, pid)
 				if err != nil {
 					return err
@@ -514,11 +525,13 @@ func main() {
 		return err
 	}), projectMaintenanceMutationGuard(db))
 	registerOwner()
-	websiteCloud := os.Getenv("WEBSITE_CLOUDINARY_CLOUD_NAME")
-	adminRoutes.RegisterWebsiteAssetRoutes(api, db, cfg.JWTSecret, websiteCloud, storageCloudinary.New(storageCloudinary.Config{
-		CloudName: websiteCloud, UploadPreset: os.Getenv("WEBSITE_CLOUDINARY_UPLOAD_PRESET"),
-		APIKey: os.Getenv("WEBSITE_CLOUDINARY_API_KEY"), APISecret: os.Getenv("WEBSITE_CLOUDINARY_API_SECRET"),
-	}))
+	if storageEnabled {
+		websiteCloud := os.Getenv("WEBSITE_CLOUDINARY_CLOUD_NAME")
+		adminRoutes.RegisterWebsiteAssetRoutes(api, db, cfg.JWTSecret, websiteCloud, storageCloudinary.New(storageCloudinary.Config{
+			CloudName: websiteCloud, UploadPreset: os.Getenv("WEBSITE_CLOUDINARY_UPLOAD_PRESET"),
+			APIKey: os.Getenv("WEBSITE_CLOUDINARY_API_KEY"), APISecret: os.Getenv("WEBSITE_CLOUDINARY_API_SECRET"),
+		}))
+	}
 	projectRoutes.RegisterProjectRoutes(api, pHandler, cfg.JWTSecret)
 	workerCtx, workerCancel := context.WithCancel(context.Background())
 	defer workerCancel()
@@ -611,17 +624,19 @@ func main() {
 	// SDK Media API — /v1/media/* (API key) + WebSocket signaling at /v1/media/signal
 	mediaAPI.RegisterSDKRoutes(app, mediaSvcs, akRepo, cfg.JWTSecret)
 
-	// Wire realtime Hub into the storage service so file events are broadcast
-	// to dashboard clients subscribed to storage.* channels.
-	storageSvcs.SetHub(rtSvcs.Hub())
-	mediaSvcs.SetRecordingStorage(mediaService.NewMediaStorageIntegration(storageSvcs))
+	if storageEnabled {
+		// Wire realtime Hub into the storage service so file events are broadcast
+		// to dashboard clients subscribed to storage.* channels.
+		storageSvcs.SetHub(rtSvcs.Hub())
+		mediaSvcs.SetRecordingStorage(mediaService.NewMediaStorageIntegration(storageSvcs))
 
-	// Admin Storage API — routes at /api/v1/projects/:projectId/storage/*
-	storageRoutes.RegisterStorageRoutes(api, storageSvcs, cfg.JWTSecret)
+		// Admin Storage API — routes at /api/v1/projects/:projectId/storage/*
+		storageRoutes.RegisterStorageRoutes(api, storageSvcs, cfg.JWTSecret)
 
-	// SDK Storage API — REST endpoints at /v1/storage/*
-	sdkStorageRoutes.RegisterSDKStorageRoutes(app, storageSvcs, akRepo, cfg.JWTSecret)
+		// SDK Storage API — REST endpoints at /v1/storage/*
+		sdkStorageRoutes.RegisterSDKStorageRoutes(app, storageSvcs, akRepo, cfg.JWTSecret)
 
+	}
 	// Wire realtime Hub into the notification service so in-app notifications are
 	// broadcast in real time to clients subscribed to notifications.* channels.
 	notifSvcs.SetHub(rtSvcs.Hub())
@@ -687,7 +702,7 @@ func main() {
 	uploadWorkerDone := make(chan struct{})
 	go func() {
 		defer close(uploadWorkerDone)
-		if workers.Enabled("infrastructure") {
+		if storageEnabled && workers.Enabled("infrastructure") {
 			storageSvcs.RunUploadExpiry(workerCtx)
 		}
 	}()

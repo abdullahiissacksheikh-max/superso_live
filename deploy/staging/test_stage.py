@@ -72,6 +72,7 @@ class Stage(unittest.TestCase):
                     self.assertEqual(path.read_bytes(),(native/path.name).read_bytes())
             smoke=(default/name).read_text()
             self.assertIn('SUPERSO_BACKGROUND_WORKERS=management ',smoke)
+            self.assertIn('SUPERSO_STORAGE_ENABLED=false',smoke)
             self.assertNotIn('FUNCTIONS_NATIVE_RUNTIME_ENABLED=true',smoke)
             unit=(native/name).read_text()
             for item in (
