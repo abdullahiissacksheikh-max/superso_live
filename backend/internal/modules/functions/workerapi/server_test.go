@@ -16,6 +16,7 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -119,6 +120,7 @@ func TestRealPrivateMTLSAndOnlineWorkerRevocation(t *testing.T) {
 	client := &http.Client{Transport: transport, Timeout: 3 * time.Second}
 	t.Cleanup(transport.CloseIdleConnections)
 	url := "https://" + listener.Addr().String() + "/internal/v1/functions/jobs/" + uuid.NewString() + "/heartbeat"
+	var observed httptrace.GotConnInfo
 	request := func(body string) (int, []byte, http.Header) {
 		t.Helper()
 		r, e := http.NewRequest("POST", url, strings.NewReader(body))
@@ -126,7 +128,9 @@ func TestRealPrivateMTLSAndOnlineWorkerRevocation(t *testing.T) {
 			t.Fatal(e)
 		}
 		r.Header.Set("Content-Type", "application/json")
-		response, e := client.Do(r)
+		observed = httptrace.GotConnInfo{}
+		trace := &httptrace.ClientTrace{GotConn: func(info httptrace.GotConnInfo) { observed = info }}
+		response, e := client.Do(r.WithContext(httptrace.WithClientTrace(r.Context(), trace)))
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -194,6 +198,12 @@ func TestRealPrivateMTLSAndOnlineWorkerRevocation(t *testing.T) {
 			t.Fatalf("claim interval response=%d want=%d", response.StatusCode, want)
 		}
 	}
+	// Prove a successful heartbeat and a rejected heartbeat share the
+	// same live connection, rather than repeating client authentication.
+	if status, _, _ := request(payload); status != 200 || observed.Conn == nil {
+		t.Fatal("expected an authorized heartbeat before revocation")
+	}
+	established := observed.Conn
 	if _, e := db.Exec(`UPDATE functions_workers SET state='revoked',revoked_at=clock_timestamp() WHERE id=$1`, workerID); e != nil {
 		t.Fatal(e)
 	}
@@ -201,7 +211,9 @@ func TestRealPrivateMTLSAndOnlineWorkerRevocation(t *testing.T) {
 	if status, _, _ := request(payload); status != 401 || backend.calls.Load() != before {
 		t.Fatal("revoked worker reached engine")
 	}
-	// A reused TLS connection must not cache worker registration authority.
+	if !observed.Reused || observed.Conn != established {
+		t.Fatal("revocation did not exercise the established mTLS connection")
+	}
 	nocert := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: ca, MinVersion: tls.VersionTLS13}}, Timeout: time.Second}
 	r, _ := http.NewRequest("POST", url, strings.NewReader(payload))
 	if response, e := nocert.Do(r); e == nil {

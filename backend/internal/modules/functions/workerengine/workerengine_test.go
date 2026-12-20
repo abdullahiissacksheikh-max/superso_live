@@ -38,6 +38,7 @@ func (fixtureAssignments) Resolve(_ context.Context, _ *sql.Tx, _ workerengine.P
 }
 
 type fixture struct {
+	socket                                           string
 	db                                               *database.DB
 	store                                            workerengine.Store
 	peer                                             workerengine.Peer
@@ -46,7 +47,7 @@ type fixture struct {
 
 func setup(t *testing.T) fixture {
 	t.Helper()
-	db, _ := testutil.New(t)
+	db, socket := testutil.New(t)
 	ctx := context.Background()
 	for _, all := range [][]coremigrations.Migration{adminmigrations.All, projectmigrations.All, functionsmigrations.All} {
 		if e := coremigrations.NewRunner(db).Run(ctx, all); e != nil {
@@ -86,7 +87,7 @@ func setup(t *testing.T) fixture {
 	if e != nil {
 		t.Fatal(e)
 	}
-	return fixture{db: db, store: workerengine.Store{BuildPolicyKeys: testutil.TestOfflineBuildKeys(), BuildAdmissionPolicyHash: testutil.TestOfflineAdmissionSHA256(), DB: db.DB, Cipher: cipher, Qualifications: fixtureQualifications{}, Assignments: fixtureAssignments{}, PoolSlots: map[string]int{"build": 2}}, peer: workerengine.Peer{ID: peerID, Pool: "build", CertificateFingerprint: strings.Repeat("f", 64)}, owner: owner, project: project, function: function, source: source, runtime: runtime, build: build}
+	return fixture{socket: socket, db: db, store: workerengine.Store{BuildPolicyKeys: testutil.TestOfflineBuildKeys(), BuildAdmissionPolicyHash: testutil.TestOfflineAdmissionSHA256(), DB: db.DB, Cipher: cipher, Qualifications: fixtureQualifications{}, Assignments: fixtureAssignments{}, PoolSlots: map[string]int{"build": 2}}, peer: workerengine.Peer{ID: peerID, Pool: "build", CertificateFingerprint: strings.Repeat("f", 64)}, owner: owner, project: project, function: function, source: source, runtime: runtime, build: build}
 }
 func request() workerengine.ClaimRequest {
 	return workerengine.ClaimRequest{Pool: "build", ClaimRequestID: uuid.New(), RuntimeIDs: []string{"worker-fixture"}}

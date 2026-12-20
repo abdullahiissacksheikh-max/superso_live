@@ -933,3 +933,5 @@ ENG-047 continues from d281135. Use the coordinated evidence directory matching 
 ### 17 December 2026 · ENG-047 final-nine continuation
 
 Resume integration/final-closure from the verified revision in the latest coordinated evidence directory. See [ENG-047](tasks/ENG-047.md) and deploy/functions/QUALIFY_CANDIDATE.md for the new offline staging gate. Do not run real provider tests with ambient settings. Preserve the independent WRTC approval boundary, Functions 011–013 hold and separate vendor, physical host and release gates. Check the evidence revision before reusing results.
+
+ENG-047, 20 December. Private staging smoke remains on PR11. This successor supports explicit loopback-only control for a separately authorized native profile. Reuse the reviewer, pinned templates and stage role checker. Do not treat rendering or isolated tests as pool activation. Existing workers stay draining until host evidence and a separate signed deployment authorize admission.

@@ -29,6 +29,28 @@ def fixture(directory):
 
 
 class Render(unittest.TestCase):
+    def test_local_control_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for role in module["ROLES"]:
+                (path / ("functions-" + role)).write_bytes(role.encode())
+            spec = fixture(path)
+            for addr in ("127.0.0.1/32", "::1/128", "127.0.0.0/8", "::/0",
+                         "127.0.0.2/32", "::ffff:127.0.0.1/128", "169.254.1.1/32"):
+                for role in ("worker", "gateway"):
+                    spec[role]["values"]["PRIVATE_CONTROL_CIDR"] = addr
+                raw = json.dumps(spec).encode()
+                if addr not in ("127.0.0.1/32", "::1/128"):
+                    with self.assertRaises(ValueError):
+                        render(raw, sha(raw), path)
+                    continue
+                units = render(raw, sha(raw), path)
+                for name in ("worker@", "artifact-gateway"):
+                    body = units[f"superso-functions-{name}.service"].decode().splitlines()
+                    self.assertIn("IPAddressDeny=any", body)
+                    self.assertEqual([l for l in body if l.startswith("IPAddressAllow=")],
+                                     ["IPAddressAllow=localhost", "IPAddressAllow=" + addr])
+
     def test_stage_identity_binding(self):
         check = runpy.run_path(str(here / "check_stage_roles.py"))["verify"]
         with tempfile.TemporaryDirectory() as d:
