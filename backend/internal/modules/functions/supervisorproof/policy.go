@@ -24,6 +24,7 @@ import (
 // artifact, readiness, gateway or build signatures. Those signatures are
 // separately checked by the native services using their own key sets.
 type Policy struct {
+	ReviewTransport     *ReviewTransport
 	BrokerEvidence      *Authority
 	ArtifactReviews     bool
 	ReadinessEvidence   *Authority

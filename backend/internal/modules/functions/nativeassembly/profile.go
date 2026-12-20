@@ -30,7 +30,8 @@ import (
 // Profile is a private, stage-specific service credential, never a dashboard
 // setting. The approved digest is supplied independently by the service unit.
 type Profile struct {
-	VerifierKeys map[string]ed25519.PublicKey `json:",omitempty"`
+	ReviewTransport *sp.ReviewTransport          `json:",omitempty"`
+	VerifierKeys    map[string]ed25519.PublicKey `json:",omitempty"`
 
 	BuildBootAuthority                                            ed25519.PublicKey      `json:",omitempty"`
 	BuildPolicyApprovals                                          []buildpolicy.Detached `json:",omitempty"`
@@ -107,6 +108,9 @@ func ReadProfile(path, pin, stage string) (Profile, error) {
 	return p, nil
 }
 func (p Profile) valid() bool {
+	if p.ReviewTransport != nil && (!p.ArtifactReviews || !p.ReviewTransport.Valid(p.Stage)) {
+		return false
+	}
 	if !p.HTTPTransport.valid(p.HTTPInput != nil) {
 		return false
 	}
@@ -228,7 +232,7 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 			proof.Close()
 		}
 	}()
-	policy := &sp.Policy{ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
+	policy := &sp.Policy{ReviewTransport: p.ReviewTransport, ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
 	if p.BrokerProfiles {
 		policy.BrokerEvidence = physical
 	}

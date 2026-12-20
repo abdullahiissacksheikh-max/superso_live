@@ -6,6 +6,7 @@ import (
 	"crypto/ed25519"
 	"database/sql"
 	"encoding/json"
+	"io"
 	"time"
 
 	"superso.io/core/internal/modules/functions/accounting"
@@ -32,6 +33,17 @@ func signed(raw buildplane.Signed, keys map[string]ed25519.PublicKey, domain str
 func fresh(issued, expires, now, deadline time.Time) bool {
 	return !issued.IsZero() && !issued.After(now.Add(5*time.Second)) && expires.After(now) && expires.After(issued) && expires.Sub(issued) <= time.Minute && !expires.After(deadline)
 }
+func currentObject(o buildplane.ObjectReceipt, obj accounting.Object, sc Scope, now time.Time) bool {
+	return !(o.Object.ID != obj.ID || o.Object.ProjectID != sc.Job.ProjectID || o.Object.Environment != sc.Job.Environment || o.Object.Kind != "artifact" || o.Object.SHA256 != obj.SHA256 || o.Object.SizeBytes != obj.SizeBytes || o.Object.StorageKey != obj.StorageKey || o.EncryptionProtocol != "superso.functions.envelope-aes256gcm/1" || !validDigest(o.EvidenceSHA256) || !o.ExpiresAt.After(now) || o.IssuedAt.After(now.Add(5*time.Second)) || !o.ExpiresAt.After(o.IssuedAt) || o.ExpiresAt.Sub(o.IssuedAt) > time.Hour)
+}
+
+// ReviewRequester receives only a checked, lease-bound reread. The issuer
+// must still return all of the original independent scan and seal proofs.
+type ReviewRequester interface {
+	ReviewRequested() bool
+	RequestReview(context.Context, Scope, accounting.Object, Inspection, buildplane.Signed, io.Reader, int64) error
+}
+
 func (s *Store) inspectAndSeal(ctx context.Context, tx *sql.Tx, sc Scope, obj accounting.Object, expected *Register) (buildplane.ArtifactCandidate, Inspection, error) {
 	var empty buildplane.ArtifactCandidate
 	var zero Inspection
@@ -73,6 +85,19 @@ func (s *Store) inspectAndSeal(ctx context.Context, tx *sql.Tx, sc Scope, obj ac
 	}
 	if e = s.current(ctx, tx, sc); e != nil {
 		return empty, zero, e
+	}
+	if request, ok := s.Scanner.(ReviewRequester); ok && request.ReviewRequested() {
+		var original buildplane.ObjectReceipt
+		observed, err := dbNow(ctx, tx)
+		if err != nil || signed(receipt, s.Buildplane.GatewayKeys, "superso.functions.private-object/1", &original) != nil || !currentObject(original, obj, sc, observed) {
+			return empty, zero, ErrUnavailable
+		}
+		if request.RequestReview(ctx, cleanScope(sc.Peer, sc.Job, sc.Lease), obj, copyInspection(inspection), cloneSigned(receipt), io.MultiReader(bytes.NewReader(source), bytes.NewReader(raw)), int64(len(source))) != nil {
+			return empty, zero, ErrUnavailable
+		}
+		if e = s.unchangedLogical(ctx, tx, sc, &obj.ID, logical); e != nil {
+			return empty, zero, e
+		}
 	}
 	scan, e := s.Scanner.Scan(ctx, tx, cleanScope(sc.Peer, sc.Job, sc.Lease), obj, copyInspection(inspection))
 	if e != nil {
@@ -118,7 +143,7 @@ func (s *Store) inspectAndSeal(ctx context.Context, tx *sql.Tx, sc Scope, obj ac
 		return empty, zero, ErrUnavailable
 	}
 	files, _ := json.Marshal(inspection.Parsed.Files)
-	if o.Object.ID != obj.ID || o.Object.ProjectID != sc.Job.ProjectID || o.Object.Environment != sc.Job.Environment || o.Object.Kind != "artifact" || o.Object.SHA256 != obj.SHA256 || o.Object.SizeBytes != obj.SizeBytes || o.Object.StorageKey != obj.StorageKey || o.EncryptionProtocol != "superso.functions.envelope-aes256gcm/1" || !validDigest(o.EvidenceSHA256) || !o.ExpiresAt.After(now) || o.IssuedAt.After(now.Add(5*time.Second)) || !o.ExpiresAt.After(o.IssuedAt) || o.ExpiresAt.Sub(o.IssuedAt) > time.Hour || v.BuildID != *sc.Job.BuildID || v.SourceID != *sc.Job.SourceID || v.FunctionID != sc.Job.FunctionID || v.ProjectID != sc.Job.ProjectID || v.JobID != sc.Job.ID || v.LeaseID != sc.Lease.LeaseID || v.WorkerID != sc.Peer.ID || v.Environment != sc.Job.Environment || v.Generation != sc.Lease.Generation || v.PolicyEpoch != sc.Job.PolicyEpoch || v.ArtifactID != obj.ID || v.ArtifactSHA256 != obj.SHA256 || v.ManifestSHA256 != artifact.Digest(inspection.Manifest) || v.SourceSHA256 != artifact.Digest(source) || v.SourceManifestSHA256 != original.Request.SourceManifestSHA256 || v.BuildProfileSHA256 != proof.ProfileSHA256 || v.VerifiedFilesSHA256 != artifact.Digest(files) || !validDigest(v.EvidenceSHA256) || !fresh(v.IssuedAt, v.ExpiresAt, now, sc.Job.DeadlineAt) {
+	if !currentObject(o, obj, sc, now) || v.BuildID != *sc.Job.BuildID || v.SourceID != *sc.Job.SourceID || v.FunctionID != sc.Job.FunctionID || v.ProjectID != sc.Job.ProjectID || v.JobID != sc.Job.ID || v.LeaseID != sc.Lease.LeaseID || v.WorkerID != sc.Peer.ID || v.Environment != sc.Job.Environment || v.Generation != sc.Lease.Generation || v.PolicyEpoch != sc.Job.PolicyEpoch || v.ArtifactID != obj.ID || v.ArtifactSHA256 != obj.SHA256 || v.ManifestSHA256 != artifact.Digest(inspection.Manifest) || v.SourceSHA256 != artifact.Digest(source) || v.SourceManifestSHA256 != original.Request.SourceManifestSHA256 || v.BuildProfileSHA256 != proof.ProfileSHA256 || v.VerifiedFilesSHA256 != artifact.Digest(files) || !validDigest(v.EvidenceSHA256) || !fresh(v.IssuedAt, v.ExpiresAt, now, sc.Job.DeadlineAt) {
 		return empty, zero, ErrUnavailable
 	}
 	if e = s.unchangedLogical(ctx, tx, sc, &obj.ID, logical); e != nil {
