@@ -255,7 +255,12 @@ func (s *apiKeyService) Update(ctx context.Context, id, projectID, developerID u
 
 	name, desc := strings.TrimSpace(req.Name), strings.TrimSpace(req.Description)
 	var k *model.APIKey
-	if trusted != current.TrustedServer {
+	if guarded, ok := s.repo.(apiKeyRepo.ConditionalUpdater); ok {
+		k, err = guarded.CompareAndUpdate(ctx, *current, model.APIKey{
+			Name: name, Description: desc, Permissions: req.Permissions,
+			AllowedDomains: req.AllowedDomains, AllowedIPs: req.AllowedIPs, ExpiresAt: expiresAt, TrustedServer: trusted,
+		})
+	} else if trusted != current.TrustedServer {
 		updater, ok := s.repo.(apiKeyRepo.TrustedServerUpdater)
 		if !ok {
 			return nil, fmt.Errorf("service.Update: repository cannot store trusted_server")

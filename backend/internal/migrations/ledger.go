@@ -148,22 +148,28 @@ func inspect(ctx context.Context, c queryer, all []Migration, release bool) (inv
 // CheckRuntime is deliberately unconditional for ordinary API and media startup.
 // The shared transaction lock keeps a partially upgraded ledger from becoming ready.
 func CheckRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all []Migration) error {
-	return checkRuntime(ctx, db, stage, media, all, nil, false)
+	return checkRuntime(ctx, db, stage, media, all, nil, false, false)
 }
 
 // CheckOwnerRuntime keeps the normal role, ownership, migration lock and exact
 // ledger checks. Only the required application privileges differ.
 func CheckOwnerRuntime(ctx context.Context, db *sql.DB, stage string, all []Migration, setup bool) error {
-	return checkRuntime(ctx, db, stage, false, all, &setup, false)
+	return checkRuntime(ctx, db, stage, false, all, &setup, false, false)
 }
 
 // CheckOwnerProjectsRuntime admits only a closed owner portal with project CRUD.
 func CheckOwnerProjectsRuntime(ctx context.Context, db *sql.DB, stage string, all []Migration) error {
 	closed := false
-	return checkRuntime(ctx, db, stage, false, all, &closed, true)
+	return checkRuntime(ctx, db, stage, false, all, &closed, true, false)
 }
 
-func checkRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all []Migration, ownerSetup *bool, projects bool) error {
+// CheckOwnerProjectAPIRuntime admits only the closed projects profile plus API key management.
+func CheckOwnerProjectAPIRuntime(ctx context.Context, db *sql.DB, stage string, all []Migration) error {
+	closed := false
+	return checkRuntime(ctx, db, stage, false, all, &closed, true, true)
+}
+
+func checkRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all []Migration, ownerSetup *bool, projects, keys bool) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	tx, e := db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true, Isolation: sql.LevelRepeatableRead})
@@ -214,7 +220,7 @@ func checkRuntime(ctx context.Context, db *sql.DB, stage string, media bool, all
 		return ErrLedger
 	}
 	if ownerSetup != nil {
-		if err := checkOwnerGrants(ctx, tx, *ownerSetup, projects); err != nil {
+		if err := checkOwnerGrants(ctx, tx, *ownerSetup, projects, keys); err != nil {
 			return err
 		}
 	} else if err := checkServiceGrants(ctx, tx, media); err != nil {

@@ -5,6 +5,7 @@ import "errors"
 // Domain errors for the apikey module.
 // Handlers map these to the appropriate HTTP status codes.
 var (
+	ErrKeyEditConflict   = errors.New("api key changed while editing; reload and retry")
 	ErrSecretUnavailable = errors.New("API key secret storage is unavailable")
 	ErrLegacySecret      = errors.New("This API key was created before secure secret storage. Rotate it once to enable repeatable copying.")
 	ErrAPIKeyNotFound    = errors.New("api key not found")
