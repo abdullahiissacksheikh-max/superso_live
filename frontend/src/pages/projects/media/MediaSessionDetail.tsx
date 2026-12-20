@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../../storageAvailability';
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { mediaService } from '../../../services/media.service';
@@ -43,7 +44,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'attendance', label: 'Attendance' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'tracks', label: 'Tracks' },
-  { id: 'f12', label: 'Recording / E2EE / RTMP / AI / SIP' },
+  { id: 'f12', label: storageEnabled ? 'Recording / E2EE / RTMP / AI / SIP' : 'E2EE / RTMP / AI / SIP' },
 ];
 
 type TabProps = { projectId: string; session: LiveSession; refreshKey: number; names: Map<string, LiveParticipant> };
@@ -849,8 +850,8 @@ export function F12Tab({ projectId, session, refreshKey }: Pick<TabProps, 'proje
       mediaService.listRtmpSources(projectId, sid),
       mediaService.listAIJobs(projectId, sid),
       mediaService.listSipLegs(projectId, sid),
-      mediaService.recording(projectId, sid),
-      mediaService.processingJobs(projectId, sid),
+      storageEnabled ? mediaService.recording(projectId, sid) : undefined,
+      storageEnabled ? mediaService.processingJobs(projectId, sid) : [],
     ]).then(results => {
       if (!current) return;
       const [keys, sources, ai, sip, status, processing] = results;
@@ -880,7 +881,7 @@ export function F12Tab({ projectId, session, refreshKey }: Pick<TabProps, 'proje
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {failed.length > 0 && <div role="alert">Could not load {failed.join(', ')}. <button onClick={refresh}>Retry</button></div>}
-      <div style={card}>
+      {storageEnabled && <div style={card}>
         <SectionTitle title="Main room recording" />
         <button style={smallBtn()} disabled={action.busy} onClick={refresh}>Refresh status</button>
         <NoticeBar notice={action.notice} onDismiss={() => action.setNotice(null)} />
@@ -893,7 +894,7 @@ export function F12Tab({ projectId, session, refreshKey }: Pick<TabProps, 'proje
           </> : command('start', 'Start recording')}
         </>}
         {jobs.map(j => <p key={j.id}>{j.job_type} <F12Badge state={j.state} /></p>)}
-      </div>
+      </div>}
       {!hasAny && !failed.length && <EmptyState msg="No E2EE keys, RTMP sources, AI jobs, or SIP legs for this session." />}
 
       {e2eeKeys.length > 0 && (

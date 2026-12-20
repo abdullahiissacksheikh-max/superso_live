@@ -1,9 +1,11 @@
+import { storageEnabled } from '../storageAvailability';
 /**
  * Uploads a file directly to Cloudinary using an unsigned upload preset.
  * Images are never routed through the backend — only the returned secure_url
  * is stored in PostgreSQL via PUT /api/v1/admin/profile.
  */
 export async function uploadToCloudinary(file: File): Promise<string> {
+  if (!storageEnabled) throw new Error('Image uploads are unavailable in this deployment.');
   const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string;
   const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string;
 

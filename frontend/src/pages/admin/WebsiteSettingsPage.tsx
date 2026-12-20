@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
@@ -84,7 +85,7 @@ function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove, acc
       <small>{pending ? 'Uploading…' : id ? (url && brokenURL !== url ? 'Image selected' : 'Preview unavailable') : 'No image selected'}</small>
     </div>
     <div className="website-asset-actions">
-      <label className="website-upload-button">
+      {storageEnabled && <label className="website-upload-button">
         {id ? 'Replace' : 'Upload'}
         <input type="file" aria-label={id ? `Replace ${label}` : `Upload ${label}`} accept={accept} disabled={disabled}
           onChange={event => {
@@ -92,7 +93,7 @@ function ImageAsset({ label, id, url, disabled, pending, onUpload, onRemove, acc
             event.currentTarget.value = '';
             if (file) onUpload(file);
           }} />
-      </label>
+      </label>}
       {id && <button className="website-remove-button" type="button" aria-label={`Remove ${label}`} disabled={disabled} onClick={onRemove}>Remove</button>}
     </div>
   </div>;
@@ -135,7 +136,7 @@ export default function WebsiteSettingsPage() {
   }
 
   async function upload(field: string, file: File, onSelected?: (id: string) => void) {
-    if (active.current) return;
+    if (!storageEnabled || active.current) return;
     active.current = true;
     setPending(field); setError(''); setNotice('');
     try {
@@ -224,7 +225,7 @@ export default function WebsiteSettingsPage() {
             </div>
             <p className="website-settings-hint">Leave the display name empty for logo-only branding when a Main logo is selected. Accessible and failed-image fallbacks remain Superso Live.</p>
             <div className="website-assets">{asset('logo', 'Main logo')}{asset('alternate_logo', 'Alternate logo')}{asset('icon', 'Brand mark')}{asset('background_image', 'Background image')}{asset('favicon', 'Website favicon')}</div>
-            <p className="website-settings-hint">Favicon: square PNG or WebP, 16–1024 px per side, up to 2 MiB; prepared as a 64 px PNG. ICO/SVG are not accepted. Removing and publishing restores the default browser icon. Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB and 4 megapixels each. These assets are for public branding. Only upload images intended for public use.</p>
+            {storageEnabled ? <p className="website-settings-hint">Favicon: square PNG or WebP, 16–1024 px per side, up to 2 MiB; prepared as a 64 px PNG. ICO/SVG are not accepted. Removing and publishing restores the default browser icon. Use the alternate logo for light backgrounds. Upload PNG, JPEG or WebP, up to 2 MiB and 4 megapixels each. These assets are for public branding. Only upload images intended for public use.</p> : <p className="website-settings-hint">Image uploads are unavailable in this deployment.</p>}
             <div className="website-fields website-fields-pair">
               <Range label="Header logo width" value={dimensions.header_width} min={24} max={400} unit=" px" onChange={v => resizeLogo('header_width', v)} />
               <Range label="Header logo maximum height" value={dimensions.header_height} min={24} max={120} unit=" px" onChange={v => resizeLogo('header_height', v)} />
@@ -253,7 +254,7 @@ export default function WebsiteSettingsPage() {
               <TextArea label="Owner introduction" value={editor.owner_intro} onChange={value => update('owner_intro', value)} maxLength={280} />
               <Input label="Contact link" type="url" placeholder="https://example.com/contact" pattern="https://.+" title="Enter a complete HTTPS URL" value={editor.contact_link} onChange={event => update('contact_link', event.target.value)} maxLength={512} />
             </div>
-            <p className="website-settings-hint">Uploaded images have public CDN URLs even before publication. Use only an avatar intended for public display.</p>
+            {storageEnabled ? <p className="website-settings-hint">Uploaded images have public CDN URLs even before publication. Use only an avatar intended for public display.</p> : <p className="website-settings-hint">Image uploads are unavailable in this deployment.</p>}
             <div className="website-assets">{asset('owner_avatar', 'Owner avatar')}</div>
           </Section>
           <PresentationEditor value={editor.presentation} onChange={value => update('presentation', value)}

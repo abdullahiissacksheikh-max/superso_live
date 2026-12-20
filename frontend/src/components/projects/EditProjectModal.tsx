@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { useState, useRef, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import type {
   Project,
@@ -309,7 +310,8 @@ export default function EditProjectModal({ project, isOpen, onClose, onUpdate }:
                 </div>
                 <button
                   type="button"
-                  disabled={logoUploading}
+                  disabled={!storageEnabled || logoUploading}
+                  title={storageEnabled ? undefined : 'Image uploads are unavailable in this deployment.'}
                   onClick={() => fileRef.current?.click()}
                   style={{
                     height: 34,
@@ -344,7 +346,7 @@ export default function EditProjectModal({ project, isOpen, onClose, onUpdate }:
                     Remove
                   </button>
                 )}
-                <input ref={fileRef} type="file" accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
+                <input ref={fileRef} type="file" disabled={!storageEnabled} accept="image/*" onChange={handleLogoChange} style={{ display: 'none' }} />
               </div>
             </FormField>
           </div>

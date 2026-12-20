@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { Outlet, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTheme } from '../../theme/ThemeContext';
@@ -186,7 +187,7 @@ function ProjectLayoutVisit() {
     { label: 'Database',       path: `${basePath}/database/overview`,  activePrefix: `${basePath}/database`,  enabled: true },
     { label: 'Realtime',       path: `${basePath}/realtime/overview`, activePrefix: `${basePath}/realtime`, enabled: true },
     { label: 'Media',          path: `${basePath}/media/overview`,    activePrefix: `${basePath}/media`,    enabled: true },
-    { label: 'Storage',        path: `${basePath}/storage/overview`,       activePrefix: `${basePath}/storage`,       enabled: true },
+    ...(storageEnabled ? [{ label: 'Storage',        path: `${basePath}/storage/overview`,       activePrefix: `${basePath}/storage`,       enabled: true }] : []),
     { label: 'Notifications',   path: `${basePath}/notifications/overview`, activePrefix: `${basePath}/notifications`, enabled: true },
     { label: 'Payment Gateways', path: `${basePath}/payment/overview`,     activePrefix: `${basePath}/payment`,       enabled: true },
     { label: 'AI Gateway',     path: `${basePath}/ai/overview`,            activePrefix: `${basePath}/ai`,            enabled: true },

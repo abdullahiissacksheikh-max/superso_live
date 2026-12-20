@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { useState, useRef, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../store/authStore';
@@ -197,7 +198,8 @@ export default function Profile() {
               </p>
               <button
                 type="button"
-                disabled={avatarUploading}
+                disabled={!storageEnabled || avatarUploading}
+                title={storageEnabled ? undefined : 'Image uploads are unavailable in this deployment.'}
                 onClick={() => fileInputRef.current?.click()}
                 style={{
                   height: 32,
@@ -216,7 +218,7 @@ export default function Profile() {
               </button>
               <input
                 ref={fileInputRef}
-                type="file"
+                type="file" disabled={!storageEnabled}
                 accept="image/*"
                 onChange={handleAvatarChange}
                 style={{ display: 'none' }}

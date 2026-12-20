@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { securityService } from '../../services/security.service';
@@ -136,7 +137,7 @@ function ProjectSecurityOverview({ projectId }: { projectId: string }) {
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--text-sm)', lineHeight: 1.9 }}>
           <li><Link to={`${base}/auth/settings?tab=user_access`}>Authentication → Settings → User management access</Link> (users.*)</li>
           <li><Link to={`${base}/notifications/settings`}>Notifications → Settings → Access</Link> (notifications.send)</li>
-          <li><Link to={`${base}/storage/settings`}>Storage → Settings</Link> (storage.write, storage.manage)</li>
+          {storageEnabled && <li><Link to={`${base}/storage/settings`}>Storage → Settings</Link> (storage.write, storage.manage)</li>}
           <li><Link to={`${base}/payment/gateways`}>Payments → Gateways</Link> (payments.merchant, callback hosts, Stripe webhook)</li>
           <li><Link to={`${base}/database/rules`}>Database → Rules</Link> (per-collection rules, role sources)</li>
         </ul>

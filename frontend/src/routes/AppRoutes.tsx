@@ -1,3 +1,4 @@
+import { storageEnabled } from '../storageAvailability';
 import FunctionsProjectSettings from '../pages/projects/functions/FunctionsProjectSettings';
 import { FunctionsProjectPanel } from '../pages/projects/functions/FunctionsWorkspace';
 import FunctionsOverview from '../pages/projects/functions/FunctionsOverview';
@@ -220,7 +221,7 @@ export default function AppRoutes() {
           </Route>
 
           {/* Storage Engine — nested under StorageLayout */}
-          <Route path="storage" element={<StorageLayout />}>
+          {storageEnabled && <Route path="storage" element={<StorageLayout />}>
             <Route index element={<Navigate to="overview" replace />} />
             <Route path="overview" element={<StorageOverview />} />
             <Route path="buckets" element={<StorageBuckets />} />
@@ -232,7 +233,7 @@ export default function AppRoutes() {
             <Route path="activity" element={<StorageActivity />} />
             <Route path="logs" element={<StorageLogs />} />
             <Route path="settings" element={<StorageSettings />} />
-          </Route>
+          </Route>}
 
           {/* Notification Engine — nested under NotificationLayout */}
           <Route path="notifications" element={<NotificationLayout />}>

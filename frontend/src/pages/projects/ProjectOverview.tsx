@@ -1,3 +1,4 @@
+import { storageEnabled } from '../../storageAvailability';
 import { Link, useOutletContext } from 'react-router-dom';
 import type { Project } from '../../types/project.types';
 import { COLOR_MAP, ENVIRONMENT_LABEL, REGION_LABEL, STATUS_LABEL } from '../../types/project.types';
@@ -57,11 +58,11 @@ export default function ProjectOverview() {
       description: 'Inspect WebRTC sessions, voice & breakout rooms, media tracks, and participants.',
       href: `${basePath}/media/overview`,
     },
-    {
+    ...(storageEnabled ? [{
       name: 'Storage',
       description: 'Browse object buckets, uploaded files, storage providers, and bandwidth usage.',
       href: `${basePath}/storage/overview`,
-    },
+    }] : []),
     {
       name: 'Notifications',
       description: 'Dispatch direct or broadcast messages, configure channels, templates, and schedules.',

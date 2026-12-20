@@ -1,3 +1,4 @@
+import { storageEnabled } from '../storageAvailability';
 import api from './api';
 import type { ApiResponse } from '../types/admin.types';
 
@@ -257,7 +258,10 @@ export interface PaginatedLogs {
 
 // ── Service functions ─────────────────────────────────────────────────────────
 
-const base = (projectId: string) => `/projects/${projectId}/storage`;
+const base = (projectId: string) => {
+  if (!storageEnabled) throw new Error('Storage is unavailable in this deployment.');
+  return `/projects/${projectId}/storage`;
+};
 
 // Overview
 export const getStorageOverview = (projectId: string) =>

@@ -1,3 +1,4 @@
+import { storageEnabled } from '../storageAvailability';
 import type { PublicPresentation } from './websitePresentation';
 import { isAxiosError } from 'axios';
 import api, { ApiError, BASE_URL } from './api';
@@ -115,6 +116,7 @@ export const websiteSettingsService = {
     return (await api.post(adminPath + '/restore', { revision })).data.data;
   },
   async upload(file: File, purpose?: 'favicon'): Promise<{ id: string; url: string }> {
+    if (!storageEnabled) throw new Error('Image uploads are unavailable in this deployment.');
     await validateWebsiteImage(file);
     const form = new FormData();
     form.append('file', file);

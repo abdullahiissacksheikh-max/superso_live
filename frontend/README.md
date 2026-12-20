@@ -65,3 +65,11 @@ From this directory with the locked dependencies cached, run `npm ci --offline -
 Serve the HTML at `/`, `/login`, `/admin/setup` and `/admin`. Keep owner access protected at the edge and restrict setup to the approved enrollment window. Require HTTPS, exact same-origin API routes, no-store responses, the `X-Superso-Profile: owner-access` response header and the server's secure HttpOnly cookie. Preserve the browser Origin on writes. Permit only GET and POST on `/api/v1/admin/setup`, POST on `/api/v1/admin/login` and `/api/v1/admin/logout`, and GET on `/api/v1/session` and `/api/v1/admin/me`. Session and profile must agree on an active super admin. The home view has no management controls.
 
 The dedicated Vite config resolves the existing setup and auth service to a restricted same-origin transport. The build rejects unexpected dashboard imports. The API and edge must independently enforce the same access limits.
+
+## Dashboard service availability
+
+For deployments withholding Storage and Functions, build the full dashboard with
+`VITE_API_URL=/api/v1 VITE_STORAGE_ENABLED=false VITE_FUNCTIONS_ENABLED=false npm run build`.
+Set the API's `SUPERSO_STORAGE_ENABLED=false` and disable both Functions control and native runtimes separately. Enforce access at ingress and API boundaries. The browser flags only control the interface. Changing them requires a fresh dashboard build.
+
+The dashboard retains Storage by default for existing builds. With Storage disabled, project navigation and direct Storage routes are removed. Branding, profile and project image uploads, recording and processing controls are unavailable. To verify with a disposable owner, open website settings, check that no file picker appears, create a project, check its sidebar, then open its Storage overview and files paths directly. Both paths must redirect away without a Storage request. Confirm the API rejects management and SDK file operations independently. With Storage enabled, verify that the file pickers and overview return. Use local fixtures only for these checks.
