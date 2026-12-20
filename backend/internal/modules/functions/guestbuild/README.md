@@ -117,6 +117,8 @@ provenance digests match those files. Entry is validated; Go/Dart output must be
 Linux64-bit ELF for target architecture. ELF syntax is not a runtime success test.
 
 SBOM records actual post-step installed/locked dependency metadata and integrity.
+A successful Python install with no dependencies records an empty packages array
+even when pip creates the target directory. The verifier rejects null inventories.
 Explicit observed npm license strings are retained; other unknown licenses are
 NOASSERTION, not guessed approvals. This custom versioned inventory is not a
 qualified SPDX/CycloneDX/scanner/legal acceptance claim. Provenance records real
