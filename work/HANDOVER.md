@@ -1,5 +1,7 @@
 # Current handover
 
+The [ENG-047 cancellation correction](tasks/ENG-047.md#op05-quiet-worker-cancellation-20-december-2026) requires paired worker and launcher builds. Private staging smoke remains isolated from native admission.
+
 See [ENG-047](tasks/ENG-047.md) for RC scope. Run migrations separately before startup. A verified restricted rollback build is still required. Only isolated staging and nonpublishing candidate branches are authorized.
 
 ## Coordinated integration — 17 December 2026

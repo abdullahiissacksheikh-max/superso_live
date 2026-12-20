@@ -100,21 +100,7 @@ func (slot *slot) claim(ctx context.Context) (workerpool.ClaimResult, error) {
 	launchCtx, cancel := context.WithDeadline(ctx, b.Deadline)
 	// The parent attempt context is owned by RunLoop through durable handoff.
 	context.AfterFunc(ctx, cancel)
-	go func() {
-		ticker := time.NewTicker(3 * time.Second)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-launchCtx.Done():
-				return
-			case <-ticker.C:
-				if a.heartbeat(launchCtx) != nil {
-					cancel()
-					return
-				}
-			}
-		}
-	}()
+	go a.watchLease(launchCtx, cancel)
 	vm, err := a.start(launchCtx, channel, packet)
 	if err != nil {
 		cancel()

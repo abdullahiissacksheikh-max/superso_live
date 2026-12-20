@@ -199,6 +199,13 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 	} else if t.Size != 0 {
 		return denied
 	}
+	// Keep authority tied to worker liveness even while Start or a guest
+	// CONNECT is blocked and no handler is reading the command stream.
+	ctx, release, err := watchPeer(ctx, c)
+	if err != nil {
+		return denied
+	}
+	defer release()
 	cfg.CurrentLeaseGuard = &challengeGuard{c: c, a: a, packet: t.Packet}
 	supervisor, e := s.New(cfg)
 	if e != nil {
@@ -268,4 +275,51 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 			return denied
 		}
 	}
+}
+
+// watchPeer never reads command bytes or rights. Control pins the descriptor
+// during each nonblocking poll, including when the connection closes locally.
+func watchPeer(parent context.Context, c *net.UnixConn) (context.Context, context.CancelFunc, error) {
+	raw, err := c.SyscallConn()
+	if err != nil {
+		return nil, nil, denied
+	}
+	connected := func() bool {
+		ok := false
+		err := raw.Control(func(fd uintptr) {
+			fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLRDHUP}}
+			for {
+				n, e := unix.Poll(fds, 0)
+				if e == unix.EINTR {
+					continue
+				}
+				ok = e == nil && n == 0
+				return
+			}
+		})
+		return err == nil && ok
+	}
+	if parent.Err() != nil || !connected() {
+		return nil, nil, denied
+	}
+	ctx, cancel := context.WithCancel(parent)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		ticker := time.NewTicker(25 * time.Millisecond)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if !connected() {
+					cancel()
+					c.Close()
+					return
+				}
+			}
+		}
+	}()
+	return ctx, func() { cancel(); <-done }, nil
 }

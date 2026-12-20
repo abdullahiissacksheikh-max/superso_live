@@ -95,3 +95,7 @@ Rollback order: close admission/claims → revoke affected runtime/worker/epoch/
 ## Operator evidence record
 
 For each step retain: task/stage and actual isolated target identity; authorization and operator/reviewer; candidate+dirty-source hash manifest; config/public trust/key IDs (no secrets); asset/runtime/profile digests; qualification and expiry; measured capacity/SLO/results; migration/backup/restore/erasure-journal references; containment/rollback test; known missing gates and next decision. Empty fields and skipped tests remain open. Documentation implementation, verification, host qualification, release approval and deployment are separate states. Independent QA of this runbook follows the current frozen candidate gate; this author does not self-approve it.
+
+### Quiet guest cancellation
+
+For the ENG-047 worker correction, reserve two periodic heartbeat requests per second per active worker in the existing request budget, in addition to per-effect checks. A failed or late 600 ms monitor probe cancels the launch. The launcher polls for a peer hangup every 25 ms even while waiting for startup or guest connection. Retain both corrected executables together. Measure OP05 from revocation through guest containment under representative load. Poll timing alone cannot establish this bound. If the pair is unavailable or containment fails, keep the pool draining.
