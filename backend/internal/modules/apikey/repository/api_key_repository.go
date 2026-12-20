@@ -318,7 +318,7 @@ func (r *apiKeyRepository) Update(
 			    allowed_ips     = $5::jsonb,
 			    expires_at      = $6,
 			    updated_at      = $7
-			WHERE id = $8 AND project_id = $9
+			WHERE id = $8 AND project_id = $9 AND NOT trusted_server
 			RETURNING ` + returningCols + `
 		)
 		SELECT ` + cteSelect + `
@@ -343,23 +343,22 @@ func (r *apiKeyRepository) Update(
 	return k, nil
 }
 
-// TrustedServerUpdater is implemented by the PostgreSQL repository: Update
-// plus the trusted_server flag in one statement (ARCH-08). It is a separate
-// interface so existing APIKeyRepository implementations keep compiling.
+// TrustedServerUpdater is the legacy extension for non-PostgreSQL adapters.
+// PostgreSQL uses ConditionalUpdater even for ordinary edits.
 type TrustedServerUpdater interface {
 	UpdateWithTrusted(ctx context.Context, id, projectID uuid.UUID, name, description string,
 		permissions, allowedDomains, allowedIPs []string, expiresAt *time.Time, trustedServer bool) (*model.APIKey, error)
 }
 
-// UpdateWithTrusted is Update that also writes trusted_server atomically.
-func (r *apiKeyRepository) UpdateWithTrusted(
-	ctx context.Context,
-	id, projectID uuid.UUID,
-	name, description string,
-	permissions, allowedDomains, allowedIPs []string,
-	expiresAt *time.Time,
-	trustedServer bool,
-) (*model.APIKey, error) {
+// ConditionalUpdater binds edits to the observed state. An untrusted metadata
+// edit must never remove IP restrictions from a concurrently promoted key.
+type ConditionalUpdater interface {
+	CompareAndUpdate(ctx context.Context, observed model.APIKey, edited model.APIKey) (*model.APIKey, error)
+}
+
+var _ ConditionalUpdater = (*apiKeyRepository)(nil)
+
+func (r *apiKeyRepository) CompareAndUpdate(ctx context.Context, observed model.APIKey, edited model.APIKey) (*model.APIKey, error) {
 	query := `
 		WITH result AS (
 			UPDATE api_keys
@@ -371,7 +370,7 @@ func (r *apiKeyRepository) UpdateWithTrusted(
 			    expires_at      = $6,
 			    updated_at      = $7,
 			    trusted_server  = $10
-			WHERE id = $8 AND project_id = $9
+			WHERE id = $8 AND project_id = $9 AND trusted_server = $11 AND updated_at = $12
 			RETURNING ` + returningCols + `
 		)
 		SELECT ` + cteSelect + `
@@ -380,18 +379,18 @@ func (r *apiKeyRepository) UpdateWithTrusted(
 	`
 
 	row := r.db.QueryRowContext(ctx, query,
-		name, description,
-		marshalJSON(permissions), marshalJSON(allowedDomains), marshalJSON(allowedIPs),
-		expiresAt, time.Now().UTC(),
-		id, projectID, trustedServer,
+		edited.Name, edited.Description,
+		marshalJSON(edited.Permissions), marshalJSON(edited.AllowedDomains), marshalJSON(edited.AllowedIPs),
+		edited.ExpiresAt, time.Now().UTC(),
+		observed.ID, observed.ProjectID, edited.TrustedServer, observed.TrustedServer, observed.UpdatedAt,
 	)
 
 	k, err := scanAPIKey(row)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, apiKeyErrors.ErrAPIKeyNotFound
+			return nil, apiKeyErrors.ErrKeyEditConflict
 		}
-		return nil, fmt.Errorf("repository.UpdateWithTrusted: %w", err)
+		return nil, fmt.Errorf("repository.CompareAndUpdate: %w", err)
 	}
 	return k, nil
 }

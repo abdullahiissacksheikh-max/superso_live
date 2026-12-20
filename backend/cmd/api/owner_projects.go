@@ -11,7 +11,17 @@ import (
 // Both markers are mandatory. The closed profile cannot provision accounts,
 // accept remote listeners, enable providers or select background workers.
 func ownerProjectsMode() bool {
-	return os.Getenv("SUPERSO_LIMITED_SERVICE") == "owner-projects" &&
+	return ownerProjectsProfile(false)
+}
+func ownerProjectsProfile(projectAPI bool) bool {
+	profile := "owner-projects"
+	if projectAPI {
+		profile = "owner-project-api"
+		if h := os.Getenv("TRUSTED_PROXY_HEADER"); (h != "" && h != "X-Real-IP") || os.Getenv("TRUSTED_PROXIES") != "127.0.0.1" {
+			return false
+		}
+	}
+	return os.Getenv("SUPERSO_LIMITED_SERVICE") == profile &&
 		os.Getenv("BIND_ADDRESS") == "127.0.0.1" &&
 		os.Getenv("FUNCTIONS_CONTROL_PLANE_ENABLED") == "false" &&
 		os.Getenv("FUNCTIONS_NATIVE_RUNTIME_ENABLED") == "false" &&

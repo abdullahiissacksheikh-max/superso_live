@@ -104,7 +104,8 @@ func main() {
 	requireRuntimeAudience()
 	args := os.Args[1:]
 	requestLimited := len(args) == 1 && args[0] == "--owner-access"
-	projectsOnly := len(args) == 1 && args[0] == "--owner-projects"
+	projectAPI := len(args) == 1 && args[0] == "--owner-project-api"
+	projectsOnly := projectAPI || len(args) == 1 && args[0] == "--owner-projects"
 	if requestLimited || projectsOnly {
 		args = nil
 	}
@@ -128,7 +129,7 @@ func main() {
 	if !projectsOnly {
 		limited, err = limitedServiceMode(requestLimited)
 	}
-	if err != nil || projectsOnly && !ownerProjectsMode() {
+	if err != nil || projectsOnly && !ownerProjectsProfile(projectAPI) {
 		os.Stderr.WriteString("fatal: invalid limited service configuration\n")
 		os.Exit(1)
 	}
@@ -196,6 +197,9 @@ func main() {
 	allMigrations := startupMigrations(functionsEnabled)
 	ownerSetupDigest := os.Getenv("SUPER_ADMIN_SETUP_SHA256")
 	checkSchema := func(ctx context.Context) error {
+		if projectAPI {
+			return migrations.CheckOwnerProjectAPIRuntime(ctx, db.DB, cfg.AppEnv, allMigrations)
+		}
 		if projectsOnly {
 			return migrations.CheckOwnerProjectsRuntime(ctx, db.DB, cfg.AppEnv, allMigrations)
 		}
@@ -254,7 +258,9 @@ func main() {
 		EnableStackTrace: cfg.AppEnv != "production",
 	}))
 
-	if projectsOnly {
+	if projectAPI {
+		app.Use(ownerProjectAPISurface)
+	} else if projectsOnly {
 		app.Use(ownerProjectsSurface)
 	} else if limited {
 		app.Use(limitedSurface)
@@ -304,7 +310,7 @@ func main() {
 	pHandler := projectHandler.NewProjectHandler(pSvc)
 
 	akCipher, err := apiKeyService.NewSecretCipher(cfg.APIKeyEncryptionKey)
-	if err != nil {
+	if err != nil || projectAPI && akCipher == nil {
 		slog.Error("invalid API key encryption configuration")
 		os.Exit(1)
 	}
@@ -411,6 +417,12 @@ func main() {
 		adminRoutes.RegisterAdminRoutes(api, aHandler, cfg.JWTSecret)
 		adminRoutes.RegisterWebsiteSettingsRoutes(api, db, cfg.JWTSecret)
 		projectRoutes.RegisterProjectRoutes(api, pHandler, cfg.JWTSecret)
+		if projectAPI {
+			keyRepo := apiKeyRepository.NewAPIKeyRepository(db)
+			keyHandler := apiKeyHandler.NewAPIKeyHandler(apiKeyService.NewAPIKeyService(keyRepo, pRepo, akCipher))
+			apiKeyRoutes.RegisterAPIKeyRoutes(api, keyHandler, cfg.JWTSecret)
+			sdkDbRoutes.RegisterCollectionReads(app, dbService.NewDatabaseServices(db), keyRepo, cfg.JWTSecret)
+		}
 		if err := serveLimited(app, cfg.Port); err != nil {
 			slog.Error("owner project service stopped unexpectedly")
 			os.Exit(1)

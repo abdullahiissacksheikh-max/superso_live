@@ -285,7 +285,7 @@ func (h *APIKeyHandler) mapServiceError(c *fiber.Ctx, err error) error {
 	case errors.Is(err, apiKeyErrors.ErrNotProjectOwner):
 		// Hide ownership details — return 404, not 403.
 		return response.Error(c, fiber.StatusNotFound, apiKeyErrors.ErrProjectNotFound.Error())
-	case errors.Is(err, apiKeyErrors.ErrKeyHashConflict):
+	case errors.Is(err, apiKeyErrors.ErrKeyHashConflict), errors.Is(err, apiKeyErrors.ErrKeyEditConflict):
 		return response.Error(c, fiber.StatusConflict, err.Error())
 	case errors.Is(err, apiKeyErrors.ErrInvalidExpiration):
 		return response.Error(c, fiber.StatusBadRequest, err.Error())

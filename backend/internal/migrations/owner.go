@@ -9,8 +9,8 @@ import (
 // Check effective grants, including inherited and PUBLIC privileges. Do not
 // accept table-wide rights even when today's projection covers every column.
 // Newly added columns must remain inaccessible by default.
-func checkOwnerGrants(ctx context.Context, tx *sql.Tx, setup, projects bool) error {
-	if setup && projects {
+func checkOwnerGrants(ctx context.Context, tx *sql.Tx, setup, projects, keys bool) error {
+	if setup && projects || keys && !projects {
 		return ErrLedger
 	}
 	var clean bool
@@ -21,14 +21,14 @@ SELECT NOT EXISTS (
       WHEN c.relkind IN ('r','p','v','m','f') THEN
         has_table_privilege(c.oid,'TRUNCATE,REFERENCES,TRIGGER,SELECT WITH GRANT OPTION,INSERT WITH GRANT OPTION,UPDATE WITH GRANT OPTION,DELETE WITH GRANT OPTION')
         OR has_table_privilege(c.oid,'SELECT') <> (c.relname='schema_migrations' OR ($1 AND c.relname IN ('project_security_settings','project_security_revisions','project_policies','project_policy_would_deny','db_collections','db_rules','db_project_index_maintenance','db_indexes','db_index_jobs')))
-        OR has_table_privilege(c.oid,'DELETE') <> ($1 AND c.relname IN ('projects','permission_audit_log'))
+        OR has_table_privilege(c.oid,'DELETE') <> (($1 AND c.relname IN ('projects','permission_audit_log')) OR ($2 AND c.relname='api_keys'))
         OR has_table_privilege(c.oid,'INSERT') <> ($1 AND c.relname IN ('project_policy_would_deny','db_project_index_maintenance'))
         OR has_table_privilege(c.oid,'UPDATE') <> ($1 AND c.relname IN ('project_policy_would_deny','db_project_index_maintenance','db_indexes','db_index_jobs'))
         OR has_any_column_privilege(c.oid,'REFERENCES,SELECT WITH GRANT OPTION,INSERT WITH GRANT OPTION,UPDATE WITH GRANT OPTION')
         OR CASE WHEN current_setting('server_version_num')::int >= 170000
                 THEN has_table_privilege(c.oid,'MAINTAIN') ELSE false END
       ELSE false END
-)`, projects).Scan(&clean)
+)`, projects, keys).Scan(&clean)
 	if err != nil || !clean {
 		return ErrLedger
 	}
@@ -78,6 +78,14 @@ SELECT NOT EXISTS (
 		}
 		for _, table := range strings.Fields("project_policy_would_deny db_project_index_maintenance") {
 			full[table] = rights{true, true, true}
+		}
+	}
+	if keys {
+		for _, name := range strings.Fields("id project_id created_by created_at") {
+			want[column{"api_keys", name}] = rights{read: true, insert: true}
+		}
+		for _, name := range strings.Fields("name description key_prefix key_hash permissions allowed_domains allowed_ips last_used_at expires_at is_active updated_at encrypted_secret trusted_server") {
+			want[column{"api_keys", name}] = rights{true, true, true}
 		}
 	}
 	if setup {
