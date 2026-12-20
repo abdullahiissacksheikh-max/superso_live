@@ -245,3 +245,9 @@ func inspect(raw, source []byte, sc Scope) (Inspection, error) {
 	}
 	return Inspection{manifestRaw, manifest, files["sbom.json"], files["provenance.json"], files}, nil
 }
+
+// InspectImmutable applies the same bounded archive and source checks as the
+// transactional verifier. It does not authorize a workload or sign a receipt.
+func InspectImmutable(raw, source []byte, sc Scope) (Inspection, error) {
+	return inspect(raw, source, sc)
+}
