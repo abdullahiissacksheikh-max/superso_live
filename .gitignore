@@ -52,3 +52,7 @@ coverage/
 
 # Flutter iOS build artifacts (generated; not source)
 acceptance/media/flutter_participant/ios/
+
+# Generated Python bytecode
+__pycache__/
+*.pyc
