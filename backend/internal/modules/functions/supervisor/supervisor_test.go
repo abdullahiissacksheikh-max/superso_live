@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 	"time"
 
@@ -271,7 +272,18 @@ func TestExecutionPlanCarriesExactResourceArguments(t *testing.T) {
 	f := setup(t)
 	f.r.Limits.TmpMiB = 7
 	f.s.launch = func(_ context.Context, p Plan) (Observation, error) {
+		sep := slices.Index(p.Arguments, "--")
+		if sep < 2 || !slices.Equal(p.Arguments[sep-2:sep], []string{"--resource-limit", "no-file=256"}) {
+			t.Fatal("missing qualified Jailer descriptor limit")
+		}
+		if !slices.Equal(p.Arguments[sep+1:], []string{"--no-api", "--config-file", "/vm-config.json"}) {
+			t.Fatal("unexpected Firecracker management interface")
+		}
 		var cfg struct {
+			Vsock struct {
+				CID    int    `json:"guest_cid"`
+				Socket string `json:"uds_path"`
+			} `json:"vsock"`
 			Boot struct {
 				Args string `json:"boot_args"`
 			} `json:"boot-source"`
@@ -279,6 +291,9 @@ func TestExecutionPlanCarriesExactResourceArguments(t *testing.T) {
 		}
 		if e := json.Unmarshal(p.Config, &cfg); e != nil {
 			t.Fatal(e)
+		}
+		if cfg.Vsock.CID != 3 || cfg.Vsock.Socket != "/control.vsock" {
+			t.Fatal("guest channel missing")
 		}
 		if !bytes.Contains([]byte(cfg.Boot.Args), []byte("superso.pool=execution superso.tmp_mib=7 superso.pids=64 superso.scratch_mib=0")) {
 			t.Fatal(cfg.Boot.Args)

@@ -200,7 +200,9 @@ func prepare(assetRoot, workRoot string, r Request, q Qualification, uid, gid ui
 		}
 	}
 	p.Executable = filepath.Join(dir, "jailer")
-	p.Arguments = []string{"--id", p.ID, "--exec-file", filepath.Join(dir, "firecracker"), "--uid", strconv.FormatUint(uint64(uid), 10), "--gid", strconv.FormatUint(uint64(gid), 10), "--chroot-base-dir", filepath.Join(dir, "jails"), "--cgroup-version", "2", "--cgroup", "cpu.max=" + strconv.Itoa(r.Limits.CPUMillis*100) + " 100000", "--cgroup", "memory.max=" + strconv.Itoa(r.Limits.MemoryMiB<<20), "--cgroup", "pids.max=" + strconv.Itoa(r.Limits.PIDs), "--", "--config-file", "/vm-config.json", "--api-sock", "/firecracker.socket"}
+	// The VMM uses an immutable boot configuration. Guest messages use
+	// control.vsock and teardown uses the supervised foreground process.
+	p.Arguments = []string{"--id", p.ID, "--exec-file", filepath.Join(dir, "firecracker"), "--uid", strconv.FormatUint(uint64(uid), 10), "--gid", strconv.FormatUint(uint64(gid), 10), "--chroot-base-dir", filepath.Join(dir, "jails"), "--cgroup-version", "2", "--cgroup", "cpu.max=" + strconv.Itoa(r.Limits.CPUMillis*100) + " 100000", "--cgroup", "memory.max=" + strconv.Itoa(r.Limits.MemoryMiB<<20), "--cgroup", "pids.max=" + strconv.Itoa(r.Limits.PIDs), "--resource-limit", "no-file=256", "--", "--no-api", "--config-file", "/vm-config.json"}
 	return p, nil
 }
 

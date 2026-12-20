@@ -29,6 +29,22 @@ def fixture(directory):
 
 
 class Render(unittest.TestCase):
+    def test_launcher_descriptor_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            for role in module["ROLES"]:
+                (path / ("functions-" + role)).write_bytes(role.encode())
+            spec = fixture(path)
+            for limit in ("255", "256", "512"):
+                spec["launcher"]["values"]["QUALIFIED_ROLE_FD_LIMIT"] = limit
+                raw = json.dumps(spec).encode()
+                if limit == "255":
+                    with self.assertRaises(ValueError):
+                        render(raw, sha(raw), path)
+                else:
+                    units = render(raw, sha(raw), path)
+                    self.assertIn(f"LimitNOFILE={limit}\n", units["superso-functions-launcher@.service"].decode())
+
     def test_local_control_only(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d)

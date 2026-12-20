@@ -78,6 +78,10 @@ def render(raw, pin, binaries):
         require(set(TOKEN.findall(src.decode())) == set(values))
         result = TOKEN.sub(lambda m: validate(m[1], values[m[1]]), src.decode())
         require(not TOKEN.search(result))
+        if role == "launcher":
+            # The Jailer requests no-file=256. Never rely on CAP_SYS_RESOURCE
+            # to raise the hard limit inherited from the launcher service.
+            require(int(values["QUALIFIED_ROLE_FD_LIMIT"]) >= 256)
         if role == "authority" and values["DEPLOYMENT_STAGE"] == "staging":
             # The protected staging renderer uses a separate API unit.
             previous = "\nBefore=superso-api.service\n"
