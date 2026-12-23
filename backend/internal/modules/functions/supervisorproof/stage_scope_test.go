@@ -3,7 +3,7 @@ package supervisorproof
 import "testing"
 
 func TestBrokerStageEnvironmentScope(t *testing.T) {
-	if !stageEnvironment("production", "production") || stageEnvironment("staging", "production") || !stageEnvironment("staging", "development") {
+	if !StageEnvironment("production", "production") || StageEnvironment("staging", "production") || !StageEnvironment("staging", "development") {
 		t.Fatal("stage environment scope")
 	}
 }

@@ -129,6 +129,19 @@ class Render(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     render(bad, sha(bad), path)
             self.assertIn(b"tick staging ", files[module["MAINTENANCE"][0]])
+            production = fixture(path)
+            for role in ("worker", "gateway", "authority"):
+                production[role]["values"]["DEPLOYMENT_STAGE"] = "production"
+            encoded = json.dumps(production).encode()
+            units = render(encoded, sha(encoded), path)
+            observer = "superso-functions-authority@prod-physical.service.d/20-observer.conf"
+            self.assertEqual(units[observer], b"[Service]\nSupplementaryGroups=sfn-prod-observers\n")
+            self.assertIn(b"Before=superso-owner.service\n", units[authority])
+            self.assertIn(b"tick production ", units[module["MAINTENANCE"][0]])
+            # The launcher is denied every stage's credentials, staging included.
+            leaks = [line for data in units.values() for line in data.decode().splitlines()
+                     if ("stg" in line.replace("postgresql", "") or "staging" in line) and not line.startswith("InaccessiblePaths=")]
+            self.assertEqual(leaks, [])
             for name in module["MAINTENANCE"]:
                 changed = fixture(path)
                 changed["gateway"]["maintenance"][name] = "0"*64

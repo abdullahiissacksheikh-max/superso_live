@@ -60,7 +60,7 @@ func receive(c io.Reader, p intakeConfig, dir string) (sp.ReviewRequest, error) 
 		return r, denied
 	}
 	i := r.Identity
-	if r.Schema != sp.ReviewProtocol || r.Deployment != p.Public.Deployment || i.Stage != p.Public.Stage || i.Environment != "development" || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes || r.SourceBytes < 1 || r.SourceBytes > artifact.MaxSourceBytes || !time.Now().Before(i.Deadline) {
+	if r.Schema != sp.ReviewProtocol || r.Deployment != p.Public.Deployment || i.Stage != p.Public.Stage || !sp.StageEnvironment(i.Stage, i.Environment) || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes || r.SourceBytes < 1 || r.SourceBytes > artifact.MaxSourceBytes || !time.Now().Before(i.Deadline) {
 		return r, denied
 	}
 	var obj bp.ObjectReceipt

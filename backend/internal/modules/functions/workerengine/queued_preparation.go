@@ -21,7 +21,7 @@ type PreparationExpiry struct {
 }
 
 func (v PreparationExpiry) Valid() bool {
-	return v.ProjectID != uuid.Nil && v.FunctionID != uuid.Nil && v.JobID != uuid.Nil && v.ResourceID != uuid.Nil && !v.Deadline.IsZero() && v.Environment == "development" && (v.Kind == "build" || v.Kind == "readiness")
+	return v.ProjectID != uuid.Nil && v.FunctionID != uuid.Nil && v.JobID != uuid.Nil && v.ResourceID != uuid.Nil && !v.Deadline.IsZero() && (v.Environment == "development" || v.Environment == "production") && (v.Kind == "build" || v.Kind == "readiness")
 }
 
 type PreparationAuthority interface {

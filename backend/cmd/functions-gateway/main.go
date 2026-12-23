@@ -41,7 +41,7 @@ func main() {
 		return
 	}
 	if len(os.Args) != 3 || (os.Args[1] != "check" && os.Args[1] != "run") {
-		fmt.Fprintln(os.Stderr, "usage: functions-gateway check|run /absolute/private/credential-directory OR reconcile|reconcile-staging /absolute/private/profile approved-sha256 OR tick development|staging profile approval-file state-directory")
+		fmt.Fprintln(os.Stderr, "usage: functions-gateway check|run /absolute/private/credential-directory OR reconcile|reconcile-staging|reconcile-production /absolute/private/profile approved-sha256 OR tick development|staging|production profile approval-file state-directory")
 		os.Exit(64)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

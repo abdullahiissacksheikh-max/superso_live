@@ -105,7 +105,7 @@ func (c config) validWorkload(a workload, now time.Time) bool {
 		}
 	}
 	h, e := buildpolicy.ProfileSHA256(a.Offline)
-	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || i.Environment != "development" || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
+	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || !sp.StageEnvironment(i.Stage, i.Environment) || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
 		return false
 	}
 	for _, v := range p.Packages {

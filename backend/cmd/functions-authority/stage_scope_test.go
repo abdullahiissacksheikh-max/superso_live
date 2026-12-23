@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
+)
 
 func TestControlTargetStageBinding(t *testing.T) {
 	for _, c := range []struct {
@@ -30,8 +34,8 @@ func TestStageEnvironmentScope(t *testing.T) {
 		{"production", "production", true}, {"staging", "production", false}, {"development", "production", false},
 		{"production", "test", false}, {"staging", "", false},
 	} {
-		if stageEnvironment(c.stage, c.env) != c.ok {
-			t.Fatalf("stageEnvironment(%q,%q)", c.stage, c.env)
+		if sp.StageEnvironment(c.stage, c.env) != c.ok {
+			t.Fatalf("sp.StageEnvironment(%q,%q)", c.stage, c.env)
 		}
 	}
 }

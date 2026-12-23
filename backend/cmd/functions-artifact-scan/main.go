@@ -95,7 +95,7 @@ func (c config) review(s bp.Signed, now time.Time) (workload, error) {
 		}
 	}
 	h, e := buildpolicy.ProfileSHA256(a.Offline)
-	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || i.Environment != "development" || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
+	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || !sp.StageEnvironment(i.Stage, i.Environment) || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
 		return workload{}, denied
 	}
 	for _, v := range p.Packages {

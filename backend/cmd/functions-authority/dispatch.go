@@ -27,11 +27,11 @@ type DispatchScope struct {
 func (s DispatchScope) binding(purpose string) (string, error) {
 	j, p := &s.Subject.Job, s.Subject.Peer
 	h, e := hex.DecodeString(p.CertificateFingerprint)
-	if !dispatchPurpose(purpose) || e != nil || len(h) != 32 || hex.EncodeToString(h) != p.CertificateFingerprint || p.ID == uuid.Nil || s.Deployment == uuid.Nil || s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || j.Environment != "development" || p.Pool != j.Kind || j.ID == uuid.Nil || j.ResourceID == uuid.Nil || j.DeadlineAt.IsZero() || j.BuildProfile != nil {
+	if !dispatchPurpose(purpose) || e != nil || len(h) != 32 || hex.EncodeToString(h) != p.CertificateFingerprint || p.ID == uuid.Nil || s.Deployment == uuid.Nil || s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || !sp.StageEnvironment(s.Stage, j.Environment) || p.Pool != j.Kind || j.ID == uuid.Nil || j.ResourceID == uuid.Nil || j.DeadlineAt.IsZero() || j.BuildProfile != nil {
 		return "", denied
 	}
 	if purpose == "execution-assignment" {
-		if validExecution(s.Subject) != nil || j.ExecutionID == nil || *j.ExecutionID != j.ResourceID {
+		if validExecution(s.Stage, s.Subject) != nil || j.ExecutionID == nil || *j.ExecutionID != j.ResourceID {
 			return "", denied
 		}
 		j.ExecutionID = nil

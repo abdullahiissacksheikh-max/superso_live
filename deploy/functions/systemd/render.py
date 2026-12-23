@@ -47,7 +47,7 @@ def validate(key, value):
         require(re.fullmatch("[1-9][0-9]{0,9}", value) and 0 < int(value) < 4294967295)
     else:
         rules = {
-            "DEPLOYMENT_STAGE": "development|staging",
+            "DEPLOYMENT_STAGE": "development|staging|production",
             "EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET": "superso-functions-[a-z0-9-]+[.]target",
             "REVIEWED_ACTIVATION_RUNBOOK_PATH": "usr/share/doc/superso/functions/ACTIVATION_RUNBOOK[.]md",
             "QUALIFIED_JAILER_ONLY_CAPABILITIES": "CAP_[A-Z0-9_]+( CAP_[A-Z0-9_]+)*",
@@ -82,11 +82,12 @@ def render(raw, pin, binaries):
             # The Jailer requests no-file=256. Never rely on CAP_SYS_RESOURCE
             # to raise the hard limit inherited from the launcher service.
             require(int(values["QUALIFIED_ROLE_FD_LIMIT"]) >= 256)
-        if role == "authority" and values["DEPLOYMENT_STAGE"] == "staging":
-            # The protected staging renderer uses a separate API unit.
+        # Staging and production each run the API under their own unit name.
+        api = {"staging": "superso-stg-api", "production": "superso-owner"}
+        if role == "authority" and values["DEPLOYMENT_STAGE"] in api:
             previous = "\nBefore=superso-api.service\n"
             require(result.count(previous) == 1)
-            result = result.replace(previous, "\nBefore=superso-stg-api.service\n")
+            result = result.replace(previous, "\nBefore=" + api[values["DEPLOYMENT_STAGE"]] + ".service\n")
         files[name] = result.encode()
     w, l, g, a = (spec[k]["values"] for k in ROLES)
     require(w["DEPLOYMENT_STAGE"] == g["DEPLOYMENT_STAGE"] == a["DEPLOYMENT_STAGE"])
@@ -101,17 +102,18 @@ def render(raw, pin, binaries):
         require(not TOKEN.search(result))
         files[name] = result.encode()
     roots = [Path(v) for entry in (w, l, g) for k, v in entry.items() if k.endswith("_ROOT")]
-    for stage in ('development','staging'):
+    for stage in ('development','staging','production'):
         roots.extend((Path('/run/superso-functions-approval-'+stage),
                       Path('/var/lib/superso-functions-maintenance-'+stage)))
     for i, root in enumerate(roots):
         for other in roots[:i]:
             require(other != root and other not in root.parents and root not in other.parents)
-    if a["DEPLOYMENT_STAGE"] == "staging":
+    short = {"staging": "stg", "production": "prod"}.get(a["DEPLOYMENT_STAGE"])
+    if short:
         # Only the physical observer may read launcher records. Never add
         # the reader group to the template shared by both authorities.
-        files["superso-functions-authority@stg-physical.service.d/20-observer.conf"] = (
-            b"[Service]\nSupplementaryGroups=sfn-stg-observers\n")
+        files["superso-functions-authority@" + short + "-physical.service.d/20-observer.conf"] = (
+            b"[Service]\nSupplementaryGroups=sfn-" + short.encode() + b"-observers\n")
     return files
 
 

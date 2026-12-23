@@ -98,9 +98,3 @@ func controlTarget(stage, database, role string) bool {
 	}
 	return false
 }
-
-// stageEnvironment admits development objects in every stage and production
-// objects only in the production stage; staging stays development-only.
-func stageEnvironment(stage, environment string) bool {
-	return environment == "development" || environment == "production" && stage == "production"
-}

@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"superso.io/core/internal/modules/functions/custody"
 	g "superso.io/core/internal/modules/functions/gateway"
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
 )
 
 var errRetained = errors.New("young object retained")
@@ -126,7 +127,7 @@ func reconcile(ctx context.Context, path, pin, expected, state string) error {
 	canonical, e := json.Marshal(p)
 	defer clear(canonical)
 	if e != nil || !bytes.Equal(raw, canonical) || p.Stage != expected || p.Stage != "development" && p.Stage != "staging" && p.Stage != "production" ||
-		p.Permit.Observation.Object.Environment != "development" || p.Role == "" || p.Database == "" ||
+		!sp.StageEnvironment(p.Stage, p.Permit.Observation.Object.Environment) || p.Role == "" || p.Database == "" ||
 		!filepath.IsAbs(p.Socket) || strings.ContainsAny(p.Socket, ",\x00") || len(p.JournalSeed) != 32 {
 		return g.ErrDenied
 	}

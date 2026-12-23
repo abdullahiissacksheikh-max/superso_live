@@ -36,12 +36,12 @@ func (c config) validateTemplate(subject sp.QualifiedJob) error {
 	if !ok || pin.Pool != subject.Peer.Pool || pin.Runtime != subject.Job.RuntimeKey {
 		return denied
 	}
-	return validExecution(subject)
+	return validExecution(c.Stage, subject)
 }
-func validExecution(subject sp.QualifiedJob) error {
+func validExecution(stage string, subject sp.QualifiedJob) error {
 	j, p := subject.Job, subject.Peer
 	if p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool ||
-		j.Environment != "development" || j.ProjectID == uuid.Nil || j.FunctionID == uuid.Nil ||
+		!sp.StageEnvironment(stage, j.Environment) || j.ProjectID == uuid.Nil || j.FunctionID == uuid.Nil ||
 		j.RuntimeID == uuid.Nil || j.RuntimeKey == "" ||
 		j.Runtime.ID != j.RuntimeKey || j.Runtime.Status != "qualified" || j.Runtime.Protocol != "superso.functions/1" ||
 		j.PolicyEpoch < 0 ||
