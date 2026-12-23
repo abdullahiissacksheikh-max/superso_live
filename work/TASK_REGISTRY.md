@@ -53,6 +53,7 @@ Current Programmable Platform — PROG-10 through PROG-22 in-progress, PROG-23 a
 | ENG-045 | Final master continuation — architecture alignment, recording capture and gap closure | passed | [record](tasks/ENG-045.md) |
 | ENG-046 | Core engineering closure | in-progress | [record](tasks/ENG-046.md) |
 | ENG-047 | Coordinated final integration | in-progress | [record](tasks/ENG-047.md) |
+| ENG-048 | Final completion mission and infrastructure coordination | in-progress | [record](tasks/ENG-048.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 
 ## Proposed, not yet tasks
