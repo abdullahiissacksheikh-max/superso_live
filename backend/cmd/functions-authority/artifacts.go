@@ -77,7 +77,7 @@ func (p ArtifactPins) validity(r ArtifactReview, now time.Time) (int64, error) {
 		!ed25519.Verify(p.Verifier, append([]byte("superso.functions.verified-build-artifact/1\x00"), r.Seal.Verification.Payload...), r.Seal.Verification.Signature) {
 		return 0, denied
 	}
-	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || (s.Environment != "development" && s.Environment != "production") || s.Generation < 1 || s.PolicyEpoch < 0 || s.SizeBytes < 1 || s.SizeBytes > artifact.MaxArtifactBytes || !s.Deadline.After(now) {
+	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || !stageEnvironment(s.Stage, s.Environment) || s.Generation < 1 || s.PolicyEpoch < 0 || s.SizeBytes < 1 || s.SizeBytes > artifact.MaxArtifactBytes || !s.Deadline.After(now) {
 		return 0, denied
 	}
 	for _, id := range []uuid.UUID{s.ProjectID, s.FunctionID, s.SourceID, s.BuildID, s.JobID, s.WorkerID, s.LeaseID, s.ArtifactID} {

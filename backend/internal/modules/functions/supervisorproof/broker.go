@@ -31,7 +31,7 @@ func (b BrokerProfile) Valid(purpose string) bool {
 		return e == nil && len(v) == 32 && hex.EncodeToString(v) == s
 	}
 	j, p := b.Subject.Job, b.Subject.Peer
-	if b.Stage != "development" && b.Stage != "staging" && b.Stage != "production" || (j.Environment != "development" && j.Environment != "production") || p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool || !sha(p.CertificateFingerprint) || j.ID != uuid.Nil || j.ResourceID != uuid.Nil || j.ExecutionID != nil || !j.DeadlineAt.IsZero() || !sha(b.ConfigurationSHA256) {
+	if b.Stage != "development" && b.Stage != "staging" && b.Stage != "production" || !stageEnvironment(b.Stage, j.Environment) || p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool || !sha(p.CertificateFingerprint) || j.ID != uuid.Nil || j.ResourceID != uuid.Nil || j.ExecutionID != nil || !j.DeadlineAt.IsZero() || !sha(b.ConfigurationSHA256) {
 		return false
 	}
 	switch purpose {
@@ -70,4 +70,10 @@ func (p *Policy) brokerBinding(ctx context.Context, tx *sql.Tx, s broker.Scope, 
 		return empty, w.ErrUnavailable
 	}
 	return b, nil
+}
+
+// stageEnvironment admits development objects in every stage and production
+// objects only in the production stage; staging stays development-only.
+func stageEnvironment(stage, environment string) bool {
+	return environment == "development" || environment == "production" && stage == "production"
 }
