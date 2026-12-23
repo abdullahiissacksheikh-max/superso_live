@@ -53,7 +53,7 @@ func (i *ReadinessIssuer) scope(c config, key ed25519.PublicKey, b d.Candidate) 
 func (s ReadinessScope) valid() bool {
 	_, e := d.AdmissionPolicySHA256(s.MaxProjectPending, s.MaxGlobalPending)
 	h, err := hex.DecodeString(s.EvidenceSHA256)
-	return e == nil && err == nil && len(h) == 32 && hex.EncodeToString(h) == s.EvidenceSHA256 && !bytes.Equal(h, make([]byte, 32)) && (s.Stage == "development" || s.Stage == "staging") && s.Deployment != uuid.Nil && len(s.Public) == 32 && !bytes.Equal(s.Public, make([]byte, 32)) && s.KeyID != "" && len(s.KeyID) <= 120
+	return e == nil && err == nil && len(h) == 32 && hex.EncodeToString(h) == s.EvidenceSHA256 && !bytes.Equal(h, make([]byte, 32)) && (s.Stage == "development" || s.Stage == "staging" || s.Stage == "production") && s.Deployment != uuid.Nil && len(s.Public) == 32 && !bytes.Equal(s.Public, make([]byte, 32)) && s.KeyID != "" && len(s.KeyID) <= 120
 }
 func (s ReadinessScope) profile(b d.Candidate, issued, expires time.Time) d.Profile {
 	policy, _ := d.AdmissionPolicySHA256(s.MaxProjectPending, s.MaxGlobalPending)

@@ -78,7 +78,7 @@ func (t Transport) config(server bool) (*tls.Config, error) {
 
 func ReadProfile(path, pin, stage string) (Profile, error) {
 	var p Profile
-	if stage != "development" && stage != "staging" || !filepath.IsAbs(path) || !digest(pin) {
+	if stage != "development" && stage != "staging" && stage != "production" || !filepath.IsAbs(path) || !digest(pin) {
 		return p, w.ErrUnavailable
 	}
 	info, e := os.Lstat(path)

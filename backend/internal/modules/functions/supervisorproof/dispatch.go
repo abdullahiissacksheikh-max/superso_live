@@ -36,7 +36,7 @@ type ReviewRequest struct {
 }
 
 func (r ReviewTransport) Valid(stage string) bool {
-	return (stage == "staging" || stage == "development") && r.UID > 0 && r.UID < 65534 && int(r.UID) != os.Geteuid()
+	return (stage == "staging" || stage == "development" || stage == "production") && r.UID > 0 && r.UID < 65534 && int(r.UID) != os.Geteuid()
 }
 func (p *Policy) RequestReview(ctx context.Context, s ac.Scope, o accounting.Object, i ac.Inspection, receipt bp.Signed, stream io.Reader, size int64) error {
 	if p.ReviewTransport == nil {

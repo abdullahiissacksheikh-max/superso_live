@@ -67,7 +67,7 @@ func (c config) validGateway() bool {
 	return bytes.Equal(key[32:], i.Profile.Public)
 }
 func (s GatewayScope) binding() (string, error) {
-	if s.Stage != "development" && s.Stage != "staging" || s.Deployment == uuid.Nil || s.Object.Environment != "development" || !s.Profile.valid() {
+	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || s.Deployment == uuid.Nil || (s.Object.Environment != "development" && s.Object.Environment != "production") || !s.Profile.valid() {
 		return "", denied
 	}
 	_, n, e := g.CheckedObject(s.Object)

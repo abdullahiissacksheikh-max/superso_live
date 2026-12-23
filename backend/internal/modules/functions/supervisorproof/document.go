@@ -12,7 +12,7 @@ import (
 )
 
 func (p *Policy) documentEnabled(tx *sql.Tx) bool {
-	return p != nil && p.DocumentEvents && p.DB != nil && tx != nil && p.Proof != nil && (p.Stage == "development" || p.Stage == "staging")
+	return p != nil && p.DocumentEvents && p.DB != nil && tx != nil && p.Proof != nil && (p.Stage == "development" || p.Stage == "staging" || p.Stage == "production")
 }
 
 // QualifyDocument requires distinct operator decisions for a specific

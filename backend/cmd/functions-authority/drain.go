@@ -28,7 +28,7 @@ func validDrainResult(raw []byte) bool {
 
 func prepareDrain(raw []byte) ([]byte, error) {
 	var in DrainInput
-	if !exact(raw, &in) || (in.Stage != "development" && in.Stage != "staging") || in.Deployment == uuid.Nil {
+	if !exact(raw, &in) || (in.Stage != "development" && in.Stage != "staging" && in.Stage != "production") || in.Deployment == uuid.Nil {
 		return nil, denied
 	}
 	s := in.Evidence.Stop

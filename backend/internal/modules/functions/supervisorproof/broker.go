@@ -31,7 +31,7 @@ func (b BrokerProfile) Valid(purpose string) bool {
 		return e == nil && len(v) == 32 && hex.EncodeToString(v) == s
 	}
 	j, p := b.Subject.Job, b.Subject.Peer
-	if b.Stage != "development" && b.Stage != "staging" || j.Environment != "development" || p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool || !sha(p.CertificateFingerprint) || j.ID != uuid.Nil || j.ResourceID != uuid.Nil || j.ExecutionID != nil || !j.DeadlineAt.IsZero() || !sha(b.ConfigurationSHA256) {
+	if b.Stage != "development" && b.Stage != "staging" && b.Stage != "production" || (j.Environment != "development" && j.Environment != "production") || p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool || !sha(p.CertificateFingerprint) || j.ID != uuid.Nil || j.ResourceID != uuid.Nil || j.ExecutionID != nil || !j.DeadlineAt.IsZero() || !sha(b.ConfigurationSHA256) {
 		return false
 	}
 	switch purpose {

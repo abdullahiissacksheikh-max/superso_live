@@ -86,7 +86,7 @@ func (c config) review(s bp.Signed, now time.Time) (workload, error) {
 }
 func (c config) validWorkload(a workload, now time.Time) bool {
 	p := c.Policy
-	if (c.Stage != "staging" && c.Stage != "development") || c.Deployment == uuid.Nil ||
+	if (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") || c.Deployment == uuid.Nil ||
 		!validKey(c.Reviewer) || !validKey(c.Scanner) || bytes.Equal(c.Scanner, c.Reviewer) ||
 		c.ScannerID == "" || c.ReviewerID == "" || len(c.ScannerID) > 128 || len(c.ReviewerID) > 128 ||
 		c.ReviewerID == c.ScannerID || a.Schema != workloadDomain || a.Deployment != c.Deployment ||

@@ -71,7 +71,7 @@ func load(path, pin string) (config, error) {
 	defer clear(data)
 	h := sha256.Sum256(data)
 	if e != nil || len(data) > 16384 || hex.EncodeToString(h[:]) != pin || !exact(data, &c) ||
-		c.Stage != "development" && c.Stage != "staging" || c.Role != "physical" && c.Role != "policy" || c.Deployment == uuid.Nil ||
+		c.Stage != "development" && c.Stage != "staging" && c.Stage != "production" || c.Role != "physical" && c.Role != "policy" || c.Deployment == uuid.Nil ||
 		!filepath.IsAbs(c.Directory) || !filepath.IsAbs(c.Socket) || filepath.Dir(c.Socket) == c.Directory ||
 		len(c.Observer) != 32 || len(c.Seed) != 32 || bytes.Equal(c.Seed, make([]byte, 32)) || bytes.Equal(c.Observer, make([]byte, 32)) ||
 		bytes.Equal(c.Observer, ed25519.NewKeyFromSeed(c.Seed).Public().(ed25519.PublicKey)) {
@@ -189,7 +189,7 @@ func (c config) validObserver() bool {
 	if k == nil {
 		return true
 	}
-	if c.Deployment == uuid.Nil || (c.Stage != "staging" && c.Stage != "development") || !c.validArtifacts() || len(k) != ed25519.PublicKeySize || bytes.Equal(k, make([]byte, 32)) {
+	if c.Deployment == uuid.Nil || (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") || !c.validArtifacts() || len(k) != ed25519.PublicKeySize || bytes.Equal(k, make([]byte, 32)) {
 		return false
 	}
 	key := ed25519.NewKeyFromSeed(c.Seed)

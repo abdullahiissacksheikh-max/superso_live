@@ -74,7 +74,7 @@ func validKey(k []byte) bool { return len(k) == 32 && !bytes.Equal(k, make([]byt
 func (c config) review(s bp.Signed, now time.Time) (workload, error) {
 	var a workload
 	p := c.Policy
-	if (c.Stage != "staging" && c.Stage != "development") || c.Deployment == uuid.Nil ||
+	if (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") || c.Deployment == uuid.Nil ||
 		!validKey(c.Reviewer) || !validKey(c.Scanner) || bytes.Equal(c.Scanner, c.Reviewer) ||
 		c.ScannerID == "" || c.ReviewerID == "" || len(c.ScannerID) > 128 || len(c.ReviewerID) > 128 ||
 		c.ReviewerID == c.ScannerID || s.KeyID != c.ReviewerID ||

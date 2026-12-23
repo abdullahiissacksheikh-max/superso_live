@@ -125,7 +125,7 @@ func reconcile(ctx context.Context, path, pin, expected, state string) error {
 	defer clear(p.JournalSeed)
 	canonical, e := json.Marshal(p)
 	defer clear(canonical)
-	if e != nil || !bytes.Equal(raw, canonical) || p.Stage != expected || p.Stage != "development" && p.Stage != "staging" ||
+	if e != nil || !bytes.Equal(raw, canonical) || p.Stage != expected || p.Stage != "development" && p.Stage != "staging" && p.Stage != "production" ||
 		p.Permit.Observation.Object.Environment != "development" || p.Role == "" || p.Database == "" ||
 		!filepath.IsAbs(p.Socket) || strings.ContainsAny(p.Socket, ",\x00") || len(p.JournalSeed) != 32 {
 		return g.ErrDenied

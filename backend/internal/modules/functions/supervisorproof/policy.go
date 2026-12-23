@@ -46,7 +46,7 @@ type ControlScope struct {
 }
 
 func (p *Policy) CheckWorkerControl(ctx context.Context, db *sql.DB) error {
-	if db == nil || p.DB != db || p.Stage != "development" && p.Stage != "staging" {
+	if db == nil || p.DB != db || p.Stage != "development" && p.Stage != "staging" && p.Stage != "production" {
 		return w.ErrUnavailable
 	}
 	s := ControlScope{Stage: p.Stage, ConfigSHA256: p.ConfigurationDigest}

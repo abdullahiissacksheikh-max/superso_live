@@ -32,7 +32,7 @@ type intakeConfig struct {
 
 func (p intakeConfig) valid() bool {
 	c := p.Public
-	if !c.separate() || p.CoreUID == 0 || int(p.CoreUID) == os.Geteuid() || !validKey(p.Observer) || (c.Stage != "staging" && c.Stage != "development") {
+	if !c.separate() || p.CoreUID == 0 || int(p.CoreUID) == os.Geteuid() || !validKey(p.Observer) || (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") {
 		return false
 	}
 	for _, k := range []ed25519.PublicKey{c.Scanner, c.Reviewer, c.Manifest, c.Gateway, c.Verifier} {

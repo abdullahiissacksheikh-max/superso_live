@@ -246,7 +246,7 @@ func controlKeyID(id string) bool {
 	return lower != "todo" && lower != "tbd" && lower != "unset"
 }
 func (v ControlConfig) valid() bool {
-	if v.Schema != ControlConfigSchema || v.Status != ControlConfigDisabled || (v.DeploymentStage != "development" && v.DeploymentStage != "staging") {
+	if v.Schema != ControlConfigSchema || v.Status != ControlConfigDisabled || (v.DeploymentStage != "development" && v.DeploymentStage != "staging" && v.DeploymentStage != "production") {
 		return false
 	}
 	address, e := netip.ParseAddr(v.Listen.Address)

@@ -77,7 +77,7 @@ func (s Stop) valid(now int64) bool {
 		}
 	}
 	m := s.Measurements
-	if s.Stage != "development" && s.Stage != "staging" || !digest(s.Certificate) || !digest(s.Binding) || s.Runtime == "" || s.Deployment == uuid.Nil || s.ProjectID == uuid.Nil || s.FunctionID == uuid.Nil || s.JobID == uuid.Nil || s.LeaseID == uuid.Nil || s.BuildID == uuid.Nil || s.Generation < 1 ||
+	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || !digest(s.Certificate) || !digest(s.Binding) || s.Runtime == "" || s.Deployment == uuid.Nil || s.ProjectID == uuid.Nil || s.FunctionID == uuid.Nil || s.JobID == uuid.Nil || s.LeaseID == uuid.Nil || s.BuildID == uuid.Nil || s.Generation < 1 ||
 		s.Issued > now || s.Issued < now-300 || s.Expires <= now || s.Expires > s.Issued+300 ||
 		m.DurationMS < 1 || m.ColdStartMS < 0 || m.ColdStartMS > m.DurationMS || m.CPUMS < 0 || m.PeakMemoryBytes < 1 || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 || m.Allocation.MaxDurationMS > 300000 {
 		return false

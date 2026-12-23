@@ -60,9 +60,14 @@ func TestAuthorityProcess(t *testing.T) {
 		return hash(b)
 	}
 	bad := cfg
-	bad.Stage = "production"
+	bad.Stage = "prod"
 	if _, e := load(path, put(bad)); e == nil {
-		t.Fatal("production")
+		t.Fatal("unknown stage")
+	}
+	prod := cfg
+	prod.Stage = "production"
+	if _, e := load(path, put(prod)); e != nil {
+		t.Fatal("production stage refused")
 	}
 	bad = cfg
 	bad.Observer = online

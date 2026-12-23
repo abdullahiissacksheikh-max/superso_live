@@ -47,7 +47,7 @@ func DecodeApproval(raw []byte, root ed25519.PublicKey, now time.Time) (PoolAppr
 	}
 	canonical, _ := json.Marshal(a)
 	addr, err := netip.ParseAddrPort(a.Control)
-	if !bytes.Equal(canonical, env.Payload) || err != nil || addr.Port() == 0 || addr.Addr().Zone() != "" || !(addr.Addr().IsPrivate() || addr.Addr().IsLoopback()) || a.Stage != "development" && a.Stage != "staging" || a.Pool != "execution" && a.Pool != "readiness" && a.Pool != "build" || a.Runtime == "" || a.IssuedAt.After(now) || !a.ExpiresAt.After(now) || a.ExpiresAt.Sub(a.IssuedAt) > 24*time.Hour || len(a.QualificationKey) != 32 || a.UID == 0 || a.GID == 0 || a.AssetRoot == a.WorkRoot {
+	if !bytes.Equal(canonical, env.Payload) || err != nil || addr.Port() == 0 || addr.Addr().Zone() != "" || !(addr.Addr().IsPrivate() || addr.Addr().IsLoopback()) || a.Stage != "development" && a.Stage != "staging" && a.Stage != "production" || a.Pool != "execution" && a.Pool != "readiness" && a.Pool != "build" || a.Runtime == "" || a.IssuedAt.After(now) || !a.ExpiresAt.After(now) || a.ExpiresAt.Sub(a.IssuedAt) > 24*time.Hour || len(a.QualificationKey) != 32 || a.UID == 0 || a.GID == 0 || a.AssetRoot == a.WorkRoot {
 		return PoolApproval{}, errRoleCredential
 	}
 	if a.UID == ^uint32(0) || a.GID == ^uint32(0) || a.WorkerUID == ^uint32(0) || a.WorkerUID == 0 || a.WorkerUID == a.UID || !isHex(a.LauncherSHA256, 64) || !isHex(a.WorkerSHA256, 64) || !isHex(a.CASHA256, 64) || !isHex(a.CertificateSHA256, 64) || !poolRuntime.MatchString(a.Runtime) || strings.HasPrefix(a.AssetRoot, a.WorkRoot+"/") || strings.HasPrefix(a.WorkRoot, a.AssetRoot+"/") {

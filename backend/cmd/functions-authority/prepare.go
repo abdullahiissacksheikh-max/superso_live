@@ -85,7 +85,7 @@ func prepare(r io.Reader, purpose string) ([]byte, error) {
 	}
 	cert := in.Subject.Peer.CertificateFingerprint
 	digest, e := hex.DecodeString(cert)
-	if e != nil || len(digest) != 32 || hex.EncodeToString(digest) != cert || in.Stage != "development" && in.Stage != "staging" ||
+	if e != nil || len(digest) != 32 || hex.EncodeToString(digest) != cert || in.Stage != "development" && in.Stage != "staging" && in.Stage != "production" ||
 		in.Deployment == uuid.Nil || in.Issued <= 0 || in.Expires <= in.Issued || in.Expires-in.Issued > 300 ||
 		len(in.Pin.Key) != ed25519.PublicKeySize || bytes.Equal(in.Pin.Key, make([]byte, 32)) {
 		return nil, denied

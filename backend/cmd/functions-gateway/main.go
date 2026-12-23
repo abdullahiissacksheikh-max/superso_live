@@ -22,12 +22,15 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) == 4 && (os.Args[1] == "reconcile" || os.Args[1] == "reconcile-staging") {
+	if len(os.Args) == 4 && (os.Args[1] == "reconcile" || os.Args[1] == "reconcile-staging" || os.Args[1] == "reconcile-production") {
 		ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 		defer cancel()
 		expected := "development"
 		if os.Args[1] == "reconcile-staging" {
 			expected = "staging"
+		}
+		if os.Args[1] == "reconcile-production" {
+			expected = "production"
 		}
 		if err := reconcile(ctx, os.Args[2], os.Args[3], expected, ""); err != nil {
 			if err == errRetained {
