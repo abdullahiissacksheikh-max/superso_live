@@ -2,6 +2,12 @@
 
 ## 0.8.0 (unpublished candidate)
 
+### Core storage types
+
+- `StorageActionResult` now describes the actual response, `deleted: true`.
+  `StorageFile.cdn_url` is optional because the API omits it when the storage
+  provider has no public URL.
+
 ### Core storage
 
 - Add storage.uploads.putPart, complete and abort. Resume via status using the server-selected chunk size. Optional path, tags and metadata accompany creation. Requires the matching resumable Storage API.

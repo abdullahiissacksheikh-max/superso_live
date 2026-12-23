@@ -2,6 +2,12 @@
 
 ## 0.8.0 (unpublished candidate)
 
+### Security
+
+- Realtime connection errors and debug logs no longer contain the API key or
+  user token. A failed connect now throws `SupersoError` with code
+  `REALTIME_CONNECT_FAILED`, and `disconnect()` returns after one.
+
 ### Core storage
 
 - Add storage.uploads.putPart, complete and abort. Resume via status using the server-selected chunk size. Optional path, tags and metadata accompany creation. Requires the matching resumable Storage API.
