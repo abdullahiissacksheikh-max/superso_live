@@ -38,12 +38,26 @@ func TestExactPreparationDecision(t *testing.T) {
 	if a.AuthorizePreparation(ctx, v) == nil {
 		t.Fatal("unsigned timeout")
 	}
-	raw, _ := json.Marshal(struct {
-		Deployment      uuid.UUID
-		Subject         w.PreparationExpiry
-		Issued, Expires int64
-	}{cfg.Deployment, v, now.Unix(), now.Unix() + 120})
-	message, e := prepare(bytes.NewReader(raw), "expire-preparation")
+	encode := func(stage, environment string) []byte {
+		subject := v
+		subject.Environment = environment
+		raw, _ := json.Marshal(struct {
+			Deployment      uuid.UUID
+			Stage           string
+			Subject         w.PreparationExpiry
+			Issued, Expires int64
+		}{cfg.Deployment, stage, subject, now.Unix(), now.Unix() + 120})
+		return raw
+	}
+	for _, c := range []struct {
+		stage, environment string
+		ok                 bool
+	}{{"production", "production", true}, {"production", "development", true}, {"staging", "production", false}, {"", "development", false}, {"other", "development", false}} {
+		if _, e := prepare(bytes.NewReader(encode(c.stage, c.environment)), "expire-preparation"); (e == nil) != c.ok {
+			t.Fatal("expiry stage scope", c.stage, c.environment)
+		}
+	}
+	message, e := prepare(bytes.NewReader(encode("staging", "development")), "expire-preparation")
 	if e != nil {
 		t.Fatal(e)
 	}

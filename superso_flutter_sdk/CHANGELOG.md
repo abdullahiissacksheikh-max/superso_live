@@ -2,11 +2,14 @@
 
 ## 0.8.0 (unpublished candidate)
 
+> **Production availability on superso.live (0.8.0):** Auth, Database, Realtime, Notifications, Payments, AI and Management APIs are live. Storage is live once the project storage provider is configured. **Functions are NOT yet available on superso.live.** Calls to them fail until a later platform release. **Media APIs (calls, SFU rooms, recording, RTMP/SIP ingest, live HLS, Media AI jobs, encrypted media) are NOT yet available on superso.live**: the Media service is a separate future milestone. Some Media control routes respond (with authentication), but media transport, recording and processing will not function until then. Do not build production features on Media yet. Self-hosted deployments running the Media service are unaffected.
+
 ### Security
 
 - Realtime connection errors and debug logs no longer contain the API key or
   user token. A failed connect now throws `SupersoError` with code
   `REALTIME_CONNECT_FAILED`, and `disconnect()` returns after one.
+
 
 ### Core storage
 

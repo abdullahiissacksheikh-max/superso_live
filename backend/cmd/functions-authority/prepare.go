@@ -49,6 +49,7 @@ func prepare(r io.Reader, purpose string) ([]byte, error) {
 	if e == nil && len(raw) <= 256<<10 && purpose == "expire-preparation" {
 		var in struct {
 			Deployment      uuid.UUID
+			Stage           string
 			Subject         w.PreparationExpiry
 			Issued, Expires int64
 		}
@@ -57,7 +58,8 @@ func prepare(r io.Reader, purpose string) ([]byte, error) {
 		}
 		v := in.Subject
 		v.Deadline = v.Deadline.UTC()
-		if !v.Valid() || in.Expires <= v.Deadline.Unix() {
+		if !v.Valid() || in.Expires <= v.Deadline.Unix() ||
+			in.Stage != "development" && in.Stage != "staging" && in.Stage != "production" || !sp.StageEnvironment(in.Stage, v.Environment) {
 			return nil, denied
 		}
 		hash, e := scopeHash(v)
