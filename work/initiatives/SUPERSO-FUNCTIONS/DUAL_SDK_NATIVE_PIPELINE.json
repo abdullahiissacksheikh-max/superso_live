@@ -1,24 +1,24 @@
 {
-  "updated_at": "2026-12-17T06:39:05+03:00",
-  "status": "done",
-  "author": "Coordinated integration ENG-047",
-  "independent_reviewer": "ENG-047 integration coordinator (/root), approved local scope after verifying both package pins, six source digests, paired guide archives and three mutation refusals.",
+  "updated_at": "2026-12-23T23:33:09+03:00",
+  "status": "passed",
+  "author": "ENG-048 master integration",
+  "independent_reviewer": "pending for this regeneration; the previous record keeps its own reviewer",
   "scope": "External candidate npm and Flutter apps against loopback native application API, PostgreSQL, AES input/results, native leases/admission/accounting; physical worker outcomes/host/key/physicalquota qualification EXPLICITLY SIMULATED",
-  "evidence": ".run/proto/cipher.log",
-  "report_path": ".run/functions/external-npm-native-3680567896/REPORT.json",
+  "evidence": ".run/functions/external-npm-native-1210415887/REPORT.json",
+  "report_path": ".run/functions/external-npm-native-1210415887/REPORT.json",
   "package_artifacts": {
-    "artifact_sha256": "0db86efdd46722305722096be5a5775a226d5668f52e8da7362dad66dc39b92d",
+    "artifact_sha256": "6c0e4f0840d20fc7fe3f3093ef5cf7143ea802ac1b6ecef497663a5449b03466",
     "candidate_version": "0.8.0",
-    "flutter_artifact_sha256": "5cc416b9db28deb91ddb4b11300e2cf637e626b9dbe17260be5c4507de73847f",
+    "flutter_artifact_sha256": "1a3a67ce0ce54f7252ebf039e5e13578756c4ccee5fbd6263c6966e3d487d7c7",
     "flutter_scenarios": 8,
     "npm_scenarios": 8,
     "physical_worker": "SIMULATED: trusted fixture outcome only",
     "published": false,
     "scope": "native local API+PostgreSQL+AES custody+official candidate package",
     "shared_staging_verified": false,
-    "flutter_source_manifest": "work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_FLUTTER_SOURCE_MANIFEST_MEMBERSHIP_080.json",
+    "flutter_source_manifest": "work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_FLUTTER_SOURCE_MANIFEST_REALTIME_080.json",
     "flutter_source_files": 70,
-    "regeneration_reason": "Signed Media membership verification in JS and Flutter"
+    "regeneration_reason": "Flutter realtime credential redaction and disconnect fix; JS storage response types; 0.8.0 availability notices"
   },
   "checks": [
     "sync completed",
@@ -40,13 +40,12 @@
     "backend/internal/modules/extauth/middleware/apikey.go": "1ea6fdf0b4a306edced82dc372262666cf81ca5e20e1e4cf5cde31c040a37cfb"
   },
   "verification": {
-    "go_race_test_pass": 1,
-    "go_race_test_fail": 0,
-    "go_race_test_skip": 0,
+    "go_test_pass": 1,
+    "go_test_fail": 0,
+    "go_test_skip": 0,
+    "race_detector": false,
     "external_apps": 2,
-    "scenarios_per_app": 8,
-    "vet_capture": ".run/proto/vet.log",
-    "vet_exit": 0
+    "scenarios_per_app": 8
   },
   "limits": [
     "Local candidate source artifacts only; no registry/published verification",
@@ -55,7 +54,7 @@
     "Fresh combined backend and stage acceptance still open"
   ],
   "restriction": "Unknown prior terminal verification stays UNRESOLVED; no reproduction/bypass",
-  "previous_record": "DUAL_SDK_NATIVE_PIPELINE_INITIAL_080.json",
+  "previous_record": "DUAL_SDK_NATIVE_PIPELINE_MEMBERSHIP_080.json",
   "lifecycle": [
     "pending",
     "in-progress",
