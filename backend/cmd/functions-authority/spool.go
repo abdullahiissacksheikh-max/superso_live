@@ -126,13 +126,33 @@ func cleanSpool(root *os.Root) {
 // A still-valid record in the last third of its life is served AND offered for
 // renewal, so bindings in continuous use (control, peer) never lapse. The offer
 // grants nothing: the observer re-verifies every fact before signing again.
+//
+// On a denial with the spool enabled, the authority waits briefly for the
+// observer's answer (it polls the spool every PollMilliseconds and signs in
+// well under a second) instead of failing the first request for every new
+// binding. The wait is bounded below the 2 s connection deadline and the
+// record is still read and verified exactly as for any other request.
 func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Statement, error) {
 	s, e := c.approved(root, q)
 	if e != nil || renewDue(s, time.Now().Unix()) {
 		c.offer(q, subject)
 	}
+	if e == nil || c.spool == nil {
+		return s, e
+	}
+	for until := time.Now().Add(firstDecisionWait); time.Now().Before(until); {
+		time.Sleep(firstDecisionPoll)
+		if fresh, err := c.approved(root, q); err == nil {
+			return fresh, nil
+		}
+	}
 	return s, e
 }
+
+const (
+	firstDecisionWait = 1400 * time.Millisecond
+	firstDecisionPoll = 100 * time.Millisecond
+)
 
 func renewDue(s sp.Statement, now int64) bool {
 	life := s.Expires - s.Issued
