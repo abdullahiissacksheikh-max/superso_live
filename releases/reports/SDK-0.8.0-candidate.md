@@ -47,13 +47,14 @@
   - New Flutter candidate artifact `47b0e2b7…`. The npm pipeline artifact `6c0e4f08…` is unchanged, because the pipeline packs only `dist` and `package.json`.
   - The previous record is preserved as `DUAL_SDK_NATIVE_PIPELINE_REALTIME_080.json`.
   - `ci/candidate-check.py` source pins match again. `TestDualSDKRecovery*` passed.
-- JS skill: synchronized to the published 0.8.0 as revision 1. Archive `skills/dist/superso-sdk-v0.8.0.zip`, SHA-256 `eba72484977a0475a82367364f9189c0d9ce48222ce2c798b782d00e6d66e449`.
-- Flutter skill: synchronized to the published 0.8.0 as revision 1. Archive `skills/dist/superso-flutter-sdk-v0.8.0.zip`, SHA-256 `2d67d1ec89866fd6b78d121131b583ba39845514e2deb4fe375bb9a707397a59`.
+- JS skill: synchronized to the published 0.8.0. Current revision 2 (skill-only correction after independent review): `skills/dist/superso-sdk-v0.8.0-r2.zip`, SHA-256 `c146296d9f2bcf47456e78033e8fd3358bb36bc3a409d069d4bfca38c9aa0dea`. Superseded revision 1: `superso-sdk-v0.8.0.zip`, `eba72484…`.
+- Flutter skill: synchronized to the published 0.8.0. Current revision 2: `skills/dist/superso-flutter-sdk-v0.8.0-r2.zip`, SHA-256 `58465fddcbc196edc3ab302d4eab42eb9e0ae9f0e2acd2fe772832bc5e5f4891`. Superseded revision 1: `superso-flutter-sdk-v0.8.0.zip`, `2d67d1ec…`.
 - Skill checks: validate (0 errors), unit tests 35/35, pack and verify-dist (0 errors), JS `verify.sh` with 22/22 mocks, and Flutter `verify.sh`.
   - Flutter `verify.sh` results: fixture 44/44, acceptance 8/8, published tests 367/367.
-  - Independent review of the skill synchronization is pending.
+  - Independent review of revision 1 (b136246 APPROVE WITH NITS, c0834c9 APPROVE, 33d3261 APPROVE WITH NITS); nits applied in revision 2, whose review is pending. Revision 2 reruns: JS `verify.sh` 22/22 mocks and 2571 links; Flutter `verify.sh` fixture 44/44, acceptance 8/8, published tests 367/367; validate 0 errors, unit tests 35/35, pack and verify-dist 0 errors.
 - Security review: the docs commits f9c0e53 and b9fafd6 were reviewed by the master's reviewer: APPROVE WITH NITS, nits applied.
 - Known defects and limitations:
+  - The published npm and pub.dev CHANGELOGs still head the release "## 0.8.0 (unpublished release candidate)". This is a documentation fix for the next patch release; no republish of 0.8.0.
   - JS 0.8.0 `MediaAIModule`, `E2EEModule`, `RtmpModule`, `SipModule` and some `SessionsModule` job and lease routes do not percent-encode ids. The Dart SDK encodes them. Media is unavailable on superso.live; a patch is recommended before Media goes live.
   - Direct uploads over about 4 MB return 413; use resumable upload.
   - Dart `file.download()` needs an anonymous CDN URL.

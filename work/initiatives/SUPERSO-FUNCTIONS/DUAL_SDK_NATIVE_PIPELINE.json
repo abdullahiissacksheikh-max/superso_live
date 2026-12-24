@@ -18,7 +18,8 @@
     "shared_staging_verified": false,
     "flutter_source_manifest": "work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_FLUTTER_SOURCE_MANIFEST_PUBLISHED_080.json",
     "flutter_source_files": 70,
-    "regeneration_reason": "0.8.0 README/CHANGELOG availability corrections (f9c0e53, b9fafd6) that were published as supersosdk 0.8.0 and superso_flutter_sdk 0.8.0; SDK code unchanged since 4ec8bcb. The npm candidate artifact digest is unchanged because the pipeline packs only dist and package.json."
+    "regeneration_reason": "0.8.0 README/CHANGELOG availability corrections (f9c0e53, b9fafd6) that were published as supersosdk 0.8.0 and superso_flutter_sdk 0.8.0; SDK code unchanged since 4ec8bcb. The npm candidate artifact digest is unchanged because the pipeline packs only dist and package.json.",
+    "published_note": "\"published\": false describes the pipeline candidate artifacts built by this test from local source, not the registry packages; supersosdk 0.8.0 and superso_flutter_sdk 0.8.0 were later published separately (see releases/reports/SDK-0.8.0-candidate.md)."
   },
   "checks": [
     "sync completed",

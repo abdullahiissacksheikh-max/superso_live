@@ -142,7 +142,7 @@ Approval → passed. Packages are **published**; publication is tracked as a rel
   - `render.py` was extended for the Functions local-path variables, the `_id()` and `index.toString()` encoders, and generic adapters.
   - The 105 media room events were regenerated from the published source.
   - `verify.sh` from pub.dev: exit 0. Fixture 44/44, acceptance 8/8, published tests 367/367, analyze clean.
-  - Three tests now expect the published 0.8.0 behaviour: comma-joined tags, pre-cancelled requests not sent, and 105 event names. The verifier copies the publisher's test fixtures.
+  - Tests now expect three published 0.8.0 behaviours across four test files: comma-joined tags (`storage_test.dart` and the acceptance fixture's `acceptance_test.dart`), pre-cancelled requests not sent (`core_test.dart`), and 105 event names (`media_test.dart`). The verifier copies the publisher's test fixtures.
 - **Pre-existing Flutter skill defects fixed:**
   - Problem: the 3 pinned `pubspec.lock` files (examples, acceptance fixture, inventory tool) were git-ignored. That left the fresh-acceptance link broken, made `--enforce-lockfile` fail on a clean checkout, and made the VERSION checksum non-reproducible.
   - Fix: `.gitignore` exceptions now track them, and the checksum was recomputed.
@@ -159,3 +159,24 @@ Approval → passed. Packages are **published**; publication is tracked as a rel
   - Copy the skill ZIPs to the canonical dist.
   - A JS media id-encoding patch, before Media launches.
   - A management end-to-end check on superso.live.
+
+## Review nits — skill revision 2 (24 December 2026)
+
+The independent review of b136246 (APPROVE WITH NITS), c0834c9 (APPROVE) and 33d3261 (APPROVE WITH NITS) found no blockers. Both skills are bumped to 0.8.0 **revision 2**. This is a skill-only correction; the SDK version is unchanged.
+
+- **N1:** the media room event catalogs are now generated from the inventories (105 names).
+  - New renderers: `render-media-events.mjs` (JS) and `render-media-events.py` (Flutter). Both `verify.sh` scripts run them and compare the output.
+  - JS: every event's declaration and helper source line was refreshed to the 0.8.0 files. Revision 1 had kept 0.7.0 line numbers for the 77 older events.
+  - JS: the media WebSocket mock always dispatched all 105 names; only its log said 77. The coverage wording is corrected.
+- **N2:** SKILL.md now qualifies the statement that ids are percent-encoded.
+- **N3:** the Flutter `bridge.py` example evidence now points at verification-0.8.0, and the coverage manifest was regenerated.
+- **Records:**
+  - The release manifest now lists the published CHANGELOG heading "(unpublished release candidate)" as a documentation fix for the next patch release. The JS media id-encoding defect was already listed.
+  - The custody record gains a `published_note`.
+  - The test-change wording in this record is corrected.
+- **Results:**
+  - JS `verify.sh`: exit 0, 2571 links, 22/22 mocks, all 105 typed room events.
+  - Flutter `verify.sh`: exit 0. Fixture 44/44, acceptance 8/8, published tests 367/367, 1911 links.
+  - Skill tooling: validate 0 errors, unit tests 35/35, verify-dist 0 errors. `ci/candidate-check.py` pins still match.
+- **Archives:** `superso-sdk-v0.8.0-r2.zip` `c146296d…0dea` and `superso-flutter-sdk-v0.8.0-r2.zip` `58465fdd…4891`. Both are in the ignored `skills/dist/` of this worktree. The revision 1 ZIPs are preserved.
+- **Open:** review of revision 2, and copying the r2 ZIPs (plus the r1 ZIPs for history) to the canonical `skills/dist/`.
