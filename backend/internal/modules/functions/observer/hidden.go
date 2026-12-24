@@ -45,6 +45,9 @@ type HiddenFacts interface {
 	// workerlogs.Scope (Job + Lease, LeaseToken empty) of every leased or
 	// running execution job of the project/environment.
 	ExecutionScopes(ctx context.Context, project uuid.UUID, environment string) ([]workerlogs.Scope, error)
+	// The same for leased or running BUILD jobs (capture only: build logs are
+	// captured with no secrets; logpolicy.Store.Load supports j.Kind=="build").
+	BuildScopes(ctx context.Context, project uuid.UUID, environment string) ([]workerlogs.Scope, error)
 }
 
 func hiddenDigest(v any) string {
@@ -115,10 +118,10 @@ func (o *Observer) expirePreparation(ctx context.Context, binding string) (json.
 		for _, p := range projects {
 			owned = owned || p == v.ProjectID
 		}
+		// No FunctionLive here: a draft function (enabled=false until its first
+		// activation) has queued builds too. HiddenFacts returns only rows the
+		// API's own sweep would list.
 		if !owned || !v.Valid() || v.Deadline.Location() != time.UTC || v.Deadline.After(now) || !sp.StageEnvironment(o.Manifest.Stage, v.Environment) {
-			return nil, ErrRefused
-		}
-		if ok, e := o.Facts.FunctionLive(ctx, v.ProjectID, v.Environment, v.FunctionID); e != nil || !ok {
 			return nil, ErrRefused
 		}
 		return json.RawMessage("true"), nil
@@ -143,11 +146,11 @@ func (o *Observer) activate(ctx context.Context, binding string) (json.RawMessag
 			}
 			scope := persistence.Scope{ProjectID: project, OwnerID: o.Manifest.OwnerID, Environment: env}
 			for _, a := range list {
+				// No FunctionLive: the first activation is what enables a draft
+				// function (persistence activateTx refuses only deleting/deleted,
+				// which PendingActivations already excludes).
 				if a.Function == uuid.Nil || a.Deployment == uuid.Nil || hiddenDigest([]any{scope, a.Function, a.Deployment}) != binding {
 					continue
-				}
-				if ok, e := o.Facts.FunctionLive(ctx, project, env, a.Function); e != nil || !ok {
-					return nil, ErrRefused
 				}
 				return json.RawMessage(`{"Approved":true,"RevokeExisting":true}`), nil
 			}
@@ -208,14 +211,28 @@ func (o *Observer) leaseIdentity(ctx context.Context, binding, purpose string) (
 			if e != nil || len(list) > maxCandidates {
 				return nil, ErrRefused
 			}
+			if purpose == "capture" { // D1: build logs are captured too; secrets stay execution-only
+				builds, e := h.BuildScopes(ctx, project, env)
+				if e != nil || len(builds) > maxCandidates {
+					return nil, ErrRefused
+				}
+				list = append(list, builds...)
+			}
 			for _, s := range list {
 				if hiddenDigest(s) != binding {
 					continue
 				}
-				if !o.executionLease(ctx, s, project, env) {
+				ok := false
+				switch s.Job.Kind {
+				case "execution":
+					ok = o.executionLease(ctx, s, project, env)
+				case "build":
+					ok = purpose == "capture" && buildLease(s, project, env)
+				}
+				if !ok {
 					return nil, ErrRefused
 				}
-				id := sha256.Sum256(mustJSON([]any{"superso-observer-lease-identity-v1", purpose, binding, *s.Job.ConfigurationID, s.Job.PolicyEpoch}))
+				id := sha256.Sum256(mustJSON([]any{"superso-observer-lease-identity-v1", purpose, binding, s.Job.ConfigurationID, s.Job.PolicyEpoch}))
 				return mustJSON(hex.EncodeToString(id[:])), nil
 			}
 		}
@@ -251,4 +268,16 @@ func (o *Observer) executionLease(ctx context.Context, s workerlogs.Scope, proje
 	t, e := o.Facts.ActiveExecution(ctx, project, env, j.FunctionID, *j.DeploymentID)
 	return e == nil && t.PolicyEpoch == j.PolicyEpoch && t.ConfigurationID == *j.ConfigurationID && t.RuntimeID == j.RuntimeID &&
 		(j.VersionID == nil || t.VersionID == *j.VersionID) && (j.ArtifactID == nil || t.ArtifactID == *j.ArtifactID)
+}
+
+// buildLease: a build job of an owner project (no actor fields: builds are
+// owner-started through the management API), its lease matching it, no
+// execution attempt. FunctionLive is not required: a draft function builds
+// before its first activation.
+func buildLease(s workerlogs.Scope, project uuid.UUID, env string) bool {
+	j, l := s.Job, s.Lease
+	return j.Kind == "build" && j.ProjectID == project && j.Environment == env && j.BuildID != nil && j.SourceID != nil &&
+		j.ResourceID == *j.BuildID && j.ExecutionID == nil && j.ActorType == "" && j.ActorKeyID == nil && j.SubjectID == nil &&
+		l.LeaseToken == "" && l.JobID == j.ID && l.Kind == j.Kind && l.ProjectID == j.ProjectID && l.Environment == j.Environment &&
+		l.FunctionID == j.FunctionID && l.ResourceID == j.ResourceID && l.ExecutionAttemptID == nil
 }

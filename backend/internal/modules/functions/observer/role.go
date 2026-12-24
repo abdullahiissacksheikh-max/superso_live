@@ -26,7 +26,7 @@ var ReadColumns = map[string][]string{
 	"functions_deployments":  {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at", "readiness_profile", "readiness_profile_digest"},
 	"functions_versions":     {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id", "manifest", "signed_manifest", "manifest_signature", "manifest_key_id"},
 	"functions_builds":       {"id", "project_id", "environment", "function_id", "source_id", "runtime_id", "state", "cancel_requested_at", "deadline_at"},
-	"functions_jobs":         {"id", "project_id", "environment", "kind", "function_id", "build_id", "state", "deadline_at"},
+	"functions_jobs":         {"id", "project_id", "environment", "kind", "function_id", "build_id", "deployment_id", "state", "deadline_at"},
 	"functions_sources":      {"id", "project_id", "environment", "function_id", "object_id", "state"},
 	"functions_reservations": {"build_id", "project_id", "environment", "kind", "budget", "settled_at", "expires_at"},
 	"functions_objects":      {"id", "project_id", "environment", "kind", "state", "signing_key_id", "sha256", "manifest_sha256", "storage_charge_state", "size_bytes"},

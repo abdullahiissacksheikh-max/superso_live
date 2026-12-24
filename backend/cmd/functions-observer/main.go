@@ -344,7 +344,7 @@ func main() {
 		tickets = dt
 	}
 	o := &observer.Observer{Seed: key, Manifest: m, Facts: facts{db}, Out: observer.Dir{Spool: spool, Records: records},
-		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets,
+		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets, Hidden: facts{db},
 		Load: func() (observer.Manifest, error) { return manifest(c) },
 		Audit: func(d string, f observer.Offer, r string) {
 			b, _ := json.Marshal(map[string]any{"decision": d, "purpose": f.Purpose, "binding": f.Binding, "reason": r, "at": time.Now().Unix()})

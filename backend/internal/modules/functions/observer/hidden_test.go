@@ -19,7 +19,15 @@ type hidden struct {
 	acts   []Activation
 	auths  []execution.DeploymentAuthority
 	scopes []workerlogs.Scope
+	builds []workerlogs.Scope
 	err    error
+}
+
+func (h *hidden) BuildScopes(_ context.Context, _ uuid.UUID, env string) ([]workerlogs.Scope, error) {
+	if env != "development" {
+		return nil, nil
+	}
+	return h.builds, h.err
 }
 
 func (h *hidden) ExpiredPreparations(context.Context, []uuid.UUID) ([]w.PreparationExpiry, error) {
@@ -135,9 +143,8 @@ func TestExpirePreparation(t *testing.T) {
 			x.h.preps = []w.PreparationExpiry{p}
 			return x.offer("expire-preparation", p)
 		},
-		"function not live": func(x *hiddenFixture) Offer { x.f.live = false; return x.offer("expire-preparation", v) },
-		"db error":          func(x *hiddenFixture) Offer { x.h.err = errors.New("db"); return x.offer("expire-preparation", v) },
-		"facts error":       func(x *hiddenFixture) Offer { x.f.err = errors.New("db"); return x.offer("expire-preparation", v) },
+		"db error":    func(x *hiddenFixture) Offer { x.h.err = errors.New("db"); return x.offer("expire-preparation", v) },
+		"facts error": func(x *hiddenFixture) Offer { x.f.err = errors.New("db"); return x.offer("expire-preparation", v) },
 		"too many candidates": func(x *hiddenFixture) Offer {
 			x.h.preps = make([]w.PreparationExpiry, maxCandidates+1)
 			x.h.preps[0] = v
@@ -182,10 +189,6 @@ func TestActivate(t *testing.T) {
 		},
 		"not pending": func(x *hiddenFixture) Offer {
 			x.h.acts = nil
-			return x.offer("activate", subject(x, "development", x.o.Manifest.OwnerID))
-		},
-		"not live": func(x *hiddenFixture) Offer {
-			x.f.live = false
 			return x.offer("activate", subject(x, "development", x.o.Manifest.OwnerID))
 		},
 		"db error": func(x *hiddenFixture) Offer {
@@ -383,4 +386,68 @@ func TestProjectedPurposesStillNeedSubject(t *testing.T) {
 	o := x.fixture.peerOffer(x.fixture.peer(), "python-v1")
 	o.Subject = nil
 	refused(t, "peer without subject", x, o)
+}
+
+func (x *hiddenFixture) buildScope() workerlogs.Scope {
+	build, source := uuid.New(), uuid.New()
+	j := w.Job{ID: uuid.New(), ProjectID: x.project, FunctionID: x.fn, ResourceID: build, RuntimeID: x.truth.RuntimeID, Environment: "development", Kind: "build", BuildID: &build, SourceID: &source}
+	l := w.Lease{JobID: j.ID, LeaseID: uuid.New(), Kind: "build", ProjectID: x.project, Environment: "development", FunctionID: x.fn, ResourceID: build, Generation: 1, SourceID: &source}
+	return workerlogs.Scope{Job: j, Lease: l}
+}
+
+// D1: build log capture is accepted for owner projects (draft functions
+// included), secrets stay execution-only, other projects are refused.
+func TestBuildCapture(t *testing.T) {
+	x := newHidden(t, "policy")
+	x.f.live = false // a draft function builds before its first activation
+	s := x.buildScope()
+	x.h.builds = []workerlogs.Scope{s}
+	r, e := x.decide(t, x.offer("capture", s))
+	var id string
+	if e != nil || json.Unmarshal(r, &id) != nil || !hex64.MatchString(id) {
+		t.Fatalf("build capture: %s %v", r, e)
+	}
+	refused(t, "build secrets", x, x.offer("secrets", s))
+	y := newHidden(t, "policy")
+	other := y.buildScope()
+	other.Job.ProjectID, other.Lease.ProjectID = uuid.New(), other.Job.ProjectID
+	y.h.builds = []workerlogs.Scope{other}
+	refused(t, "build of a non-pinned project", y, y.offer("capture", other))
+	z := newHidden(t, "policy")
+	z.f.owner = uuid.New()
+	b := z.buildScope()
+	z.h.builds = []workerlogs.Scope{b}
+	refused(t, "build of a project owned by someone else", z, z.offer("capture", b))
+	for name, mut := range map[string]func(*workerlogs.Scope){
+		"lease of another job": func(s *workerlogs.Scope) { s.Lease.JobID = uuid.New() },
+		"token present":        func(s *workerlogs.Scope) { s.Lease.LeaseToken = "t" },
+		"actor key":            func(s *workerlogs.Scope) { k := uuid.New(); s.Job.ActorKeyID = &k },
+		"execution attempt":    func(s *workerlogs.Scope) { a := uuid.New(); s.Lease.ExecutionAttemptID = &a },
+	} {
+		v := newHidden(t, "policy")
+		bs := v.buildScope()
+		mut(&bs)
+		v.h.builds = []workerlogs.Scope{bs}
+		refused(t, name, v, v.offer("capture", bs))
+	}
+}
+
+// A draft function's first activation and its expired first build are not
+// blocked by FunctionLive (found while writing 0018).
+func TestDraftFunctionNotBlocked(t *testing.T) {
+	x := newHidden(t, "policy")
+	x.f.live = false
+	a := Activation{Function: x.fn, Deployment: uuid.New()}
+	x.h.acts = []Activation{a}
+	subject := []any{persistence.Scope{ProjectID: x.project, OwnerID: x.o.Manifest.OwnerID, Environment: "development"}, a.Function, a.Deployment}
+	if _, e := x.decide(t, x.offer("activate", subject)); e != nil {
+		t.Fatal("first activation of a draft function refused")
+	}
+	y := newHidden(t, "physical")
+	y.f.live = false
+	v := y.prep("development")
+	y.h.preps = []w.PreparationExpiry{v}
+	if _, e := y.decide(t, y.offer("expire-preparation", v)); e != nil {
+		t.Fatal("expiry of a draft function's queued build refused")
+	}
 }
