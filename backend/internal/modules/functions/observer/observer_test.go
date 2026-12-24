@@ -22,6 +22,20 @@ type facts struct {
 	active, qualified bool
 	owner             uuid.UUID
 	err               error
+	exec              ExecutionTruth
+	execErr           error
+	caps              json.RawMessage
+	keyActive         bool
+}
+
+func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
+	return f.exec, f.execErr
+}
+func (f *facts) WorkerCapabilities(context.Context, uuid.UUID) (json.RawMessage, error) {
+	return f.caps, f.err
+}
+func (f *facts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID) (bool, error) {
+	return f.keyActive, f.err
 }
 
 func (f *facts) WorkerActive(context.Context, uuid.UUID, string, string) (bool, error) {

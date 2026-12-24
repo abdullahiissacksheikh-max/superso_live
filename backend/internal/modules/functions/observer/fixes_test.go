@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,64 +17,90 @@ import (
 	"superso.io/core/internal/modules/functions/migrations/testutil"
 )
 
-// M3 against a real disposable PostgreSQL.
+// M3/R5 against a real disposable PostgreSQL. Isolated and self-cleaning:
+// a fresh database and uniquely named roles per run, dropped afterwards.
+// It SKIPS (never passes) without Linux testutil or OBSERVER_PG_ADMIN_DSN.
 func TestReadOnlyRoleProof(t *testing.T) {
-	// Linux: the repo's disposable cluster. Elsewhere: OBSERVER_PG_ADMIN_DSN
-	// names a disposable superuser DSN (never a shared database).
-	var admin *sql.DB
-	dsn := os.Getenv("OBSERVER_PG_ADMIN_DSN")
-	if dsn == "" {
-		db, d := testutil.New(t)
-		admin, dsn = db.DB, d
-	} else {
-		var e error
-		if admin, e = sql.Open("pgx", dsn); e != nil {
-			t.Fatal(e)
-		}
-		defer admin.Close()
-	}
 	ctx := context.Background()
+	adminDSN := os.Getenv("OBSERVER_PG_ADMIN_DSN")
+	if adminDSN == "" {
+		if runtime.GOOS != "linux" {
+			t.Skip("SKIP, NOT A PASS: needs Linux testutil or OBSERVER_PG_ADMIN_DSN (disposable superuser DSN)")
+		}
+		_, adminDSN = testutil.New(t)
+	}
+	server, e := sql.Open("pgx", adminDSN)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer server.Close()
+	suffix := strings.ReplaceAll(uuid.NewString()[:8], "-", "")
+	dbname := "obs_ro_" + suffix
+	if _, e := server.ExecContext(ctx, `CREATE DATABASE `+dbname); e != nil {
+		t.Fatal(e)
+	}
+	roles := map[string]bool{"ok": true, "member": false, "update": false, "column": false, "create": false, "super": false, "seq": false,
+		"notimeout": false, "delete": false, "rwdefault": false, "extra": false, "extracol": false, "keyhash": false, "tablewide": false}
+	name := func(r string) string { return "obs_" + r + "_" + suffix }
+	t.Cleanup(func() {
+		server.ExecContext(ctx, `DROP DATABASE IF EXISTS `+dbname+` WITH (FORCE)`)
+		for r := range roles {
+			server.ExecContext(ctx, `DROP ROLE IF EXISTS `+name(r))
+		}
+		server.ExecContext(ctx, `DROP ROLE IF EXISTS obs_helper_`+suffix)
+	})
+	u, e := url.Parse(adminDSN)
+	if e != nil {
+		t.Fatal(e)
+	}
+	u.Path = "/" + dbname
+	admin, e := sql.Open("pgx", u.String())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer admin.Close()
 	exec := func(q string) {
 		if _, e := admin.ExecContext(ctx, q); e != nil {
 			t.Fatal(q, e)
 		}
 	}
-	exec(`CREATE TABLE functions_workers(id uuid, state text)`)
-	exec(`CREATE TABLE projects(id uuid, developer_id uuid)`)
-	exec(`CREATE SEQUENCE s1`)
 	exec(`REVOKE CREATE ON SCHEMA public FROM PUBLIC`)
-	exec(`CREATE ROLE helper NOLOGIN`)
-	exec(`CREATE TABLE api_keys(id uuid, encrypted_secret text)`)
-	roles := map[string]bool{"obs_ok": true, "obs_member": false, "obs_update": false, "obs_column": false, "obs_create": false, "obs_super": false, "obs_seq": false, "obs_notimeout": false, "obs_delete": false, "obs_rwdefault": false, "obs_extra": false, "obs_extracol": false}
+	exec(`CREATE TABLE functions_workers(id uuid, state text)`)
+	exec(`CREATE TABLE projects(id uuid, developer_id uuid, name text)`)
+	exec(`CREATE TABLE api_keys(id uuid, project_id uuid, is_active bool, expires_at timestamptz, key_hash text)`)
+	exec(`CREATE TABLE other(id uuid)`)
+	exec(`CREATE SEQUENCE s1`)
+	exec(`CREATE ROLE obs_helper_` + suffix + ` NOLOGIN`)
 	for r := range roles {
-		exec(`CREATE ROLE ` + r + ` LOGIN`)
-		exec(`GRANT SELECT ON functions_workers, projects TO ` + r)
-		if r != "obs_notimeout" {
-			exec(`ALTER ROLE ` + r + ` SET statement_timeout='5s'`)
+		exec(`CREATE ROLE ` + name(r) + ` LOGIN`)
+		exec(`GRANT SELECT ON functions_workers TO ` + name(r)) // only allowlisted columns exist
+		exec(`GRANT SELECT(id,developer_id) ON projects TO ` + name(r))
+		exec(`GRANT SELECT(id,project_id,is_active,expires_at) ON api_keys TO ` + name(r))
+		if r != "notimeout" {
+			exec(`ALTER ROLE ` + name(r) + ` SET statement_timeout='5s'`)
 		}
-		if r != "obs_rwdefault" {
-			exec(`ALTER ROLE ` + r + ` SET default_transaction_read_only=on`)
+		if r != "rwdefault" {
+			exec(`ALTER ROLE ` + name(r) + ` SET default_transaction_read_only=on`)
 		}
 	}
-	exec(`GRANT SELECT ON api_keys TO obs_extra`)
-	exec(`GRANT SELECT(encrypted_secret) ON api_keys TO obs_extracol`)
-	exec(`GRANT helper TO obs_member`)
-	exec(`GRANT UPDATE ON functions_workers TO obs_update`)
-	exec(`GRANT UPDATE(state) ON functions_workers TO obs_column`)
-	exec(`GRANT CREATE ON SCHEMA public TO obs_create`)
-	exec(`ALTER ROLE obs_super SUPERUSER`)
-	exec(`GRANT USAGE ON SEQUENCE s1 TO obs_seq`)
-	exec(`GRANT DELETE ON projects TO obs_delete`)
+	exec(`GRANT obs_helper_` + suffix + ` TO ` + name("member"))
+	exec(`GRANT UPDATE ON functions_workers TO ` + name("update"))
+	exec(`GRANT UPDATE(state) ON functions_workers TO ` + name("column"))
+	exec(`GRANT CREATE ON SCHEMA public TO ` + name("create"))
+	exec(`ALTER ROLE ` + name("super") + ` SUPERUSER`)
+	exec(`GRANT USAGE ON SEQUENCE s1 TO ` + name("seq"))
+	exec(`GRANT DELETE ON projects TO ` + name("delete"))
+	exec(`GRANT SELECT ON other TO ` + name("extra"))
+	exec(`GRANT SELECT(name) ON projects TO ` + name("extracol"))
+	exec(`GRANT SELECT(key_hash) ON api_keys TO ` + name("keyhash"))
+	exec(`GRANT SELECT ON api_keys TO ` + name("tablewide"))
 	for r, want := range roles {
-		u, e := url.Parse(dsn)
-		if e != nil {
-			t.Fatal(e)
-		}
-		q := u.Query()
-		q.Set("user", r)
-		u.RawQuery = q.Encode()
-		u.User = nil
-		db, e := sql.Open("pgx", u.String())
+		ru := *u
+		q := ru.Query()
+		q.Set("user", name(r))
+		ru.RawQuery = q.Encode()
+		ru.User = nil
+		db, e := sql.Open("pgx", ru.String())
 		if e != nil {
 			t.Fatal(e)
 		}

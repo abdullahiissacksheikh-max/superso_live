@@ -11,15 +11,38 @@ import (
 
 var ErrNotReadOnly = errors.New("observer database role is not provably read-only")
 
-// ReadTables is the explicit SELECT allowlist (R5). A verifier that needs a
-// new table must add it here; any other readable public relation is refused.
-var ReadTables = []string{"functions_runtimes", "functions_workers", "projects"}
+// ReadColumns is the explicit table.column SELECT allowlist. A verifier that
+// needs a new column must add it here; SELECT on ANY other column of ANY
+// public relation (including via a table-level grant) is refused. Never list
+// secret columns: api_keys.key_hash / encrypted_secret, admins.password_hash,
+// configuration or secret payloads.
+var ReadColumns = map[string][]string{
+	"functions_workers":     {"id", "pool", "certificate_fingerprint", "state", "revoked_at", "capabilities"},
+	"functions_runtimes":    {"id", "runtime_key", "language", "toolchain_version", "image_digest", "adapter_digest", "os", "arch", "protocol", "status", "capabilities", "family"},
+	"projects":              {"id", "developer_id", "status", "is_archived"},
+	"functions_functions":   {"id", "project_id", "environment", "enabled", "state", "policy_epoch", "active_deployment_id"},
+	"functions_deployments": {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at"},
+	"functions_versions":    {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
+	"functions_builds":      {"id", "source_id"},
+	"functions_objects":     {"id", "state"},
+	"api_keys":              {"id", "project_id", "is_active", "expires_at"},
+}
+
+func readColumns() string {
+	var out []string
+	for t, cols := range ReadColumns {
+		for _, c := range cols {
+			out = append(out, t+"."+c)
+		}
+	}
+	return "{" + strings.Join(out, ",") + "}"
+}
 
 // CheckReadOnlyRole refuses any role that could change state (M3): superuser,
 // replication or BYPASSRLS; membership in any role; CREATE on the database
 // or the public schema; ownership of any public relation; or INSERT, UPDATE,
 // DELETE, TRUNCATE (table or column level) or sequence UPDATE/USAGE on ANY
-// public relation; SELECT on any public relation outside ReadTables; and it
+// public relation; SELECT on any column outside ReadColumns; and it
 // requires default_transaction_read_only=on (an extra layer only: the session
 // could switch it off, which is why the privilege checks are the real proof)
 // and a role-level statement_timeout of 1–5 s.
@@ -41,12 +64,14 @@ func CheckReadOnlyRole(ctx context.Context, db *sql.DB) error {
  AND NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='S'
    AND (has_sequence_privilege(current_user,c.oid,'UPDATE') OR has_sequence_privilege(current_user,c.oid,'USAGE')))
  AND current_setting('default_transaction_read_only')='on'
- AND NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind IN ('r','p','v','m','f','S')
-   AND NOT (c.relname = ANY($1::text[]))
-   AND CASE WHEN c.relkind='S' THEN has_sequence_privilege(current_user,c.oid,'SELECT')
-     ELSE has_table_privilege(current_user,c.oid,'SELECT') OR has_any_column_privilege(current_user,c.oid,'SELECT') END),
+ AND NOT EXISTS(SELECT 1 FROM pg_class c JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped
+   WHERE c.relnamespace='public'::regnamespace AND c.relkind IN ('r','p','v','m','f')
+   AND has_column_privilege(current_user,c.oid,a.attnum,'SELECT')
+   AND NOT ((c.relname||'.'||a.attname) = ANY($1::text[])))
+ AND NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='S'
+   AND has_sequence_privilege(current_user,c.oid,'SELECT')),
  current_setting('statement_timeout')
-FROM pg_roles r WHERE r.rolname=current_user`, "{"+strings.Join(ReadTables, ",")+"}").Scan(&ok, &timeout)
+FROM pg_roles r WHERE r.rolname=current_user`, readColumns()).Scan(&ok, &timeout)
 	if e != nil {
 		return fmt.Errorf("%w: %v", ErrNotReadOnly, e)
 	}

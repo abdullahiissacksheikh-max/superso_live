@@ -81,6 +81,37 @@ func manifest(c config) (observer.Manifest, error) {
 	return m, nil
 }
 
+// ActiveExecution reads, lock-free and read-only, the enabled function's
+// ACTIVE deployment and its version/build/artifact/runtime chain.
+func (f facts) ActiveExecution(ctx context.Context, project uuid.UUID, environment string, function, deployment uuid.UUID) (observer.ExecutionTruth, error) {
+	var t observer.ExecutionTruth
+	var caps []byte
+	e := f.db.QueryRowContext(ctx, `SELECT f.policy_epoch,v.id,v.build_id,b.source_id,v.object_id,d.configuration_id,v.runtime_id,
+ r.runtime_key,r.language,r.toolchain_version,r.image_digest,r.adapter_digest,r.os,r.arch,r.protocol,r.status,r.capabilities,r.family
+ FROM functions_functions f
+ JOIN functions_deployments d ON d.id=f.active_deployment_id AND d.function_id=f.id AND d.project_id=f.project_id AND d.environment=f.environment
+ JOIN functions_versions v ON v.id=d.version_id AND v.function_id=f.id AND v.project_id=f.project_id AND v.environment=f.environment
+ JOIN functions_builds b ON b.id=v.build_id
+ JOIN functions_objects o ON o.id=v.object_id
+ JOIN functions_runtimes r ON r.id=v.runtime_id
+ WHERE f.id=$2 AND f.project_id=$1 AND f.environment=$3 AND f.active_deployment_id=$4 AND f.enabled AND f.state='enabled'
+ AND d.state='active' AND d.cancel_requested_at IS NULL AND o.state='verified' AND r.status='qualified'`,
+		project, function, environment, deployment).Scan(&t.PolicyEpoch, &t.VersionID, &t.BuildID, &t.SourceID, &t.ArtifactID, &t.ConfigurationID, &t.RuntimeID,
+		&t.Runtime.ID, &t.Runtime.Language, &t.Runtime.ToolchainVersion, &t.Runtime.ImageDigest, &t.Runtime.AdapterDigest, &t.Runtime.OS, &t.Runtime.Arch, &t.Runtime.Protocol, &t.Runtime.Status, &caps, &t.Runtime.Family)
+	t.Runtime.Capabilities = caps
+	return t, e
+}
+func (f facts) WorkerCapabilities(ctx context.Context, worker uuid.UUID) (json.RawMessage, error) {
+	var caps []byte
+	e := f.db.QueryRowContext(ctx, `SELECT capabilities FROM functions_workers WHERE id=$1 AND state='active' AND revoked_at IS NULL`, worker).Scan(&caps)
+	return caps, e
+}
+func (f facts) ApplicationKeyActive(ctx context.Context, project, key uuid.UUID) (bool, error) {
+	var ok bool
+	e := f.db.QueryRowContext(ctx, `SELECT is_active AND (expires_at IS NULL OR expires_at>clock_timestamp()) FROM api_keys WHERE id=$2 AND project_id=$1`, project, key).Scan(&ok)
+	return ok, e
+}
+
 func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, string, error) {
 	var c config
 	var m observer.Manifest

@@ -1,0 +1,87 @@
+package main
+
+import (
+	"context"
+	"crypto/ed25519"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+	obs "superso.io/core/internal/modules/functions/hostobservation"
+	"superso.io/core/internal/modules/functions/observer"
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
+	w "superso.io/core/internal/modules/functions/workerengine"
+)
+
+type compatFacts struct {
+	truth observer.ExecutionTruth
+	owner uuid.UUID
+}
+
+func (f compatFacts) WorkerActive(context.Context, uuid.UUID, string, string) (bool, error) {
+	return true, nil
+}
+func (f compatFacts) RuntimeQualified(context.Context, string) (bool, error)     { return true, nil }
+func (f compatFacts) ProjectOwner(context.Context, uuid.UUID) (uuid.UUID, error) { return f.owner, nil }
+func (f compatFacts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (observer.ExecutionTruth, error) {
+	return f.truth, nil
+}
+func (f compatFacts) WorkerCapabilities(context.Context, uuid.UUID) (json.RawMessage, error) {
+	return json.RawMessage("[]"), nil
+}
+func (f compatFacts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID) (bool, error) {
+	return true, nil
+}
+
+// The observer must accept EXACTLY the bytes this authority hashes for the
+// execution cohort (templatePreimage) and the peer check, and the record it
+// signs must then satisfy executionDecision for a real job.
+func TestObserverAcceptsAuthorityExecutionPreimage(t *testing.T) {
+	cert := strings.Repeat("b", 64)
+	root, e := os.OpenRoot(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer root.Close()
+	_, issuer, _ := ed25519.GenerateKey(nil)
+	pub, observerSeed, _ := ed25519.GenerateKey(nil)
+	key, _, _ := ed25519.GenerateKey(nil)
+	pin := obs.Pin{Pool: "execution", Runtime: "python-v1", Key: key}
+	cfg := config{ExecutionPolicy: true, DispatchPolicy: true, Stage: "staging", Deployment: uuid.New(), Role: "physical", Seed: issuer.Seed(), Observer: pub, records: root, Launchers: map[string]obs.Pin{cert: pin}}
+	id := func() *uuid.UUID { x := uuid.New(); return &x }
+	p := w.Peer{ID: uuid.New(), Pool: "execution", CertificateFingerprint: cert}
+	rt := w.Runtime{ID: "python-v1", Language: "python", ToolchainVersion: "python3.12", ImageDigest: strings.Repeat("c", 64), AdapterDigest: strings.Repeat("d", 64), OS: "linux", Arch: "amd64", Protocol: "superso.functions/1", Status: "qualified", Capabilities: json.RawMessage("[]"), Family: "python"}
+	ex := uuid.New()
+	owner, project := uuid.New(), uuid.New()
+	j := w.Job{ID: uuid.New(), ProjectID: project, Environment: "development", FunctionID: uuid.New(), Kind: "execution", ActorType: "owner", PolicyEpoch: 2,
+		RuntimeID: uuid.New(), RuntimeKey: "python-v1", Runtime: rt, ExecutionID: &ex, ResourceID: ex, DeadlineAt: time.Now().Add(30 * time.Second).UTC(),
+		DeploymentID: id(), VersionID: id(), BuildID: id(), SourceID: id(), ArtifactID: id(), ConfigurationID: id(), WorkerCapabilities: json.RawMessage("[]")}
+	subject := sp.QualifiedJob{Peer: p, Job: j}
+	pre, e := cfg.templatePreimage(subject)
+	if e != nil {
+		t.Fatal(e)
+	}
+	peerPre, _ := json.Marshal(sp.PeerRuntime{Peer: p, Runtime: j.RuntimeKey})
+	o := &observer.Observer{Seed: observerSeed, Lifetime: 120 * time.Second, Now: time.Now, Out: observer.Dir{},
+		Facts: compatFacts{owner: owner, truth: observer.ExecutionTruth{PolicyEpoch: 2, VersionID: *j.VersionID, BuildID: *j.BuildID, SourceID: *j.SourceID, ArtifactID: *j.ArtifactID, ConfigurationID: *j.ConfigurationID, RuntimeID: j.RuntimeID, Runtime: rt}},
+		Manifest: observer.Manifest{Stage: "staging", Deployment: cfg.Deployment, Role: "physical", Runtime: "python-v1",
+			Workers: []observer.Worker{{ID: p.ID, Pool: "execution", CertificateSHA256: cert}}, Purposes: []string{"peer", "execution-job"},
+			MaxPerMinute: 60, NotAfter: time.Now().Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{project}, Launchers: map[string]obs.Pin{cert: pin}}}
+	for purpose, raw := range map[string][]byte{"execution-job": pre, "peer": peerPre} {
+		rec, e := o.Decide(context.Background(), observer.Offer{Deployment: cfg.Deployment.String(), Purpose: purpose, Binding: hashBytes(raw), Subject: raw})
+		if e != nil {
+			t.Fatal("observer refused the authority's own preimage for", purpose)
+		}
+		if e := root.WriteFile(purpose+"-"+hashBytes(raw)+".json", rec, 0o640); e != nil {
+			t.Fatal(e)
+		}
+	}
+	body, _ := json.Marshal(subject)
+	q := sp.Request{Deployment: cfg.Deployment.String(), Purpose: "job", Binding: hashBytes(body), Challenge: uuid.NewString(), Subject: body}
+	if _, e := cfg.answer(root, q); e != nil {
+		t.Fatal("authority refused a job covered by observer-signed records", e)
+	}
+}

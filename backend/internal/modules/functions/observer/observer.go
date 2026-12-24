@@ -18,7 +18,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	obs "superso.io/core/internal/modules/functions/hostobservation"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
+	w "superso.io/core/internal/modules/functions/workerengine"
 )
 
 var ErrRefused = errors.New("observer refused")
@@ -48,6 +50,15 @@ type Manifest struct {
 	// allowlist is the control it cannot change; adding a project is an owner action.
 	OwnerID  uuid.UUID
 	Projects []uuid.UUID
+	// Launchers pins each worker leaf to its measured launcher key (the same
+	// pins as the physical authority profile). ApplicationKeys are the
+	// owner-issued API keys allowed as execution actors (the API role can
+	// create api_keys rows, so the DB alone is not enough).
+	Launchers map[string]obs.Pin `json:",omitempty"`
+	// ApplicationKeys binds each pinned key ID to exactly one project.
+	// Empty (the default for the first activation) refuses every
+	// application-actor decision.
+	ApplicationKeys map[uuid.UUID]uuid.UUID `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -61,6 +72,19 @@ type Facts interface {
 	WorkerActive(ctx context.Context, id uuid.UUID, pool, fingerprint string) (bool, error)
 	RuntimeQualified(ctx context.Context, key string) (bool, error)
 	ProjectOwner(ctx context.Context, project uuid.UUID) (uuid.UUID, error)
+	// ActiveExecution returns the DB truth for an enabled function's ACTIVE
+	// deployment (lock-free, read-only). Error on any doubt.
+	ActiveExecution(ctx context.Context, project uuid.UUID, environment string, function, deployment uuid.UUID) (ExecutionTruth, error)
+	WorkerCapabilities(ctx context.Context, worker uuid.UUID) (json.RawMessage, error)
+	ApplicationKeyActive(ctx context.Context, project, key uuid.UUID) (bool, error)
+}
+
+// ExecutionTruth is what the database says about one active deployment.
+type ExecutionTruth struct {
+	PolicyEpoch                                               int64
+	VersionID, BuildID, SourceID, ArtifactID, ConfigurationID uuid.UUID
+	RuntimeID                                                 uuid.UUID
+	Runtime                                                   w.Runtime
 }
 
 // Transport hides the spool and record directories.
@@ -170,6 +194,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 	switch f.Purpose {
 	case "peer":
 		result, err = o.peer(ctx, f.Subject)
+	case "execution-job", "execution-recover":
+		result, err = o.executionTemplate(ctx, f.Subject)
 	default:
 		err = ErrRefused // fail closed: no verifier, no record
 	}
