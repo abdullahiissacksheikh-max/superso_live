@@ -44,29 +44,39 @@ func (o *Observer) executionTemplate(ctx context.Context, raw []byte) (json.RawM
 	if !ok || !bytes.Equal(want.Key, pin.Key) || want.Pool != pin.Pool || want.Runtime != pin.Runtime || pin.Pool != "execution" || pin.Runtime != m.Runtime {
 		return nil, ErrRefused
 	}
-	if _, e := o.peer(ctx, mustJSON(sp.PeerRuntime{Peer: peer, Runtime: j.RuntimeKey})); e != nil || peer.Pool != "execution" {
+	if e := o.executionJob(ctx, peer, j); e != nil {
 		return nil, ErrRefused
+	}
+	return json.RawMessage("true"), nil
+}
+
+// executionJob verifies one execution job template for one peer, field by
+// field, and is shared by the physical cohort and the policy assignment.
+func (o *Observer) executionJob(ctx context.Context, peer w.Peer, j w.Job) error {
+	m := o.Manifest
+	if peer.Pool != "execution" || o.peerFacts(ctx, peer, j.RuntimeKey) != nil {
+		return ErrRefused
 	}
 	// Template shape: no per-execution identity, no build/readiness material.
 	if j.ID != uuid.Nil || j.ResourceID != uuid.Nil || j.ExecutionID != nil || !j.DeadlineAt.IsZero() || j.Kind != "execution" ||
 		!sp.StageEnvironment(m.Stage, j.Environment) || j.SourceObjectID != nil || j.BuildProfile != nil || j.BuildProfileDigest != "" ||
 		j.ReadinessProfile != nil || j.ReadinessProfileDigest != "" || j.DeploymentID == nil || j.VersionID == nil || j.BuildID == nil ||
 		j.SourceID == nil || j.ArtifactID == nil || j.ConfigurationID == nil || j.RuntimeKey != m.Runtime {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	if o.OwnerProject(ctx, j.ProjectID) != nil {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	truth, e := o.Facts.ActiveExecution(ctx, j.ProjectID, j.Environment, j.FunctionID, *j.DeploymentID)
 	if e != nil || truth.PolicyEpoch != j.PolicyEpoch || truth.VersionID != *j.VersionID || truth.BuildID != *j.BuildID ||
 		truth.SourceID != *j.SourceID || truth.ArtifactID != *j.ArtifactID || truth.ConfigurationID != *j.ConfigurationID ||
 		truth.RuntimeID != j.RuntimeID || truth.Runtime.ID != j.RuntimeKey || truth.Runtime.Status != "qualified" ||
 		!bytes.Equal(mustJSON(truth.Runtime), mustJSON(j.Runtime)) {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	caps, e := o.Facts.WorkerCapabilities(ctx, peer.ID)
 	if e != nil || !sameJSON(caps, j.WorkerCapabilities) {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	// Actor (owner-only). ActorType is written by the API role, so "owner" is
 	// NOT proof of who called: it is accepted only for a pinned owner project
@@ -78,26 +88,26 @@ func (o *Observer) executionTemplate(ctx context.Context, raw []byte) (json.RawM
 	switch j.ActorType {
 	case "owner":
 		if j.ActorKeyID != nil || j.SubjectID != nil {
-			return nil, ErrRefused
+			return ErrRefused
 		}
 	case "application":
 		// Only a key pinned in the owner manifest AND bound there to this
 		// project; the DB must agree it belongs to it, is active and unexpired.
 		if j.ActorKeyID == nil || m.ApplicationKeys[*j.ActorKeyID] != j.ProjectID || j.ProjectID == uuid.Nil {
-			return nil, ErrRefused
+			return ErrRefused
 		}
 		if active, e := o.Facts.ApplicationKeyActive(ctx, j.ProjectID, *j.ActorKeyID); e != nil || !active {
-			return nil, ErrRefused
+			return ErrRefused
 		}
 		// SubjectID is UNVERIFIED: an opaque caller id chosen under that key.
 		// It is bounded here, grants nothing, and never enters audit or evidence.
 		if j.SubjectID != nil && (*j.SubjectID == "" || len(*j.SubjectID) > 200 || !utf8.ValidString(*j.SubjectID)) {
-			return nil, ErrRefused
+			return ErrRefused
 		}
 	default: // trigger and anything else: refused in owner-only mode
-		return nil, ErrRefused
+		return ErrRefused
 	}
-	return json.RawMessage("true"), nil
+	return nil
 }
 
 func mustJSON(v any) []byte {
@@ -114,4 +124,35 @@ func sameJSON(a, b json.RawMessage) bool {
 		return false
 	}
 	return bytes.Equal(x.Bytes(), y.Bytes())
+}
+
+// executionAssignment verifies the policy-role DispatchScope preimage for
+// "execution-assignment" (cmd/functions-authority/dispatch.go preimage):
+// the same execution job template (ExecutionID nil) plus the artifact
+// signing key ID, which must be pinned AND be the artifact's recorded key.
+func (o *Observer) executionAssignment(ctx context.Context, raw []byte) (json.RawMessage, error) {
+	m := o.Manifest
+	var s struct {
+		Stage         string
+		Deployment    uuid.UUID
+		Subject       sp.QualifiedJob
+		ArtifactKeyID string
+	}
+	if m.Role != "policy" || !strict(raw, &s) || s.Stage != m.Stage || s.Deployment != m.Deployment || s.ArtifactKeyID == "" || len(s.ArtifactKeyID) > 128 {
+		return nil, ErrRefused
+	}
+	pinned := false
+	for _, k := range m.ArtifactKeyIDs {
+		if k == s.ArtifactKeyID {
+			pinned = true
+		}
+	}
+	if !pinned || o.executionJob(ctx, s.Subject.Peer, s.Subject.Job) != nil {
+		return nil, ErrRefused
+	}
+	key, e := o.Facts.ArtifactSigningKey(ctx, *s.Subject.Job.ArtifactID)
+	if e != nil || key != s.ArtifactKeyID {
+		return nil, ErrRefused
+	}
+	return json.RawMessage("true"), nil
 }

@@ -71,10 +71,12 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	exec(`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC`)
 	for _, r := range []string{role, leak} {
 		exec(`CREATE ROLE ` + r + ` LOGIN`)
-		exec(`ALTER ROLE ` + r + ` SET statement_timeout='5s'`)
-		exec(`ALTER ROLE ` + r + ` SET default_transaction_read_only=on`)
-		for table, cols := range observer.ReadColumns {
-			exec(`GRANT SELECT(` + strings.Join(cols, ",") + `) ON ` + table + ` TO ` + r)
+		stmts, e := observer.GrantStatements(r)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, s := range stmts { // the same generated SQL the package runs
+			exec(s)
 		}
 	}
 	exec(`GRANT SELECT(key_hash) ON api_keys TO ` + leak)
@@ -94,6 +96,15 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	defer ro.Close()
 	if e := observer.CheckReadOnlyRole(ctx, ro); e != nil {
 		t.Fatal("allowlist role refused on the migrated schema:", e)
+	}
+	exec(`CREATE VIEW stats_like AS SELECT 1 AS n`) // like pg_stat_statements with its default PUBLIC grant
+	exec(`GRANT SELECT ON stats_like TO PUBLIC`)
+	if observer.CheckReadOnlyRole(ctx, ro) == nil {
+		t.Fatal("PUBLIC-readable view outside the allowlist accepted")
+	}
+	exec(`REVOKE SELECT ON stats_like FROM PUBLIC`)
+	if e := observer.CheckReadOnlyRole(ctx, ro); e != nil {
+		t.Fatal("role refused after revoking PUBLIC SELECT:", e)
 	}
 	l := open(leak)
 	defer l.Close()
@@ -119,4 +130,6 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("WorkerCapabilities", e)
 	_, e = f.ApplicationKeyActive(ctx, id, id)
 	noRows("ApplicationKeyActive", e)
+	_, e = f.ArtifactSigningKey(ctx, id)
+	noRows("ArtifactSigningKey", e)
 }

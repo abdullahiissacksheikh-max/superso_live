@@ -112,6 +112,16 @@ func (f facts) ApplicationKeyActive(ctx context.Context, project, key uuid.UUID)
 	return ok, e
 }
 
+// ArtifactSigningKey is the key ID recorded on a verified artifact object.
+func (f facts) ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error) {
+	var key sql.NullString
+	e := f.db.QueryRowContext(ctx, `SELECT signing_key_id FROM functions_objects WHERE id=$1 AND kind='artifact' AND state='verified'`, artifact).Scan(&key)
+	if e == nil && !key.Valid {
+		return "", sql.ErrNoRows
+	}
+	return key.String, e
+}
+
 func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, string, error) {
 	var c config
 	var m observer.Manifest
@@ -135,6 +145,17 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 }
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "grants" {
+		// Prints the generated SQL for a reviewed run by the schema owner.
+		stmts, e := observer.GrantStatements(os.Args[2])
+		if e != nil {
+			os.Exit(64)
+		}
+		for _, s := range stmts {
+			fmt.Println(s + ";")
+		}
+		return
+	}
 	if len(os.Args) != 4 || os.Args[1] != "check" && os.Args[1] != "run" {
 		os.Exit(64)
 	}

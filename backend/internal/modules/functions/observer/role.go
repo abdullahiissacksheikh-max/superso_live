@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"regexp"
+	"sort"
 	"strings"
 	"time"
 )
@@ -24,7 +26,7 @@ var ReadColumns = map[string][]string{
 	"functions_deployments": {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at"},
 	"functions_versions":    {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
 	"functions_builds":      {"id", "source_id"},
-	"functions_objects":     {"id", "state"},
+	"functions_objects":     {"id", "kind", "state", "signing_key_id"},
 	"api_keys":              {"id", "project_id", "is_active", "expires_at"},
 }
 
@@ -98,4 +100,30 @@ func pgDuration(s string) string {
 		return s[:len(s)-3] + "m"
 	}
 	return s
+}
+
+var roleName = regexp.MustCompile(`^[a-z][a-z0-9_]{2,62}$`)
+
+// GrantStatements generates the observer role's grants FROM ReadColumns, so
+// the SQL and CheckReadOnlyRole cannot drift apart. The role must already
+// exist as LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT with no
+// memberships. Run as the schema owner; CheckReadOnlyRole must pass after.
+func GrantStatements(role string) ([]string, error) {
+	if !roleName.MatchString(role) {
+		return nil, errors.New("role name")
+	}
+	out := []string{
+		`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ` + role,
+		`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ` + role,
+		`REVOKE CREATE ON SCHEMA public FROM ` + role,
+	}
+	tables := make([]string, 0, len(ReadColumns))
+	for t := range ReadColumns {
+		tables = append(tables, t)
+	}
+	sort.Strings(tables)
+	for _, t := range tables {
+		out = append(out, `GRANT SELECT(`+strings.Join(ReadColumns[t], ",")+`) ON public.`+t+` TO `+role)
+	}
+	return append(out, `ALTER ROLE `+role+` SET statement_timeout='5s'`, `ALTER ROLE `+role+` SET default_transaction_read_only=on`), nil
 }

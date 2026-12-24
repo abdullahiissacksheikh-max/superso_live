@@ -107,3 +107,52 @@ func TestExecutionTemplateSignsOnlyVerifiedFields(t *testing.T) {
 		}
 	}
 }
+
+func (x *execFixture) assignment(key string, j w.Job) Offer {
+	raw, _ := json.Marshal(struct {
+		Stage      string
+		Deployment uuid.UUID
+		Subject    struct {
+			Peer w.Peer
+			Job  w.Job
+		}
+		ArtifactKeyID string
+	}{x.o.Manifest.Stage, x.o.Manifest.Deployment, struct {
+		Peer w.Peer
+		Job  w.Job
+	}{x.peer(), j}, key})
+	h := sha256.Sum256(raw)
+	return Offer{Deployment: x.o.Manifest.Deployment.String(), Purpose: "execution-assignment", Binding: hex.EncodeToString(h[:]), Subject: raw}
+}
+
+func TestExecutionAssignmentRequiresPinnedRecordedArtifactKey(t *testing.T) {
+	setup := func() *execFixture {
+		x := newExecFixture(t)
+		x.o.Manifest.Role = "policy"
+		x.o.Manifest.Purposes = append(x.o.Manifest.Purposes, "execution-assignment")
+		x.o.Manifest.ArtifactKeyIDs = []string{"s9-sealer"}
+		x.f.artifactKey = "s9-sealer"
+		return x
+	}
+	x := setup()
+	if _, e := x.o.Decide(context.Background(), x.assignment("s9-sealer", x.job)); e != nil {
+		t.Fatal("valid assignment refused", e)
+	}
+	for name, mutate := range map[string]func(x *execFixture, key *string, j *w.Job){
+		"unpinned key":      func(x *execFixture, key *string, j *w.Job) { *key = "other" },
+		"recorded key":      func(x *execFixture, key *string, j *w.Job) { x.f.artifactKey = "other" },
+		"physical role":     func(x *execFixture, key *string, j *w.Job) { x.o.Manifest.Role = "physical" },
+		"empty key":         func(x *execFixture, key *string, j *w.Job) { *key = "" },
+		"job field drift":   func(x *execFixture, key *string, j *w.Job) { j.PolicyEpoch++ },
+		"unlisted project":  func(x *execFixture, key *string, j *w.Job) { j.ProjectID = uuid.New() },
+		"execution id kept": func(x *execFixture, key *string, j *w.Job) { e := uuid.New(); j.ExecutionID = &e },
+		"artifact db doubt": func(x *execFixture, key *string, j *w.Job) { x.f.err = context.DeadlineExceeded },
+	} {
+		x := setup()
+		key, j := "s9-sealer", x.job
+		mutate(x, &key, &j)
+		if _, e := x.o.Decide(context.Background(), x.assignment(key, j)); e == nil {
+			t.Fatal("assignment signed despite:", name)
+		}
+	}
+}

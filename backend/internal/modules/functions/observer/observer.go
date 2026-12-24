@@ -59,6 +59,8 @@ type Manifest struct {
 	// Empty (the default for the first activation) refuses every
 	// application-actor decision.
 	ApplicationKeys map[uuid.UUID]uuid.UUID `json:",omitempty"`
+	// ArtifactKeyIDs are the artifact signing key IDs allowed in assignments.
+	ArtifactKeyIDs []string `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -77,6 +79,7 @@ type Facts interface {
 	ActiveExecution(ctx context.Context, project uuid.UUID, environment string, function, deployment uuid.UUID) (ExecutionTruth, error)
 	WorkerCapabilities(ctx context.Context, worker uuid.UUID) (json.RawMessage, error)
 	ApplicationKeyActive(ctx context.Context, project, key uuid.UUID) (bool, error)
+	ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error)
 }
 
 // ExecutionTruth is what the database says about one active deployment.
@@ -196,6 +199,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.peer(ctx, f.Subject)
 	case "execution-job", "execution-recover":
 		result, err = o.executionTemplate(ctx, f.Subject)
+	case "execution-assignment":
+		result, err = o.executionAssignment(ctx, f.Subject)
 	default:
 		err = ErrRefused // fail closed: no verifier, no record
 	}
@@ -232,8 +237,17 @@ func strict(raw []byte, v any) bool {
 // active and unrevoked in the database, and the runtime pinned and qualified.
 func (o *Observer) peer(ctx context.Context, raw []byte) (json.RawMessage, error) {
 	var s sp.PeerRuntime
-	if o.Manifest.Role != "physical" || !strict(raw, &s) || s.Runtime != o.Manifest.Runtime || s.Peer.ID == uuid.Nil {
+	if o.Manifest.Role != "physical" || !strict(raw, &s) || o.peerFacts(ctx, s.Peer, s.Runtime) != nil {
 		return nil, ErrRefused
+	}
+	return json.RawMessage("true"), nil
+}
+
+// peerFacts: pinned worker (id, pool, leaf), live in the DB, runtime pinned+qualified.
+func (o *Observer) peerFacts(ctx context.Context, peer w.Peer, runtime string) error {
+	s := sp.PeerRuntime{Peer: peer, Runtime: runtime}
+	if s.Runtime != o.Manifest.Runtime || s.Peer.ID == uuid.Nil {
+		return ErrRefused
 	}
 	pinned := false
 	for _, k := range o.Manifest.Workers {
@@ -242,17 +256,17 @@ func (o *Observer) peer(ctx context.Context, raw []byte) (json.RawMessage, error
 		}
 	}
 	if !pinned {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	ok, e := o.Facts.WorkerActive(ctx, s.Peer.ID, s.Peer.Pool, s.Peer.CertificateFingerprint)
 	if e != nil || !ok {
-		return nil, ErrRefused
+		return ErrRefused
 	}
 	ok, e = o.Facts.RuntimeQualified(ctx, s.Runtime)
 	if e != nil || !ok {
-		return nil, ErrRefused
+		return ErrRefused
 	}
-	return json.RawMessage("true"), nil
+	return nil
 }
 
 // Once processes pending offers within a bounded pass (R1): at most PassBudget

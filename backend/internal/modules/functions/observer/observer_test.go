@@ -26,6 +26,7 @@ type facts struct {
 	execErr           error
 	caps              json.RawMessage
 	keyActive         bool
+	artifactKey       string
 }
 
 func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
@@ -36,6 +37,9 @@ func (f *facts) WorkerCapabilities(context.Context, uuid.UUID) (json.RawMessage,
 }
 func (f *facts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID) (bool, error) {
 	return f.keyActive, f.err
+}
+func (f *facts) ArtifactSigningKey(context.Context, uuid.UUID) (string, error) {
+	return f.artifactKey, f.err
 }
 
 func (f *facts) WorkerActive(context.Context, uuid.UUID, string, string) (bool, error) {

@@ -35,6 +35,9 @@ func (f compatFacts) WorkerCapabilities(context.Context, uuid.UUID) (json.RawMes
 func (f compatFacts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID) (bool, error) {
 	return true, nil
 }
+func (f compatFacts) ArtifactSigningKey(context.Context, uuid.UUID) (string, error) {
+	return "artifact", nil
+}
 
 // The observer must accept EXACTLY the bytes this authority hashes for the
 // execution cohort (templatePreimage) and the peer check, and the record it
@@ -83,5 +86,33 @@ func TestObserverAcceptsAuthorityExecutionPreimage(t *testing.T) {
 	q := sp.Request{Deployment: cfg.Deployment.String(), Purpose: "job", Binding: hashBytes(body), Challenge: uuid.NewString(), Subject: body}
 	if _, e := cfg.answer(root, q); e != nil {
 		t.Fatal("authority refused a job covered by observer-signed records", e)
+	}
+}
+
+// The observer accepts the authority's own DispatchScope preimage for
+// execution-assignment (policy role), and the record satisfies the authority.
+func TestObserverAcceptsAuthorityAssignmentPreimage(t *testing.T) {
+	cert := strings.Repeat("b", 64)
+	id := func() *uuid.UUID { x := uuid.New(); return &x }
+	p := w.Peer{ID: uuid.New(), Pool: "execution", CertificateFingerprint: cert}
+	rt := w.Runtime{ID: "python-v1", Language: "python", ToolchainVersion: "python3.12", ImageDigest: strings.Repeat("c", 64), AdapterDigest: strings.Repeat("d", 64), OS: "linux", Arch: "amd64", Protocol: "superso.functions/1", Status: "qualified", Capabilities: json.RawMessage("[]"), Family: "python"}
+	ex := uuid.New()
+	owner, project := uuid.New(), uuid.New()
+	j := w.Job{ID: uuid.New(), ProjectID: project, Environment: "development", FunctionID: uuid.New(), Kind: "execution", ActorType: "owner", PolicyEpoch: 2,
+		RuntimeID: uuid.New(), RuntimeKey: "python-v1", Runtime: rt, ExecutionID: &ex, ResourceID: ex, DeadlineAt: time.Now().Add(30 * time.Second).UTC(),
+		DeploymentID: id(), VersionID: id(), BuildID: id(), SourceID: id(), ArtifactID: id(), ConfigurationID: id(), WorkerCapabilities: json.RawMessage("[]")}
+	scope := DispatchScope{Stage: "staging", Deployment: uuid.New(), Subject: sp.QualifiedJob{Peer: p, Job: j}, ArtifactKeyID: "artifact"}
+	pre, e := scope.preimage("execution-assignment")
+	if e != nil {
+		t.Fatal(e)
+	}
+	_, seed, _ := ed25519.GenerateKey(nil)
+	o := &observer.Observer{Seed: seed, Lifetime: 120 * time.Second, Now: time.Now, Out: observer.Dir{},
+		Facts: compatFacts{owner: owner, truth: observer.ExecutionTruth{PolicyEpoch: 2, VersionID: *j.VersionID, BuildID: *j.BuildID, SourceID: *j.SourceID, ArtifactID: *j.ArtifactID, ConfigurationID: *j.ConfigurationID, RuntimeID: j.RuntimeID, Runtime: rt}},
+		Manifest: observer.Manifest{Stage: "staging", Deployment: scope.Deployment, Role: "policy", Runtime: "python-v1",
+			Workers: []observer.Worker{{ID: p.ID, Pool: "execution", CertificateSHA256: cert}}, Purposes: []string{"execution-assignment"},
+			MaxPerMinute: 60, NotAfter: time.Now().Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{project}, ArtifactKeyIDs: []string{"artifact"}}}
+	if _, e := o.Decide(context.Background(), observer.Offer{Deployment: scope.Deployment.String(), Purpose: "execution-assignment", Binding: hashBytes(pre), Subject: pre}); e != nil {
+		t.Fatal("observer refused the authority's own assignment preimage")
 	}
 }
