@@ -16,7 +16,7 @@ adapted to idiomatic Dart.
 New project API keys start with `superso_dev_` or `superso_live_`. Keys issued earlier with `sp_test_` or `sp_live_` keep working; the prefix is never proof of environment or authority.
 
 
-> **Production availability on superso.live (0.8.0):** Auth, Database, Realtime, Notifications, Payments, AI and Management APIs are live. Storage is live once the project storage provider is configured. **Functions are NOT yet available on superso.live.** Calls to them fail until a later platform release. **Media APIs (calls, SFU rooms, recording, RTMP/SIP ingest, live HLS, Media AI jobs, encrypted media) are NOT yet available on superso.live**: the Media service is a separate future milestone. Some Media control routes respond (with authentication), but media transport, recording and processing will not function until then. Do not build production features on Media yet. Self-hosted deployments running the Media service are unaffected.
+> **Availability on superso.live for 0.8.0:** Auth, Database and Realtime were exercised with the SDKs against `https://api.superso.live`. Notifications, Payments and AI keep their 0.7.0 behaviour. The 0.8.0 Storage additions need a storage provider configured for the project. The management entrypoint is for trusted developer tooling only, never for applications, and its end-to-end use against superso.live is not yet verified. **Functions are NOT available on superso.live**: the methods are included, but calls fail until a later platform release. **Media is NOT available on superso.live** (calls, SFU rooms, recording, RTMP/SIP ingest, live HLS, Media AI jobs, encrypted media): it is a separate future milestone. Some Media control routes respond with authentication, but transport, recording and processing do not work. Do not build production features on Functions or Media yet. Self-hosted deployments that run these services are unaffected.
 
 ## Status
 
@@ -676,9 +676,9 @@ flutter test
 
 MIT — see [LICENSE](LICENSE).
 
-## Functions candidate (unreleased)
+## Functions (included in 0.8.0, NOT available on superso.live)
 
-The local candidate uses the existing authenticated shared client and exposes exactly five application methods: `invoke`, `invokeAsync`, `getExecution`, `getResult`, and `cancelExecution`. No owner management, logs, secrets or worker APIs are exposed. Invocation and cancellation require exact `functions:invoke` plus legacy write permission; metadata and results require `functions:read-execution` plus legacy read. Function policy, tenant ancestry and application subject checks remain enforced by the server.
+Functions are not available on superso.live yet: calls fail until a later platform release. The module uses the existing authenticated shared client and exposes exactly five application methods: `invoke`, `invokeAsync`, `getExecution`, `getResult`, and `cancelExecution`. No owner management, logs, secrets or worker APIs are exposed. Invocation and cancellation require exact `functions:invoke` plus legacy write permission; metadata and results require `functions:read-execution` plus legacy read. Function policy, tenant ancestry and application subject checks remain enforced by the server.
 
 ```dart
 final response = await superso.functions.invoke<Map<String, Object?>>(
@@ -698,11 +698,11 @@ await superso.functions.cancelExecution(accepted.data.execution.id,
 
 `invoke<T>` and `getResult<T>` require an explicit output decoder; use `<Object?>` with `(value) => value` for raw JSON. A decoder is not run for failure results. A successful output can be null; a missing output is invalid. Pending results throw shared errors (409 `RESULT_NOT_READY`), expired results return 410 `RESULT_EXPIRED`. Inspect `SupersoError.status` and `backendCode`. `RequestOptions.cancelToken` cancels the client wait; use `cancelExecution` for explicit server cancellation. Mutations disable automatic retries even if a custom retry policy enables POST. Retry uncertain transport outcomes only with the original UUID idempotency key and input.
 
-Configure `https://api.superso.live/v1` or an authorized nonproduction URL without adding another `/v1` to module paths. Keep owner credentials out of mobile/web applications. These are candidate methods pending live stage acceptance and coordinated publication, not an assertion about current registry packages or qualified server languages.
+Configure `https://api.superso.live/v1` or an authorized nonproduction URL without adding another `/v1` to module paths. Keep owner credentials out of mobile/web applications. No availability on superso.live and no qualified server language is claimed for these methods.
 
-## UNRELEASED: infrastructure management from trusted Dart tooling
+## Infrastructure management from trusted Dart tooling (0.8.0)
 
-**Source-only candidate documentation.** Published `superso_flutter_sdk: 0.7.0` does not provide the management library below. No next release version is assigned here. Use only the reviewed local candidate and matching candidate Core/dashboard; do not assume these methods are available from pub.dev yet.
+The `superso_management.dart` library is new in 0.8.0 (not in 0.7.0). It is for trusted developer tooling only. End-to-end use against superso.live has not yet been verified for this release.
 
 Application configuration remains the ordinary `Superso` client with `SUPERSO_BASE_URL` and `SUPERSO_API_KEY`. Trusted developer tooling separately imports `package:superso_flutter_sdk/superso_management.dart`, with an explicit project and caller-supplied `ManagementCredentialProvider` for authorized short-lived project-bound management credentials. App keys/users/admin roles/trusted runtime keys do not implicitly grant infrastructure authority. Never put management credentials or this tooling into a distributed Flutter/mobile/web/desktop application, generated configuration or logs. Web management transport rejects; IO availability is not proof of authorization or protection against embedding secrets. Core enforces authority.
 
