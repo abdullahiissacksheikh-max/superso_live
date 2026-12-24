@@ -22,10 +22,10 @@ var ReadColumns = map[string][]string{
 	"functions_workers":     {"id", "pool", "certificate_fingerprint", "state", "revoked_at", "capabilities"},
 	"functions_runtimes":    {"id", "runtime_key", "language", "toolchain_version", "image_digest", "adapter_digest", "os", "arch", "protocol", "status", "capabilities", "family"},
 	"projects":              {"id", "developer_id", "status", "is_archived"},
-	"functions_functions":   {"id", "project_id", "environment", "enabled", "state", "policy_epoch", "active_deployment_id"},
-	"functions_deployments": {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at"},
+	"functions_functions":   {"id", "project_id", "environment", "enabled", "state", "generation", "policy_epoch", "active_deployment_id"},
+	"functions_deployments": {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at", "readiness_profile", "readiness_profile_digest"},
 	"functions_versions":    {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
-	"functions_builds":      {"id", "source_id"},
+	"functions_builds":      {"id", "source_id", "state"},
 	"functions_objects":     {"id", "kind", "state", "signing_key_id"},
 	"api_keys":              {"id", "project_id", "is_active", "expires_at"},
 }
@@ -104,15 +104,24 @@ func pgDuration(s string) string {
 
 var roleName = regexp.MustCompile(`^[a-z][a-z0-9_]{2,62}$`)
 
-// GrantStatements generates the observer role's grants FROM ReadColumns, so
-// the SQL and CheckReadOnlyRole cannot drift apart. The role must already
-// exist as LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT with no
-// memberships. Run as the schema owner; CheckReadOnlyRole must pass after.
-func GrantStatements(role string) ([]string, error) {
-	if !roleName.MatchString(role) {
-		return nil, errors.New("role name")
+// RoleScript generates the observer role's complete setup and rollback FROM
+// ReadColumns, so the SQL and CheckReadOnlyRole cannot drift (G1).
+// It MUST run as postgres over local peer authentication (a non-superuser
+// schema owner cannot REVOKE on postgres-owned extension views in public, nor
+// ALTER ROLE ... SET). The psql wrapper (PSQLScript) runs it as ONE
+// transaction with ON_ERROR_STOP, so no partial grant can remain.
+// The role gets CONNECT on its own stage database and USAGE on schema public
+// only; the live databases grant no CONNECT to PUBLIC, so it cannot connect to
+// the other stage's database. The password is supplied by psql variable
+// observer_password (read from a root-only file, never on the command line).
+func RoleScript(role, database string) (setup, rollback []string, err error) {
+	if !roleName.MatchString(role) || !roleName.MatchString(database) {
+		return nil, nil, errors.New("name")
 	}
-	out := []string{
+	setup = []string{
+		`CREATE ROLE ` + role + ` LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS`,
+		`GRANT CONNECT ON DATABASE ` + database + ` TO ` + role,
+		`GRANT USAGE ON SCHEMA public TO ` + role,
 		`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ` + role,
 		`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ` + role,
 		`REVOKE CREATE ON SCHEMA public FROM ` + role,
@@ -123,7 +132,30 @@ func GrantStatements(role string) ([]string, error) {
 	}
 	sort.Strings(tables)
 	for _, t := range tables {
-		out = append(out, `GRANT SELECT(`+strings.Join(ReadColumns[t], ",")+`) ON public.`+t+` TO `+role)
+		setup = append(setup, `GRANT SELECT(`+strings.Join(ReadColumns[t], ",")+`) ON public.`+t+` TO `+role)
 	}
-	return append(out, `ALTER ROLE `+role+` SET statement_timeout='5s'`, `ALTER ROLE `+role+` SET default_transaction_read_only=on`), nil
+	setup = append(setup, `ALTER ROLE `+role+` SET statement_timeout='5s'`, `ALTER ROLE `+role+` SET default_transaction_read_only=on`)
+	rollback = []string{
+		`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM ` + role,
+		`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ` + role,
+		`REVOKE USAGE ON SCHEMA public FROM ` + role,
+		`REVOKE CONNECT ON DATABASE ` + database + ` FROM ` + role,
+		`DROP ROLE ` + role,
+	}
+	return setup, rollback, nil
+}
+
+// PSQLScript wraps statements for `sudo -u postgres psql -d DATABASE -f -`.
+// withPassword adds the password from psql variable observer_password.
+func PSQLScript(stmts []string, role string, withPassword bool) string {
+	var b strings.Builder
+	b.WriteString("\\set ON_ERROR_STOP on\nBEGIN;\n")
+	for _, s := range stmts {
+		b.WriteString(s + ";\n")
+		if withPassword && strings.HasPrefix(s, "CREATE ROLE ") {
+			b.WriteString("ALTER ROLE " + role + " PASSWORD :'observer_password';\n")
+		}
+	}
+	b.WriteString("COMMIT;\n")
+	return b.String()
 }

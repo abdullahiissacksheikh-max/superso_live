@@ -112,6 +112,53 @@ func (f facts) ApplicationKeyActive(ctx context.Context, project, key uuid.UUID)
 	return ok, e
 }
 
+// Version reads one version of a live function with its build, verified
+// artifact and qualified runtime (lock-free, read-only).
+func (f facts) Version(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (observer.VersionTruth, error) {
+	var t observer.VersionTruth
+	var caps []byte
+	e := f.db.QueryRowContext(ctx, `SELECT f.policy_epoch,f.generation,v.build_id,b.source_id,v.object_id,v.runtime_id,
+ r.runtime_key,r.language,r.toolchain_version,r.image_digest,r.adapter_digest,r.os,r.arch,r.protocol,r.status,r.capabilities,r.family
+ FROM functions_functions f
+ JOIN functions_versions v ON v.function_id=f.id AND v.project_id=f.project_id AND v.environment=f.environment
+ JOIN functions_builds b ON b.id=v.build_id
+ JOIN functions_objects o ON o.id=v.object_id AND o.kind='artifact'
+ JOIN functions_runtimes r ON r.id=v.runtime_id
+ WHERE f.id=$2 AND f.project_id=$1 AND f.environment=$3 AND v.id=$4 AND f.state NOT IN ('deleting','deleted')
+ AND b.state='succeeded' AND o.state='verified' AND r.status='qualified'`, project, function, environment, version).Scan(
+		&t.PolicyEpoch, &t.Generation, &t.BuildID, &t.SourceID, &t.ArtifactID, &t.RuntimeID,
+		&t.Runtime.ID, &t.Runtime.Language, &t.Runtime.ToolchainVersion, &t.Runtime.ImageDigest, &t.Runtime.AdapterDigest, &t.Runtime.OS, &t.Runtime.Arch, &t.Runtime.Protocol, &t.Runtime.Status, &caps, &t.Runtime.Family)
+	t.Runtime.Capabilities = caps
+	return t, e
+}
+
+// PreparingProfiles returns recorded (signed) readiness profiles of preparing,
+// uncancelled deployments with exactly this version and configuration.
+func (f facts) PreparingProfiles(ctx context.Context, project uuid.UUID, environment string, function, version, configuration uuid.UUID) ([]observer.StoredProfile, error) {
+	rows, e := f.db.QueryContext(ctx, `SELECT readiness_profile,readiness_profile_digest FROM functions_deployments
+ WHERE project_id=$1 AND environment=$2 AND function_id=$3 AND version_id=$4 AND configuration_id=$5
+ AND state='preparing' AND cancel_requested_at IS NULL AND readiness_profile IS NOT NULL LIMIT 16`, project, environment, function, version, configuration)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	var out []observer.StoredProfile
+	for rows.Next() {
+		var p observer.StoredProfile
+		if e := rows.Scan(&p.Raw, &p.Digest); e != nil {
+			return nil, e
+		}
+		out = append(out, p)
+	}
+	if e := rows.Err(); e != nil {
+		return nil, e
+	}
+	if len(out) == 0 {
+		return nil, sql.ErrNoRows
+	}
+	return out, nil
+}
+
 // ArtifactSigningKey is the key ID recorded on a verified artifact object.
 func (f facts) ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error) {
 	var key sql.NullString
@@ -145,14 +192,17 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 }
 
 func main() {
-	if len(os.Args) == 3 && os.Args[1] == "grants" {
-		// Prints the generated SQL for a reviewed run by the schema owner.
-		stmts, e := observer.GrantStatements(os.Args[2])
+	if len(os.Args) == 4 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
+		// Prints the generated psql script; run it as postgres via local peer:
+		//   sudo -u postgres psql -d DATABASE -v observer_password="$(cat FILE)" -f SCRIPT
+		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3])
 		if e != nil {
 			os.Exit(64)
 		}
-		for _, s := range stmts {
-			fmt.Println(s + ";")
+		if os.Args[1] == "role-sql" {
+			fmt.Print(observer.PSQLScript(setup, os.Args[2], true))
+		} else {
+			fmt.Print(observer.PSQLScript(rollback, os.Args[2], false))
 		}
 		return
 	}

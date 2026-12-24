@@ -141,13 +141,7 @@ func (o *Observer) executionAssignment(ctx context.Context, raw []byte) (json.Ra
 	if m.Role != "policy" || !strict(raw, &s) || s.Stage != m.Stage || s.Deployment != m.Deployment || s.ArtifactKeyID == "" || len(s.ArtifactKeyID) > 128 {
 		return nil, ErrRefused
 	}
-	pinned := false
-	for _, k := range m.ArtifactKeyIDs {
-		if k == s.ArtifactKeyID {
-			pinned = true
-		}
-	}
-	if !pinned || o.executionJob(ctx, s.Subject.Peer, s.Subject.Job) != nil {
+	if !pinnedArtifactKey(m.ArtifactKeyIDs, s.ArtifactKeyID) || o.executionJob(ctx, s.Subject.Peer, s.Subject.Job) != nil {
 		return nil, ErrRefused
 	}
 	key, e := o.Facts.ArtifactSigningKey(ctx, *s.Subject.Job.ArtifactID)

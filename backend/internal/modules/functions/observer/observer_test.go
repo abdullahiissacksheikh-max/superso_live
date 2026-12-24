@@ -27,6 +27,8 @@ type facts struct {
 	caps              json.RawMessage
 	keyActive         bool
 	artifactKey       string
+	version           VersionTruth
+	profiles          []StoredProfile
 }
 
 func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
@@ -40,6 +42,12 @@ func (f *facts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID) (boo
 }
 func (f *facts) ArtifactSigningKey(context.Context, uuid.UUID) (string, error) {
 	return f.artifactKey, f.err
+}
+func (f *facts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (VersionTruth, error) {
+	return f.version, f.err
+}
+func (f *facts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]StoredProfile, error) {
+	return f.profiles, f.err
 }
 
 func (f *facts) WorkerActive(context.Context, uuid.UUID, string, string) (bool, error) {

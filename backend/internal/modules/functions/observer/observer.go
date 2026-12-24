@@ -61,6 +61,8 @@ type Manifest struct {
 	ApplicationKeys map[uuid.UUID]uuid.UUID `json:",omitempty"`
 	// ArtifactKeyIDs are the artifact signing key IDs allowed in assignments.
 	ArtifactKeyIDs []string `json:",omitempty"`
+	// ReadinessKeys are the policy authority's readiness profile public keys.
+	ReadinessKeys map[string]ed25519.PublicKey `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -80,6 +82,8 @@ type Facts interface {
 	WorkerCapabilities(ctx context.Context, worker uuid.UUID) (json.RawMessage, error)
 	ApplicationKeyActive(ctx context.Context, project, key uuid.UUID) (bool, error)
 	ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error)
+	Version(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (VersionTruth, error)
+	PreparingProfiles(ctx context.Context, project uuid.UUID, environment string, function, version, configuration uuid.UUID) ([]StoredProfile, error)
 }
 
 // ExecutionTruth is what the database says about one active deployment.
@@ -201,6 +205,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.executionTemplate(ctx, f.Subject)
 	case "execution-assignment":
 		result, err = o.executionAssignment(ctx, f.Subject)
+	case "readiness-job", "readiness-assignment":
+		result, err = o.readinessTemplate(ctx, f.Subject, f.Purpose)
 	default:
 		err = ErrRefused // fail closed: no verifier, no record
 	}

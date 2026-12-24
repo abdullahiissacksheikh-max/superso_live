@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	d "superso.io/core/internal/modules/functions/deployments"
 	obs "superso.io/core/internal/modules/functions/hostobservation"
 	"superso.io/core/internal/modules/functions/observer"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
@@ -17,8 +18,10 @@ import (
 )
 
 type compatFacts struct {
-	truth observer.ExecutionTruth
-	owner uuid.UUID
+	truth    observer.ExecutionTruth
+	owner    uuid.UUID
+	version  observer.VersionTruth
+	profiles []observer.StoredProfile
 }
 
 func (f compatFacts) WorkerActive(context.Context, uuid.UUID, string, string) (bool, error) {
@@ -37,6 +40,12 @@ func (f compatFacts) ApplicationKeyActive(context.Context, uuid.UUID, uuid.UUID)
 }
 func (f compatFacts) ArtifactSigningKey(context.Context, uuid.UUID) (string, error) {
 	return "artifact", nil
+}
+func (f compatFacts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (observer.VersionTruth, error) {
+	return f.version, nil
+}
+func (f compatFacts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]observer.StoredProfile, error) {
+	return f.profiles, nil
 }
 
 // The observer must accept EXACTLY the bytes this authority hashes for the
@@ -114,5 +123,47 @@ func TestObserverAcceptsAuthorityAssignmentPreimage(t *testing.T) {
 			MaxPerMinute: 60, NotAfter: time.Now().Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{project}, ArtifactKeyIDs: []string{"artifact"}}}
 	if _, e := o.Decide(context.Background(), observer.Offer{Deployment: scope.Deployment.String(), Purpose: "execution-assignment", Binding: hashBytes(pre), Subject: pre}); e != nil {
 		t.Fatal("observer refused the authority's own assignment preimage")
+	}
+}
+
+// The observer accepts the authority's own DispatchScope preimage for
+// readiness-job, given the recorded signed profile of that deployment.
+func TestObserverAcceptsAuthorityReadinessPreimage(t *testing.T) {
+	cert := strings.Repeat("e", 64)
+	id := func() *uuid.UUID { x := uuid.New(); return &x }
+	p := w.Peer{ID: uuid.New(), Pool: "readiness", CertificateFingerprint: cert}
+	rt := w.Runtime{ID: "python-v1", Language: "python", ToolchainVersion: "python3.12", ImageDigest: strings.Repeat("c", 64), AdapterDigest: strings.Repeat("d", 64), OS: "linux", Arch: "amd64", Protocol: "superso.functions/1", Status: "qualified", Capabilities: json.RawMessage("[]"), Family: "python"}
+	owner, project, deployment := uuid.New(), uuid.New(), uuid.New()
+	now := time.Now().UTC().Truncate(time.Second)
+	j := w.Job{ID: uuid.New(), ProjectID: project, Environment: "development", FunctionID: uuid.New(), Kind: "readiness", PolicyEpoch: 4,
+		RuntimeID: uuid.New(), RuntimeKey: "python-v1", Runtime: rt, ResourceID: deployment, DeploymentID: &deployment, DeadlineAt: now.Add(30 * time.Second),
+		VersionID: id(), BuildID: id(), SourceID: id(), ArtifactID: id(), ConfigurationID: id(), WorkerCapabilities: json.RawMessage("[]")}
+	policy, _ := d.AdmissionPolicySHA256(4, 16)
+	c := d.Candidate{ProjectID: project, Environment: "development", FunctionID: j.FunctionID, DeploymentID: deployment, JobID: j.ID, Generation: 7, PolicyEpoch: 4,
+		VersionID: *j.VersionID, ConfigurationID: *j.ConfigurationID, ConfigurationHash: strings.Repeat("1", 64), ConfigurationSnapshotSHA256: strings.Repeat("2", 64),
+		ArtifactID: *j.ArtifactID, ArtifactSHA256: strings.Repeat("3", 64), ManifestSHA256: strings.Repeat("4", 64), RuntimeID: j.RuntimeID, RuntimeKey: "python-v1",
+		RuntimeImageSHA256: rt.ImageDigest, AdapterSHA256: rt.AdapterDigest, Language: "python", Family: "python", OS: "linux", Arch: "amd64",
+		Resources: d.Resources{MemoryMiB: 256, CPUMillis: 500, PIDs: 64, TmpMiB: 64, DeadlineSeconds: 30, LogBytes: 1 << 20}, DeadlineAt: j.DeadlineAt}
+	prof := d.Profile{Schema: d.ProfilePurpose, Candidate: c, AdmissionPolicySHA256: policy, MaxProjectPending: 4, MaxGlobalPending: 16, Protocol: "superso.functions/1",
+		SyntheticOnly: true, Network: "none", EvidenceSHA256: strings.Repeat("5", 64), IssuedAt: now, ExpiresAt: now.Add(4 * time.Minute)}
+	j.ReadinessProfile = &prof
+	scope := DispatchScope{Stage: "staging", Deployment: uuid.New(), Subject: sp.QualifiedJob{Peer: p, Job: j}}
+	pre, e := scope.preimage("readiness-job")
+	if e != nil {
+		t.Fatal("authority refused its own readiness fixture:", e)
+	}
+	rpub, rkey, _ := ed25519.GenerateKey(nil)
+	payload, _ := json.Marshal(prof)
+	signed, _ := json.Marshal(d.Signed{KeyID: "s9-readiness", Payload: payload, Signature: ed25519.Sign(rkey, append([]byte(d.ProfilePurpose+"\x00"), payload...))})
+	_, seed, _ := ed25519.GenerateKey(nil)
+	o := &observer.Observer{Seed: seed, Lifetime: 120 * time.Second, Now: time.Now, Out: observer.Dir{},
+		Facts: compatFacts{owner: owner, version: observer.VersionTruth{PolicyEpoch: 4, Generation: 7, BuildID: *j.BuildID, SourceID: *j.SourceID, ArtifactID: *j.ArtifactID, RuntimeID: j.RuntimeID, Runtime: rt},
+			profiles: []observer.StoredProfile{{Raw: signed, Digest: hashBytes(signed)}}},
+		Manifest: observer.Manifest{Stage: "staging", Deployment: scope.Deployment, Role: "physical", Runtime: "python-v1",
+			Workers: []observer.Worker{{ID: p.ID, Pool: "readiness", CertificateSHA256: cert}}, Purposes: []string{"readiness-job"},
+			MaxPerMinute: 60, NotAfter: time.Now().Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{project},
+			ReadinessKeys: map[string]ed25519.PublicKey{"s9-readiness": rpub}}}
+	if _, e := o.Decide(context.Background(), observer.Offer{Deployment: scope.Deployment.String(), Purpose: "readiness-job", Binding: hashBytes(pre), Subject: pre}); e != nil {
+		t.Fatal("observer refused the authority's own readiness-job preimage")
 	}
 }

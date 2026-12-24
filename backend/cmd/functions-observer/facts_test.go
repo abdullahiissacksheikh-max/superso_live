@@ -69,15 +69,42 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	}
 	exec(`REVOKE CREATE ON SCHEMA public FROM PUBLIC`)
 	exec(`REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC`)
-	for _, r := range []string{role, leak} {
-		exec(`CREATE ROLE ` + r + ` LOGIN`)
-		stmts, e := observer.GrantStatements(r)
+	exec(`CREATE VIEW pg_stat_like AS SELECT 1 AS n`) // postgres-owned view in public, as live
+	exec(`REVOKE CONNECT ON DATABASE ` + dbname + ` FROM PUBLIC`)
+	other := "obs_other_" + suffix
+	if _, e := server.ExecContext(ctx, `CREATE DATABASE `+other); e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { server.ExecContext(ctx, `DROP DATABASE IF EXISTS `+other+` WITH (FORCE)`) })
+	if _, e := server.ExecContext(ctx, `REVOKE CONNECT ON DATABASE `+other+` FROM PUBLIC`); e != nil {
+		t.Fatal(e)
+	}
+	apply := func(stmts []string) {
+		tx, e := raw.BeginTx(ctx, nil) // one transaction, as the psql wrapper does
 		if e != nil {
 			t.Fatal(e)
 		}
-		for _, s := range stmts { // the same generated SQL the package runs
-			exec(s)
+		for _, s := range stmts {
+			if _, e := tx.ExecContext(ctx, s); e != nil {
+				tx.Rollback()
+				t.Fatal(s, e)
+			}
 		}
+		if e := tx.Commit(); e != nil {
+			t.Fatal(e)
+		}
+	}
+	var rollbacks [][]string
+	for _, r := range []string{role, leak} {
+		setup, rb, e := observer.RoleScript(r, dbname) // the same generated SQL the package runs, as postgres
+		if e != nil {
+			t.Fatal(e)
+		}
+		apply(setup)
+		rollbacks = append(rollbacks, rb)
+	}
+	if !strings.Contains(observer.PSQLScript([]string{"SELECT 1"}, role, true), "\\set ON_ERROR_STOP on\nBEGIN;") {
+		t.Fatal("psql wrapper is not one ON_ERROR_STOP transaction")
 	}
 	exec(`GRANT SELECT(key_hash) ON api_keys TO ` + leak)
 	open := func(r string) *sql.DB {
@@ -93,7 +120,6 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		return d
 	}
 	ro := open(role)
-	defer ro.Close()
 	if e := observer.CheckReadOnlyRole(ctx, ro); e != nil {
 		t.Fatal("allowlist role refused on the migrated schema:", e)
 	}
@@ -107,10 +133,34 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		t.Fatal("role refused after revoking PUBLIC SELECT:", e)
 	}
 	l := open(leak)
-	defer l.Close()
 	if observer.CheckReadOnlyRole(ctx, l) == nil {
 		t.Fatal("role that can read api_keys.key_hash accepted")
 	}
+	// The role cannot connect to another stage's database.
+	ou := *u
+	ou.Path = "/" + other
+	oq := ou.Query()
+	oq.Set("user", role)
+	ou.RawQuery = oq.Encode()
+	ou.User = nil
+	if od, e := sql.Open("pgx", ou.String()); e == nil {
+		if od.PingContext(ctx) == nil {
+			t.Fatal("observer role connected to another stage's database")
+		}
+		od.Close()
+	}
+	defer func() { // rollback removes grants and the role
+		ro.Close()
+		l.Close()
+		for _, rb := range rollbacks {
+			apply(rb)
+		}
+		var n int
+		raw.QueryRowContext(ctx, `SELECT count(*) FROM pg_roles WHERE rolname IN ($1,$2)`, role, leak).Scan(&n)
+		if n != 0 {
+			t.Fatal("rollback left roles behind")
+		}
+	}()
 	f := facts{ro}
 	id := uuid.New()
 	noRows := func(name string, e error) {
@@ -132,4 +182,8 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("ApplicationKeyActive", e)
 	_, e = f.ArtifactSigningKey(ctx, id)
 	noRows("ArtifactSigningKey", e)
+	_, e = f.Version(ctx, id, "development", id, id)
+	noRows("Version", e)
+	_, e = f.PreparingProfiles(ctx, id, "development", id, id, id)
+	noRows("PreparingProfiles", e)
 }
