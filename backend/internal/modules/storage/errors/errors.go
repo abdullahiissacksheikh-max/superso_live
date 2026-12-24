@@ -31,6 +31,9 @@ var (
 	ErrProviderDeleteFailed  = errors.New("provider delete failed")
 	ErrProviderNotReadable   = errors.New("storage provider cannot serve recordings")
 	ErrLocalStorageDisabled  = errors.New("local storage is not enabled for this path on this server")
+	// ErrProviderSecretRequired: a blank secret may keep the stored one only
+	// while the endpoint and key identity it was issued for are unchanged.
+	ErrProviderSecretRequired = errors.New("secret required when the endpoint or access key changes")
 
 	// Access token errors
 	ErrAccessTokenNotFound   = errors.New("access token not found")
