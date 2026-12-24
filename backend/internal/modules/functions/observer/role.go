@@ -62,6 +62,14 @@ var policyLease = map[string][]string{
 	"functions_job_leases": {"id", "job_id", "project_id", "environment", "kind", "state", "generation", "execution_attempt_id", "lease_expires_at"},
 	"functions_executions": {"id", "deployment_id", "actor_type", "actor_key_id", "subject_id", "state", "cancel_requested_at"},
 }
+
+// physicalLease are the PHYSICAL role's columns for purpose "recover"
+// (build/readiness lease currency and expiry, OpenLease). Never
+// lease_token_hash, claim_reply_sealed or claim_reply_key_id.
+var physicalLease = map[string][]string{
+	"functions_jobs":       {"lease_id", "worker_id", "generation"},
+	"functions_job_leases": {"id", "job_id", "worker_id", "project_id", "environment", "kind", "state", "generation", "lease_expires_at"},
+}
 var policyOnly = map[string][]string{
 	"functions_objects":  {"signing_key_id", "manifest_sha256", "size_bytes"},
 	"functions_versions": {"manifest", "signed_manifest", "manifest_signature", "manifest_key_id"},
@@ -91,6 +99,11 @@ func AllowedColumns(stage, role string) map[string][]string {
 	}
 	if role == "policy" {
 		for t, c := range policyLease {
+			out[t] = append(out[t], c...)
+		}
+	}
+	if role == "physical" {
+		for t, c := range physicalLease {
 			out[t] = append(out[t], c...)
 		}
 	}

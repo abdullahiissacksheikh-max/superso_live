@@ -144,6 +144,9 @@ type Observer struct {
 	Tickets Tickets
 	// Hidden rebuilds digest-only subjects; nil refuses those purposes.
 	Hidden HiddenFacts
+	// Stops reads signed launcher stop records (physical role, purpose
+	// "recover" for build/readiness); nil refuses those decisions.
+	Stops StopReader
 	// PassBudget (≤10 s) and VerifyPerPurpose (≤256) bound one pass (R1, R2).
 	PassBudget       time.Duration
 	VerifyPerPurpose int
@@ -250,6 +253,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.peer(ctx, f.Subject)
 	case "execution-job", "execution-recover":
 		result, err = o.executionTemplate(ctx, f.Subject)
+	case "recover", "recover-unmetered":
+		result, err = o.recoverPreparation(ctx, f.Subject, f.Binding, f.Purpose == "recover-unmetered")
 	case "execution-assignment":
 		result, err = o.executionAssignment(ctx, f.Subject)
 	case "job":

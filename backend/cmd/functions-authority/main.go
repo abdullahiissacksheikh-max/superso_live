@@ -125,7 +125,7 @@ func load(path, pin string) (config, error) {
 
 func role(p string) string {
 	switch p {
-	case "expire-preparation", "launcher-readiness", "launcher-eof", "peer", "job", "stopped", "meter", "recover", "expire-queued", "drained-eof":
+	case "expire-preparation", "launcher-readiness", "launcher-eof", "peer", "job", "stopped", "meter", "recover", "recover-unmetered", "expire-queued", "drained-eof":
 		return "physical"
 	case "broker-profile", "broker-fingerprint", "reviewed-scan", "reviewed-seal", "readiness-release", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "readiness-complete", "input-mac", "capability-key", "wrapping", "control", "build", "invocation", "activate", "grants", "artifact-scan", "artifact-seal", "capture", "secrets", "operation-key", "broker", "schedule-qualify", "schedule-mac", "schedule-admit", "schedule-execute", "http-secret", "http-admit", "document-qualify", "document-admit", "document-execute":
 		return "policy"
@@ -173,6 +173,18 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 	}
 	if c.DispatchPolicy && (q.Purpose == "job" || q.Purpose == "assignment") {
 		return c.dispatch(root, q)
+	}
+	if q.Purpose == "recover-unmetered" {
+		// Build/readiness only, for a pinned launcher; the observer gates it on
+		// the database (open, current, expired lease past the job deadline).
+		var b sp.Physical
+		if !exact(q.Subject, &b) || b.Lease.LeaseToken != "" || b.Job.Kind != "build" && b.Job.Kind != "readiness" || b.Peer.Pool != b.Job.Kind {
+			return nil, refuse("subject")
+		}
+		if pin, ok := c.Launchers[b.Peer.CertificateFingerprint]; c.Launchers != nil && (!ok || pin.Pool != b.Peer.Pool || pin.Runtime != b.Job.RuntimeKey) {
+			return nil, refuse("launcher-pin")
+		}
+		return c.exactDecision(root, q)
 	}
 	if c.ExecutionPolicy && (q.Purpose == "job" || q.Purpose == "recover") {
 		return c.executionDecision(root, q)

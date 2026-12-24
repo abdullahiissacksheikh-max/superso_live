@@ -79,7 +79,7 @@ type Request struct {
 // projections go to the issuer. Other subjects must remain digest-only.
 func ProjectsSubject(purpose string) bool {
 	switch purpose {
-	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued",
+	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "recover-unmetered", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued",
 		// capture/secrets: workerlogs.Scope with LeaseToken blanked; audited 24 Dec:
 		// IDs, digests, signed public policy, actor IDs, no token/key/secret value.
 		"capture", "secrets":
@@ -249,12 +249,14 @@ func physical(p w.Peer, j w.Job, l w.Lease) (Physical, error) {
 	return w.PhysicalScope(p, j, l)
 }
 
+// Verify meters a normal completion. A launcher NotStarted record meters zero
+// and is accepted only by Observe (recovery), never here: DurationMS < 1.
 func (a *Authority) Verify(ctx context.Context, tx *sql.Tx, p w.Peer, j w.Job, l w.Lease, f w.Finish) (w.Allocation, error) {
 	var m Measurements
 	b, err := physical(p, j, l)
 	if err != nil || tx == nil || f.Generation != l.Generation || f.LeaseID != l.LeaseID || f.Kind != j.Kind ||
 		a.read(ctx, "meter", b, &m) != nil || m.DurationMS != f.DurationMS || m.CPUMS != f.CPUMS ||
-		m.PeakMemoryBytes != f.PeakMemoryBytes || m.ColdStartMS != f.ColdStartMS || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 {
+		m.PeakMemoryBytes != f.PeakMemoryBytes || m.ColdStartMS != f.ColdStartMS || m.DurationMS < 1 || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 {
 		return w.Allocation{}, w.ErrUnavailable
 	}
 	return m.Allocation, nil
@@ -266,13 +268,34 @@ func (a *Authority) Stop(ctx context.Context, p w.Peer, j w.Job, l w.Lease) erro
 	}
 	return a.allow(ctx, "stopped", b)
 }
+
+// Observe settles an expired lease as uncertain/WORKER_LOST. With a fresh
+// launcher stop record (measured teardown or NotStarted) it needs the
+// independent "recover" approval and the measured meter. Without one (the
+// worker died before any launcher saw the assignment, or the record is no
+// longer fresh), a BUILD or READINESS lease can settle unmetered only with the
+// independent "recover-unmetered" approval, which the observer signs only
+// after the job deadline plus grace: by then no guest under this lease can
+// still run, because the launcher bounds every guest by that deadline.
+// Neither path can manufacture a success.
 func (a *Authority) Observe(ctx context.Context, p w.Peer, j w.Job, l w.Lease) (w.Finish, error) {
 	b, err := physical(p, j, l)
-	var m Measurements
-	if err != nil || a.allow(ctx, "recover", b) != nil || a.Stop(ctx, p, j, l) != nil || a.read(ctx, "meter", b, &m) != nil {
+	if err != nil {
 		return w.Finish{}, w.ErrUnavailable
 	}
-	return w.Finish{Kind: j.Kind, DurationMS: m.DurationMS, CPUMS: m.CPUMS, PeakMemoryBytes: m.PeakMemoryBytes, ColdStartMS: m.ColdStartMS, Outcome: "uncertain", ErrorCode: "WORKER_LOST"}, nil
+	lost := w.Finish{Kind: j.Kind, Outcome: "uncertain", ErrorCode: "WORKER_LOST"}
+	if a.Stop(ctx, p, j, l) == nil {
+		var m Measurements
+		if a.allow(ctx, "recover", b) != nil || a.read(ctx, "meter", b, &m) != nil {
+			return w.Finish{}, w.ErrUnavailable
+		}
+		lost.DurationMS, lost.CPUMS, lost.PeakMemoryBytes, lost.ColdStartMS = m.DurationMS, m.CPUMS, m.PeakMemoryBytes, m.ColdStartMS
+		return lost, nil
+	}
+	if j.Kind != "build" && j.Kind != "readiness" || a.allow(ctx, "recover-unmetered", b) != nil {
+		return w.Finish{}, w.ErrUnavailable
+	}
+	return lost, nil
 }
 func (a *Authority) AuthorizeRecovery(ctx context.Context, tx *sql.Tx, project uuid.UUID) error {
 	if tx == nil || project == uuid.Nil {

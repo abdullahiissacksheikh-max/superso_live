@@ -25,6 +25,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"superso.io/core/internal/modules/functions/buildplane"
 	"superso.io/core/internal/modules/functions/deployments"
+	obs "superso.io/core/internal/modules/functions/hostobservation"
 	"superso.io/core/internal/modules/functions/observer"
 )
 
@@ -36,6 +37,10 @@ type config struct {
 	LifetimeSeconds, PollMilliseconds  int
 	// TicketsDirectory (policy role, custody-*): observer-private 0700 directory.
 	TicketsDirectory string `json:",omitempty"`
+	// ObservationReaderGID (physical role, purpose "recover"): the launcher
+	// observations group; the observer process must be a member. Zero leaves
+	// build/readiness recovery refused.
+	ObservationReaderGID uint32 `json:",omitempty"`
 }
 
 func private(path string, max int64) ([]byte, error) {
@@ -222,6 +227,19 @@ func (f facts) FunctionLive(ctx context.Context, project uuid.UUID, environment 
 	return ok, e
 }
 
+// OpenLease reads one lease and its job row (purpose "recover"). Currency and
+// expiry are decided by the database clock with the engine's 5 s grace.
+func (f facts) OpenLease(ctx context.Context, lease uuid.UUID) (observer.RecoveryLease, error) {
+	var t observer.RecoveryLease
+	e := f.db.QueryRowContext(ctx, `SELECT l.job_id,l.worker_id,l.project_id,j.function_id,l.environment,l.kind,l.state,j.state,l.generation,
+ coalesce(j.lease_id=l.id AND j.worker_id=l.worker_id AND j.generation=l.generation AND j.kind=l.kind AND j.project_id=l.project_id AND j.environment=l.environment,false),
+ coalesce(l.lease_expires_at+interval '5 seconds'<=clock_timestamp(),false),
+ coalesce(j.deadline_at+$2::int*interval '1 second'<=clock_timestamp(),false)
+ FROM functions_job_leases l JOIN functions_jobs j ON j.id=l.job_id WHERE l.id=$1`, lease, int(observer.UnmeteredGrace/time.Second)).Scan(
+		&t.JobID, &t.WorkerID, &t.ProjectID, &t.FunctionID, &t.Environment, &t.Kind, &t.LeaseState, &t.JobState, &t.Generation, &t.Current, &t.Expired, &t.PastDeadline)
+	return t, e
+}
+
 // ObjectRecorded: a live object row with exactly this identity exists.
 func (f facts) ObjectRecorded(ctx context.Context, project uuid.UUID, environment, kind, sha string, size int64) (bool, error) {
 	var ok bool
@@ -343,8 +361,20 @@ func main() {
 		}
 		tickets = dt
 	}
+	var stops observer.StopReader
+	if c.ObservationReaderGID != 0 {
+		if c.Role != "physical" {
+			os.Exit(78)
+		}
+		root, e := obs.OpenDirectory(c.Deployment, c.ObservationReaderGID)
+		if e != nil {
+			os.Exit(78)
+		}
+		defer root.Close()
+		stops = observer.DirStops{Root: root}
+	}
 	o := &observer.Observer{Seed: key, Manifest: m, Facts: facts{db}, Out: observer.Dir{Spool: spool, Records: records},
-		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets, Hidden: facts{db},
+		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets, Hidden: facts{db}, Stops: stops,
 		Load: func() (observer.Manifest, error) { return manifest(c) },
 		Audit: func(d string, f observer.Offer, r string) {
 			b, _ := json.Marshal(map[string]any{"decision": d, "purpose": f.Purpose, "binding": f.Binding, "reason": r, "at": time.Now().Unix()})

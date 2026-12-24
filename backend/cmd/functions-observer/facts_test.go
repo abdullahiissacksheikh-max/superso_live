@@ -234,6 +234,11 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("PreparingProfiles", e)
 	_, e = fp.Build(ctx, id, "development", id, id, id)
 	noRows("Build", e)
+	_, e = fp.OpenLease(ctx, id)
+	noRows("OpenLease", e)
+	if _, e = f.OpenLease(ctx, id); e == nil {
+		t.Fatal("policy role can read physical recovery lease columns")
+	}
 
 	// B1 with real rows: the observer's Build fact must refuse exactly what
 	// the worker engine (state.go, build_profile.go) refuses.
@@ -255,6 +260,35 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		}
 	}
 	seed()
+	// P6: OpenLease (purpose recover / recover-unmetered) on a real expired
+	// lease, as the physical role, with DB-clock currency and deadline grace.
+	{
+		var worker, lease uuid.UUID
+		if e := raw.QueryRowContext(ctx, `INSERT INTO functions_workers(pool,certificate_fingerprint,capabilities) VALUES('build',repeat('9',64),'{}') RETURNING id`).Scan(&worker); e != nil {
+			t.Fatal("seed worker:", e)
+		}
+		if e := raw.QueryRowContext(ctx, `INSERT INTO functions_job_leases(project_id,environment,job_id,worker_id,generation,kind,claim_request_id,lease_token_hash,lease_expires_at,leased_at,state)
+ VALUES($1,'development',$2,$3,1,'build',gen_random_uuid(),repeat('0',64),clock_timestamp()-interval '1 minute',clock_timestamp()-interval '2 minutes','running') RETURNING id`, project, job, worker).Scan(&lease); e != nil {
+			t.Fatal("seed lease:", e)
+		}
+		if _, e := raw.ExecContext(ctx, `UPDATE functions_jobs SET state='running',worker_id=$2,lease_id=$3,generation=1,lease_expires_at=clock_timestamp()-interval '1 minute',attempt_count=1 WHERE id=$1`, job, worker, lease); e != nil {
+			t.Fatal("seed leased job:", e)
+		}
+		lt, e := fp.OpenLease(ctx, lease)
+		if e != nil || lt.JobID != job || lt.WorkerID != worker || lt.ProjectID != project || lt.FunctionID != function || lt.Kind != "build" || lt.LeaseState != "running" || lt.JobState != "running" || lt.Generation != 1 || !lt.Current || !lt.Expired || lt.PastDeadline {
+			t.Fatalf("OpenLease on a live expired lease: %+v %v", lt, e)
+		}
+		if _, e := raw.ExecContext(ctx, `UPDATE functions_jobs SET deadline_at=clock_timestamp()-interval '3 minutes' WHERE id=$1`, job); e != nil {
+			t.Fatal(e)
+		}
+		if lt, e = fp.OpenLease(ctx, lease); e != nil || !lt.PastDeadline {
+			t.Fatal("deadline grace not observed", e)
+		}
+		// Restore the queued build for the B1 checks below.
+		if _, e := raw.ExecContext(ctx, `UPDATE functions_jobs SET state='queued',worker_id=NULL,lease_id=NULL,generation=0,lease_expires_at=NULL,attempt_count=0,deadline_at=(SELECT deadline_at FROM functions_builds WHERE id=$2) WHERE id=$1`, job, build); e != nil {
+			t.Fatal("restore job:", e)
+		}
+	}
 	truth, e := fp.Build(ctx, project, "development", function, build, job)
 	if e != nil || truth.SourceID != source || truth.SourceObjectID != object || truth.RuntimeID != runtimeID || len(truth.Offline) == 0 {
 		t.Fatal("valid build chain not read:", e != nil)
