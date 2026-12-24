@@ -85,7 +85,10 @@ type Observer struct {
 	Load func() (Manifest, error)
 	// Decision bounds each verification (G-b); default 5 s.
 	Decision time.Duration
-	window   map[string][]int64
+	// PassBudget (≤10 s) and VerifyPerPurpose (≤256) bound one pass (R1, R2).
+	PassBudget       time.Duration
+	VerifyPerPurpose int
+	window           map[string][]int64
 }
 
 var hex64 = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -110,7 +113,7 @@ func (o *Observer) valid() bool {
 		m.OwnerID != uuid.Nil && len(m.Projects) > 0 && m.MaxPerMinute >= 1 && m.MaxPerMinute <= 600
 }
 
-// admit is a per-purpose sliding one-minute window.
+// admit is a per-purpose sliding one-minute window over SIGNATURES only.
 func (o *Observer) admit(purpose string, now int64) bool {
 	if o.window == nil {
 		o.window = map[string][]int64{}
@@ -226,44 +229,68 @@ func (o *Observer) peer(ctx context.Context, raw []byte) (json.RawMessage, error
 	return json.RawMessage("true"), nil
 }
 
-// Once processes every pending offer. Each offer is consumed exactly once:
-// signed and published, or refused and audited. Errors never publish.
+// Once processes pending offers within a bounded pass (R1): at most PassBudget
+// of wall time and VerifyPerPurpose verifications per purpose (R2); anything
+// left stays in the spool for the next pass. The manifest is reloaded before
+// EVERY decision, so a withdrawal stops signing at the next offer. Each offer
+// handled is consumed; a failed consumption is an audited error (R3).
 func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
 	offers, err := o.Out.Offers(ctx)
 	if err != nil {
 		return 0, 0, err
 	}
-	manifestOK := true
-	if o.Load != nil {
-		m, e := o.Load()
-		if e != nil {
-			manifestOK = false
-		} else {
-			o.Manifest = m
-		}
-	}
 	timeout := o.Decision
 	if timeout <= 0 || timeout > 5*time.Second {
 		timeout = 5 * time.Second
 	}
+	budget := o.PassBudget
+	if budget <= 0 || budget > 10*time.Second {
+		budget = 10 * time.Second
+	}
+	perPurpose := o.VerifyPerPurpose
+	if perPurpose <= 0 || perPurpose > 256 {
+		perPurpose = 64
+	}
+	passEnd := time.Now().Add(budget)
+	verified := map[string]int{}
 	quiet := map[string]int{} // refusals are summarised per purpose, never one line each
 	for _, f := range offers {
+		if time.Now().After(passEnd) || ctx.Err() != nil {
+			break // left in the spool for the next pass
+		}
+		if verified[f.Purpose] >= perPurpose {
+			continue
+		}
+		verified[f.Purpose]++
 		var record []byte
 		e := ErrRefused
 		reason := "unverified"
+		manifestOK := true
+		if o.Load != nil {
+			m, le := o.Load()
+			if le != nil {
+				manifestOK = false
+			} else {
+				o.Manifest = m
+			}
+		}
 		if !manifestOK {
 			reason = "manifest"
-		} else if !o.admit(f.Purpose, o.Now().Unix()) {
-			reason = "rate"
 		} else {
-			dctx, cancel := context.WithTimeout(ctx, timeout)
+			left := time.Until(passEnd)
+			if left > timeout {
+				left = timeout
+			}
+			dctx, cancel := context.WithTimeout(ctx, left)
 			record, e = o.Decide(dctx, f)
 			cancel()
+			if e == nil && !o.admit(f.Purpose, o.Now().Unix()) {
+				e, reason = ErrRefused, "rate" // only signatures consume the window
+			}
 		}
 		decision := "signed"
 		if e == nil {
-			e = o.Out.Publish(ctx, f.Purpose+"-"+f.Binding+".json", record)
-			if e != nil {
+			if pe := o.Out.Publish(ctx, f.Purpose+"-"+f.Binding+".json", record); pe != nil {
 				decision, reason = "error", "publish"
 			}
 		} else {
@@ -281,7 +308,9 @@ func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
 		if decision == "refused" {
 			quiet[f.Purpose+reason]++
 		}
-		_ = o.Out.Done(ctx, f)
+		if de := o.Out.Done(ctx, f); de != nil && o.Audit != nil {
+			o.Audit("error", f, "done")
+		}
 	}
 	if o.Audit != nil {
 		for k, n := range quiet {

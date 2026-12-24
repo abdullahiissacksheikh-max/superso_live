@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
 	"testing"
@@ -41,14 +42,20 @@ func TestReadOnlyRoleProof(t *testing.T) {
 	exec(`CREATE SEQUENCE s1`)
 	exec(`REVOKE CREATE ON SCHEMA public FROM PUBLIC`)
 	exec(`CREATE ROLE helper NOLOGIN`)
-	roles := map[string]bool{"obs_ok": true, "obs_member": false, "obs_update": false, "obs_column": false, "obs_create": false, "obs_super": false, "obs_seq": false, "obs_notimeout": false, "obs_delete": false}
+	exec(`CREATE TABLE api_keys(id uuid, encrypted_secret text)`)
+	roles := map[string]bool{"obs_ok": true, "obs_member": false, "obs_update": false, "obs_column": false, "obs_create": false, "obs_super": false, "obs_seq": false, "obs_notimeout": false, "obs_delete": false, "obs_rwdefault": false, "obs_extra": false, "obs_extracol": false}
 	for r := range roles {
 		exec(`CREATE ROLE ` + r + ` LOGIN`)
 		exec(`GRANT SELECT ON functions_workers, projects TO ` + r)
 		if r != "obs_notimeout" {
 			exec(`ALTER ROLE ` + r + ` SET statement_timeout='5s'`)
 		}
+		if r != "obs_rwdefault" {
+			exec(`ALTER ROLE ` + r + ` SET default_transaction_read_only=on`)
+		}
 	}
+	exec(`GRANT SELECT ON api_keys TO obs_extra`)
+	exec(`GRANT SELECT(encrypted_secret) ON api_keys TO obs_extracol`)
 	exec(`GRANT helper TO obs_member`)
 	exec(`GRANT UPDATE ON functions_workers TO obs_update`)
 	exec(`GRANT UPDATE(state) ON functions_workers TO obs_column`)
@@ -69,10 +76,10 @@ func TestReadOnlyRoleProof(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		got := CheckReadOnlyRole(ctx, db) == nil
+		err := CheckReadOnlyRole(ctx, db)
 		db.Close()
-		if got != want {
-			t.Fatalf("role %s: read-only proof %v, want %v", r, got, want)
+		if (err == nil) != want {
+			t.Fatalf("role %s: read-only proof error %v, want pass=%v", r, err, want)
 		}
 	}
 }
@@ -140,5 +147,102 @@ func TestRateLimitAndRefusalSummary(t *testing.T) {
 	fx.o.Once(context.Background())
 	if len(lines) > 3 {
 		t.Fatal("refusals flooded the audit log", len(lines))
+	}
+}
+
+// R1: withdrawal between two offers of the same pass refuses the second.
+func TestWithdrawalBetweenOffersOfOnePass(t *testing.T) {
+	fx := newFixture(t)
+	a := fx.peerOffer(fx.peer(), "python-v1")
+	other := fx.peer()
+	other.ID = uuid.New()
+	fx.o.Manifest.Workers = append(fx.o.Manifest.Workers, Worker{ID: other.ID, Pool: other.Pool, CertificateSHA256: other.CertificateFingerprint})
+	b := fx.peerOffer(other, "python-v1")
+	m := fx.o.Manifest
+	calls := 0
+	fx.o.Load = func() (Manifest, error) {
+		calls++
+		if calls > 1 {
+			return Manifest{}, errors.New("withdrawn")
+		}
+		return m, nil
+	}
+	fx.m.offers = []Offer{a, b}
+	if s, r, _ := fx.o.Once(context.Background()); s != 1 || r != 1 || len(fx.m.published) != 1 {
+		t.Fatal("second offer signed after withdrawal", s, r)
+	}
+	if _, ok := fx.m.published["peer-"+b.Binding+".json"]; ok {
+		t.Fatal("withdrawn manifest still signed")
+	}
+}
+
+// R2: refusals do not consume the signature window, and verification work is
+// bounded per purpose per pass (the remainder stays for the next pass).
+func TestRefusalsDoNotStarveSignatures(t *testing.T) {
+	fx := newFixture(t)
+	fx.o.Manifest.MaxPerMinute = 1
+	for i := 0; i < 60; i++ {
+		f := fx.peerOffer(fx.peer(), "python-v1")
+		f.Binding = fmt.Sprintf("%02x", i) + f.Binding[2:]
+		fx.m.offers = append(fx.m.offers, f)
+	}
+	good := fx.peerOffer(fx.peer(), "python-v1")
+	fx.m.offers = append(fx.m.offers, good)
+	if s, _, _ := fx.o.Once(context.Background()); s != 1 {
+		t.Fatal("valid offer starved by refusals", s)
+	}
+	fx2 := newFixture(t)
+	fx2.o.VerifyPerPurpose = 2
+	for i := 0; i < 5; i++ {
+		f := fx2.peerOffer(fx2.peer(), "python-v1")
+		f.Binding = fmt.Sprintf("%02x", i) + f.Binding[2:]
+		fx2.m.offers = append(fx2.m.offers, f)
+	}
+	fx2.o.Once(context.Background())
+	if fx2.m.done != 2 {
+		t.Fatal("verification not bounded per purpose", fx2.m.done)
+	}
+}
+
+type failingDone struct{ memory }
+
+func (f *failingDone) Done(context.Context, Offer) error { return errors.New("unlink denied") }
+
+// R3: a failed consumption is an audited error, never silent.
+func TestFailedDoneIsAudited(t *testing.T) {
+	fx := newFixture(t)
+	out := &failingDone{memory{published: map[string][]byte{}}}
+	out.offers = []Offer{fx.peerOffer(fx.peer(), "python-v1")}
+	fx.o.Out = out
+	var lines []string
+	fx.o.Audit = func(d string, o Offer, r string) { lines = append(lines, d+":"+r) }
+	fx.o.Once(context.Background())
+	found := false
+	for _, l := range lines {
+		if l == "error:done" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("failed Done not audited", lines)
+	}
+}
+
+// R1: the pass is time-bounded; with hung facts later offers stay pending.
+func TestPassBudgetLeavesRemainder(t *testing.T) {
+	fx := newFixture(t)
+	fx.o.Facts = &slowFacts{facts{qualified: true, owner: fx.o.Manifest.OwnerID}}
+	fx.o.PassBudget = 300 * time.Millisecond
+	fx.o.Decision = 200 * time.Millisecond
+	for i := 0; i < 10; i++ {
+		p := fx.peer()
+		p.ID = uuid.New()
+		fx.o.Manifest.Workers = append(fx.o.Manifest.Workers, Worker{ID: p.ID, Pool: p.Pool, CertificateSHA256: p.CertificateFingerprint})
+		fx.m.offers = append(fx.m.offers, fx.peerOffer(p, "python-v1"))
+	}
+	start := time.Now()
+	fx.o.Once(context.Background())
+	if time.Since(start) > time.Second || fx.m.done >= 10 {
+		t.Fatal("pass not bounded", time.Since(start), fx.m.done)
 	}
 }
