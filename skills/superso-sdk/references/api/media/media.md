@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/src/media/media.d.ts:41`.
+Evidence: `dist/src/media/media.d.ts:45`.
 
 ```ts
 export declare class MediaModule implements SdkModule  {
@@ -30,6 +30,10 @@ export declare class MediaModule implements SdkModule  {
   readonly subscribers: SubscribersModule;
   readonly websocket: WebSocketModule;
   readonly events: EventsModule;
+  readonly e2ee: E2EEModule;
+  readonly rtmp: RtmpModule;
+  readonly ai: MediaAIModule;
+  readonly sip: SipModule;
   constructor(client: HttpClient);
   onParticipantJoined(sessionId: string, handler: MediaEventHandler<'participant_joined'>): MediaUnsubscribe;
   onParticipantLeft(sessionId: string, handler: MediaEventHandler<'participant_left'>): MediaUnsubscribe;

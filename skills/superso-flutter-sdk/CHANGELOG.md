@@ -1,6 +1,13 @@
 # Skill changelog
 
 
+## 0.8.0 revision 1 — 2026-12-24
+
+- Synchronized to the exact published `superso_flutter_sdk` 0.8.0 (archive SHA-256 `9bdb3f09…a81f3`, 94 files). Regenerated inventories, API/HTTP catalogs, route adapters (including generic `invoke<T>`/`getResult<T>`), coverage report and 105 media room events; see [0.8.0 verification](evaluations/verification-0.8.0.md).
+- Added availability statements: Auth, Database, Realtime and Storage accepted against superso.live; **Functions and Media are NOT available on superso.live** (mandatory policy rule 11). Added [functions](references/functions.md), [management library](references/management.md) and [0.8.0 migration](references/migration-0.8.0.md); storage covers `putPart`/`complete`/`abort`/`createToken`.
+- Fixed two portability defects: the pinned example, acceptance-fixture and inventory-tool `pubspec.lock` files are now tracked (verify.sh uses `--enforce-lockfile`; the fresh-acceptance link resolves) and the VERSION checksum is recomputed over tracked files.
+- Tests updated to published 0.8.0 behaviour: comma-joined upload tags, pre-cancelled requests not sent, 105 media event names. Previous 0.7.0 revisions and archives are unchanged.
+
 ## 0.7.0 revision 3 — 2026-12-09 (mandatory integration policy)
 
 - Added [MANDATORY_INTEGRATION_POLICY.md](MANDATORY_INTEGRATION_POLICY.md) at the skill root (mandatory rules: Superso is the mandatory backend, official SDK only, no separate backend or other provider, no custom HTTP when an SDK method exists, never invent APIs, respect the authorization model, stop and file a gap report for missing capabilities, never expose trusted/privileged keys; named non-violations; decision checklist; gap-report template). Reading it is the mandatory first step in `SKILL.md` and is referenced from the frontmatter description and `references/INDEX.md`. Conflict check: no conflicting guidance found (the SDK's own `file.download` CDN GET is named as a non-violation); no raw-HTTP or alternative-provider guidance existed in this skill. SDK version and package unchanged.

@@ -2,6 +2,24 @@
 
 [Module index](index.md). Signatures retain Dart nullability, defaults, and source spelling. Class bodies below list explicitly declared public members. The extends/implements clauses point to inherited contracts.
 
+## MediaAIJobEvents
+
+Class from `lib/src/media/media_events.dart:482`.
+
+```dart
+abstract final class MediaAIJobEvents {
+  static const String jobRequested = 'ai.job_requested'
+  static const String jobCancelled = 'ai.job_cancelled'
+  static const String jobCompleted = 'ai.job_completed'
+  static const String jobFailed = 'ai.job_failed'
+}
+```
+
+- `jobRequested` field at line 484
+- `jobCancelled` field at line 486
+- `jobCompleted` field at line 488
+- `jobFailed` field at line 490
+
 ## MediaAttendanceEvents
 
 Class from `lib/src/media/media_events.dart:250`.
@@ -16,19 +34,71 @@ abstract final class MediaAttendanceEvents {
 - `joined` field at line 252
 - `left` field at line 255
 
+## MediaCallEvents
+
+Class from `lib/src/media/media_events.dart:314`.
+
+```dart
+abstract final class MediaCallEvents {
+  static const String invited = 'call.invited'
+  static const String accepted = 'call.accepted'
+  static const String declined = 'call.declined'
+  static const String missed = 'call.missed'
+  static const String cancelled = 'call.cancelled'
+}
+```
+
+- `invited` field at line 316
+- `accepted` field at line 319
+- `declined` field at line 322
+- `missed` field at line 325
+- `cancelled` field at line 328
+
+## MediaE2EEEvents
+
+Class from `lib/src/media/media_events.dart:466`.
+
+```dart
+abstract final class MediaE2EEEvents {
+  static const String keyAnnounced = 'e2ee.key_announced'
+  static const String epochChanged = 'e2ee.epoch_changed'
+}
+```
+
+- `keyAnnounced` field at line 468
+- `epochChanged` field at line 470
+
 ## MediaEvents
 
-Class from `lib/src/media/media_events.dart:271`.
+Class from `lib/src/media/media_events.dart:332`.
 
 ```dart
 abstract final class MediaEvents {
-  static const Set<String> all = <String>{ MediaSessionEvents.started, MediaSessionEvents.updated, MediaSessionEvents.ended, MediaSessionEvents.archived, MediaSessionEvents.roomEmpty, MediaSessionEvents.hostLeft, MediaSessionEvents.hostReturned, MediaParticipantEvents.joined, MediaParticipantEvents.left, MediaParticipantEvents.reconnected, MediaParticipantEvents.kicked, MediaParticipantEvents.banned, MediaParticipantEvents.mediaStateChanged, MediaParticipantEvents.speakingChanged, MediaParticipantEvents.stateChanged, MediaParticipantEvents.roleChanged, MediaParticipantEvents.promoted, MediaParticipantEvents.demoted, MediaParticipantEvents.muted, MediaParticipantEvents.unmuted, MediaParticipantEvents.forceMuted, MediaParticipantEvents.forceMuteCleared, MediaParticipantEvents.videoHidden, MediaParticipantEvents.videoVisible, MediaParticipantEvents.pinned, MediaParticipantEvents.unpinned, MediaParticipantEvents.spotlighted, MediaParticipantEvents.unspotlighted, MediaStageEvents.requested, MediaStageEvents.cancelled, MediaStageEvents.approved, MediaStageEvents.rejected, MediaStageEvents.invited, MediaStageEvents.inviteAccepted, MediaStageEvents.inviteDeclined, MediaStageEvents.removed, MediaPermissionEvents.cameraRequested, MediaPermissionEvents.microphoneRequested, MediaPermissionEvents.screenRequested, MediaPermissionEvents.cameraGranted, MediaPermissionEvents.cameraRevoked, MediaPermissionEvents.cameraRejected, MediaPermissionEvents.microphoneGranted, MediaPermissionEvents.microphoneRevoked, MediaPermissionEvents.microphoneRejected, MediaPermissionEvents.screenGranted, MediaPermissionEvents.screenRevoked, MediaPermissionEvents.screenRejected, MediaPermissionEvents.screenShareStarted, MediaPermissionEvents.screenShareStopped, MediaVoiceEvents.roomStarted, MediaVoiceEvents.roomUpdated, MediaVoiceEvents.participantJoined, MediaVoiceEvents.handRaised, MediaVoiceEvents.handLowered, MediaVoiceEvents.speakerPromoted, MediaVoiceEvents.speakerRemoved, MediaVoiceEvents.muted, MediaVoiceEvents.unmuted, MediaVoiceEvents.hostChanged, MediaVoiceEvents.moderatorAdded, MediaVoiceEvents.moderatorRemoved, MediaRoomEvents.breakoutCreated, MediaRoomEvents.breakoutUpdated, MediaRoomEvents.breakoutClosed, MediaRoomEvents.breakoutDeleted, MediaRoomEvents.breakoutParticipantJoined, MediaRoomEvents.breakoutParticipantLeft, MediaRoomEvents.waitingJoined, MediaRoomEvents.waitingAdmitted, MediaRoomEvents.waitingRejected, MediaRoomEvents.waitingBanned, MediaAttendanceEvents.joined, MediaAttendanceEvents.left, MediaSpeakerQueueEvents.updated, MediaSpeakerQueueEvents.promoted, MediaSpeakerQueueEvents.done, }
+  static const Set<String> all = <String>{ MediaSessionEvents.started, MediaSessionEvents.updated, MediaSessionEvents.ended, MediaSessionEvents.archived, MediaSessionEvents.roomEmpty, MediaSessionEvents.hostLeft, MediaSessionEvents.hostReturned, MediaParticipantEvents.joined, MediaParticipantEvents.left, MediaParticipantEvents.reconnected, MediaParticipantEvents.kicked, MediaParticipantEvents.banned, MediaParticipantEvents.mediaStateChanged, MediaParticipantEvents.speakingChanged, MediaParticipantEvents.stateChanged, MediaParticipantEvents.roleChanged, MediaParticipantEvents.promoted, MediaParticipantEvents.demoted, MediaParticipantEvents.muted, MediaParticipantEvents.unmuted, MediaParticipantEvents.forceMuted, MediaParticipantEvents.forceMuteCleared, MediaParticipantEvents.videoHidden, MediaParticipantEvents.videoVisible, MediaParticipantEvents.pinned, MediaParticipantEvents.unpinned, MediaParticipantEvents.spotlighted, MediaParticipantEvents.unspotlighted, MediaStageEvents.requested, MediaStageEvents.cancelled, MediaStageEvents.approved, MediaStageEvents.rejected, MediaStageEvents.invited, MediaStageEvents.inviteAccepted, MediaStageEvents.inviteDeclined, MediaStageEvents.removed, MediaPermissionEvents.cameraRequested, MediaPermissionEvents.microphoneRequested, MediaPermissionEvents.screenRequested, MediaPermissionEvents.cameraGranted, MediaPermissionEvents.cameraRevoked, MediaPermissionEvents.cameraRejected, MediaPermissionEvents.microphoneGranted, MediaPermissionEvents.microphoneRevoked, MediaPermissionEvents.microphoneRejected, MediaPermissionEvents.screenGranted, MediaPermissionEvents.screenRevoked, MediaPermissionEvents.screenRejected, MediaPermissionEvents.screenShareStarted, MediaPermissionEvents.screenShareStopped, MediaVoiceEvents.roomStarted, MediaVoiceEvents.roomUpdated, MediaVoiceEvents.participantJoined, MediaVoiceEvents.handRaised, MediaVoiceEvents.handLowered, MediaVoiceEvents.speakerPromoted, MediaVoiceEvents.speakerRemoved, MediaVoiceEvents.muted, MediaVoiceEvents.unmuted, MediaVoiceEvents.hostChanged, MediaVoiceEvents.moderatorAdded, MediaVoiceEvents.moderatorRemoved, MediaRoomEvents.breakoutCreated, MediaRoomEvents.breakoutUpdated, MediaRoomEvents.breakoutClosed, MediaRoomEvents.breakoutDeleted, MediaRoomEvents.breakoutParticipantJoined, MediaRoomEvents.breakoutParticipantLeft, MediaRoomEvents.waitingJoined, MediaRoomEvents.waitingAdmitted, MediaRoomEvents.waitingRejected, MediaRoomEvents.waitingBanned, MediaAttendanceEvents.joined, MediaAttendanceEvents.left, MediaSpeakerQueueEvents.updated, MediaSpeakerQueueEvents.promoted, MediaSpeakerQueueEvents.done, // F05 opt-in succession MediaSuccessionEvents.offered, MediaSuccessionEvents.accepted, MediaSuccessionEvents.declined, // F06 calling lifecycle MediaCallEvents.invited, MediaCallEvents.accepted, MediaCallEvents.declined, MediaCallEvents.missed, MediaCallEvents.cancelled, // F09 recording consent and processing jobs MediaRecordingEvents.consentRequested, MediaRecordingEvents.consentUpdated, MediaRecordingEvents.started, MediaRecordingEvents.stopped, MediaJobEvents.created, MediaJobEvents.stateChanged, MediaJobEvents.done, MediaJobEvents.failed, // F10 viewer leases MediaViewerEvents.leaseExpiring, // F12 E2EE key exchange MediaE2EEEvents.keyAnnounced, MediaE2EEEvents.epochChanged, // F12 RTMP ingest MediaRtmpEvents.sourceLive, MediaRtmpEvents.sourceEnded, // F12 AI pipeline MediaAIJobEvents.jobRequested, MediaAIJobEvents.jobCancelled, MediaAIJobEvents.jobCompleted, MediaAIJobEvents.jobFailed, // F12 SIP telephony MediaSipEvents.legDialing, MediaSipEvents.legConnected, MediaSipEvents.legEnded, }
   static const Set<String> permissionDecisions = <String>{ MediaPermissionEvents.cameraGranted, MediaPermissionEvents.cameraRevoked, MediaPermissionEvents.cameraRejected, MediaPermissionEvents.microphoneGranted, MediaPermissionEvents.microphoneRevoked, MediaPermissionEvents.microphoneRejected, MediaPermissionEvents.screenGranted, MediaPermissionEvents.screenRevoked, MediaPermissionEvents.screenRejected, }
 }
 ```
 
-- `all` field at line 273
-- `permissionDecisions` field at line 355
+- `all` field at line 334
+- `permissionDecisions` field at line 452
+
+## MediaJobEvents
+
+Class from `lib/src/media/media_events.dart:296`.
+
+```dart
+abstract final class MediaJobEvents {
+  static const String created = 'job.created'
+  static const String stateChanged = 'job.state_changed'
+  static const String done = 'job.done'
+  static const String failed = 'job.failed'
+}
+```
+
+- `created` field at line 298
+- `stateChanged` field at line 300
+- `done` field at line 302
+- `failed` field at line 304
 
 ## MediaParticipantEvents
 
@@ -120,6 +190,24 @@ abstract final class MediaPermissionEvents {
 - `screenShareStarted` field at line 171
 - `screenShareStopped` field at line 174
 
+## MediaRecordingEvents
+
+Class from `lib/src/media/media_events.dart:283`.
+
+```dart
+abstract final class MediaRecordingEvents {
+  static const String consentRequested = 'recording.consent_requested'
+  static const String consentUpdated = 'recording.consent_updated'
+  static const String started = 'recording.started'
+  static const String stopped = 'recording.stopped'
+}
+```
+
+- `consentRequested` field at line 285
+- `consentUpdated` field at line 287
+- `started` field at line 290
+- `stopped` field at line 292
+
 ## MediaRoomEvents
 
 Class from `lib/src/media/media_events.dart:217`.
@@ -150,6 +238,20 @@ abstract final class MediaRoomEvents {
 - `waitingRejected` field at line 243
 - `waitingBanned` field at line 246
 
+## MediaRtmpEvents
+
+Class from `lib/src/media/media_events.dart:474`.
+
+```dart
+abstract final class MediaRtmpEvents {
+  static const String sourceLive = 'rtmp.source_live'
+  static const String sourceEnded = 'rtmp.source_ended'
+}
+```
+
+- `sourceLive` field at line 476
+- `sourceEnded` field at line 478
+
 ## MediaSessionEvents
 
 Class from `lib/src/media/media_events.dart:15`.
@@ -173,6 +275,22 @@ abstract final class MediaSessionEvents {
 - `roomEmpty` field at line 29
 - `hostLeft` field at line 32
 - `hostReturned` field at line 35
+
+## MediaSipEvents
+
+Class from `lib/src/media/media_events.dart:494`.
+
+```dart
+abstract final class MediaSipEvents {
+  static const String legDialing = 'sip.leg_dialing'
+  static const String legConnected = 'sip.leg_connected'
+  static const String legEnded = 'sip.leg_ended'
+}
+```
+
+- `legDialing` field at line 496
+- `legConnected` field at line 498
+- `legEnded` field at line 500
 
 ## MediaSpeakerQueueEvents
 
@@ -215,6 +333,34 @@ abstract final class MediaStageEvents {
 - `inviteAccepted` field at line 123
 - `inviteDeclined` field at line 126
 - `removed` field at line 129
+
+## MediaSuccessionEvents
+
+Class from `lib/src/media/media_events.dart:271`.
+
+```dart
+abstract final class MediaSuccessionEvents {
+  static const String offered = 'succession.offered'
+  static const String accepted = 'succession.accepted'
+  static const String declined = 'succession.declined'
+}
+```
+
+- `offered` field at line 273
+- `accepted` field at line 276
+- `declined` field at line 279
+
+## MediaViewerEvents
+
+Class from `lib/src/media/media_events.dart:308`.
+
+```dart
+abstract final class MediaViewerEvents {
+  static const String leaseExpiring = 'viewer.lease_expiring'
+}
+```
+
+- `leaseExpiring` field at line 310
 
 ## MediaVoiceEvents
 

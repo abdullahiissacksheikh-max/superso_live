@@ -1,42 +1,42 @@
 {
   "skillId": "superso-sdk",
   "sdkPackage": "supersosdk",
-  "sdkVersion": "0.7.0",
-  "skillRevision": 3,
-  "date": "2026-12-09",
+  "sdkVersion": "0.8.0",
+  "skillRevision": 1,
+  "date": "2026-12-24",
   "status": "verified",
   "coverageInventoryVersion": 1,
   "coverageInventory": "inventories/coverage-manifest.json",
   "sourcePackage": {
     "package": "supersosdk",
-    "version": "0.7.0",
-    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.7.0",
-    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.7.0.tgz",
-    "archiveSha256": "e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e",
-    "archiveBytes": 366391,
-    "registryIntegrity": "sha512-IZDml1JFwzsT4sxSX74nbGL4ID+6x7KWEd/Ht0rPDBX5NE7Lr9JQGMdb70pdeshGqUkiqoeQptfVATo+C1Wgcg==",
+    "version": "0.8.0",
+    "metadataUrl": "https://registry.npmjs.org/supersosdk/0.8.0",
+    "archiveUrl": "https://registry.npmjs.org/supersosdk/-/supersosdk-0.8.0.tgz",
+    "archiveSha256": "14d76620affbbdcfd5c8352b3634d6a5a11d232d7b7d43ad286c29c947208e9d",
+    "archiveBytes": 418895,
+    "registryIntegrity": "sha512-swYUij7FuALSDvLyrrtSAViAfNCuHyvqEkoZpiza4tjKbuTRkZdyzfyKpdA3RyhmD3vsJR0tYDHEJAq6t+vQtw==",
     "verifiedRegistryDigest": true,
-    "publishedGitHead": "395ee80",
+    "publishedGitHead": "9f61733",
     "repository": {
       "url": "git+https://github.com/abdullahiissacksheikh-max/superso_sdk.git",
       "type": "git"
     },
     "canonicalSourceComparison": {
-      "scope": "dist/**/*.d.ts",
-      "publishedFiles": 178,
-      "exactMatches": 178,
+      "scope": "all 773 package files",
+      "publishedFiles": 773,
+      "exactMatches": 773,
       "different": [],
       "missingLocally": [],
-      "basis": "bytes compared against canonical supersosdk/dist on 2026-12-09 (diff -rq of dist trees: 0 differences), no SDK source modified"
+      "basis": "diff -r of the registry tarball contents against a local npm pack of canonical supersosdk at be6c66f on 2026-12-24: 0 differences; no SDK source modified"
     }
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "eb8623d8b9c4312ecffba00b65cf7755f590db805bfe850819822903aea9c047",
+    "value": "bb1c429e7e266df9afb2d8b72607d76e0220d6172883c14613d86a0accb41540",
     "scope": "Sorted UTF-8 lines: <file sha256>  <relative POSIX path>\\n for every skill file except VERSION.json",
-    "files": 267
+    "files": 279
   },
   "releaseStatus": "verified",
-  "verificationDate": "2026-12-09",
-  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, strict-typed recipes, offline mocks (22/22); independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revisions 2 and 3 re-review pending (revision 3 adds the mandatory integration policy); no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
+  "verificationDate": "2026-12-24",
+  "verificationScope": "Exact published 0.8.0 artifact (773 files, SHA-1 equal to registry shasum), full static inventories regenerated, strict-typed recipes and examples, offline mocks 22/22 (media REST 142 dispatches); Functions and Media are not available on superso.live (mocks verify dispatch only); production acceptance run 20261224t183435z-12c34c (JS 35/0/1) on the candidate whose registry tarball content is identical; independent review of this revision pending; no live provider/device or Functions/Media live verification"
 }

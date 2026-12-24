@@ -1,5 +1,5 @@
 {
-  "package": "supersosdk@0.7.0",
+  "package": "supersosdk@0.8.0",
   "realtime": {
     "channel": "media.<sessionId>",
     "wire": {
@@ -1044,6 +1044,342 @@
         ],
         "declaration": "dist/src/media/events.d.ts:207",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
+      },
+      {
+        "name": "succession.offered",
+        "payload": "MediaEventBase & { offered_participant_id: string; }",
+        "helpers": [
+          {
+            "method": "onSuccessionOffered",
+            "source": "dist/src/media/events.js:514"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:214",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "succession.accepted",
+        "payload": "ParticipantEventPayload & { new_host_participant_id: string; }",
+        "helpers": [
+          {
+            "method": "onSuccessionAccepted",
+            "source": "dist/src/media/events.js:518"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:218",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "succession.declined",
+        "payload": "ParticipantEventPayload",
+        "helpers": [
+          {
+            "method": "onSuccessionDeclined",
+            "source": "dist/src/media/events.js:522"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:222",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "recording.consent_requested",
+        "payload": "MediaEventBase & { participant_id: string; }",
+        "helpers": [
+          {
+            "method": "onConsentRequested",
+            "source": "dist/src/media/events.js:548"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:224",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "recording.consent_updated",
+        "payload": "MediaEventBase & { participant_id: string | null; consent_state: 'pending' | 'granted' | 'denied' | 'withdrawn'; scope: string[]; }",
+        "helpers": [
+          {
+            "method": "onConsentUpdated",
+            "source": "dist/src/media/events.js:552"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:228",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "recording.started",
+        "payload": "MediaEventBase & { breakout_room_id?: string; }",
+        "helpers": [
+          {
+            "method": "onRecordingStarted",
+            "source": "dist/src/media/events.js:556"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:234",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "recording.stopped",
+        "payload": "MediaEventBase & { breakout_room_id?: string; }",
+        "helpers": [
+          {
+            "method": "onRecordingStopped",
+            "source": "dist/src/media/events.js:560"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:238",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "job.created",
+        "payload": "MediaEventBase & { job_id: string; job_type: string; }",
+        "helpers": [
+          {
+            "method": "onJobCreated",
+            "source": "dist/src/media/events.js:564"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:242",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "job.state_changed",
+        "payload": "MediaEventBase & { job_id: string; job_type: string; state: 'pending' | 'claimed' | 'running' | 'done' | 'failed' | 'cancelled'; progress_pct: number | null; }",
+        "helpers": [
+          {
+            "method": "onJobStateChanged",
+            "source": "dist/src/media/events.js:568"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:247",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "job.done",
+        "payload": "MediaEventBase & { job_id: string; job_type: string; result_ref: Record<string, unknown> | null; }",
+        "helpers": [
+          {
+            "method": "onJobDone",
+            "source": "dist/src/media/events.js:572"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:254",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "job.failed",
+        "payload": "MediaEventBase & { job_id: string; job_type: string; error_message: string | null; retry_count: number; }",
+        "helpers": [
+          {
+            "method": "onJobFailed",
+            "source": "dist/src/media/events.js:576"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:260",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "viewer.lease_expiring",
+        "payload": "MediaEventBase & { lease_token: string; expires_at: string; }",
+        "helpers": [
+          {
+            "method": "onViewerLeaseExpiring",
+            "source": "dist/src/media/events.js:581"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:267",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "e2ee.key_announced",
+        "payload": "MediaEventBase & { participant_id: string; epoch: number; algorithm: string; }",
+        "helpers": [
+          {
+            "method": "onE2EEKeyAnnounced",
+            "source": "dist/src/media/events.js:586"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:272",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "e2ee.epoch_changed",
+        "payload": "MediaEventBase & { participant_id: string; epoch: number; algorithm: string; }",
+        "helpers": [
+          {
+            "method": "onE2EEEpochChanged",
+            "source": "dist/src/media/events.js:590"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:278",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "rtmp.source_live",
+        "payload": "MediaEventBase & { rtmp_source_id: string; name: string; state?: import('./responses.js').RtmpState; }",
+        "helpers": [
+          {
+            "method": "onRtmpSourceLive",
+            "source": "dist/src/media/events.js:595"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:284",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "rtmp.source_ended",
+        "payload": "MediaEventBase & { rtmp_source_id: string; name: string; state?: import('./responses.js').RtmpState; }",
+        "helpers": [
+          {
+            "method": "onRtmpSourceEnded",
+            "source": "dist/src/media/events.js:599"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:290",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "ai.job_requested",
+        "payload": "MediaEventBase & { ai_job_id: string; purpose: string; }",
+        "helpers": [
+          {
+            "method": "onAIJobRequested",
+            "source": "dist/src/media/events.js:604"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:296",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "ai.job_cancelled",
+        "payload": "MediaEventBase & { ai_job_id: string; }",
+        "helpers": [
+          {
+            "method": "onAIJobCancelled",
+            "source": "dist/src/media/events.js:608"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:301",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "ai.job_completed",
+        "payload": "MediaEventBase & { ai_job_id: string; purpose: string; }",
+        "helpers": [
+          {
+            "method": "onAIJobCompleted",
+            "source": "dist/src/media/events.js:612"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:305",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "ai.job_failed",
+        "payload": "MediaEventBase & { ai_job_id: string; error_message?: string; }",
+        "helpers": [
+          {
+            "method": "onAIJobFailed",
+            "source": "dist/src/media/events.js:616"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:310",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "sip.leg_dialing",
+        "payload": "MediaEventBase & { sip_leg_id: string; direction: string; phone_number: string; }",
+        "helpers": [
+          {
+            "method": "onSipLegDialing",
+            "source": "dist/src/media/events.js:621"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:315",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "sip.leg_connected",
+        "payload": "MediaEventBase & { sip_leg_id: string; state?: import('./responses.js').SipLegState; }",
+        "helpers": [
+          {
+            "method": "onSipLegConnected",
+            "source": "dist/src/media/events.js:625"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:321",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "sip.leg_ended",
+        "payload": "MediaEventBase & { sip_leg_id: string; state?: import('./responses.js').SipLegState; }",
+        "helpers": [
+          {
+            "method": "onSipLegEnded",
+            "source": "dist/src/media/events.js:629"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:326",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "call.invited",
+        "payload": "MediaEventBase & { invite_id: string; invitee_id: string; deadline: string; }",
+        "helpers": [
+          {
+            "method": "onCallInvited",
+            "source": "dist/src/media/events.js:527"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:331",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "call.accepted",
+        "payload": "MediaEventBase & { invite_id: string; invitee_id: string; participant_id: string; }",
+        "helpers": [
+          {
+            "method": "onCallAccepted",
+            "source": "dist/src/media/events.js:531"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:337",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "call.declined",
+        "payload": "MediaEventBase & { invite_id: string; invitee_id: string; participant_id: string; }",
+        "helpers": [
+          {
+            "method": "onCallDeclined",
+            "source": "dist/src/media/events.js:535"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:343",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "call.missed",
+        "payload": "MediaEventBase & { invite_id: string; invitee_id: string; }",
+        "helpers": [
+          {
+            "method": "onCallMissed",
+            "source": "dist/src/media/events.js:539"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:349",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
+      },
+      {
+        "name": "call.cancelled",
+        "payload": "MediaEventBase",
+        "helpers": [
+          {
+            "method": "onCallCancelled",
+            "source": "dist/src/media/events.js:543"
+          }
+        ],
+        "declaration": "dist/src/media/events.d.ts:354",
+        "verification": "published 0.8.0 payload declaration and matching runtime event constant (helpers listed where the published runtime routes them); Media is not available on superso.live"
       }
     ]
   },
@@ -1389,5 +1725,5 @@
       }
     ]
   },
-  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.7.0 (0.6.0→0.7.0 changes only notification sources; realtime, media and storage event sources are byte-identical to 0.6.0; reconciled runtime/declaration mock checks repeated for 0.7.0). Earlier basis: Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4→0.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3→0.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
+  "verificationBasis": "Event names, frames and dispatch are unchanged in published 0.7.0 (0.6.0\u21920.7.0 changes only notification sources; realtime, media and storage event sources are byte-identical to 0.6.0; reconciled runtime/declaration mock checks repeated for 0.7.0). Earlier basis: Event names, frames and dispatch are unchanged in published 0.6.0 (0.5.4\u21920.6.0 changes auth, config, error mapping, notification inbox/queue/logs, and the AI/notification/payment/storage error wrappers; realtime, media and storage event sources are byte-identical to 0.5.4); reconciled runtime/declaration mock checks repeated for 0.6.0. Earlier basis: Event names, frames and dispatch are unchanged in published 0.5.4 (0.5.3\u21920.5.4 changes only payment sources, README, CHANGELOG and package.json; realtime, media and storage event sources are byte-identical to 0.5.3, where realtime/client.js and storage/realtime.js replaced encodeURIComponent with encodeSegment for the presence channel path and socket api_key query); reconciled runtime/declaration mock checks repeated for 0.5.4."
 }

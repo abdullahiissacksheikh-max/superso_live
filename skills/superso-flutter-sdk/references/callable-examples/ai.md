@@ -10,7 +10,7 @@ AIError(message, status: status, code: code, details: details);
 
 ## AIModelError.AIModelError
 
-Published `lib/src/ai/ai_module.dart:316`; [AIModelError.AIModelError declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:315`; [AIModelError.AIModelError declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 AIModelError(message, status, details);
@@ -18,7 +18,7 @@ AIModelError(message, status, details);
 
 ## AIModelsModule.AIModelsModule
 
-Published `lib/src/ai/ai_module.dart:448`; [AIModelsModule.AIModelsModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:447`; [AIModelsModule.AIModelsModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 AIModelsModule(_providers);
@@ -26,7 +26,7 @@ AIModelsModule(_providers);
 
 ## AIModelsModule.list
 
-Published `lib/src/ai/ai_module.dart:453`; [AIModelsModule.list declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:452`; [AIModelsModule.list declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list();
@@ -34,7 +34,7 @@ receiver.list();
 
 ## AIModelsModule.byProvider
 
-Published `lib/src/ai/ai_module.dart:461`; [AIModelsModule.byProvider declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:460`; [AIModelsModule.byProvider declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.byProvider(provider);
@@ -42,7 +42,7 @@ receiver.byProvider(provider);
 
 ## AIModule.AIModule
 
-Published `lib/src/ai/ai_module.dart:557`; [AIModule.AIModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:556`; [AIModule.AIModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 AIModule(client);
@@ -50,7 +50,7 @@ AIModule(client);
 
 ## AIModule.chat
 
-Published `lib/src/ai/ai_module.dart:578`; [AIModule.chat declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:577`; [AIModule.chat declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.chat(messages: messages, provider: provider, model: model, temperature: temperature, maxTokens: maxTokens, stream: stream, userId: userId);
@@ -58,7 +58,7 @@ receiver.chat(messages: messages, provider: provider, model: model, temperature:
 
 ## AIModule.complete
 
-Published `lib/src/ai/ai_module.dart:613`; [AIModule.complete declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:612`; [AIModule.complete declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.complete(prompt, provider: provider, model: model, temperature: temperature, maxTokens: maxTokens, userId: userId);
@@ -66,7 +66,7 @@ receiver.complete(prompt, provider: provider, model: model, temperature: tempera
 
 ## AIModule.session
 
-Published `lib/src/ai/ai_module.dart:633`; [AIModule.session declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:632`; [AIModule.session declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.session(systemPrompt: systemPrompt, provider: provider, model: model);
@@ -114,7 +114,7 @@ receiver.fromWire(value);
 
 ## AIProvidersModule.AIProvidersModule
 
-Published `lib/src/ai/ai_module.dart:370`; [AIProvidersModule.AIProvidersModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:369`; [AIProvidersModule.AIProvidersModule declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 AIProvidersModule();
@@ -122,7 +122,7 @@ AIProvidersModule();
 
 ## AIProvidersModule.list
 
-Published `lib/src/ai/ai_module.dart:416`; [AIProvidersModule.list declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:415`; [AIProvidersModule.list declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list();
@@ -130,7 +130,7 @@ receiver.list();
 
 ## AIProvidersModule.get
 
-Published `lib/src/ai/ai_module.dart:421`; [AIProvidersModule.get declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:420`; [AIProvidersModule.get declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(provider);
@@ -138,7 +138,7 @@ receiver.get(provider);
 
 ## AIProvidersModule.supports
 
-Published `lib/src/ai/ai_module.dart:433`; [AIProvidersModule.supports declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:432`; [AIProvidersModule.supports declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.supports(provider);
@@ -146,7 +146,7 @@ receiver.supports(provider);
 
 ## AIProvidersModule.exists
 
-Published `lib/src/ai/ai_module.dart:437`; [AIProvidersModule.exists declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:436`; [AIProvidersModule.exists declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.exists(provider);
@@ -250,7 +250,7 @@ Choice(index: index, message: message, finishReason: finishReason);
 
 ## ConversationSession.ConversationSession
 
-Published `lib/src/ai/ai_module.dart:479`; [ConversationSession.ConversationSession declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:478`; [ConversationSession.ConversationSession declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 ConversationSession(_send, systemPrompt: systemPrompt, provider: provider, model: model);
@@ -258,7 +258,7 @@ ConversationSession(_send, systemPrompt: systemPrompt, provider: provider, model
 
 ## ConversationSession.send
 
-Published `lib/src/ai/ai_module.dart:508`; [ConversationSession.send declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:507`; [ConversationSession.send declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.send(content, provider: provider, model: model, temperature: temperature, maxTokens: maxTokens);
@@ -266,7 +266,7 @@ receiver.send(content, provider: provider, model: model, temperature: temperatur
 
 ## ConversationSession.history
 
-Published `lib/src/ai/ai_module.dart:530`; [ConversationSession.history declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:529`; [ConversationSession.history declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.history();
@@ -274,7 +274,7 @@ receiver.history();
 
 ## ConversationSession.clear
 
-Published `lib/src/ai/ai_module.dart:533`; [ConversationSession.clear declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:532`; [ConversationSession.clear declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.clear();
@@ -282,7 +282,7 @@ receiver.clear();
 
 ## ConversationSession.reset
 
-Published `lib/src/ai/ai_module.dart:537`; [ConversationSession.reset declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:536`; [ConversationSession.reset declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.reset();
@@ -322,7 +322,7 @@ receiver.toString();
 
 ## withAIErrors
 
-Published `lib/src/ai/ai_module.dart:327`; [withAIErrors declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/ai/ai_module.dart:326`; [withAIErrors declaration](../api/ai/ai_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 withAIErrors(operation);

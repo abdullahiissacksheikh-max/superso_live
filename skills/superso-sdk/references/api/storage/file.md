@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/src/storage/file.d.ts:21`.
+Evidence: `dist/src/storage/file.d.ts:22`.
 
 ```ts
 export declare class FileModule implements IFileModule  {
@@ -15,5 +15,6 @@ export declare class FileModule implements IFileModule  {
   list(bucketId: string, params?: ListFilesParams): Promise<ApiResponse<ListFilesResult>>;
   get(fileId: string): Promise<ApiResponse<StorageFile>>;
   delete(fileId: string): Promise<ApiResponse<StorageActionResult>>;
+  createToken(fileId: string, options?: CreateTokenOptions): Promise<ApiResponse<StorageSignedToken>>;
 }
 ```

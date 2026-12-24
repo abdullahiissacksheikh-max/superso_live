@@ -44,7 +44,7 @@ class InterceptedResponse {
 
 ## NormalizedBaseUrl
 
-Class from `lib/src/config/superso_config.dart:323`.
+Class from `lib/src/config/superso_config.dart:322`.
 
 ```dart
 class NormalizedBaseUrl {
@@ -54,9 +54,9 @@ class NormalizedBaseUrl {
 }
 ```
 
-- `NormalizedBaseUrl` constructor at line 325
-- `url` field at line 328
-- `versioned` field at line 331
+- `NormalizedBaseUrl` constructor at line 324
+- `url` field at line 327
+- `versioned` field at line 330
 
 ## RequestInterceptor
 
@@ -112,7 +112,7 @@ Class from `lib/src/config/superso_config.dart:170`.
 
 ```dart
 class SupersoConfig {
-  SupersoConfig({ required String baseUrl, String? apiKey, String? accessToken, String? refreshToken, Map<String, String>? defaultHeaders, Duration timeout = const Duration(seconds: 30), this.retryPolicy = const RetryPolicy(), this.logger, this.allowUnversionedBaseUrl = false, })
+  SupersoConfig({ required String baseUrl, String? apiKey, String? accessToken, String? refreshToken, Map<String, String>? defaultHeaders, this.timeout = const Duration(seconds: 30), this.retryPolicy = const RetryPolicy(), this.logger, this.allowUnversionedBaseUrl = false, })
   bool get isVersioned
   final bool allowUnversionedBaseUrl
   final Duration timeout
@@ -140,29 +140,29 @@ class SupersoConfig {
 ```
 
 - `SupersoConfig` constructor at line 181
-- `isVersioned` getter at line 220
-- `allowUnversionedBaseUrl` field at line 224
-- `timeout` field at line 231
-- `retryPolicy` field at line 234
-- `logger` field at line 237
-- `baseUrl` getter at line 244
-- `apiKey` getter at line 247
-- `defaultHeaders` getter at line 250
-- `requestInterceptors` getter at line 254
-- `responseInterceptors` getter at line 258
-- `setApiKey` method at line 262
-- `setAccessToken` method at line 265
-- `clearAccessToken` method at line 268
-- `getAccessToken` method at line 271
-- `setRefreshToken` method at line 274
-- `clearRefreshToken` method at line 277
-- `getRefreshToken` method at line 280
-- `setHeader` method at line 283
-- `removeHeader` method at line 286
-- `addRequestInterceptor` method at line 289
-- `addResponseInterceptor` method at line 295
-- `log` method at line 301
-- `resolveUrl` method at line 309
+- `isVersioned` getter at line 219
+- `allowUnversionedBaseUrl` field at line 223
+- `timeout` field at line 230
+- `retryPolicy` field at line 233
+- `logger` field at line 236
+- `baseUrl` getter at line 243
+- `apiKey` getter at line 246
+- `defaultHeaders` getter at line 249
+- `requestInterceptors` getter at line 253
+- `responseInterceptors` getter at line 257
+- `setApiKey` method at line 261
+- `setAccessToken` method at line 264
+- `clearAccessToken` method at line 267
+- `getAccessToken` method at line 270
+- `setRefreshToken` method at line 273
+- `clearRefreshToken` method at line 276
+- `getRefreshToken` method at line 279
+- `setHeader` method at line 282
+- `removeHeader` method at line 285
+- `addRequestInterceptor` method at line 288
+- `addResponseInterceptor` method at line 294
+- `log` method at line 300
+- `resolveUrl` method at line 308
 
 ## SupersoLogLevel
 
@@ -196,7 +196,7 @@ typedef SupersoLogger = void Function(
 
 ## normalizeBaseUrl
 
-Function from `lib/src/config/superso_config.dart:339`.
+Function from `lib/src/config/superso_config.dart:338`.
 
 ```dart
 NormalizedBaseUrl normalizeBaseUrl(String input)

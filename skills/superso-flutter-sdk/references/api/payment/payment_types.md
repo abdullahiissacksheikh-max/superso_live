@@ -4,7 +4,7 @@
 
 ## LineItemInput
 
-Class from `lib/src/payment/payment_types.dart:702`.
+Class from `lib/src/payment/payment_types.dart:711`.
 
 ```dart
 class LineItemInput {
@@ -15,10 +15,10 @@ class LineItemInput {
 }
 ```
 
-- `LineItemInput` constructor at line 704
-- `priceId` field at line 707
-- `quantity` field at line 710
-- `toJson` method at line 713
+- `LineItemInput` constructor at line 713
+- `priceId` field at line 716
+- `quantity` field at line 719
+- `toJson` method at line 722
 
 ## PaymentEnvironment
 
@@ -42,7 +42,7 @@ enum PaymentEnvironment {
 
 ## PaymentErrorCodes
 
-Class from `lib/src/payment/payment_types.dart:745`.
+Class from `lib/src/payment/payment_types.dart:754`.
 
 ```dart
 abstract final class PaymentErrorCodes {
@@ -59,20 +59,20 @@ abstract final class PaymentErrorCodes {
 }
 ```
 
-- `trustedKeyRequired` field at line 748
-- `invalidTransactionState` field at line 751
-- `refundExceedsOriginal` field at line 754
-- `currencyMismatch` field at line 757
-- `idempotencyKeyReused` field at line 760
-- `inProgress` field at line 763
-- `paymentNotRecorded` field at line 766
-- `callbackHostNotAllowed` field at line 769
-- `rateLimited` field at line 772
-- `orderNotPayable` field at line 776
+- `trustedKeyRequired` field at line 757
+- `invalidTransactionState` field at line 760
+- `refundExceedsOriginal` field at line 763
+- `currencyMismatch` field at line 766
+- `idempotencyKeyReused` field at line 769
+- `inProgress` field at line 772
+- `paymentNotRecorded` field at line 775
+- `callbackHostNotAllowed` field at line 778
+- `rateLimited` field at line 781
+- `orderNotPayable` field at line 785
 
 ## PaymentGateway
 
-Class from `lib/src/payment/payment_types.dart:414`.
+Class from `lib/src/payment/payment_types.dart:423`.
 
 ```dart
 class PaymentGateway {
@@ -88,15 +88,15 @@ class PaymentGateway {
 }
 ```
 
-- `PaymentGateway` constructor at line 416
-- `PaymentGateway.fromJson` constructor at line 426
-- `gateway` field at line 438
-- `environment` field at line 441
-- `isActive` field at line 444
-- `currency` field at line 450
-- `merchantUid` field at line 453
-- `raw` field at line 456
-- `toString` method at line 459
+- `PaymentGateway` constructor at line 425
+- `PaymentGateway.fromJson` constructor at line 435
+- `gateway` field at line 447
+- `environment` field at line 450
+- `isActive` field at line 453
+- `currency` field at line 459
+- `merchantUid` field at line 462
+- `raw` field at line 465
+- `toString` method at line 468
 
 ## PaymentGatewayName
 
@@ -150,7 +150,7 @@ enum PaymentOperation {
 
 ## PaymentOrderRef
 
-Class from `lib/src/payment/payment_types.dart:728`.
+Class from `lib/src/payment/payment_types.dart:737`.
 
 ```dart
 class PaymentOrderRef {
@@ -161,10 +161,10 @@ class PaymentOrderRef {
 }
 ```
 
-- `PaymentOrderRef` constructor at line 730
-- `collection` field at line 733
-- `docId` field at line 736
-- `toJson` method at line 739
+- `PaymentOrderRef` constructor at line 739
+- `collection` field at line 742
+- `docId` field at line 745
+- `toJson` method at line 748
 
 ## PaymentResult
 
@@ -175,6 +175,7 @@ class PaymentResult {
   const PaymentResult({ required this.status, required this.raw, this.transactionId, this.referenceId, this.orderId, this.amount, this.currency, this.accountNo, this.hppUrl, this.directPaymentLink, this.description, this.providerResponseCode, this.providerErrorCode, this.httpStatus, this.idempotentReplay = false, })
   factory PaymentResult.fromJson(Map<String, dynamic> json)
   final PaymentStatus status
+  String? get rawStatus
   final String? transactionId
   final String? referenceId
   final String? orderId
@@ -197,22 +198,23 @@ class PaymentResult {
 - `PaymentResult` constructor at line 224
 - `PaymentResult.fromJson` constructor at line 243
 - `status` field at line 262
-- `transactionId` field at line 265
-- `referenceId` field at line 268
-- `orderId` field at line 271
-- `amount` field at line 274
-- `currency` field at line 277
-- `accountNo` field at line 280
-- `hppUrl` field at line 283
-- `directPaymentLink` field at line 286
-- `description` field at line 289
-- `providerResponseCode` field at line 295
-- `providerErrorCode` field at line 298
-- `httpStatus` field at line 305
-- `raw` field at line 308
-- `idempotentReplay` field at line 312
-- `isApproved` getter at line 315
-- `toString` method at line 318
+- `rawStatus` getter at line 267
+- `transactionId` field at line 270
+- `referenceId` field at line 273
+- `orderId` field at line 276
+- `amount` field at line 279
+- `currency` field at line 282
+- `accountNo` field at line 285
+- `hppUrl` field at line 288
+- `directPaymentLink` field at line 291
+- `description` field at line 294
+- `providerResponseCode` field at line 300
+- `providerErrorCode` field at line 303
+- `httpStatus` field at line 310
+- `raw` field at line 313
+- `idempotentReplay` field at line 317
+- `isApproved` getter at line 320
+- `toString` method at line 323
 
 ## PaymentStatus
 
@@ -240,7 +242,7 @@ enum PaymentStatus {
 
 ## PaymentTransaction
 
-Class from `lib/src/payment/payment_types.dart:325`.
+Class from `lib/src/payment/payment_types.dart:330`.
 
 ```dart
 class PaymentTransaction {
@@ -257,6 +259,7 @@ class PaymentTransaction {
   final double? amount
   final String currency
   final PaymentStatus? status
+  String? get rawStatus
   final String? createdAt
   final String? updatedAt
   final Map<String, dynamic> raw
@@ -264,23 +267,24 @@ class PaymentTransaction {
 }
 ```
 
-- `PaymentTransaction` constructor at line 327
-- `PaymentTransaction.fromJson` constructor at line 345
-- `id` field at line 366
-- `projectId` field at line 369
-- `gatewayId` field at line 372
-- `gateway` field at line 375
-- `operation` field at line 378
-- `referenceId` field at line 381
-- `transactionId` field at line 384
-- `orderId` field at line 387
-- `amount` field at line 390
-- `currency` field at line 393
-- `status` field at line 396
-- `createdAt` field at line 399
-- `updatedAt` field at line 402
-- `raw` field at line 405
-- `toString` method at line 408
+- `PaymentTransaction` constructor at line 332
+- `PaymentTransaction.fromJson` constructor at line 350
+- `id` field at line 371
+- `projectId` field at line 374
+- `gatewayId` field at line 377
+- `gateway` field at line 380
+- `operation` field at line 383
+- `referenceId` field at line 386
+- `transactionId` field at line 389
+- `orderId` field at line 392
+- `amount` field at line 395
+- `currency` field at line 398
+- `status` field at line 401
+- `rawStatus` getter at line 405
+- `createdAt` field at line 408
+- `updatedAt` field at line 411
+- `raw` field at line 414
+- `toString` method at line 417
 
 ## StripeCaptureMethod
 
@@ -322,7 +326,7 @@ enum StripeCheckoutMode {
 
 ## StripeCheckoutSession
 
-Class from `lib/src/payment/payment_types.dart:615`.
+Class from `lib/src/payment/payment_types.dart:624`.
 
 ```dart
 class StripeCheckoutSession {
@@ -337,18 +341,18 @@ class StripeCheckoutSession {
 }
 ```
 
-- `StripeCheckoutSession` constructor at line 617
-- `StripeCheckoutSession.fromJson` constructor at line 626
-- `id` field at line 636
-- `url` field at line 639
-- `status` field at line 642
-- `mode` field at line 645
-- `raw` field at line 648
-- `toString` method at line 651
+- `StripeCheckoutSession` constructor at line 626
+- `StripeCheckoutSession.fromJson` constructor at line 635
+- `id` field at line 645
+- `url` field at line 648
+- `status` field at line 651
+- `mode` field at line 654
+- `raw` field at line 657
+- `toString` method at line 660
 
 ## StripeCustomer
 
-Class from `lib/src/payment/payment_types.dart:529`.
+Class from `lib/src/payment/payment_types.dart:538`.
 
 ```dart
 class StripeCustomer {
@@ -363,18 +367,18 @@ class StripeCustomer {
 }
 ```
 
-- `StripeCustomer` constructor at line 531
-- `StripeCustomer.fromJson` constructor at line 540
-- `id` field at line 551
-- `email` field at line 554
-- `name` field at line 557
-- `internalUserId` field at line 560
-- `raw` field at line 563
-- `toString` method at line 566
+- `StripeCustomer` constructor at line 540
+- `StripeCustomer.fromJson` constructor at line 549
+- `id` field at line 560
+- `email` field at line 563
+- `name` field at line 566
+- `internalUserId` field at line 569
+- `raw` field at line 572
+- `toString` method at line 575
 
 ## StripePaymentIntent
 
-Class from `lib/src/payment/payment_types.dart:465`.
+Class from `lib/src/payment/payment_types.dart:474`.
 
 ```dart
 class StripePaymentIntent {
@@ -392,17 +396,17 @@ class StripePaymentIntent {
 }
 ```
 
-- `StripePaymentIntent` constructor at line 467
-- `StripePaymentIntent.fromJson` constructor at line 479
-- `id` field at line 496
-- `status` field at line 499
-- `clientSecret` field at line 505
-- `amountMinor` field at line 508
-- `currency` field at line 511
-- `orderId` field at line 514
-- `customerId` field at line 517
-- `raw` field at line 520
-- `toString` method at line 523
+- `StripePaymentIntent` constructor at line 476
+- `StripePaymentIntent.fromJson` constructor at line 488
+- `id` field at line 505
+- `status` field at line 508
+- `clientSecret` field at line 514
+- `amountMinor` field at line 517
+- `currency` field at line 520
+- `orderId` field at line 523
+- `customerId` field at line 526
+- `raw` field at line 529
+- `toString` method at line 532
 
 ## StripePaymentIntentStatus
 
@@ -436,7 +440,7 @@ enum StripePaymentIntentStatus {
 
 ## StripeRefund
 
-Class from `lib/src/payment/payment_types.dart:656`.
+Class from `lib/src/payment/payment_types.dart:665`.
 
 ```dart
 class StripeRefund {
@@ -452,15 +456,15 @@ class StripeRefund {
 }
 ```
 
-- `StripeRefund` constructor at line 658
-- `StripeRefund.fromJson` constructor at line 668
-- `id` field at line 679
-- `status` field at line 682
-- `amountMinor` field at line 685
-- `currency` field at line 688
-- `paymentIntentId` field at line 691
-- `raw` field at line 694
-- `toString` method at line 697
+- `StripeRefund` constructor at line 667
+- `StripeRefund.fromJson` constructor at line 677
+- `id` field at line 688
+- `status` field at line 691
+- `amountMinor` field at line 694
+- `currency` field at line 697
+- `paymentIntentId` field at line 700
+- `raw` field at line 703
+- `toString` method at line 706
 
 ## StripeRefundReason
 
@@ -484,7 +488,7 @@ enum StripeRefundReason {
 
 ## StripeSetupIntent
 
-Class from `lib/src/payment/payment_types.dart:571`.
+Class from `lib/src/payment/payment_types.dart:580`.
 
 ```dart
 class StripeSetupIntent {
@@ -499,14 +503,14 @@ class StripeSetupIntent {
 }
 ```
 
-- `StripeSetupIntent` constructor at line 573
-- `StripeSetupIntent.fromJson` constructor at line 582
-- `id` field at line 595
-- `clientSecret` field at line 598
-- `status` field at line 601
-- `customerId` field at line 604
-- `raw` field at line 607
-- `toString` method at line 610
+- `StripeSetupIntent` constructor at line 582
+- `StripeSetupIntent.fromJson` constructor at line 591
+- `id` field at line 604
+- `clientSecret` field at line 607
+- `status` field at line 610
+- `customerId` field at line 613
+- `raw` field at line 616
+- `toString` method at line 619
 
 ## StripeSetupIntentUsage
 

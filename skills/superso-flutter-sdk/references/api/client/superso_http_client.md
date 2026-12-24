@@ -45,5 +45,5 @@ class SupersoHttpClient {
 - `patch` method at line 113
 - `delete` method at line 123
 - `postMultipart` method at line 139
-- `send` method at line 178
-- `dispose` method at line 424
+- `send` method at line 183
+- `dispose` method at line 440

@@ -928,7 +928,7 @@ const result = instance.create(request, options);
 
 ## ChunkedUploadModule.constructor
 
-Evidence: `dist/src/storage/chunked.d.ts:22`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/chunked.d.ts:10`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -942,7 +942,7 @@ const instance = new ChunkedUploadModule(client);
 
 ## ChunkedUploadModule.create
 
-Evidence: `dist/src/storage/chunked.d.ts:24`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/chunked.d.ts:12`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
 
 ```ts
 create(request: InitiateUploadRequest): Promise<ApiResponse<UploadSession>>;
@@ -956,7 +956,7 @@ const result = instance.create(request);
 
 ## ChunkedUploadModule.status
 
-Evidence: `dist/src/storage/chunked.d.ts:26`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/chunked.d.ts:14`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
 
 ```ts
 status(uploadId: string): Promise<ApiResponse<UploadSession>>;
@@ -966,6 +966,48 @@ Inputs: uploadId: string.
 
 ```ts
 const result = instance.status(uploadId);
+```
+
+## ChunkedUploadModule.putPart
+
+Evidence: `dist/src/storage/chunked.d.ts:15`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+
+```ts
+putPart(uploadId: string, index: number, bytes: Uint8Array): Promise<ApiResponse<UploadSession>>;
+```
+
+Inputs: uploadId: string; index: number; bytes: Uint8Array.
+
+```ts
+const result = instance.putPart(uploadId, index, bytes);
+```
+
+## ChunkedUploadModule.complete
+
+Evidence: `dist/src/storage/chunked.d.ts:16`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+
+```ts
+complete(uploadId: string): Promise<ApiResponse<UploadSession>>;
+```
+
+Inputs: uploadId: string.
+
+```ts
+const result = instance.complete(uploadId);
+```
+
+## ChunkedUploadModule.abort
+
+Evidence: `dist/src/storage/chunked.d.ts:17`; [exact signature](api/storage/chunked.md), [domain guide](storage.md).
+
+```ts
+abort(uploadId: string): Promise<ApiResponse<UploadSession>>;
+```
+
+Inputs: uploadId: string.
+
+```ts
+const result = instance.abort(uploadId);
 ```
 
 ## CollectionLimitReachedError.constructor
@@ -1528,6 +1570,146 @@ Inputs: collection: string; query: ListDocumentsQuery.
 const result = instance.list(collection, query);
 ```
 
+## E2EECrypto.generateKeyPair
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:33`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static generateKeyPair(algorithm?: 'p-256' | 'x25519'): Promise<E2EEKeyPair>;
+```
+
+Inputs: algorithm: 'p-256' | 'x25519'.
+
+```ts
+const result = E2EECrypto.generateKeyPair(algorithm);
+```
+
+## E2EECrypto.importRemotePublicKey
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:37`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static importRemotePublicKey(base64: string, algorithm?: 'p-256' | 'x25519'): Promise<CryptoKey>;
+```
+
+Inputs: base64: string; algorithm: 'p-256' | 'x25519'.
+
+```ts
+const result = E2EECrypto.importRemotePublicKey(base64, algorithm);
+```
+
+## E2EECrypto.deriveSharedKey
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:42`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static deriveSharedKey(localPrivate: CryptoKey, remotePublic: CryptoKey): Promise<CryptoKey>;
+```
+
+Inputs: localPrivate: CryptoKey; remotePublic: CryptoKey.
+
+```ts
+const result = E2EECrypto.deriveSharedKey(localPrivate, remotePublic);
+```
+
+## E2EECrypto.encryptFrame
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:47`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static encryptFrame(key: CryptoKey, plaintext: Uint8Array | ArrayBuffer, epoch: number): Promise<E2EEEncrypted>;
+```
+
+Inputs: key: CryptoKey; plaintext: Uint8Array | ArrayBuffer; epoch: number.
+
+```ts
+const result = E2EECrypto.encryptFrame(key, plaintext, epoch);
+```
+
+## E2EECrypto.decryptFrame
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:52`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static decryptFrame(key: CryptoKey, encrypted: E2EEEncrypted): Promise<Uint8Array>;
+```
+
+Inputs: key: CryptoKey; encrypted: E2EEEncrypted.
+
+```ts
+const result = E2EECrypto.decryptFrame(key, encrypted);
+```
+
+## E2EECrypto.verifyEpochKey
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:57`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+static verifyEpochKey(remotePublicKeyBase64: string, algorithm: E2EEAlgorithm, epoch: number): Promise<boolean>;
+```
+
+Inputs: remotePublicKeyBase64: string; algorithm: E2EEAlgorithm; epoch: number.
+
+```ts
+const result = E2EECrypto.verifyEpochKey(remotePublicKeyBase64, algorithm, epoch);
+```
+
+## E2EEModule.constructor
+
+Evidence: `dist/src/media/e2ee.d.ts:21`; [exact signature](api/media/e2ee.md), [domain guide](media.md).
+
+```ts
+constructor(client: HttpClient);
+```
+
+Inputs: client: HttpClient.
+
+```ts
+const instance = new E2EEModule(client);
+```
+
+## E2EEModule.announceKey
+
+Evidence: `dist/src/media/e2ee.d.ts:28`; [exact signature](api/media/e2ee.md), [domain guide](media.md).
+
+```ts
+announceKey(sessionId: string, body: AnnounceKeyBody): Promise<E2EEKeyResponse>;
+```
+
+Inputs: sessionId: string; body: AnnounceKeyBody.
+
+```ts
+const result = instance.announceKey(sessionId, body);
+```
+
+## E2EEModule.listKeys
+
+Evidence: `dist/src/media/e2ee.d.ts:34`; [exact signature](api/media/e2ee.md), [domain guide](media.md).
+
+```ts
+listKeys(sessionId: string): Promise<E2EEKeyResponse[]>;
+```
+
+Inputs: sessionId: string.
+
+```ts
+const result = instance.listKeys(sessionId);
+```
+
+## E2EEModule.generateAndAnnounce
+
+Evidence: `dist/src/media/e2ee.d.ts:40`; [exact signature](api/media/e2ee.md), [domain guide](media.md).
+
+```ts
+generateAndAnnounce(sessionId: string, epoch: number, algorithm?: E2EEAlgorithm): Promise<import('./e2ee-crypto.js').E2EEKeyPair>;
+```
+
+Inputs: sessionId: string; epoch: number; algorithm: E2EEAlgorithm.
+
+```ts
+const result = instance.generateAndAnnounce(sessionId, epoch, algorithm);
+```
+
 ## EmailModule.constructor
 
 Evidence: `dist/src/auth/email.d.ts:13`; [exact signature](api/auth/email.md), [domain guide](authentication.md).
@@ -1670,7 +1852,7 @@ const instance = new EventError(message, status, details);
 
 ## EventsModule.constructor
 
-Evidence: `dist/src/media/events.d.ts:252`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:396`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 constructor(realtime: MediaRealtimeClient);
@@ -1684,7 +1866,7 @@ const instance = new EventsModule(realtime);
 
 ## EventsModule.subscribe
 
-Evidence: `dist/src/media/events.d.ts:253`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:397`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;
@@ -1698,7 +1880,7 @@ const result = instance.subscribe(sessionId, handler);
 
 ## EventsModule.on
 
-Evidence: `dist/src/media/events.d.ts:254`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:398`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 on<K extends MediaEventName>(sessionId: string, event: K, handler: MediaEventHandler<K>): MediaUnsubscribe;
@@ -1712,7 +1894,7 @@ const result = instance.on(sessionId, event, handler);
 
 ## EventsModule.onAny
 
-Evidence: `dist/src/media/events.d.ts:256`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:400`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onAny<K extends MediaEventName>(sessionId: string, events: readonly K[], handler: (payload: MediaEventPayloadMap[K], event: K) => void): MediaUnsubscribe;
@@ -1726,7 +1908,7 @@ const result = instance.onAny(sessionId, events, handler);
 
 ## EventsModule.onSessionStarted
 
-Evidence: `dist/src/media/events.d.ts:257`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:401`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSessionStarted(sessionId: string, handler: MediaEventHandler<'session_started'>): MediaUnsubscribe;
@@ -1740,7 +1922,7 @@ const result = instance.onSessionStarted(sessionId, handler);
 
 ## EventsModule.onSessionUpdated
 
-Evidence: `dist/src/media/events.d.ts:258`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:402`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSessionUpdated(sessionId: string, handler: MediaEventHandler<'session_updated'>): MediaUnsubscribe;
@@ -1754,7 +1936,7 @@ const result = instance.onSessionUpdated(sessionId, handler);
 
 ## EventsModule.onSessionEnded
 
-Evidence: `dist/src/media/events.d.ts:259`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:403`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSessionEnded(sessionId: string, handler: MediaEventHandler<'session_ended'>): MediaUnsubscribe;
@@ -1768,7 +1950,7 @@ const result = instance.onSessionEnded(sessionId, handler);
 
 ## EventsModule.onSessionArchived
 
-Evidence: `dist/src/media/events.d.ts:260`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:404`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSessionArchived(sessionId: string, handler: MediaEventHandler<'session_archived'>): MediaUnsubscribe;
@@ -1782,7 +1964,7 @@ const result = instance.onSessionArchived(sessionId, handler);
 
 ## EventsModule.onRoomEmpty
 
-Evidence: `dist/src/media/events.d.ts:261`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:405`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onRoomEmpty(sessionId: string, handler: MediaEventHandler<'room_empty'>): MediaUnsubscribe;
@@ -1796,7 +1978,7 @@ const result = instance.onRoomEmpty(sessionId, handler);
 
 ## EventsModule.onHostLeft
 
-Evidence: `dist/src/media/events.d.ts:262`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:406`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onHostLeft(sessionId: string, handler: MediaEventHandler<'host_left'>): MediaUnsubscribe;
@@ -1810,7 +1992,7 @@ const result = instance.onHostLeft(sessionId, handler);
 
 ## EventsModule.onHostReturned
 
-Evidence: `dist/src/media/events.d.ts:263`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:407`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onHostReturned(sessionId: string, handler: MediaEventHandler<'host_returned'>): MediaUnsubscribe;
@@ -1824,7 +2006,7 @@ const result = instance.onHostReturned(sessionId, handler);
 
 ## EventsModule.onParticipantJoined
 
-Evidence: `dist/src/media/events.d.ts:264`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:408`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onParticipantJoined(sessionId: string, handler: MediaEventHandler<'participant_joined'>): MediaUnsubscribe;
@@ -1838,7 +2020,7 @@ const result = instance.onParticipantJoined(sessionId, handler);
 
 ## EventsModule.onParticipantLeft
 
-Evidence: `dist/src/media/events.d.ts:265`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:409`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onParticipantLeft(sessionId: string, handler: MediaEventHandler<'participant_left'>): MediaUnsubscribe;
@@ -1852,7 +2034,7 @@ const result = instance.onParticipantLeft(sessionId, handler);
 
 ## EventsModule.onParticipantReconnected
 
-Evidence: `dist/src/media/events.d.ts:266`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:410`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onParticipantReconnected(sessionId: string, handler: MediaEventHandler<'participant_reconnected'>): MediaUnsubscribe;
@@ -1866,7 +2048,7 @@ const result = instance.onParticipantReconnected(sessionId, handler);
 
 ## EventsModule.onKicked
 
-Evidence: `dist/src/media/events.d.ts:267`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:411`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onKicked(sessionId: string, handler: MediaEventHandler<'participant_kicked'>): MediaUnsubscribe;
@@ -1880,7 +2062,7 @@ const result = instance.onKicked(sessionId, handler);
 
 ## EventsModule.onBanned
 
-Evidence: `dist/src/media/events.d.ts:268`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:412`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onBanned(sessionId: string, handler: MediaEventHandler<'participant_banned'>): MediaUnsubscribe;
@@ -1894,7 +2076,7 @@ const result = instance.onBanned(sessionId, handler);
 
 ## EventsModule.onMediaStateChanged
 
-Evidence: `dist/src/media/events.d.ts:269`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:413`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMediaStateChanged(sessionId: string, handler: MediaEventHandler<'participant_media_state_changed'>): MediaUnsubscribe;
@@ -1908,7 +2090,7 @@ const result = instance.onMediaStateChanged(sessionId, handler);
 
 ## EventsModule.onSpeakingChanged
 
-Evidence: `dist/src/media/events.d.ts:270`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:414`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakingChanged(sessionId: string, handler: MediaEventHandler<'participant_speaking_changed'>): MediaUnsubscribe;
@@ -1922,7 +2104,7 @@ const result = instance.onSpeakingChanged(sessionId, handler);
 
 ## EventsModule.onParticipantStateChanged
 
-Evidence: `dist/src/media/events.d.ts:271`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:415`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onParticipantStateChanged(sessionId: string, handler: MediaEventHandler<'participant_state_changed'>): MediaUnsubscribe;
@@ -1936,7 +2118,7 @@ const result = instance.onParticipantStateChanged(sessionId, handler);
 
 ## EventsModule.onRoleChanged
 
-Evidence: `dist/src/media/events.d.ts:272`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:416`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onRoleChanged(sessionId: string, handler: MediaEventHandler<'participant_role_changed'>): MediaUnsubscribe;
@@ -1950,7 +2132,7 @@ const result = instance.onRoleChanged(sessionId, handler);
 
 ## EventsModule.onMuted
 
-Evidence: `dist/src/media/events.d.ts:274`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:418`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMuted(sessionId: string, handler: (payload: MediaEventPayloadMap['participant_muted' | 'voice.muted']) => void): MediaUnsubscribe;
@@ -1964,7 +2146,7 @@ const result = instance.onMuted(sessionId, handler);
 
 ## EventsModule.onUnmuted
 
-Evidence: `dist/src/media/events.d.ts:276`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:420`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onUnmuted(sessionId: string, handler: (payload: MediaEventPayloadMap['participant_unmuted' | 'voice.unmuted']) => void): MediaUnsubscribe;
@@ -1978,7 +2160,7 @@ const result = instance.onUnmuted(sessionId, handler);
 
 ## EventsModule.onForceMuted
 
-Evidence: `dist/src/media/events.d.ts:277`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:421`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onForceMuted(sessionId: string, handler: MediaEventHandler<'participant_force_muted'>): MediaUnsubscribe;
@@ -1992,7 +2174,7 @@ const result = instance.onForceMuted(sessionId, handler);
 
 ## EventsModule.onForceMuteCleared
 
-Evidence: `dist/src/media/events.d.ts:278`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:422`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onForceMuteCleared(sessionId: string, handler: MediaEventHandler<'participant_force_mute_cleared'>): MediaUnsubscribe;
@@ -2006,7 +2188,7 @@ const result = instance.onForceMuteCleared(sessionId, handler);
 
 ## EventsModule.onVideoHidden
 
-Evidence: `dist/src/media/events.d.ts:279`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:423`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVideoHidden(sessionId: string, handler: MediaEventHandler<'participant_video_hidden'>): MediaUnsubscribe;
@@ -2020,7 +2202,7 @@ const result = instance.onVideoHidden(sessionId, handler);
 
 ## EventsModule.onVideoShown
 
-Evidence: `dist/src/media/events.d.ts:280`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:424`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVideoShown(sessionId: string, handler: MediaEventHandler<'participant_video_visible'>): MediaUnsubscribe;
@@ -2034,7 +2216,7 @@ const result = instance.onVideoShown(sessionId, handler);
 
 ## EventsModule.onPinned
 
-Evidence: `dist/src/media/events.d.ts:281`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:425`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onPinned(sessionId: string, handler: MediaEventHandler<'participant_pinned'>): MediaUnsubscribe;
@@ -2048,7 +2230,7 @@ const result = instance.onPinned(sessionId, handler);
 
 ## EventsModule.onUnpinned
 
-Evidence: `dist/src/media/events.d.ts:282`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:426`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onUnpinned(sessionId: string, handler: MediaEventHandler<'participant_unpinned'>): MediaUnsubscribe;
@@ -2062,7 +2244,7 @@ const result = instance.onUnpinned(sessionId, handler);
 
 ## EventsModule.onSpotlightOn
 
-Evidence: `dist/src/media/events.d.ts:283`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:427`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpotlightOn(sessionId: string, handler: MediaEventHandler<'participant_spotlighted'>): MediaUnsubscribe;
@@ -2076,7 +2258,7 @@ const result = instance.onSpotlightOn(sessionId, handler);
 
 ## EventsModule.onSpotlightOff
 
-Evidence: `dist/src/media/events.d.ts:284`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:428`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpotlightOff(sessionId: string, handler: MediaEventHandler<'participant_unspotlighted'>): MediaUnsubscribe;
@@ -2090,7 +2272,7 @@ const result = instance.onSpotlightOff(sessionId, handler);
 
 ## EventsModule.onStageRequested
 
-Evidence: `dist/src/media/events.d.ts:285`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:429`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onStageRequested(sessionId: string, handler: MediaEventHandler<'participant_requested_stage'>): MediaUnsubscribe;
@@ -2104,7 +2286,7 @@ const result = instance.onStageRequested(sessionId, handler);
 
 ## EventsModule.onRequestCancelled
 
-Evidence: `dist/src/media/events.d.ts:286`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:430`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onRequestCancelled(sessionId: string, handler: MediaEventHandler<'participant_cancelled_request'>): MediaUnsubscribe;
@@ -2118,7 +2300,7 @@ const result = instance.onRequestCancelled(sessionId, handler);
 
 ## EventsModule.onStageApproved
 
-Evidence: `dist/src/media/events.d.ts:287`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:431`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onStageApproved(sessionId: string, handler: MediaEventHandler<'participant_stage_approved'>): MediaUnsubscribe;
@@ -2132,7 +2314,7 @@ const result = instance.onStageApproved(sessionId, handler);
 
 ## EventsModule.onStageRejected
 
-Evidence: `dist/src/media/events.d.ts:288`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:432`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onStageRejected(sessionId: string, handler: MediaEventHandler<'participant_stage_rejected'>): MediaUnsubscribe;
@@ -2146,7 +2328,7 @@ const result = instance.onStageRejected(sessionId, handler);
 
 ## EventsModule.onInvitedToStage
 
-Evidence: `dist/src/media/events.d.ts:289`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:433`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onInvitedToStage(sessionId: string, handler: MediaEventHandler<'participant_invited_to_stage'>): MediaUnsubscribe;
@@ -2160,7 +2342,7 @@ const result = instance.onInvitedToStage(sessionId, handler);
 
 ## EventsModule.onStageInviteAccepted
 
-Evidence: `dist/src/media/events.d.ts:290`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:434`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onStageInviteAccepted(sessionId: string, handler: MediaEventHandler<'participant_invite_accepted'>): MediaUnsubscribe;
@@ -2174,7 +2356,7 @@ const result = instance.onStageInviteAccepted(sessionId, handler);
 
 ## EventsModule.onStageInviteDeclined
 
-Evidence: `dist/src/media/events.d.ts:291`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:435`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onStageInviteDeclined(sessionId: string, handler: MediaEventHandler<'participant_invite_declined'>): MediaUnsubscribe;
@@ -2188,7 +2370,7 @@ const result = instance.onStageInviteDeclined(sessionId, handler);
 
 ## EventsModule.onRemovedFromStage
 
-Evidence: `dist/src/media/events.d.ts:292`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:436`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onRemovedFromStage(sessionId: string, handler: MediaEventHandler<'participant_removed_stage'>): MediaUnsubscribe;
@@ -2202,7 +2384,7 @@ const result = instance.onRemovedFromStage(sessionId, handler);
 
 ## EventsModule.onPromoted
 
-Evidence: `dist/src/media/events.d.ts:293`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:437`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onPromoted(sessionId: string, handler: MediaEventHandler<'participant_promoted'>): MediaUnsubscribe;
@@ -2216,7 +2398,7 @@ const result = instance.onPromoted(sessionId, handler);
 
 ## EventsModule.onDemoted
 
-Evidence: `dist/src/media/events.d.ts:294`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:438`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onDemoted(sessionId: string, handler: MediaEventHandler<'participant_demoted'>): MediaUnsubscribe;
@@ -2230,7 +2412,7 @@ const result = instance.onDemoted(sessionId, handler);
 
 ## EventsModule.onCameraRequested
 
-Evidence: `dist/src/media/events.d.ts:295`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:439`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onCameraRequested(sessionId: string, handler: MediaEventHandler<'camera_requested'>): MediaUnsubscribe;
@@ -2244,7 +2426,7 @@ const result = instance.onCameraRequested(sessionId, handler);
 
 ## EventsModule.onMicrophoneRequested
 
-Evidence: `dist/src/media/events.d.ts:296`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:440`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMicrophoneRequested(sessionId: string, handler: MediaEventHandler<'microphone_requested'>): MediaUnsubscribe;
@@ -2258,7 +2440,7 @@ const result = instance.onMicrophoneRequested(sessionId, handler);
 
 ## EventsModule.onScreenRequested
 
-Evidence: `dist/src/media/events.d.ts:297`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:441`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenRequested(sessionId: string, handler: MediaEventHandler<'screen_requested'>): MediaUnsubscribe;
@@ -2272,7 +2454,7 @@ const result = instance.onScreenRequested(sessionId, handler);
 
 ## EventsModule.onCameraPermissionGranted
 
-Evidence: `dist/src/media/events.d.ts:298`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:442`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onCameraPermissionGranted(sessionId: string, handler: MediaEventHandler<'camera_permission_granted'>): MediaUnsubscribe;
@@ -2286,7 +2468,7 @@ const result = instance.onCameraPermissionGranted(sessionId, handler);
 
 ## EventsModule.onCameraPermissionRevoked
 
-Evidence: `dist/src/media/events.d.ts:299`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:443`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onCameraPermissionRevoked(sessionId: string, handler: MediaEventHandler<'camera_permission_revoked'>): MediaUnsubscribe;
@@ -2300,7 +2482,7 @@ const result = instance.onCameraPermissionRevoked(sessionId, handler);
 
 ## EventsModule.onCameraPermissionRejected
 
-Evidence: `dist/src/media/events.d.ts:300`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:444`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onCameraPermissionRejected(sessionId: string, handler: MediaEventHandler<'camera_permission_rejected'>): MediaUnsubscribe;
@@ -2314,7 +2496,7 @@ const result = instance.onCameraPermissionRejected(sessionId, handler);
 
 ## EventsModule.onMicrophonePermissionGranted
 
-Evidence: `dist/src/media/events.d.ts:301`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:445`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMicrophonePermissionGranted(sessionId: string, handler: MediaEventHandler<'microphone_permission_granted'>): MediaUnsubscribe;
@@ -2328,7 +2510,7 @@ const result = instance.onMicrophonePermissionGranted(sessionId, handler);
 
 ## EventsModule.onMicrophonePermissionRevoked
 
-Evidence: `dist/src/media/events.d.ts:302`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:446`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMicrophonePermissionRevoked(sessionId: string, handler: MediaEventHandler<'microphone_permission_revoked'>): MediaUnsubscribe;
@@ -2342,7 +2524,7 @@ const result = instance.onMicrophonePermissionRevoked(sessionId, handler);
 
 ## EventsModule.onMicrophonePermissionRejected
 
-Evidence: `dist/src/media/events.d.ts:303`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:447`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onMicrophonePermissionRejected(sessionId: string, handler: MediaEventHandler<'microphone_permission_rejected'>): MediaUnsubscribe;
@@ -2356,7 +2538,7 @@ const result = instance.onMicrophonePermissionRejected(sessionId, handler);
 
 ## EventsModule.onScreenPermissionGranted
 
-Evidence: `dist/src/media/events.d.ts:304`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:448`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenPermissionGranted(sessionId: string, handler: MediaEventHandler<'screen_permission_granted'>): MediaUnsubscribe;
@@ -2370,7 +2552,7 @@ const result = instance.onScreenPermissionGranted(sessionId, handler);
 
 ## EventsModule.onScreenPermissionRevoked
 
-Evidence: `dist/src/media/events.d.ts:305`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:449`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenPermissionRevoked(sessionId: string, handler: MediaEventHandler<'screen_permission_revoked'>): MediaUnsubscribe;
@@ -2384,7 +2566,7 @@ const result = instance.onScreenPermissionRevoked(sessionId, handler);
 
 ## EventsModule.onScreenPermissionRejected
 
-Evidence: `dist/src/media/events.d.ts:306`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:450`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenPermissionRejected(sessionId: string, handler: MediaEventHandler<'screen_permission_rejected'>): MediaUnsubscribe;
@@ -2398,7 +2580,7 @@ const result = instance.onScreenPermissionRejected(sessionId, handler);
 
 ## EventsModule.onScreenStarted
 
-Evidence: `dist/src/media/events.d.ts:307`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:451`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenStarted(sessionId: string, handler: MediaEventHandler<'screen_share_started'>): MediaUnsubscribe;
@@ -2412,7 +2594,7 @@ const result = instance.onScreenStarted(sessionId, handler);
 
 ## EventsModule.onScreenStopped
 
-Evidence: `dist/src/media/events.d.ts:308`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:452`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onScreenStopped(sessionId: string, handler: MediaEventHandler<'screen_share_stopped'>): MediaUnsubscribe;
@@ -2426,7 +2608,7 @@ const result = instance.onScreenStopped(sessionId, handler);
 
 ## EventsModule.onVoiceRoomStarted
 
-Evidence: `dist/src/media/events.d.ts:309`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:453`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVoiceRoomStarted(sessionId: string, handler: MediaEventHandler<'voice_room.started'>): MediaUnsubscribe;
@@ -2440,7 +2622,7 @@ const result = instance.onVoiceRoomStarted(sessionId, handler);
 
 ## EventsModule.onVoiceRoomUpdated
 
-Evidence: `dist/src/media/events.d.ts:310`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:454`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVoiceRoomUpdated(sessionId: string, handler: MediaEventHandler<'voice_room.updated'>): MediaUnsubscribe;
@@ -2454,7 +2636,7 @@ const result = instance.onVoiceRoomUpdated(sessionId, handler);
 
 ## EventsModule.onVoiceParticipantJoined
 
-Evidence: `dist/src/media/events.d.ts:311`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:455`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVoiceParticipantJoined(sessionId: string, handler: MediaEventHandler<'voice.participant_joined'>): MediaUnsubscribe;
@@ -2468,7 +2650,7 @@ const result = instance.onVoiceParticipantJoined(sessionId, handler);
 
 ## EventsModule.onHandRaised
 
-Evidence: `dist/src/media/events.d.ts:312`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:456`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onHandRaised(sessionId: string, handler: MediaEventHandler<'voice.hand_raised'>): MediaUnsubscribe;
@@ -2482,7 +2664,7 @@ const result = instance.onHandRaised(sessionId, handler);
 
 ## EventsModule.onHandLowered
 
-Evidence: `dist/src/media/events.d.ts:313`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:457`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onHandLowered(sessionId: string, handler: MediaEventHandler<'voice.hand_lowered'>): MediaUnsubscribe;
@@ -2496,7 +2678,7 @@ const result = instance.onHandLowered(sessionId, handler);
 
 ## EventsModule.onSpeakerPromoted
 
-Evidence: `dist/src/media/events.d.ts:314`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:458`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakerPromoted(sessionId: string, handler: MediaEventHandler<'voice.speaker_promoted'>): MediaUnsubscribe;
@@ -2510,7 +2692,7 @@ const result = instance.onSpeakerPromoted(sessionId, handler);
 
 ## EventsModule.onSpeakerRemoved
 
-Evidence: `dist/src/media/events.d.ts:315`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:459`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakerRemoved(sessionId: string, handler: MediaEventHandler<'voice.speaker_removed'>): MediaUnsubscribe;
@@ -2524,7 +2706,7 @@ const result = instance.onSpeakerRemoved(sessionId, handler);
 
 ## EventsModule.onVoiceHostChanged
 
-Evidence: `dist/src/media/events.d.ts:316`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:460`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onVoiceHostChanged(sessionId: string, handler: MediaEventHandler<'voice.host_changed'>): MediaUnsubscribe;
@@ -2538,7 +2720,7 @@ const result = instance.onVoiceHostChanged(sessionId, handler);
 
 ## EventsModule.onModeratorAdded
 
-Evidence: `dist/src/media/events.d.ts:317`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:461`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onModeratorAdded(sessionId: string, handler: MediaEventHandler<'voice.moderator_added'>): MediaUnsubscribe;
@@ -2552,7 +2734,7 @@ const result = instance.onModeratorAdded(sessionId, handler);
 
 ## EventsModule.onModeratorRemoved
 
-Evidence: `dist/src/media/events.d.ts:318`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:462`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onModeratorRemoved(sessionId: string, handler: MediaEventHandler<'voice.moderator_removed'>): MediaUnsubscribe;
@@ -2566,7 +2748,7 @@ const result = instance.onModeratorRemoved(sessionId, handler);
 
 ## EventsModule.onWaitingRoomUpdated
 
-Evidence: `dist/src/media/events.d.ts:319`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:463`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onWaitingRoomUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['waiting.participant_joined' | 'waiting.admitted' | 'waiting.rejected' | 'waiting.banned'], event: 'waiting.participant_joined' | 'waiting.admitted' | 'waiting.rejected' | 'waiting.banned') => void): MediaUnsubscribe;
@@ -2580,7 +2762,7 @@ const result = instance.onWaitingRoomUpdated(sessionId, handler);
 
 ## EventsModule.onAdmitted
 
-Evidence: `dist/src/media/events.d.ts:320`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:464`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onAdmitted(sessionId: string, handler: MediaEventHandler<'waiting.admitted'>): MediaUnsubscribe;
@@ -2594,7 +2776,7 @@ const result = instance.onAdmitted(sessionId, handler);
 
 ## EventsModule.onBreakoutUpdated
 
-Evidence: `dist/src/media/events.d.ts:321`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:465`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onBreakoutUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['breakout.created' | 'breakout.updated' | 'breakout.closed' | 'breakout.deleted'], event: 'breakout.created' | 'breakout.updated' | 'breakout.closed' | 'breakout.deleted') => void): MediaUnsubscribe;
@@ -2608,7 +2790,7 @@ const result = instance.onBreakoutUpdated(sessionId, handler);
 
 ## EventsModule.onBreakoutParticipantMoved
 
-Evidence: `dist/src/media/events.d.ts:323`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:467`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onBreakoutParticipantMoved(sessionId: string, handler: (payload: MediaEventPayloadMap['breakout.participant_joined' | 'breakout.participant_left'], event: 'breakout.participant_joined' | 'breakout.participant_left') => void): MediaUnsubscribe;
@@ -2622,7 +2804,7 @@ const result = instance.onBreakoutParticipantMoved(sessionId, handler);
 
 ## EventsModule.onAttendanceUpdated
 
-Evidence: `dist/src/media/events.d.ts:324`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:468`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onAttendanceUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['attendance.joined' | 'attendance.left'], event: 'attendance.joined' | 'attendance.left') => void): MediaUnsubscribe;
@@ -2636,7 +2818,7 @@ const result = instance.onAttendanceUpdated(sessionId, handler);
 
 ## EventsModule.onSpeakerQueueUpdated
 
-Evidence: `dist/src/media/events.d.ts:325`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:469`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakerQueueUpdated(sessionId: string, handler: MediaEventHandler<'speaker_queue.updated'>): MediaUnsubscribe;
@@ -2650,7 +2832,7 @@ const result = instance.onSpeakerQueueUpdated(sessionId, handler);
 
 ## EventsModule.onSpeakerQueuePromoted
 
-Evidence: `dist/src/media/events.d.ts:326`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:470`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakerQueuePromoted(sessionId: string, handler: MediaEventHandler<'speaker_queue.promoted'>): MediaUnsubscribe;
@@ -2664,7 +2846,7 @@ const result = instance.onSpeakerQueuePromoted(sessionId, handler);
 
 ## EventsModule.onSpeakerQueueDone
 
-Evidence: `dist/src/media/events.d.ts:327`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:471`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 onSpeakerQueueDone(sessionId: string, handler: MediaEventHandler<'speaker_queue.done'>): MediaUnsubscribe;
@@ -2676,9 +2858,401 @@ Inputs: sessionId: string; handler: MediaEventHandler<'speaker_queue.done'>.
 const result = instance.onSpeakerQueueDone(sessionId, handler);
 ```
 
+## EventsModule.onSuccessionOffered
+
+Evidence: `dist/src/media/events.d.ts:473`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSuccessionOffered(sessionId: string, handler: MediaEventHandler<'succession.offered'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'succession.offered'>.
+
+```ts
+const result = instance.onSuccessionOffered(sessionId, handler);
+```
+
+## EventsModule.onSuccessionAccepted
+
+Evidence: `dist/src/media/events.d.ts:475`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSuccessionAccepted(sessionId: string, handler: MediaEventHandler<'succession.accepted'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'succession.accepted'>.
+
+```ts
+const result = instance.onSuccessionAccepted(sessionId, handler);
+```
+
+## EventsModule.onSuccessionDeclined
+
+Evidence: `dist/src/media/events.d.ts:477`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSuccessionDeclined(sessionId: string, handler: MediaEventHandler<'succession.declined'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'succession.declined'>.
+
+```ts
+const result = instance.onSuccessionDeclined(sessionId, handler);
+```
+
+## EventsModule.onCallInvited
+
+Evidence: `dist/src/media/events.d.ts:479`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onCallInvited(sessionId: string, handler: MediaEventHandler<'call.invited'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'call.invited'>.
+
+```ts
+const result = instance.onCallInvited(sessionId, handler);
+```
+
+## EventsModule.onCallAccepted
+
+Evidence: `dist/src/media/events.d.ts:481`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onCallAccepted(sessionId: string, handler: MediaEventHandler<'call.accepted'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'call.accepted'>.
+
+```ts
+const result = instance.onCallAccepted(sessionId, handler);
+```
+
+## EventsModule.onCallDeclined
+
+Evidence: `dist/src/media/events.d.ts:483`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onCallDeclined(sessionId: string, handler: MediaEventHandler<'call.declined'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'call.declined'>.
+
+```ts
+const result = instance.onCallDeclined(sessionId, handler);
+```
+
+## EventsModule.onCallMissed
+
+Evidence: `dist/src/media/events.d.ts:485`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onCallMissed(sessionId: string, handler: MediaEventHandler<'call.missed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'call.missed'>.
+
+```ts
+const result = instance.onCallMissed(sessionId, handler);
+```
+
+## EventsModule.onCallCancelled
+
+Evidence: `dist/src/media/events.d.ts:487`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onCallCancelled(sessionId: string, handler: MediaEventHandler<'call.cancelled'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'call.cancelled'>.
+
+```ts
+const result = instance.onCallCancelled(sessionId, handler);
+```
+
+## EventsModule.onConsentRequested
+
+Evidence: `dist/src/media/events.d.ts:489`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onConsentRequested(sessionId: string, handler: MediaEventHandler<'recording.consent_requested'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'recording.consent_requested'>.
+
+```ts
+const result = instance.onConsentRequested(sessionId, handler);
+```
+
+## EventsModule.onConsentUpdated
+
+Evidence: `dist/src/media/events.d.ts:491`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onConsentUpdated(sessionId: string, handler: MediaEventHandler<'recording.consent_updated'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'recording.consent_updated'>.
+
+```ts
+const result = instance.onConsentUpdated(sessionId, handler);
+```
+
+## EventsModule.onRecordingStarted
+
+Evidence: `dist/src/media/events.d.ts:493`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onRecordingStarted(sessionId: string, handler: MediaEventHandler<'recording.started'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'recording.started'>.
+
+```ts
+const result = instance.onRecordingStarted(sessionId, handler);
+```
+
+## EventsModule.onRecordingStopped
+
+Evidence: `dist/src/media/events.d.ts:495`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onRecordingStopped(sessionId: string, handler: MediaEventHandler<'recording.stopped'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'recording.stopped'>.
+
+```ts
+const result = instance.onRecordingStopped(sessionId, handler);
+```
+
+## EventsModule.onJobCreated
+
+Evidence: `dist/src/media/events.d.ts:497`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onJobCreated(sessionId: string, handler: MediaEventHandler<'job.created'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'job.created'>.
+
+```ts
+const result = instance.onJobCreated(sessionId, handler);
+```
+
+## EventsModule.onJobStateChanged
+
+Evidence: `dist/src/media/events.d.ts:499`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onJobStateChanged(sessionId: string, handler: MediaEventHandler<'job.state_changed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'job.state_changed'>.
+
+```ts
+const result = instance.onJobStateChanged(sessionId, handler);
+```
+
+## EventsModule.onJobDone
+
+Evidence: `dist/src/media/events.d.ts:501`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onJobDone(sessionId: string, handler: MediaEventHandler<'job.done'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'job.done'>.
+
+```ts
+const result = instance.onJobDone(sessionId, handler);
+```
+
+## EventsModule.onJobFailed
+
+Evidence: `dist/src/media/events.d.ts:503`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onJobFailed(sessionId: string, handler: MediaEventHandler<'job.failed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'job.failed'>.
+
+```ts
+const result = instance.onJobFailed(sessionId, handler);
+```
+
+## EventsModule.onViewerLeaseExpiring
+
+Evidence: `dist/src/media/events.d.ts:505`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onViewerLeaseExpiring(sessionId: string, handler: MediaEventHandler<'viewer.lease_expiring'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'viewer.lease_expiring'>.
+
+```ts
+const result = instance.onViewerLeaseExpiring(sessionId, handler);
+```
+
+## EventsModule.onE2EEKeyAnnounced
+
+Evidence: `dist/src/media/events.d.ts:507`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onE2EEKeyAnnounced(sessionId: string, handler: MediaEventHandler<'e2ee.key_announced'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'e2ee.key_announced'>.
+
+```ts
+const result = instance.onE2EEKeyAnnounced(sessionId, handler);
+```
+
+## EventsModule.onE2EEEpochChanged
+
+Evidence: `dist/src/media/events.d.ts:509`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onE2EEEpochChanged(sessionId: string, handler: MediaEventHandler<'e2ee.epoch_changed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'e2ee.epoch_changed'>.
+
+```ts
+const result = instance.onE2EEEpochChanged(sessionId, handler);
+```
+
+## EventsModule.onRtmpSourceLive
+
+Evidence: `dist/src/media/events.d.ts:511`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onRtmpSourceLive(sessionId: string, handler: MediaEventHandler<'rtmp.source_live'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'rtmp.source_live'>.
+
+```ts
+const result = instance.onRtmpSourceLive(sessionId, handler);
+```
+
+## EventsModule.onRtmpSourceEnded
+
+Evidence: `dist/src/media/events.d.ts:513`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onRtmpSourceEnded(sessionId: string, handler: MediaEventHandler<'rtmp.source_ended'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'rtmp.source_ended'>.
+
+```ts
+const result = instance.onRtmpSourceEnded(sessionId, handler);
+```
+
+## EventsModule.onAIJobRequested
+
+Evidence: `dist/src/media/events.d.ts:515`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onAIJobRequested(sessionId: string, handler: MediaEventHandler<'ai.job_requested'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'ai.job_requested'>.
+
+```ts
+const result = instance.onAIJobRequested(sessionId, handler);
+```
+
+## EventsModule.onAIJobCancelled
+
+Evidence: `dist/src/media/events.d.ts:517`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onAIJobCancelled(sessionId: string, handler: MediaEventHandler<'ai.job_cancelled'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'ai.job_cancelled'>.
+
+```ts
+const result = instance.onAIJobCancelled(sessionId, handler);
+```
+
+## EventsModule.onAIJobCompleted
+
+Evidence: `dist/src/media/events.d.ts:519`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onAIJobCompleted(sessionId: string, handler: MediaEventHandler<'ai.job_completed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'ai.job_completed'>.
+
+```ts
+const result = instance.onAIJobCompleted(sessionId, handler);
+```
+
+## EventsModule.onAIJobFailed
+
+Evidence: `dist/src/media/events.d.ts:521`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onAIJobFailed(sessionId: string, handler: MediaEventHandler<'ai.job_failed'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'ai.job_failed'>.
+
+```ts
+const result = instance.onAIJobFailed(sessionId, handler);
+```
+
+## EventsModule.onSipLegDialing
+
+Evidence: `dist/src/media/events.d.ts:523`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSipLegDialing(sessionId: string, handler: MediaEventHandler<'sip.leg_dialing'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'sip.leg_dialing'>.
+
+```ts
+const result = instance.onSipLegDialing(sessionId, handler);
+```
+
+## EventsModule.onSipLegConnected
+
+Evidence: `dist/src/media/events.d.ts:525`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSipLegConnected(sessionId: string, handler: MediaEventHandler<'sip.leg_connected'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'sip.leg_connected'>.
+
+```ts
+const result = instance.onSipLegConnected(sessionId, handler);
+```
+
+## EventsModule.onSipLegEnded
+
+Evidence: `dist/src/media/events.d.ts:527`; [exact signature](api/media/events.md), [domain guide](media.md).
+
+```ts
+onSipLegEnded(sessionId: string, handler: MediaEventHandler<'sip.leg_ended'>): MediaUnsubscribe;
+```
+
+Inputs: sessionId: string; handler: MediaEventHandler<'sip.leg_ended'>.
+
+```ts
+const result = instance.onSipLegEnded(sessionId, handler);
+```
+
 ## EventsModule.disconnect
 
-Evidence: `dist/src/media/events.d.ts:328`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:528`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 disconnect(): void;
@@ -2748,7 +3322,7 @@ const result = instance.signIn();
 
 ## FileModule.constructor
 
-Evidence: `dist/src/storage/file.d.ts:24`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/file.d.ts:25`; [exact signature](api/storage/file.md), [domain guide](storage.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -2762,7 +3336,7 @@ const instance = new FileModule(client);
 
 ## FileModule.upload
 
-Evidence: `dist/src/storage/file.d.ts:33`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/file.d.ts:34`; [exact signature](api/storage/file.md), [domain guide](storage.md).
 
 ```ts
 upload(file: UploadableFile, options: UploadFileOptions): Promise<ApiResponse<StorageFile>>;
@@ -2776,7 +3350,7 @@ const result = instance.upload(file, options);
 
 ## FileModule.list
 
-Evidence: `dist/src/storage/file.d.ts:35`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/file.d.ts:36`; [exact signature](api/storage/file.md), [domain guide](storage.md).
 
 ```ts
 list(bucketId: string, params?: ListFilesParams): Promise<ApiResponse<ListFilesResult>>;
@@ -2790,7 +3364,7 @@ const result = instance.list(bucketId, params);
 
 ## FileModule.get
 
-Evidence: `dist/src/storage/file.d.ts:37`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/file.d.ts:38`; [exact signature](api/storage/file.md), [domain guide](storage.md).
 
 ```ts
 get(fileId: string): Promise<ApiResponse<StorageFile>>;
@@ -2804,7 +3378,7 @@ const result = instance.get(fileId);
 
 ## FileModule.delete
 
-Evidence: `dist/src/storage/file.d.ts:39`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+Evidence: `dist/src/storage/file.d.ts:40`; [exact signature](api/storage/file.md), [domain guide](storage.md).
 
 ```ts
 delete(fileId: string): Promise<ApiResponse<StorageActionResult>>;
@@ -2814,6 +3388,104 @@ Inputs: fileId: string.
 
 ```ts
 const result = instance.delete(fileId);
+```
+
+## FileModule.createToken
+
+Evidence: `dist/src/storage/file.d.ts:47`; [exact signature](api/storage/file.md), [domain guide](storage.md).
+
+```ts
+createToken(fileId: string, options?: CreateTokenOptions): Promise<ApiResponse<StorageSignedToken>>;
+```
+
+Inputs: fileId: string; options: CreateTokenOptions.
+
+```ts
+const result = instance.createToken(fileId, options);
+```
+
+## FunctionsModule.constructor
+
+Evidence: `dist/src/functions/functions.d.ts:7`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+constructor(client: HttpClient);
+```
+
+Inputs: client: HttpClient.
+
+```ts
+const instance = new FunctionsModule(client);
+```
+
+## FunctionsModule.invoke
+
+Evidence: `dist/src/functions/functions.d.ts:8`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+invoke<T = FunctionJsonValue>(functionId: string, input: FunctionJsonValue, options: FunctionCallOptions): Promise<ApiResponse<InvocationOutcome<T>>>;
+```
+
+Inputs: functionId: string; input: FunctionJsonValue; options: FunctionCallOptions.
+
+```ts
+const result = instance.invoke(functionId, input, options);
+```
+
+## FunctionsModule.invokeAsync
+
+Evidence: `dist/src/functions/functions.d.ts:9`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+invokeAsync(functionId: string, input: FunctionJsonValue, options: FunctionCallOptions): Promise<ApiResponse<AcceptedInvocation>>;
+```
+
+Inputs: functionId: string; input: FunctionJsonValue; options: FunctionCallOptions.
+
+```ts
+const result = instance.invokeAsync(functionId, input, options);
+```
+
+## FunctionsModule.getExecution
+
+Evidence: `dist/src/functions/functions.d.ts:10`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+getExecution(executionId: string, options?: RequestOptions): Promise<ApiResponse<FunctionExecution>>;
+```
+
+Inputs: executionId: string; options: RequestOptions.
+
+```ts
+const result = instance.getExecution(executionId, options);
+```
+
+## FunctionsModule.getResult
+
+Evidence: `dist/src/functions/functions.d.ts:11`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+getResult<T = FunctionJsonValue>(executionId: string, options?: RequestOptions): Promise<ApiResponse<FunctionResult<T>>>;
+```
+
+Inputs: executionId: string; options: RequestOptions.
+
+```ts
+const result = instance.getResult(executionId, options);
+```
+
+## FunctionsModule.cancelExecution
+
+Evidence: `dist/src/functions/functions.d.ts:12`; [exact signature](api/functions/functions.md), [domain guide](functions.md).
+
+```ts
+cancelExecution(executionId: string, reason: string, options: FunctionCallOptions): Promise<ApiResponse<FunctionExecution>>;
+```
+
+Inputs: executionId: string; reason: string; options: FunctionCallOptions.
+
+```ts
+const result = instance.cancelExecution(executionId, reason, options);
 ```
 
 ## GatewayError.constructor
@@ -3362,6 +4034,90 @@ Inputs: message: string; details: unknown.
 const instance = new LimitExceededError(message, details);
 ```
 
+## MediaAIModule.constructor
+
+Evidence: `dist/src/media/ai.d.ts:17`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);
+```
+
+Inputs: client: HttpClient; tokens: ParticipantTokenStore | undefined.
+
+```ts
+const instance = new MediaAIModule(client, tokens);
+```
+
+## MediaAIModule.request
+
+Evidence: `dist/src/media/ai.d.ts:23`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+request(sessionId: string, body: RequestAIJobBody): Promise<AIJobResponse>;
+```
+
+Inputs: sessionId: string; body: RequestAIJobBody.
+
+```ts
+const result = instance.request(sessionId, body);
+```
+
+## MediaAIModule.list
+
+Evidence: `dist/src/media/ai.d.ts:29`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+list(sessionId: string, state?: AIJobState): Promise<AIJobResponse[]>;
+```
+
+Inputs: sessionId: string; state: AIJobState.
+
+```ts
+const result = instance.list(sessionId, state);
+```
+
+## MediaAIModule.get
+
+Evidence: `dist/src/media/ai.d.ts:35`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+get(sessionId: string, jobId: string): Promise<AIJobResponse>;
+```
+
+Inputs: sessionId: string; jobId: string.
+
+```ts
+const result = instance.get(sessionId, jobId);
+```
+
+## MediaAIModule.process
+
+Evidence: `dist/src/media/ai.d.ts:42`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+process(sessionId: string, jobId: string, transcript: string): Promise<AIJobResponse>;
+```
+
+Inputs: sessionId: string; jobId: string; transcript: string.
+
+```ts
+const result = instance.process(sessionId, jobId, transcript);
+```
+
+## MediaAIModule.cancel
+
+Evidence: `dist/src/media/ai.d.ts:48`; [exact signature](api/media/ai.md), [domain guide](media.md).
+
+```ts
+cancel(sessionId: string, jobId: string): Promise<void>;
+```
+
+Inputs: sessionId: string; jobId: string.
+
+```ts
+const result = instance.cancel(sessionId, jobId);
+```
+
 ## MediaAnalyticsModule.constructor
 
 Evidence: `dist/src/media/analytics.d.ts:7`; [exact signature](api/media/analytics.md), [domain guide](media.md).
@@ -3604,9 +4360,79 @@ Inputs: options: SupersoErrorOptions & {
 const instance = new MediaError(options);
 ```
 
+## MediaFrameCipher.constructor
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:66`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+constructor(key: CryptoKey, epoch: number);
+```
+
+Inputs: key: CryptoKey; epoch: number.
+
+```ts
+const instance = new MediaFrameCipher(key, epoch);
+```
+
+## MediaFrameCipher.rotate
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:68`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+rotate(key: CryptoKey, epoch: number): void;
+```
+
+Inputs: key: CryptoKey; epoch: number.
+
+```ts
+const result = instance.rotate(key, epoch);
+```
+
+## MediaFrameCipher.seal
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:69`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+seal(frame: Uint8Array): Promise<Uint8Array>;
+```
+
+Inputs: frame: Uint8Array.
+
+```ts
+const result = instance.seal(frame);
+```
+
+## MediaFrameCipher.open
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:70`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+open(packet: Uint8Array): Promise<Uint8Array>;
+```
+
+Inputs: packet: Uint8Array.
+
+```ts
+const result = instance.open(packet);
+```
+
+## MediaFrameCipher.attach
+
+Evidence: `dist/src/media/e2ee-crypto.d.ts:72`; [exact signature](api/media/e2ee-crypto.md), [domain guide](media.md).
+
+```ts
+attach(endpoint: RTCRtpSender | RTCRtpReceiver, direction: 'send' | 'receive', signal?: AbortSignal): Promise<void>;
+```
+
+Inputs: endpoint: RTCRtpSender | RTCRtpReceiver; direction: 'send' | 'receive'; signal: AbortSignal.
+
+```ts
+const result = instance.attach(endpoint, direction, signal);
+```
+
 ## MediaModule.constructor
 
-Evidence: `dist/src/media/media.d.ts:64`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:76`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -3620,7 +4446,7 @@ const instance = new MediaModule(client);
 
 ## MediaModule.onParticipantJoined
 
-Evidence: `dist/src/media/media.d.ts:65`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:77`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onParticipantJoined(sessionId: string, handler: MediaEventHandler<'participant_joined'>): MediaUnsubscribe;
@@ -3634,7 +4460,7 @@ const result = instance.onParticipantJoined(sessionId, handler);
 
 ## MediaModule.onParticipantLeft
 
-Evidence: `dist/src/media/media.d.ts:66`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:78`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onParticipantLeft(sessionId: string, handler: MediaEventHandler<'participant_left'>): MediaUnsubscribe;
@@ -3648,7 +4474,7 @@ const result = instance.onParticipantLeft(sessionId, handler);
 
 ## MediaModule.onSessionStarted
 
-Evidence: `dist/src/media/media.d.ts:67`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:79`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onSessionStarted(sessionId: string, handler: MediaEventHandler<'session_started'>): MediaUnsubscribe;
@@ -3662,7 +4488,7 @@ const result = instance.onSessionStarted(sessionId, handler);
 
 ## MediaModule.onSessionEnded
 
-Evidence: `dist/src/media/media.d.ts:68`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:80`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onSessionEnded(sessionId: string, handler: MediaEventHandler<'session_ended'>): MediaUnsubscribe;
@@ -3676,7 +4502,7 @@ const result = instance.onSessionEnded(sessionId, handler);
 
 ## MediaModule.onMuted
 
-Evidence: `dist/src/media/media.d.ts:69`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:81`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onMuted(sessionId: string, handler: Parameters<EventsModule['onMuted']>[1]): MediaUnsubscribe;
@@ -3690,7 +4516,7 @@ const result = instance.onMuted(sessionId, handler);
 
 ## MediaModule.onWebSocketClosed
 
-Evidence: `dist/src/media/media.d.ts:71`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:83`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 onWebSocketClosed(handler: Parameters<WebSocketModule['onClose']>[0]): MediaUnsubscribe;
@@ -3704,7 +4530,7 @@ const result = instance.onWebSocketClosed(handler);
 
 ## MediaModule.subscribe
 
-Evidence: `dist/src/media/media.d.ts:73`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:85`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;
@@ -3718,7 +4544,7 @@ const result = instance.subscribe(sessionId, handler);
 
 ## MediaModule.disconnectRealtime
 
-Evidence: `dist/src/media/media.d.ts:75`; [exact signature](api/media/media.md), [domain guide](media.md).
+Evidence: `dist/src/media/media.d.ts:87`; [exact signature](api/media/media.md), [domain guide](media.md).
 
 ```ts
 disconnectRealtime(): void;
@@ -3732,7 +4558,7 @@ const result = instance.disconnectRealtime();
 
 ## MediaRealtimeClient.constructor
 
-Evidence: `dist/src/media/events.d.ts:231`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:375`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -3746,7 +4572,7 @@ const instance = new MediaRealtimeClient(client);
 
 ## MediaRealtimeClient.subscribe
 
-Evidence: `dist/src/media/events.d.ts:233`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:377`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;
@@ -3760,7 +4586,7 @@ const result = instance.subscribe(sessionId, handler);
 
 ## MediaRealtimeClient.on
 
-Evidence: `dist/src/media/events.d.ts:235`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:379`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 on<K extends MediaEventName>(sessionId: string, event: K, handler: MediaEventHandler<K>): MediaUnsubscribe;
@@ -3774,7 +4600,7 @@ const result = instance.on(sessionId, event, handler);
 
 ## MediaRealtimeClient.dispatch
 
-Evidence: `dist/src/media/events.d.ts:237`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:381`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 dispatch(channel: string, message: MediaRealtimeMessage): void;
@@ -3788,7 +4614,7 @@ const result = instance.dispatch(channel, message);
 
 ## MediaRealtimeClient.disconnect
 
-Evidence: `dist/src/media/events.d.ts:239`; [exact signature](api/media/events.md), [domain guide](media.md).
+Evidence: `dist/src/media/events.d.ts:383`; [exact signature](api/media/events.md), [domain guide](media.md).
 
 ```ts
 disconnect(): void;
@@ -5648,9 +6474,65 @@ Inputs: sessionId: string; participantId: string; options: ParticipantCallOption
 const result = instance.stopScreenShare(sessionId, participantId, options);
 ```
 
+## PermissionsModule.acceptSuccession
+
+Evidence: `dist/src/media/permissions.d.ts:49`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+
+```ts
+acceptSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+```
+
+Inputs: sessionId: string; participantId: string; options: ParticipantCallOptions.
+
+```ts
+const result = instance.acceptSuccession(sessionId, participantId, options);
+```
+
+## PermissionsModule.declineSuccession
+
+Evidence: `dist/src/media/permissions.d.ts:54`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+
+```ts
+declineSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+```
+
+Inputs: sessionId: string; participantId: string; options: ParticipantCallOptions.
+
+```ts
+const result = instance.declineSuccession(sessionId, participantId, options);
+```
+
+## PermissionsModule.acceptCall
+
+Evidence: `dist/src/media/permissions.d.ts:59`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+
+```ts
+acceptCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+```
+
+Inputs: sessionId: string; participantId: string; options: ParticipantCallOptions.
+
+```ts
+const result = instance.acceptCall(sessionId, participantId, options);
+```
+
+## PermissionsModule.declineCall
+
+Evidence: `dist/src/media/permissions.d.ts:64`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+
+```ts
+declineCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+```
+
+Inputs: sessionId: string; participantId: string; options: ParticipantCallOptions.
+
+```ts
+const result = instance.declineCall(sessionId, participantId, options);
+```
+
 ## PermissionsModule.listRequests
 
-Evidence: `dist/src/media/permissions.d.ts:46`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+Evidence: `dist/src/media/permissions.d.ts:66`; [exact signature](api/media/permissions.md), [domain guide](media.md).
 
 ```ts
 listRequests(sessionId: string): Promise<ListPermissionRequestsResult>;
@@ -5664,7 +6546,7 @@ const result = instance.listRequests(sessionId);
 
 ## PermissionsModule.audit
 
-Evidence: `dist/src/media/permissions.d.ts:48`; [exact signature](api/media/permissions.md), [domain guide](media.md).
+Evidence: `dist/src/media/permissions.d.ts:68`; [exact signature](api/media/permissions.md), [domain guide](media.md).
 
 ```ts
 audit(sessionId: string, params?: MediaPageParams): Promise<PermissionAuditResult>;
@@ -7384,6 +8266,76 @@ Inputs: message: string; status: number; details: unknown.
 const instance = new ReversalError(message, status, details);
 ```
 
+## RtmpModule.constructor
+
+Evidence: `dist/src/media/rtmp.d.ts:16`; [exact signature](api/media/rtmp.md), [domain guide](media.md).
+
+```ts
+constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);
+```
+
+Inputs: client: HttpClient; tokens: ParticipantTokenStore | undefined.
+
+```ts
+const instance = new RtmpModule(client, tokens);
+```
+
+## RtmpModule.create
+
+Evidence: `dist/src/media/rtmp.d.ts:23`; [exact signature](api/media/rtmp.md), [domain guide](media.md).
+
+```ts
+create(sessionId: string, body: CreateRtmpSourceBody): Promise<RtmpSourceResponse>;
+```
+
+Inputs: sessionId: string; body: CreateRtmpSourceBody.
+
+```ts
+const result = instance.create(sessionId, body);
+```
+
+## RtmpModule.list
+
+Evidence: `dist/src/media/rtmp.d.ts:29`; [exact signature](api/media/rtmp.md), [domain guide](media.md).
+
+```ts
+list(sessionId: string): Promise<RtmpSourceResponse[]>;
+```
+
+Inputs: sessionId: string.
+
+```ts
+const result = instance.list(sessionId);
+```
+
+## RtmpModule.regenerateKey
+
+Evidence: `dist/src/media/rtmp.d.ts:35`; [exact signature](api/media/rtmp.md), [domain guide](media.md).
+
+```ts
+regenerateKey(sessionId: string, sourceId: string): Promise<RtmpSourceResponse>;
+```
+
+Inputs: sessionId: string; sourceId: string.
+
+```ts
+const result = instance.regenerateKey(sessionId, sourceId);
+```
+
+## RtmpModule.delete
+
+Evidence: `dist/src/media/rtmp.d.ts:41`; [exact signature](api/media/rtmp.md), [domain guide](media.md).
+
+```ts
+delete(sessionId: string, sourceId: string): Promise<void>;
+```
+
+Inputs: sessionId: string; sourceId: string.
+
+```ts
+const result = instance.delete(sessionId, sourceId);
+```
+
 ## ScheduleError.constructor
 
 Evidence: `dist/src/notification/errors.d.ts:50`; [exact signature](api/notification/errors.md), [domain guide](notifications.md).
@@ -8079,9 +9031,297 @@ Inputs: sessionId: string; params: MediaPageParams.
 const result = instance.tracks(sessionId, params);
 ```
 
+## SessionsModule.getPlacement
+
+Evidence: `dist/src/media/sessions.d.ts:67`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+getPlacement(sessionId: string): Promise<SessionPlacementResult>;
+```
+
+Inputs: sessionId: string.
+
+```ts
+const result = instance.getPlacement(sessionId);
+```
+
+## SessionsModule.setConsent
+
+Evidence: `dist/src/media/sessions.d.ts:69`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+setConsent(sessionId: string, body: SetConsentRequest): Promise<RecordingConsent>;
+```
+
+Inputs: sessionId: string; body: SetConsentRequest.
+
+```ts
+const result = instance.setConsent(sessionId, body);
+```
+
+## SessionsModule.getConsent
+
+Evidence: `dist/src/media/sessions.d.ts:71`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+getConsent(sessionId: string, participantId?: string): Promise<RecordingConsent>;
+```
+
+Inputs: sessionId: string; participantId: string.
+
+```ts
+const result = instance.getConsent(sessionId, participantId);
+```
+
+## SessionsModule.createJob
+
+Evidence: `dist/src/media/sessions.d.ts:73`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+createJob(sessionId: string, body: CreateJobRequest): Promise<ProcessingJob>;
+```
+
+Inputs: sessionId: string; body: CreateJobRequest.
+
+```ts
+const result = instance.createJob(sessionId, body);
+```
+
+## SessionsModule.listJobs
+
+Evidence: `dist/src/media/sessions.d.ts:75`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+listJobs(sessionId: string, state?: string): Promise<ProcessingJob[]>;
+```
+
+Inputs: sessionId: string; state: string.
+
+```ts
+const result = instance.listJobs(sessionId, state);
+```
+
+## SessionsModule.getJob
+
+Evidence: `dist/src/media/sessions.d.ts:77`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+getJob(sessionId: string, jobId: string): Promise<ProcessingJob>;
+```
+
+Inputs: sessionId: string; jobId: string.
+
+```ts
+const result = instance.getJob(sessionId, jobId);
+```
+
+## SessionsModule.cancelJob
+
+Evidence: `dist/src/media/sessions.d.ts:79`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+cancelJob(sessionId: string, jobId: string): Promise<ProcessingJob>;
+```
+
+Inputs: sessionId: string; jobId: string.
+
+```ts
+const result = instance.cancelJob(sessionId, jobId);
+```
+
+## SessionsModule.deleteJob
+
+Evidence: `dist/src/media/sessions.d.ts:81`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+deleteJob(sessionId: string, jobId: string): Promise<void>;
+```
+
+Inputs: sessionId: string; jobId: string.
+
+```ts
+const result = instance.deleteJob(sessionId, jobId);
+```
+
+## SessionsModule.startRecording
+
+Evidence: `dist/src/media/sessions.d.ts:87`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+startRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+```
+
+Inputs: sessionId: string; breakoutRoomId: string.
+
+```ts
+const result = instance.startRecording(sessionId, breakoutRoomId);
+```
+
+## SessionsModule.pauseRecording
+
+Evidence: `dist/src/media/sessions.d.ts:88`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+pauseRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+```
+
+Inputs: sessionId: string; breakoutRoomId: string.
+
+```ts
+const result = instance.pauseRecording(sessionId, breakoutRoomId);
+```
+
+## SessionsModule.resumeRecording
+
+Evidence: `dist/src/media/sessions.d.ts:89`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+resumeRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+```
+
+Inputs: sessionId: string; breakoutRoomId: string.
+
+```ts
+const result = instance.resumeRecording(sessionId, breakoutRoomId);
+```
+
+## SessionsModule.stopRecording
+
+Evidence: `dist/src/media/sessions.d.ts:96`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+stopRecording(sessionId: string, breakoutRoomId?: string): Promise<ProcessingJob>;
+```
+
+Inputs: sessionId: string; breakoutRoomId: string.
+
+```ts
+const result = instance.stopRecording(sessionId, breakoutRoomId);
+```
+
+## SessionsModule.recordingStatus
+
+Evidence: `dist/src/media/sessions.d.ts:98`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+recordingStatus(sessionId: string, breakoutRoomId?: string): Promise<{
+        recording: boolean;
+        paused: boolean;
+        partial: boolean;
+    }>;
+```
+
+Inputs: sessionId: string; breakoutRoomId: string.
+
+```ts
+const result = instance.recordingStatus(sessionId, breakoutRoomId);
+```
+
+## SessionsModule.issueViewerLease
+
+Evidence: `dist/src/media/sessions.d.ts:110`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+issueViewerLease(sessionId: string, body: IssueViewerLeaseRequest, options?: {
+        participantToken?: string;
+    }): Promise<ViewerLease>;
+```
+
+Inputs: sessionId: string; body: IssueViewerLeaseRequest; options: {
+        participantToken?: string;
+    }.
+
+```ts
+const result = instance.issueViewerLease(sessionId, body, options);
+```
+
+## SessionsModule.renewViewerLease
+
+Evidence: `dist/src/media/sessions.d.ts:114`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+renewViewerLease(leaseToken: string): Promise<ViewerLease>;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.renewViewerLease(leaseToken);
+```
+
+## SessionsModule.revokeViewerLease
+
+Evidence: `dist/src/media/sessions.d.ts:116`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+revokeViewerLease(leaseToken: string): Promise<void>;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.revokeViewerLease(leaseToken);
+```
+
+## SessionsModule.thumbnailUrl
+
+Evidence: `dist/src/media/sessions.d.ts:118`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+thumbnailUrl(leaseToken: string): string;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.thumbnailUrl(leaseToken);
+```
+
+## SessionsModule.livePlaybackUrl
+
+Evidence: `dist/src/media/sessions.d.ts:120`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+livePlaybackUrl(leaseToken: string): string;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.livePlaybackUrl(leaseToken);
+```
+
+## SessionsModule.playbackUrl
+
+Evidence: `dist/src/media/sessions.d.ts:126`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+playbackUrl(leaseToken: string): string;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.playbackUrl(leaseToken);
+```
+
+## SessionsModule.streamDelivery
+
+Evidence: `dist/src/media/sessions.d.ts:132`; [exact signature](api/media/sessions.md), [domain guide](media.md).
+
+```ts
+streamDelivery(leaseToken: string): Promise<ViewerLease>;
+```
+
+Inputs: leaseToken: string.
+
+```ts
+const result = instance.streamDelivery(leaseToken);
+```
+
 ## SettingsModule.constructor
 
-Evidence: `dist/src/media/settings.d.ts:8`; [exact signature](api/media/settings.md), [domain guide](media.md).
+Evidence: `dist/src/media/settings.d.ts:9`; [exact signature](api/media/settings.md), [domain guide](media.md).
 
 ```ts
 constructor(client: HttpClient);
@@ -8095,7 +9335,7 @@ const instance = new SettingsModule(client);
 
 ## SettingsModule.get
 
-Evidence: `dist/src/media/settings.d.ts:10`; [exact signature](api/media/settings.md), [domain guide](media.md).
+Evidence: `dist/src/media/settings.d.ts:11`; [exact signature](api/media/settings.md), [domain guide](media.md).
 
 ```ts
 get(): Promise<MediaSettings>;
@@ -8109,7 +9349,7 @@ const result = instance.get();
 
 ## SettingsModule.update
 
-Evidence: `dist/src/media/settings.d.ts:19`; [exact signature](api/media/settings.md), [domain guide](media.md).
+Evidence: `dist/src/media/settings.d.ts:20`; [exact signature](api/media/settings.md), [domain guide](media.md).
 
 ```ts
 update(request: UpdateMediaSettingsRequest): Promise<MediaSettings>;
@@ -8119,6 +9359,34 @@ Inputs: request: UpdateMediaSettingsRequest.
 
 ```ts
 const result = instance.update(request);
+```
+
+## SettingsModule.getCapabilities
+
+Evidence: `dist/src/media/settings.d.ts:29`; [exact signature](api/media/settings.md), [domain guide](media.md).
+
+```ts
+getCapabilities(): Promise<CapabilitiesResponse>;
+```
+
+Inputs: none.
+
+```ts
+const result = instance.getCapabilities();
+```
+
+## SettingsModule.listRegions
+
+Evidence: `dist/src/media/settings.d.ts:37`; [exact signature](api/media/settings.md), [domain guide](media.md).
+
+```ts
+listRegions(): Promise<MediaRegion[]>;
+```
+
+Inputs: none.
+
+```ts
+const result = instance.listRegions();
 ```
 
 ## SetupIntentError.constructor
@@ -8203,6 +9471,62 @@ Inputs: none.
 
 ```ts
 const result = instance.clear();
+```
+
+## SipModule.constructor
+
+Evidence: `dist/src/media/sip.d.ts:20`; [exact signature](api/media/sip.md), [domain guide](media.md).
+
+```ts
+constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);
+```
+
+Inputs: client: HttpClient; tokens: ParticipantTokenStore | undefined.
+
+```ts
+const instance = new SipModule(client, tokens);
+```
+
+## SipModule.dial
+
+Evidence: `dist/src/media/sip.d.ts:26`; [exact signature](api/media/sip.md), [domain guide](media.md).
+
+```ts
+dial(sessionId: string, body: DialOutBody): Promise<SipLegResponse>;
+```
+
+Inputs: sessionId: string; body: DialOutBody.
+
+```ts
+const result = instance.dial(sessionId, body);
+```
+
+## SipModule.listLegs
+
+Evidence: `dist/src/media/sip.d.ts:32`; [exact signature](api/media/sip.md), [domain guide](media.md).
+
+```ts
+listLegs(sessionId: string): Promise<SipLegResponse[]>;
+```
+
+Inputs: sessionId: string.
+
+```ts
+const result = instance.listLegs(sessionId);
+```
+
+## SipModule.hangup
+
+Evidence: `dist/src/media/sip.d.ts:38`; [exact signature](api/media/sip.md), [domain guide](media.md).
+
+```ts
+hangup(sessionId: string, legId: string): Promise<void>;
+```
+
+Inputs: sessionId: string; legId: string.
+
+```ts
+const result = instance.hangup(sessionId, legId);
 ```
 
 ## SpeakerQueueModule.constructor
@@ -8711,7 +10035,7 @@ const result = instance.clear();
 
 ## Superso.constructor
 
-Evidence: `dist/index.d.ts:42`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:44`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 constructor(options: SupersoConfigOptions);
@@ -8725,7 +10049,7 @@ const instance = new Superso(options);
 
 ## Superso.setApiKey
 
-Evidence: `dist/index.d.ts:44`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:46`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 setApiKey(apiKey: string): void;
@@ -8739,7 +10063,7 @@ const result = instance.setApiKey(apiKey);
 
 ## Superso.setAccessToken
 
-Evidence: `dist/index.d.ts:46`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:48`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 setAccessToken(accessToken: string): void;
@@ -8753,7 +10077,7 @@ const result = instance.setAccessToken(accessToken);
 
 ## Superso.clearAccessToken
 
-Evidence: `dist/index.d.ts:48`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:50`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 clearAccessToken(): void;
@@ -8767,7 +10091,7 @@ const result = instance.clearAccessToken();
 
 ## Superso.getAccessToken
 
-Evidence: `dist/index.d.ts:50`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:52`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 getAccessToken(): string | undefined;
@@ -8781,7 +10105,7 @@ const result = instance.getAccessToken();
 
 ## Superso.setRefreshToken
 
-Evidence: `dist/index.d.ts:52`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:54`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 setRefreshToken(refreshToken: string): void;
@@ -8795,7 +10119,7 @@ const result = instance.setRefreshToken(refreshToken);
 
 ## Superso.clearRefreshToken
 
-Evidence: `dist/index.d.ts:54`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:56`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 clearRefreshToken(): void;
@@ -8809,7 +10133,7 @@ const result = instance.clearRefreshToken();
 
 ## Superso.getRefreshToken
 
-Evidence: `dist/index.d.ts:56`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
+Evidence: `dist/index.d.ts:58`; [exact signature](api/root/root.md), [domain guide](core-architecture.md).
 
 ```ts
 getRefreshToken(): string | undefined;
@@ -11708,6 +13032,30 @@ Inputs: options: UploadFileOptions.
 
 ```ts
 const result = validateUploadFileOptions(options);
+```
+
+## verifyMediaMembership
+
+Evidence: `dist/src/media/e2ee.d.ts:47`; [exact signature](api/media/e2ee.md), [domain guide](media.md).
+
+```ts
+export declare function verifyMediaMembership(row: E2EEKeyResponse, trustedIssuer: Uint8Array, expected: {
+    project: string;
+    session: string;
+    participant: string;
+    epoch: number;
+}): Promise<boolean>;
+```
+
+Inputs: row: E2EEKeyResponse; trustedIssuer: Uint8Array; expected: {
+    project: string;
+    session: string;
+    participant: string;
+    epoch: number;
+}.
+
+```ts
+const result = verifyMediaMembership(row, trustedIssuer, expected);
 ```
 
 ## voiceRoomPath

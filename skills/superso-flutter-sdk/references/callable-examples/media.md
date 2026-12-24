@@ -1,5 +1,61 @@
 # media callable examples
 
+## AIJob.AIJob
+
+Published `lib/src/media/media_types.dart:2242`; [AIJob.AIJob declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+AIJob(raw: raw, id: id, sessionId: sessionId, purpose: purpose, provider: provider, state: state, createdAt: createdAt, updatedAt: updatedAt, finishedAt: finishedAt);
+```
+
+## AIJob.AIJob.fromJson
+
+Published `lib/src/media/media_types.dart:2255`; [AIJob.AIJob.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+AIJob.fromJson(json);
+```
+
+## AIJob.projectId
+
+Published `lib/src/media/media_types.dart:2269`; [AIJob.projectId declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.projectId;
+```
+
+## AIJob.resultRef
+
+Published `lib/src/media/media_types.dart:2271`; [AIJob.resultRef declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.resultRef;
+```
+
+## AIJob.metadata
+
+Published `lib/src/media/media_types.dart:2273`; [AIJob.metadata declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.metadata;
+```
+
+## AIJob.startedAt
+
+Published `lib/src/media/media_types.dart:2275`; [AIJob.startedAt declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.startedAt;
+```
+
+## AIJob.errorMessage
+
+Published `lib/src/media/media_types.dart:2277`; [AIJob.errorMessage declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.errorMessage;
+```
+
 ## ClassroomRole.ClassroomRole
 
 Published `lib/src/media/media_types.dart:185`; [ClassroomRole.ClassroomRole declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
@@ -24,9 +80,33 @@ Published `lib/src/media/media_types.dart:199`; [ClassroomRole.fromWire declarat
 receiver.fromWire(value);
 ```
 
+## E2EEKey.E2EEKey
+
+Published `lib/src/media/media_types.dart:2141`; [E2EEKey.E2EEKey declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+E2EEKey(id: id, sessionId: sessionId, participantId: participantId, epoch: epoch, publicKey: publicKey, algorithm: algorithm, createdAt: createdAt, raw: raw);
+```
+
+## E2EEKey.E2EEKey.fromJson
+
+Published `lib/src/media/media_types.dart:2153`; [E2EEKey.E2EEKey.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+E2EEKey.fromJson(json);
+```
+
+## E2EEKey.membership
+
+Published `lib/src/media/media_types.dart:2165`; [E2EEKey.membership declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.membership;
+```
+
 ## HostAuthorizationError.HostAuthorizationError
 
-Published `lib/src/media/media_errors.dart:172`; [HostAuthorizationError.HostAuthorizationError declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_errors.dart:176`; [HostAuthorizationError.HostAuthorizationError declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 HostAuthorizationError(message, code: code, details: details);
@@ -82,7 +162,7 @@ receiver.listFromJson(value);
 
 ## MediaAttendanceModule.MediaAttendanceModule
 
-Published `lib/src/media/media_module.dart:1656`; [MediaAttendanceModule.MediaAttendanceModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1958`; [MediaAttendanceModule.MediaAttendanceModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaAttendanceModule(_client);
@@ -90,7 +170,7 @@ MediaAttendanceModule(_client);
 
 ## MediaAttendanceModule.summary
 
-Published `lib/src/media/media_module.dart:1662`; [MediaAttendanceModule.summary declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1964`; [MediaAttendanceModule.summary declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.summary(sessionId);
@@ -98,7 +178,7 @@ receiver.summary(sessionId);
 
 ## MediaAttendanceModule.events
 
-Published `lib/src/media/media_module.dart:1675`; [MediaAttendanceModule.events declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1977`; [MediaAttendanceModule.events declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.events(sessionId, limit: limit, offset: offset);
@@ -130,7 +210,7 @@ receiver.isOpen;
 
 ## MediaBreakoutRoomsModule.MediaBreakoutRoomsModule
 
-Published `lib/src/media/media_module.dart:1287`; [MediaBreakoutRoomsModule.MediaBreakoutRoomsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1589`; [MediaBreakoutRoomsModule.MediaBreakoutRoomsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaBreakoutRoomsModule(_client);
@@ -138,7 +218,7 @@ MediaBreakoutRoomsModule(_client);
 
 ## MediaBreakoutRoomsModule.list
 
-Published `lib/src/media/media_module.dart:1293`; [MediaBreakoutRoomsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1595`; [MediaBreakoutRoomsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(sessionId);
@@ -146,7 +226,7 @@ receiver.list(sessionId);
 
 ## MediaBreakoutRoomsModule.get
 
-Published `lib/src/media/media_module.dart:1305`; [MediaBreakoutRoomsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1607`; [MediaBreakoutRoomsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(sessionId, roomId);
@@ -154,7 +234,7 @@ receiver.get(sessionId, roomId);
 
 ## MediaBreakoutRoomsModule.create
 
-Published `lib/src/media/media_module.dart:1315`; [MediaBreakoutRoomsModule.create declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1617`; [MediaBreakoutRoomsModule.create declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.create(sessionId, title: title);
@@ -162,7 +242,7 @@ receiver.create(sessionId, title: title);
 
 ## MediaBreakoutRoomsModule.update
 
-Published `lib/src/media/media_module.dart:1330`; [MediaBreakoutRoomsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1632`; [MediaBreakoutRoomsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.update(sessionId, roomId, title: title);
@@ -170,7 +250,7 @@ receiver.update(sessionId, roomId, title: title);
 
 ## MediaBreakoutRoomsModule.close
 
-Published `lib/src/media/media_module.dart:1346`; [MediaBreakoutRoomsModule.close declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1648`; [MediaBreakoutRoomsModule.close declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.close(sessionId, roomId);
@@ -178,7 +258,7 @@ receiver.close(sessionId, roomId);
 
 ## MediaBreakoutRoomsModule.closeAll
 
-Published `lib/src/media/media_module.dart:1360`; [MediaBreakoutRoomsModule.closeAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1662`; [MediaBreakoutRoomsModule.closeAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.closeAll(sessionId);
@@ -186,7 +266,7 @@ receiver.closeAll(sessionId);
 
 ## MediaBreakoutRoomsModule.delete
 
-Published `lib/src/media/media_module.dart:1370`; [MediaBreakoutRoomsModule.delete declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1672`; [MediaBreakoutRoomsModule.delete declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.delete(sessionId, roomId);
@@ -194,7 +274,7 @@ receiver.delete(sessionId, roomId);
 
 ## MediaBreakoutRoomsModule.move
 
-Published `lib/src/media/media_module.dart:1381`; [MediaBreakoutRoomsModule.move declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1683`; [MediaBreakoutRoomsModule.move declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.move(sessionId, roomId, participantId);
@@ -202,10 +282,58 @@ receiver.move(sessionId, roomId, participantId);
 
 ## MediaBreakoutRoomsModule.returnToMain
 
-Published `lib/src/media/media_module.dart:1400`; [MediaBreakoutRoomsModule.returnToMain declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1702`; [MediaBreakoutRoomsModule.returnToMain declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.returnToMain(sessionId, participantId);
+```
+
+## MediaCapabilitiesResponse.MediaCapabilitiesResponse
+
+Published `lib/src/media/media_types.dart:1915`; [MediaCapabilitiesResponse.MediaCapabilitiesResponse declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilitiesResponse(features: features, limits: limits, raw: raw);
+```
+
+## MediaCapabilitiesResponse.MediaCapabilitiesResponse.fromJson
+
+Published `lib/src/media/media_types.dart:1922`; [MediaCapabilitiesResponse.MediaCapabilitiesResponse.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilitiesResponse.fromJson(json);
+```
+
+## MediaCapabilityFeatures.MediaCapabilityFeatures
+
+Published `lib/src/media/media_types.dart:1809`; [MediaCapabilityFeatures.MediaCapabilityFeatures declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilityFeatures(raw: raw, voiceRooms: voiceRooms, webrtc: webrtc, waitingRoom: waitingRoom, breakoutRooms: breakoutRooms, screenShare: screenShare, attendance: attendance, speakerQueue: speakerQueue, optInSuccession: optInSuccession);
+```
+
+## MediaCapabilityFeatures.MediaCapabilityFeatures.fromJson
+
+Published `lib/src/media/media_types.dart:1822`; [MediaCapabilityFeatures.MediaCapabilityFeatures.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilityFeatures.fromJson(json);
+```
+
+## MediaCapabilityLimits.MediaCapabilityLimits
+
+Published `lib/src/media/media_types.dart:1867`; [MediaCapabilityLimits.MediaCapabilityLimits declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilityLimits(raw: raw, maxSessions: maxSessions, maxPublishersPerSession: maxPublishersPerSession, maxParticipantsPerSession: maxParticipantsPerSession, maxSessionDurationSec: maxSessionDurationSec, maxVideoBitrateKbps: maxVideoBitrateKbps, maxAudioBitrateKbps: maxAudioBitrateKbps);
+```
+
+## MediaCapabilityLimits.MediaCapabilityLimits.fromJson
+
+Published `lib/src/media/media_types.dart:1878`; [MediaCapabilityLimits.MediaCapabilityLimits.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaCapabilityLimits.fromJson(json);
 ```
 
 ## MediaConstraints.MediaConstraints
@@ -258,7 +386,7 @@ receiver.toString();
 
 ## MediaError.MediaError
 
-Published `lib/src/media/media_errors.dart:154`; [MediaError.MediaError declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_errors.dart:158`; [MediaError.MediaError declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaError(message, status: status, code: code, details: details);
@@ -266,7 +394,7 @@ MediaError(message, status: status, code: code, details: details);
 
 ## MediaEvent.MediaEvent
 
-Published `lib/src/media/media_module.dart:2018`; [MediaEvent.MediaEvent declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2551`; [MediaEvent.MediaEvent declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaEvent(event: event, raw: raw, data: data);
@@ -274,7 +402,7 @@ MediaEvent(event: event, raw: raw, data: data);
 
 ## MediaEvent.MediaEvent.fromJson
 
-Published `lib/src/media/media_module.dart:2021`; [MediaEvent.MediaEvent.fromJson declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2554`; [MediaEvent.MediaEvent.fromJson declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaEvent.fromJson(json);
@@ -282,7 +410,7 @@ MediaEvent.fromJson(json);
 
 ## MediaEvent.dataAsMap
 
-Published `lib/src/media/media_module.dart:2037`; [MediaEvent.dataAsMap declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2570`; [MediaEvent.dataAsMap declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.dataAsMap;
@@ -290,7 +418,7 @@ receiver.dataAsMap;
 
 ## MediaEvent.sessionId
 
-Published `lib/src/media/media_module.dart:2045`; [MediaEvent.sessionId declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2578`; [MediaEvent.sessionId declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.sessionId;
@@ -298,7 +426,7 @@ receiver.sessionId;
 
 ## MediaEvent.participantId
 
-Published `lib/src/media/media_module.dart:2051`; [MediaEvent.participantId declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2584`; [MediaEvent.participantId declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.participantId;
@@ -306,7 +434,7 @@ receiver.participantId;
 
 ## MediaEvent.asParticipant
 
-Published `lib/src/media/media_module.dart:2058`; [MediaEvent.asParticipant declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2591`; [MediaEvent.asParticipant declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.asParticipant;
@@ -314,7 +442,7 @@ receiver.asParticipant;
 
 ## MediaEvent.asSession
 
-Published `lib/src/media/media_module.dart:2067`; [MediaEvent.asSession declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2600`; [MediaEvent.asSession declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.asSession;
@@ -322,10 +450,58 @@ receiver.asSession;
 
 ## MediaEvent.toString
 
-Published `lib/src/media/media_module.dart:2075`; [MediaEvent.toString declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2608`; [MediaEvent.toString declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.toString();
+```
+
+## MediaFrameCipher.MediaFrameCipher
+
+Published `lib/src/media/media_cipher.dart:11`; [MediaFrameCipher.MediaFrameCipher declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaFrameCipher(key, epoch);
+```
+
+## MediaFrameCipher.rotate
+
+Published `lib/src/media/media_cipher.dart:28`; [MediaFrameCipher.rotate declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.rotate(key, epoch);
+```
+
+## MediaFrameCipher.seal
+
+Published `lib/src/media/media_cipher.dart:37`; [MediaFrameCipher.seal declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.seal(frame);
+```
+
+## MediaFrameCipher.open
+
+Published `lib/src/media/media_cipher.dart:46`; [MediaFrameCipher.open declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.open(packet);
+```
+
+## MediaFrameCipher.protect
+
+Published `lib/src/media/media_cipher.dart:59`; [MediaFrameCipher.protect declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.protect(frames);
+```
+
+## MediaFrameCipher.unprotect
+
+Published `lib/src/media/media_cipher.dart:62`; [MediaFrameCipher.unprotect declaration](../api/media/media_cipher.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.unprotect(packets);
 ```
 
 ## MediaJoinAdmission.MediaJoinAdmission
@@ -386,7 +562,7 @@ MediaJoinTokenResolution.fromJson(json);
 
 ## MediaModerationModule.MediaModerationModule
 
-Published `lib/src/media/media_module.dart:794`; [MediaModerationModule.MediaModerationModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1096`; [MediaModerationModule.MediaModerationModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaModerationModule(_client);
@@ -394,7 +570,7 @@ MediaModerationModule(_client);
 
 ## MediaModerationModule.approveCamera
 
-Published `lib/src/media/media_module.dart:799`; [MediaModerationModule.approveCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1101`; [MediaModerationModule.approveCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.approveCamera(sessionId, participantId, reason: reason);
@@ -402,7 +578,7 @@ receiver.approveCamera(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.rejectCamera
 
-Published `lib/src/media/media_module.dart:804`; [MediaModerationModule.rejectCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1106`; [MediaModerationModule.rejectCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.rejectCamera(sessionId, participantId, reason: reason);
@@ -410,7 +586,7 @@ receiver.rejectCamera(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.revokeCamera
 
-Published `lib/src/media/media_module.dart:809`; [MediaModerationModule.revokeCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1111`; [MediaModerationModule.revokeCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.revokeCamera(sessionId, participantId, reason: reason);
@@ -418,7 +594,7 @@ receiver.revokeCamera(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.approveMicrophone
 
-Published `lib/src/media/media_module.dart:814`; [MediaModerationModule.approveMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1116`; [MediaModerationModule.approveMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.approveMicrophone(sessionId, participantId, reason: reason);
@@ -426,7 +602,7 @@ receiver.approveMicrophone(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.rejectMicrophone
 
-Published `lib/src/media/media_module.dart:819`; [MediaModerationModule.rejectMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1121`; [MediaModerationModule.rejectMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.rejectMicrophone(sessionId, participantId, reason: reason);
@@ -434,7 +610,7 @@ receiver.rejectMicrophone(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.revokeMicrophone
 
-Published `lib/src/media/media_module.dart:824`; [MediaModerationModule.revokeMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1126`; [MediaModerationModule.revokeMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.revokeMicrophone(sessionId, participantId, reason: reason);
@@ -442,7 +618,7 @@ receiver.revokeMicrophone(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.approveScreen
 
-Published `lib/src/media/media_module.dart:829`; [MediaModerationModule.approveScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1131`; [MediaModerationModule.approveScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.approveScreen(sessionId, participantId, reason: reason);
@@ -450,7 +626,7 @@ receiver.approveScreen(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.rejectScreen
 
-Published `lib/src/media/media_module.dart:834`; [MediaModerationModule.rejectScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1136`; [MediaModerationModule.rejectScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.rejectScreen(sessionId, participantId, reason: reason);
@@ -458,7 +634,7 @@ receiver.rejectScreen(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.revokeScreen
 
-Published `lib/src/media/media_module.dart:839`; [MediaModerationModule.revokeScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1141`; [MediaModerationModule.revokeScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.revokeScreen(sessionId, participantId, reason: reason);
@@ -466,7 +642,7 @@ receiver.revokeScreen(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.mute
 
-Published `lib/src/media/media_module.dart:844`; [MediaModerationModule.mute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1146`; [MediaModerationModule.mute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.mute(sessionId, participantId, reason: reason);
@@ -474,7 +650,7 @@ receiver.mute(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.unmute
 
-Published `lib/src/media/media_module.dart:849`; [MediaModerationModule.unmute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1151`; [MediaModerationModule.unmute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.unmute(sessionId, participantId, reason: reason);
@@ -482,7 +658,7 @@ receiver.unmute(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.forceMute
 
-Published `lib/src/media/media_module.dart:855`; [MediaModerationModule.forceMute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1157`; [MediaModerationModule.forceMute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.forceMute(sessionId, participantId, reason: reason);
@@ -490,7 +666,7 @@ receiver.forceMute(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.clearForceMute
 
-Published `lib/src/media/media_module.dart:860`; [MediaModerationModule.clearForceMute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1162`; [MediaModerationModule.clearForceMute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.clearForceMute(sessionId, participantId, reason: reason);
@@ -498,7 +674,7 @@ receiver.clearForceMute(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.hideVideo
 
-Published `lib/src/media/media_module.dart:865`; [MediaModerationModule.hideVideo declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1167`; [MediaModerationModule.hideVideo declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.hideVideo(sessionId, participantId, reason: reason);
@@ -506,7 +682,7 @@ receiver.hideVideo(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.showVideo
 
-Published `lib/src/media/media_module.dart:870`; [MediaModerationModule.showVideo declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1172`; [MediaModerationModule.showVideo declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.showVideo(sessionId, participantId, reason: reason);
@@ -514,7 +690,7 @@ receiver.showVideo(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.pin
 
-Published `lib/src/media/media_module.dart:875`; [MediaModerationModule.pin declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1177`; [MediaModerationModule.pin declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.pin(sessionId, participantId, reason: reason);
@@ -522,7 +698,7 @@ receiver.pin(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.unpin
 
-Published `lib/src/media/media_module.dart:880`; [MediaModerationModule.unpin declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1182`; [MediaModerationModule.unpin declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.unpin(sessionId, participantId, reason: reason);
@@ -530,7 +706,7 @@ receiver.unpin(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.spotlight
 
-Published `lib/src/media/media_module.dart:885`; [MediaModerationModule.spotlight declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1187`; [MediaModerationModule.spotlight declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.spotlight(sessionId, participantId, reason: reason);
@@ -538,7 +714,7 @@ receiver.spotlight(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.unspotlight
 
-Published `lib/src/media/media_module.dart:890`; [MediaModerationModule.unspotlight declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1192`; [MediaModerationModule.unspotlight declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.unspotlight(sessionId, participantId, reason: reason);
@@ -546,7 +722,7 @@ receiver.unspotlight(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.approveStageRequest
 
-Published `lib/src/media/media_module.dart:895`; [MediaModerationModule.approveStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1197`; [MediaModerationModule.approveStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.approveStageRequest(sessionId, participantId, reason: reason);
@@ -554,7 +730,7 @@ receiver.approveStageRequest(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.rejectStageRequest
 
-Published `lib/src/media/media_module.dart:900`; [MediaModerationModule.rejectStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1202`; [MediaModerationModule.rejectStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.rejectStageRequest(sessionId, participantId, reason: reason);
@@ -562,7 +738,7 @@ receiver.rejectStageRequest(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.inviteToStage
 
-Published `lib/src/media/media_module.dart:905`; [MediaModerationModule.inviteToStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1207`; [MediaModerationModule.inviteToStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.inviteToStage(sessionId, participantId, reason: reason);
@@ -570,7 +746,7 @@ receiver.inviteToStage(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.removeFromStage
 
-Published `lib/src/media/media_module.dart:910`; [MediaModerationModule.removeFromStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1212`; [MediaModerationModule.removeFromStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.removeFromStage(sessionId, participantId, reason: reason);
@@ -578,7 +754,7 @@ receiver.removeFromStage(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.promote
 
-Published `lib/src/media/media_module.dart:915`; [MediaModerationModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1217`; [MediaModerationModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.promote(sessionId, participantId, reason: reason);
@@ -586,7 +762,7 @@ receiver.promote(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.demote
 
-Published `lib/src/media/media_module.dart:921`; [MediaModerationModule.demote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1223`; [MediaModerationModule.demote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.demote(sessionId, participantId, reason: reason);
@@ -594,7 +770,7 @@ receiver.demote(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.kick
 
-Published `lib/src/media/media_module.dart:926`; [MediaModerationModule.kick declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1228`; [MediaModerationModule.kick declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.kick(sessionId, participantId, reason: reason);
@@ -602,7 +778,7 @@ receiver.kick(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.ban
 
-Published `lib/src/media/media_module.dart:931`; [MediaModerationModule.ban declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1233`; [MediaModerationModule.ban declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.ban(sessionId, participantId, reason: reason);
@@ -610,7 +786,7 @@ receiver.ban(sessionId, participantId, reason: reason);
 
 ## MediaModerationModule.assignRole
 
-Published `lib/src/media/media_module.dart:939`; [MediaModerationModule.assignRole declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1241`; [MediaModerationModule.assignRole declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.assignRole(sessionId, participantId, role, reason: reason);
@@ -618,7 +794,7 @@ receiver.assignRole(sessionId, participantId, role, reason: reason);
 
 ## MediaModule.MediaModule
 
-Published `lib/src/media/media_module.dart:1811`; [MediaModule.MediaModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2113`; [MediaModule.MediaModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaModule(client);
@@ -626,7 +802,7 @@ MediaModule(client);
 
 ## MediaModule.overview
 
-Published `lib/src/media/media_module.dart:1875`; [MediaModule.overview declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2177`; [MediaModule.overview declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.overview();
@@ -634,7 +810,7 @@ receiver.overview();
 
 ## MediaModule.usage
 
-Published `lib/src/media/media_module.dart:1883`; [MediaModule.usage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2185`; [MediaModule.usage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.usage(days: days);
@@ -642,15 +818,143 @@ receiver.usage(days: days);
 
 ## MediaModule.getSettings
 
-Published `lib/src/media/media_module.dart:1896`; [MediaModule.getSettings declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2198`; [MediaModule.getSettings declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.getSettings();
 ```
 
+## MediaModule.getCapabilities
+
+Published `lib/src/media/media_module.dart:2209`; [MediaModule.getCapabilities declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.getCapabilities();
+```
+
+## MediaModule.listRegions
+
+Published `lib/src/media/media_module.dart:2221`; [MediaModule.listRegions declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listRegions();
+```
+
+## MediaModule.announceE2EEKey
+
+Published `lib/src/media/media_module.dart:2237`; [MediaModule.announceE2EEKey declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.announceE2EEKey(sessionId, epoch: epoch, publicKey: publicKey, algorithm: algorithm);
+```
+
+## MediaModule.listE2EEKeys
+
+Published `lib/src/media/media_module.dart:2259`; [MediaModule.listE2EEKeys declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listE2EEKeys(sessionId);
+```
+
+## MediaModule.createRtmpSource
+
+Published `lib/src/media/media_module.dart:2272`; [MediaModule.createRtmpSource declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.createRtmpSource(sessionId, name: name);
+```
+
+## MediaModule.listRtmpSources
+
+Published `lib/src/media/media_module.dart:2287`; [MediaModule.listRtmpSources declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listRtmpSources(sessionId);
+```
+
+## MediaModule.regenerateStreamKey
+
+Published `lib/src/media/media_module.dart:2299`; [MediaModule.regenerateStreamKey declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.regenerateStreamKey(sessionId, sourceId);
+```
+
+## MediaModule.deleteRtmpSource
+
+Published `lib/src/media/media_module.dart:2314`; [MediaModule.deleteRtmpSource declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.deleteRtmpSource(sessionId, sourceId);
+```
+
+## MediaModule.requestAIJob
+
+Published `lib/src/media/media_module.dart:2329`; [MediaModule.requestAIJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.requestAIJob(sessionId, purpose: purpose, provider: provider);
+```
+
+## MediaModule.listAIJobs
+
+Published `lib/src/media/media_module.dart:2348`; [MediaModule.listAIJobs declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listAIJobs(sessionId);
+```
+
+## MediaModule.getAIJob
+
+Published `lib/src/media/media_module.dart:2359`; [MediaModule.getAIJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.getAIJob(sessionId, jobId);
+```
+
+## MediaModule.processAIJob
+
+Published `lib/src/media/media_module.dart:2372`; [MediaModule.processAIJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.processAIJob(sessionId, jobId, transcript);
+```
+
+## MediaModule.cancelAIJob
+
+Published `lib/src/media/media_module.dart:2385`; [MediaModule.cancelAIJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.cancelAIJob(sessionId, jobId);
+```
+
+## MediaModule.dialOut
+
+Published `lib/src/media/media_module.dart:2397`; [MediaModule.dialOut declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.dialOut(sessionId, phoneNumber: phoneNumber, displayName: displayName, provider: provider);
+```
+
+## MediaModule.listSipLegs
+
+Published `lib/src/media/media_module.dart:2418`; [MediaModule.listSipLegs declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listSipLegs(sessionId);
+```
+
+## MediaModule.hangupSipLeg
+
+Published `lib/src/media/media_module.dart:2429`; [MediaModule.hangupSipLeg declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.hangupSipLeg(sessionId, legId);
+```
+
 ## MediaModule.updateSettings
 
-Published `lib/src/media/media_module.dart:1908`; [MediaModule.updateSettings declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2441`; [MediaModule.updateSettings declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.updateSettings(enabled: enabled, maxSessions: maxSessions, maxPublishersPerSession: maxPublishersPerSession, maxParticipantsPerSession: maxParticipantsPerSession, maxSessionDurationSec: maxSessionDurationSec, connectionTimeoutSec: connectionTimeoutSec, voiceRoomsEnabled: voiceRoomsEnabled, webrtcEnabled: webrtcEnabled, stunUrls: stunUrls, turnEnabled: turnEnabled, turnUrl: turnUrl, turnUsername: turnUsername, turnCredential: turnCredential, maxVideoBitrateKbps: maxVideoBitrateKbps, maxAudioBitrateKbps: maxAudioBitrateKbps, defaultResolution: defaultResolution, defaultFps: defaultFps, noiseSuppression: noiseSuppression, echoCancellation: echoCancellation, waitingRoomDefault: waitingRoomDefault, screenShareDefault: screenShareDefault, moderationEnabled: moderationEnabled, analyticsEnabled: analyticsEnabled, auditEnabled: auditEnabled);
@@ -658,7 +962,7 @@ receiver.updateSettings(enabled: enabled, maxSessions: maxSessions, maxPublisher
 
 ## MediaModule.events
 
-Published `lib/src/media/media_module.dart:1979`; [MediaModule.events declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2512`; [MediaModule.events declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.events(sessionId);
@@ -666,7 +970,7 @@ receiver.events(sessionId);
 
 ## MediaModule.on
 
-Published `lib/src/media/media_module.dart:1988`; [MediaModule.on declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2521`; [MediaModule.on declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.on(sessionId, eventName);
@@ -674,7 +978,7 @@ receiver.on(sessionId, eventName);
 
 ## MediaModule.disconnect
 
-Published `lib/src/media/media_module.dart:1992`; [MediaModule.disconnect declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2525`; [MediaModule.disconnect declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.disconnect(sessionId);
@@ -682,7 +986,7 @@ receiver.disconnect(sessionId);
 
 ## MediaModule.disconnectAll
 
-Published `lib/src/media/media_module.dart:1998`; [MediaModule.disconnectAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2531`; [MediaModule.disconnectAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.disconnectAll();
@@ -690,7 +994,7 @@ receiver.disconnectAll();
 
 ## MediaModule.dispose
 
-Published `lib/src/media/media_module.dart:2005`; [MediaModule.dispose declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2538`; [MediaModule.dispose declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.dispose();
@@ -890,7 +1194,7 @@ receiver.clear();
 
 ## MediaParticipantsModule.MediaParticipantsModule
 
-Published `lib/src/media/media_module.dart:535`; [MediaParticipantsModule.MediaParticipantsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:795`; [MediaParticipantsModule.MediaParticipantsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaParticipantsModule(_client, _tokens);
@@ -898,7 +1202,7 @@ MediaParticipantsModule(_client, _tokens);
 
 ## MediaParticipantsModule.list
 
-Published `lib/src/media/media_module.dart:543`; [MediaParticipantsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:803`; [MediaParticipantsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(status: status, publishersOnly: publishersOnly, isPublisher: isPublisher, voiceRole: voiceRole, limit: limit, offset: offset);
@@ -906,7 +1210,7 @@ receiver.list(status: status, publishersOnly: publishersOnly, isPublisher: isPub
 
 ## MediaParticipantsModule.get
 
-Published `lib/src/media/media_module.dart:570`; [MediaParticipantsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:830`; [MediaParticipantsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(participantId);
@@ -914,7 +1218,7 @@ receiver.get(participantId);
 
 ## MediaParticipantsModule.pushTelemetry
 
-Published `lib/src/media/media_module.dart:585`; [MediaParticipantsModule.pushTelemetry declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:845`; [MediaParticipantsModule.pushTelemetry declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.pushTelemetry(participantId, bitrateKbps: bitrateKbps, packetLossPct: packetLossPct, rttMs: rttMs, jitterMs: jitterMs, networkType: networkType, iceState: iceState, dtlsState: dtlsState, participantToken: participantToken);
@@ -922,7 +1226,7 @@ receiver.pushTelemetry(participantId, bitrateKbps: bitrateKbps, packetLossPct: p
 
 ## MediaPermissionsModule.MediaPermissionsModule
 
-Published `lib/src/media/media_module.dart:629`; [MediaPermissionsModule.MediaPermissionsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:889`; [MediaPermissionsModule.MediaPermissionsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaPermissionsModule(_client, _tokens);
@@ -930,7 +1234,7 @@ MediaPermissionsModule(_client, _tokens);
 
 ## MediaPermissionsModule.requestStage
 
-Published `lib/src/media/media_module.dart:635`; [MediaPermissionsModule.requestStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:895`; [MediaPermissionsModule.requestStage declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.requestStage(sessionId, participantId, reason: reason, participantToken: participantToken);
@@ -938,7 +1242,7 @@ receiver.requestStage(sessionId, participantId, reason: reason, participantToken
 
 ## MediaPermissionsModule.cancelStageRequest
 
-Published `lib/src/media/media_module.dart:645`; [MediaPermissionsModule.cancelStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:905`; [MediaPermissionsModule.cancelStageRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.cancelStageRequest(sessionId, participantId, participantToken: participantToken);
@@ -946,7 +1250,7 @@ receiver.cancelStageRequest(sessionId, participantId, participantToken: particip
 
 ## MediaPermissionsModule.acceptStageInvite
 
-Published `lib/src/media/media_module.dart:654`; [MediaPermissionsModule.acceptStageInvite declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:914`; [MediaPermissionsModule.acceptStageInvite declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.acceptStageInvite(sessionId, participantId, participantToken: participantToken);
@@ -954,7 +1258,7 @@ receiver.acceptStageInvite(sessionId, participantId, participantToken: participa
 
 ## MediaPermissionsModule.declineStageInvite
 
-Published `lib/src/media/media_module.dart:663`; [MediaPermissionsModule.declineStageInvite declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:923`; [MediaPermissionsModule.declineStageInvite declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.declineStageInvite(sessionId, participantId, participantToken: participantToken);
@@ -962,7 +1266,7 @@ receiver.declineStageInvite(sessionId, participantId, participantToken: particip
 
 ## MediaPermissionsModule.requestCamera
 
-Published `lib/src/media/media_module.dart:672`; [MediaPermissionsModule.requestCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:932`; [MediaPermissionsModule.requestCamera declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.requestCamera(sessionId, participantId, reason: reason, participantToken: participantToken);
@@ -970,7 +1274,7 @@ receiver.requestCamera(sessionId, participantId, reason: reason, participantToke
 
 ## MediaPermissionsModule.requestMicrophone
 
-Published `lib/src/media/media_module.dart:682`; [MediaPermissionsModule.requestMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:942`; [MediaPermissionsModule.requestMicrophone declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.requestMicrophone(sessionId, participantId, reason: reason, participantToken: participantToken);
@@ -978,7 +1282,7 @@ receiver.requestMicrophone(sessionId, participantId, reason: reason, participant
 
 ## MediaPermissionsModule.requestScreen
 
-Published `lib/src/media/media_module.dart:692`; [MediaPermissionsModule.requestScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:952`; [MediaPermissionsModule.requestScreen declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.requestScreen(sessionId, participantId, reason: reason, participantToken: participantToken);
@@ -986,7 +1290,7 @@ receiver.requestScreen(sessionId, participantId, reason: reason, participantToke
 
 ## MediaPermissionsModule.cancelRequest
 
-Published `lib/src/media/media_module.dart:704`; [MediaPermissionsModule.cancelRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:964`; [MediaPermissionsModule.cancelRequest declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.cancelRequest(sessionId, participantId, requestType, participantToken: participantToken);
@@ -994,15 +1298,47 @@ receiver.cancelRequest(sessionId, participantId, requestType, participantToken: 
 
 ## MediaPermissionsModule.stopScreenShare
 
-Published `lib/src/media/media_module.dart:724`; [MediaPermissionsModule.stopScreenShare declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:984`; [MediaPermissionsModule.stopScreenShare declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.stopScreenShare(sessionId, participantId, participantToken: participantToken);
 ```
 
+## MediaPermissionsModule.acceptSuccession
+
+Published `lib/src/media/media_module.dart:996`; [MediaPermissionsModule.acceptSuccession declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.acceptSuccession(sessionId, participantId, participantToken: participantToken);
+```
+
+## MediaPermissionsModule.declineSuccession
+
+Published `lib/src/media/media_module.dart:1006`; [MediaPermissionsModule.declineSuccession declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.declineSuccession(sessionId, participantId, participantToken: participantToken);
+```
+
+## MediaPermissionsModule.acceptCall
+
+Published `lib/src/media/media_module.dart:1018`; [MediaPermissionsModule.acceptCall declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.acceptCall(sessionId, participantId, participantToken: participantToken);
+```
+
+## MediaPermissionsModule.declineCall
+
+Published `lib/src/media/media_module.dart:1027`; [MediaPermissionsModule.declineCall declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.declineCall(sessionId, participantId, participantToken: participantToken);
+```
+
 ## MediaPermissionsModule.listRequests
 
-Published `lib/src/media/media_module.dart:734`; [MediaPermissionsModule.listRequests declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1036`; [MediaPermissionsModule.listRequests declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.listRequests(sessionId);
@@ -1010,7 +1346,7 @@ receiver.listRequests(sessionId);
 
 ## MediaPermissionsModule.audit
 
-Published `lib/src/media/media_module.dart:747`; [MediaPermissionsModule.audit declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1049`; [MediaPermissionsModule.audit declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.audit(sessionId, limit: limit, offset: offset);
@@ -1018,7 +1354,7 @@ receiver.audit(sessionId, limit: limit, offset: offset);
 
 ## MediaPublishersModule.MediaPublishersModule
 
-Published `lib/src/media/media_module.dart:1701`; [MediaPublishersModule.MediaPublishersModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2003`; [MediaPublishersModule.MediaPublishersModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaPublishersModule(_client, _tokens);
@@ -1026,7 +1362,7 @@ MediaPublishersModule(_client, _tokens);
 
 ## MediaPublishersModule.join
 
-Published `lib/src/media/media_module.dart:1714`; [MediaPublishersModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2016`; [MediaPublishersModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.join(sessionId, participantToken: participantToken, breakoutRoomId: breakoutRoomId, displayName: displayName, platform: platform, sdkVersion: sdkVersion, appVersion: appVersion, networkType: networkType);
@@ -1034,10 +1370,26 @@ receiver.join(sessionId, participantToken: participantToken, breakoutRoomId: bre
 
 ## MediaPublishersModule.leave
 
-Published `lib/src/media/media_module.dart:1739`; [MediaPublishersModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2041`; [MediaPublishersModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.leave();
+```
+
+## MediaRegion.MediaRegion
+
+Published `lib/src/media/media_types.dart:2093`; [MediaRegion.MediaRegion declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaRegion(id: id, projectId: projectId, name: name, displayName: displayName, admissionMode: admissionMode, relayEnabled: relayEnabled, maxRelayHops: maxRelayHops, raw: raw);
+```
+
+## MediaRegion.MediaRegion.fromJson
+
+Published `lib/src/media/media_types.dart:2105`; [MediaRegion.MediaRegion.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+MediaRegion.fromJson(json);
 ```
 
 ## MediaRequestType.MediaRequestType
@@ -1309,12 +1661,12 @@ MediaSessionsModule(_client, _tokens);
 Published `lib/src/media/media_module.dart:181`; [MediaSessionsModule.create declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
-receiver.create(title: title, description: description, type: type, visibility: visibility, password: password, sessionMode: sessionMode, maxPublishers: maxPublishers, maxParticipants: maxParticipants, waitingRoom: waitingRoom, screenShareEnabled: screenShareEnabled, guestAllowed: guestAllowed, attendanceEnabled: attendanceEnabled, allowSelfUnmute: allowSelfUnmute, hostLeaveTimeoutSec: hostLeaveTimeoutSec, topic: topic, scheduledAt: scheduledAt, expiresAt: expiresAt, metadata: metadata, hostUserId: hostUserId);
+receiver.create(title: title, description: description, type: type, visibility: visibility, password: password, sessionMode: sessionMode, maxPublishers: maxPublishers, maxParticipants: maxParticipants, waitingRoom: waitingRoom, screenShareEnabled: screenShareEnabled, guestAllowed: guestAllowed, attendanceEnabled: attendanceEnabled, allowSelfUnmute: allowSelfUnmute, hostLeaveTimeoutSec: hostLeaveTimeoutSec, topic: topic, scheduledAt: scheduledAt, expiresAt: expiresAt, metadata: metadata, hostUserId: hostUserId, inviteSubjects: inviteSubjects, callRingDeadlineSec: callRingDeadlineSec);
 ```
 
 ## MediaSessionsModule.list
 
-Published `lib/src/media/media_module.dart:238`; [MediaSessionsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:243`; [MediaSessionsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(status: status, voiceRoom: voiceRoom, limit: limit, offset: offset);
@@ -1322,7 +1674,7 @@ receiver.list(status: status, voiceRoom: voiceRoom, limit: limit, offset: offset
 
 ## MediaSessionsModule.byJoinToken
 
-Published `lib/src/media/media_module.dart:261`; [MediaSessionsModule.byJoinToken declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:266`; [MediaSessionsModule.byJoinToken declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.byJoinToken(joinToken);
@@ -1330,7 +1682,7 @@ receiver.byJoinToken(joinToken);
 
 ## MediaSessionsModule.get
 
-Published `lib/src/media/media_module.dart:274`; [MediaSessionsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:279`; [MediaSessionsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(sessionId);
@@ -1338,7 +1690,7 @@ receiver.get(sessionId);
 
 ## MediaSessionsModule.update
 
-Published `lib/src/media/media_module.dart:285`; [MediaSessionsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:290`; [MediaSessionsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.update(sessionId, title: title, description: description, topic: topic, roomLocked: roomLocked, waitingRoom: waitingRoom, guestAllowed: guestAllowed, screenShareEnabled: screenShareEnabled, allowSelfUnmute: allowSelfUnmute, maxPublishers: maxPublishers, maxParticipants: maxParticipants, hostLeaveTimeoutSec: hostLeaveTimeoutSec);
@@ -1346,7 +1698,7 @@ receiver.update(sessionId, title: title, description: description, topic: topic,
 
 ## MediaSessionsModule.start
 
-Published `lib/src/media/media_module.dart:324`; [MediaSessionsModule.start declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:329`; [MediaSessionsModule.start declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.start(sessionId);
@@ -1354,7 +1706,7 @@ receiver.start(sessionId);
 
 ## MediaSessionsModule.end
 
-Published `lib/src/media/media_module.dart:334`; [MediaSessionsModule.end declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:339`; [MediaSessionsModule.end declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.end(sessionId);
@@ -1362,7 +1714,7 @@ receiver.end(sessionId);
 
 ## MediaSessionsModule.cancel
 
-Published `lib/src/media/media_module.dart:345`; [MediaSessionsModule.cancel declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:350`; [MediaSessionsModule.cancel declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.cancel(sessionId);
@@ -1370,7 +1722,7 @@ receiver.cancel(sessionId);
 
 ## MediaSessionsModule.join
 
-Published `lib/src/media/media_module.dart:363`; [MediaSessionsModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:368`; [MediaSessionsModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.join(sessionId, displayName: displayName, password: password, joinToken: joinToken, participantToken: participantToken, resume: resume, platform: platform, sdkVersion: sdkVersion, appVersion: appVersion, networkType: networkType);
@@ -1378,7 +1730,7 @@ receiver.join(sessionId, displayName: displayName, password: password, joinToken
 
 ## MediaSessionsModule.participants
 
-Published `lib/src/media/media_module.dart:393`; [MediaSessionsModule.participants declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:398`; [MediaSessionsModule.participants declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.participants(sessionId, status: status, publishersOnly: publishersOnly, isPublisher: isPublisher, voiceRole: voiceRole, limit: limit, offset: offset);
@@ -1386,7 +1738,7 @@ receiver.participants(sessionId, status: status, publishersOnly: publishersOnly,
 
 ## MediaSessionsModule.getParticipant
 
-Published `lib/src/media/media_module.dart:421`; [MediaSessionsModule.getParticipant declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:426`; [MediaSessionsModule.getParticipant declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.getParticipant(sessionId, participantId);
@@ -1394,7 +1746,7 @@ receiver.getParticipant(sessionId, participantId);
 
 ## MediaSessionsModule.leave
 
-Published `lib/src/media/media_module.dart:436`; [MediaSessionsModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:441`; [MediaSessionsModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.leave(sessionId, participantId, participantToken: participantToken);
@@ -1402,7 +1754,7 @@ receiver.leave(sessionId, participantId, participantToken: participantToken);
 
 ## MediaSessionsModule.updateMediaState
 
-Published `lib/src/media/media_module.dart:456`; [MediaSessionsModule.updateMediaState declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:461`; [MediaSessionsModule.updateMediaState declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.updateMediaState(sessionId, participantId, cameraEnabled: cameraEnabled, microphoneEnabled: microphoneEnabled, screenShareActive: screenShareActive, participantToken: participantToken);
@@ -1410,7 +1762,7 @@ receiver.updateMediaState(sessionId, participantId, cameraEnabled: cameraEnabled
 
 ## MediaSessionsModule.speakers
 
-Published `lib/src/media/media_module.dart:484`; [MediaSessionsModule.speakers declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:489`; [MediaSessionsModule.speakers declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.speakers(sessionId);
@@ -1418,7 +1770,7 @@ receiver.speakers(sessionId);
 
 ## MediaSessionsModule.timeline
 
-Published `lib/src/media/media_module.dart:497`; [MediaSessionsModule.timeline declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:502`; [MediaSessionsModule.timeline declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.timeline(sessionId, limit: limit, offset: offset);
@@ -1426,10 +1778,178 @@ receiver.timeline(sessionId, limit: limit, offset: offset);
 
 ## MediaSessionsModule.tracks
 
-Published `lib/src/media/media_module.dart:513`; [MediaSessionsModule.tracks declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:518`; [MediaSessionsModule.tracks declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.tracks(sessionId, limit: limit, offset: offset);
+```
+
+## MediaSessionsModule.getPlacement
+
+Published `lib/src/media/media_module.dart:535`; [MediaSessionsModule.getPlacement declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.getPlacement(sessionId);
+```
+
+## MediaSessionsModule.setConsent
+
+Published `lib/src/media/media_module.dart:547`; [MediaSessionsModule.setConsent declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.setConsent(sessionId, body);
+```
+
+## MediaSessionsModule.getConsent
+
+Published `lib/src/media/media_module.dart:562`; [MediaSessionsModule.getConsent declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.getConsent(sessionId, participantId: participantId);
+```
+
+## MediaSessionsModule.createJob
+
+Published `lib/src/media/media_module.dart:579`; [MediaSessionsModule.createJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.createJob(sessionId, body);
+```
+
+## MediaSessionsModule.listJobs
+
+Published `lib/src/media/media_module.dart:593`; [MediaSessionsModule.listJobs declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.listJobs(sessionId);
+```
+
+## MediaSessionsModule.getJob
+
+Published `lib/src/media/media_module.dart:604`; [MediaSessionsModule.getJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.getJob(sessionId, jobId);
+```
+
+## MediaSessionsModule.cancelJob
+
+Published `lib/src/media/media_module.dart:614`; [MediaSessionsModule.cancelJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.cancelJob(sessionId, jobId);
+```
+
+## MediaSessionsModule.deleteJob
+
+Published `lib/src/media/media_module.dart:626`; [MediaSessionsModule.deleteJob declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.deleteJob(sessionId, jobId);
+```
+
+## MediaSessionsModule.startRecording
+
+Published `lib/src/media/media_module.dart:638`; [MediaSessionsModule.startRecording declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.startRecording(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.pauseRecording
+
+Published `lib/src/media/media_module.dart:651`; [MediaSessionsModule.pauseRecording declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.pauseRecording(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.resumeRecording
+
+Published `lib/src/media/media_module.dart:664`; [MediaSessionsModule.resumeRecording declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.resumeRecording(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.stopRecording
+
+Published `lib/src/media/media_module.dart:679`; [MediaSessionsModule.stopRecording declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.stopRecording(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.recordingStatus
+
+Published `lib/src/media/media_module.dart:695`; [MediaSessionsModule.recordingStatus declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.recordingStatus(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.recordingDetails
+
+Published `lib/src/media/media_module.dart:709`; [MediaSessionsModule.recordingDetails declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.recordingDetails(sessionId, breakoutRoomId: breakoutRoomId);
+```
+
+## MediaSessionsModule.issueViewerLease
+
+Published `lib/src/media/media_module.dart:726`; [MediaSessionsModule.issueViewerLease declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.issueViewerLease(sessionId, body, participantToken: participantToken);
+```
+
+## MediaSessionsModule.renewViewerLease
+
+Published `lib/src/media/media_module.dart:743`; [MediaSessionsModule.renewViewerLease declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.renewViewerLease(leaseToken);
+```
+
+## MediaSessionsModule.revokeViewerLease
+
+Published `lib/src/media/media_module.dart:754`; [MediaSessionsModule.revokeViewerLease declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.revokeViewerLease(leaseToken);
+```
+
+## MediaSessionsModule.thumbnailUrl
+
+Published `lib/src/media/media_module.dart:764`; [MediaSessionsModule.thumbnailUrl declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.thumbnailUrl(leaseToken);
+```
+
+## MediaSessionsModule.livePlaybackUrl
+
+Published `lib/src/media/media_module.dart:767`; [MediaSessionsModule.livePlaybackUrl declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.livePlaybackUrl(leaseToken);
+```
+
+## MediaSessionsModule.playbackUrl
+
+Published `lib/src/media/media_module.dart:772`; [MediaSessionsModule.playbackUrl declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.playbackUrl(leaseToken);
+```
+
+## MediaSessionsModule.streamDelivery
+
+Published `lib/src/media/media_module.dart:778`; [MediaSessionsModule.streamDelivery declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.streamDelivery(leaseToken);
 ```
 
 ## MediaSettings.MediaSettings
@@ -1738,7 +2258,7 @@ MediaSpeakerQueueEntry.fromJson(json);
 
 ## MediaSpeakerQueueModule.MediaSpeakerQueueModule
 
-Published `lib/src/media/media_module.dart:1526`; [MediaSpeakerQueueModule.MediaSpeakerQueueModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1828`; [MediaSpeakerQueueModule.MediaSpeakerQueueModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaSpeakerQueueModule(_client, _tokens);
@@ -1746,7 +2266,7 @@ MediaSpeakerQueueModule(_client, _tokens);
 
 ## MediaSpeakerQueueModule.list
 
-Published `lib/src/media/media_module.dart:1533`; [MediaSpeakerQueueModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1835`; [MediaSpeakerQueueModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(sessionId);
@@ -1754,7 +2274,7 @@ receiver.list(sessionId);
 
 ## MediaSpeakerQueueModule.join
 
-Published `lib/src/media/media_module.dart:1544`; [MediaSpeakerQueueModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1846`; [MediaSpeakerQueueModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.join(sessionId, participantId, reason: reason, participantToken: participantToken);
@@ -1762,7 +2282,7 @@ receiver.join(sessionId, participantId, reason: reason, participantToken: partic
 
 ## MediaSpeakerQueueModule.leave
 
-Published `lib/src/media/media_module.dart:1567`; [MediaSpeakerQueueModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1869`; [MediaSpeakerQueueModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.leave(sessionId, participantId, participantToken: participantToken);
@@ -1770,7 +2290,7 @@ receiver.leave(sessionId, participantId, participantToken: participantToken);
 
 ## MediaSpeakerQueueModule.promote
 
-Published `lib/src/media/media_module.dart:1588`; [MediaSpeakerQueueModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1890`; [MediaSpeakerQueueModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.promote(sessionId, entryId: entryId);
@@ -1778,7 +2298,7 @@ receiver.promote(sessionId, entryId: entryId);
 
 ## MediaSpeakerQueueModule.endTurn
 
-Published `lib/src/media/media_module.dart:1603`; [MediaSpeakerQueueModule.endTurn declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1905`; [MediaSpeakerQueueModule.endTurn declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.endTurn(sessionId, entryId);
@@ -1786,7 +2306,7 @@ receiver.endTurn(sessionId, entryId);
 
 ## MediaSpeakerQueueModule.remove
 
-Published `lib/src/media/media_module.dart:1617`; [MediaSpeakerQueueModule.remove declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1919`; [MediaSpeakerQueueModule.remove declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.remove(sessionId, entryId);
@@ -1794,7 +2314,7 @@ receiver.remove(sessionId, entryId);
 
 ## MediaSpeakerQueueModule.setPriority
 
-Published `lib/src/media/media_module.dart:1631`; [MediaSpeakerQueueModule.setPriority declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1933`; [MediaSpeakerQueueModule.setPriority declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.setPriority(sessionId, entryId, priority);
@@ -1866,7 +2386,7 @@ receiver.dispose();
 
 ## MediaSubscribersModule.MediaSubscribersModule
 
-Published `lib/src/media/media_module.dart:1747`; [MediaSubscribersModule.MediaSubscribersModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2049`; [MediaSubscribersModule.MediaSubscribersModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaSubscribersModule(_client, _tokens);
@@ -1874,7 +2394,7 @@ MediaSubscribersModule(_client, _tokens);
 
 ## MediaSubscribersModule.join
 
-Published `lib/src/media/media_module.dart:1758`; [MediaSubscribersModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2060`; [MediaSubscribersModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.join(sessionId, participantToken: participantToken, breakoutRoomId: breakoutRoomId, displayName: displayName, platform: platform, sdkVersion: sdkVersion, appVersion: appVersion, networkType: networkType);
@@ -1882,7 +2402,7 @@ receiver.join(sessionId, participantToken: participantToken, breakoutRoomId: bre
 
 ## MediaSubscribersModule.leave
 
-Published `lib/src/media/media_module.dart:1783`; [MediaSubscribersModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:2085`; [MediaSubscribersModule.leave declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.leave();
@@ -1898,7 +2418,7 @@ MediaTrackSource(wireValue);
 
 ## MediaVoiceRoomsModule.MediaVoiceRoomsModule
 
-Published `lib/src/media/media_module.dart:988`; [MediaVoiceRoomsModule.MediaVoiceRoomsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1290`; [MediaVoiceRoomsModule.MediaVoiceRoomsModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaVoiceRoomsModule(_client, _tokens);
@@ -1906,7 +2426,7 @@ MediaVoiceRoomsModule(_client, _tokens);
 
 ## MediaVoiceRoomsModule.list
 
-Published `lib/src/media/media_module.dart:994`; [MediaVoiceRoomsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1296`; [MediaVoiceRoomsModule.list declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(status: status, limit: limit, offset: offset);
@@ -1914,7 +2434,7 @@ receiver.list(status: status, limit: limit, offset: offset);
 
 ## MediaVoiceRoomsModule.create
 
-Published `lib/src/media/media_module.dart:1015`; [MediaVoiceRoomsModule.create declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1317`; [MediaVoiceRoomsModule.create declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.create(title: title, description: description, visibility: visibility, password: password, roomType: roomType, allowListenersToSpeak: allowListenersToSpeak, requireHandRaise: requireHandRaise, maxParticipants: maxParticipants, waitingRoom: waitingRoom, guestAllowed: guestAllowed, topic: topic, scheduledAt: scheduledAt, expiresAt: expiresAt, hostUserId: hostUserId);
@@ -1922,7 +2442,7 @@ receiver.create(title: title, description: description, visibility: visibility, 
 
 ## MediaVoiceRoomsModule.get
 
-Published `lib/src/media/media_module.dart:1060`; [MediaVoiceRoomsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1362`; [MediaVoiceRoomsModule.get declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(roomId);
@@ -1930,7 +2450,7 @@ receiver.get(roomId);
 
 ## MediaVoiceRoomsModule.update
 
-Published `lib/src/media/media_module.dart:1068`; [MediaVoiceRoomsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1370`; [MediaVoiceRoomsModule.update declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.update(roomId, title: title, description: description, topic: topic, roomType: roomType, allowListenersToSpeak: allowListenersToSpeak, requireHandRaise: requireHandRaise, roomLocked: roomLocked);
@@ -1938,7 +2458,7 @@ receiver.update(roomId, title: title, description: description, topic: topic, ro
 
 ## MediaVoiceRoomsModule.start
 
-Published `lib/src/media/media_module.dart:1097`; [MediaVoiceRoomsModule.start declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1399`; [MediaVoiceRoomsModule.start declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.start(roomId);
@@ -1946,7 +2466,7 @@ receiver.start(roomId);
 
 ## MediaVoiceRoomsModule.end
 
-Published `lib/src/media/media_module.dart:1107`; [MediaVoiceRoomsModule.end declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1409`; [MediaVoiceRoomsModule.end declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.end(roomId);
@@ -1954,7 +2474,7 @@ receiver.end(roomId);
 
 ## MediaVoiceRoomsModule.transferHost
 
-Published `lib/src/media/media_module.dart:1118`; [MediaVoiceRoomsModule.transferHost declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1420`; [MediaVoiceRoomsModule.transferHost declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.transferHost(roomId, participantId);
@@ -1962,7 +2482,7 @@ receiver.transferHost(roomId, participantId);
 
 ## MediaVoiceRoomsModule.join
 
-Published `lib/src/media/media_module.dart:1133`; [MediaVoiceRoomsModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1435`; [MediaVoiceRoomsModule.join declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.join(roomId, displayName: displayName, password: password, joinToken: joinToken, participantToken: participantToken, resume: resume, platform: platform, sdkVersion: sdkVersion, appVersion: appVersion, networkType: networkType);
@@ -1970,7 +2490,7 @@ receiver.join(roomId, displayName: displayName, password: password, joinToken: j
 
 ## MediaVoiceRoomsModule.participants
 
-Published `lib/src/media/media_module.dart:1163`; [MediaVoiceRoomsModule.participants declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1465`; [MediaVoiceRoomsModule.participants declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.participants(roomId, status: status, publishersOnly: publishersOnly, isPublisher: isPublisher, voiceRole: voiceRole, limit: limit, offset: offset);
@@ -1978,7 +2498,7 @@ receiver.participants(roomId, status: status, publishersOnly: publishersOnly, is
 
 ## MediaVoiceRoomsModule.raiseHand
 
-Published `lib/src/media/media_module.dart:1191`; [MediaVoiceRoomsModule.raiseHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1493`; [MediaVoiceRoomsModule.raiseHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.raiseHand(roomId, participantId, participantToken: participantToken);
@@ -1986,7 +2506,7 @@ receiver.raiseHand(roomId, participantId, participantToken: participantToken);
 
 ## MediaVoiceRoomsModule.lowerHand
 
-Published `lib/src/media/media_module.dart:1199`; [MediaVoiceRoomsModule.lowerHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1501`; [MediaVoiceRoomsModule.lowerHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.lowerHand(roomId, participantId, participantToken: participantToken);
@@ -1994,7 +2514,7 @@ receiver.lowerHand(roomId, participantId, participantToken: participantToken);
 
 ## MediaVoiceRoomsModule.promote
 
-Published `lib/src/media/media_module.dart:1207`; [MediaVoiceRoomsModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1509`; [MediaVoiceRoomsModule.promote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.promote(roomId, participantId);
@@ -2002,7 +2522,7 @@ receiver.promote(roomId, participantId);
 
 ## MediaVoiceRoomsModule.demote
 
-Published `lib/src/media/media_module.dart:1212`; [MediaVoiceRoomsModule.demote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1514`; [MediaVoiceRoomsModule.demote declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.demote(roomId, participantId);
@@ -2010,7 +2530,7 @@ receiver.demote(roomId, participantId);
 
 ## MediaVoiceRoomsModule.mute
 
-Published `lib/src/media/media_module.dart:1217`; [MediaVoiceRoomsModule.mute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1519`; [MediaVoiceRoomsModule.mute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.mute(roomId, participantId);
@@ -2018,7 +2538,7 @@ receiver.mute(roomId, participantId);
 
 ## MediaVoiceRoomsModule.unmute
 
-Published `lib/src/media/media_module.dart:1222`; [MediaVoiceRoomsModule.unmute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1524`; [MediaVoiceRoomsModule.unmute declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.unmute(roomId, participantId);
@@ -2026,7 +2546,7 @@ receiver.unmute(roomId, participantId);
 
 ## MediaVoiceRoomsModule.acceptHand
 
-Published `lib/src/media/media_module.dart:1227`; [MediaVoiceRoomsModule.acceptHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1529`; [MediaVoiceRoomsModule.acceptHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.acceptHand(roomId, participantId);
@@ -2034,7 +2554,7 @@ receiver.acceptHand(roomId, participantId);
 
 ## MediaVoiceRoomsModule.rejectHand
 
-Published `lib/src/media/media_module.dart:1232`; [MediaVoiceRoomsModule.rejectHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1534`; [MediaVoiceRoomsModule.rejectHand declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.rejectHand(roomId, participantId);
@@ -2042,7 +2562,7 @@ receiver.rejectHand(roomId, participantId);
 
 ## MediaVoiceRoomsModule.addModerator
 
-Published `lib/src/media/media_module.dart:1237`; [MediaVoiceRoomsModule.addModerator declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1539`; [MediaVoiceRoomsModule.addModerator declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.addModerator(roomId, participantId);
@@ -2050,7 +2570,7 @@ receiver.addModerator(roomId, participantId);
 
 ## MediaVoiceRoomsModule.removeModerator
 
-Published `lib/src/media/media_module.dart:1242`; [MediaVoiceRoomsModule.removeModerator declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1544`; [MediaVoiceRoomsModule.removeModerator declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.removeModerator(roomId, participantId);
@@ -2090,7 +2610,7 @@ receiver.isAdmitted;
 
 ## MediaWaitingRoomModule.MediaWaitingRoomModule
 
-Published `lib/src/media/media_module.dart:1424`; [MediaWaitingRoomModule.MediaWaitingRoomModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1726`; [MediaWaitingRoomModule.MediaWaitingRoomModule declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MediaWaitingRoomModule(_client, _tokens);
@@ -2098,7 +2618,7 @@ MediaWaitingRoomModule(_client, _tokens);
 
 ## MediaWaitingRoomModule.queue
 
-Published `lib/src/media/media_module.dart:1432`; [MediaWaitingRoomModule.queue declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1734`; [MediaWaitingRoomModule.queue declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.queue(sessionId);
@@ -2106,7 +2626,7 @@ receiver.queue(sessionId);
 
 ## MediaWaitingRoomModule.status
 
-Published `lib/src/media/media_module.dart:1447`; [MediaWaitingRoomModule.status declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1749`; [MediaWaitingRoomModule.status declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.status(sessionId, entryId, participantToken: participantToken);
@@ -2114,7 +2634,7 @@ receiver.status(sessionId, entryId, participantToken: participantToken);
 
 ## MediaWaitingRoomModule.admit
 
-Published `lib/src/media/media_module.dart:1464`; [MediaWaitingRoomModule.admit declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1766`; [MediaWaitingRoomModule.admit declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.admit(sessionId, entryId, reason: reason);
@@ -2122,7 +2642,7 @@ receiver.admit(sessionId, entryId, reason: reason);
 
 ## MediaWaitingRoomModule.reject
 
-Published `lib/src/media/media_module.dart:1473`; [MediaWaitingRoomModule.reject declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1775`; [MediaWaitingRoomModule.reject declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.reject(sessionId, entryId, reason: reason);
@@ -2130,7 +2650,7 @@ receiver.reject(sessionId, entryId, reason: reason);
 
 ## MediaWaitingRoomModule.ban
 
-Published `lib/src/media/media_module.dart:1482`; [MediaWaitingRoomModule.ban declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1784`; [MediaWaitingRoomModule.ban declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.ban(sessionId, entryId, reason: reason);
@@ -2138,7 +2658,7 @@ receiver.ban(sessionId, entryId, reason: reason);
 
 ## MediaWaitingRoomModule.admitAll
 
-Published `lib/src/media/media_module.dart:1491`; [MediaWaitingRoomModule.admitAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_module.dart:1793`; [MediaWaitingRoomModule.admitAll declaration](../api/media/media_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.admitAll(sessionId);
@@ -2166,6 +2686,70 @@ Published `lib/src/media/media_types.dart:1420`; [PermissionRequest.toString dec
 
 ```dart
 receiver.toString();
+```
+
+## ProcessingJob.ProcessingJob
+
+Published `lib/src/media/media_types.dart:2010`; [ProcessingJob.ProcessingJob declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+ProcessingJob(id: id, sessionId: sessionId, jobType: jobType, state: state, raw: raw);
+```
+
+## ProcessingJob.ProcessingJob.fromJson
+
+Published `lib/src/media/media_types.dart:2019`; [ProcessingJob.ProcessingJob.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+ProcessingJob.fromJson(json);
+```
+
+## ProcessingJob.sourceRef
+
+Published `lib/src/media/media_types.dart:2027`; [ProcessingJob.sourceRef declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.sourceRef;
+```
+
+## ProcessingJob.resultRef
+
+Published `lib/src/media/media_types.dart:2029`; [ProcessingJob.resultRef declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.resultRef;
+```
+
+## ProcessingJob.errorMessage
+
+Published `lib/src/media/media_types.dart:2031`; [ProcessingJob.errorMessage declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.errorMessage;
+```
+
+## RecordingConsent.RecordingConsent
+
+Published `lib/src/media/media_types.dart:1978`; [RecordingConsent.RecordingConsent declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+RecordingConsent(sessionId: sessionId, participantId: participantId, consentState: consentState, raw: raw);
+```
+
+## RecordingConsent.RecordingConsent.fromJson
+
+Published `lib/src/media/media_types.dart:1986`; [RecordingConsent.RecordingConsent.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+RecordingConsent.fromJson(json);
+```
+
+## RecordingStatus.RecordingStatus.fromJson
+
+Published `lib/src/media/media_types.dart:2360`; [RecordingStatus.RecordingStatus.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+RecordingStatus.fromJson(data);
 ```
 
 ## RemoteStreamIdentity.RemoteStreamIdentity
@@ -2198,6 +2782,22 @@ Published `lib/src/media/media_signaling.dart:200`; [RemoteStreamIdentity.toStri
 
 ```dart
 receiver.toString();
+```
+
+## RtmpSource.RtmpSource
+
+Published `lib/src/media/media_types.dart:2191`; [RtmpSource.RtmpSource declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+RtmpSource(id: id, sessionId: sessionId, name: name, streamKeyPrefix: streamKeyPrefix, state: state, ingestUrl: ingestUrl, streamKey: streamKey, createdAt: createdAt, updatedAt: updatedAt);
+```
+
+## RtmpSource.RtmpSource.fromJson
+
+Published `lib/src/media/media_types.dart:2204`; [RtmpSource.RtmpSource.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+RtmpSource.fromJson(json);
 ```
 
 ## ScreenShareLifecycle.ScreenShareLifecycle
@@ -2344,6 +2944,22 @@ Published `lib/src/media/media_signaling.dart:352`; [SessionDescriptionPayload.S
 SessionDescriptionPayload(type: type, sdp: sdp);
 ```
 
+## SessionPlacement.SessionPlacement
+
+Published `lib/src/media/media_types.dart:1944`; [SessionPlacement.SessionPlacement declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+SessionPlacement(sessionId: sessionId, nodeId: nodeId, assignedAt: assignedAt, raw: raw);
+```
+
+## SessionPlacement.SessionPlacement.fromJson
+
+Published `lib/src/media/media_types.dart:1952`; [SessionPlacement.SessionPlacement.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+SessionPlacement.fromJson(json);
+```
+
 ## SignalingReconnectDecision.SignalingReconnectDecision
 
 Published `lib/src/media/media_signaling.dart:102`; [SignalingReconnectDecision.SignalingReconnectDecision declaration](../api/media/media_signaling.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
@@ -2376,6 +2992,46 @@ Published `lib/src/media/media_signaling.dart:44`; [SignalingRole.SignalingRole 
 SignalingRole(wireValue);
 ```
 
+## SipLeg.SipLeg
+
+Published `lib/src/media/media_types.dart:2302`; [SipLeg.SipLeg declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+SipLeg(id: id, sessionId: sessionId, direction: direction, phoneNumber: phoneNumber, state: state, provider: provider, createdAt: createdAt, displayName: displayName, updatedAt: updatedAt, carrierRef: carrierRef, metadata: metadata);
+```
+
+## SipLeg.SipLeg.fromJson
+
+Published `lib/src/media/media_types.dart:2317`; [SipLeg.SipLeg.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+SipLeg.fromJson(json);
+```
+
+## SipLeg.connectedMilliseconds
+
+Published `lib/src/media/media_types.dart:2354`; [SipLeg.connectedMilliseconds declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.connectedMilliseconds;
+```
+
+## ViewerLease.ViewerLease
+
+Published `lib/src/media/media_types.dart:2055`; [ViewerLease.ViewerLease declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+ViewerLease(leaseToken: leaseToken, sessionId: sessionId, deliveryType: deliveryType, expiresAt: expiresAt, raw: raw);
+```
+
+## ViewerLease.ViewerLease.fromJson
+
+Published `lib/src/media/media_types.dart:2064`; [ViewerLease.ViewerLease.fromJson declaration](../api/media/media_types.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+ViewerLease.fromJson(json);
+```
+
 ## decideSignalingReconnect
 
 Published `lib/src/media/media_signaling.dart:123`; [decideSignalingReconnect declaration](../api/media/media_signaling.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
@@ -2386,7 +3042,7 @@ decideSignalingReconnect(role: role, disconnectCode: disconnectCode, reason: rea
 
 ## mediaErrorCode
 
-Published `lib/src/media/media_errors.dart:183`; [mediaErrorCode declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_errors.dart:187`; [mediaErrorCode declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 mediaErrorCode(details);
@@ -2400,9 +3056,17 @@ Published `lib/src/media/media_signaling.dart:229`; [parseRemoteStreamId declara
 parseRemoteStreamId(streamId);
 ```
 
+## verifyMediaMembership
+
+Published `lib/src/media/media_membership.dart:10`; [verifyMediaMembership declaration](../api/media/media_membership.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+verifyMediaMembership(row, trustedIssuer, project: project, session: session, participant: participant, epoch: epoch);
+```
+
 ## withMediaErrors
 
-Published `lib/src/media/media_errors.dart:203`; [withMediaErrors declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/media/media_errors.dart:207`; [withMediaErrors declaration](../api/media/media_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 withMediaErrors(operation);

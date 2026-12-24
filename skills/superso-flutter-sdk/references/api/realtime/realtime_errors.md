@@ -4,27 +4,27 @@
 
 ## ConnectionError
 
-Class from `lib/src/realtime/realtime_errors.dart:31`.
+Class from `lib/src/realtime/realtime_errors.dart:29`.
 
 ```dart
 class ConnectionError extends RealtimeError {
-  const ConnectionError([ String message = 'The realtime connection failed.', String? errorCode, Object? details, ])
+  const ConnectionError([ super.message = 'The realtime connection failed.', String? errorCode, Object? details, ])
 }
 ```
 
-- `ConnectionError` constructor at line 33
+- `ConnectionError` constructor at line 31
 
 ## ProtocolError
 
-Class from `lib/src/realtime/realtime_errors.dart:62`.
+Class from `lib/src/realtime/realtime_errors.dart:60`.
 
 ```dart
 class ProtocolError extends RealtimeError {
-  const ProtocolError([ String message = 'A realtime protocol error occurred.', String? errorCode, Object? details, ])
+  const ProtocolError([ super.message = 'A realtime protocol error occurred.', String? errorCode, Object? details, ])
 }
 ```
 
-- `ProtocolError` constructor at line 64
+- `ProtocolError` constructor at line 62
 
 ## RealtimeError
 
@@ -32,7 +32,7 @@ Class from `lib/src/realtime/realtime_errors.dart:14`.
 
 ```dart
 class RealtimeError extends SupersoError {
-  const RealtimeError( String message, { String? errorCode, int? status, Object? details, })
+  const RealtimeError( String message, { String? errorCode, super.status, super.details, })
 }
 ```
 
@@ -40,31 +40,31 @@ class RealtimeError extends SupersoError {
 
 ## RealtimeTimeoutError
 
-Class from `lib/src/realtime/realtime_errors.dart:52`.
+Class from `lib/src/realtime/realtime_errors.dart:50`.
 
 ```dart
 class RealtimeTimeoutError extends RealtimeError {
-  const RealtimeTimeoutError([ String message = 'The realtime request timed out waiting for a server response.', Object? details, ])
+  const RealtimeTimeoutError([ super.message = 'The realtime request timed out waiting for a server response.', Object? details, ])
 }
 ```
 
-- `RealtimeTimeoutError` constructor at line 54
+- `RealtimeTimeoutError` constructor at line 52
 
 ## SubscriptionError
 
-Class from `lib/src/realtime/realtime_errors.dart:42`.
+Class from `lib/src/realtime/realtime_errors.dart:40`.
 
 ```dart
 class SubscriptionError extends RealtimeError {
-  const SubscriptionError([ String message = 'The channel subscription request failed.', String? errorCode, Object? details, ])
+  const SubscriptionError([ super.message = 'The channel subscription request failed.', String? errorCode, Object? details, ])
 }
 ```
 
-- `SubscriptionError` constructor at line 44
+- `SubscriptionError` constructor at line 42
 
 ## mapRealtimeErrorFrame
 
-Function from `lib/src/realtime/realtime_errors.dart:75`.
+Function from `lib/src/realtime/realtime_errors.dart:73`.
 
 ```dart
 SupersoError mapRealtimeErrorFrame(RealtimeFrame frame)
@@ -72,7 +72,7 @@ SupersoError mapRealtimeErrorFrame(RealtimeFrame frame)
 
 ## mapRealtimeRestError
 
-Function from `lib/src/realtime/realtime_errors.dart:113`.
+Function from `lib/src/realtime/realtime_errors.dart:111`.
 
 ```dart
 SupersoError mapRealtimeRestError(Object error)
@@ -80,7 +80,7 @@ SupersoError mapRealtimeRestError(Object error)
 
 ## withRealtimeRestErrors
 
-Function from `lib/src/realtime/realtime_errors.dart:143`.
+Function from `lib/src/realtime/realtime_errors.dart:141`.
 
 ```dart
 Future<T> withRealtimeRestErrors<T>(Future<T> Function() operation)

@@ -1,6 +1,13 @@
 # Skill changelog
 
 
+## SDK 0.8.0 / skill revision 1 — 2026-12-24
+
+- Synchronized to the exact published `supersosdk@0.8.0` (archive SHA-256 `14d76620…8e9d`, SHA-1 `d01b2340…` equal to the registry shasum, integrity `sha512-swYUij7F…`, gitHead `9f61733`). Regenerated declaration, HTTP, package, version-diff, websocket and coverage inventories, API/HTTP catalogs and callable recipes (968/968 callable entries, 301 unique verb/path templates).
+- Added availability statements: Auth, Database, Realtime and Storage were accepted against superso.live; **Functions and Media are NOT available on superso.live** (mandatory policy rule 11). Added [functions](references/functions.md), [management entrypoint](references/management.md) and [migration to 0.8.0](references/migration-0.8.0.md); storage reference covers `uploads.putPart/complete/abort` and `file.createToken`.
+- Recorded a published 0.8.0 defect instead of hiding it: several new media routes insert ids without percent-encoding (media mock expects the shipped behavior; references/media.md warns to pass only Superso-issued ids).
+- Mock counts: media REST 105 → 142 dispatches; 22/22 mocks pass. Previous 0.7.0 revisions and archives are unchanged.
+
 ## SDK 0.7.0 / skill revision 3 — 2026-12-09 (mandatory integration policy)
 
 - Added [MANDATORY_INTEGRATION_POLICY.md](MANDATORY_INTEGRATION_POLICY.md) at the skill root (mandatory rules: Superso is the mandatory backend, official SDK only, no separate backend or other provider, no custom HTTP when an SDK method exists, never invent APIs, respect the authorization model, stop and file a gap report for missing capabilities, never expose trusted/privileged keys; named non-violations; decision checklist; gap-report template). Reading it is the mandatory first step in `SKILL.md` and is referenced from the frontmatter description and `references/INDEX.md`. Conflict check: the three private-notes paragraphs that suggested a trusted-server workaround now require a gap report and owner approval; no raw-HTTP or alternative-provider guidance existed. SDK version and package unchanged.

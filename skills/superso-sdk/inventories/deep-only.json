@@ -1,5 +1,3407 @@
 [
   {
+    "name": "ApplyOptions",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 325
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 325,
+        "signature": "export interface ApplyOptions {\n    idempotencyKey: string;\n    ifMatch: string;\n    signal?: AbortSignal;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Approval",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 229
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 229,
+        "signature": "export interface Approval {\n    id: string;\n    plan_id: string;\n    digest: string;\n    actor: string;\n    approved_scopes: readonly string[];\n    expires_at: string;\n    receipt_id: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ApprovalStatus",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 238
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 238,
+        "signature": "export interface ApprovalStatus {\n    status: string;\n    approval?: Approval;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "AuditQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 307
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 307,
+        "signature": "export interface AuditQuery extends PageQuery {\n    from?: string;\n    to?: string;\n    actor?: string;\n    resource?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "AuthorizationRequest",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 341
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 341,
+        "signature": "export interface AuthorizationRequest {\n    requested_scopes: readonly string[];\n    client_label: string;\n    code_challenge: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Collection",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 28
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 28,
+        "signature": "export interface Collection extends CollectionSpec {\n    id: string;\n    revision: Revision;\n    state: string;\n    rule_scope: string;\n    index_ids: readonly string[];\n    role_source_references: readonly string[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "CollectionQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 289
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 289,
+        "signature": "export interface CollectionQuery extends PageQuery {\n    path?: string;\n    parent_id?: string;\n    state?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "CollectionSpec",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 21
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 21,
+        "signature": "export interface CollectionSpec {\n    path: string;\n    name?: string;\n    parent_id?: string;\n    /** Explicit one-time metadata adoption at this exact rule head; preserves live/draft, never deploys or resets. */\n    adopt_rule_head_revision?: Revision;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "CommandRequest",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 190
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 190,
+        "signature": "export interface CommandRequest {\n    id?: string;\n    expected_revision?: Revision;\n    dependencies?: readonly string[];\n    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';\n    route: string;\n    spec?: Json;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Configuration",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 148
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 148,
+        "signature": "export interface Configuration {\n    readonly observed?: Json;\n    schema: 'superso.infrastructure/v1';\n    project_id: string;\n    base_url: string;\n    baseline?: {\n        project_revision: Revision;\n        digest: string;\n    };\n    collections?: readonly CollectionSpec[];\n    rules?: readonly (RuleDraft & {\n        deploy?: boolean;\n    })[];\n    indexes?: readonly IndexSpec[];\n    policies?: readonly {\n        name: PolicyName;\n        expression: Expression;\n    }[];\n    enforcement?: EnforcementSpec;\n    deletions?: readonly {\n        resource_type: string;\n        id: string;\n        expected_revision: Revision;\n        reason: string;\n        confirmation_name: string;\n    }[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "CredentialProvider",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 340
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 340,
+        "signature": "export type CredentialProvider = () => ManagementCredential | Promise<ManagementCredential>;",
+        "parameters": [],
+        "returnType": "() => ManagementCredential | Promise<ManagementCredential>"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "DeviceAuthorization",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 346
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 346,
+        "signature": "export interface DeviceAuthorization {\n    authorization_id: string;\n    device_code: string;\n    user_code: string;\n    verification_uri: string;\n    expires_at: string;\n    interval: number;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Discovery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 263
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 263,
+        "signature": "export interface Discovery {\n    project_id: string;\n    project_revision: Revision;\n    capabilities: Json;\n    schema_version?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "DomainQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 313
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 313,
+        "signature": "export interface DomainQuery {\n    domains?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Enforcement",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 116
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 116,
+        "signature": "export interface Enforcement extends EnforcementSpec {\n    revision: Revision;\n    /** UTC timestamps for stored modes. An implicit default has a null entry. Older Core versions omit this map. */\n    service_updated_at?: Readonly<Partial<Record<keyof EnforcementSpec['services'], string | null>>>;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "EnforcementMode",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 107
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 107,
+        "signature": "export type EnforcementMode = 'report_only' | 'enforced';",
+        "parameters": [],
+        "returnType": "'report_only' | 'enforced'"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "EnforcementSpec",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 108
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 108,
+        "signature": "export interface EnforcementSpec {\n    services: {\n        notifications?: EnforcementMode;\n        storage?: EnforcementMode;\n        ai?: EnforcementMode;\n    };\n    coverage_evidence_ids?: readonly string[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "EvidenceQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 301
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 301,
+        "signature": "export interface EvidenceQuery extends PageQuery {\n    from?: string;\n    to?: string;\n    service?: string;\n    policy?: PolicyName;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Expression",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 6
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 6,
+        "signature": "export type Expression = boolean | 'public' | 'auth' | 'owner' | {\n    owner_field: string;\n} | {\n    role: {\n        collection: string;\n        field: string;\n        in: readonly string[];\n    };\n} | {\n    any: readonly Expression[];\n} | {\n    all: readonly Expression[];\n};",
+        "parameters": [],
+        "returnType": "boolean | 'public' | 'auth' | 'owner' | {\n    owner_field: string;\n} | {\n    role: {\n        collection: string;\n        field: string;\n        in: readonly string[];\n    };\n} | {\n    any: readonly Expression[];\n} | {\n    all: readonly Expression[];\n}"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Index",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 75
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 75,
+        "signature": "export interface Index extends IndexSpec {\n    id: string;\n    revision: Revision;\n    definition_fingerprint: string;\n    implementation_state: string;\n    state: string;\n    generation: Revision;\n    physical_verified: boolean;\n    status: string;\n    constraint_enforced: boolean;\n    safe_error?: string;\n    operation_id?: string;\n    failure_code?: string;\n    supported_query_signatures: readonly Json[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "IndexField",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 57
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 57,
+        "signature": "export interface IndexField {\n    field: string;\n    type: 'string' | 'number' | 'boolean' | 'timestamp';\n    order?: 'asc' | 'desc';\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "IndexQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 297
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 297,
+        "signature": "export interface IndexQuery extends PageQuery {\n    collection_id?: string;\n    state?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "IndexSpec",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 67
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 67,
+        "signature": "export interface IndexSpec {\n    collection_id: string;\n    name: string;\n    index_type: IndexType;\n    fields: readonly IndexField[];\n    expire_after_seconds?: number;\n    ttl?: TtlSpec;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "IndexStatus",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 90
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 90,
+        "signature": "export interface IndexStatus {\n    generation: Revision;\n    state: string;\n    status: string;\n    physical_verified: boolean;\n    constraint_enforced: boolean;\n    last_heartbeat?: string;\n    safe_error?: string;\n    ttl?: Json;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "IndexType",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 56
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 56,
+        "signature": "export type IndexType = 'single_field' | 'composite' | 'unique' | 'text' | 'ttl';",
+        "parameters": [],
+        "returnType": "'single_field' | 'composite' | 'unique' | 'text' | 'ttl'"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Json",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 3
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 3,
+        "signature": "export type Json = null | boolean | number | string | readonly Json[] | {\n    readonly [key: string]: Json;\n};",
+        "parameters": [],
+        "returnType": "null | boolean | number | string | readonly Json[] | {\n    readonly [key: string]: Json;\n}"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ManagementAudit",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 103
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 103,
+        "signature": "export declare class ManagementAudit {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.AuditQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 105,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementAudit"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 106,
+            "signature": "list(query?: T.AuditQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.AuditQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.AuditQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Json>>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementAuthenticationError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 10
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 10,
+        "signature": "export declare class ManagementAuthenticationError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementAuthorization",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 108
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 108,
+        "signature": "export declare class ManagementAuthorization {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    start(request: T.AuthorizationRequest): Promise<T.ManagementResult<T.DeviceAuthorization>>;\n    complete(request: T.TokenRequest): Promise<T.ManagementResult<T.ManagementToken>>;\n    revoke(): Promise<T.ManagementResult<void>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 110,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementAuthorization"
+          },
+          {
+            "name": "start",
+            "file": "dist/src/management/client.d.ts",
+            "line": 111,
+            "signature": "start(request: T.AuthorizationRequest): Promise<T.ManagementResult<T.DeviceAuthorization>>;",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "T.AuthorizationRequest",
+                "optional": false,
+                "rest": false,
+                "declaration": "request: T.AuthorizationRequest"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.DeviceAuthorization>>"
+          },
+          {
+            "name": "complete",
+            "file": "dist/src/management/client.d.ts",
+            "line": 112,
+            "signature": "complete(request: T.TokenRequest): Promise<T.ManagementResult<T.ManagementToken>>;",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "T.TokenRequest",
+                "optional": false,
+                "rest": false,
+                "declaration": "request: T.TokenRequest"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.ManagementToken>>"
+          },
+          {
+            "name": "revoke",
+            "file": "dist/src/management/client.d.ts",
+            "line": 113,
+            "signature": "revoke(): Promise<T.ManagementResult<void>>;",
+            "parameters": [],
+            "returnType": "Promise<T.ManagementResult<void>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementCollections",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 4
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 4,
+        "signature": "export declare class ManagementCollections {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.CollectionQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Collection>>>;\n    get(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Collection>>;\n    exists(path: string, options?: T.ReadOptions): Promise<boolean>;\n    validate(spec: T.CollectionSpec): Promise<T.ManagementResult<T.Validation>>;\n    create(spec: T.CollectionSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    delete(resourceId: string, spec: {\n        mode: 'soft_delete';\n        confirmation_name: string;\n    }, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    restore(resourceId: string, spec: {\n        tombstone_revision: T.Revision;\n    }, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 6,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementCollections"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 7,
+            "signature": "list(query?: T.CollectionQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Collection>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.CollectionQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.CollectionQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Collection>>>"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 8,
+            "signature": "get(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Collection>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Collection>>"
+          },
+          {
+            "name": "exists",
+            "file": "dist/src/management/client.d.ts",
+            "line": 9,
+            "signature": "exists(path: string, options?: T.ReadOptions): Promise<boolean>;",
+            "parameters": [
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<boolean>"
+          },
+          {
+            "name": "validate",
+            "file": "dist/src/management/client.d.ts",
+            "line": 10,
+            "signature": "validate(spec: T.CollectionSpec): Promise<T.ManagementResult<T.Validation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "T.CollectionSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.CollectionSpec"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Validation>>"
+          },
+          {
+            "name": "create",
+            "file": "dist/src/management/client.d.ts",
+            "line": 11,
+            "signature": "create(spec: T.CollectionSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "T.CollectionSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.CollectionSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "delete",
+            "file": "dist/src/management/client.d.ts",
+            "line": 12,
+            "signature": "delete(resourceId: string, spec: {\n        mode: 'soft_delete';\n        confirmation_name: string;\n    }, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "spec",
+                "type": "{\n        mode: 'soft_delete';\n        confirmation_name: string;\n    }",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: {\n        mode: 'soft_delete';\n        confirmation_name: string;\n    }"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "restore",
+            "file": "dist/src/management/client.d.ts",
+            "line": 16,
+            "signature": "restore(resourceId: string, spec: {\n        tombstone_revision: T.Revision;\n    }, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "spec",
+                "type": "{\n        tombstone_revision: T.Revision;\n    }",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: {\n        tombstone_revision: T.Revision;\n    }"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementConfiguration",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 75
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 75,
+        "signature": "export declare class ManagementConfiguration {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    discover(query?: T.DomainQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Discovery>>;\n    pull(query?: T.DomainQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Configuration>>;\n    validate(configuration: T.Configuration): Promise<T.ManagementResult<T.Validation>>;\n    /** Prepares desired-state changes, or fresh cleanup-only recovery; never applies automatically. */\n    plan(request: T.PlanRequest, options?: T.WorkflowOptions): Promise<T.ManagementResult<T.Plan>>;\n    getPlan(planId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Plan>>;\n    /** Redeems an existing dashboard-confirmed receipt; cannot create owner approval. */\n    approve(planId: string, receipt: {\n        digest: string;\n        receipt_id: string;\n    }): Promise<T.ManagementResult<T.Approval>>;\n    getApproval(planId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Approval | T.ApprovalStatus>>;\n    apply(planId: string, approvalId: string, options: T.ApplyOptions): Promise<T.ManagementResult<T.Operation>>;\n    verify(expectedDigest: string, operationId?: string): Promise<T.ManagementResult<T.Verification>>;\n    history(query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;\n    rollback(targetRevision: T.Revision, baseRevision: T.Revision, options?: T.WorkflowOptions): Promise<T.ManagementResult<T.Plan>>;\n    private project;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 77,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementConfiguration"
+          },
+          {
+            "name": "discover",
+            "file": "dist/src/management/client.d.ts",
+            "line": 78,
+            "signature": "discover(query?: T.DomainQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Discovery>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.DomainQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.DomainQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Discovery>>"
+          },
+          {
+            "name": "pull",
+            "file": "dist/src/management/client.d.ts",
+            "line": 79,
+            "signature": "pull(query?: T.DomainQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Configuration>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.DomainQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.DomainQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Configuration>>"
+          },
+          {
+            "name": "validate",
+            "file": "dist/src/management/client.d.ts",
+            "line": 80,
+            "signature": "validate(configuration: T.Configuration): Promise<T.ManagementResult<T.Validation>>;",
+            "parameters": [
+              {
+                "name": "configuration",
+                "type": "T.Configuration",
+                "optional": false,
+                "rest": false,
+                "declaration": "configuration: T.Configuration"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Validation>>"
+          },
+          {
+            "name": "plan",
+            "file": "dist/src/management/client.d.ts",
+            "line": 82,
+            "signature": "plan(request: T.PlanRequest, options?: T.WorkflowOptions): Promise<T.ManagementResult<T.Plan>>;",
+            "parameters": [
+              {
+                "name": "request",
+                "type": "T.PlanRequest",
+                "optional": false,
+                "rest": false,
+                "declaration": "request: T.PlanRequest"
+              },
+              {
+                "name": "options",
+                "type": "T.WorkflowOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.WorkflowOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Plan>>"
+          },
+          {
+            "name": "getPlan",
+            "file": "dist/src/management/client.d.ts",
+            "line": 83,
+            "signature": "getPlan(planId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Plan>>;",
+            "parameters": [
+              {
+                "name": "planId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "planId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Plan>>"
+          },
+          {
+            "name": "approve",
+            "file": "dist/src/management/client.d.ts",
+            "line": 85,
+            "signature": "approve(planId: string, receipt: {\n        digest: string;\n        receipt_id: string;\n    }): Promise<T.ManagementResult<T.Approval>>;",
+            "parameters": [
+              {
+                "name": "planId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "planId: string"
+              },
+              {
+                "name": "receipt",
+                "type": "{\n        digest: string;\n        receipt_id: string;\n    }",
+                "optional": false,
+                "rest": false,
+                "declaration": "receipt: {\n        digest: string;\n        receipt_id: string;\n    }"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Approval>>"
+          },
+          {
+            "name": "getApproval",
+            "file": "dist/src/management/client.d.ts",
+            "line": 89,
+            "signature": "getApproval(planId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Approval | T.ApprovalStatus>>;",
+            "parameters": [
+              {
+                "name": "planId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "planId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Approval | T.ApprovalStatus>>"
+          },
+          {
+            "name": "apply",
+            "file": "dist/src/management/client.d.ts",
+            "line": 90,
+            "signature": "apply(planId: string, approvalId: string, options: T.ApplyOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "planId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "planId: string"
+              },
+              {
+                "name": "approvalId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "approvalId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ApplyOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.ApplyOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "verify",
+            "file": "dist/src/management/client.d.ts",
+            "line": 91,
+            "signature": "verify(expectedDigest: string, operationId?: string): Promise<T.ManagementResult<T.Verification>>;",
+            "parameters": [
+              {
+                "name": "expectedDigest",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "expectedDigest: string"
+              },
+              {
+                "name": "operationId",
+                "type": "string",
+                "optional": true,
+                "rest": false,
+                "declaration": "operationId?: string"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Verification>>"
+          },
+          {
+            "name": "history",
+            "file": "dist/src/management/client.d.ts",
+            "line": 92,
+            "signature": "history(query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.PageQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.PageQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Json>>>"
+          },
+          {
+            "name": "rollback",
+            "file": "dist/src/management/client.d.ts",
+            "line": 93,
+            "signature": "rollback(targetRevision: T.Revision, baseRevision: T.Revision, options?: T.WorkflowOptions): Promise<T.ManagementResult<T.Plan>>;",
+            "parameters": [
+              {
+                "name": "targetRevision",
+                "type": "T.Revision",
+                "optional": false,
+                "rest": false,
+                "declaration": "targetRevision: T.Revision"
+              },
+              {
+                "name": "baseRevision",
+                "type": "T.Revision",
+                "optional": false,
+                "rest": false,
+                "declaration": "baseRevision: T.Revision"
+              },
+              {
+                "name": "options",
+                "type": "T.WorkflowOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.WorkflowOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Plan>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementConflictError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 14
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 14,
+        "signature": "export declare class ManagementConflictError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementCredential",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 335
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 335,
+        "signature": "export interface ManagementCredential {\n    accessToken: string;\n    projectId: string;\n    expiresAt?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ManagementEnforcement",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 63
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 63,
+        "signature": "export declare class ManagementEnforcement {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    get(options?: T.ReadOptions): Promise<T.ManagementResult<T.Enforcement>>;\n    update(spec: T.EnforcementSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 65,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementEnforcement"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 66,
+            "signature": "get(options?: T.ReadOptions): Promise<T.ManagementResult<T.Enforcement>>;",
+            "parameters": [
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Enforcement>>"
+          },
+          {
+            "name": "update",
+            "file": "dist/src/management/client.d.ts",
+            "line": 67,
+            "signature": "update(spec: T.EnforcementSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "T.EnforcementSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.EnforcementSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "managementError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 24
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 24,
+        "signature": "export declare function managementError(code: string, status: number, requestId?: string, retryAfter?: string, details?: unknown): ManagementError;",
+        "parameters": [
+          {
+            "name": "code",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "code: string"
+          },
+          {
+            "name": "status",
+            "type": "number",
+            "optional": false,
+            "rest": false,
+            "declaration": "status: number"
+          },
+          {
+            "name": "requestId",
+            "type": "string",
+            "optional": true,
+            "rest": false,
+            "declaration": "requestId?: string"
+          },
+          {
+            "name": "retryAfter",
+            "type": "string",
+            "optional": true,
+            "rest": false,
+            "declaration": "retryAfter?: string"
+          },
+          {
+            "name": "details",
+            "type": "unknown",
+            "optional": true,
+            "rest": false,
+            "declaration": "details?: unknown"
+          }
+        ],
+        "returnType": "ManagementError"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 2
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 2,
+        "signature": "export declare class ManagementError extends Error {\n    readonly code: string;\n    readonly status?: number | undefined;\n    readonly requestId?: string | undefined;\n    readonly retryAfter?: string | undefined;\n    readonly details?: unknown | undefined;\n    constructor(message: string, code: string, status?: number | undefined, requestId?: string | undefined, retryAfter?: string | undefined, details?: unknown | undefined);\n}",
+        "members": [
+          {
+            "name": "code",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 3,
+            "signature": "readonly code: string;",
+            "parameters": [],
+            "returnType": "string"
+          },
+          {
+            "name": "status",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 4,
+            "signature": "readonly status?: number | undefined;",
+            "parameters": [],
+            "returnType": "number | undefined"
+          },
+          {
+            "name": "requestId",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 5,
+            "signature": "readonly requestId?: string | undefined;",
+            "parameters": [],
+            "returnType": "string | undefined"
+          },
+          {
+            "name": "retryAfter",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 6,
+            "signature": "readonly retryAfter?: string | undefined;",
+            "parameters": [],
+            "returnType": "string | undefined"
+          },
+          {
+            "name": "details",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 7,
+            "signature": "readonly details?: unknown | undefined;",
+            "parameters": [],
+            "returnType": "unknown | undefined"
+          },
+          {
+            "name": "constructor",
+            "file": "dist/src/management/errors.d.ts",
+            "line": 8,
+            "signature": "constructor(message: string, code: string, status?: number | undefined, requestId?: string | undefined, retryAfter?: string | undefined, details?: unknown | undefined);",
+            "parameters": [
+              {
+                "name": "message",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "message: string"
+              },
+              {
+                "name": "code",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "code: string"
+              },
+              {
+                "name": "status",
+                "type": "number | undefined",
+                "optional": true,
+                "rest": false,
+                "declaration": "status?: number | undefined"
+              },
+              {
+                "name": "requestId",
+                "type": "string | undefined",
+                "optional": true,
+                "rest": false,
+                "declaration": "requestId?: string | undefined"
+              },
+              {
+                "name": "retryAfter",
+                "type": "string | undefined",
+                "optional": true,
+                "rest": false,
+                "declaration": "retryAfter?: string | undefined"
+              },
+              {
+                "name": "details",
+                "type": "unknown | undefined",
+                "optional": true,
+                "rest": false,
+                "declaration": "details?: unknown | undefined"
+              }
+            ],
+            "returnType": "ManagementError"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementIndexes",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 38
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 38,
+        "signature": "export declare class ManagementIndexes {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.IndexQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Index>>>;\n    get(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Index>>;\n    validate(spec: T.IndexSpec): Promise<T.ManagementResult<T.Validation>>;\n    create(spec: T.IndexSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    delete(resourceId: string, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    updateTtl(resourceId: string, spec: T.TtlSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    status(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.IndexStatus>>;\n    rebuild(resourceId: string, generation: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 40,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementIndexes"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 41,
+            "signature": "list(query?: T.IndexQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Index>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.IndexQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.IndexQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Index>>>"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 42,
+            "signature": "get(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Index>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Index>>"
+          },
+          {
+            "name": "validate",
+            "file": "dist/src/management/client.d.ts",
+            "line": 43,
+            "signature": "validate(spec: T.IndexSpec): Promise<T.ManagementResult<T.Validation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "T.IndexSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.IndexSpec"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Validation>>"
+          },
+          {
+            "name": "create",
+            "file": "dist/src/management/client.d.ts",
+            "line": 44,
+            "signature": "create(spec: T.IndexSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "T.IndexSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.IndexSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "delete",
+            "file": "dist/src/management/client.d.ts",
+            "line": 45,
+            "signature": "delete(resourceId: string, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "updateTtl",
+            "file": "dist/src/management/client.d.ts",
+            "line": 46,
+            "signature": "updateTtl(resourceId: string, spec: T.TtlSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "spec",
+                "type": "T.TtlSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: T.TtlSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "status",
+            "file": "dist/src/management/client.d.ts",
+            "line": 47,
+            "signature": "status(resourceId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.IndexStatus>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.IndexStatus>>"
+          },
+          {
+            "name": "rebuild",
+            "file": "dist/src/management/client.d.ts",
+            "line": 48,
+            "signature": "rebuild(resourceId: string, generation: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "resourceId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "resourceId: string"
+              },
+              {
+                "name": "generation",
+                "type": "T.Revision",
+                "optional": false,
+                "rest": false,
+                "declaration": "generation: T.Revision"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementNotModifiedError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 22
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 22,
+        "signature": "export declare class ManagementNotModifiedError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementOperations",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 96
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 96,
+        "signature": "export declare class ManagementOperations {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    get(operationId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Operation>>;\n    /** Requests cancellation only; it does not undo an acknowledged operation. */\n    cancel(operationId: string, reason: string, options: T.WorkflowOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 98,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementOperations"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 99,
+            "signature": "get(operationId: string, options?: T.ReadOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "operationId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "operationId: string"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "cancel",
+            "file": "dist/src/management/client.d.ts",
+            "line": 101,
+            "signature": "cancel(operationId: string, reason: string, options: T.WorkflowOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "operationId",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "operationId: string"
+              },
+              {
+                "name": "reason",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "reason: string"
+              },
+              {
+                "name": "options",
+                "type": "T.WorkflowOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.WorkflowOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementOptions",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 2
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 2,
+        "signature": "export interface ManagementOptions {\n    baseUrl: string;\n    projectId: string;\n    credentialProvider: CredentialProvider;\n    timeoutMs?: number;\n    fetch?: typeof globalThis.fetch;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/transport.js"
+    ]
+  },
+  {
+    "name": "ManagementPermissionError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 12
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 12,
+        "signature": "export declare class ManagementPermissionError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementPolicies",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 50
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 50,
+        "signature": "export declare class ManagementPolicies {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Policy>>>;\n    get(name: T.PolicyName, options?: T.ReadOptions): Promise<T.ManagementResult<T.Policy>>;\n    validate(spec: {\n        name: T.PolicyName;\n        expression: T.Expression;\n        configuration?: T.Configuration;\n    }): Promise<T.ManagementResult<T.Validation>>;\n    update(name: T.PolicyName, expression: T.Expression, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    reset(name: T.PolicyName, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 52,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementPolicies"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 53,
+            "signature": "list(query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Policy>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.PageQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.PageQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Policy>>>"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 54,
+            "signature": "get(name: T.PolicyName, options?: T.ReadOptions): Promise<T.ManagementResult<T.Policy>>;",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "T.PolicyName",
+                "optional": false,
+                "rest": false,
+                "declaration": "name: T.PolicyName"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Policy>>"
+          },
+          {
+            "name": "validate",
+            "file": "dist/src/management/client.d.ts",
+            "line": 55,
+            "signature": "validate(spec: {\n        name: T.PolicyName;\n        expression: T.Expression;\n        configuration?: T.Configuration;\n    }): Promise<T.ManagementResult<T.Validation>>;",
+            "parameters": [
+              {
+                "name": "spec",
+                "type": "{\n        name: T.PolicyName;\n        expression: T.Expression;\n        configuration?: T.Configuration;\n    }",
+                "optional": false,
+                "rest": false,
+                "declaration": "spec: {\n        name: T.PolicyName;\n        expression: T.Expression;\n        configuration?: T.Configuration;\n    }"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Validation>>"
+          },
+          {
+            "name": "update",
+            "file": "dist/src/management/client.d.ts",
+            "line": 60,
+            "signature": "update(name: T.PolicyName, expression: T.Expression, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "T.PolicyName",
+                "optional": false,
+                "rest": false,
+                "declaration": "name: T.PolicyName"
+              },
+              {
+                "name": "expression",
+                "type": "T.Expression",
+                "optional": false,
+                "rest": false,
+                "declaration": "expression: T.Expression"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "reset",
+            "file": "dist/src/management/client.d.ts",
+            "line": 61,
+            "signature": "reset(name: T.PolicyName, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "name",
+                "type": "T.PolicyName",
+                "optional": false,
+                "rest": false,
+                "declaration": "name: T.PolicyName"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementRateLimitError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 20
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 20,
+        "signature": "export declare class ManagementRateLimitError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementResult",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 275
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 275,
+        "signature": "export interface ManagementResult<T> {\n    data: T;\n    etag?: string;\n    requestId?: string;\n    status: number;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ManagementRules",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 20
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 20,
+        "signature": "export declare class ManagementRules {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.RuleQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Rule>>>;\n    get(ruleScope: T.Scope, query?: {\n        revision?: T.Revision;\n    }, options?: T.ReadOptions): Promise<T.ManagementResult<T.Rule>>;\n    validate(draft: T.RuleDraft & {\n        configuration?: T.Configuration;\n    }): Promise<T.ManagementResult<T.Validation>>;\n    create(draft: T.RuleDraft, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    update(ruleScope: T.Scope, rules: T.RuleSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    saveDraft(ruleScope: T.Scope, rules: T.RuleSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    deploy(ruleScope: T.Scope, draftRevision: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    delete(ruleScope: T.Scope, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n    history(ruleScope: T.Scope, query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;\n    rollback(ruleScope: T.Scope, targetRevision: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 22,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementRules"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 23,
+            "signature": "list(query?: T.RuleQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Rule>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.RuleQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.RuleQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Rule>>>"
+          },
+          {
+            "name": "get",
+            "file": "dist/src/management/client.d.ts",
+            "line": 24,
+            "signature": "get(ruleScope: T.Scope, query?: {\n        revision?: T.Revision;\n    }, options?: T.ReadOptions): Promise<T.ManagementResult<T.Rule>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "query",
+                "type": "{\n        revision?: T.Revision;\n    }",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: {\n        revision?: T.Revision;\n    }"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Rule>>"
+          },
+          {
+            "name": "validate",
+            "file": "dist/src/management/client.d.ts",
+            "line": 27,
+            "signature": "validate(draft: T.RuleDraft & {\n        configuration?: T.Configuration;\n    }): Promise<T.ManagementResult<T.Validation>>;",
+            "parameters": [
+              {
+                "name": "draft",
+                "type": "T.RuleDraft & {\n        configuration?: T.Configuration;\n    }",
+                "optional": false,
+                "rest": false,
+                "declaration": "draft: T.RuleDraft & {\n        configuration?: T.Configuration;\n    }"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Validation>>"
+          },
+          {
+            "name": "create",
+            "file": "dist/src/management/client.d.ts",
+            "line": 30,
+            "signature": "create(draft: T.RuleDraft, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "draft",
+                "type": "T.RuleDraft",
+                "optional": false,
+                "rest": false,
+                "declaration": "draft: T.RuleDraft"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "update",
+            "file": "dist/src/management/client.d.ts",
+            "line": 31,
+            "signature": "update(ruleScope: T.Scope, rules: T.RuleSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "rules",
+                "type": "T.RuleSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "rules: T.RuleSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "saveDraft",
+            "file": "dist/src/management/client.d.ts",
+            "line": 32,
+            "signature": "saveDraft(ruleScope: T.Scope, rules: T.RuleSpec, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "rules",
+                "type": "T.RuleSpec",
+                "optional": false,
+                "rest": false,
+                "declaration": "rules: T.RuleSpec"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "deploy",
+            "file": "dist/src/management/client.d.ts",
+            "line": 33,
+            "signature": "deploy(ruleScope: T.Scope, draftRevision: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "draftRevision",
+                "type": "T.Revision",
+                "optional": false,
+                "rest": false,
+                "declaration": "draftRevision: T.Revision"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "delete",
+            "file": "dist/src/management/client.d.ts",
+            "line": 34,
+            "signature": "delete(ruleScope: T.Scope, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          },
+          {
+            "name": "history",
+            "file": "dist/src/management/client.d.ts",
+            "line": 35,
+            "signature": "history(ruleScope: T.Scope, query?: T.PageQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.Json>>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "query",
+                "type": "T.PageQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.PageQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.Json>>>"
+          },
+          {
+            "name": "rollback",
+            "file": "dist/src/management/client.d.ts",
+            "line": 36,
+            "signature": "rollback(ruleScope: T.Scope, targetRevision: T.Revision, options: T.MutationOptions): Promise<T.ManagementResult<T.Operation>>;",
+            "parameters": [
+              {
+                "name": "ruleScope",
+                "type": "T.Scope",
+                "optional": false,
+                "rest": false,
+                "declaration": "ruleScope: T.Scope"
+              },
+              {
+                "name": "targetRevision",
+                "type": "T.Revision",
+                "optional": false,
+                "rest": false,
+                "declaration": "targetRevision: T.Revision"
+              },
+              {
+                "name": "options",
+                "type": "T.MutationOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: T.MutationOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Operation>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementToken",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 364
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 364,
+        "signature": "export interface ManagementToken {\n    access_token: string;\n    token_type: 'Bearer';\n    expires_at: string;\n    project_id: string;\n    scopes: readonly string[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ManagementUnavailableError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 18
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 18,
+        "signature": "export declare class ManagementUnavailableError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementValidationError",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 16
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/errors.d.ts",
+        "line": 16,
+        "signature": "export declare class ManagementValidationError extends ManagementError {\n}",
+        "members": [],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/errors.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "ManagementWouldDeny",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 69
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 69,
+        "signature": "export declare class ManagementWouldDeny {\n    private readonly transport;\n    constructor(transport: ManagementTransport);\n    list(query?: T.EvidenceQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.WouldDenyBucket>>>;\n    summary(query?: Pick<T.EvidenceQuery, 'from' | 'to'>, options?: T.ReadOptions): Promise<T.ManagementResult<T.ObservedWouldDenySummary>>;\n}",
+        "members": [
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 71,
+            "signature": "constructor(transport: ManagementTransport);",
+            "parameters": [
+              {
+                "name": "transport",
+                "type": "ManagementTransport",
+                "optional": false,
+                "rest": false,
+                "declaration": "transport: ManagementTransport"
+              }
+            ],
+            "returnType": "ManagementWouldDeny"
+          },
+          {
+            "name": "list",
+            "file": "dist/src/management/client.d.ts",
+            "line": 72,
+            "signature": "list(query?: T.EvidenceQuery, options?: T.ReadOptions): Promise<T.ManagementResult<T.Page<T.WouldDenyBucket>>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "T.EvidenceQuery",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: T.EvidenceQuery"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.Page<T.WouldDenyBucket>>>"
+          },
+          {
+            "name": "summary",
+            "file": "dist/src/management/client.d.ts",
+            "line": 73,
+            "signature": "summary(query?: Pick<T.EvidenceQuery, 'from' | 'to'>, options?: T.ReadOptions): Promise<T.ManagementResult<T.ObservedWouldDenySummary>>;",
+            "parameters": [
+              {
+                "name": "query",
+                "type": "Pick<T.EvidenceQuery, 'from' | 'to'>",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: Pick<T.EvidenceQuery, 'from' | 'to'>"
+              },
+              {
+                "name": "options",
+                "type": "T.ReadOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: T.ReadOptions"
+              }
+            ],
+            "returnType": "Promise<T.ManagementResult<T.ObservedWouldDenySummary>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "MutationOptions",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 317
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 317,
+        "signature": "export interface MutationOptions {\n    planId: string;\n    approvalId: string;\n    idempotencyKey: string;\n    ifMatch?: string;\n    ifNoneMatch?: '*';\n    signal?: AbortSignal;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ObservedWouldDenySummary",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 133
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 133,
+        "signature": "export interface ObservedWouldDenySummary extends WouldDenySummary {\n    from: string;\n    to: string;\n    project_revision: Revision;\n    totals: readonly {\n        readonly policy: PolicyName;\n        readonly count: number;\n    }[];\n    coverage: {\n        readonly best_effort: boolean;\n        readonly request_logs: boolean;\n        readonly tested_flows: readonly string[];\n        readonly limitations: readonly string[];\n    };\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Operation",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 242
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 242,
+        "signature": "export interface Operation {\n    phase?: OperationPhase;\n    id?: string;\n    operation_id?: string;\n    plan_id: string;\n    project_revision: Revision;\n    state?: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancel_requested' | 'cancelled' | 'recovery_required';\n    status_url?: string;\n    steps?: readonly Json[];\n    residual_resources?: readonly Json[];\n    started_at?: string;\n    completed_at?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "OperationPhase",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 217
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 217,
+        "signature": "export type OperationPhase = 'staged' | 'activated' | 'retired' | 'recovered';",
+        "parameters": [],
+        "returnType": "'staged' | 'activated' | 'retired' | 'recovered'"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Page",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 269
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 269,
+        "signature": "export interface Page<T> {\n    items: readonly T[];\n    next_cursor: string | null;\n    project_revision: Revision;\n    coverage?: Json;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "PageQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 285
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 285,
+        "signature": "export interface PageQuery {\n    cursor?: string;\n    limit?: number;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Plan",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 218
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 218,
+        "signature": "export interface Plan {\n    id: string;\n    digest: string;\n    project_id: string;\n    base_revision: Revision;\n    expires_at: string;\n    commands: readonly Json[];\n    impact: Json;\n    status: string;\n    recovery_operation_id?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "PlanRequest",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 205
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 205,
+        "signature": "export type PlanRequest = {\n    configuration: Configuration;\n    commands?: never;\n    base_revision: Revision;\n    recovery_operation_id?: never;\n} | {\n    commands: readonly CommandRequest[];\n    configuration?: never;\n    base_revision: Revision;\n    recovery_operation_id?: never;\n} | RecoveryPlanRequest;",
+        "parameters": [],
+        "returnType": "{\n    configuration: Configuration;\n    commands?: never;\n    base_revision: Revision;\n    recovery_operation_id?: never;\n} | {\n    commands: readonly CommandRequest[];\n    configuration?: never;\n    base_revision: Revision;\n    recovery_operation_id?: never;\n} | RecoveryPlanRequest"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Policy",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 100
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 100,
+        "signature": "export interface Policy {\n    name: PolicyName;\n    expression: Expression;\n    explicit: boolean;\n    effective_default: Expression;\n    revision: Revision;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "PolicyName",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 19
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 19,
+        "signature": "export type PolicyName = 'users.read' | 'users.create' | 'users.update' | 'users.disable' | 'users.delete' | 'payments.merchant' | 'storage.write' | 'storage.manage' | 'notifications.send' | 'ai.chat' | 'database.manage';",
+        "parameters": [],
+        "returnType": "'users.read' | 'users.create' | 'users.update' | 'users.disable' | 'users.delete' | 'payments.merchant' | 'storage.write' | 'storage.manage' | 'notifications.send' | 'ai.chat' | 'database.manage'"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "ReadOptions",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 281
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 281,
+        "signature": "export interface ReadOptions {\n    signal?: AbortSignal;\n    ifNoneMatch?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "RecoveryPlanRequest",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 199
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 199,
+        "signature": "export interface RecoveryPlanRequest {\n    base_revision: Revision;\n    recovery_operation_id: string;\n    configuration?: never;\n    commands?: never;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Revision",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 2
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 2,
+        "signature": "export type Revision = string;",
+        "parameters": [],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Rule",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 48
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 48,
+        "signature": "export interface Rule extends RuleDraft {\n    head_revision: Revision;\n    draft_revision: Revision | null;\n    live_revision: Revision | null;\n    explicit: boolean;\n    effective_source: string;\n    digest: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "RuleDraft",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 44
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 44,
+        "signature": "export interface RuleDraft {\n    scope: Scope;\n    rules: RuleSpec;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "RuleQuery",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 294
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 294,
+        "signature": "export interface RuleQuery extends PageQuery {\n    scope?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "RuleSpec",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 36
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 36,
+        "signature": "export interface RuleSpec {\n    read: Expression;\n    write: Expression;\n    list?: Expression;\n    create?: Expression;\n    update?: Expression;\n    delete?: Expression;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Scope",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 20
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 20,
+        "signature": "export type Scope = 'default' | string;",
+        "parameters": [],
+        "returnType": "'default' | string"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "SupersoManagement",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 116
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/client.d.ts",
+        "line": 116,
+        "signature": "export declare class SupersoManagement {\n    readonly database: {\n        collections: ManagementCollections;\n        rules: ManagementRules;\n        indexes: ManagementIndexes;\n    };\n    readonly policies: ManagementPolicies;\n    readonly security: {\n        enforcement: ManagementEnforcement;\n        wouldDeny: ManagementWouldDeny;\n    };\n    readonly configuration: ManagementConfiguration;\n    readonly operations: ManagementOperations;\n    readonly audit: ManagementAudit;\n    readonly authorization: ManagementAuthorization;\n    constructor(options: ManagementOptions);\n}",
+        "members": [
+          {
+            "name": "database",
+            "file": "dist/src/management/client.d.ts",
+            "line": 117,
+            "signature": "readonly database: {\n        collections: ManagementCollections;\n        rules: ManagementRules;\n        indexes: ManagementIndexes;\n    };",
+            "parameters": [],
+            "returnType": "{\n        collections: ManagementCollections;\n        rules: ManagementRules;\n        indexes: ManagementIndexes;\n    }"
+          },
+          {
+            "name": "policies",
+            "file": "dist/src/management/client.d.ts",
+            "line": 122,
+            "signature": "readonly policies: ManagementPolicies;",
+            "parameters": [],
+            "returnType": "ManagementPolicies"
+          },
+          {
+            "name": "security",
+            "file": "dist/src/management/client.d.ts",
+            "line": 123,
+            "signature": "readonly security: {\n        enforcement: ManagementEnforcement;\n        wouldDeny: ManagementWouldDeny;\n    };",
+            "parameters": [],
+            "returnType": "{\n        enforcement: ManagementEnforcement;\n        wouldDeny: ManagementWouldDeny;\n    }"
+          },
+          {
+            "name": "configuration",
+            "file": "dist/src/management/client.d.ts",
+            "line": 127,
+            "signature": "readonly configuration: ManagementConfiguration;",
+            "parameters": [],
+            "returnType": "ManagementConfiguration"
+          },
+          {
+            "name": "operations",
+            "file": "dist/src/management/client.d.ts",
+            "line": 128,
+            "signature": "readonly operations: ManagementOperations;",
+            "parameters": [],
+            "returnType": "ManagementOperations"
+          },
+          {
+            "name": "audit",
+            "file": "dist/src/management/client.d.ts",
+            "line": 129,
+            "signature": "readonly audit: ManagementAudit;",
+            "parameters": [],
+            "returnType": "ManagementAudit"
+          },
+          {
+            "name": "authorization",
+            "file": "dist/src/management/client.d.ts",
+            "line": 130,
+            "signature": "readonly authorization: ManagementAuthorization;",
+            "parameters": [],
+            "returnType": "ManagementAuthorization"
+          },
+          {
+            "name": "constructor",
+            "file": "dist/src/management/client.d.ts",
+            "line": 131,
+            "signature": "constructor(options: ManagementOptions);",
+            "parameters": [
+              {
+                "name": "options",
+                "type": "ManagementOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: ManagementOptions"
+              }
+            ],
+            "returnType": "SupersoManagement"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/client.js",
+      "dist/src/management/index.js"
+    ]
+  },
+  {
+    "name": "TokenRequest",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 354
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 354,
+        "signature": "export type TokenRequest = {\n    grant_type: 'device';\n    device_code: string;\n    code_verifier: string;\n} | {\n    grant_type: 'client_credentials';\n    principal_id: string;\n    client_secret: string;\n    scopes: readonly string[];\n};",
+        "parameters": [],
+        "returnType": "{\n    grant_type: 'device';\n    device_code: string;\n    code_verifier: string;\n} | {\n    grant_type: 'client_credentials';\n    principal_id: string;\n    client_secret: string;\n    scopes: readonly string[];\n}"
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "TtlSpec",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 62
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 62,
+        "signature": "export interface TtlSpec {\n    state: 'paused' | 'active';\n    grace_seconds: number;\n    catch_up_through?: string;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Validation",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 175
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 175,
+        "signature": "export interface Validation {\n    valid: boolean;\n    normalized?: Json;\n    digest?: string;\n    project_revision: Revision;\n    errors: readonly {\n        path: string;\n        code: string;\n    }[];\n    warnings: readonly {\n        path: string;\n        code: string;\n    }[];\n    dependencies: readonly Json[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "Verification",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 255
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 255,
+        "signature": "export interface Verification {\n    converged: boolean;\n    expected_digest: string;\n    actual_digest: string;\n    drift: readonly Json[];\n    runtime_evidence: readonly Json[];\n    limitations: readonly string[];\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "WorkflowOptions",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 330
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 330,
+        "signature": "export interface WorkflowOptions {\n    idempotencyKey?: string;\n    ifMatch?: string;\n    signal?: AbortSignal;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "WouldDenyBucket",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 121
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 121,
+        "signature": "export interface WouldDenyBucket {\n    service: string;\n    policy: PolicyName;\n    count: number;\n    day: string;\n    coverage?: Json;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
+    "name": "WouldDenySummary",
+    "root": false,
+    "runtime": false,
+    "evidence": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 128
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/types.d.ts",
+        "line": 128,
+        "signature": "export interface WouldDenySummary {\n    totals: readonly Json[];\n    coverage: Json;\n}",
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/management.js",
+      "dist/src/management/index.js",
+      "dist/src/management/types.js"
+    ]
+  },
+  {
     "name": "captureSession",
     "root": false,
     "runtime": "function",
@@ -412,6 +3814,197 @@
     "subpaths": [
       "dist/src/client/HttpClient.js",
       "dist/src/client/index.js"
+    ]
+  },
+  {
+    "name": "ManagementTransport",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 12
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 12,
+        "signature": "export declare class ManagementTransport {\n    private readonly options;\n    readonly projectId: string;\n    private readonly base;\n    private readonly fetcher;\n    constructor(options: ManagementOptions);\n    request<T>(method: string, path: string, body?: unknown, query?: object, options?: ReadOptions | MutationOptions | ApplyOptions | WorkflowOptions, auth?: boolean, global?: boolean): Promise<ManagementResult<T>>;\n}",
+        "members": [
+          {
+            "name": "projectId",
+            "file": "dist/src/management/transport.d.ts",
+            "line": 14,
+            "signature": "readonly projectId: string;",
+            "parameters": [],
+            "returnType": "string"
+          },
+          {
+            "name": "constructor",
+            "file": "dist/src/management/transport.d.ts",
+            "line": 17,
+            "signature": "constructor(options: ManagementOptions);",
+            "parameters": [
+              {
+                "name": "options",
+                "type": "ManagementOptions",
+                "optional": false,
+                "rest": false,
+                "declaration": "options: ManagementOptions"
+              }
+            ],
+            "returnType": "ManagementTransport"
+          },
+          {
+            "name": "request",
+            "file": "dist/src/management/transport.d.ts",
+            "line": 18,
+            "signature": "request<T>(method: string, path: string, body?: unknown, query?: object, options?: ReadOptions | MutationOptions | ApplyOptions | WorkflowOptions, auth?: boolean, global?: boolean): Promise<ManagementResult<T>>;",
+            "parameters": [
+              {
+                "name": "method",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "method: string"
+              },
+              {
+                "name": "path",
+                "type": "string",
+                "optional": false,
+                "rest": false,
+                "declaration": "path: string"
+              },
+              {
+                "name": "body",
+                "type": "unknown",
+                "optional": true,
+                "rest": false,
+                "declaration": "body?: unknown"
+              },
+              {
+                "name": "query",
+                "type": "object",
+                "optional": true,
+                "rest": false,
+                "declaration": "query?: object"
+              },
+              {
+                "name": "options",
+                "type": "ReadOptions | MutationOptions | ApplyOptions | WorkflowOptions",
+                "optional": true,
+                "rest": false,
+                "declaration": "options?: ReadOptions | MutationOptions | ApplyOptions | WorkflowOptions"
+              },
+              {
+                "name": "auth",
+                "type": "boolean",
+                "optional": true,
+                "rest": false,
+                "declaration": "auth?: boolean"
+              },
+              {
+                "name": "global",
+                "type": "boolean",
+                "optional": true,
+                "rest": false,
+                "declaration": "global?: boolean"
+              }
+            ],
+            "returnType": "Promise<ManagementResult<T>>"
+          }
+        ],
+        "parameters": []
+      }
+    ],
+    "subpaths": [
+      "dist/src/management/transport.js"
+    ]
+  },
+  {
+    "name": "requireNode",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 9
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 9,
+        "signature": "export declare function requireNode(): void;",
+        "parameters": [],
+        "returnType": "void"
+      }
+    ],
+    "subpaths": [
+      "dist/src/management/transport.js"
+    ]
+  },
+  {
+    "name": "segment",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 10
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 10,
+        "signature": "export declare function segment(value: string): string;",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "value: string"
+          }
+        ],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/src/management/transport.js"
+    ]
+  },
+  {
+    "name": "uuid",
+    "root": false,
+    "runtime": "function",
+    "evidence": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 11
+      }
+    ],
+    "declarations": [
+      {
+        "file": "dist/src/management/transport.d.ts",
+        "line": 11,
+        "signature": "export declare function uuid(value: string): string;",
+        "parameters": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false,
+            "rest": false,
+            "declaration": "value: string"
+          }
+        ],
+        "returnType": "string"
+      }
+    ],
+    "subpaths": [
+      "dist/src/management/transport.js"
     ]
   },
   {

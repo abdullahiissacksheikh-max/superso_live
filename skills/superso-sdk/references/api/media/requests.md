@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:153`.
+Evidence: `dist/src/media/requests.d.ts:168`.
 
 ```ts
 export interface AssignRoleRequest  {
@@ -19,7 +19,7 @@ export interface AssignRoleRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:162`.
+Evidence: `dist/src/media/requests.d.ts:177`.
 
 ```ts
 export interface BreakoutRoomRequest  {
@@ -31,7 +31,7 @@ export interface BreakoutRoomRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:133`.
+Evidence: `dist/src/media/requests.d.ts:148`.
 
 ```ts
 export interface CancelPermissionRequestRequest  {
@@ -43,10 +43,24 @@ export interface CancelPermissionRequestRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:166`.
+Evidence: `dist/src/media/requests.d.ts:181`.
 
 ```ts
 export type CreateBreakoutRoomRequest = BreakoutRoomRequest;
+```
+
+## CreateJobRequest
+
+Root type-only export.
+
+Evidence: `dist/src/media/requests.d.ts:225`.
+
+```ts
+export interface CreateJobRequest  {
+  job_type: 'record_composite' | 'record_individual' | 'transcode' | 'package_hls';
+  source_ref?: Record<string, unknown>;
+  max_retries?: number;
+}
 ```
 
 ## CreateSessionRequest
@@ -75,7 +89,10 @@ export interface CreateSessionRequest  {
   scheduled_at?: string;
   expires_at?: string;
   metadata?: Record<string, unknown>;
+  opt_in_succession?: boolean;
   host_user_id?: string;
+  invite_subjects?: string[];
+  call_ring_deadline_sec?: number;
 }
 ```
 
@@ -83,7 +100,7 @@ export interface CreateSessionRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:96`.
+Evidence: `dist/src/media/requests.d.ts:111`.
 
 ```ts
 export interface CreateVoiceRoomRequest  {
@@ -104,11 +121,25 @@ export interface CreateVoiceRoomRequest  {
 }
 ```
 
+## IssueViewerLeaseRequest
+
+Root type-only export.
+
+Evidence: `dist/src/media/requests.d.ts:231`.
+
+```ts
+export interface IssueViewerLeaseRequest  {
+  delivery_type?: 'hls';
+  participant_id?: string;
+  job_id?: string;
+}
+```
+
 ## JoinOptions
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:91`.
+Evidence: `dist/src/media/requests.d.ts:106`.
 
 ```ts
 export interface JoinOptions  {
@@ -120,7 +151,7 @@ export interface JoinOptions  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:72`.
+Evidence: `dist/src/media/requests.d.ts:87`.
 
 ```ts
 export interface JoinSessionRequest  {
@@ -139,7 +170,7 @@ export interface JoinSessionRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:170`.
+Evidence: `dist/src/media/requests.d.ts:185`.
 
 ```ts
 export interface JoinSpeakerQueueOptions  {
@@ -204,7 +235,7 @@ export interface MediaPageParams  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:123`.
+Evidence: `dist/src/media/requests.d.ts:138`.
 
 ```ts
 export interface MediaStateRequest  {
@@ -218,7 +249,7 @@ export interface MediaStateRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:149`.
+Evidence: `dist/src/media/requests.d.ts:164`.
 
 ```ts
 export interface ModerationReasonRequest  {
@@ -230,7 +261,7 @@ export interface ModerationReasonRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:213`.
+Evidence: `dist/src/media/requests.d.ts:245`.
 
 ```ts
 export interface ParticipantCallOptions  {
@@ -242,7 +273,7 @@ export interface ParticipantCallOptions  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:174`.
+Evidence: `dist/src/media/requests.d.ts:189`.
 
 ```ts
 export interface PromoteSpeakerRequest  {
@@ -254,7 +285,7 @@ export interface PromoteSpeakerRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:147`.
+Evidence: `dist/src/media/requests.d.ts:162`.
 
 ```ts
 export type PushTelemetryRequest = TelemetryPayload;
@@ -264,7 +295,7 @@ export type PushTelemetryRequest = TelemetryPayload;
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:129`.
+Evidence: `dist/src/media/requests.d.ts:144`.
 
 ```ts
 export interface SelfServiceRequest  {
@@ -272,11 +303,26 @@ export interface SelfServiceRequest  {
 }
 ```
 
+## SetConsentRequest
+
+Root type-only export.
+
+Evidence: `dist/src/media/requests.d.ts:219`.
+
+```ts
+export interface SetConsentRequest  {
+  consent_state: 'pending' | 'granted' | 'denied' | 'withdrawn';
+  scope?: string[];
+  participant_id?: string;
+  user_id?: string;
+}
+```
+
 ## TelemetryPayload
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:137`.
+Evidence: `dist/src/media/requests.d.ts:152`.
 
 ```ts
 export interface TelemetryPayload  {
@@ -294,7 +340,7 @@ export interface TelemetryPayload  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:168`.
+Evidence: `dist/src/media/requests.d.ts:183`.
 
 ```ts
 export type UpdateBreakoutRoomRequest = BreakoutRoomRequest;
@@ -304,7 +350,7 @@ export type UpdateBreakoutRoomRequest = BreakoutRoomRequest;
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:178`.
+Evidence: `dist/src/media/requests.d.ts:193`.
 
 ```ts
 export interface UpdateMediaSettingsRequest  {
@@ -339,7 +385,7 @@ export interface UpdateMediaSettingsRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:58`.
+Evidence: `dist/src/media/requests.d.ts:73`.
 
 ```ts
 export interface UpdateSessionRequest  {
@@ -361,7 +407,7 @@ export interface UpdateSessionRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:113`.
+Evidence: `dist/src/media/requests.d.ts:128`.
 
 ```ts
 export interface UpdateVoiceRoomRequest  {
@@ -379,7 +425,7 @@ export interface UpdateVoiceRoomRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/requests.d.ts:158`.
+Evidence: `dist/src/media/requests.d.ts:173`.
 
 ```ts
 export interface WaitingRoomDecisionRequest  {

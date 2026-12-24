@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const read=n=>JSON.parse(fs.readFileSync(`${root}/inventories/${n}.json`));
-const domain={auth:'authentication',database:'database',realtime:'realtime',media:'media',storage:'storage',notification:'notifications',payment:'payment-gateways',ai:'ai-gateways'};
+const domain={auth:'authentication',database:'database',realtime:'realtime',media:'media',storage:'storage',notification:'notifications',payment:'payment-gateways',ai:'ai-gateways',functions:'functions'};
 const exports=read('public-exports'), routes=read('http-endpoints'), members=read('public-methods');
 const apiRef=x=>`references/api/${x.module}/${x.module==='root'?'root':path.basename(x.declarations[0].file,'.d.ts').replace(/^index$/,'barrel')}.md`;
 const methods=members.map(m=>({...m,id:`${m.owner}.${m.name}${m.kind==='GetAccessor'?'#get':m.kind==='SetAccessor'?'#set':''}`,export:exports.find(x=>x.name===m.owner)}));
@@ -47,6 +47,6 @@ const localInterfaces=rows.filter(m=>!m.endpointIds.length).map(m=>({id:m.id,cla
 const examples=fs.readdirSync(`${root}/examples`).filter(f=>f.endsWith('.ts')).map(f=>({path:`examples/${f}`,status:'strict TypeScript check and service-specific local mock verification; see evidence',evidence:'references/coverage.md'}));
 const counts={rootExports:exports.length,runtimeRootExports:exports.filter(e=>e.runtime).length,typeExports:read('types').length,deepOnlyExports:read('deep-only').length,ownClassCallableAccessorDeclarations:members.length,rootFunctions:methods.filter(m=>m.kind==='FunctionDeclaration').length,reachableInterfaceCallables:methods.filter(m=>m.kind==='ReachableInterfaceCallable').length,publicCallableEntries:rows.length,classMethods:rows.filter(m=>m.kind==='MethodDeclaration').length,constructors:rows.filter(m=>m.kind==='Constructor').length,accessors:rows.filter(m=>/Accessor/.test(m.kind)).length,httpCallSites:read('http-candidates').length,httpDispatchRows:routes.length,uniqueHttpVerbPathTemplates:new Set(routes.filter(r=>r.path).map(r=>r.method+' '+normalized(r.path))).size,exampleFiles:examples.length,exactDeclarationInventoryCoverage:{numerator:rows.length,denominator:rows.length},runtimeMethodCoverage:'No aggregate percentage: local mocks cover representative flows and enumerated route/event fixtures; they do not execute every constructor/helper/accessor.'};
 if(new Set(rows.map(m=>m.id)).size!==rows.length) throw Error('Duplicate callable ID');
-fs.writeFileSync(`${root}/inventories/coverage-manifest.json`,JSON.stringify({schemaVersion:1,sdkVersion:'0.7.0',skillRevision:3,methods:rows,endpoints:[...endpoints,...websocketInterfaces],localInterfaces,examples,metrics:{...counts,websocketTransportInterfaces:websocketInterfaces.length,websocketPathTemplates:2,localOrDelegatedEntries:localInterfaces.length}},null,2)+'\n');
+fs.writeFileSync(`${root}/inventories/coverage-manifest.json`,JSON.stringify({schemaVersion:1,sdkVersion:'0.8.0',skillRevision:1,methods:rows,endpoints:[...endpoints,...websocketInterfaces],localInterfaces,examples,metrics:{...counts,websocketTransportInterfaces:websocketInterfaces.length,websocketPathTemplates:2,localOrDelegatedEntries:localInterfaces.length}},null,2)+'\n');
 fs.writeFileSync(`${root}/references/callable-examples.md`,usage.join('\n'));
 console.log(counts);

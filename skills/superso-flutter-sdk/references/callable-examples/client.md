@@ -122,7 +122,7 @@ receiver.postMultipart(path, files: files, fields: fields, options: options, dec
 
 ## SupersoHttpClient.send
 
-Published `lib/src/client/superso_http_client.dart:178`; [SupersoHttpClient.send declaration](../api/client/superso_http_client.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/client/superso_http_client.dart:183`; [SupersoHttpClient.send declaration](../api/client/superso_http_client.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.send(method, path, body: body, options: options, decoder: decoder);
@@ -130,7 +130,7 @@ receiver.send(method, path, body: body, options: options, decoder: decoder);
 
 ## SupersoHttpClient.dispose
 
-Published `lib/src/client/superso_http_client.dart:424`; [SupersoHttpClient.dispose declaration](../api/client/superso_http_client.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/client/superso_http_client.dart:440`; [SupersoHttpClient.dispose declaration](../api/client/superso_http_client.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.dispose();

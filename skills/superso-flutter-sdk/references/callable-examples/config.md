@@ -18,7 +18,7 @@ InterceptedResponse(statusCode: statusCode, headers: headers, body: body, url: u
 
 ## NormalizedBaseUrl.NormalizedBaseUrl
 
-Published `lib/src/config/superso_config.dart:325`; [NormalizedBaseUrl.NormalizedBaseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:324`; [NormalizedBaseUrl.NormalizedBaseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 NormalizedBaseUrl(url, versioned);
@@ -50,7 +50,7 @@ SupersoConfig(baseUrl: baseUrl, apiKey: apiKey, accessToken: accessToken, refres
 
 ## SupersoConfig.isVersioned
 
-Published `lib/src/config/superso_config.dart:220`; [SupersoConfig.isVersioned declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:219`; [SupersoConfig.isVersioned declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.isVersioned;
@@ -58,7 +58,7 @@ receiver.isVersioned;
 
 ## SupersoConfig.baseUrl
 
-Published `lib/src/config/superso_config.dart:244`; [SupersoConfig.baseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:243`; [SupersoConfig.baseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.baseUrl;
@@ -66,7 +66,7 @@ receiver.baseUrl;
 
 ## SupersoConfig.apiKey
 
-Published `lib/src/config/superso_config.dart:247`; [SupersoConfig.apiKey declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:246`; [SupersoConfig.apiKey declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.apiKey;
@@ -74,7 +74,7 @@ receiver.apiKey;
 
 ## SupersoConfig.defaultHeaders
 
-Published `lib/src/config/superso_config.dart:250`; [SupersoConfig.defaultHeaders declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:249`; [SupersoConfig.defaultHeaders declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.defaultHeaders;
@@ -82,7 +82,7 @@ receiver.defaultHeaders;
 
 ## SupersoConfig.requestInterceptors
 
-Published `lib/src/config/superso_config.dart:254`; [SupersoConfig.requestInterceptors declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:253`; [SupersoConfig.requestInterceptors declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.requestInterceptors;
@@ -90,7 +90,7 @@ receiver.requestInterceptors;
 
 ## SupersoConfig.responseInterceptors
 
-Published `lib/src/config/superso_config.dart:258`; [SupersoConfig.responseInterceptors declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:257`; [SupersoConfig.responseInterceptors declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.responseInterceptors;
@@ -98,7 +98,7 @@ receiver.responseInterceptors;
 
 ## SupersoConfig.setApiKey
 
-Published `lib/src/config/superso_config.dart:262`; [SupersoConfig.setApiKey declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:261`; [SupersoConfig.setApiKey declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.setApiKey(apiKey);
@@ -106,7 +106,7 @@ receiver.setApiKey(apiKey);
 
 ## SupersoConfig.setAccessToken
 
-Published `lib/src/config/superso_config.dart:265`; [SupersoConfig.setAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:264`; [SupersoConfig.setAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.setAccessToken(accessToken);
@@ -114,7 +114,7 @@ receiver.setAccessToken(accessToken);
 
 ## SupersoConfig.clearAccessToken
 
-Published `lib/src/config/superso_config.dart:268`; [SupersoConfig.clearAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:267`; [SupersoConfig.clearAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.clearAccessToken();
@@ -122,7 +122,7 @@ receiver.clearAccessToken();
 
 ## SupersoConfig.getAccessToken
 
-Published `lib/src/config/superso_config.dart:271`; [SupersoConfig.getAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:270`; [SupersoConfig.getAccessToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.getAccessToken();
@@ -130,7 +130,7 @@ receiver.getAccessToken();
 
 ## SupersoConfig.setRefreshToken
 
-Published `lib/src/config/superso_config.dart:274`; [SupersoConfig.setRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:273`; [SupersoConfig.setRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.setRefreshToken(refreshToken);
@@ -138,7 +138,7 @@ receiver.setRefreshToken(refreshToken);
 
 ## SupersoConfig.clearRefreshToken
 
-Published `lib/src/config/superso_config.dart:277`; [SupersoConfig.clearRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:276`; [SupersoConfig.clearRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.clearRefreshToken();
@@ -146,7 +146,7 @@ receiver.clearRefreshToken();
 
 ## SupersoConfig.getRefreshToken
 
-Published `lib/src/config/superso_config.dart:280`; [SupersoConfig.getRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:279`; [SupersoConfig.getRefreshToken declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.getRefreshToken();
@@ -154,7 +154,7 @@ receiver.getRefreshToken();
 
 ## SupersoConfig.setHeader
 
-Published `lib/src/config/superso_config.dart:283`; [SupersoConfig.setHeader declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:282`; [SupersoConfig.setHeader declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.setHeader(name, value);
@@ -162,7 +162,7 @@ receiver.setHeader(name, value);
 
 ## SupersoConfig.removeHeader
 
-Published `lib/src/config/superso_config.dart:286`; [SupersoConfig.removeHeader declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:285`; [SupersoConfig.removeHeader declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.removeHeader(name);
@@ -170,7 +170,7 @@ receiver.removeHeader(name);
 
 ## SupersoConfig.addRequestInterceptor
 
-Published `lib/src/config/superso_config.dart:289`; [SupersoConfig.addRequestInterceptor declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:288`; [SupersoConfig.addRequestInterceptor declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.addRequestInterceptor(interceptor);
@@ -178,7 +178,7 @@ receiver.addRequestInterceptor(interceptor);
 
 ## SupersoConfig.addResponseInterceptor
 
-Published `lib/src/config/superso_config.dart:295`; [SupersoConfig.addResponseInterceptor declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:294`; [SupersoConfig.addResponseInterceptor declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.addResponseInterceptor(interceptor);
@@ -186,7 +186,7 @@ receiver.addResponseInterceptor(interceptor);
 
 ## SupersoConfig.log
 
-Published `lib/src/config/superso_config.dart:301`; [SupersoConfig.log declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:300`; [SupersoConfig.log declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.log(level, message, error);
@@ -194,7 +194,7 @@ receiver.log(level, message, error);
 
 ## SupersoConfig.resolveUrl
 
-Published `lib/src/config/superso_config.dart:309`; [SupersoConfig.resolveUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:308`; [SupersoConfig.resolveUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.resolveUrl(path);
@@ -202,7 +202,7 @@ receiver.resolveUrl(path);
 
 ## normalizeBaseUrl
 
-Published `lib/src/config/superso_config.dart:339`; [normalizeBaseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/config/superso_config.dart:338`; [normalizeBaseUrl declaration](../api/config/superso_config.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 normalizeBaseUrl(input);

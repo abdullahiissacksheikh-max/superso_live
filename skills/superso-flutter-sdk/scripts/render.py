@@ -1,4 +1,4 @@
-"""Resolve 0.7.0 helper dispatches and render searchable API and route catalogs."""
+"""Resolve 0.8.0 helper dispatches and render searchable API and route catalogs."""
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ references = root / 'references'
 domains = {
     'ai': 'ai-gateways', 'auth': 'authentication', 'database': 'database',
     'media': 'media', 'notification': 'notifications', 'payment': 'payments',
-    'realtime': 'realtime', 'storage': 'storage',
+    'realtime': 'realtime', 'storage': 'storage', 'functions': 'functions',
 }
 
 def load(name):
@@ -61,6 +61,8 @@ def route(expr):
     expr = re.sub(r'\$\{?_docPath\(collection, docId\)\}?|^_docPath\(collection, docId\)$',
                   '/database/collections/:collection/documents/:docId', expr)
     result = unquote(expr) if expr.startswith("'") else expr
+    result = re.sub(r'\$\{encodeSegment\((\w+)\.toString\(\)\)\}', r':\1', result)
+    result = re.sub(r'\$\{_id\((\w+)\)\}', r':\1', result)
     result = re.sub(r'\$\{encodeSegment\((\w+)\)\}', r':\1', result)
     result = re.sub(r'\$(\w+)', r':\1', result)
     if not result.startswith('/') or '$' in result or '(' in result:
@@ -104,6 +106,11 @@ for site in dispatches:
                            'operation': f"{caller['owner']}.{caller['operation']}",
                            'dispatch': f"{caller['file']}:{caller['line']}",
                            'dispatchArguments': args})
+    elif owner == 'FunctionsModule' and expr == 'path':
+        # 0.8.0 Functions keep the path in a local variable (see functions_module.dart).
+        local = {'invoke': '/functions/:functionId/invoke', 'invokeAsync': '/functions/:functionId/invoke',
+                 'cancelExecution': '/functions/executions/:executionId/cancel'}
+        routes.append({**base, 'path': local[fn]})
     elif owner == 'OAuthModule' and fn in ('start', 'complete'):
         for provider in ('google', 'facebook'):
             routes.append({**base, 'path': '/auth/' + provider + '/' + fn})
@@ -223,7 +230,10 @@ for domain, records in sorted(by_domain.items()):
     for operation in sorted({r['operation'] for r in records}):
         owner, method = operation.split('.')
         declaration = next(m for m in owners[owner]['members'] if m['name'] == method)
-        params = declaration['signature'].split(method+'(', 1)[1][:-1].strip()
+        # Generic methods (0.8.0 Functions: invoke<T>, getResult<T>) keep their type parameters.
+        generic = re.search(r'\b' + re.escape(method) + r'(<[^>(]*>)?\(', declaration['signature'])
+        type_params = generic.group(1) or ''
+        params = declaration['signature'][generic.end():][:-1].strip()
         params = ', ' + params if params else ''
         parameters = declaration.get('parameters', [])
         passed = ', '.join((a['name']+': ' if a['named'] else '')+a['name']
@@ -232,6 +242,6 @@ for domain, records in sorted(by_domain.items()):
         paths = ', '.join(r['method']+' '+(r['path'] or r['dynamicUrl'])
                           for r in records if r['operation'] == operation)
         content.extend(['', f'/// {paths}',
-                        f"{declaration['returnType']} {name}({owner} receiver{params}) =>",
-                        f'    receiver.{method}({passed});'])
+                        f"{declaration['returnType']} {name}{type_params}({owner} receiver{params}) =>",
+                        f'    receiver.{method}{type_params}({passed});'])
     (target / f'{domain}.dart').write_text('\n'.join(content) + '\n')

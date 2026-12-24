@@ -4,27 +4,27 @@
 
 ## HostAuthorizationError
 
-Class from `lib/src/media/media_errors.dart:170`.
+Class from `lib/src/media/media_errors.dart:174`.
 
 ```dart
 class HostAuthorizationError extends MediaError {
-  const HostAuthorizationError( String message, { String code = MediaErrorCodes.notHost, Object? details, })
+  const HostAuthorizationError( super.message, { String super.code = MediaErrorCodes.notHost, super.details, })
 }
 ```
 
-- `HostAuthorizationError` constructor at line 172
+- `HostAuthorizationError` constructor at line 176
 
 ## MediaError
 
-Class from `lib/src/media/media_errors.dart:152`.
+Class from `lib/src/media/media_errors.dart:156`.
 
 ```dart
 class MediaError extends SupersoError {
-  const MediaError( String message, { int? status, String? code, Object? details, })
+  const MediaError( String message, { super.status, super.code, super.details, })
 }
 ```
 
-- `MediaError` constructor at line 154
+- `MediaError` constructor at line 158
 
 ## MediaErrorCodes
 
@@ -63,8 +63,9 @@ abstract final class MediaErrorCodes {
   static const String conflict = 'MEDIA_CONFLICT'
   static const String sessionFull = 'MEDIA_SESSION_FULL'
   static const String sessionLimitReached = 'MEDIA_SESSION_LIMIT_REACHED'
+  static const String budgetExhausted = 'MEDIA_BUDGET_EXHAUSTED'
   static const String internal = 'MEDIA_INTERNAL'
-  static const Set<String> all = <String>{ invalidRequest, validationFailed, unauthorized, forbidden, projectAccessDenied, notHost, insufficientRank, participantMismatch, disabled, moderationDisabled, guestsNotAllowed, roomLocked, kicked, banned, publishNotAllowed, waitingRoomRequired, notAdmitted, invalidPassword, inBreakout, sessionNotFound, participantNotFound, breakoutNotFound, waitingEntryNotFound, speakerEntryNotFound, requestNotFound, notFound, sessionEnded, invalidState, conflict, sessionFull, sessionLimitReached, internal, }
+  static const Set<String> all = <String>{ invalidRequest, validationFailed, unauthorized, forbidden, projectAccessDenied, notHost, insufficientRank, participantMismatch, disabled, moderationDisabled, guestsNotAllowed, roomLocked, kicked, banned, publishNotAllowed, waitingRoomRequired, notAdmitted, invalidPassword, inBreakout, sessionNotFound, participantNotFound, breakoutNotFound, waitingEntryNotFound, speakerEntryNotFound, requestNotFound, notFound, sessionEnded, invalidState, conflict, sessionFull, sessionLimitReached, budgetExhausted, internal, }
 }
 ```
 
@@ -99,12 +100,13 @@ abstract final class MediaErrorCodes {
 - `conflict` field at line 101
 - `sessionFull` field at line 104
 - `sessionLimitReached` field at line 107
-- `internal` field at line 110
-- `all` field at line 113
+- `budgetExhausted` field at line 110
+- `internal` field at line 113
+- `all` field at line 116
 
 ## mediaErrorCode
 
-Function from `lib/src/media/media_errors.dart:183`.
+Function from `lib/src/media/media_errors.dart:187`.
 
 ```dart
 String? mediaErrorCode(Object? details)
@@ -112,7 +114,7 @@ String? mediaErrorCode(Object? details)
 
 ## withMediaErrors
 
-Function from `lib/src/media/media_errors.dart:203`.
+Function from `lib/src/media/media_errors.dart:207`.
 
 ```dart
 Future<T> withMediaErrors<T>(Future<T> Function() operation)

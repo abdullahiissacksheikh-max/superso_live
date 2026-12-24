@@ -11,9 +11,10 @@ mock = {
     'realtime': (3, '03-realtime.md'), 'media': (5, '04-media.md'),
     'storage': (11, '05-storage.md'), 'notification': (20, '06-notification.md'),
     'payment': (19, '07-payments.md'), 'ai': (1, '08-ai.md'),
+    'functions': (0, 'functions.md'),  # 0.8.0; NOT available on superso.live; no skill mock yet
 }
 lines = [
-    '# Coverage report — 0.7.0, 2026-12-09', '',
+    '# Coverage report — 0.8.0, 2026-12-24', '',
     'Source counts derive from the exact published Dart artifact. '
     'The HTTP denominator is normalized verb plus route shape. '
     'Mock columns count routes exercised in the skill fixture only, independent of publisher tests.', '',
@@ -24,7 +25,7 @@ for domain, entry in coverage['domains'].items():
     exercised, report = mock[domain]
     routes = entry['routeShapes']
     assert exercised <= routes
-    lines.append(f"| [{domain}](verification-0.7.0.md) | {entry['rootExports']} | {entry['directSites']} | "
+    lines.append(f"| [{domain}](verification-0.8.0.md) | {entry['rootExports']} | {entry['directSites']} | "
                  f"{entry['concreteHttpRows']} | {routes} | {routes} | {routes} | {exercised} | 0 |")
 lines.extend([
     '',
@@ -56,7 +57,7 @@ lines.extend([
     'There are 11 practical example files, eight generated adapter libraries, and 40 current skill fixture tests. '
     'Selected media, notification and protocol behavior has offline runtime coverage. '
     'The guide covers all 77 media room event names, and a loopback test dispatches each. '
-    'See [current verification](verification-0.7.0.md) for exact test counts and [limitations](limitations.md) for platform scope.', '',
+    'See [current verification](verification-0.8.0.md) for exact test counts and [limitations](limitations.md) for platform scope.', '',
     '[Coverage inventory](../inventories/coverage.json) · [HTTP inventory](../inventories/http-routes.json) · '
     '[Socket inventory](../inventories/websocket-events.json)',
 ])

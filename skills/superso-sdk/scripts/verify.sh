@@ -19,7 +19,7 @@ import sys,json,hashlib
 from pathlib import Path
 package=Path(sys.argv[1]); expected=json.loads(Path(sys.argv[2]).read_text())
 actual=json.loads((package/'package.json').read_text())
-assert (actual['name'],actual['version'])==('supersosdk','0.7.0')
+assert (actual['name'],actual['version'])==('supersosdk','0.8.0')
 assert len([p for p in package.rglob('*') if p.is_file()])==len(expected['files'])
 for row in expected['files']:
  data=(package/row['path']).read_bytes()

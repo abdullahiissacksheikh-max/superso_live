@@ -10,7 +10,7 @@ BucketError(message, status, details);
 
 ## BucketModule.BucketModule
 
-Published `lib/src/storage/storage_module.dart:189`; [BucketModule.BucketModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:190`; [BucketModule.BucketModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 BucketModule(_client);
@@ -18,7 +18,7 @@ BucketModule(_client);
 
 ## BucketModule.create
 
-Published `lib/src/storage/storage_module.dart:196`; [BucketModule.create declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:197`; [BucketModule.create declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.create(request);
@@ -26,7 +26,7 @@ receiver.create(request);
 
 ## BucketModule.list
 
-Published `lib/src/storage/storage_module.dart:213`; [BucketModule.list declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:214`; [BucketModule.list declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list();
@@ -34,7 +34,7 @@ receiver.list();
 
 ## BucketModule.get
 
-Published `lib/src/storage/storage_module.dart:227`; [BucketModule.get declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:228`; [BucketModule.get declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(bucketId);
@@ -42,7 +42,7 @@ receiver.get(bucketId);
 
 ## BucketModule.update
 
-Published `lib/src/storage/storage_module.dart:238`; [BucketModule.update declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:239`; [BucketModule.update declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.update(bucketId, request);
@@ -50,7 +50,7 @@ receiver.update(bucketId, request);
 
 ## BucketModule.delete
 
-Published `lib/src/storage/storage_module.dart:253`; [BucketModule.delete declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:254`; [BucketModule.delete declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.delete(bucketId);
@@ -58,7 +58,7 @@ receiver.delete(bucketId);
 
 ## ChunkedUploadModule.ChunkedUploadModule
 
-Published `lib/src/storage/storage_module.dart:429`; [ChunkedUploadModule.ChunkedUploadModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:450`; [ChunkedUploadModule.ChunkedUploadModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 ChunkedUploadModule(_client);
@@ -66,23 +66,47 @@ ChunkedUploadModule(_client);
 
 ## ChunkedUploadModule.create
 
-Published `lib/src/storage/storage_module.dart:436`; [ChunkedUploadModule.create declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:457`; [ChunkedUploadModule.create declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
-receiver.create(bucketId: bucketId, fileName: fileName, mimeType: mimeType, totalSize: totalSize, chunkSize: chunkSize);
+receiver.create(bucketId: bucketId, fileName: fileName, mimeType: mimeType, totalSize: totalSize, chunkSize: chunkSize, path: path, tags: tags, metadata: metadata);
 ```
 
 ## ChunkedUploadModule.status
 
-Published `lib/src/storage/storage_module.dart:467`; [ChunkedUploadModule.status declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:494`; [ChunkedUploadModule.status declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.status(uploadId);
 ```
 
+## ChunkedUploadModule.putPart
+
+Published `lib/src/storage/storage_module.dart:505`; [ChunkedUploadModule.putPart declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.putPart(uploadId, index, bytes);
+```
+
+## ChunkedUploadModule.complete
+
+Published `lib/src/storage/storage_module.dart:521`; [ChunkedUploadModule.complete declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.complete(uploadId);
+```
+
+## ChunkedUploadModule.abort
+
+Published `lib/src/storage/storage_module.dart:531`; [ChunkedUploadModule.abort declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.abort(uploadId);
+```
+
 ## ChunkedUploadModule.watch
 
-Published `lib/src/storage/storage_module.dart:483`; [ChunkedUploadModule.watch declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:546`; [ChunkedUploadModule.watch declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.watch(uploadId, interval: interval);
@@ -130,7 +154,7 @@ receiver.toJson();
 
 ## FileModule.FileModule
 
-Published `lib/src/storage/storage_module.dart:277`; [FileModule.FileModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:278`; [FileModule.FileModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 FileModule(_client);
@@ -138,7 +162,7 @@ FileModule(_client);
 
 ## FileModule.upload
 
-Published `lib/src/storage/storage_module.dart:308`; [FileModule.upload declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:309`; [FileModule.upload declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.upload(bytes: bytes, filename: filename, options: options, contentType: contentType);
@@ -146,7 +170,7 @@ receiver.upload(bytes: bytes, filename: filename, options: options, contentType:
 
 ## FileModule.list
 
-Published `lib/src/storage/storage_module.dart:343`; [FileModule.list declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:344`; [FileModule.list declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.list(bucketId, limit: limit, offset: offset);
@@ -154,7 +178,7 @@ receiver.list(bucketId, limit: limit, offset: offset);
 
 ## FileModule.get
 
-Published `lib/src/storage/storage_module.dart:363`; [FileModule.get declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:364`; [FileModule.get declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.get(fileId);
@@ -162,7 +186,7 @@ receiver.get(fileId);
 
 ## FileModule.delete
 
-Published `lib/src/storage/storage_module.dart:377`; [FileModule.delete declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:378`; [FileModule.delete declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.delete(fileId);
@@ -170,10 +194,18 @@ receiver.delete(fileId);
 
 ## FileModule.download
 
-Published `lib/src/storage/storage_module.dart:396`; [FileModule.download declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:397`; [FileModule.download declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.download(file);
+```
+
+## FileModule.createToken
+
+Published `lib/src/storage/storage_module.dart:422`; [FileModule.createToken declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+
+```dart
+receiver.createToken(fileId, expiresIn: expiresIn, maxDownloads: maxDownloads, ipWhitelist: ipWhitelist);
 ```
 
 ## ListFilesResult.ListFilesResult
@@ -202,7 +234,7 @@ receiver.toString();
 
 ## MultipartError.MultipartError
 
-Published `lib/src/storage/storage_errors.dart:83`; [MultipartError.MultipartError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_errors.dart:82`; [MultipartError.MultipartError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 MultipartError(message, status, details);
@@ -362,7 +394,7 @@ receiver.fromWire(value);
 
 ## StorageModule.StorageModule
 
-Published `lib/src/storage/storage_module.dart:546`; [StorageModule.StorageModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:609`; [StorageModule.StorageModule declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 StorageModule(client);
@@ -370,7 +402,7 @@ StorageModule(client);
 
 ## StorageModule.events
 
-Published `lib/src/storage/storage_module.dart:575`; [StorageModule.events declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:638`; [StorageModule.events declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.events;
@@ -378,7 +410,7 @@ receiver.events;
 
 ## StorageModule.onUploaded
 
-Published `lib/src/storage/storage_module.dart:579`; [StorageModule.onUploaded declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:642`; [StorageModule.onUploaded declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.onUploaded;
@@ -386,7 +418,7 @@ receiver.onUploaded;
 
 ## StorageModule.onDeleted
 
-Published `lib/src/storage/storage_module.dart:584`; [StorageModule.onDeleted declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:647`; [StorageModule.onDeleted declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.onDeleted;
@@ -394,7 +426,7 @@ receiver.onDeleted;
 
 ## StorageModule.disconnectRealtime
 
-Published `lib/src/storage/storage_module.dart:589`; [StorageModule.disconnectRealtime declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:652`; [StorageModule.disconnectRealtime declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.disconnectRealtime();
@@ -402,7 +434,7 @@ receiver.disconnectRealtime();
 
 ## StorageModule.dispose
 
-Published `lib/src/storage/storage_module.dart:592`; [StorageModule.dispose declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:655`; [StorageModule.dispose declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.dispose();
@@ -466,7 +498,7 @@ receiver.fromWire(value);
 
 ## StorageRealtimeMessage.StorageRealtimeMessage
 
-Published `lib/src/storage/storage_module.dart:508`; [StorageRealtimeMessage.StorageRealtimeMessage declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:571`; [StorageRealtimeMessage.StorageRealtimeMessage declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 StorageRealtimeMessage(event: event, file: file);
@@ -474,7 +506,7 @@ StorageRealtimeMessage(event: event, file: file);
 
 ## StorageRealtimeMessage.toString
 
-Published `lib/src/storage/storage_module.dart:517`; [StorageRealtimeMessage.toString declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_module.dart:580`; [StorageRealtimeMessage.toString declaration](../api/storage/storage_module.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.toString();
@@ -642,7 +674,7 @@ receiver.fromWire(value);
 
 ## bucketError
 
-Published `lib/src/storage/storage_errors.dart:146`; [bucketError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_errors.dart:144`; [bucketError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 bucketError(message, status, details);
@@ -650,7 +682,7 @@ bucketError(message, status, details);
 
 ## providerError
 
-Published `lib/src/storage/storage_errors.dart:154`; [providerError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_errors.dart:152`; [providerError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 providerError(message, status, details);
@@ -658,7 +690,7 @@ providerError(message, status, details);
 
 ## uploadError
 
-Published `lib/src/storage/storage_errors.dart:150`; [uploadError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_errors.dart:148`; [uploadError declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 uploadError(message, status, details);
@@ -666,7 +698,7 @@ uploadError(message, status, details);
 
 ## withStorageErrors
 
-Published `lib/src/storage/storage_errors.dart:111`; [withStorageErrors declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/storage/storage_errors.dart:109`; [withStorageErrors declaration](../api/storage/storage_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 withStorageErrors(operation, errorFactory);

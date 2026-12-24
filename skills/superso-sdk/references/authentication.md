@@ -133,7 +133,7 @@ Signatures and mappings above were checked against the v0.7.0 declarations (0.6.
 
 Metadata is project-defined data, not an authorization mechanism. Server policy controls accepted fields and visibility. `SupersoError.backendCode` reads the envelope `error.code` (legacy flat `details.error` fallback); `retryAfterSeconds` reads a finite nonnegative `error.retry_after`; `requiredPermission` reads `error.details.required_permission`. See [errors](errors.md). Missing or malformed metadata yields undefined. Respect server policy; retries and waiting belong to the application, and auth is never retried automatically.
 
-Line numbers in manually maintained narrative tables were retained from the 0.5.1 archive where implementations are unchanged. The regenerated API/HTTP catalogs provide authoritative 0.7.0 source locations; the user-administration and device line numbers above are 0.6.0.
+Line numbers in manually maintained narrative tables were retained from the 0.5.1 archive where implementations are unchanged. The regenerated API/HTTP catalogs provide authoritative 0.8.0 source locations (auth sources are byte-identical to 0.7.0); the user-administration and device line numbers above are 0.6.0.
 
 ## Email OTP is not a passwordless session login
 
