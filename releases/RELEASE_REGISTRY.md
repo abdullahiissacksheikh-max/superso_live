@@ -9,4 +9,4 @@
 
 ## Superso Functions production — candidate 1 (draft)
 
-[Draft manifest and consolidated owner decision package](reports/FUNCTIONS-production-candidate-1.md), 24 December 2026. NOT APPROVED; candidate SHA not fixed; nothing deployed. Plan: [Functions production deployment and rollback](../docs/operations/functions-production-release.md).
+[Draft manifest and single consolidated owner decision package (revision 2; storage-fix release R1 and Functions candidate R2)](reports/FUNCTIONS-production-candidate-1.md), 24 December 2026. NOT APPROVED; R2 SHA not fixed; nothing deployed. Plan: [Functions production deployment and rollback](../docs/operations/functions-production-release.md).

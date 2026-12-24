@@ -13,7 +13,7 @@ Hierarchy: Product → ENG-048 final completion → M4 Functions production / M1
 - Flutter skill impact: no change
 - JS SDK impact: no change
 - Flutter SDK impact: no change
-- Dependencies: ENG-048 staging owner run (E1); consolidated production engineering package (parallel workstream); owner decisions D1–D28
+- Dependencies: ENG-048 staging owner run (E1, M2); Workstream B P4/P6; owner decisions A1–H6 (revision 2)
 
 ## Objective
 Prepare (1) a Functions production deployment and rollback plan that follows Master Runbook §6/§8, and (2) one consolidated owner decision package for the Functions release and the remaining ENG-048 milestones.
@@ -25,7 +25,8 @@ In scope: [plan](../../docs/operations/functions-production-release.md), [candid
 - [x] Plan maps every Master Runbook phase A–I and scenario A–E, and adds a Functions-disable rollback
 - [x] Reusable staging tooling separated from items that need new production qualification
 - [x] Staging-only exceptions listed as not carried into production (P10b, P1 300 s, observer configuration read, D-remediate/break-glass/ad-hoc grants)
-- [x] One decision package covering infrastructure P1–P12 and milestones M2, M5–M10, with options, recommendation, risk, evidence and staging-gate status
+- [x] One decision package covering infrastructure P1–P13, Workstream G and milestones M1–M11, with MANDATORY/OPTIONAL marking, options, recommendation, risk, evidence and gate
+- [x] Evidence-based tracker for the 11 milestones
 - [x] Documentation checker run (no new errors)
 - [ ] Independent review of both documents
 - [ ] Owner decisions recorded
@@ -40,7 +41,7 @@ Done: both documents written from ENG-048 (to the 24 Dec ~17:15 UTC entry) and t
 None taken. Recommendations only.
 
 ## Test evidence
-`python3 local/engineering-tools/check-docs.py`, worktree on prep/functions-production-plan from 7c45551, 24 Dec 2026. Result: the only error is pre-existing (`work/tasks/ENG-048.md:5` broken anchor to ENG-047); this task adds none.
+`python3 local/engineering-tools/check-docs.py`, worktree on prep/functions-production-plan from 7c45551, 24 Dec 2026. Revision 1 result: only the pre-existing ENG-048 anchor error. Revision 2 (after merging 22bcedc, where that anchor is fixed): 0 errors, 0 warnings.
 
 ## Blockers
 E1 (staging owner run not finished; staging receipts expire 2026-12-25 08:16:12Z). Unverified host topology (plan §2). Engineering package not yet reviewed.
@@ -55,4 +56,5 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 24 Dec 2026, revision 2 (coordinator owner directive): merged integration tip 22bcedc into the branch (registry conflicts resolved by keeping both sides). Package rewritten as one final package (sections A–H, MANDATORY/OPTIONAL) and an 11-milestone tracker. SDK publication decisions dropped (published, REL-SDK-080). P10 recast as accepted risk B3 (b1819e2 line). Storage fix release R1 added. Observer lifetimes B1/B2. Credential rotation steps G1–G3. Plan updated to the new IDs. Checker: 0 errors.
 - 24 Dec 2026: pending → in-progress → approval (documents complete; awaiting independent review and owner decisions).
