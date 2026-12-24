@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	d "superso.io/core/internal/modules/functions/deployments"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 	w "superso.io/core/internal/modules/functions/workerengine"
 )
@@ -30,6 +31,10 @@ type facts struct {
 	version           VersionTruth
 	profiles          []StoredProfile
 	build             BuildTruth
+	manifest          string
+	cfgHash, cfgSnap  string
+	cfgRes            d.Resources
+	configErr         error
 }
 
 func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
@@ -49,6 +54,15 @@ func (f *facts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID
 }
 func (f *facts) Build(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) (BuildTruth, error) {
 	return f.build, f.err
+}
+func (f *facts) ManifestIdentity(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, error) {
+	return f.manifest, f.err
+}
+func (f *facts) Configuration(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, d.Resources, string, error) {
+	if f.configErr != nil {
+		return "", d.Resources{}, "", f.configErr
+	}
+	return f.cfgHash, f.cfgRes, f.cfgSnap, f.err
 }
 func (f *facts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]StoredProfile, error) {
 	return f.profiles, f.err

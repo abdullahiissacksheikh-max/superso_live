@@ -4,8 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
+	"os/user"
 	"runtime"
 	"strings"
 	"testing"
@@ -32,7 +34,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		if runtime.GOOS != "linux" {
 			t.Skip("SKIP, NOT A PASS: needs Linux testutil or OBSERVER_PG_ADMIN_DSN (disposable superuser DSN)")
 		}
-		_, adminDSN = testutil.New(t)
+		adminDSN = testutilAdminDSN(t)
 	}
 	server, e := sql.Open("pgx", adminDSN)
 	if e != nil {
@@ -96,7 +98,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	}
 	var rollbacks [][]string
 	for _, r := range []string{role, leak} {
-		setup, rb, e := observer.RoleScript(r, dbname) // the same generated SQL the package runs, as postgres
+		setup, rb, e := observer.RoleScript(r, dbname, "staging") // the same generated SQL the package runs, as postgres
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -120,20 +122,25 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		return d
 	}
 	ro := open(role)
-	if e := observer.CheckReadOnlyRole(ctx, ro); e != nil {
+	if e := observer.CheckReadOnlyRole(ctx, ro, "staging"); e != nil {
 		t.Fatal("allowlist role refused on the migrated schema:", e)
 	}
 	exec(`CREATE VIEW stats_like AS SELECT 1 AS n`) // like pg_stat_statements with its default PUBLIC grant
 	exec(`GRANT SELECT ON stats_like TO PUBLIC`)
-	if observer.CheckReadOnlyRole(ctx, ro) == nil {
+	if observer.CheckReadOnlyRole(ctx, ro, "staging") == nil {
 		t.Fatal("PUBLIC-readable view outside the allowlist accepted")
 	}
 	exec(`REVOKE SELECT ON stats_like FROM PUBLIC`)
-	if e := observer.CheckReadOnlyRole(ctx, ro); e != nil {
+	if e := observer.CheckReadOnlyRole(ctx, ro, "staging"); e != nil {
 		t.Fatal("role refused after revoking PUBLIC SELECT:", e)
 	}
+	// Stage gate: the staging role holds the configuration columns, so the
+	// SAME role must be refused as a production observer.
+	if observer.CheckReadOnlyRole(ctx, ro, "production") == nil {
+		t.Fatal("role with staging configuration columns accepted for production")
+	}
 	l := open(leak)
-	if observer.CheckReadOnlyRole(ctx, l) == nil {
+	if observer.CheckReadOnlyRole(ctx, l, "staging") == nil {
 		t.Fatal("role that can read api_keys.key_hash accepted")
 	}
 	// The role cannot connect to another stage's database.
@@ -188,4 +195,88 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("PreparingProfiles", e)
 	_, e = f.Build(ctx, id, "development", id, id, id)
 	noRows("Build", e)
+
+	// B1 with real rows: the observer's Build fact must refuse exactly what
+	// the worker engine (state.go, build_profile.go) refuses.
+	var project, function, runtimeID, build, job, source, object uuid.UUID
+	seed := func() {
+		e := raw.QueryRowContext(ctx, `WITH a AS (INSERT INTO admins(username,email,password_hash,full_name) VALUES ('obs_'||substr(md5(random()::text),1,8),md5(random()::text)||'@x.invalid','x','Observer Fixture') RETURNING id),
+ rt AS (INSERT INTO functions_runtimes(runtime_key,language,toolchain_version,image_digest,adapter_digest,os,arch,protocol,capabilities,status,family)
+   SELECT 'python-'||substr(md5(random()::text),1,6),'python','python3.12',repeat('c',64),repeat('d',64),'linux','amd64','superso.functions/1','[]','qualified','python' RETURNING id),
+ p AS (INSERT INTO projects(developer_id,name,slug) SELECT id,'Observer fixture','obs-'||substr(md5(random()::text),1,8) FROM a RETURNING id),
+ f AS (INSERT INTO functions_functions(project_id,environment,name,runtime_id,state) SELECT p.id,'development','fn',rt.id,'draft' FROM p,rt RETURNING id,project_id,runtime_id),
+ o AS (INSERT INTO functions_objects(project_id,environment,kind,storage_key,sha256,size_bytes,state) SELECT id,'development','source','obs-src-'||md5(random()::text),repeat('a',64),2,'verified' FROM p RETURNING id),
+ s AS (INSERT INTO functions_sources(project_id,environment,function_id,object_id,manifest,state) SELECT f.project_id,'development',f.id,o.id,'{}','validated' FROM f,o RETURNING id,project_id,function_id),
+ b AS (INSERT INTO functions_builds(project_id,environment,function_id,source_id,runtime_id,state,deadline_at) SELECT s.project_id,'development',s.function_id,s.id,f.runtime_id,'queued',date_trunc('milliseconds',clock_timestamp())+interval '4 minutes' FROM s,f RETURNING id,project_id,function_id,deadline_at),
+ j AS (INSERT INTO functions_jobs(project_id,environment,kind,function_id,build_id,state,available_at,deadline_at) SELECT project_id,'development','build',function_id,id,'queued',clock_timestamp(),deadline_at FROM b RETURNING id),
+ r AS (INSERT INTO functions_reservations(project_id,environment,build_id,kind,budget,expires_at) SELECT project_id,'development',id,'build','{"schema":"superso.functions.build-reservation/3","offline_profile":{"key_id":"k1","payload":"e30=","signature":"AA=="}}',deadline_at FROM b RETURNING id)
+ SELECT p.id,f.id,f.runtime_id,b.id,j.id,s.id,o.id FROM p,f,b,j,s,o,r`).Scan(&project, &function, &runtimeID, &build, &job, &source, &object)
+		if e != nil {
+			t.Fatal("seed build chain:", e)
+		}
+	}
+	seed()
+	truth, e := f.Build(ctx, project, "development", function, build, job)
+	if e != nil || truth.SourceID != source || truth.SourceObjectID != object || truth.RuntimeID != runtimeID || len(truth.Offline) == 0 {
+		t.Fatal("valid build chain not read:", e != nil)
+	}
+	cases := []struct {
+		name, sql string
+		arg       func() uuid.UUID
+	}{
+		{"unvalidated source", `UPDATE functions_sources SET state='quarantined' WHERE id=$1`, func() uuid.UUID { return source }},
+		{"unverified object", `UPDATE functions_objects SET state='quarantined' WHERE id=$1`, func() uuid.UUID { return object }},
+		{"wrong object kind", `UPDATE functions_objects SET kind='artifact' WHERE id=$1`, func() uuid.UUID { return object }},
+		{"settled reservation", `UPDATE functions_reservations SET settled_at=clock_timestamp() WHERE build_id=$1`, func() uuid.UUID { return build }},
+		{"reservation expiry", `UPDATE functions_reservations SET expires_at=expires_at+interval '1 second' WHERE build_id=$1`, func() uuid.UUID { return build }},
+		{"build deadline drift", `UPDATE functions_builds SET deadline_at=deadline_at+interval '1 second' WHERE id=$1`, func() uuid.UUID { return build }},
+	}
+	// Condition 3 on the real schema: a canary configuration VALUE is only
+	// digested; it never appears in returned values or errors, read through
+	// the observer role's real (staging) grants.
+	canary := "CANARY-ENV-" + suffix
+	var cfgID uuid.UUID
+	if e := raw.QueryRowContext(ctx, `INSERT INTO functions_configurations(project_id,environment,function_id,revision,environment_variables,limits,invocation_policy,content_hash)
+ VALUES($1,'development',$2,1,jsonb_build_object('SECRET_LOOKING',$3::text),'{"memory_mib":256,"cpu_millis":500,"deadline_seconds":30,"tmp_mib":64}','{}',repeat('7',64)) RETURNING id`,
+		project, function, canary).Scan(&cfgID); e != nil {
+		t.Fatal("seed configuration:", e)
+	}
+	hash, res, snap, e := f.Configuration(ctx, project, "development", function, cfgID)
+	if e != nil || hash != strings.Repeat("7", 64) || res.MemoryMiB != 256 || len(snap) != 64 {
+		t.Fatal("observer could not read the staging configuration digest with its grants:", e != nil)
+	}
+	if strings.Contains(hash+snap, canary) || strings.Contains(fmt.Sprint(res), canary) {
+		t.Fatal("configuration value returned")
+	}
+	if _, e := raw.ExecContext(ctx, `UPDATE functions_configurations SET limits=jsonb_build_object('bogus',$2::text) WHERE id=$1`, cfgID, canary); e != nil {
+		t.Fatal(e)
+	}
+	if _, _, _, e := f.Configuration(ctx, project, "development", function, cfgID); e == nil || strings.Contains(e.Error(), canary) {
+		t.Fatal("invalid configuration accepted, or its value leaked into the error")
+	}
+	for _, c := range cases {
+		seed()
+		res, e := raw.ExecContext(ctx, c.sql, c.arg())
+		if e != nil {
+			t.Fatalf("%s: fixture update failed: %v", c.name, e) // never counted as a refusal
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			t.Fatalf("%s: fixture update touched %d rows", c.name, n)
+		}
+		if _, e := f.Build(ctx, project, "development", function, build, job); !errors.Is(e, sql.ErrNoRows) {
+			t.Fatalf("Build accepted despite %s (err=%v)", c.name, e)
+		}
+	}
+}
+
+// testutilAdminDSN starts the repo's disposable cluster (Linux) and returns a
+// superuser DSN for it. testutil.New returns the SOCKET DIRECTORY, not a DSN
+// (T1); the DSN is built exactly as testutil builds its own.
+func testutilAdminDSN(t *testing.T) string {
+	_, socket := testutil.New(t)
+	account, e := user.Current()
+	if e != nil {
+		t.Fatal(e)
+	}
+	return "postgresql:///postgres?" + url.Values{"host": {socket}, "port": {"5432"}, "sslmode": {"disable"}, "user": {account.Username}}.Encode()
 }

@@ -24,18 +24,44 @@ var ReadColumns = map[string][]string{
 	"projects":               {"id", "developer_id", "status", "is_archived"},
 	"functions_functions":    {"id", "project_id", "environment", "enabled", "state", "generation", "policy_epoch", "active_deployment_id"},
 	"functions_deployments":  {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at", "readiness_profile", "readiness_profile_digest"},
-	"functions_versions":     {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
-	"functions_builds":       {"id", "project_id", "environment", "function_id", "source_id", "runtime_id", "state", "cancel_requested_at"},
+	"functions_versions":     {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id", "manifest", "signed_manifest", "manifest_signature", "manifest_key_id"},
+	"functions_builds":       {"id", "project_id", "environment", "function_id", "source_id", "runtime_id", "state", "cancel_requested_at", "deadline_at"},
 	"functions_jobs":         {"id", "project_id", "environment", "kind", "function_id", "build_id", "state", "deadline_at"},
-	"functions_sources":      {"id", "project_id", "object_id"},
-	"functions_reservations": {"build_id", "kind", "budget"},
-	"functions_objects":      {"id", "kind", "state", "signing_key_id"},
+	"functions_sources":      {"id", "project_id", "environment", "function_id", "object_id", "state"},
+	"functions_reservations": {"build_id", "project_id", "environment", "kind", "budget", "settled_at", "expires_at"},
+	"functions_objects":      {"id", "project_id", "environment", "kind", "state", "signing_key_id", "sha256", "manifest_sha256", "storage_charge_state"},
 	"api_keys":               {"id", "project_id", "is_active", "expires_at"},
 }
 
-func readColumns() string {
+// StagingConfigurationColumns are needed only by readiness-admit/finish to
+// recompute ConfigurationSnapshotSHA256 (customer configuration values, never
+// secret values, ciphertext or wrapped keys). Owner decision 24 Dec: STAGING
+// ONLY. A production role that can read any of them is refused by default.
+var StagingConfigurationColumns = map[string][]string{
+	"functions_configurations":  {"id", "project_id", "environment", "function_id", "content_hash", "limits", "environment_variables", "invocation_policy", "retry_policy"},
+	"functions_secret_refs":     {"configuration_id", "project_id", "environment", "secret_id", "version_id", "name"},
+	"functions_secrets":         {"id", "revoked", "deleted_at"},
+	"functions_secret_versions": {"id", "revoked", "purged_at"},
+	"functions_grants":          {"project_id", "environment", "configuration_id", "service", "actions", "resources", "mode", "limits"},
+}
+
+// AllowedColumns is ReadColumns plus, outside production, the configuration columns.
+func AllowedColumns(stage string) map[string][]string {
+	out := map[string][]string{}
+	for t, c := range ReadColumns {
+		out[t] = append([]string(nil), c...)
+	}
+	if stage == "development" || stage == "staging" {
+		for t, c := range StagingConfigurationColumns {
+			out[t] = append(out[t], c...)
+		}
+	}
+	return out
+}
+
+func readColumns(stage string) string {
 	var out []string
-	for t, cols := range ReadColumns {
+	for t, cols := range AllowedColumns(stage) {
 		for _, c := range cols {
 			out = append(out, t+"."+c)
 		}
@@ -51,7 +77,10 @@ func readColumns() string {
 // requires default_transaction_read_only=on (an extra layer only: the session
 // could switch it off, which is why the privilege checks are the real proof)
 // and a role-level statement_timeout of 1–5 s.
-func CheckReadOnlyRole(ctx context.Context, db *sql.DB) error {
+func CheckReadOnlyRole(ctx context.Context, db *sql.DB, stage string) error {
+	if stage != "development" && stage != "staging" && stage != "production" {
+		return ErrNotReadOnly
+	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	var ok bool
@@ -76,7 +105,7 @@ func CheckReadOnlyRole(ctx context.Context, db *sql.DB) error {
  AND NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='S'
    AND has_sequence_privilege(current_user,c.oid,'SELECT')),
  current_setting('statement_timeout')
-FROM pg_roles r WHERE r.rolname=current_user`, readColumns()).Scan(&ok, &timeout)
+FROM pg_roles r WHERE r.rolname=current_user`, readColumns(stage)).Scan(&ok, &timeout)
 	if e != nil {
 		return fmt.Errorf("%w: %v", ErrNotReadOnly, e)
 	}
@@ -117,7 +146,10 @@ var roleName = regexp.MustCompile(`^[a-z][a-z0-9_]{2,62}$`)
 // only; the live databases grant no CONNECT to PUBLIC, so it cannot connect to
 // the other stage's database. The password is set only as a SCRAM-SHA-256
 // verifier computed outside the database (PSQLScript, SCRAMVerifier).
-func RoleScript(role, database string) (setup, rollback []string, err error) {
+func RoleScript(role, database, stage string) (setup, rollback []string, err error) {
+	if stage != "development" && stage != "staging" && stage != "production" {
+		return nil, nil, errors.New("stage")
+	}
 	if !roleName.MatchString(role) || !roleName.MatchString(database) {
 		return nil, nil, errors.New("name")
 	}
@@ -129,13 +161,14 @@ func RoleScript(role, database string) (setup, rollback []string, err error) {
 		`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ` + role,
 		`REVOKE CREATE ON SCHEMA public FROM ` + role,
 	}
-	tables := make([]string, 0, len(ReadColumns))
-	for t := range ReadColumns {
+	allowed := AllowedColumns(stage)
+	tables := make([]string, 0, len(allowed))
+	for t := range allowed {
 		tables = append(tables, t)
 	}
 	sort.Strings(tables)
 	for _, t := range tables {
-		setup = append(setup, `GRANT SELECT(`+strings.Join(ReadColumns[t], ",")+`) ON public.`+t+` TO `+role)
+		setup = append(setup, `GRANT SELECT(`+strings.Join(allowed[t], ",")+`) ON public.`+t+` TO `+role)
 	}
 	setup = append(setup, `ALTER ROLE `+role+` SET statement_timeout='5s'`, `ALTER ROLE `+role+` SET default_transaction_read_only=on`)
 	rollback = []string{

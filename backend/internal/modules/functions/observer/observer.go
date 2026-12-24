@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	d "superso.io/core/internal/modules/functions/deployments"
 	obs "superso.io/core/internal/modules/functions/hostobservation"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 	w "superso.io/core/internal/modules/functions/workerengine"
@@ -67,6 +68,9 @@ type Manifest struct {
 	// offline policy profile digests (policy-v3: 78b76e90…).
 	BuildKeys     map[string]ed25519.PublicKey `json:",omitempty"`
 	BuildProfiles []string                     `json:",omitempty"`
+	// Readiness issuer settings pinned for admit/finish (policy profile).
+	ReadinessMaxProjectPending, ReadinessMaxGlobalPending int    `json:",omitempty"`
+	ReadinessEvidenceSHA256                               string `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -89,6 +93,9 @@ type Facts interface {
 	Version(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (VersionTruth, error)
 	PreparingProfiles(ctx context.Context, project uuid.UUID, environment string, function, version, configuration uuid.UUID) ([]StoredProfile, error)
 	Build(ctx context.Context, project uuid.UUID, environment string, function, build, job uuid.UUID) (BuildTruth, error)
+	ManifestIdentity(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (string, error)
+	// Configuration returns ONLY digests and resources, never values.
+	Configuration(ctx context.Context, project uuid.UUID, environment string, function, configuration uuid.UUID) (hash string, resources d.Resources, snapshotSHA256 string, err error)
 }
 
 // ExecutionTruth is what the database says about one active deployment.
@@ -212,6 +219,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.executionAssignment(ctx, f.Subject)
 	case "job":
 		result, err = o.buildJob(ctx, f.Subject)
+	case "readiness-admit", "readiness-finish":
+		result, err = o.readinessAdmit(ctx, f.Subject, f.Purpose)
 	case "readiness-job", "readiness-assignment":
 		result, err = o.readinessTemplate(ctx, f.Subject, f.Purpose)
 	default:

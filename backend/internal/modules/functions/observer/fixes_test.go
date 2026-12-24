@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"os/user"
 	"runtime"
 	"strings"
 	"testing"
@@ -27,7 +28,7 @@ func TestReadOnlyRoleProof(t *testing.T) {
 		if runtime.GOOS != "linux" {
 			t.Skip("SKIP, NOT A PASS: needs Linux testutil or OBSERVER_PG_ADMIN_DSN (disposable superuser DSN)")
 		}
-		_, adminDSN = testutil.New(t)
+		adminDSN = testutilAdminDSN(t)
 	}
 	server, e := sql.Open("pgx", adminDSN)
 	if e != nil {
@@ -104,7 +105,7 @@ func TestReadOnlyRoleProof(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		err := CheckReadOnlyRole(ctx, db)
+		err := CheckReadOnlyRole(ctx, db, "staging")
 		db.Close()
 		if (err == nil) != want {
 			t.Fatalf("role %s: read-only proof error %v, want pass=%v", r, err, want)
@@ -273,4 +274,16 @@ func TestPassBudgetLeavesRemainder(t *testing.T) {
 	if time.Since(start) > time.Second || fx.m.done >= 10 {
 		t.Fatal("pass not bounded", time.Since(start), fx.m.done)
 	}
+}
+
+// testutilAdminDSN starts the repo's disposable cluster (Linux) and returns a
+// superuser DSN for it. testutil.New returns the SOCKET DIRECTORY, not a DSN
+// (T1); the DSN is built exactly as testutil builds its own.
+func testutilAdminDSN(t *testing.T) string {
+	_, socket := testutil.New(t)
+	account, e := user.Current()
+	if e != nil {
+		t.Fatal(e)
+	}
+	return "postgresql:///postgres?" + url.Values{"host": {socket}, "port": {"5432"}, "sslmode": {"disable"}, "user": {account.Username}}.Encode()
 }

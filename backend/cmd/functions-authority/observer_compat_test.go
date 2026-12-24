@@ -48,6 +48,12 @@ func (f compatFacts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid
 func (f compatFacts) Build(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) (observer.BuildTruth, error) {
 	return observer.BuildTruth{}, errors.New("unused")
 }
+func (f compatFacts) ManifestIdentity(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, error) {
+	return "", errors.New("unused")
+}
+func (f compatFacts) Configuration(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, d.Resources, string, error) {
+	return "", d.Resources{}, "", errors.New("unused")
+}
 func (f compatFacts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]observer.StoredProfile, error) {
 	return f.profiles, nil
 }

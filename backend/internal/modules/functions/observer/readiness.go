@@ -16,6 +16,8 @@ import (
 type VersionTruth struct {
 	PolicyEpoch, Generation       int64
 	BuildID, SourceID, ArtifactID uuid.UUID
+	ArtifactSHA256                string
+	ArtifactCharged               bool
 	RuntimeID                     uuid.UUID
 	Runtime                       w.Runtime
 }

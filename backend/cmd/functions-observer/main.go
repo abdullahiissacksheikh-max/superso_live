@@ -24,6 +24,7 @@ import (
 	"github.com/google/uuid"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"superso.io/core/internal/modules/functions/buildplane"
+	"superso.io/core/internal/modules/functions/deployments"
 	"superso.io/core/internal/modules/functions/observer"
 )
 
@@ -120,7 +121,7 @@ func (f facts) ApplicationKeyActive(ctx context.Context, project, key uuid.UUID)
 func (f facts) Version(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (observer.VersionTruth, error) {
 	var t observer.VersionTruth
 	var caps []byte
-	e := f.db.QueryRowContext(ctx, `SELECT f.policy_epoch,f.generation,v.build_id,b.source_id,v.object_id,v.runtime_id,
+	e := f.db.QueryRowContext(ctx, `SELECT f.policy_epoch,f.generation,v.build_id,b.source_id,v.object_id,v.runtime_id,o.sha256,o.storage_charge_state='charged',
  r.runtime_key,r.language,r.toolchain_version,r.image_digest,r.adapter_digest,r.os,r.arch,r.protocol,r.status,r.capabilities,r.family
  FROM functions_functions f
  JOIN functions_versions v ON v.function_id=f.id AND v.project_id=f.project_id AND v.environment=f.environment
@@ -129,7 +130,7 @@ func (f facts) Version(ctx context.Context, project uuid.UUID, environment strin
  JOIN functions_runtimes r ON r.id=v.runtime_id
  WHERE f.id=$2 AND f.project_id=$1 AND f.environment=$3 AND v.id=$4 AND f.state NOT IN ('deleting','deleted')
  AND b.state='succeeded' AND o.state='verified' AND r.status='qualified'`, project, function, environment, version).Scan(
-		&t.PolicyEpoch, &t.Generation, &t.BuildID, &t.SourceID, &t.ArtifactID, &t.RuntimeID,
+		&t.PolicyEpoch, &t.Generation, &t.BuildID, &t.SourceID, &t.ArtifactID, &t.RuntimeID, &t.ArtifactSHA256, &t.ArtifactCharged,
 		&t.Runtime.ID, &t.Runtime.Language, &t.Runtime.ToolchainVersion, &t.Runtime.ImageDigest, &t.Runtime.AdapterDigest, &t.Runtime.OS, &t.Runtime.Arch, &t.Runtime.Protocol, &t.Runtime.Status, &caps, &t.Runtime.Family)
 	t.Runtime.Capabilities = caps
 	return t, e
@@ -172,12 +173,15 @@ func (f facts) Build(ctx context.Context, project uuid.UUID, environment string,
  FROM functions_jobs j
  JOIN functions_builds b ON b.id=j.build_id AND b.project_id=j.project_id AND b.environment=j.environment AND b.function_id=j.function_id
  JOIN functions_functions f ON f.id=j.function_id AND f.project_id=j.project_id AND f.environment=j.environment
- JOIN functions_sources s ON s.id=b.source_id AND s.project_id=b.project_id
+ JOIN functions_sources s ON s.id=b.source_id AND s.project_id=b.project_id AND s.environment=b.environment AND s.function_id=b.function_id
+ JOIN functions_objects so ON so.id=s.object_id AND so.project_id=b.project_id AND so.environment=b.environment
  JOIN functions_runtimes r ON r.id=b.runtime_id
- JOIN functions_reservations rs ON rs.build_id=b.id AND rs.kind='build'
+ JOIN functions_reservations rs ON rs.build_id=b.id AND rs.kind='build' AND rs.project_id=b.project_id AND rs.environment=b.environment
  WHERE j.id=$5 AND j.kind='build' AND j.build_id=$4 AND j.project_id=$1 AND j.environment=$2 AND j.function_id=$3
  AND j.state IN ('queued','retry_wait','leased','running') AND b.state IN ('queued','retry_wait','leased','running')
- AND b.cancel_requested_at IS NULL AND f.state NOT IN ('deleting','deleted') AND r.status='qualified'`,
+ AND b.cancel_requested_at IS NULL AND f.state NOT IN ('deleting','deleted') AND r.status='qualified'
+ AND s.state='validated' AND so.kind='source' AND so.state='verified'
+ AND b.deadline_at=j.deadline_at AND rs.settled_at IS NULL AND rs.expires_at=b.deadline_at`,
 		project, environment, function, build, job).Scan(&t.PolicyEpoch, &t.JobDeadline, &t.SourceID, &t.SourceObjectID, &t.RuntimeID,
 		&t.Runtime.ID, &t.Runtime.Language, &t.Runtime.ToolchainVersion, &t.Runtime.ImageDigest, &t.Runtime.AdapterDigest, &t.Runtime.OS, &t.Runtime.Arch, &t.Runtime.Protocol, &t.Runtime.Status, &caps, &t.Runtime.Family, &budget)
 	if e != nil {
@@ -192,6 +196,21 @@ func (f facts) Build(ctx context.Context, project uuid.UUID, environment string,
 	}
 	t.Offline, e = json.Marshal(*b.Offline)
 	return t, e
+}
+
+// ManifestIdentity reuses deployments' own validation, lock-free.
+func (f facts) ManifestIdentity(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (string, error) {
+	return deployments.ObservedManifestIdentity(ctx, f.db, project, environment, function, version)
+}
+
+// Configuration reuses prepare's own snapshot code (canonicalJSON + digest),
+// lock-free; only digests and resources come back. Errors are opaque.
+func (f facts) Configuration(ctx context.Context, project uuid.UUID, environment string, function, configuration uuid.UUID) (string, deployments.Resources, string, error) {
+	h, r, snap, e := deployments.ObservedConfiguration(ctx, f.db, project, environment, function, configuration)
+	if e != nil {
+		return "", deployments.Resources{}, "", observer.ErrRefused
+	}
+	return h, r, snap, nil
 }
 
 // ArtifactSigningKey is the key ID recorded on a verified artifact object.
@@ -227,14 +246,14 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 }
 
 func main() {
-	if len(os.Args) == 4 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
+	if len(os.Args) == 5 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
 		// role-sql reads the observer's PLAINTEXT password on STDIN (from its
 		// root-only credential file), derives a SCRAM-SHA-256 verifier here and
 		// prints a script that contains ONLY the verifier:
-		//   functions-observer role-sql ROLE DB < password-file > script   (umask 077)
+		//   functions-observer role-sql ROLE DB STAGE < password-file > script   (umask 077)
 		//   sudo -u postgres psql -d DB -f - < script
 		// The plaintext is never on a command line, in SQL, or in the server log.
-		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3])
+		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3], os.Args[4])
 		if e != nil {
 			os.Exit(64)
 		}
@@ -276,7 +295,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	// M3: refuse unless the role is provably unable to change any state.
-	if observer.CheckReadOnlyRole(ctx, db) != nil {
+	if observer.CheckReadOnlyRole(ctx, db, c.Stage) != nil {
 		fmt.Fprintln(os.Stderr, "observer refused: database role is not read-only")
 		os.Exit(78)
 	}
