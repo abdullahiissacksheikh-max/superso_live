@@ -308,7 +308,11 @@ func (c config) handle(root *os.Root, conn net.Conn) {
 			reason = c.why.reason
 		}
 		c.why.mu.Unlock()
-		logRefusal(q.Purpose, reason)
+		purpose := q.Purpose
+		if role(purpose) == "" {
+			purpose = "invalid" // never echo a client-chosen purpose
+		}
+		logRefusal(purpose, reason)
 		return
 	}
 	_, _ = conn.Write(result)

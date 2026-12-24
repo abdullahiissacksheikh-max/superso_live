@@ -111,14 +111,30 @@ func TestQuotaLedgerStaleHoldGenerations(t *testing.T) {
 	x4 := object("put")
 	expect(x4, "physical-reserved", false, "x4 while x3 in flight")
 
+	// Superseding an unfinished generation leaves it abort-only.
+	age(2)
+	expect(x4, "physical-reserved", true, "x4 supersedes stale unfinished x3")
+	expect(x3, "gateway-key", false, "superseded x3 key")
+	if e := l.check("physical-published", x3, ticket); reasonOf(e) != "ledger-superseded" {
+		t.Fatalf("superseded x3 published: %v", e)
+	}
+
 	// An aborted put can be superseded immediately: nothing was published.
 	expect(x3, "physical-aborted", true, "x3 aborted")
 	expect(x3, "physical-reserved", false, "aborted object stays dead")
-	expect(x4, "physical-reserved", true, "x4 after abort")
+	expect(x4, "physical-reserved", true, "x4 replay")
 	expect(x4, "physical-published", true, "x4 published")
+	// An aborted latest generation is superseded immediately.
+	age(3)
+	x6 := object("put")
+	expect(x6, "physical-reserved", true, "x6 reserve")
+	expect(x6, "physical-aborted", true, "x6 aborted")
+	x7 := object("put")
+	expect(x7, "physical-reserved", true, "x7 right after abort")
+	expect(x7, "physical-published", true, "x7 published")
 
 	// An object ID already bound to a different hold is never re-bound.
-	age(3)
+	age(5)
 	forged := x4
 	forged.spec.SizeBytes = 41
 	forged.digest, _ = scopeHash(forged.spec)

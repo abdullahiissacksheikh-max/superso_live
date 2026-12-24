@@ -37,8 +37,13 @@ type quotaLedger struct {
 // Earlier generations stay intact, so an object that was committed after all
 // still passes stat/open against its own generation; the authority never
 // rewrites or deletes a hold. This keeps one in-flight object per ticket and
-// bounds re-binding to one object per ticket per staleHold. Physical orphans
-// are reclaimed only by the existing maintenance role.
+// bounds re-binding to one object per ticket per staleHold. A superseded,
+// unfinished generation can only be aborted, so at most one put per ticket can
+// still publish. Physical orphans are reclaimed only by the existing
+// maintenance role. After maxGenerations generations the content is refused
+// (ledger-generations, logged): reaching it needs 4096 interrupted puts of
+// one content, at most one per staleHold unless aborted; recovery from that
+// state is an operator action on the ledger, recorded as a known limit.
 const (
 	staleHold      = 120 * time.Second
 	maxGenerations = 4096
@@ -241,6 +246,11 @@ func (l *quotaLedger) check(purpose string, r gatewayRequest, ticket uuid.UUID) 
 	}
 	if bytes.Equal(end, aborted) && purpose != "physical-aborted" {
 		return refuse("ledger-aborted")
+	}
+	// A superseded generation whose put never finished may only be aborted:
+	// at most one put per ticket can still publish (the latest generation).
+	if gen < last && end == nil && r.operation == "put" && purpose != "physical-aborted" {
+		return refuse("ledger-superseded")
 	}
 	if r.operation != "put" {
 		if !bytes.Equal(end, published) {
