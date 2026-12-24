@@ -1,8 +1,8 @@
 # Release manifest: supersosdk 0.8.0 and superso_flutter_sdk 0.8.0
 
 - Status: draft. Not approved, not published.
-- Source commit / tag: branch `prep/sdk-0.8.0-release`. SDK source is identical to `integration/functions-production` 4ec8bcb (c16566f). Documentation corrections are in f9c0e53. No tag.
-- Artifacts and SHA-256: local `npm pack` of f9c0e53, `supersosdk-0.8.0.tgz` `eaec1d90c4523e65cd59886682029e4d69ab2be4af632b027e65f53373db85da`. The custody pair from 4ec8bcb (`6c0e4f08…`, `1a3a67ce…`) is superseded once custody is regenerated. The Flutter archive is produced at publication.
+- Source commit / tag: branch `prep/sdk-0.8.0-release`. SDK source is identical to `integration/functions-production` 4ec8bcb (c16566f). Documentation corrections are in f9c0e53 and b9fafd6 (review nits, Markdown only). No tag.
+- Artifacts and SHA-256: local `npm pack` of b9fafd6, `supersosdk-0.8.0.tgz` `bed59d145603649921470e260fca5a8b389507a10185aa8a01c05183dcd8c4b8`. The earlier f9c0e53 pack was `eaec1d90…`; the code is identical and only the README and CHANGELOG differ. The custody pair from 4ec8bcb (`6c0e4f08…`, `1a3a67ce…`) is superseded once custody is regenerated. The Flutter archive is produced at publication.
 - Dependency/toolchain versions: Node 24.7.0, npm 11.5.1, TypeScript ^5.4. Flutter 3.38.5 stable.
 - Included tasks: [REL-SDK-080](../../work/tasks/REL-SDK-080.md), as part of [ENG-048](../../work/tasks/ENG-048.md) M7, M8 and M9.
 - Affected services: the SDK clients for Storage, Realtime (Dart), management, Functions and Media.

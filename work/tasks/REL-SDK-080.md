@@ -107,3 +107,13 @@ The canonical skill sources stay at 0.7.0 revision 3 until the exact 0.8.0 artif
 ## Documentation check
 
 `python3 local/engineering-tools/check-docs.py`: the baseline on 7c45551 had 1 pre-existing error (the broken anchor `ENG-048.md:5` → `ENG-047.md#claude-takeover-reconciliation-23-december-2026`). With this record added: 725 documents and 136 registry tasks, the same single pre-existing error, and no new errors or warnings. Synthetic checker tests `test_check_docs.py`: 18 OK.
+
+## Review nits (b9fafd6)
+
+An independent review of f9c0e53 returned APPROVED WITH NITS (documentation only). b9fafd6 makes three Markdown changes:
+
+- The banner now says Auth, Database and Realtime were exercised with a pre-release candidate. Final acceptance on this candidate will be recorded in the manifest.
+- The text no longer implies that Functions or Media work on self-hosted deployments.
+- The JS "fully wired" and Flutter "ported" status text now matches the Media/Functions not-available notice.
+
+The new local `npm pack` sha256 is `bed59d145603649921470e260fca5a8b389507a10185aa8a01c05183dcd8c4b8`. Tests were not rerun because only Markdown changed. The doc checker still shows only the one error that was already there.
