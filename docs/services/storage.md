@@ -8,6 +8,8 @@ Production storage uses self-hosted Garage behind `https://superso.live:8443`, w
 
 Provider responses never return `secret_access_key` or `api_secret`. Since fix 3848197, an empty or absent secret in an upsert keeps the stored value. That fix is not deployed: the production API 3b1b400 still overwrites the stored secret with an empty one. A tenant S3 endpoint that resolves to a non-public address is refused unless the operator sets `STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS=true`. Keep that flag unset in production.
 
+Update, 24 December 2026, evening: the owner saved the `eng048-acceptance` S3 configuration (about 20:50 local). Live acceptance is pending a rerun of the SDK suite. Since c600d7a, a blank secret keeps the stored one only while the endpoint and key ID (S3: `endpoint`, `access_key_id`; Cloudinary: `cloud_name`, `api_key`) are unchanged. Otherwise the upsert returns 400 `VALIDATION_ERROR`. A secret can be cleared only by deleting the provider configuration. This change is not deployed yet.
+
 ## Overview
 Buckets and files with multipart and chunked upload, signed access, quotas, events.
 

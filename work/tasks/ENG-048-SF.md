@@ -90,5 +90,15 @@ No Functions code defect was found, so no Functions code changed.
 - **O-S2 (live check 10).** In an owner session, on a throwaway project (not `eng048-acceptance`), save an S3 configuration with endpoint `https://127.0.0.1:3900` and try one upload. It must fail. Alternatively, accept the local test plus the infra configuration review.
 - **O-S3 (decision, live check 12).** Either approve one production window to set `SUPERSO_STORAGE_ENABLED=false`, restart, verify storage is disabled and the delete fence holds, then restore `true` and restart (single live operator, existing rollback), or risk-accept using the local `TestStorageGate` evidence and the documented rollback.
 
+## 24 December 2026, evening: owner save and review follow-up
+
+- **The owner saved the S3 configuration for `eng048-acceptance`** in the production dashboard on 24 December 2026 at about 20:50 local time. It has both Garage credentials and path-style addressing. This completes owner action O-S1. Live acceptance is still pending: the full `./run.sh` must be rerun before the SDK row, or Storage acceptance as a whole, can be marked passed. This task did not contact production and has not verified the saved row.
+- Independent review of this branch: 6d3a35d and 02a955e approved. 3848197 and 1e895d5 approved with nits. The nits are fixed in new commits; earlier history was not rewritten:
+  - **c600d7a (backend).** A blank secret now keeps the stored one only while the secret's identity is unchanged: `endpoint` and `access_key_id` for S3, `cloud_name` and `api_key` for Cloudinary. If any of these change, the request is refused with 400 `VALIDATION_ERROR` "secret required when the endpoint or access key changes". A non-empty secret always replaces the stored one. An upsert cannot clear a secret; deleting the provider configuration is the only way to remove it. Only a missing row (`sql.ErrNoRows`) leads to a fresh save. Any other lookup error aborts, so a transient failure cannot write a blank secret.
+  - New tests: repo-mock unit tests for `UpsertProviderConfig` (no database) and an HTTP check of the 400 contract against a real database. Two separate mutation runs (identity guard disabled, error fall-through restored) each fail the tests.
+  - **ef5f85f (dashboard).** The secret placeholder now says to re-enter the secret if the endpoint or key ID changes.
+- Results after the follow-up (local): `local/go.sh vet` for the storage packages and media tests is clean. `go test ./internal/modules/storage/...` on a disposable PostgreSQL 16 database gave 30 pass, 0 fail, 2 skip (both need MinIO), with the dual-SDK subtest passing. Dashboard `npm run build` and `tsc -b` pass. No dashboard unit test covers this page.
+- The deployed production API (3b1b400) has none of these backend fixes. The owner's warning still applies: do not re-save the S3 form without re-entering the secret.
+
 ## Next action
 Independent review of 3848197, 6d3a35d and 02a955e, then merge into the integration branch. Wait for O-S1 before the SDK acceptance rerun.
