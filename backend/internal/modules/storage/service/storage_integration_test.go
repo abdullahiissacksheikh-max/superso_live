@@ -104,6 +104,10 @@ func TestStorageEngineIntegration(t *testing.T) {
 			t.Fatalf("upsert s3 %d: stored secret is not %q", i, want)
 		}
 	}
+	exerciseProviderHTTP(t, svc, projectID)
+	if storedSecret() != "rotated" {
+		t.Fatal("HTTP re-save changed the stored secret")
+	}
 	if _, e := db.ExecContext(ctx, `DELETE FROM storage_provider_configs WHERE project_id=$1 AND provider='s3'`, projectID); e != nil {
 		t.Fatal(e)
 	}
