@@ -6,7 +6,7 @@ Hierarchy: Product → ENG-048 final completion → M4 Functions production / M1
 - Owner: master integration session (delegated preparation agent)
 - Reviewer: open. An independent reviewer and the owner decide the package. The author does not self-approve.
 - Branch: prep/functions-production-plan (worktree only, not pushed)
-- Target environment: none. Documentation only. No host, production, staging or VDS access.
+- Target environment: none. Documentation plus local reproducible builds (worktree `.run/`, ignored). No host, production, staging or VDS access.
 - Credential reference/purpose: none used
 - Backend/API impact: no change (documentation only)
 - JavaScript skill impact: no change
@@ -56,6 +56,7 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 25 Dec 2026, revision 4: merged integration tip bf98b84 (registry conflict: kept both sides). Re-derived R1 (backend storage-only, 0 migrations; frontend storage + flag-gated Functions + dependency upgrades); recommended shipping the tip as-is. Built R1 artifacts reproducibly in `.run/r1-bf98b84/` (ignored): API production recipe `89c84fe2…` and stripped recipe `f7ee7bc3…` (each built twice, identical), dist manifest `ecc6347b…` (built twice, identical). Found that plain `-trimpath` reproduces deployed 3b1b400 `381ed21d…` while the stripped recipe does not. Added P14–P16 (B7–B9), G2 re-sign, M1 PASSED (pending verification), rollback targets.
 - 24 Dec 2026, revision 3: tracker uses the 11 milestone names from the owner directive, with a separate completed list; A1 and plan §2 record the master's DNS evidence (superso.live → 84.247.188.51 = vmi3850216, shared with Functions staging).
 - 24 Dec 2026, revision 2 (coordinator owner directive): merged integration tip 22bcedc into the branch (registry conflicts resolved by keeping both sides). Package rewritten as one final package (sections A–H, MANDATORY/OPTIONAL) and an 11-milestone tracker. SDK publication decisions dropped (published, REL-SDK-080). P10 recast as accepted risk B3 (b1819e2 line). Storage fix release R1 added. Observer lifetimes B1/B2. Credential rotation steps G1–G3. Plan updated to the new IDs. Checker: 0 errors.
 - 24 Dec 2026: pending → in-progress → approval (documents complete; awaiting independent review and owner decisions).
