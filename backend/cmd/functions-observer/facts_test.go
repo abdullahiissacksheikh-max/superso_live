@@ -42,7 +42,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	}
 	defer server.Close()
 	suffix := strings.ReplaceAll(uuid.NewString()[:8], "-", "")
-	dbname, role, leak := "obs_facts_"+suffix, "obs_facts_ro_"+suffix, "obs_facts_leak_"+suffix
+	dbname, role, leak, physRole := "obs_facts_"+suffix, "obs_facts_ro_"+suffix, "obs_facts_leak_"+suffix, "obs_facts_ph_"+suffix
 	if _, e := server.ExecContext(ctx, `CREATE DATABASE `+dbname); e != nil {
 		t.Fatal(e)
 	}
@@ -50,6 +50,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		server.ExecContext(ctx, `DROP DATABASE IF EXISTS `+dbname+` WITH (FORCE)`)
 		server.ExecContext(ctx, `DROP ROLE IF EXISTS `+role)
 		server.ExecContext(ctx, `DROP ROLE IF EXISTS `+leak)
+		server.ExecContext(ctx, `DROP ROLE IF EXISTS `+physRole)
 	})
 	u, _ := url.Parse(adminDSN)
 	u.Path = "/" + dbname
@@ -97,8 +98,9 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		}
 	}
 	var rollbacks [][]string
-	for _, r := range []string{role, leak} {
-		setup, rb, e := observer.RoleScript(r, dbname, "staging") // the same generated SQL the package runs, as postgres
+	for _, rr := range [][2]string{{role, "policy"}, {leak, "policy"}, {physRole, "physical"}} {
+		r := rr[0]
+		setup, rb, e := observer.RoleScript(r, dbname, "staging", rr[1]) // the same generated SQL the package runs, as postgres
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -122,25 +124,39 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		return d
 	}
 	ro := open(role)
-	if e := observer.CheckReadOnlyRole(ctx, ro, "staging"); e != nil {
+	if e := observer.CheckReadOnlyRole(ctx, ro, "staging", "policy"); e != nil {
 		t.Fatal("allowlist role refused on the migrated schema:", e)
 	}
 	exec(`CREATE VIEW stats_like AS SELECT 1 AS n`) // like pg_stat_statements with its default PUBLIC grant
 	exec(`GRANT SELECT ON stats_like TO PUBLIC`)
-	if observer.CheckReadOnlyRole(ctx, ro, "staging") == nil {
+	if observer.CheckReadOnlyRole(ctx, ro, "staging", "policy") == nil {
 		t.Fatal("PUBLIC-readable view outside the allowlist accepted")
 	}
 	exec(`REVOKE SELECT ON stats_like FROM PUBLIC`)
-	if e := observer.CheckReadOnlyRole(ctx, ro, "staging"); e != nil {
+	if e := observer.CheckReadOnlyRole(ctx, ro, "staging", "policy"); e != nil {
 		t.Fatal("role refused after revoking PUBLIC SELECT:", e)
 	}
 	// Stage gate: the staging role holds the configuration columns, so the
 	// SAME role must be refused as a production observer.
-	if observer.CheckReadOnlyRole(ctx, ro, "production") == nil {
+	if observer.CheckReadOnlyRole(ctx, ro, "production", "policy") == nil {
 		t.Fatal("role with staging configuration columns accepted for production")
 	}
+	// C2: the configuration columns belong to the POLICY role only; a staging
+	// PHYSICAL observer holding them is refused, and each role is refused in
+	// the other's place.
+	if observer.CheckReadOnlyRole(ctx, ro, "staging", "physical") == nil {
+		t.Fatal("staging physical role holding configuration columns accepted")
+	}
+	ph := open(physRole)
+	defer ph.Close()
+	if e := observer.CheckReadOnlyRole(ctx, ph, "staging", "physical"); e != nil {
+		t.Fatal("physical allowlist role refused:", e)
+	}
+	if observer.CheckReadOnlyRole(ctx, ph, "staging", "policy") == nil {
+		t.Fatal("physical role (jobs, reservations) accepted as policy")
+	}
 	l := open(leak)
-	if observer.CheckReadOnlyRole(ctx, l, "staging") == nil {
+	if observer.CheckReadOnlyRole(ctx, l, "staging", "policy") == nil {
 		t.Fatal("role that can read api_keys.key_hash accepted")
 	}
 	// The role cannot connect to another stage's database.
@@ -168,12 +184,30 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 			t.Fatal("rollback left roles behind")
 		}
 	}()
-	f := facts{ro}
+	f, fp := facts{ro}, facts{ph} // policy and physical observers
 	id := uuid.New()
 	noRows := func(name string, e error) {
 		if !errors.Is(e, sql.ErrNoRows) {
 			t.Fatalf("%s: want no rows (query valid, grants sufficient), got %v", name, e)
 		}
+	}
+	for _, g := range []facts{fp, f} { // facts both roles use
+		_, e := g.WorkerActive(ctx, id, "execution", strings.Repeat("a", 64))
+		noRows("WorkerActive", e)
+		_, e = g.RuntimeQualified(ctx, "python-v1")
+		noRows("RuntimeQualified", e)
+		_, e = g.ProjectOwner(ctx, id)
+		noRows("ProjectOwner", e)
+		_, e = g.ActiveExecution(ctx, id, "development", id, id)
+		noRows("ActiveExecution", e)
+		_, e = g.WorkerCapabilities(ctx, id)
+		noRows("WorkerCapabilities", e)
+		_, e = g.ApplicationKeyActive(ctx, id, id)
+		noRows("ApplicationKeyActive", e)
+		_, e = g.Version(ctx, id, "development", id, id)
+		noRows("Version", e)
+		_, e = g.PreparingProfiles(ctx, id, "development", id, id, id)
+		noRows("PreparingProfiles", e)
 	}
 	_, e = f.WorkerActive(ctx, id, "execution", strings.Repeat("a", 64))
 	noRows("WorkerActive", e)
@@ -189,11 +223,14 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("ApplicationKeyActive", e)
 	_, e = f.ArtifactSigningKey(ctx, id)
 	noRows("ArtifactSigningKey", e)
+	if ok, e := f.ObjectRecorded(ctx, id, "development", "source", strings.Repeat("a", 64), 1); e != nil || ok {
+		t.Fatal("ObjectRecorded query invalid or grants insufficient:", e != nil)
+	}
 	_, e = f.Version(ctx, id, "development", id, id)
 	noRows("Version", e)
 	_, e = f.PreparingProfiles(ctx, id, "development", id, id, id)
 	noRows("PreparingProfiles", e)
-	_, e = f.Build(ctx, id, "development", id, id, id)
+	_, e = fp.Build(ctx, id, "development", id, id, id)
 	noRows("Build", e)
 
 	// B1 with real rows: the observer's Build fact must refuse exactly what
@@ -216,7 +253,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		}
 	}
 	seed()
-	truth, e := f.Build(ctx, project, "development", function, build, job)
+	truth, e := fp.Build(ctx, project, "development", function, build, job)
 	if e != nil || truth.SourceID != source || truth.SourceObjectID != object || truth.RuntimeID != runtimeID || len(truth.Offline) == 0 {
 		t.Fatal("valid build chain not read:", e != nil)
 	}
@@ -263,7 +300,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		if n, _ := res.RowsAffected(); n != 1 {
 			t.Fatalf("%s: fixture update touched %d rows", c.name, n)
 		}
-		if _, e := f.Build(ctx, project, "development", function, build, job); !errors.Is(e, sql.ErrNoRows) {
+		if _, e := fp.Build(ctx, project, "development", function, build, job); !errors.Is(e, sql.ErrNoRows) {
 			t.Fatalf("Build accepted despite %s (err=%v)", c.name, e)
 		}
 	}

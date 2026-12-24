@@ -35,6 +35,7 @@ type facts struct {
 	cfgHash, cfgSnap  string
 	cfgRes            d.Resources
 	configErr         error
+	recorded          bool
 }
 
 func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
@@ -63,6 +64,9 @@ func (f *facts) Configuration(context.Context, uuid.UUID, string, uuid.UUID, uui
 		return "", d.Resources{}, "", f.configErr
 	}
 	return f.cfgHash, f.cfgRes, f.cfgSnap, f.err
+}
+func (f *facts) ObjectRecorded(context.Context, uuid.UUID, string, string, string, int64) (bool, error) {
+	return f.recorded, f.err
 }
 func (f *facts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]StoredProfile, error) {
 	return f.profiles, f.err

@@ -12,6 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	d "superso.io/core/internal/modules/functions/deployments"
+	g "superso.io/core/internal/modules/functions/gateway"
 	obs "superso.io/core/internal/modules/functions/hostobservation"
 	"superso.io/core/internal/modules/functions/observer"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
@@ -53,6 +54,9 @@ func (f compatFacts) ManifestIdentity(context.Context, uuid.UUID, string, uuid.U
 }
 func (f compatFacts) Configuration(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, d.Resources, string, error) {
 	return "", d.Resources{}, "", errors.New("unused")
+}
+func (f compatFacts) ObjectRecorded(context.Context, uuid.UUID, string, string, string, int64) (bool, error) {
+	return false, errors.New("unused")
 }
 func (f compatFacts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]observer.StoredProfile, error) {
 	return f.profiles, nil
@@ -175,5 +179,36 @@ func TestObserverAcceptsAuthorityReadinessPreimage(t *testing.T) {
 			ReadinessKeys: map[string]ed25519.PublicKey{"s9-readiness": rpub}}}
 	if _, e := o.Decide(context.Background(), observer.Offer{Deployment: scope.Deployment.String(), Purpose: "readiness-job", Binding: hashBytes(pre), Subject: pre}); e != nil {
 		t.Fatal("observer refused the authority's own readiness-job preimage")
+	}
+}
+
+// The observer accepts the authority's own GatewayScope preimage (custody-*).
+func TestObserverAcceptsAuthorityGatewayPreimage(t *testing.T) {
+	pub, _, _ := ed25519.GenerateKey(nil)
+	profile := GatewayProfile{Host: g.Host{OS: "linux", Arch: "amd64", DataRoot: strings.Repeat("1", 64), JournalRoot: strings.Repeat("2", 64)},
+		LedgerRoot: strings.Repeat("3", 64), EvidenceSHA256: strings.Repeat("4", 64), KeyID: "s9-gateway-policy", VaultID: "vault-1", ReceiptID: "receipt-1",
+		Public: pub, MaxStoredBytes: 10 << 30, MinFreeBytes: 5 << 30, MaxObjects: 10000}
+	owner, project := uuid.New(), uuid.New()
+	scope := GatewayScope{Stage: "staging", Deployment: uuid.New(), Profile: profile,
+		Object: g.ObjectSpec{ID: uuid.New(), ProjectID: project, Environment: "development", Kind: "source", SHA256: strings.Repeat("a", 64), SizeBytes: 1024}}
+	pre, e := scope.preimage()
+	if e != nil {
+		t.Fatal(e)
+	}
+	tickets, e := os.OpenRoot(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer tickets.Close()
+	pj, _ := json.Marshal(profile)
+	_, seed, _ := ed25519.GenerateKey(nil)
+	o := &observer.Observer{Seed: seed, Lifetime: 120 * time.Second, Now: time.Now, Out: observer.Dir{}, Tickets: observer.DirTickets{Root: tickets},
+		Facts: compatFacts{owner: owner},
+		Manifest: observer.Manifest{Stage: "staging", Deployment: scope.Deployment, Role: "policy", Runtime: "python-v1",
+			Workers: []observer.Worker{{ID: uuid.New(), Pool: "execution", CertificateSHA256: strings.Repeat("b", 64)}}, Purposes: []string{"custody-put"},
+			MaxPerMinute: 60, NotAfter: time.Now().Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{project},
+			GatewayProfile: pj, CustodyKinds: []string{"source"}}}
+	if _, e := o.Decide(context.Background(), observer.Offer{Deployment: scope.Deployment.String(), Purpose: "custody-put", Binding: hashBytes(pre), Subject: pre}); e != nil {
+		t.Fatal("observer refused the authority's own gateway preimage")
 	}
 }

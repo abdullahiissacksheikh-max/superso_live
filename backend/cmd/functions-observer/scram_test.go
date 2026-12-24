@@ -84,7 +84,7 @@ func TestRoleScriptPasswordNeverInPlaintext(t *testing.T) {
 		return out
 	}
 	pw, _ := os.ReadFile(pwFile)
-	script := run(pw, bin, "role-sql", role, dbname, "staging") // password on stdin only
+	script := run(pw, bin, "role-sql", role, dbname, "staging", "policy") // password on stdin only
 	if bytes.Contains(script, []byte(plaintext)) || !bytes.Contains(script, []byte("PASSWORD 'SCRAM-SHA-256$4096:")) {
 		t.Fatal("script must hold only the verifier")
 	}
@@ -108,7 +108,7 @@ func TestRoleScriptPasswordNeverInPlaintext(t *testing.T) {
 		if e := db.PingContext(ctx); e != nil {
 			return e
 		}
-		return observer.CheckReadOnlyRole(ctx, db, "staging")
+		return observer.CheckReadOnlyRole(ctx, db, "staging", "policy")
 	}
 	if e := login(plaintext); e != nil {
 		t.Fatal("verifier does not authenticate the plaintext over SCRAM:", e)

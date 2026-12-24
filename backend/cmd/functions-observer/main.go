@@ -34,6 +34,8 @@ type config struct {
 	SeedFile, Spool, Records, Manifest string
 	ManifestSHA256, DatabaseURLFile    string
 	LifetimeSeconds, PollMilliseconds  int
+	// TicketsDirectory (policy role, custody-*): observer-private 0700 directory.
+	TicketsDirectory string `json:",omitempty"`
 }
 
 func private(path string, max int64) ([]byte, error) {
@@ -213,6 +215,14 @@ func (f facts) Configuration(ctx context.Context, project uuid.UUID, environment
 	return h, r, snap, nil
 }
 
+// ObjectRecorded: a live object row with exactly this identity exists.
+func (f facts) ObjectRecorded(ctx context.Context, project uuid.UUID, environment, kind, sha string, size int64) (bool, error) {
+	var ok bool
+	e := f.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM functions_objects WHERE project_id=$1 AND environment=$2 AND kind=$3 AND sha256=$4 AND size_bytes=$5 AND state IN ('quarantined','verified'))`,
+		project, environment, kind, sha, size).Scan(&ok)
+	return ok, e
+}
+
 // ArtifactSigningKey is the key ID recorded on a verified artifact object.
 func (f facts) ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error) {
 	var key sql.NullString
@@ -246,14 +256,14 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 }
 
 func main() {
-	if len(os.Args) == 5 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
+	if len(os.Args) == 6 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
 		// role-sql reads the observer's PLAINTEXT password on STDIN (from its
 		// root-only credential file), derives a SCRAM-SHA-256 verifier here and
 		// prints a script that contains ONLY the verifier:
-		//   functions-observer role-sql ROLE DB STAGE < password-file > script   (umask 077)
+		//   functions-observer role-sql ROLE DB STAGE physical|policy < password-file > script   (umask 077)
 		//   sudo -u postgres psql -d DB -f - < script
 		// The plaintext is never on a command line, in SQL, or in the server log.
-		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3], os.Args[4])
+		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3], os.Args[4], os.Args[5])
 		if e != nil {
 			os.Exit(64)
 		}
@@ -295,7 +305,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	// M3: refuse unless the role is provably unable to change any state.
-	if observer.CheckReadOnlyRole(ctx, db, c.Stage) != nil {
+	if observer.CheckReadOnlyRole(ctx, db, c.Stage, c.Role) != nil {
 		fmt.Fprintln(os.Stderr, "observer refused: database role is not read-only")
 		os.Exit(78)
 	}
@@ -309,8 +319,21 @@ func main() {
 		os.Exit(78)
 	}
 	defer records.Close()
+	var tickets observer.Tickets
+	if c.TicketsDirectory != "" {
+		st, e := os.Lstat(c.TicketsDirectory)
+		if e != nil || !st.IsDir() || st.Mode().Perm() != 0o700 {
+			os.Exit(78)
+		}
+		root, e := os.OpenRoot(c.TicketsDirectory)
+		if e != nil {
+			os.Exit(78)
+		}
+		defer root.Close()
+		tickets = observer.DirTickets{Root: root}
+	}
 	o := &observer.Observer{Seed: key, Manifest: m, Facts: facts{db}, Out: observer.Dir{Spool: spool, Records: records},
-		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second,
+		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets,
 		Load: func() (observer.Manifest, error) { return manifest(c) },
 		Audit: func(d string, f observer.Offer, r string) {
 			b, _ := json.Marshal(map[string]any{"decision": d, "purpose": f.Purpose, "binding": f.Binding, "reason": r, "at": time.Now().Unix()})

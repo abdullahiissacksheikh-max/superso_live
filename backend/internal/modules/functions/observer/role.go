@@ -29,14 +29,15 @@ var ReadColumns = map[string][]string{
 	"functions_jobs":         {"id", "project_id", "environment", "kind", "function_id", "build_id", "state", "deadline_at"},
 	"functions_sources":      {"id", "project_id", "environment", "function_id", "object_id", "state"},
 	"functions_reservations": {"build_id", "project_id", "environment", "kind", "budget", "settled_at", "expires_at"},
-	"functions_objects":      {"id", "project_id", "environment", "kind", "state", "signing_key_id", "sha256", "manifest_sha256", "storage_charge_state"},
+	"functions_objects":      {"id", "project_id", "environment", "kind", "state", "signing_key_id", "sha256", "manifest_sha256", "storage_charge_state", "size_bytes"},
 	"api_keys":               {"id", "project_id", "is_active", "expires_at"},
 }
 
-// StagingConfigurationColumns are needed only by readiness-admit/finish to
-// recompute ConfigurationSnapshotSHA256 (customer configuration values, never
-// secret values, ciphertext or wrapped keys). Owner decision 24 Dec: STAGING
-// ONLY. A production role that can read any of them is refused by default.
+// StagingConfigurationColumns are needed only by readiness-admit/finish
+// (POLICY role) to recompute ConfigurationSnapshotSHA256: customer
+// configuration values, never secret values, ciphertext or wrapped keys.
+// Granted for STAGING only by Master's decision (24 Dec); production needs the
+// OWNER's explicit decision and is refused by default.
 var StagingConfigurationColumns = map[string][]string{
 	"functions_configurations":  {"id", "project_id", "environment", "function_id", "content_hash", "limits", "environment_variables", "invocation_policy", "retry_policy"},
 	"functions_secret_refs":     {"configuration_id", "project_id", "environment", "secret_id", "version_id", "name"},
@@ -45,13 +46,41 @@ var StagingConfigurationColumns = map[string][]string{
 	"functions_grants":          {"project_id", "environment", "configuration_id", "service", "actions", "resources", "mode", "limits"},
 }
 
-// AllowedColumns is ReadColumns plus, outside production, the configuration columns.
-func AllowedColumns(stage string) map[string][]string {
+// physicalOnly / policyOnly split ReadColumns by the verifiers each role runs
+// (C2): physical = peer, execution cohort, readiness-job, build job;
+// policy = execution/readiness assignment, readiness-admit/finish.
+var physicalOnly = map[string][]string{
+	"functions_jobs":         nil, // whole entry
+	"functions_reservations": nil,
+}
+var policyOnly = map[string][]string{
+	"functions_objects":  {"signing_key_id", "manifest_sha256", "size_bytes"},
+	"functions_versions": {"manifest", "signed_manifest", "manifest_signature", "manifest_key_id"},
+}
+
+// AllowedColumns is exactly what one observer role may read in one stage.
+func AllowedColumns(stage, role string) map[string][]string {
 	out := map[string][]string{}
-	for t, c := range ReadColumns {
-		out[t] = append([]string(nil), c...)
+	if role != "physical" && role != "policy" {
+		return out
 	}
-	if stage == "development" || stage == "staging" {
+	for t, cols := range ReadColumns {
+		if _, only := physicalOnly[t]; only && role != "physical" {
+			continue
+		}
+		for _, c := range cols {
+			skip := false
+			if role != "policy" {
+				for _, pc := range policyOnly[t] {
+					skip = skip || pc == c
+				}
+			}
+			if !skip {
+				out[t] = append(out[t], c)
+			}
+		}
+	}
+	if role == "policy" && (stage == "development" || stage == "staging") {
 		for t, c := range StagingConfigurationColumns {
 			out[t] = append(out[t], c...)
 		}
@@ -59,9 +88,9 @@ func AllowedColumns(stage string) map[string][]string {
 	return out
 }
 
-func readColumns(stage string) string {
+func readColumns(stage, role string) string {
 	var out []string
-	for t, cols := range AllowedColumns(stage) {
+	for t, cols := range AllowedColumns(stage, role) {
 		for _, c := range cols {
 			out = append(out, t+"."+c)
 		}
@@ -77,8 +106,8 @@ func readColumns(stage string) string {
 // requires default_transaction_read_only=on (an extra layer only: the session
 // could switch it off, which is why the privilege checks are the real proof)
 // and a role-level statement_timeout of 1–5 s.
-func CheckReadOnlyRole(ctx context.Context, db *sql.DB, stage string) error {
-	if stage != "development" && stage != "staging" && stage != "production" {
+func CheckReadOnlyRole(ctx context.Context, db *sql.DB, stage, role string) error {
+	if stage != "development" && stage != "staging" && stage != "production" || role != "physical" && role != "policy" {
 		return ErrNotReadOnly
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -105,7 +134,7 @@ func CheckReadOnlyRole(ctx context.Context, db *sql.DB, stage string) error {
  AND NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='S'
    AND has_sequence_privilege(current_user,c.oid,'SELECT')),
  current_setting('statement_timeout')
-FROM pg_roles r WHERE r.rolname=current_user`, readColumns(stage)).Scan(&ok, &timeout)
+FROM pg_roles r WHERE r.rolname=current_user`, readColumns(stage, role)).Scan(&ok, &timeout)
 	if e != nil {
 		return fmt.Errorf("%w: %v", ErrNotReadOnly, e)
 	}
@@ -146,8 +175,8 @@ var roleName = regexp.MustCompile(`^[a-z][a-z0-9_]{2,62}$`)
 // only; the live databases grant no CONNECT to PUBLIC, so it cannot connect to
 // the other stage's database. The password is set only as a SCRAM-SHA-256
 // verifier computed outside the database (PSQLScript, SCRAMVerifier).
-func RoleScript(role, database, stage string) (setup, rollback []string, err error) {
-	if stage != "development" && stage != "staging" && stage != "production" {
+func RoleScript(role, database, stage, observerRole string) (setup, rollback []string, err error) {
+	if stage != "development" && stage != "staging" && stage != "production" || observerRole != "physical" && observerRole != "policy" {
 		return nil, nil, errors.New("stage")
 	}
 	if !roleName.MatchString(role) || !roleName.MatchString(database) {
@@ -161,7 +190,7 @@ func RoleScript(role, database, stage string) (setup, rollback []string, err err
 		`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ` + role,
 		`REVOKE CREATE ON SCHEMA public FROM ` + role,
 	}
-	allowed := AllowedColumns(stage)
+	allowed := AllowedColumns(stage, observerRole)
 	tables := make([]string, 0, len(allowed))
 	for t := range allowed {
 		tables = append(tables, t)

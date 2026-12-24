@@ -71,6 +71,10 @@ type Manifest struct {
 	// Readiness issuer settings pinned for admit/finish (policy profile).
 	ReadinessMaxProjectPending, ReadinessMaxGlobalPending int    `json:",omitempty"`
 	ReadinessEvidenceSHA256                               string `json:",omitempty"`
+	// GatewayProfile is the canonical JSON of the owner-pinned gateway profile
+	// (as in the policy authority profile); CustodyKinds the allowed object kinds.
+	GatewayProfile json.RawMessage `json:",omitempty"`
+	CustodyKinds   []string        `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -95,6 +99,7 @@ type Facts interface {
 	Build(ctx context.Context, project uuid.UUID, environment string, function, build, job uuid.UUID) (BuildTruth, error)
 	ManifestIdentity(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (string, error)
 	// Configuration returns ONLY digests and resources, never values.
+	ObjectRecorded(ctx context.Context, project uuid.UUID, environment, kind, sha256 string, size int64) (bool, error)
 	Configuration(ctx context.Context, project uuid.UUID, environment string, function, configuration uuid.UUID) (hash string, resources d.Resources, snapshotSHA256 string, err error)
 }
 
@@ -128,6 +133,8 @@ type Observer struct {
 	Load func() (Manifest, error)
 	// Decision bounds each verification (G-b); default 5 s.
 	Decision time.Duration
+	// Tickets persists one custody ticket per object binding (custody-*).
+	Tickets Tickets
 	// PassBudget (≤10 s) and VerifyPerPurpose (≤256) bound one pass (R1, R2).
 	PassBudget       time.Duration
 	VerifyPerPurpose int
@@ -219,6 +226,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.executionAssignment(ctx, f.Subject)
 	case "job":
 		result, err = o.buildJob(ctx, f.Subject)
+	case "custody-put", "custody-capacity", "custody-stat", "custody-open":
+		result, err = o.custody(ctx, f.Subject, f.Purpose)
 	case "readiness-admit", "readiness-finish":
 		result, err = o.readinessAdmit(ctx, f.Subject, f.Purpose)
 	case "readiness-job", "readiness-assignment":
@@ -382,4 +391,9 @@ func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
 		}
 	}
 	return signed, refused, nil
+}
+
+func hashOf(b []byte) string {
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
 }

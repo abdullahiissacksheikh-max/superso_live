@@ -105,7 +105,7 @@ func TestReadOnlyRoleProof(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		err := CheckReadOnlyRole(ctx, db, "staging")
+		err := CheckReadOnlyRole(ctx, db, "staging", "physical")
 		db.Close()
 		if (err == nil) != want {
 			t.Fatalf("role %s: read-only proof error %v, want pass=%v", r, err, want)
