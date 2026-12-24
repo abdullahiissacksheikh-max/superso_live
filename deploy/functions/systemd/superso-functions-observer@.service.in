@@ -1,0 +1,40 @@
+[Unit]
+Description=Superso Functions independent observer (%i)
+# Instance = <stage>-<role>, e.g. stg-physical. One UID, seed, DB role and manifest per instance.
+After=network-online.target postgresql.service
+Before=superso-functions-authority@%i.service
+
+[Service]
+Type=simple
+User=@OBSERVER_USER@
+Group=@OBSERVER_GROUP@
+# Records must stay readable by the authority group and never group-writable (G-d).
+UMask=0027
+ExecStart=/usr/libexec/superso/functions-observer run /etc/superso-functions/@STAGE@/observer/%i.json @OBSERVER_CONFIG_SHA256@
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+MemorySwapMax=0
+MemoryMax=128M
+TasksMax=32
+# Only the spool (consume) and the authority records directory (publish).
+ReadWritePaths=@SPOOL_DIR@ @RECORDS_DIR@
+InaccessiblePaths=-/etc/superso-functions/@STAGE@/authority -/etc/superso-functions/launchers
+
+[Install]
+WantedBy=superso-functions-@STAGE@.target

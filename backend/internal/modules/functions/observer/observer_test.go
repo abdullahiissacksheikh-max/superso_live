@@ -63,7 +63,7 @@ func newFixture(t *testing.T) *fixture {
 	fx.f.owner = owner
 	fx.o = &Observer{Seed: seed, Facts: fx.f, Out: fx.m, Lifetime: 120 * time.Second, Now: func() time.Time { return fx.now },
 		Manifest: Manifest{Stage: "staging", Deployment: uuid.New(), Role: "physical", Runtime: "python-v1", Workers: []Worker{wk},
-			Purposes: []string{"peer"}, NotAfter: now.Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{uuid.New()}}}
+			Purposes: []string{"peer"}, MaxPerMinute: 60, NotAfter: now.Add(time.Hour).Unix(), OwnerID: owner, Projects: []uuid.UUID{uuid.New()}}}
 	return fx
 }
 

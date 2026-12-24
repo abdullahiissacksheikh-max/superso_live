@@ -56,6 +56,7 @@ func (s DispatchScope) preimage(purpose string) ([]byte, error) {
 	j.ID, j.ResourceID, j.DeadlineAt = uuid.Nil, uuid.Nil, time.Time{}
 	return json.Marshal(s)
 }
+
 // binding is the SHA-256 of the exact preimage, which the optional observer spool receives.
 func (s DispatchScope) binding(purpose string) (string, error) {
 	b, e := s.preimage(purpose)
@@ -131,7 +132,9 @@ func (c config) dispatch(root *os.Root, q sp.Request) ([]byte, error) {
 		if e != nil {
 			return nil, denied
 		}
-		granted, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(pre)}, pre)
+		peerReq := sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(pre)}
+		granted, e := c.approvedFor(root, peerReq, pre)
+		c.renewShort(e, granted, throughSecond(a.Job.DeadlineAt), peerReq, pre)
 		if e != nil || string(granted.Result) != "true" || granted.Expires < throughSecond(a.Job.DeadlineAt) {
 			return nil, denied
 		}
@@ -156,9 +159,11 @@ func (c config) dispatch(root *os.Root, q sp.Request) ([]byte, error) {
 	if e != nil {
 		return nil, denied
 	}
-	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: purpose, Binding: hashBytes(pre)}, pre)
+	grantReq := sp.Request{Deployment: q.Deployment, Purpose: purpose, Binding: hashBytes(pre)}
+	grant, e := c.approvedFor(root, grantReq, pre)
 	now := time.Now()
 	deadline := scope.Subject.Job.DeadlineAt
+	c.renewShort(e, grant, throughSecond(deadline), grantReq, pre)
 	if e != nil || string(grant.Result) != "true" || !until.After(now) || deadline.After(now.Add(time.Minute)) || grant.Expires < throughSecond(deadline) {
 		return nil, denied
 	}

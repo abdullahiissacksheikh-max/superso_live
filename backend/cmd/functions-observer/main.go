@@ -70,6 +70,17 @@ func (f facts) ProjectOwner(ctx context.Context, id uuid.UUID) (uuid.UUID, error
 	return owner, e
 }
 
+// manifest is re-read and re-hashed on every pass (G-a): removing or changing
+// the owner manifest withdraws all signing at the next pass.
+func manifest(c config) (observer.Manifest, error) {
+	var m observer.Manifest
+	mraw, e := os.ReadFile(c.Manifest) // public, owner-pinned by hash
+	if e != nil || digest(mraw) != c.ManifestSHA256 || !exact(mraw, &m) || m.Stage != c.Stage || m.Role != c.Role || m.Deployment != c.Deployment {
+		return m, fmt.Errorf("manifest")
+	}
+	return m, nil
+}
+
 func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, string, error) {
 	var c config
 	var m observer.Manifest
@@ -78,9 +89,8 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 		c.LifetimeSeconds < 1 || c.LifetimeSeconds > 300 || c.PollMilliseconds < 100 || c.PollMilliseconds > 10000 {
 		return c, m, nil, "", fmt.Errorf("config")
 	}
-	mraw, e := os.ReadFile(c.Manifest) // public, owner-pinned by hash; may be world-readable
-	if e != nil || digest(mraw) != c.ManifestSHA256 || !exact(mraw, &m) || m.Stage != c.Stage || m.Role != c.Role || m.Deployment != c.Deployment {
-		return c, m, nil, "", fmt.Errorf("manifest")
+	if m, e = manifest(c); e != nil {
+		return c, m, nil, "", e
 	}
 	seed, e := private(c.SeedFile, 32)
 	if e != nil || len(seed) != 32 {
@@ -111,9 +121,8 @@ func main() {
 	db.SetMaxOpenConns(2)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
-	// The observer role must be read-only: refuse to run with write access.
-	var readOnly bool
-	if db.QueryRowContext(ctx, `SELECT current_setting('default_transaction_read_only')='on' AND NOT has_table_privilege(current_user,'functions_workers','UPDATE') AND NOT has_table_privilege(current_user,'projects','UPDATE')`).Scan(&readOnly) != nil || !readOnly {
+	// M3: refuse unless the role is provably unable to change any state.
+	if observer.CheckReadOnlyRole(ctx, db) != nil {
 		fmt.Fprintln(os.Stderr, "observer refused: database role is not read-only")
 		os.Exit(78)
 	}
@@ -128,7 +137,8 @@ func main() {
 	}
 	defer records.Close()
 	o := &observer.Observer{Seed: key, Manifest: m, Facts: facts{db}, Out: observer.Dir{Spool: spool, Records: records},
-		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now,
+		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second,
+		Load: func() (observer.Manifest, error) { return manifest(c) },
 		Audit: func(d string, f observer.Offer, r string) {
 			b, _ := json.Marshal(map[string]any{"decision": d, "purpose": f.Purpose, "binding": f.Binding, "reason": r, "at": time.Now().Unix()})
 			fmt.Println(string(b))

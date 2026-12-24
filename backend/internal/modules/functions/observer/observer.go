@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"strconv"
 	"time"
 
 	"github.com/google/uuid"
@@ -38,7 +39,9 @@ type Manifest struct {
 	Runtime    string
 	Workers    []Worker
 	Purposes   []string
-	NotAfter   int64 // never sign past the pool activation / host receipt expiry
+	// MaxPerMinute bounds signatures per purpose (G-c); 1..600.
+	MaxPerMinute int
+	NotAfter     int64 // never sign past the pool activation / host receipt expiry
 	// Owner-only mode (owner decision 24 Dec): every project-scoped decision
 	// requires the project to be in Projects AND owned by OwnerID in the DB.
 	// The API role can write projects.developer_id, so the pinned Projects
@@ -77,6 +80,12 @@ type Observer struct {
 	Lifetime time.Duration // 1s..300s
 	Now      func() time.Time
 	Audit    Audit
+	// Load re-reads and re-hashes the owner manifest on EVERY pass (G-a).
+	// Missing or changed → every offer in that pass is refused.
+	Load func() (Manifest, error)
+	// Decision bounds each verification (G-b); default 5 s.
+	Decision time.Duration
+	window   map[string][]int64
 }
 
 var hex64 = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -98,7 +107,26 @@ func (o *Observer) valid() bool {
 		o.Lifetime >= time.Second && o.Lifetime <= maxLifetime && m.Deployment != uuid.Nil &&
 		(m.Stage == "development" || m.Stage == "staging" || m.Stage == "production") &&
 		(m.Role == "physical" || m.Role == "policy") && m.Runtime != "" && len(m.Workers) > 0 && m.NotAfter > 0 &&
-		m.OwnerID != uuid.Nil && len(m.Projects) > 0
+		m.OwnerID != uuid.Nil && len(m.Projects) > 0 && m.MaxPerMinute >= 1 && m.MaxPerMinute <= 600
+}
+
+// admit is a per-purpose sliding one-minute window.
+func (o *Observer) admit(purpose string, now int64) bool {
+	if o.window == nil {
+		o.window = map[string][]int64{}
+	}
+	kept := o.window[purpose][:0]
+	for _, t := range o.window[purpose] {
+		if t > now-60 {
+			kept = append(kept, t)
+		}
+	}
+	if len(kept) >= o.Manifest.MaxPerMinute {
+		o.window[purpose] = kept
+		return false
+	}
+	o.window[purpose] = append(kept, now)
+	return true
 }
 
 // OwnerProject is the gate every project-scoped verifier must pass first.
@@ -205,26 +233,62 @@ func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
 	if err != nil {
 		return 0, 0, err
 	}
+	manifestOK := true
+	if o.Load != nil {
+		m, e := o.Load()
+		if e != nil {
+			manifestOK = false
+		} else {
+			o.Manifest = m
+		}
+	}
+	timeout := o.Decision
+	if timeout <= 0 || timeout > 5*time.Second {
+		timeout = 5 * time.Second
+	}
+	quiet := map[string]int{} // refusals are summarised per purpose, never one line each
 	for _, f := range offers {
-		record, e := o.Decide(ctx, f)
-		decision, reason := "signed", ""
+		var record []byte
+		e := ErrRefused
+		reason := "unverified"
+		if !manifestOK {
+			reason = "manifest"
+		} else if !o.admit(f.Purpose, o.Now().Unix()) {
+			reason = "rate"
+		} else {
+			dctx, cancel := context.WithTimeout(ctx, timeout)
+			record, e = o.Decide(dctx, f)
+			cancel()
+		}
+		decision := "signed"
 		if e == nil {
 			e = o.Out.Publish(ctx, f.Purpose+"-"+f.Binding+".json", record)
 			if e != nil {
 				decision, reason = "error", "publish"
 			}
 		} else {
-			decision, reason = "refused", "unverified"
+			decision = "refused"
 		}
 		if decision == "signed" {
 			signed++
+			reason = ""
 		} else {
 			refused++
 		}
-		if o.Audit != nil {
+		if o.Audit != nil && (decision != "refused" || quiet[f.Purpose+reason] == 0) {
 			o.Audit(decision, f, reason)
 		}
+		if decision == "refused" {
+			quiet[f.Purpose+reason]++
+		}
 		_ = o.Out.Done(ctx, f)
+	}
+	if o.Audit != nil {
+		for k, n := range quiet {
+			if n > 1 {
+				o.Audit("refused-summary", Offer{Purpose: k}, strconv.Itoa(n))
+			}
+		}
 	}
 	return signed, refused, nil
 }

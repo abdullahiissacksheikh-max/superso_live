@@ -392,6 +392,7 @@ func main() {
 			os.Exit(78)
 		}
 		defer c.spool.Close()
+		cleanSpool(c.spool)
 	}
 	if os.Args[1] == "check" {
 		return

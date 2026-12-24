@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -79,7 +80,11 @@ func (c config) offer(q sp.Request, subject []byte) {
 	if e != nil {
 		return
 	}
-	tmp := ".offer-" + name
+	nonce := make([]byte, 8)
+	if _, e := rand.Read(nonce); e != nil {
+		return
+	}
+	tmp := ".offer-" + hex.EncodeToString(nonce) + "-" + name
 	f, e := c.spool.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o640)
 	if e != nil {
 		return
@@ -89,6 +94,30 @@ func (c config) offer(q sp.Request, subject []byte) {
 	cerr := f.Close()
 	if werr != nil || serr != nil || cerr != nil || c.spool.Rename(tmp, name) != nil {
 		_ = c.spool.Remove(tmp)
+	}
+}
+
+// renewShort offers a still-valid record for replacement when it would end
+// before the decision needs it (M1): the caller still denies this request.
+func (c config) renewShort(e error, s sp.Statement, need int64, q sp.Request, subject []byte) {
+	if e == nil && s.Expires < need {
+		c.offer(q, subject)
+	}
+}
+
+// cleanSpool removes temporary offers left by an interrupted authority (M2).
+// It runs once at startup, before the socket accepts requests.
+func cleanSpool(root *os.Root) {
+	dir, e := root.Open(".")
+	if e != nil {
+		return
+	}
+	names, _ := dir.ReadDir(spoolMaxEntries * 2)
+	dir.Close()
+	for _, n := range names {
+		if len(n.Name()) > 7 && n.Name()[:7] == ".offer-" {
+			_ = root.Remove(n.Name())
+		}
 	}
 }
 

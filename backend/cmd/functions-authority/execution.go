@@ -106,7 +106,9 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		if e != nil {
 			return nil, denied
 		}
-		current, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(peerPre)}, peerPre)
+		peerReq := sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(peerPre)}
+		current, e := c.approvedFor(root, peerReq, peerPre)
+		c.renewShort(e, current, throughSecond(deadline), peerReq, peerPre)
 		if e != nil || string(current.Result) != "true" || current.Expires < throughSecond(deadline) {
 			return nil, denied
 		}
@@ -124,7 +126,11 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 	if e != nil || hashBytes(pre) != binding {
 		return nil, denied
 	}
-	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding}, pre)
+	grantReq := sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding}
+	grant, e := c.approvedFor(root, grantReq, pre)
+	if q.Purpose == "job" {
+		c.renewShort(e, grant, activeThrough, grantReq, pre)
+	}
 	if e != nil || string(grant.Result) != "true" || q.Purpose == "job" && grant.Expires < activeThrough {
 		return nil, denied
 	}
