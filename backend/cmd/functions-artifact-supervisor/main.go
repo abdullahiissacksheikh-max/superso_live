@@ -31,6 +31,7 @@ type config struct {
 	Observer                       ed25519.PublicKey
 	MaxEntries, ChainBudgetSeconds int
 	MaxScanBytes                   int64
+	RecordsGID                     uint32 // policy authority group (S13)
 }
 
 func sum(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
@@ -51,7 +52,7 @@ func main() {
 	}
 	raw, e := os.ReadFile(os.Args[1])
 	var c config
-	if e != nil || sum(raw) != os.Args[2] || !exact(raw, &c) || c.ChainBudgetSeconds < 1 || c.ChainBudgetSeconds > 30 || c.MaxEntries < 1 || c.MaxScanBytes < 1 {
+	if e != nil || sum(raw) != os.Args[2] || !exact(raw, &c) || c.ChainBudgetSeconds < 1 || c.ChainBudgetSeconds > 30 || c.MaxEntries < 1 || c.MaxScanBytes < 1 || c.RecordsGID == 0 {
 		fmt.Fprintln(os.Stderr, "supervisor refused: config")
 		os.Exit(78)
 	}
@@ -60,7 +61,7 @@ func main() {
 			os.Exit(78)
 		}
 	}
-	cfg := ac.Config{Deployment: c.Deployment, StaticFiles: c.StaticFiles, Observer: c.Observer, MaxEntries: c.MaxEntries, MaxScanBytes: c.MaxScanBytes, ChainBudget: time.Duration(c.ChainBudgetSeconds) * time.Second}
+	cfg := ac.Config{Deployment: c.Deployment, StaticFiles: c.StaticFiles, Observer: c.Observer, MaxEntries: c.MaxEntries, MaxScanBytes: c.MaxScanBytes, RecordsGID: c.RecordsGID, ChainBudget: time.Duration(c.ChainBudgetSeconds) * time.Second}
 	d := ac.Daemon{
 		Paths:  ac.Paths{Spool: c.Spool, Proofs: c.Proofs, Work: c.Work, Records: c.Records, ClamdConf: c.ClamdConf, ClamdConfSHA256: c.ClamdConfSHA256},
 		Config: cfg,

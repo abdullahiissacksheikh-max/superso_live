@@ -136,7 +136,7 @@ func (d Daemon) handle(ctx context.Context, spool *os.Root, name string) {
 		return
 	}
 	defer proofs.Close()
-	if Publish(records, proofs, fname, envelope) != nil {
+	if Publish(records, proofs, fname, envelope, d.Config.RecordsGID) != nil {
 		d.logf("supervisor: publication refused")
 	}
 }

@@ -71,6 +71,10 @@ type Config struct {
 	// measuring on the VDS.
 	MaxScanBytes int64
 	ChainBudget  time.Duration // whole chain, < intake's 38 s window
+	// RecordsGID is the policy authority's group (S13). The records copy is
+	// fchown'ed to it and checked; the supervisor is root, so without this the
+	// copy would be root:root 0640 and unreadable by the authority.
+	RecordsGID uint32
 }
 
 type Pending struct {
@@ -246,20 +250,25 @@ func Verify(c Config, p Pending, envelope []byte, now time.Time) (string, error)
 
 // Publish installs the verified envelope in BOTH the authority store and the
 // intake's read-only proofs view. If either write fails, neither copy stays.
-func Publish(records, proofs *os.Root, name string, envelope []byte) error {
-	if err := install(records, name, envelope, 0o640); err != nil {
+func Publish(records, proofs *os.Root, name string, envelope []byte, recordsGID uint32) error {
+	if recordsGID == 0 {
+		return ErrRefused // never root:root: the authority could not read it (S13)
+	}
+	if err := install(records, name, envelope, 0o640, int(recordsGID)); err != nil {
 		return ErrRefused
 	}
 	// The intake (its own UID) must read the proofs copy; it holds only a
 	// public signed statement and is never writable by others.
-	if err := install(proofs, name, envelope, 0o644); err != nil {
+	if err := install(proofs, name, envelope, 0o644, -1); err != nil {
 		_ = records.Remove(name)
 		return ErrRefused
 	}
 	return nil
 }
 
-func install(root *os.Root, name string, b []byte, mode os.FileMode) error {
+// install writes b as name (temp + fsync + link). gid >= 0 sets and checks
+// the file's group before it becomes visible under its final name.
+func install(root *os.Root, name string, b []byte, mode os.FileMode, gid int) error {
 	nonce := make([]byte, 8)
 	if _, e := rand.Read(nonce); e != nil {
 		return e
@@ -272,9 +281,15 @@ func install(root *os.Root, name string, b []byte, mode os.FileMode) error {
 	defer root.Remove(tmp)
 	_, we := f.Write(b)
 	he := f.Chmod(mode) // independent of the process umask
+	var ge error
+	if gid >= 0 {
+		if ge = f.Chown(-1, gid); ge == nil {
+			ge = checkOwner(f, mode, uint32(gid))
+		}
+	}
 	se := f.Sync()
 	ce := f.Close()
-	if we != nil || he != nil || se != nil || ce != nil {
+	if we != nil || he != nil || ge != nil || se != nil || ce != nil {
 		return errors.New("write")
 	}
 	if e := root.Link(tmp, name); e != nil {

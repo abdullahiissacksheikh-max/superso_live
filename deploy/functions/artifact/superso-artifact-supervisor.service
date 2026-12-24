@@ -1,7 +1,9 @@
 [Unit]
 Description=Superso artifact review supervisor (one chain at a time)
-After=clamav-daemon.service superso-artifact-intake.service
-Requires=clamav-daemon.service
+# S11: our own clamd unit. Naming Debian's clamav-daemon.service here started it,
+# and its Conflicts= then stopped superso-clamd.
+After=superso-clamd.service superso-artifact-intake.service
+Requires=superso-clamd.service
 # The intake's RuntimeDirectory (spool + receipts) is recreated on every intake
 # start; binding restarts the supervisor with it, so no stale mount or handle
 # survives an intake restart (S4).

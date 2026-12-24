@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -55,7 +56,7 @@ func newEnv(t *testing.T, sourceFiles, artifactFiles int) *env {
 			static[r.Name][n] = "/etc/superso-artifact/" + r.Name + "/" + n
 		}
 	}
-	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, MaxScanBytes: 60 << 20, ChainBudget: 20 * time.Second}
+	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, MaxScanBytes: 60 << 20, ChainBudget: 20 * time.Second, RecordsGID: uint32(os.Getgid())}
 	src, art := zipOf(t, sourceFiles), zipOf(t, artifactFiles)
 	req := sp.ReviewRequest{Schema: "x", Deployment: dep, SourceBytes: int64(len(src))}
 	req.Identity.SizeBytes = int64(len(art))
@@ -234,24 +235,61 @@ func TestVerifyBeforePublishAndAllOrNothing(t *testing.T) {
 	proofs, _ := os.OpenRoot(filepath.Join(base, "proofs"))
 	defer records.Close()
 	defer proofs.Close()
-	if err := Publish(records, proofs, name, envelope); err != nil {
+	gid := uint32(os.Getgid())
+	if err := Publish(records, proofs, name, envelope, 0); err == nil {
+		t.Fatal("published with records group 0 (root:root, unreadable by the authority)")
+	}
+	if err := Publish(records, proofs, name, envelope, gid); err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range []string{"records", "proofs"} {
-		if b, _ := os.ReadFile(filepath.Join(base, d, name)); !bytes.Equal(b, envelope) {
-			t.Fatal("copy missing in", d)
+	for d, mode := range map[string]os.FileMode{"records": 0o640, "proofs": 0o644} {
+		path := filepath.Join(base, d, name)
+		fi, err := os.Stat(path)
+		if b, _ := os.ReadFile(path); err != nil || !bytes.Equal(b, envelope) || fi.Mode().Perm() != mode {
+			t.Fatal("copy missing or wrong mode in", d)
+		}
+		if st := fi.Sys().(*syscall.Stat_t); d == "records" && st.Gid != gid {
+			t.Fatalf("records copy group %d, want the authority group %d (S13)", st.Gid, gid)
 		}
 	}
-	// second copy fails → first copy removed
+	// Second copy fails → first copy removed. A directory already holding the
+	// final name makes the link fail for every UID, root included (T1).
 	os.Remove(filepath.Join(base, "records", name))
-	os.Chmod(filepath.Join(base, "proofs"), 0o500)
-	defer os.Chmod(filepath.Join(base, "proofs"), 0o700)
 	os.Remove(filepath.Join(base, "proofs", name))
-	if err := Publish(records, proofs, name, envelope); err == nil {
-		t.Fatal("publish succeeded with an unwritable proofs view")
+	os.Mkdir(filepath.Join(base, "proofs", name), 0o700)
+	if err := Publish(records, proofs, name, envelope, gid); err == nil {
+		t.Fatal("publish succeeded although the proofs copy could not be installed")
 	}
 	if _, err := os.Stat(filepath.Join(base, "records", name)); err == nil {
 		t.Fatal("authority copy left behind after the proofs write failed")
+	}
+	if ents, _ := os.ReadDir(filepath.Join(base, "records")); len(ents) != 0 {
+		t.Fatal("temporary file left in records")
+	}
+}
+
+// S13: a group the process may not assign is refused, and nothing is left
+// under the final name (root may assign any group, so this case needs non-root).
+func TestPublishRefusesUnassignableGroup(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root may chown to any group; covered by the group check above")
+	}
+	base := t.TempDir()
+	for _, d := range []string{"records", "proofs"} {
+		os.Mkdir(filepath.Join(base, d), 0o700)
+	}
+	records, _ := os.OpenRoot(filepath.Join(base, "records"))
+	proofs, _ := os.OpenRoot(filepath.Join(base, "proofs"))
+	defer records.Close()
+	defer proofs.Close()
+	foreign := uint32(0x7ffffff0) // no user is a member of this group
+	if Publish(records, proofs, "artifact-review-x.json", []byte("{}"), foreign) == nil {
+		t.Fatal("published with a group the supervisor could not assign")
+	}
+	for _, d := range []string{"records", "proofs"} {
+		if ents, _ := os.ReadDir(filepath.Join(base, d)); len(ents) != 0 {
+			t.Fatal("file left in", d)
+		}
 	}
 }
 

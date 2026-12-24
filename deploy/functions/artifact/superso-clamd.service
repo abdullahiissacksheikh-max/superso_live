@@ -13,7 +13,10 @@ ExecStart=/usr/sbin/clamd --foreground=true --config-file=/etc/superso-artifact/
 # Ready only when the socket exists and answers VERSION (max 30 s).
 ExecStartPost=/usr/bin/timeout 30 /bin/sh -c 'until [ -S /run/clamav/clamd.ctl ] && printf "zVERSION\\0" | /usr/bin/socat -t2 - UNIX-CONNECT:/run/clamav/clamd.ctl | grep -q "^ClamAV "; do sleep 0.2; done'
 RuntimeDirectory=clamav
-RuntimeDirectoryMode=0750
+# S12: the scan user (not in group clamav) must traverse /run/clamav to reach
+# the socket. 0711 = search only, no listing; the socket itself stays 0660
+# clamav:sfn-art-scan, so only the scan group can connect.
+RuntimeDirectoryMode=0711
 # S10: writable, size-bounded temporary space, private to clamd.
 TemporaryFileSystem=/tmp:size=512M,mode=1777
 NoNewPrivileges=yes
