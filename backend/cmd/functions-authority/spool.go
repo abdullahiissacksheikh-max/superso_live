@@ -151,7 +151,7 @@ func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Sta
 
 const (
 	firstDecisionWait = 1400 * time.Millisecond
-	firstDecisionPoll = 100 * time.Millisecond
+	firstDecisionPoll = 10 * time.Millisecond
 )
 
 func renewDue(s sp.Statement, now int64) bool {
