@@ -1,0 +1,180 @@
+# Permanent pull-request / mainline verification (ENG-049).
+#
+# Scope: build, static checks and offline unit tests only. This workflow has
+# read-only repository access, receives no secrets, environments or OIDC
+# grants, and never deploys, publishes, migrates or calls a provider.
+# Candidate qualification for rc/platform-* stays in candidate-ci.yml.
+#
+# Private-repository billing guard (same rule as candidate-ci.yml): every job
+# is skipped unless the repository is public or the operator has confirmed
+# included hosted minutes and set the nonsecret repository variable
+# SUPERSO_CI_INCLUDED_RUNS to 'true'. A skipped job is NOT a pass.
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'feature/coordinated-integration'
+      - 'integration/**'
+  push:
+    branches:
+      - main
+      - 'feature/coordinated-integration'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Superseded PR runs are cancelled; mainline push runs always complete.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GO_VERSION: '1.25.0'
+  NODE_VERSION: '24.7.0'
+  FLUTTER_VERSION: '3.38.5'
+  # Commit of the official 3.38.5 tag (verified with git ls-remote and the
+  # locally qualified Flutter install, 24 December 2026).
+  FLUTTER_COMMIT: 'f6ff1529fd6d8af5f706051d9251ac9231c83407'
+
+jobs:
+  backend:
+    name: Backend build, vet and offline tests
+    if: github.event.repository.visibility == 'public' || vars.SUPERSO_CI_INCLUDED_RUNS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Verify modules
+        run: |
+          go mod download
+          go mod verify
+      - name: Build
+        env:
+          CGO_ENABLED: '0'
+        run: go build -mod=readonly ./...
+      - name: Vet
+        env:
+          CGO_ENABLED: '0'
+        run: go vet -mod=readonly ./...
+      - name: Offline unit tests
+        # No DATABASE_URL or provider credential is provided; database-backed
+        # suites skip themselves. Explicit exclusions, tracked as open ENG-049
+        # items (remove each once fixed):
+        # - TestDualSDKRecoveryFrozenPackagesAndExternalBindings reads an
+        #   ignored local evidence directory (.run/functions) that never exists
+        #   in a clean checkout.
+        # - TestDetachedRedactedExecution is known-flaky under full parallel
+        #   load (4 s socket-readiness budget; passes or skips when run alone).
+        env:
+          CGO_ENABLED: '0'
+        run: >-
+          go test -mod=readonly -count=1 ./...
+          -skip '^(TestDualSDKRecoveryFrozenPackagesAndExternalBindings|TestDetachedRedactedExecution)$'
+
+  docs:
+    name: Documentation checker and engineering tools
+    if: github.event.repository.visibility == 'public' || vars.SUPERSO_CI_INCLUDED_RUNS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Documentation checker (read-only)
+        run: python3 -I local/engineering-tools/check-docs.py
+      - name: Checker self-tests
+        run: python3 -I -m unittest discover -s local/engineering-tools/tests -p 'test_check_docs.py'
+      - name: Offline engineering-tool tests
+        run: node --test local/engineering-tools/tests/*.test.mjs
+
+  js-sdk:
+    name: JavaScript SDK typecheck, build, tests and pack
+    if: github.event.repository.visibility == 'public' || vars.SUPERSO_CI_INCLUDED_RUNS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: supersosdk
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      # npm test runs the pretest lifecycle script (clean + compile tests).
+      - run: npm test
+      - run: node --test tests/interop/local-network-guard.test.cjs
+      - name: Package contents (dry run, nothing is published)
+        run: npm pack --dry-run --ignore-scripts
+
+  flutter-sdk:
+    name: Flutter SDK analyze and tests
+    if: github.event.repository.visibility == 'public' || vars.SUPERSO_CI_INCLUDED_RUNS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install Flutter ${{ env.FLUTTER_VERSION }} pinned to its verified commit
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Analyze and test
+        working-directory: superso_flutter_sdk
+        env:
+          FLUTTER_SUPPRESS_ANALYTICS: 'true'
+        run: |
+          flutter --disable-analytics
+          flutter pub get
+          # Same gate as verify.sh: errors fail; warnings/infos are reported.
+          flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+          flutter test --no-pub
+
+  dashboard:
+    name: Dashboard offline tests and build
+    if: github.event.repository.visibility == 'public' || vars.SUPERSO_CI_INCLUDED_RUNS == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline unit tests
+        run: >-
+          node --experimental-strip-types --test
+          tests/database/query-export.test.mjs tests/notification/queue.test.mjs
+      - run: npm run build
+      - run: test -s dist/index.html
