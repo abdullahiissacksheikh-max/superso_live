@@ -1,0 +1,230 @@
+// Package observer signs independent decision records for functions-authority.
+// It is fail-closed: anything it cannot verify from sources independent of the
+// requester is refused, and a refusal only means the authority keeps denying.
+// Transport (where offers come from, where records go) is an interface so the
+// same verifier can run on the authority host or on a separate machine.
+package observer
+
+import (
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"regexp"
+	"time"
+
+	"github.com/google/uuid"
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
+)
+
+var ErrRefused = errors.New("observer refused")
+
+// Offer is the authority spool entry (cmd/functions-authority/spool.go).
+type Offer struct {
+	Deployment, Purpose, Binding string
+	Subject                      json.RawMessage `json:",omitempty"`
+	Requested                    int64
+}
+
+// Manifest is the owner-approved, pinned set of facts that the API role
+// cannot change. Workers are the enrolled leaf fingerprints, not DB rows.
+type Manifest struct {
+	Stage      string
+	Deployment uuid.UUID
+	Role       string
+	Runtime    string
+	Workers    []Worker
+	Purposes   []string
+	NotAfter   int64 // never sign past the pool activation / host receipt expiry
+	// Owner-only mode (owner decision 24 Dec): every project-scoped decision
+	// requires the project to be in Projects AND owned by OwnerID in the DB.
+	// The API role can write projects.developer_id, so the pinned Projects
+	// allowlist is the control it cannot change; adding a project is an owner action.
+	OwnerID  uuid.UUID
+	Projects []uuid.UUID
+}
+type Worker struct {
+	ID                      uuid.UUID
+	Pool, CertificateSHA256 string
+}
+
+// Facts are read-only observations from sources the requester cannot forge
+// alone (the database read-only role, systemd/proc). Implementations must
+// return an error on any doubt.
+type Facts interface {
+	WorkerActive(ctx context.Context, id uuid.UUID, pool, fingerprint string) (bool, error)
+	RuntimeQualified(ctx context.Context, key string) (bool, error)
+	ProjectOwner(ctx context.Context, project uuid.UUID) (uuid.UUID, error)
+}
+
+// Transport hides the spool and record directories.
+type Transport interface {
+	Offers(ctx context.Context) ([]Offer, error)
+	Done(ctx context.Context, o Offer) error
+	Publish(ctx context.Context, name string, record []byte) error
+}
+
+type Audit func(decision string, o Offer, reason string)
+
+type Observer struct {
+	Seed     ed25519.PrivateKey
+	Manifest Manifest
+	Facts    Facts
+	Out      Transport
+	Lifetime time.Duration // 1s..300s
+	Now      func() time.Time
+	Audit    Audit
+}
+
+var hex64 = regexp.MustCompile(`^[0-9a-f]{64}$`)
+
+const maxLifetime = 300 * time.Second
+
+func (m Manifest) allows(purpose string) bool {
+	for _, p := range m.Purposes {
+		if p == purpose {
+			return true
+		}
+	}
+	return false
+}
+
+func (o *Observer) valid() bool {
+	m := o.Manifest
+	return len(o.Seed) == ed25519.PrivateKeySize && o.Facts != nil && o.Out != nil && o.Now != nil &&
+		o.Lifetime >= time.Second && o.Lifetime <= maxLifetime && m.Deployment != uuid.Nil &&
+		(m.Stage == "development" || m.Stage == "staging" || m.Stage == "production") &&
+		(m.Role == "physical" || m.Role == "policy") && m.Runtime != "" && len(m.Workers) > 0 && m.NotAfter > 0 &&
+		m.OwnerID != uuid.Nil && len(m.Projects) > 0
+}
+
+// OwnerProject is the gate every project-scoped verifier must pass first.
+func (o *Observer) OwnerProject(ctx context.Context, project uuid.UUID) error {
+	listed := false
+	for _, p := range o.Manifest.Projects {
+		if p == project && p != uuid.Nil {
+			listed = true
+		}
+	}
+	if !listed {
+		return ErrRefused
+	}
+	owner, e := o.Facts.ProjectOwner(ctx, project)
+	if e != nil || owner != o.Manifest.OwnerID {
+		return ErrRefused
+	}
+	return nil
+}
+
+// Decide verifies one offer and returns the signed envelope bytes.
+func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
+	if !o.valid() || ctx.Err() != nil {
+		return nil, ErrRefused
+	}
+	now := o.Now()
+	if f.Deployment != o.Manifest.Deployment.String() || !hex64.MatchString(f.Binding) || !o.Manifest.allows(f.Purpose) || now.Unix() >= o.Manifest.NotAfter {
+		return nil, ErrRefused
+	}
+	if len(f.Subject) == 0 {
+		return nil, ErrRefused // digest-only subjects need a purpose-specific reconstruction (not yet implemented)
+	}
+	if h := sha256.Sum256(f.Subject); hex.EncodeToString(h[:]) != f.Binding {
+		return nil, ErrRefused
+	}
+	var result json.RawMessage
+	var err error
+	switch f.Purpose {
+	case "peer":
+		result, err = o.peer(ctx, f.Subject)
+	default:
+		err = ErrRefused // fail closed: no verifier, no record
+	}
+	if err != nil {
+		return nil, ErrRefused
+	}
+	expires := now.Add(o.Lifetime).Unix()
+	if expires > o.Manifest.NotAfter {
+		expires = o.Manifest.NotAfter
+	}
+	if expires <= now.Unix() {
+		return nil, ErrRefused
+	}
+	st := sp.Statement{Deployment: f.Deployment, Purpose: f.Purpose, Binding: f.Binding, Issued: now.Unix(), Expires: expires, Result: result}
+	body, e := json.Marshal(st)
+	if e != nil {
+		return nil, ErrRefused
+	}
+	return json.Marshal(sp.Envelope{Statement: st, Signature: ed25519.Sign(o.Seed, append([]byte(sp.Domain), body...))})
+}
+
+// strict decodes exactly one canonical JSON value.
+func strict(raw []byte, v any) bool {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.DisallowUnknownFields()
+	if d.Decode(v) != nil || d.More() {
+		return false
+	}
+	canonical, e := json.Marshal(v)
+	return e == nil && bytes.Equal(canonical, raw)
+}
+
+// peer: the worker must be in the owner manifest with the same pool and leaf,
+// active and unrevoked in the database, and the runtime pinned and qualified.
+func (o *Observer) peer(ctx context.Context, raw []byte) (json.RawMessage, error) {
+	var s sp.PeerRuntime
+	if o.Manifest.Role != "physical" || !strict(raw, &s) || s.Runtime != o.Manifest.Runtime || s.Peer.ID == uuid.Nil {
+		return nil, ErrRefused
+	}
+	pinned := false
+	for _, k := range o.Manifest.Workers {
+		if k.ID == s.Peer.ID && k.Pool == s.Peer.Pool && k.CertificateSHA256 == s.Peer.CertificateFingerprint {
+			pinned = true
+		}
+	}
+	if !pinned {
+		return nil, ErrRefused
+	}
+	ok, e := o.Facts.WorkerActive(ctx, s.Peer.ID, s.Peer.Pool, s.Peer.CertificateFingerprint)
+	if e != nil || !ok {
+		return nil, ErrRefused
+	}
+	ok, e = o.Facts.RuntimeQualified(ctx, s.Runtime)
+	if e != nil || !ok {
+		return nil, ErrRefused
+	}
+	return json.RawMessage("true"), nil
+}
+
+// Once processes every pending offer. Each offer is consumed exactly once:
+// signed and published, or refused and audited. Errors never publish.
+func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
+	offers, err := o.Out.Offers(ctx)
+	if err != nil {
+		return 0, 0, err
+	}
+	for _, f := range offers {
+		record, e := o.Decide(ctx, f)
+		decision, reason := "signed", ""
+		if e == nil {
+			e = o.Out.Publish(ctx, f.Purpose+"-"+f.Binding+".json", record)
+			if e != nil {
+				decision, reason = "error", "publish"
+			}
+		} else {
+			decision, reason = "refused", "unverified"
+		}
+		if decision == "signed" {
+			signed++
+		} else {
+			refused++
+		}
+		if o.Audit != nil {
+			o.Audit(decision, f, reason)
+		}
+		_ = o.Out.Done(ctx, f)
+	}
+	return signed, refused, nil
+}
