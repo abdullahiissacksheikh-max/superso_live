@@ -36,6 +36,7 @@ dart run bin/extract.dart "$scratch/source/package" ../../inventories
 cd ../..
 python3 scripts/render.py
 python3 scripts/aggregate-events.py
+python3 scripts/render-media-events.py
 python3 scripts/report-coverage.py
 python3 scripts/bridge.py
 diff -q "$skill/evaluations/coverage-report.md" evaluations/coverage-report.md

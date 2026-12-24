@@ -56,7 +56,7 @@ lines.extend([
     'All fixed and dynamic HTTP operations have compiled typed call adapters. '
     'There are 11 practical example files, eight generated adapter libraries, and 40 current skill fixture tests. '
     'Selected media, notification and protocol behavior has offline runtime coverage. '
-    'The guide covers all 77 media room event names, and a loopback test dispatches each. '
+    f"The guide covers all {socket['mediaRoomEvents']} media room event names, and a loopback test dispatches each. "
     'See [current verification](verification-0.8.0.md) for exact test counts and [limitations](limitations.md) for platform scope.', '',
     '[Coverage inventory](../inventories/coverage.json) · [HTTP inventory](../inventories/http-routes.json) · '
     '[Socket inventory](../inventories/websocket-events.json)',

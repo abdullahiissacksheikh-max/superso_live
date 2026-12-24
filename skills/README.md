@@ -1,11 +1,12 @@
 # Official Superso SDK skills
 
-Canonical editable sources: [JavaScript/TypeScript](superso-sdk/SKILL.md) and [Flutter/Dart](superso-flutter-sdk/SKILL.md). Each targets the exact published SDK **0.8.0** (`supersosdk` npm, `superso_flutter_sdk` pub.dev), skill revision **1**, verified locally on 24 December 2026 against the exact registry archives (independent review pending). Canonical configuration in both: one client with `SUPERSO_BASE_URL=https://api.superso.live/v1` and `SUPERSO_API_KEY`. 0.8.0 adds Storage resumable uploads (`putPart`/`complete`/`abort`) and signed download tokens (`createToken`), the trusted-tooling management entrypoint (`supersosdk/management`, `superso_management.dart`), Functions runtime methods and a large Media surface. **Functions and Media are NOT available on superso.live**; both skills state this and the mandatory integration policy (rule 11) forbids building hosted production features on them. Auth, Database, Realtime and Storage passed production acceptance run `20261224t183435z-12c34c`. The JS skill records a published 0.8.0 defect (several new media routes do not percent-encode ids). The 0.7.0 revision 3 skills and all earlier archives remain available and unchanged; their 0.7.0 guidance (notification additions, authorization model, payment hardening) is carried forward. This does not claim live providers, real capture devices or actual model-client discovery.
+Canonical editable sources: [JavaScript/TypeScript](superso-sdk/SKILL.md) and [Flutter/Dart](superso-flutter-sdk/SKILL.md). Each targets the exact published SDK **0.8.0** (`supersosdk` npm, `superso_flutter_sdk` pub.dev), skill revision **2** (a skill-only correction of revision 1 after independent review), verified locally on 24 December 2026 against the exact registry archives (independent review pending). Canonical configuration in both: one client with `SUPERSO_BASE_URL=https://api.superso.live/v1` and `SUPERSO_API_KEY`. 0.8.0 adds Storage resumable uploads (`putPart`/`complete`/`abort`) and signed download tokens (`createToken`), the trusted-tooling management entrypoint (`supersosdk/management`, `superso_management.dart`), Functions runtime methods and a large Media surface. **Functions and Media are NOT available on superso.live**; both skills state this and the mandatory integration policy (rule 11) forbids building hosted production features on them. Auth, Database, Realtime and Storage passed production acceptance run `20261224t183435z-12c34c`. The JS skill records a published 0.8.0 defect (several new media routes do not percent-encode ids). The 0.7.0 revision 3 skills and all earlier archives remain available and unchanged; their 0.7.0 guidance (notification additions, authorization model, payment hardening) is carried forward. This does not claim live providers, real capture devices or actual model-client discovery.
 
 ## Get the verified skills
 
-- [superso-sdk-v0.8.0.zip](dist/superso-sdk-v0.8.0.zip)
-- [superso-flutter-sdk-v0.8.0.zip](dist/superso-flutter-sdk-v0.8.0.zip)
+- [superso-sdk-v0.8.0-r2.zip](dist/superso-sdk-v0.8.0-r2.zip)
+- [superso-flutter-sdk-v0.8.0-r2.zip](dist/superso-flutter-sdk-v0.8.0-r2.zip)
+- Superseded 0.8.0 revision 1 (77-name media event catalog): [superso-sdk-v0.8.0.zip](dist/superso-sdk-v0.8.0.zip), [superso-flutter-sdk-v0.8.0.zip](dist/superso-flutter-sdk-v0.8.0.zip)
 - Previous 0.7.0 revision 3: [superso-sdk-v0.7.0-r3.zip](dist/superso-sdk-v0.7.0-r3.zip), [superso-flutter-sdk-v0.7.0-r3.zip](dist/superso-flutter-sdk-v0.7.0-r3.zip)
 - Superseded 0.7.0 revision 2: [superso-sdk-v0.7.0-r2.zip](dist/superso-sdk-v0.7.0-r2.zip), [superso-flutter-sdk-v0.7.0-r2.zip](dist/superso-flutter-sdk-v0.7.0-r2.zip)
 - Superseded 0.7.0 revision 1 (kept, unreleased): [superso-sdk-v0.7.0.zip](dist/superso-sdk-v0.7.0.zip), [superso-flutter-sdk-v0.7.0.zip](dist/superso-flutter-sdk-v0.7.0.zip)
@@ -49,7 +50,7 @@ Maintenance authority: [living skill policy](../docs/engineering/sdk-skills.md).
 
 ## Candidate entrypoint classification (local tooling only)
 
-Historical pre-publication tooling: the published 0.8.0 revision 1 skills supersede the candidate previews below. The preview builder stays pinned to its recorded candidate fingerprints (the published JS archive differs from the 4ec8bcb custody tarball) and is not rebuilt for the published pair.
+Historical pre-publication tooling: the published 0.8.0 skills supersede the candidate previews below. The preview builder stays pinned to its recorded candidate fingerprints (the published JS archive differs from the 4ec8bcb custody tarball) and is not rebuilt for the published pair.
 
 The parent release helper has an opt-in `candidate-entrypoints` inspection command. First regenerate inventories with the existing canonical SDK extractor in a fresh workspace `.run` directory against the exact candidate package. Then consume those inventories, without changing released skill sources or generated catalogs:
 

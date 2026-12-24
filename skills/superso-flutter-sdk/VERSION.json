@@ -1,7 +1,7 @@
 {
   "skillId": "superso-flutter-sdk",
   "sdkVersion": "0.8.0",
-  "skillRevision": 1,
+  "skillRevision": 2,
   "date": "2026-12-24",
   "status": "verified",
   "coverageInventoryVersion": "1",
@@ -11,11 +11,11 @@
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "d79d1dc104169cb97dd1a53c89f624413717f254016d02c5f119d937352ce990",
+    "value": "fc24aa3b689b4f84824a82933cc267091b211fd07bfcd13cc3d7181a88317ebd",
     "scope": "SHA-256 of sorted lines <file-sha256> two spaces <relative-path> newline; excludes VERSION.json and generated caches"
   },
   "sdkPackage": "superso_flutter_sdk",
   "releaseStatus": "verified",
   "verificationDate": "2026-12-24",
-  "verificationScope": "Exact published 0.8.0 artifact (94 files), full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 367/367; Functions and Media are not available on superso.live; production acceptance run 20261224t183435z-12c34c (Dart 35/0/1) on byte-identical candidate source; independent review of this revision pending; no live provider/device or Functions/Media live verification"
+  "verificationScope": "Exact published 0.8.0 artifact (94 files), full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 367/367; Functions and Media are not available on superso.live; production acceptance run 20261224t183435z-12c34c (Dart 35/0/1) on byte-identical candidate source; revision 1 independently reviewed (APPROVE WITH NITS; nits applied in revision 2, a skill-only correction); review of revision 2 pending; no live provider/device or Functions/Media live verification"
 }

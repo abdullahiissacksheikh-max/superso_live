@@ -49,6 +49,6 @@ Storage also has one dynamic absolute CDN download. It is catalogued and mock ex
 
 Explicit member counts exclude language-synthesized members and count inherited declarations where defined. The signatures preserve mixin, superclass and interface relationships. The root namespace has no named public extensions. The model inventory includes classes, enums and typedefs and the serializer inventory shows shipped conversion expressions.
 
-All fixed and dynamic HTTP operations have compiled typed call adapters. There are 11 practical example files, eight generated adapter libraries, and 40 current skill fixture tests. Selected media, notification and protocol behavior has offline runtime coverage. The guide covers all 77 media room event names, and a loopback test dispatches each. See [current verification](verification-0.8.0.md) for exact test counts and [limitations](limitations.md) for platform scope.
+All fixed and dynamic HTTP operations have compiled typed call adapters. There are 11 practical example files, eight generated adapter libraries, and 40 current skill fixture tests. Selected media, notification and protocol behavior has offline runtime coverage. The guide covers all 105 media room event names, and a loopback test dispatches each. See [current verification](verification-0.8.0.md) for exact test counts and [limitations](limitations.md) for platform scope.
 
 [Coverage inventory](../inventories/coverage.json) · [HTTP inventory](../inventories/http-routes.json) · [Socket inventory](../inventories/websocket-events.json)

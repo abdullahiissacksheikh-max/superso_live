@@ -1,6 +1,12 @@
 # Skill changelog
 
 
+## SDK 0.8.0 / skill revision 2 — 2026-12-24 (skill-only correction; SDK version unchanged)
+
+- Independent review corrections: the [media room event guide](references/media-events.md) listed only the 77 pre-0.8.0 events. It is now generated from the published declarations by the new `scripts/render-media-events.mjs` (105 names), which `verify.sh` runs and compares. All event declaration and helper source lines in `inventories/media-events.json` were refreshed to the 0.8.0 files (revision 1 kept 0.7.0 line numbers for the older events). The websocket aggregate was regenerated.
+- The media WebSocket mock always dispatched all `MEDIA_EVENT_NAMES`; its hard-coded "77" log line now prints the real count (105), and [coverage](references/coverage.md) is corrected.
+- SKILL.md now says id percent-encoding has the 0.8.0 media-route exceptions described in [media](references/media.md).
+
 ## SDK 0.8.0 / skill revision 1 — 2026-12-24
 
 - Synchronized to the exact published `supersosdk@0.8.0` (archive SHA-256 `14d76620…8e9d`, SHA-1 `d01b2340…` equal to the registry shasum, integrity `sha512-swYUij7F…`, gitHead `9f61733`). Regenerated declaration, HTTP, package, version-diff, websocket and coverage inventories, API/HTTP catalogs and callable recipes (968/968 callable entries, 301 unique verb/path templates).

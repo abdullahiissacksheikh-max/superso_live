@@ -2,7 +2,7 @@
   "skillId": "superso-sdk",
   "sdkPackage": "supersosdk",
   "sdkVersion": "0.8.0",
-  "skillRevision": 1,
+  "skillRevision": 2,
   "date": "2026-12-24",
   "status": "verified",
   "coverageInventoryVersion": 1,
@@ -32,11 +32,11 @@
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "bb1c429e7e266df9afb2d8b72607d76e0220d6172883c14613d86a0accb41540",
+    "value": "1c1c492ef59e2e1add85e3d380e4be60d7d618635e10ee833a90fcf79dd7393a",
     "scope": "Sorted UTF-8 lines: <file sha256>  <relative POSIX path>\\n for every skill file except VERSION.json",
-    "files": 279
+    "files": 280
   },
   "releaseStatus": "verified",
   "verificationDate": "2026-12-24",
-  "verificationScope": "Exact published 0.8.0 artifact (773 files, SHA-1 equal to registry shasum), full static inventories regenerated, strict-typed recipes and examples, offline mocks 22/22 (media REST 142 dispatches); Functions and Media are not available on superso.live (mocks verify dispatch only); production acceptance run 20261224t183435z-12c34c (JS 35/0/1) on the candidate whose registry tarball content is identical; independent review of this revision pending; no live provider/device or Functions/Media live verification"
+  "verificationScope": "Exact published 0.8.0 artifact (773 files, SHA-1 equal to registry shasum), full static inventories regenerated, strict-typed recipes and examples, offline mocks 22/22 (media REST 142 dispatches); Functions and Media are not available on superso.live (mocks verify dispatch only); production acceptance run 20261224t183435z-12c34c (JS 35/0/1) on the candidate whose registry tarball content is identical; revision 1 independently reviewed (APPROVE WITH NITS; nits applied in revision 2, a skill-only correction); review of revision 2 pending; no live provider/device or Functions/Media live verification"
 }

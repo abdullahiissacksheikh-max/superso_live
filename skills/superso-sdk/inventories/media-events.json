@@ -99,14 +99,14 @@
         "helpers": [
           {
             "method": "onSessionStarted",
-            "source": "dist/src/media/events.js:264"
+            "source": "dist/src/media/events.js:300"
           },
           {
             "method": "media.onSessionStarted",
-            "source": "dist/src/media/media.js:71"
+            "source": "dist/src/media/media.js:79"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:60",
+        "declaration": "dist/src/media/events.d.ts:62",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -115,10 +115,10 @@
         "helpers": [
           {
             "method": "onSessionUpdated",
-            "source": "dist/src/media/events.js:267"
+            "source": "dist/src/media/events.js:303"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:64",
+        "declaration": "dist/src/media/events.d.ts:66",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -127,14 +127,14 @@
         "helpers": [
           {
             "method": "onSessionEnded",
-            "source": "dist/src/media/events.js:270"
+            "source": "dist/src/media/events.js:306"
           },
           {
             "method": "media.onSessionEnded",
-            "source": "dist/src/media/media.js:74"
+            "source": "dist/src/media/media.js:82"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:67",
+        "declaration": "dist/src/media/events.d.ts:69",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -143,10 +143,10 @@
         "helpers": [
           {
             "method": "onSessionArchived",
-            "source": "dist/src/media/events.js:273"
+            "source": "dist/src/media/events.js:309"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:72",
+        "declaration": "dist/src/media/events.d.ts:74",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -155,10 +155,10 @@
         "helpers": [
           {
             "method": "onRoomEmpty",
-            "source": "dist/src/media/events.js:276"
+            "source": "dist/src/media/events.js:312"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:75",
+        "declaration": "dist/src/media/events.d.ts:77",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -167,10 +167,10 @@
         "helpers": [
           {
             "method": "onHostLeft",
-            "source": "dist/src/media/events.js:279"
+            "source": "dist/src/media/events.js:315"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:76",
+        "declaration": "dist/src/media/events.d.ts:78",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -179,10 +179,10 @@
         "helpers": [
           {
             "method": "onHostReturned",
-            "source": "dist/src/media/events.js:282"
+            "source": "dist/src/media/events.js:318"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:80",
+        "declaration": "dist/src/media/events.d.ts:82",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -191,14 +191,14 @@
         "helpers": [
           {
             "method": "onParticipantJoined",
-            "source": "dist/src/media/events.js:286"
+            "source": "dist/src/media/events.js:322"
           },
           {
             "method": "media.onParticipantJoined",
-            "source": "dist/src/media/media.js:65"
+            "source": "dist/src/media/media.js:73"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:83",
+        "declaration": "dist/src/media/events.d.ts:85",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -207,14 +207,14 @@
         "helpers": [
           {
             "method": "onParticipantLeft",
-            "source": "dist/src/media/events.js:289"
+            "source": "dist/src/media/events.js:325"
           },
           {
             "method": "media.onParticipantLeft",
-            "source": "dist/src/media/media.js:68"
+            "source": "dist/src/media/media.js:76"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:86",
+        "declaration": "dist/src/media/events.d.ts:88",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -223,10 +223,10 @@
         "helpers": [
           {
             "method": "onParticipantReconnected",
-            "source": "dist/src/media/events.js:292"
+            "source": "dist/src/media/events.js:328"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:90",
+        "declaration": "dist/src/media/events.d.ts:92",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -235,10 +235,10 @@
         "helpers": [
           {
             "method": "onKicked",
-            "source": "dist/src/media/events.js:295"
+            "source": "dist/src/media/events.js:331"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:93",
+        "declaration": "dist/src/media/events.d.ts:95",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -247,10 +247,10 @@
         "helpers": [
           {
             "method": "onBanned",
-            "source": "dist/src/media/events.js:298"
+            "source": "dist/src/media/events.js:334"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:94",
+        "declaration": "dist/src/media/events.d.ts:96",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -259,10 +259,10 @@
         "helpers": [
           {
             "method": "onMediaStateChanged",
-            "source": "dist/src/media/events.js:301"
+            "source": "dist/src/media/events.js:337"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:95",
+        "declaration": "dist/src/media/events.d.ts:97",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -271,10 +271,10 @@
         "helpers": [
           {
             "method": "onSpeakingChanged",
-            "source": "dist/src/media/events.js:304"
+            "source": "dist/src/media/events.js:340"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:96",
+        "declaration": "dist/src/media/events.d.ts:98",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -283,10 +283,10 @@
         "helpers": [
           {
             "method": "onParticipantStateChanged",
-            "source": "dist/src/media/events.js:307"
+            "source": "dist/src/media/events.js:343"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:102",
+        "declaration": "dist/src/media/events.d.ts:104",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -295,10 +295,10 @@
         "helpers": [
           {
             "method": "onRoleChanged",
-            "source": "dist/src/media/events.js:310"
+            "source": "dist/src/media/events.js:346"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:103",
+        "declaration": "dist/src/media/events.d.ts:105",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -307,10 +307,10 @@
         "helpers": [
           {
             "method": "onStageRequested",
-            "source": "dist/src/media/events.js:347"
+            "source": "dist/src/media/events.js:383"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:106",
+        "declaration": "dist/src/media/events.d.ts:108",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -319,10 +319,10 @@
         "helpers": [
           {
             "method": "onRequestCancelled",
-            "source": "dist/src/media/events.js:350"
+            "source": "dist/src/media/events.js:386"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:107",
+        "declaration": "dist/src/media/events.d.ts:109",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -331,10 +331,10 @@
         "helpers": [
           {
             "method": "onStageApproved",
-            "source": "dist/src/media/events.js:353"
+            "source": "dist/src/media/events.js:389"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:108",
+        "declaration": "dist/src/media/events.d.ts:110",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -343,10 +343,10 @@
         "helpers": [
           {
             "method": "onStageRejected",
-            "source": "dist/src/media/events.js:356"
+            "source": "dist/src/media/events.js:392"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:109",
+        "declaration": "dist/src/media/events.d.ts:111",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -355,10 +355,10 @@
         "helpers": [
           {
             "method": "onInvitedToStage",
-            "source": "dist/src/media/events.js:359"
+            "source": "dist/src/media/events.js:395"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:110",
+        "declaration": "dist/src/media/events.d.ts:112",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -367,10 +367,10 @@
         "helpers": [
           {
             "method": "onStageInviteAccepted",
-            "source": "dist/src/media/events.js:362"
+            "source": "dist/src/media/events.js:398"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:111",
+        "declaration": "dist/src/media/events.d.ts:113",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -379,10 +379,10 @@
         "helpers": [
           {
             "method": "onStageInviteDeclined",
-            "source": "dist/src/media/events.js:365"
+            "source": "dist/src/media/events.js:401"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:112",
+        "declaration": "dist/src/media/events.d.ts:114",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -391,10 +391,10 @@
         "helpers": [
           {
             "method": "onRemovedFromStage",
-            "source": "dist/src/media/events.js:368"
+            "source": "dist/src/media/events.js:404"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:113",
+        "declaration": "dist/src/media/events.d.ts:115",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -403,10 +403,10 @@
         "helpers": [
           {
             "method": "onPromoted",
-            "source": "dist/src/media/events.js:371"
+            "source": "dist/src/media/events.js:407"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:114",
+        "declaration": "dist/src/media/events.d.ts:116",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -415,10 +415,10 @@
         "helpers": [
           {
             "method": "onDemoted",
-            "source": "dist/src/media/events.js:374"
+            "source": "dist/src/media/events.js:410"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:115",
+        "declaration": "dist/src/media/events.d.ts:117",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -427,10 +427,10 @@
         "helpers": [
           {
             "method": "onCameraRequested",
-            "source": "dist/src/media/events.js:377"
+            "source": "dist/src/media/events.js:413"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:116",
+        "declaration": "dist/src/media/events.d.ts:118",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -439,10 +439,10 @@
         "helpers": [
           {
             "method": "onMicrophoneRequested",
-            "source": "dist/src/media/events.js:380"
+            "source": "dist/src/media/events.js:416"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:117",
+        "declaration": "dist/src/media/events.d.ts:119",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -451,10 +451,10 @@
         "helpers": [
           {
             "method": "onScreenRequested",
-            "source": "dist/src/media/events.js:383"
+            "source": "dist/src/media/events.js:419"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:118",
+        "declaration": "dist/src/media/events.d.ts:120",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -463,10 +463,10 @@
         "helpers": [
           {
             "method": "onCameraPermissionGranted",
-            "source": "dist/src/media/events.js:386"
+            "source": "dist/src/media/events.js:422"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:120",
+        "declaration": "dist/src/media/events.d.ts:122",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -475,10 +475,10 @@
         "helpers": [
           {
             "method": "onCameraPermissionRevoked",
-            "source": "dist/src/media/events.js:389"
+            "source": "dist/src/media/events.js:425"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:121",
+        "declaration": "dist/src/media/events.d.ts:123",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -487,10 +487,10 @@
         "helpers": [
           {
             "method": "onCameraPermissionRejected",
-            "source": "dist/src/media/events.js:392"
+            "source": "dist/src/media/events.js:428"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:122",
+        "declaration": "dist/src/media/events.d.ts:124",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -499,10 +499,10 @@
         "helpers": [
           {
             "method": "onMicrophonePermissionGranted",
-            "source": "dist/src/media/events.js:395"
+            "source": "dist/src/media/events.js:431"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:123",
+        "declaration": "dist/src/media/events.d.ts:125",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -511,10 +511,10 @@
         "helpers": [
           {
             "method": "onMicrophonePermissionRevoked",
-            "source": "dist/src/media/events.js:398"
+            "source": "dist/src/media/events.js:434"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:124",
+        "declaration": "dist/src/media/events.d.ts:126",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -523,10 +523,10 @@
         "helpers": [
           {
             "method": "onMicrophonePermissionRejected",
-            "source": "dist/src/media/events.js:401"
+            "source": "dist/src/media/events.js:437"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:125",
+        "declaration": "dist/src/media/events.d.ts:127",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -535,10 +535,10 @@
         "helpers": [
           {
             "method": "onScreenPermissionGranted",
-            "source": "dist/src/media/events.js:404"
+            "source": "dist/src/media/events.js:440"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:126",
+        "declaration": "dist/src/media/events.d.ts:128",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -547,10 +547,10 @@
         "helpers": [
           {
             "method": "onScreenPermissionRevoked",
-            "source": "dist/src/media/events.js:407"
+            "source": "dist/src/media/events.js:443"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:127",
+        "declaration": "dist/src/media/events.d.ts:129",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -559,10 +559,10 @@
         "helpers": [
           {
             "method": "onScreenPermissionRejected",
-            "source": "dist/src/media/events.js:410"
+            "source": "dist/src/media/events.js:446"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:128",
+        "declaration": "dist/src/media/events.d.ts:130",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -571,10 +571,10 @@
         "helpers": [
           {
             "method": "onScreenStarted",
-            "source": "dist/src/media/events.js:413"
+            "source": "dist/src/media/events.js:449"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:129",
+        "declaration": "dist/src/media/events.d.ts:131",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -583,10 +583,10 @@
         "helpers": [
           {
             "method": "onScreenStopped",
-            "source": "dist/src/media/events.js:416"
+            "source": "dist/src/media/events.js:452"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:130",
+        "declaration": "dist/src/media/events.d.ts:132",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -595,14 +595,14 @@
         "helpers": [
           {
             "method": "onMuted",
-            "source": "dist/src/media/events.js:315"
+            "source": "dist/src/media/events.js:351"
           },
           {
             "method": "media.onMuted",
-            "source": "dist/src/media/media.js:77"
+            "source": "dist/src/media/media.js:85"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:131",
+        "declaration": "dist/src/media/events.d.ts:133",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -611,10 +611,10 @@
         "helpers": [
           {
             "method": "onUnmuted",
-            "source": "dist/src/media/events.js:319"
+            "source": "dist/src/media/events.js:355"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:133",
+        "declaration": "dist/src/media/events.d.ts:135",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -623,10 +623,10 @@
         "helpers": [
           {
             "method": "onForceMuted",
-            "source": "dist/src/media/events.js:322"
+            "source": "dist/src/media/events.js:358"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:136",
+        "declaration": "dist/src/media/events.d.ts:138",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -635,10 +635,10 @@
         "helpers": [
           {
             "method": "onForceMuteCleared",
-            "source": "dist/src/media/events.js:325"
+            "source": "dist/src/media/events.js:361"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:137",
+        "declaration": "dist/src/media/events.d.ts:139",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -647,10 +647,10 @@
         "helpers": [
           {
             "method": "onVideoHidden",
-            "source": "dist/src/media/events.js:328"
+            "source": "dist/src/media/events.js:364"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:138",
+        "declaration": "dist/src/media/events.d.ts:140",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -659,10 +659,10 @@
         "helpers": [
           {
             "method": "onVideoShown",
-            "source": "dist/src/media/events.js:331"
+            "source": "dist/src/media/events.js:367"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:139",
+        "declaration": "dist/src/media/events.d.ts:141",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -671,10 +671,10 @@
         "helpers": [
           {
             "method": "onPinned",
-            "source": "dist/src/media/events.js:334"
+            "source": "dist/src/media/events.js:370"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:140",
+        "declaration": "dist/src/media/events.d.ts:142",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -683,10 +683,10 @@
         "helpers": [
           {
             "method": "onUnpinned",
-            "source": "dist/src/media/events.js:337"
+            "source": "dist/src/media/events.js:373"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:141",
+        "declaration": "dist/src/media/events.d.ts:143",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -695,10 +695,10 @@
         "helpers": [
           {
             "method": "onSpotlightOn",
-            "source": "dist/src/media/events.js:340"
+            "source": "dist/src/media/events.js:376"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:142",
+        "declaration": "dist/src/media/events.d.ts:144",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -707,10 +707,10 @@
         "helpers": [
           {
             "method": "onSpotlightOff",
-            "source": "dist/src/media/events.js:343"
+            "source": "dist/src/media/events.js:379"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:143",
+        "declaration": "dist/src/media/events.d.ts:145",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -719,10 +719,10 @@
         "helpers": [
           {
             "method": "onVoiceRoomStarted",
-            "source": "dist/src/media/events.js:420"
+            "source": "dist/src/media/events.js:456"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:144",
+        "declaration": "dist/src/media/events.d.ts:146",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -731,10 +731,10 @@
         "helpers": [
           {
             "method": "onVoiceRoomUpdated",
-            "source": "dist/src/media/events.js:423"
+            "source": "dist/src/media/events.js:459"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:148",
+        "declaration": "dist/src/media/events.d.ts:150",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -743,10 +743,10 @@
         "helpers": [
           {
             "method": "onVoiceParticipantJoined",
-            "source": "dist/src/media/events.js:426"
+            "source": "dist/src/media/events.js:462"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:151",
+        "declaration": "dist/src/media/events.d.ts:153",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -755,10 +755,10 @@
         "helpers": [
           {
             "method": "onHandRaised",
-            "source": "dist/src/media/events.js:429"
+            "source": "dist/src/media/events.js:465"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:152",
+        "declaration": "dist/src/media/events.d.ts:154",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -767,10 +767,10 @@
         "helpers": [
           {
             "method": "onHandLowered",
-            "source": "dist/src/media/events.js:432"
+            "source": "dist/src/media/events.js:468"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:153",
+        "declaration": "dist/src/media/events.d.ts:155",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -779,10 +779,10 @@
         "helpers": [
           {
             "method": "onSpeakerPromoted",
-            "source": "dist/src/media/events.js:435"
+            "source": "dist/src/media/events.js:471"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:154",
+        "declaration": "dist/src/media/events.d.ts:156",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -791,10 +791,10 @@
         "helpers": [
           {
             "method": "onSpeakerRemoved",
-            "source": "dist/src/media/events.js:438"
+            "source": "dist/src/media/events.js:474"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:155",
+        "declaration": "dist/src/media/events.d.ts:157",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -803,14 +803,14 @@
         "helpers": [
           {
             "method": "onMuted",
-            "source": "dist/src/media/events.js:315"
+            "source": "dist/src/media/events.js:351"
           },
           {
             "method": "media.onMuted",
-            "source": "dist/src/media/media.js:77"
+            "source": "dist/src/media/media.js:85"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:156",
+        "declaration": "dist/src/media/events.d.ts:158",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -819,10 +819,10 @@
         "helpers": [
           {
             "method": "onUnmuted",
-            "source": "dist/src/media/events.js:319"
+            "source": "dist/src/media/events.js:355"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:157",
+        "declaration": "dist/src/media/events.d.ts:159",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -831,10 +831,10 @@
         "helpers": [
           {
             "method": "onVoiceHostChanged",
-            "source": "dist/src/media/events.js:441"
+            "source": "dist/src/media/events.js:477"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:158",
+        "declaration": "dist/src/media/events.d.ts:160",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -843,10 +843,10 @@
         "helpers": [
           {
             "method": "onModeratorAdded",
-            "source": "dist/src/media/events.js:444"
+            "source": "dist/src/media/events.js:480"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:161",
+        "declaration": "dist/src/media/events.d.ts:163",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -855,10 +855,10 @@
         "helpers": [
           {
             "method": "onModeratorRemoved",
-            "source": "dist/src/media/events.js:447"
+            "source": "dist/src/media/events.js:483"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:162",
+        "declaration": "dist/src/media/events.d.ts:164",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -867,10 +867,10 @@
         "helpers": [
           {
             "method": "onBreakoutUpdated",
-            "source": "dist/src/media/events.js:457"
+            "source": "dist/src/media/events.js:493"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:163",
+        "declaration": "dist/src/media/events.d.ts:165",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -879,10 +879,10 @@
         "helpers": [
           {
             "method": "onBreakoutUpdated",
-            "source": "dist/src/media/events.js:457"
+            "source": "dist/src/media/events.js:493"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:166",
+        "declaration": "dist/src/media/events.d.ts:168",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -891,10 +891,10 @@
         "helpers": [
           {
             "method": "onBreakoutUpdated",
-            "source": "dist/src/media/events.js:457"
+            "source": "dist/src/media/events.js:493"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:169",
+        "declaration": "dist/src/media/events.d.ts:171",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -903,10 +903,10 @@
         "helpers": [
           {
             "method": "onBreakoutUpdated",
-            "source": "dist/src/media/events.js:457"
+            "source": "dist/src/media/events.js:493"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:172",
+        "declaration": "dist/src/media/events.d.ts:174",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -915,10 +915,10 @@
         "helpers": [
           {
             "method": "onBreakoutParticipantMoved",
-            "source": "dist/src/media/events.js:461"
+            "source": "dist/src/media/events.js:497"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:175",
+        "declaration": "dist/src/media/events.d.ts:177",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -927,10 +927,10 @@
         "helpers": [
           {
             "method": "onBreakoutParticipantMoved",
-            "source": "dist/src/media/events.js:461"
+            "source": "dist/src/media/events.js:497"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:180",
+        "declaration": "dist/src/media/events.d.ts:182",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -939,10 +939,10 @@
         "helpers": [
           {
             "method": "onWaitingRoomUpdated",
-            "source": "dist/src/media/events.js:451"
+            "source": "dist/src/media/events.js:487"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:185",
+        "declaration": "dist/src/media/events.d.ts:187",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -951,14 +951,14 @@
         "helpers": [
           {
             "method": "onWaitingRoomUpdated",
-            "source": "dist/src/media/events.js:451"
+            "source": "dist/src/media/events.js:487"
           },
           {
             "method": "onAdmitted",
-            "source": "dist/src/media/events.js:454"
+            "source": "dist/src/media/events.js:490"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:188",
+        "declaration": "dist/src/media/events.d.ts:190",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -967,10 +967,10 @@
         "helpers": [
           {
             "method": "onWaitingRoomUpdated",
-            "source": "dist/src/media/events.js:451"
+            "source": "dist/src/media/events.js:487"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:189",
+        "declaration": "dist/src/media/events.d.ts:191",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -979,10 +979,10 @@
         "helpers": [
           {
             "method": "onWaitingRoomUpdated",
-            "source": "dist/src/media/events.js:451"
+            "source": "dist/src/media/events.js:487"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:190",
+        "declaration": "dist/src/media/events.d.ts:192",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -991,10 +991,10 @@
         "helpers": [
           {
             "method": "onAttendanceUpdated",
-            "source": "dist/src/media/events.js:464"
+            "source": "dist/src/media/events.js:500"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:191",
+        "declaration": "dist/src/media/events.d.ts:193",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -1003,10 +1003,10 @@
         "helpers": [
           {
             "method": "onAttendanceUpdated",
-            "source": "dist/src/media/events.js:464"
+            "source": "dist/src/media/events.js:500"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:195",
+        "declaration": "dist/src/media/events.d.ts:197",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -1015,10 +1015,10 @@
         "helpers": [
           {
             "method": "onSpeakerQueueUpdated",
-            "source": "dist/src/media/events.js:467"
+            "source": "dist/src/media/events.js:503"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:200",
+        "declaration": "dist/src/media/events.d.ts:202",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -1027,10 +1027,10 @@
         "helpers": [
           {
             "method": "onSpeakerQueuePromoted",
-            "source": "dist/src/media/events.js:470"
+            "source": "dist/src/media/events.js:506"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:203",
+        "declaration": "dist/src/media/events.d.ts:205",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {
@@ -1039,10 +1039,10 @@
         "helpers": [
           {
             "method": "onSpeakerQueueDone",
-            "source": "dist/src/media/events.js:473"
+            "source": "dist/src/media/events.js:509"
           }
         ],
-        "declaration": "dist/src/media/events.d.ts:207",
+        "declaration": "dist/src/media/events.d.ts:209",
         "verification": "published payload declaration, matching runtime event constant and runtime helper routing"
       },
       {

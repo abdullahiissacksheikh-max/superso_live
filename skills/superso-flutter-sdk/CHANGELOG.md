@@ -1,6 +1,11 @@
 # Skill changelog
 
 
+## 0.8.0 revision 2 — 2026-12-24 (skill-only correction; SDK version unchanged)
+
+- Independent review corrections: the media room event catalog ([media-events](references/media-events.md), media and socket guides, coverage report) still said 77 names. It is now generated from `MediaEvents.all` (105) by the new `scripts/render-media-events.py`, which `verify.sh` runs and compares. The decoder evidence range is updated to the 0.8.0 source.
+- `scripts/bridge.py` example evidence now points at [0.8.0 verification](evaluations/verification-0.8.0.md) instead of the 0.7.0 record; coverage manifest regenerated.
+
 ## 0.8.0 revision 1 — 2026-12-24
 
 - Synchronized to the exact published `superso_flutter_sdk` 0.8.0 (archive SHA-256 `9bdb3f09…a81f3`, 94 files). Regenerated inventories, API/HTTP catalogs, route adapters (including generic `invoke<T>`/`getResult<T>`), coverage report and 105 media room events; see [0.8.0 verification](evaluations/verification-0.8.0.md).
