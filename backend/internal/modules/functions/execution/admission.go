@@ -145,7 +145,7 @@ func deploymentFor(ctx context.Context, tx *sql.Tx, project uuid.UUID, environme
 	}
 	// Decode the complete immutable grant/reference snapshot for qualification.
 	// Revocation is additionally SQL-fenced; qualification verifies its semantics.
-	rows, err := tx.QueryContext(ctx, `SELECT ref.name,ref.secret_id,ref.version_id,NOT s.revoked AND s.deleted_at IS NULL AND NOT v.revoked AND v.purged_at IS NULL FROM functions_secret_refs ref JOIN functions_secrets s ON s.id=ref.secret_id JOIN functions_secret_versions v ON v.id=ref.version_id WHERE ref.configuration_id=$1 FOR SHARE OF s,v`, a.ConfigurationID)
+	rows, err := tx.QueryContext(ctx, `SELECT ref.name,ref.secret_id,ref.version_id,NOT s.revoked AND s.deleted_at IS NULL AND NOT v.revoked AND v.purged_at IS NULL FROM functions_secret_refs ref JOIN functions_secrets s ON s.id=ref.secret_id JOIN functions_secret_versions v ON v.id=ref.version_id WHERE ref.configuration_id=$1 ORDER BY ref.name COLLATE "C" FOR SHARE OF s,v`, a.ConfigurationID)
 	if err != nil {
 		return a, err
 	}
@@ -167,7 +167,7 @@ func deploymentFor(ctx context.Context, tx *sql.Tx, project uuid.UUID, environme
 		return a, err
 	}
 	rows.Close()
-	grants, err := tx.QueryContext(ctx, `SELECT service,actions,resources,mode,limits FROM functions_grants WHERE configuration_id=$1 FOR SHARE`, a.ConfigurationID)
+	grants, err := tx.QueryContext(ctx, `SELECT service,actions,resources,mode,limits FROM functions_grants WHERE configuration_id=$1 ORDER BY service COLLATE "C" FOR SHARE`, a.ConfigurationID)
 	if err != nil {
 		return a, err
 	}

@@ -53,6 +53,15 @@ var physicalOnly = map[string][]string{
 	"functions_jobs":         nil, // whole entry
 	"functions_reservations": nil,
 }
+
+// policyLease are the POLICY role's columns for capture/secrets (lease
+// currency, job/execution identity and actor). Never lease_token_hash,
+// claim_reply_sealed or claim_reply_key_id.
+var policyLease = map[string][]string{
+	"functions_jobs":       {"id", "project_id", "environment", "kind", "function_id", "build_id", "deployment_id", "execution_id", "state", "lease_id", "generation", "attempt_id", "deadline_at", "lease_expires_at"},
+	"functions_job_leases": {"id", "job_id", "project_id", "environment", "kind", "state", "generation", "execution_attempt_id", "lease_expires_at"},
+	"functions_executions": {"id", "deployment_id", "actor_type", "actor_key_id", "subject_id", "state", "cancel_requested_at"},
+}
 var policyOnly = map[string][]string{
 	"functions_objects":  {"signing_key_id", "manifest_sha256", "size_bytes"},
 	"functions_versions": {"manifest", "signed_manifest", "manifest_signature", "manifest_key_id"},
@@ -78,6 +87,11 @@ func AllowedColumns(stage, role string) map[string][]string {
 			if !skip {
 				out[t] = append(out[t], c)
 			}
+		}
+	}
+	if role == "policy" {
+		for t, c := range policyLease {
+			out[t] = append(out[t], c...)
 		}
 	}
 	if role == "policy" && (stage == "development" || stage == "staging") {

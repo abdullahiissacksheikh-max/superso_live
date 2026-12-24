@@ -21,7 +21,7 @@ import (
 // read-only facts, exactly as the API builds it, and signs only if one
 // candidate's SHA-256 equals the offered binding. No candidate, an error, or
 // more than maxCandidates candidates refuses.
-var hiddenPurposes = map[string]bool{"expire-preparation": true, "activate": true, "invocation": true, "capture": true, "secrets": true}
+var hiddenPurposes = map[string]bool{"expire-preparation": true, "activate": true, "invocation": true}
 
 const maxCandidates = 256
 
@@ -42,12 +42,28 @@ type HiddenFacts interface {
 	// The execution.deploymentFor result for every enabled function of the
 	// project/environment, with DeadlineAt zeroed (as Qualify hashes it).
 	InvocationAuthorities(ctx context.Context, project uuid.UUID, environment string) ([]execution.DeploymentAuthority, error)
-	// workerlogs.Scope (Job + Lease, LeaseToken empty) of every leased or
-	// running execution job of the project/environment.
-	ExecutionScopes(ctx context.Context, project uuid.UUID, environment string) ([]workerlogs.Scope, error)
-	// The same for leased or running BUILD jobs (capture only: build logs are
-	// captured with no secrets; logpolicy.Store.Load supports j.Kind=="build").
-	BuildScopes(ctx context.Context, project uuid.UUID, environment string) ([]workerlogs.Scope, error)
+	// LeaseFacts reads the DB truth for one job and one of its leases
+	// (capture/secrets). Lease currency is decided by DB time.
+	LeaseFacts(ctx context.Context, job, lease uuid.UUID) (LeaseTruth, error)
+}
+
+// LeaseTruth is what the database says about a job, its lease, its function
+// and (for executions) its execution row. Nothing secret: no token hash,
+// no sealed claim reply, no claim key.
+type LeaseTruth struct {
+	ProjectID, FunctionID, ResourceID, LeaseJobID      uuid.UUID
+	Environment, Kind, JobState, LeaseKind, LeaseState string
+	BuildID, ExecutionID, JobLeaseID, JobAttemptID     *uuid.UUID
+	LeaseAttemptID                                     *uuid.UUID
+	JobGeneration, LeaseGeneration, PolicyEpoch        int64
+	DeadlineAt                                         time.Time
+	Current                                            bool // both lease expiries and the deadline are after DB clock_timestamp()
+	FunctionState                                      string
+	FunctionEnabled                                    bool
+	ActorType                                          *string
+	ActorKeyID, ExecutionDeploymentID                  *uuid.UUID
+	SubjectID, ExecutionState                          *string
+	ExecutionCancelled                                 bool
 }
 
 func hiddenDigest(v any) string {
@@ -195,89 +211,72 @@ func (o *Observer) invocation(ctx context.Context, binding string, expires int64
 	return nil, ErrRefused
 }
 
-// capture / secrets (policy role): the current lease of a running execution
-// job of an owner project, started by a U4 actor (triggers refused), that
-// agrees with the ActiveExecution facts. The result is an opaque, stable
-// identity: the same subject and facts always give the same value, and it
-// commits to the purpose, binding, configuration and policy epoch.
-func (o *Observer) leaseIdentity(ctx context.Context, binding, purpose string) (json.RawMessage, error) {
+// capture / secrets (policy role). The authority now projects the real
+// subject (sp.ProjectsSubject; audited: no token, key or secret value), so it
+// is decoded exactly and checked against DB facts: the job and its CURRENT
+// lease (generation, DB-time expiry), an owner project in the stage's
+// environment, and the actor rule (pinned owner or pinned active key;
+// triggers refused). Executions for both purposes; builds for capture only.
+// WorkerCapabilities, Runtime and the profiles are not rebuilt.
+// The result is an opaque identity, stable for the same subject and facts.
+func (o *Observer) leaseScope(ctx context.Context, raw []byte, binding, purpose string) (json.RawMessage, error) {
 	h := o.Hidden
-	if o.Manifest.Role != "policy" || h == nil {
+	var s workerlogs.Scope
+	if o.Manifest.Role != "policy" || h == nil || !strict(raw, &s) {
 		return nil, ErrRefused
 	}
-	for _, project := range o.ownedProjects(ctx) {
-		for _, env := range o.environments() {
-			list, e := h.ExecutionScopes(ctx, project, env)
-			if e != nil || len(list) > maxCandidates {
-				return nil, ErrRefused
-			}
-			if purpose == "capture" { // D1: build logs are captured too; secrets stay execution-only
-				builds, e := h.BuildScopes(ctx, project, env)
-				if e != nil || len(builds) > maxCandidates {
-					return nil, ErrRefused
-				}
-				list = append(list, builds...)
-			}
-			for _, s := range list {
-				if hiddenDigest(s) != binding {
-					continue
-				}
-				ok := false
-				switch s.Job.Kind {
-				case "execution":
-					ok = o.executionLease(ctx, s, project, env)
-				case "build":
-					ok = purpose == "capture" && buildLease(s, project, env)
-				}
-				if !ok {
-					return nil, ErrRefused
-				}
-				id := sha256.Sum256(mustJSON([]any{"superso-observer-lease-identity-v1", purpose, binding, s.Job.ConfigurationID, s.Job.PolicyEpoch}))
-				return mustJSON(hex.EncodeToString(id[:])), nil
-			}
-		}
+	j, l := s.Job, s.Lease
+	if l.LeaseToken != "" || !sp.StageEnvironment(o.Manifest.Stage, j.Environment) || o.OwnerProject(ctx, j.ProjectID) != nil ||
+		l.JobID != j.ID || l.Kind != j.Kind || l.ProjectID != j.ProjectID || l.Environment != j.Environment ||
+		l.FunctionID != j.FunctionID || l.ResourceID != j.ResourceID || !l.DeadlineAt.Equal(j.DeadlineAt) {
+		return nil, ErrRefused
 	}
-	return nil, ErrRefused
+	t, e := h.LeaseFacts(ctx, j.ID, l.LeaseID)
+	if e != nil || t.ProjectID != j.ProjectID || t.Environment != j.Environment || t.Kind != j.Kind || t.FunctionID != j.FunctionID ||
+		t.ResourceID != j.ResourceID || !running(t.JobState) || !running(t.LeaseState) || t.LeaseJobID != j.ID || t.LeaseKind != j.Kind ||
+		t.JobLeaseID == nil || *t.JobLeaseID != l.LeaseID || t.JobGeneration != l.Generation || t.LeaseGeneration != l.Generation ||
+		!t.Current || !t.DeadlineAt.Equal(j.DeadlineAt) || t.PolicyEpoch != j.PolicyEpoch {
+		return nil, ErrRefused
+	}
+	ok := false
+	switch j.Kind {
+	case "execution":
+		ok = o.executionActor(ctx, j, l, t)
+	case "build":
+		ok = purpose == "capture" && j.BuildID != nil && t.BuildID != nil && *j.BuildID == *t.BuildID && j.ResourceID == *j.BuildID &&
+			j.ExecutionID == nil && t.ExecutionID == nil && l.ExecutionAttemptID == nil && t.LeaseAttemptID == nil &&
+			j.ActorType == "" && j.ActorKeyID == nil && j.SubjectID == nil && t.FunctionState != "deleting" && t.FunctionState != "deleted"
+	}
+	if !ok {
+		return nil, ErrRefused
+	}
+	id := sha256.Sum256(mustJSON([]any{"superso-observer-lease-identity-v1", purpose, binding, j.ConfigurationID, j.PolicyEpoch}))
+	return mustJSON(hex.EncodeToString(id[:])), nil
 }
 
-func (o *Observer) executionLease(ctx context.Context, s workerlogs.Scope, project uuid.UUID, env string) bool {
-	j, l := s.Job, s.Lease
-	if j.Kind != "execution" || j.ProjectID != project || j.Environment != env || j.ExecutionID == nil || j.DeploymentID == nil || j.ConfigurationID == nil ||
-		l.LeaseToken != "" || l.JobID != j.ID || l.Kind != j.Kind || l.ProjectID != j.ProjectID || l.Environment != j.Environment ||
-		l.FunctionID != j.FunctionID || l.ResourceID != j.ResourceID || j.ResourceID != *j.ExecutionID || l.ExecutionAttemptID == nil {
+func running(state string) bool { return state == "leased" || state == "running" }
+
+func sameID(a, b *uuid.UUID) bool { return a == nil && b == nil || a != nil && b != nil && *a == *b }
+
+// executionActor: the execution row agrees with the job, its attempt is the
+// lease's attempt, the function is enabled, and the actor passes U4.
+func (o *Observer) executionActor(ctx context.Context, j w.Job, l w.Lease, t LeaseTruth) bool {
+	if j.ExecutionID == nil || !sameID(j.ExecutionID, t.ExecutionID) || j.ResourceID != *j.ExecutionID || j.DeploymentID == nil ||
+		!sameID(j.DeploymentID, t.ExecutionDeploymentID) || l.ExecutionAttemptID == nil || !sameID(l.ExecutionAttemptID, t.LeaseAttemptID) ||
+		!sameID(l.ExecutionAttemptID, t.JobAttemptID) || t.ExecutionState == nil || !running(*t.ExecutionState) || t.ExecutionCancelled ||
+		!t.FunctionEnabled || t.FunctionState != "enabled" || t.ActorType == nil || *t.ActorType != j.ActorType || !sameID(j.ActorKeyID, t.ActorKeyID) ||
+		(j.SubjectID == nil) != (t.SubjectID == nil) || j.SubjectID != nil && *j.SubjectID != *t.SubjectID {
 		return false
 	}
 	switch j.ActorType {
 	case "owner":
-		if j.ActorKeyID != nil || j.SubjectID != nil {
-			return false
-		}
+		return j.ActorKeyID == nil && j.SubjectID == nil
 	case "application":
-		if j.ActorKeyID == nil || o.Manifest.ApplicationKeys[*j.ActorKeyID] != project {
+		if j.ActorKeyID == nil || o.Manifest.ApplicationKeys[*j.ActorKeyID] != j.ProjectID {
 			return false
 		}
-		if ok, e := o.Facts.ApplicationKeyActive(ctx, project, *j.ActorKeyID); e != nil || !ok {
-			return false
-		}
-	default:
-		return false // triggers and anything else: refused
+		active, e := o.Facts.ApplicationKeyActive(ctx, j.ProjectID, *j.ActorKeyID)
+		return e == nil && active
 	}
-	if ok, e := o.Facts.FunctionLive(ctx, project, env, j.FunctionID); e != nil || !ok {
-		return false
-	}
-	t, e := o.Facts.ActiveExecution(ctx, project, env, j.FunctionID, *j.DeploymentID)
-	return e == nil && t.PolicyEpoch == j.PolicyEpoch && t.ConfigurationID == *j.ConfigurationID && t.RuntimeID == j.RuntimeID &&
-		(j.VersionID == nil || t.VersionID == *j.VersionID) && (j.ArtifactID == nil || t.ArtifactID == *j.ArtifactID)
-}
-
-// buildLease: a build job of an owner project (no actor fields: builds are
-// owner-started through the management API), its lease matching it, no
-// execution attempt. FunctionLive is not required: a draft function builds
-// before its first activation.
-func buildLease(s workerlogs.Scope, project uuid.UUID, env string) bool {
-	j, l := s.Job, s.Lease
-	return j.Kind == "build" && j.ProjectID == project && j.Environment == env && j.BuildID != nil && j.SourceID != nil &&
-		j.ResourceID == *j.BuildID && j.ExecutionID == nil && j.ActorType == "" && j.ActorKeyID == nil && j.SubjectID == nil &&
-		l.LeaseToken == "" && l.JobID == j.ID && l.Kind == j.Kind && l.ProjectID == j.ProjectID && l.Environment == j.Environment &&
-		l.FunctionID == j.FunctionID && l.ResourceID == j.ResourceID && l.ExecutionAttemptID == nil
+	return false // triggers and anything else
 }

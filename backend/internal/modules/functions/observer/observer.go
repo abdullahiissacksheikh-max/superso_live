@@ -277,7 +277,7 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 	case "invocation":
 		result, err = o.invocation(ctx, f.Binding, expires)
 	case "capture", "secrets":
-		result, err = o.leaseIdentity(ctx, f.Binding, f.Purpose)
+		result, err = o.leaseScope(ctx, f.Subject, f.Binding, f.Purpose)
 	default:
 		err = ErrRefused // fail closed: no verifier, no record
 	}

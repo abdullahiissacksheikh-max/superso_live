@@ -18,16 +18,19 @@ type hidden struct {
 	preps  []w.PreparationExpiry
 	acts   []Activation
 	auths  []execution.DeploymentAuthority
-	scopes []workerlogs.Scope
-	builds []workerlogs.Scope
+	leases map[uuid.UUID]LeaseTruth
 	err    error
 }
 
-func (h *hidden) BuildScopes(_ context.Context, _ uuid.UUID, env string) ([]workerlogs.Scope, error) {
-	if env != "development" {
-		return nil, nil
+func (h *hidden) LeaseFacts(_ context.Context, _, lease uuid.UUID) (LeaseTruth, error) {
+	t, ok := h.leases[lease]
+	if h.err != nil {
+		return LeaseTruth{}, h.err
 	}
-	return h.builds, h.err
+	if !ok {
+		return LeaseTruth{}, errors.New("no rows")
+	}
+	return t, nil
 }
 
 func (h *hidden) ExpiredPreparations(context.Context, []uuid.UUID) ([]w.PreparationExpiry, error) {
@@ -44,12 +47,6 @@ func (h *hidden) InvocationAuthorities(_ context.Context, _ uuid.UUID, env strin
 		return nil, nil
 	}
 	return h.auths, h.err
-}
-func (h *hidden) ExecutionScopes(_ context.Context, _ uuid.UUID, env string) ([]workerlogs.Scope, error) {
-	if env != "development" {
-		return nil, nil
-	}
-	return h.scopes, h.err
 }
 
 type hiddenFixture struct {
@@ -91,8 +88,38 @@ func (x *hiddenFixture) scope(actor string, key *uuid.UUID) workerlogs.Scope {
 	v, a := x.truth.VersionID, x.truth.ArtifactID
 	j := w.Job{ID: uuid.New(), ProjectID: x.project, FunctionID: x.fn, ResourceID: exec, RuntimeID: x.truth.RuntimeID, Environment: "development", Kind: "execution",
 		PolicyEpoch: x.truth.PolicyEpoch, ActorType: actor, ActorKeyID: key, ExecutionID: &exec, DeploymentID: &dep, ConfigurationID: &cfg, VersionID: &v, ArtifactID: &a}
-	l := w.Lease{JobID: j.ID, LeaseID: uuid.New(), Kind: "execution", ProjectID: x.project, Environment: "development", FunctionID: x.fn, ResourceID: exec, Generation: 1, ExecutionAttemptID: &attempt}
+	j.DeadlineAt = x.now.Add(time.Minute).UTC()
+	l := w.Lease{JobID: j.ID, LeaseID: uuid.New(), Kind: "execution", ProjectID: x.project, Environment: "development", FunctionID: x.fn, ResourceID: exec, Generation: 1, ExecutionAttemptID: &attempt, DeadlineAt: j.DeadlineAt}
 	return workerlogs.Scope{Job: j, Lease: l}
+}
+
+// real is a projected offer: the subject itself plus its digest.
+func (x *hiddenFixture) real(purpose string, s workerlogs.Scope) Offer {
+	raw := mustJSON(s)
+	return Offer{Deployment: x.o.Manifest.Deployment.String(), Purpose: purpose, Binding: hiddenDigest(s), Subject: raw}
+}
+
+// truthOf is the DB truth that agrees with s (a current lease).
+func truthOf(s workerlogs.Scope) LeaseTruth {
+	j, l := s.Job, s.Lease
+	lid := l.LeaseID
+	t := LeaseTruth{ProjectID: j.ProjectID, FunctionID: j.FunctionID, ResourceID: j.ResourceID, LeaseJobID: j.ID, Environment: j.Environment, Kind: j.Kind,
+		JobState: "running", LeaseKind: l.Kind, LeaseState: "running", JobLeaseID: &lid, JobGeneration: l.Generation, LeaseGeneration: l.Generation,
+		PolicyEpoch: j.PolicyEpoch, DeadlineAt: j.DeadlineAt, Current: true, FunctionState: "enabled", FunctionEnabled: true, LeaseAttemptID: l.ExecutionAttemptID, JobAttemptID: l.ExecutionAttemptID}
+	if j.Kind == "build" {
+		t.BuildID, t.FunctionState, t.FunctionEnabled = j.BuildID, "draft", false
+		return t
+	}
+	actor, state := j.ActorType, "running"
+	t.ExecutionID, t.ExecutionDeploymentID, t.ActorType, t.ActorKeyID, t.SubjectID, t.ExecutionState = j.ExecutionID, j.DeploymentID, &actor, j.ActorKeyID, j.SubjectID, &state
+	return t
+}
+
+func (x *hiddenFixture) known(s workerlogs.Scope) {
+	if x.h.leases == nil {
+		x.h.leases = map[uuid.UUID]LeaseTruth{}
+	}
+	x.h.leases[s.Lease.LeaseID] = truthOf(s)
 }
 
 func (x *hiddenFixture) decide(t *testing.T, o Offer) (json.RawMessage, error) {
@@ -301,79 +328,149 @@ func TestInvocation(t *testing.T) {
 }
 
 func TestCaptureAndSecrets(t *testing.T) {
+	key := uuid.New()
 	for _, purpose := range []string{"capture", "secrets"} {
 		x := newHidden(t, "policy")
 		s := x.scope("owner", nil)
-		x.h.scopes = []workerlogs.Scope{x.scope("owner", nil), s}
-		r, e := x.decide(t, x.offer(purpose, s))
+		x.known(s)
+		r, e := x.decide(t, x.real(purpose, s))
 		var id string
 		if e != nil || json.Unmarshal(r, &id) != nil || !hex64.MatchString(id) {
 			t.Fatalf("%s accept: %s %v", purpose, r, e)
 		}
-		if r2, _ := x.decide(t, x.offer(purpose, s)); string(r2) != string(r) {
+		if r2, _ := x.decide(t, x.real(purpose, s)); string(r2) != string(r) {
 			t.Fatalf("%s identity not stable", purpose)
 		}
 		other := map[string]string{"capture": "secrets", "secrets": "capture"}[purpose]
-		if r3, _ := x.decide(t, x.offer(other, s)); string(r3) == string(r) {
+		if r3, _ := x.decide(t, x.real(other, s)); string(r3) == string(r) {
 			t.Fatalf("%s identity shared across purposes", purpose)
 		}
-		key := uuid.New()
-		for name, mk := range map[string]func(x *hiddenFixture) workerlogs.Scope{
-			"trigger actor": func(x *hiddenFixture) workerlogs.Scope { return x.scope("trigger", nil) },
-			"owner with key": func(x *hiddenFixture) workerlogs.Scope {
-				return x.scope("owner", &key)
-			},
-			"unpinned key": func(x *hiddenFixture) workerlogs.Scope { return x.scope("application", &key) },
-			"inactive key": func(x *hiddenFixture) workerlogs.Scope {
-				x.o.Manifest.ApplicationKeys = map[uuid.UUID]uuid.UUID{key: x.project}
-				return x.scope("application", &key)
-			},
-			"lease token present": func(x *hiddenFixture) workerlogs.Scope {
-				v := x.scope("owner", nil)
-				v.Lease.LeaseToken = "t"
-				return v
-			},
-			"lease of another job": func(x *hiddenFixture) workerlogs.Scope {
-				v := x.scope("owner", nil)
-				v.Lease.JobID = uuid.New()
-				return v
-			},
-			"wrong stage": func(x *hiddenFixture) workerlogs.Scope {
-				v := x.scope("owner", nil)
-				v.Job.Environment, v.Lease.Environment = "production", "production"
-				return v
-			},
-			"wrong owner in db": func(x *hiddenFixture) workerlogs.Scope { x.f.owner = uuid.New(); return x.scope("owner", nil) },
-			"epoch disagrees": func(x *hiddenFixture) workerlogs.Scope {
-				x.f.exec.PolicyEpoch++
-				return x.scope("owner", nil)
-			},
-			"build job": func(x *hiddenFixture) workerlogs.Scope {
-				v := x.scope("owner", nil)
-				v.Job.Kind, v.Lease.Kind = "build", "build"
-				return v
-			},
-			"db error": func(x *hiddenFixture) workerlogs.Scope { x.h.err = errors.New("db"); return x.scope("owner", nil) },
-		} {
-			y := newHidden(t, "policy")
-			y.project, y.fn, y.truth, y.f.exec = x.project, x.fn, x.truth, x.truth
-			y.o.Manifest.Projects, y.o.Manifest.OwnerID, y.f.owner = x.o.Manifest.Projects, x.o.Manifest.OwnerID, x.f.owner
-			v := mk(y)
-			y.h.scopes = []workerlogs.Scope{v}
-			if y.h.err != nil {
-				y.h.scopes = nil
-			}
-			refused(t, purpose+": "+name, y, y.offer(purpose, v))
-		}
 		y := newHidden(t, "policy")
-		y.project, y.fn, y.truth, y.f.exec = x.project, x.fn, x.truth, x.truth
-		y.o.Manifest.Projects, y.o.Manifest.OwnerID, y.f.owner = x.o.Manifest.Projects, x.o.Manifest.OwnerID, x.f.owner
-		v := y.scope("application", &key)
-		y.h.scopes = []workerlogs.Scope{v}
+		app := y.scope("application", &key)
+		y.known(app)
 		y.o.Manifest.ApplicationKeys = map[uuid.UUID]uuid.UUID{key: y.project}
 		y.f.keyActive = true
-		if _, e := y.decide(t, y.offer(purpose, v)); e != nil {
+		if _, e := y.decide(t, y.real(purpose, app)); e != nil {
 			t.Fatalf("%s pinned active key: %v", purpose, e)
+		}
+		cases := map[string]func(x *hiddenFixture) Offer{
+			"subject does not match binding": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				o := x.real(purpose, s)
+				o.Binding = hiddenDigest(x.scope("owner", nil))
+				return o
+			},
+			"unknown field": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				var m map[string]any
+				json.Unmarshal(mustJSON(s), &m)
+				m["Extra"] = 1
+				raw := mustJSON(m)
+				return Offer{Deployment: x.o.Manifest.Deployment.String(), Purpose: purpose, Binding: hiddenDigest(json.RawMessage(raw)), Subject: raw}
+			},
+			"no subject (digest-only no longer accepted)": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				o := x.real(purpose, s)
+				o.Subject = nil
+				return o
+			},
+			"non-pinned project": func(x *hiddenFixture) Offer {
+				x.project = uuid.New()
+				s := x.scope("owner", nil)
+				x.known(s)
+				return x.real(purpose, s)
+			},
+			"project owned by someone else": func(x *hiddenFixture) Offer {
+				x.f.owner = uuid.New()
+				s := x.scope("owner", nil)
+				x.known(s)
+				return x.real(purpose, s)
+			},
+			"stale lease generation": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				t := x.h.leases[s.Lease.LeaseID]
+				t.JobGeneration, t.LeaseGeneration = 2, 2
+				x.h.leases[s.Lease.LeaseID] = t
+				return x.real(purpose, s)
+			},
+			"expired lease (DB time)": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				t := x.h.leases[s.Lease.LeaseID]
+				t.Current = false
+				x.h.leases[s.Lease.LeaseID] = t
+				return x.real(purpose, s)
+			},
+			"job now points to another lease": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				t := x.h.leases[s.Lease.LeaseID]
+				other := uuid.New()
+				t.JobLeaseID = &other
+				x.h.leases[s.Lease.LeaseID] = t
+				return x.real(purpose, s)
+			},
+			"trigger actor": func(x *hiddenFixture) Offer {
+				s := x.scope("trigger", nil)
+				x.known(s)
+				return x.real(purpose, s)
+			},
+			"actor differs from the execution row": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				t := x.h.leases[s.Lease.LeaseID]
+				trig := "trigger"
+				t.ActorType = &trig
+				x.h.leases[s.Lease.LeaseID] = t
+				return x.real(purpose, s)
+			},
+			"unpinned key": func(x *hiddenFixture) Offer {
+				s := x.scope("application", &key)
+				x.known(s)
+				x.f.keyActive = true
+				return x.real(purpose, s)
+			},
+			"inactive key": func(x *hiddenFixture) Offer {
+				s := x.scope("application", &key)
+				x.known(s)
+				x.o.Manifest.ApplicationKeys = map[uuid.UUID]uuid.UUID{key: x.project}
+				return x.real(purpose, s)
+			},
+			"wrong stage": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				s.Job.Environment, s.Lease.Environment = "production", "production"
+				x.known(s)
+				return x.real(purpose, s)
+			},
+			"lease token present": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				s.Lease.LeaseToken = "t"
+				x.known(s)
+				return x.real(purpose, s)
+			},
+			"cancelled execution": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				t := x.h.leases[s.Lease.LeaseID]
+				t.ExecutionCancelled = true
+				x.h.leases[s.Lease.LeaseID] = t
+				return x.real(purpose, s)
+			},
+			"missing lease row": func(x *hiddenFixture) Offer { return x.real(purpose, x.scope("owner", nil)) },
+			"db error": func(x *hiddenFixture) Offer {
+				s := x.scope("owner", nil)
+				x.known(s)
+				x.h.err = errors.New("db")
+				return x.real(purpose, s)
+			},
+		}
+		for name, mk := range cases {
+			z := newHidden(t, "policy")
+			refused(t, purpose+": "+name, z, mk(z))
 		}
 	}
 }
@@ -390,45 +487,76 @@ func TestProjectedPurposesStillNeedSubject(t *testing.T) {
 
 func (x *hiddenFixture) buildScope() workerlogs.Scope {
 	build, source := uuid.New(), uuid.New()
-	j := w.Job{ID: uuid.New(), ProjectID: x.project, FunctionID: x.fn, ResourceID: build, RuntimeID: x.truth.RuntimeID, Environment: "development", Kind: "build", BuildID: &build, SourceID: &source}
-	l := w.Lease{JobID: j.ID, LeaseID: uuid.New(), Kind: "build", ProjectID: x.project, Environment: "development", FunctionID: x.fn, ResourceID: build, Generation: 1, SourceID: &source}
+	j := w.Job{ID: uuid.New(), ProjectID: x.project, FunctionID: x.fn, ResourceID: build, RuntimeID: x.truth.RuntimeID, Environment: "development", Kind: "build", BuildID: &build, SourceID: &source, DeadlineAt: x.now.Add(time.Minute).UTC()}
+	l := w.Lease{JobID: j.ID, LeaseID: uuid.New(), Kind: "build", ProjectID: x.project, Environment: "development", FunctionID: x.fn, ResourceID: build, Generation: 1, SourceID: &source, DeadlineAt: j.DeadlineAt}
 	return workerlogs.Scope{Job: j, Lease: l}
 }
 
 // D1: build log capture is accepted for owner projects (draft functions
-// included), secrets stay execution-only, other projects are refused.
+// included); secrets stay execution-only; other projects are refused.
 func TestBuildCapture(t *testing.T) {
 	x := newHidden(t, "policy")
-	x.f.live = false // a draft function builds before its first activation
 	s := x.buildScope()
-	x.h.builds = []workerlogs.Scope{s}
-	r, e := x.decide(t, x.offer("capture", s))
+	x.known(s)
+	r, e := x.decide(t, x.real("capture", s))
 	var id string
 	if e != nil || json.Unmarshal(r, &id) != nil || !hex64.MatchString(id) {
 		t.Fatalf("build capture: %s %v", r, e)
 	}
-	refused(t, "build secrets", x, x.offer("secrets", s))
-	y := newHidden(t, "policy")
-	other := y.buildScope()
-	other.Job.ProjectID, other.Lease.ProjectID = uuid.New(), other.Job.ProjectID
-	y.h.builds = []workerlogs.Scope{other}
-	refused(t, "build of a non-pinned project", y, y.offer("capture", other))
-	z := newHidden(t, "policy")
-	z.f.owner = uuid.New()
-	b := z.buildScope()
-	z.h.builds = []workerlogs.Scope{b}
-	refused(t, "build of a project owned by someone else", z, z.offer("capture", b))
-	for name, mut := range map[string]func(*workerlogs.Scope){
-		"lease of another job": func(s *workerlogs.Scope) { s.Lease.JobID = uuid.New() },
-		"token present":        func(s *workerlogs.Scope) { s.Lease.LeaseToken = "t" },
-		"actor key":            func(s *workerlogs.Scope) { k := uuid.New(); s.Job.ActorKeyID = &k },
-		"execution attempt":    func(s *workerlogs.Scope) { a := uuid.New(); s.Lease.ExecutionAttemptID = &a },
+	refused(t, "build secrets", x, x.real("secrets", s))
+	for name, mk := range map[string]func(x *hiddenFixture) workerlogs.Scope{
+		"non-pinned project": func(x *hiddenFixture) workerlogs.Scope {
+			x.project = uuid.New()
+			s := x.buildScope()
+			x.known(s)
+			return s
+		},
+		"project owned by someone else": func(x *hiddenFixture) workerlogs.Scope {
+			x.f.owner = uuid.New()
+			s := x.buildScope()
+			x.known(s)
+			return s
+		},
+		"stale generation": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			x.known(s)
+			t := x.h.leases[s.Lease.LeaseID]
+			t.LeaseGeneration = 5
+			x.h.leases[s.Lease.LeaseID] = t
+			return s
+		},
+		"expired lease": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			x.known(s)
+			t := x.h.leases[s.Lease.LeaseID]
+			t.Current = false
+			x.h.leases[s.Lease.LeaseID] = t
+			return s
+		},
+		"deleted function": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			x.known(s)
+			t := x.h.leases[s.Lease.LeaseID]
+			t.FunctionState = "deleting"
+			x.h.leases[s.Lease.LeaseID] = t
+			return s
+		},
+		"actor key on a build": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			k := uuid.New()
+			s.Job.ActorKeyID = &k
+			x.known(s)
+			return s
+		},
+		"wrong stage": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			s.Job.Environment, s.Lease.Environment = "production", "production"
+			x.known(s)
+			return s
+		},
 	} {
-		v := newHidden(t, "policy")
-		bs := v.buildScope()
-		mut(&bs)
-		v.h.builds = []workerlogs.Scope{bs}
-		refused(t, name, v, v.offer("capture", bs))
+		z := newHidden(t, "policy")
+		refused(t, "build: "+name, z, z.real("capture", mk(z)))
 	}
 }
 

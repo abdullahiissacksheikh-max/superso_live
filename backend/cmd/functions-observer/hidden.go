@@ -11,7 +11,6 @@ import (
 	"superso.io/core/internal/modules/functions/management"
 	"superso.io/core/internal/modules/functions/observer"
 	w "superso.io/core/internal/modules/functions/workerengine"
-	"superso.io/core/internal/modules/functions/workerlogs"
 )
 
 // HiddenFacts: rebuild digest-only subjects through the read-only role.
@@ -153,9 +152,8 @@ func (f facts) deploymentFor(ctx context.Context, project uuid.UUID, environment
 			return a, errSkip
 		}
 	}
-	// No ORDER BY, exactly as the API: row order is the server's. If it ever
-	// differs between the two reads, the digests differ and the verifier refuses.
-	rows, err := f.db.QueryContext(ctx, `SELECT ref.name,ref.secret_id,ref.version_id,NOT s.revoked AND s.deleted_at IS NULL AND NOT v.revoked AND v.purged_at IS NULL FROM functions_secret_refs ref JOIN functions_secrets s ON s.id=ref.secret_id JOIN functions_secret_versions v ON v.id=ref.version_id WHERE ref.configuration_id=$1`, a.ConfigurationID)
+	// The same deterministic order as the API (byte order, as Go sorts).
+	rows, err := f.db.QueryContext(ctx, `SELECT ref.name,ref.secret_id,ref.version_id,NOT s.revoked AND s.deleted_at IS NULL AND NOT v.revoked AND v.purged_at IS NULL FROM functions_secret_refs ref JOIN functions_secrets s ON s.id=ref.secret_id JOIN functions_secret_versions v ON v.id=ref.version_id WHERE ref.configuration_id=$1 ORDER BY ref.name COLLATE "C"`, a.ConfigurationID)
 	if err != nil {
 		return a, err
 	}
@@ -178,7 +176,7 @@ func (f facts) deploymentFor(ctx context.Context, project uuid.UUID, environment
 	if err = rows.Err(); err != nil {
 		return a, err
 	}
-	grants, err := f.db.QueryContext(ctx, `SELECT service,actions,resources,mode,limits FROM functions_grants WHERE configuration_id=$1`, a.ConfigurationID)
+	grants, err := f.db.QueryContext(ctx, `SELECT service,actions,resources,mode,limits FROM functions_grants WHERE configuration_id=$1 ORDER BY service COLLATE "C"`, a.ConfigurationID)
 	if err != nil {
 		return a, err
 	}
@@ -203,18 +201,23 @@ func (f facts) deploymentFor(ctx context.Context, project uuid.UUID, environment
 	return a, grants.Err()
 }
 
-// ExecutionScopes and BuildScopes cannot be rebuilt exactly, so they refuse.
-// The API hashes the Job and Lease DECRYPTED from the sealed claim reply
-// (workerengine resolveTx → WithLogAuthority / workersecrets), not DB rows:
-//   - Lease.ExpiresAt and Lease.DeadlineAt are Go times marshalled in the API
-//     process's local zone at claim (claim.go: clock.Add(15s)); the stored
-//     claim_reply_expires_at has the instant but not that zone representation;
-//   - Job.WorkerCapabilities is the claim-time worker row, and Runtime,
-//     ReadinessProfile and the re-hydrated BuildProfile would need the claim
-//     flow (and build-policy keys) repeated exactly.
-func (f facts) ExecutionScopes(context.Context, uuid.UUID, string) ([]workerlogs.Scope, error) {
-	return nil, observer.ErrRefused
-}
-func (f facts) BuildScopes(context.Context, uuid.UUID, string) ([]workerlogs.Scope, error) {
-	return nil, observer.ErrRefused
+// LeaseFacts: one job, the named lease of it, its function and (executions)
+// its execution row, lock-free. Current is decided by DB time, as the API's
+// own lease checks do. Missing rows → sql.ErrNoRows → refused.
+func (f facts) LeaseFacts(ctx context.Context, job, lease uuid.UUID) (observer.LeaseTruth, error) {
+	var t observer.LeaseTruth
+	e := f.db.QueryRowContext(ctx, `SELECT j.project_id,j.environment,j.kind,j.function_id,coalesce(j.build_id,j.deployment_id,j.execution_id),j.build_id,j.execution_id,j.state,j.lease_id,j.generation,j.attempt_id,j.deadline_at,
+ l.job_id,l.kind,l.state,l.generation,l.execution_attempt_id,
+ coalesce(l.lease_expires_at>clock_timestamp() AND j.lease_expires_at>clock_timestamp() AND j.deadline_at>clock_timestamp(),false),
+ fn.policy_epoch,fn.state,fn.enabled,
+ e.actor_type,e.actor_key_id,e.subject_id,e.deployment_id,e.state,coalesce(e.cancel_requested_at IS NOT NULL,false)
+ FROM functions_jobs j
+ JOIN functions_job_leases l ON l.id=$2 AND l.job_id=j.id AND l.project_id=j.project_id AND l.environment=j.environment
+ JOIN functions_functions fn ON fn.id=j.function_id AND fn.project_id=j.project_id AND fn.environment=j.environment
+ LEFT JOIN functions_executions e ON e.id=j.execution_id
+ WHERE j.id=$1`, job, lease).Scan(&t.ProjectID, &t.Environment, &t.Kind, &t.FunctionID, &t.ResourceID, &t.BuildID, &t.ExecutionID, &t.JobState, &t.JobLeaseID, &t.JobGeneration, &t.JobAttemptID, &t.DeadlineAt,
+		&t.LeaseJobID, &t.LeaseKind, &t.LeaseState, &t.LeaseGeneration, &t.LeaseAttemptID, &t.Current,
+		&t.PolicyEpoch, &t.FunctionState, &t.FunctionEnabled,
+		&t.ActorType, &t.ActorKeyID, &t.SubjectID, &t.ExecutionDeploymentID, &t.ExecutionState, &t.ExecutionCancelled)
+	return t, e
 }

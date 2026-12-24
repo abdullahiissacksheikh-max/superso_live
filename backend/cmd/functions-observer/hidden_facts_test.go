@@ -32,6 +32,7 @@ import (
 	"superso.io/core/internal/modules/functions/persistence"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 	w "superso.io/core/internal/modules/functions/workerengine"
+	"superso.io/core/internal/modules/functions/workerlogs"
 	projectmigrations "superso.io/core/internal/modules/project/migrations"
 )
 
@@ -256,10 +257,18 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 	version := id(`INSERT INTO functions_versions(project_id,environment,function_id,build_id,runtime_id,object_id,number,manifest) VALUES($1,'development',$2,$3,$4,$5,1,'{"entry":"handler.main"}') RETURNING id`, pid, fn, build, rt, artifact)
 	cfg := id(`INSERT INTO functions_configurations(project_id,environment,function_id,revision,environment_variables,limits,invocation_policy,retry_policy,content_hash)
  VALUES($1,'development',$2,1,'{"GREETING":"hello","ZONE":"x"}','{"memory_mib":256,"cpu_millis":500,"deadline_seconds":30,"tmp_mib":64}','{"mode":"authenticated","allowed_key_ids":[],"max_per_minute":10}','{"mode":"none","max_attempts":1,"side_effects":"none"}',repeat('3',64)) RETURNING id`, pid, fn)
-	secret := id(`INSERT INTO functions_secrets(project_id,environment,name) VALUES($1,'development','TOKEN') RETURNING id`, pid)
-	sv := id(`INSERT INTO functions_secret_versions(project_id,environment,secret_id,number,ciphertext,wrapped_key,key_id,nonce) VALUES($1,'development',$2,1,'synthetic-ciphertext','synthetic-wrapped-key','fixture','synthetic-nonce') RETURNING id`, pid, secret)
-	exec(`INSERT INTO functions_secret_refs(project_id,environment,configuration_id,secret_id,version_id,name) VALUES($1,'development',$2,$3,$4,'TOKEN')`, pid, cfg, secret, sv)
-	exec(`INSERT INTO functions_grants(project_id,environment,configuration_id,service,actions,resources,mode,limits) VALUES($1,'development',$2,'database','["database.document.get"]','["database/collections/items/documents/id"]','caller','{"max_calls":5,"max_bytes":1024}')`, pid, cfg)
+	for _, name := range []string{"ZETA", "ALPHA", "MID_X"} { // inserted NOT in sorted order
+		secret := id(`INSERT INTO functions_secrets(project_id,environment,name) VALUES($1,'development',$2) RETURNING id`, pid, name)
+		sv := id(`INSERT INTO functions_secret_versions(project_id,environment,secret_id,number,ciphertext,wrapped_key,key_id,nonce) VALUES($1,'development',$2,1,'synthetic-ciphertext','synthetic-wrapped-key','fixture','synthetic-nonce') RETURNING id`, pid, secret)
+		exec(`INSERT INTO functions_secret_refs(project_id,environment,configuration_id,secret_id,version_id,name) VALUES($1,'development',$2,$3,$4,$5)`, pid, cfg, secret, sv, name)
+	}
+	for _, g := range [][4]string{ // inserted NOT in sorted order
+		{"storage", `["storage.file.metadata"]`, `["storage/files/` + uuid.NewString() + `"]`, "service"},
+		{"realtime", `["realtime.channel.publish"]`, `["realtime/channels/function-events"]`, "service"},
+		{"database", `["database.document.get"]`, `["database/collections/items/documents/id"]`, "caller"},
+	} {
+		exec(`INSERT INTO functions_grants(project_id,environment,configuration_id,service,actions,resources,mode,limits) VALUES($1,'development',$2,$3,$4,$5,$6,'{"max_calls":5,"max_bytes":1024}')`, pid, cfg, g[0], g[1], g[2], g[3])
+	}
 	newDeployment := func() uuid.UUID {
 		return id(`INSERT INTO functions_deployments(project_id,environment,function_id,version_id,configuration_id,state,expected_generation) VALUES($1,'development',$2,$3,$4,'ready',0) RETURNING id`, pid, fn, version, cfg)
 	}
@@ -294,13 +303,19 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 		}
 	})
 
+	var active uuid.UUID
 	t.Run("invocation", func(t *testing.T) {
-		active := newDeployment()
+		active = newDeployment()
 		exec(`UPDATE functions_deployments SET state='active',activation_generation=1 WHERE id=$1`, active)
 		exec(`UPDATE functions_functions SET active_deployment_id=$2,enabled=true,state='enabled',generation=1,policy_epoch=1 WHERE id=$1`, fn, active)
 		cands, e := pol.InvocationAuthorities(ctx, pid, "development")
 		if e != nil || len(cands) != 1 {
 			t.Fatalf("invocation candidates: %v n=%d", e, len(cands))
+		}
+		c := cands[0].Configuration
+		if len(c.Secrets) != 3 || c.Secrets[0].Name != "ALPHA" || c.Secrets[1].Name != "MID_X" || c.Secrets[2].Name != "ZETA" ||
+			len(c.Grants) != 3 || c.Grants[0].Service != "database" || c.Grants[1].Service != "realtime" || c.Grants[2].Service != "storage" {
+			t.Fatalf("secret references or grants not in byte order: %+v", c)
 		}
 		// triggerDeployment (the API's exported path to deploymentFor) checks content_hash.
 		body, _ := json.Marshal(cands[0].Configuration)
@@ -338,12 +353,90 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 		}
 	})
 
-	t.Run("capture and secrets refuse", func(t *testing.T) {
-		if _, e := pol.ExecutionScopes(ctx, pid, "development"); e == nil {
-			t.Fatal("execution scopes must refuse")
+	t.Run("capture and secrets", func(t *testing.T) {
+		if active == uuid.Nil {
+			t.Fatal("invocation subtest did not run")
 		}
-		if _, e := pol.BuildScopes(ctx, pid, "development"); e == nil {
-			t.Fatal("build scopes must refuse")
+		var deadline time.Time
+		if e := raw.QueryRowContext(ctx, `SELECT date_trunc('milliseconds',clock_timestamp())+interval '1 minute'`).Scan(&deadline); e != nil {
+			t.Fatal(e)
+		}
+		worker := id(`INSERT INTO functions_workers(pool,certificate_fingerprint,capabilities) VALUES('execution',repeat('7',64),'[]') RETURNING id`)
+		execID := id(`INSERT INTO functions_executions(project_id,environment,function_id,deployment_id,actor_type,state,deadline_at) VALUES($1,'development',$2,$3,'owner','leased',$4) RETURNING id`, pid, fn, active, deadline)
+		attempt := id(`INSERT INTO functions_attempts(project_id,environment,execution_id,number,worker_id,lease_generation,state) VALUES($1,'development',$2,1,$3,1,'leased') RETURNING id`, pid, execID, worker)
+		job := id(`INSERT INTO functions_jobs(project_id,environment,kind,function_id,execution_id,attempt_id,worker_id,state,generation,available_at,deadline_at) VALUES($1,'development','execution',$2,$3,$4,$5,'leased',1,clock_timestamp(),$6) RETURNING id`, pid, fn, execID, attempt, worker, deadline)
+		lease := id(`INSERT INTO functions_job_leases(project_id,environment,job_id,worker_id,generation,kind,execution_id,execution_attempt_id,claim_request_id,lease_token_hash,lease_expires_at,leased_at,state) VALUES($1,'development',$2,$3,1,'execution',$4,$5,uuid_generate_v4(),repeat('2',64),clock_timestamp()+interval '15 seconds',clock_timestamp(),'leased') RETURNING id`, pid, job, worker, execID, attempt)
+		exec(`UPDATE functions_jobs SET lease_id=$2,lease_expires_at=clock_timestamp()+interval '15 seconds' WHERE id=$1`, job, lease)
+		// The subject exactly as the authority now spools it (LeaseToken blanked),
+		// from the rows above.
+		var epoch int64
+		if e := raw.QueryRowContext(ctx, `SELECT policy_epoch FROM functions_functions WHERE id=$1`, fn).Scan(&epoch); e != nil {
+			t.Fatal(e)
+		}
+		s := workerlogs.Scope{
+			Job: w.Job{ID: job, ProjectID: pid, FunctionID: fn, ResourceID: execID, RuntimeID: rt, Environment: "development", Kind: "execution", RuntimeKey: "python-v1",
+				PolicyEpoch: epoch, DeadlineAt: deadline, ActorType: "owner", ExecutionID: &execID, DeploymentID: &active, ConfigurationID: &cfg, VersionID: &version, ArtifactID: &artifact, BuildID: &build, SourceID: &src,
+				WorkerCapabilities: json.RawMessage(`[]`)},
+			Lease: w.Lease{JobID: job, LeaseID: lease, Kind: "execution", ProjectID: pid, Environment: "development", FunctionID: fn, ResourceID: execID, Generation: 1, DeadlineAt: deadline, ExecutionAttemptID: &attempt},
+		}
+		o := newObserver("policy", pol)
+		offer := func(purpose string, s workerlogs.Scope) observer.Offer {
+			raw, _ := json.Marshal(s)
+			return observer.Offer{Deployment: dep.String(), Purpose: purpose, Binding: sum(s), Subject: raw}
+		}
+		for _, purpose := range []string{"capture", "secrets"} {
+			if _, e := o.Decide(ctx, offer(purpose, s)); e != nil {
+				t.Fatalf("%s with a real subject refused: %v", purpose, e)
+			}
+		}
+		stale := s
+		stale.Lease.Generation = 2
+		trigger := s
+		trigger.Job.ActorType = "trigger"
+		stage := s
+		stage.Job.Environment, stage.Lease.Environment = "production", "production"
+		mismatch := offer("capture", s)
+		mismatch.Binding = sum(stale)
+		for name, of := range map[string]observer.Offer{"stale lease generation": offer("capture", stale), "trigger actor": offer("secrets", trigger),
+			"wrong stage": offer("capture", stage), "subject does not match binding": mismatch} {
+			if _, e := o.Decide(ctx, of); !errors.Is(e, observer.ErrRefused) {
+				t.Fatalf("%s signed", name)
+			}
+		}
+		other := newObserver("policy", pol)
+		other.Manifest.Projects = []uuid.UUID{uuid.New()}
+		if _, e := other.Decide(ctx, offer("capture", s)); !errors.Is(e, observer.ErrRefused) {
+			t.Fatal("non-pinned project signed")
+		}
+		// Expired by DB time: the job's lease expiry in the past (Current needs both).
+		exec(`UPDATE functions_jobs SET lease_expires_at=clock_timestamp()-interval '1 second' WHERE id=$1`, job)
+		if _, e := o.Decide(ctx, offer("secrets", s)); !errors.Is(e, observer.ErrRefused) {
+			t.Fatal("expired lease signed")
+		}
+
+		// Build capture (draft function, leased build job).
+		bfn := draft("build-capture")
+		bso := id(`INSERT INTO functions_objects(project_id,environment,kind,storage_key,sha256,size_bytes,state) VALUES($1,'development','source','obs-bsrc',repeat('5',64),0,'verified') RETURNING id`, pid)
+		bsrc := id(`INSERT INTO functions_sources(project_id,environment,function_id,object_id,manifest,state) VALUES($1,'development',$2,$3,'{}','validated') RETURNING id`, pid, bfn, bso)
+		bbuild := id(`INSERT INTO functions_builds(project_id,environment,function_id,source_id,runtime_id,state,deadline_at) VALUES($1,'development',$2,$3,$4,'leased',$5) RETURNING id`, pid, bfn, bsrc, rt, deadline)
+		bworker := id(`INSERT INTO functions_workers(pool,certificate_fingerprint,capabilities) VALUES('build',repeat('8',64),'[]') RETURNING id`)
+		bjob := id(`INSERT INTO functions_jobs(project_id,environment,kind,function_id,build_id,worker_id,state,generation,available_at,deadline_at) VALUES($1,'development','build',$2,$3,$4,'leased',1,clock_timestamp(),$5) RETURNING id`, pid, bfn, bbuild, bworker, deadline)
+		blease := id(`INSERT INTO functions_job_leases(project_id,environment,job_id,worker_id,generation,kind,claim_request_id,lease_token_hash,lease_expires_at,leased_at,state) VALUES($1,'development',$2,$3,1,'build',uuid_generate_v4(),repeat('3',64),clock_timestamp()+interval '15 seconds',clock_timestamp(),'leased') RETURNING id`, pid, bjob, bworker)
+		exec(`UPDATE functions_jobs SET lease_id=$2,lease_expires_at=clock_timestamp()+interval '15 seconds' WHERE id=$1`, bjob, blease)
+		var bepoch int64
+		raw.QueryRowContext(ctx, `SELECT policy_epoch FROM functions_functions WHERE id=$1`, bfn).Scan(&bepoch)
+		bs := workerlogs.Scope{
+			Job:   w.Job{ID: bjob, ProjectID: pid, FunctionID: bfn, ResourceID: bbuild, RuntimeID: rt, Environment: "development", Kind: "build", RuntimeKey: "python-v1", PolicyEpoch: bepoch, DeadlineAt: deadline, BuildID: &bbuild, SourceID: &bsrc, SourceObjectID: &bso},
+			Lease: w.Lease{JobID: bjob, LeaseID: blease, Kind: "build", ProjectID: pid, Environment: "development", FunctionID: bfn, ResourceID: bbuild, Generation: 1, DeadlineAt: deadline, SourceID: &bsrc},
+		}
+		if _, e := o.Decide(ctx, offer("capture", bs)); e != nil {
+			t.Fatal("build capture with a real subject refused:", e)
+		}
+		if _, e := o.Decide(ctx, offer("secrets", bs)); !errors.Is(e, observer.ErrRefused) {
+			t.Fatal("build secrets signed")
+		}
+		if _, e := pol.LeaseFacts(ctx, uuid.New(), uuid.New()); !errors.Is(e, sql.ErrNoRows) {
+			t.Fatal("missing job/lease must be no rows:", e)
 		}
 	})
 

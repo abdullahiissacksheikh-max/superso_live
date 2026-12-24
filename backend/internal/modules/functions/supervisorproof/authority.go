@@ -79,7 +79,10 @@ type Request struct {
 // projections go to the issuer. Other subjects must remain digest-only.
 func ProjectsSubject(purpose string) bool {
 	switch purpose {
-	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued":
+	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued",
+		// capture/secrets: workerlogs.Scope with LeaseToken blanked; audited 24 Dec:
+		// IDs, digests, signed public policy, actor IDs, no token/key/secret value.
+		"capture", "secrets":
 		return true
 	}
 	return false
