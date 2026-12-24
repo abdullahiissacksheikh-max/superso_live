@@ -58,6 +58,7 @@ Current Programmable Platform — PROG-10 through PROG-22 in-progress, PROG-23 a
 | ENG-048-SF | Storage final acceptance and Functions dashboard/backend readiness (parallel preparation) | approval | [record](tasks/ENG-048-SF.md) |
 | ENG-049 | GitHub integration plan and permanent CI preparation | approval | [record](tasks/ENG-049.md) |
 | ENG-048-FD | Functions dashboard production readiness (workstream C) | approval | [record](tasks/ENG-048-FD.md) |
+| ENG-048-DA | Dashboard dependency advisories (react-router, vite, axios) | approval | [record](tasks/ENG-048-DA.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 
 ## Proposed, not yet tasks
