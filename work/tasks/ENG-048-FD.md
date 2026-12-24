@@ -39,7 +39,7 @@
 
 ## Test evidence (local, 24 December 2026)
 
-- `npm ci`: pass. 4 audit advisories are present in the existing lockfile: vite 8.0.0–8.1.6 (dev server, critical), react-router/react-router-dom 7.11–7.18.3 (high) and one moderate. They were not changed here; see the remaining gaps.
+- `npm ci`: pass. 4 audit advisories are present in the existing lockfile: vite 8.0.0–8.1.6 (dev server, critical), react-router/react-router-dom 7.11–7.18.3 (high) and axios (high, corrected by the independent review). This branch does not change them. They are patched on `prep/dashboard-deps-advisory` (34d073e, built on this branch): react-router 7.18.5, vite 8.1.7, axios 1.22.0.
 - Baseline before the changes: 228/228 Functions plus 39/39 api-client, 0 fail.
 - `npm run test:functions` after the changes: 36 entries, **300 pass, 0 fail, 0 skipped**. That is 228 existing, 9 new error/readiness/permission cases, 24 new axe screens and 39 api-client.
 - Mutation check: disabling the `SERVICE_UNAVAILABLE` mapping and the readiness note makes 4 of the 9 new cases fail.
@@ -53,6 +53,21 @@
 
 - Backend acceptance for production (M2/M4, F2/F3 in ENG-048). Enabling the flag before that only produces the guided 503 or not-enabled states.
 - A real browser pass against a live or staging backend: create → upload → validate → build → version → configure → prepare → activate → invoke → result → logs. This includes keyboard and modal focus, theme, zoom and 320–1440 px.
-- Upgrading the dashboard-wide dependency advisories (vite, react-router). This needs its own task, because it affects every dashboard page.
+- The dashboard-wide dependency advisories (vite, react-router, axios) are fixed on the separate branch `prep/dashboard-deps-advisory` (34d073e). That branch needs its own review and merge.
 - Trigger mutations stay off (`VITE_FUNCTIONS_TRIGGER_MUTATIONS`) until ingress and scheduling are qualified. Finding DG10-R01 is still unresolved (see the Functions test README).
 - Independent review of this branch.
+
+## Independent review follow-up (25 December 2026)
+
+Independent review of 263bab2 and 60eb89c returned APPROVE WITH NITS for both commits. All nits are applied in new commits:
+- The `isAxiosError` import is now at the top of the file.
+- `RESULT_NOT_READY` and `RESULT_EXPIRED` keep the server reference, like the other codes.
+- The generic gateway guidance now includes the HTTP status, for example `(HTTP 502)`.
+- The test compares strings with `equal`.
+- The service doc wording about scopes for new keys is corrected.
+- The axios advisory severity is corrected.
+- The README `UI_TOOLS` path now points at a scratch install.
+
+Two test failures that predate this branch are also fixed:
+- **Auth UI "SMS limits".** The failure came from the test environment, not the product. jsdom 25's selector engine (nwsapi 2.2.28) returns null for `button[aria-label="Remove prefix +252"]` because of the `+`, so the test now uses an exact `getAttribute` match and an explicit existence assert. The component is unchanged. Auth UI now passes 23/23.
+- **`tests/analytics/navigation.test.ts`.** The test now asserts that the Functions entry exists only inside the `VITE_FUNCTIONS_ENABLED === 'true'` spread, that it appears exactly once, that it is first, and that there is no unconditional copy. The full exact list of the remaining labels is unchanged. A mutation that makes the entry unconditional fails the test. The suite passes 4/4, and analyticsModel passes 6/6.

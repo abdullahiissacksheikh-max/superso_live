@@ -5,7 +5,10 @@ The Functions UI uses the existing dashboard Axios client, session handling, com
 Local checks from `frontend/`:
 
 ```sh
-UI_TOOLS=/Users/abdullahi/Desktop/superso_functions/.run/functions/ui-tools/node_modules node tests/api-keys/ui/run_ui_tests.mjs tests/functions/ui.test.tsx
+# One-time scratch install of the test tools. They are not project dependencies, so keep them outside the repository.
+mkdir -p "$TMPDIR/superso-ui-tools" && npm --prefix "$TMPDIR/superso-ui-tools" install jsdom@25 esbuild@0.25 axe-core@4
+export UI_TOOLS="$TMPDIR/superso-ui-tools/node_modules"
+node tests/api-keys/ui/run_ui_tests.mjs tests/functions/ui.test.tsx
 VITE_API_URL=http://127.0.0.1:18241/api/v1 VITE_FUNCTIONS_ENABLED=true VITE_FUNCTIONS_TRIGGER_MUTATIONS=false npm run build -- --outDir ../.run/functions/frontend-ui-enabled-dist
 ```
 
