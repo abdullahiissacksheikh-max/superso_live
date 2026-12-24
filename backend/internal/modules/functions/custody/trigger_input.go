@@ -231,11 +231,31 @@ func (s *TriggerInputs) PublishTrigger(ctx context.Context, tx *sql.Tx, i execut
 	if err = ledger.ChargeDirect(ctx, tx, hold, p.ObjectID); err != nil {
 		return uuid.Nil, err
 	}
-	fp, err = s.verify(ctx, tx, i, p.ObjectID, p.KeyID, body)
+	fp, err = s.verifyNew(ctx, tx, i, obj, p.KeyID, body)
 	if err != nil || fp.MAC != p.Fingerprint {
 		return uuid.Nil, ErrUnavailable
 	}
 	return p.ObjectID, nil
+}
+
+// verifyNew is verify for an object created in this still uncommitted
+// transaction, without a custody open (the independent observer authorizes
+// opens only for committed objects). What the open provided is enforced
+// before the put: literal() returns canonical(template), bounded to 256 KiB
+// of canonical JSON, and Objects.put verified the gateway-signed receipt for
+// these exact bytes and the spec's size/SHA-256. Authorization, the exact
+// charged ledger row and a fresh fingerprint (with its native snapshot fence
+// and MAC policy) are re-checked here.
+func (s *TriggerInputs) verifyNew(ctx context.Context, tx *sql.Tx, i execution.TriggerIdentity, obj accounting.Object, key string, body []byte) (execution.InputFingerprint, error) {
+	var out execution.InputFingerprint
+	if err := s.authorize(ctx, tx, i); err != nil {
+		return out, err
+	}
+	c, err := (accounting.Ledger{}).Inspect(ctx, tx, triggerInputScope(i), obj.ID)
+	if err != nil || c.Object != obj || !validTriggerInputCharge(c, i) || c.Object.SizeBytes != int64(len(body)) || c.Object.SHA256 != digest(body) || len(body) < 1 || len(body) > 256<<10 {
+		return out, ErrUnavailable
+	}
+	return s.fingerprint(ctx, tx, i, key, body, obj.ID)
 }
 
 // VerifyTriggerExecutionInput verifies the ORIGINAL durable schedule fingerprint

@@ -256,8 +256,15 @@ func (s *Results) Commit(ctx context.Context, tx *sql.Tx, p workerengine.Peer, j
 	var id uuid.UUID
 	var obj accounting.Object
 	var expected accounting.Charge
+	fresh := false
 	err = tx.QueryRowContext(ctx, `SELECT id FROM functions_objects WHERE project_id=$1 AND environment=$2 AND kind='result' AND sha256=$3 FOR UPDATE`, j.ProjectID, j.Environment, digest(raw)).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
+		// The read-back below enforced 1..256 KiB for every object; a new one
+		// is not read back, so enforce the same bound before any cipher IO.
+		if len(raw) < 1 || len(raw) > 256<<10 {
+			return out, ErrUnavailable
+		}
+		fresh = true
 		id = uuid.New()
 		obj = accounting.Object{ID: id, Kind: "result", SHA256: digest(raw), StorageKey: resultStorageKey(sc, digest(raw), id), SizeBytes: int64(len(raw)), State: "verified"}
 		if err = ledger.InsertUncharged(ctx, tx, sc, obj); err != nil {
@@ -280,12 +287,23 @@ func (s *Results) Commit(ctx context.Context, tx *sql.Tx, p workerengine.Peer, j
 		obj = c.Object
 		expected = c
 	}
-	verified, err := s.Objects.open(ctx, tx, objectSpec(sc, obj), 256<<10)
-	if err != nil {
-		return out, ErrUnavailable
-	}
-	defer clear(verified)
-	if digest(verified) != digest(raw) {
+	// A new object is not read back through custody inside its creating,
+	// uncommitted transaction: the independent observer authorizes an open
+	// only for a committed object. Objects.put already verified the
+	// gateway-signed receipt for exactly these canonical bytes (size and
+	// SHA-256 bound to the spec); the ledger re-check and the second
+	// successAuthority below are unchanged. Deduplicated (committed) objects
+	// are still opened and compared.
+	if !fresh {
+		verified, err := s.Objects.open(ctx, tx, objectSpec(sc, obj), 256<<10)
+		if err != nil {
+			return out, ErrUnavailable
+		}
+		defer clear(verified)
+		if digest(verified) != digest(raw) {
+			return out, ErrUnavailable
+		}
+	} else if obj.SHA256 != digest(raw) || obj.SizeBytes != int64(len(raw)) {
 		return out, ErrUnavailable
 	}
 	current, err := ledger.Inspect(ctx, tx, sc, id)

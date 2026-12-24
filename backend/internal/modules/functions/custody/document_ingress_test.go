@@ -37,10 +37,20 @@ func (f *documentQualificationFixture) QualifyDocument(ctx context.Context, tx *
 
 // Real PostgreSQL, outbox, encrypted gateway, signed retained version and
 // sealed worker lease. Host qualification and observer decisions are synthetic.
-func TestDocumentDeliveryToWorker(t *testing.T) {
+func TestDocumentDeliveryToWorker(t *testing.T) { documentDeliveryToWorker(t, false) }
+
+// The same delivery under the committed-only observer rule: admission must not
+// open its new input object inside the creating transaction.
+func TestDocumentDeliveryToWorkerCommittedOnlyObserver(t *testing.T) {
+	documentDeliveryToWorker(t, true)
+}
+func documentDeliveryToWorker(t *testing.T, committedOnly bool) {
 	ctx := context.Background()
 	f, version, _ := assignmentKnownVersion(t)
 	db := f.s.DB
+	if committedOnly {
+		f.policy.committedOnly.Store(db)
+	}
 	project, fn := f.scope.Principal.ProjectID, f.scope.FunctionID
 	if e := core.NewRunner(&database.DB{DB: db}).Run(ctx, dm.All); e != nil {
 		t.Fatal(e)
