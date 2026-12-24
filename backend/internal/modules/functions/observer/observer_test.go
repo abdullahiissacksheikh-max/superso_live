@@ -29,6 +29,7 @@ type facts struct {
 	artifactKey       string
 	version           VersionTruth
 	profiles          []StoredProfile
+	build             BuildTruth
 }
 
 func (f *facts) ActiveExecution(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (ExecutionTruth, error) {
@@ -45,6 +46,9 @@ func (f *facts) ArtifactSigningKey(context.Context, uuid.UUID) (string, error) {
 }
 func (f *facts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (VersionTruth, error) {
 	return f.version, f.err
+}
+func (f *facts) Build(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) (BuildTruth, error) {
+	return f.build, f.err
 }
 func (f *facts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]StoredProfile, error) {
 	return f.profiles, f.err

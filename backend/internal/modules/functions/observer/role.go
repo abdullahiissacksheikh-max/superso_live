@@ -19,15 +19,18 @@ var ErrNotReadOnly = errors.New("observer database role is not provably read-onl
 // secret columns: api_keys.key_hash / encrypted_secret, admins.password_hash,
 // configuration or secret payloads.
 var ReadColumns = map[string][]string{
-	"functions_workers":     {"id", "pool", "certificate_fingerprint", "state", "revoked_at", "capabilities"},
-	"functions_runtimes":    {"id", "runtime_key", "language", "toolchain_version", "image_digest", "adapter_digest", "os", "arch", "protocol", "status", "capabilities", "family"},
-	"projects":              {"id", "developer_id", "status", "is_archived"},
-	"functions_functions":   {"id", "project_id", "environment", "enabled", "state", "generation", "policy_epoch", "active_deployment_id"},
-	"functions_deployments": {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at", "readiness_profile", "readiness_profile_digest"},
-	"functions_versions":    {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
-	"functions_builds":      {"id", "source_id", "state"},
-	"functions_objects":     {"id", "kind", "state", "signing_key_id"},
-	"api_keys":              {"id", "project_id", "is_active", "expires_at"},
+	"functions_workers":      {"id", "pool", "certificate_fingerprint", "state", "revoked_at", "capabilities"},
+	"functions_runtimes":     {"id", "runtime_key", "language", "toolchain_version", "image_digest", "adapter_digest", "os", "arch", "protocol", "status", "capabilities", "family"},
+	"projects":               {"id", "developer_id", "status", "is_archived"},
+	"functions_functions":    {"id", "project_id", "environment", "enabled", "state", "generation", "policy_epoch", "active_deployment_id"},
+	"functions_deployments":  {"id", "project_id", "environment", "function_id", "version_id", "configuration_id", "state", "cancel_requested_at", "readiness_profile", "readiness_profile_digest"},
+	"functions_versions":     {"id", "project_id", "environment", "function_id", "build_id", "runtime_id", "object_id"},
+	"functions_builds":       {"id", "project_id", "environment", "function_id", "source_id", "runtime_id", "state", "cancel_requested_at"},
+	"functions_jobs":         {"id", "project_id", "environment", "kind", "function_id", "build_id", "state", "deadline_at"},
+	"functions_sources":      {"id", "project_id", "object_id"},
+	"functions_reservations": {"build_id", "kind", "budget"},
+	"functions_objects":      {"id", "kind", "state", "signing_key_id"},
+	"api_keys":               {"id", "project_id", "is_active", "expires_at"},
 }
 
 func readColumns() string {
@@ -112,8 +115,8 @@ var roleName = regexp.MustCompile(`^[a-z][a-z0-9_]{2,62}$`)
 // transaction with ON_ERROR_STOP, so no partial grant can remain.
 // The role gets CONNECT on its own stage database and USAGE on schema public
 // only; the live databases grant no CONNECT to PUBLIC, so it cannot connect to
-// the other stage's database. The password is supplied by psql variable
-// observer_password (read from a root-only file, never on the command line).
+// the other stage's database. The password is set only as a SCRAM-SHA-256
+// verifier computed outside the database (PSQLScript, SCRAMVerifier).
 func RoleScript(role, database string) (setup, rollback []string, err error) {
 	if !roleName.MatchString(role) || !roleName.MatchString(database) {
 		return nil, nil, errors.New("name")
@@ -145,17 +148,25 @@ func RoleScript(role, database string) (setup, rollback []string, err error) {
 	return setup, rollback, nil
 }
 
-// PSQLScript wraps statements for `sudo -u postgres psql -d DATABASE -f -`.
-// withPassword adds the password from psql variable observer_password.
-func PSQLScript(stmts []string, role string, withPassword bool) string {
+// PSQLScript wraps statements as ONE ON_ERROR_STOP transaction for
+//
+//	sudo -u postgres psql -d DATABASE -f - < SCRIPT
+//
+// (stdin, never argv). verifier, when set, is a SCRAM-SHA-256 verifier from
+// SCRAMVerifier; the plaintext password never appears in the script, on any
+// command line, or in the server log (G2).
+func PSQLScript(stmts []string, role, verifier string) (string, error) {
+	if verifier != "" && !scramFormat(verifier) {
+		return "", errors.New("verifier")
+	}
 	var b strings.Builder
 	b.WriteString("\\set ON_ERROR_STOP on\nBEGIN;\n")
 	for _, s := range stmts {
 		b.WriteString(s + ";\n")
-		if withPassword && strings.HasPrefix(s, "CREATE ROLE ") {
-			b.WriteString("ALTER ROLE " + role + " PASSWORD :'observer_password';\n")
+		if verifier != "" && strings.HasPrefix(s, "CREATE ROLE ") {
+			b.WriteString("ALTER ROLE " + role + " PASSWORD '" + verifier + "';\n")
 		}
 	}
 	b.WriteString("COMMIT;\n")
-	return b.String()
+	return b.String(), nil
 }

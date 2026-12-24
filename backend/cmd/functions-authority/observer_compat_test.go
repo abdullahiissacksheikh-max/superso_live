@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"encoding/json"
+	"errors"
 	"os"
 	"strings"
 	"testing"
@@ -43,6 +44,9 @@ func (f compatFacts) ArtifactSigningKey(context.Context, uuid.UUID) (string, err
 }
 func (f compatFacts) Version(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (observer.VersionTruth, error) {
 	return f.version, nil
+}
+func (f compatFacts) Build(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) (observer.BuildTruth, error) {
+	return observer.BuildTruth{}, errors.New("unused")
 }
 func (f compatFacts) PreparingProfiles(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID, uuid.UUID) ([]observer.StoredProfile, error) {
 	return f.profiles, nil

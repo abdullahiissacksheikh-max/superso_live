@@ -103,7 +103,7 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		apply(setup)
 		rollbacks = append(rollbacks, rb)
 	}
-	if !strings.Contains(observer.PSQLScript([]string{"SELECT 1"}, role, true), "\\set ON_ERROR_STOP on\nBEGIN;") {
+	if script, _ := observer.PSQLScript([]string{"SELECT 1"}, role, ""); !strings.Contains(script, "\\set ON_ERROR_STOP on\nBEGIN;") {
 		t.Fatal("psql wrapper is not one ON_ERROR_STOP transaction")
 	}
 	exec(`GRANT SELECT(key_hash) ON api_keys TO ` + leak)
@@ -186,4 +186,6 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	noRows("Version", e)
 	_, e = f.PreparingProfiles(ctx, id, "development", id, id, id)
 	noRows("PreparingProfiles", e)
+	_, e = f.Build(ctx, id, "development", id, id, id)
+	noRows("Build", e)
 }

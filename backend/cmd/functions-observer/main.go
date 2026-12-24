@@ -13,14 +13,17 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/google/uuid"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"superso.io/core/internal/modules/functions/buildplane"
 	"superso.io/core/internal/modules/functions/observer"
 )
 
@@ -159,6 +162,38 @@ func (f facts) PreparingProfiles(ctx context.Context, project uuid.UUID, environ
 	return out, nil
 }
 
+// Build reads one live build job, its build/source/runtime and the offline
+// receipt recorded on its reservation (lock-free, read-only).
+func (f facts) Build(ctx context.Context, project uuid.UUID, environment string, function, build, job uuid.UUID) (observer.BuildTruth, error) {
+	var t observer.BuildTruth
+	var caps, budget []byte
+	e := f.db.QueryRowContext(ctx, `SELECT f.policy_epoch,j.deadline_at,b.source_id,s.object_id,b.runtime_id,
+ r.runtime_key,r.language,r.toolchain_version,r.image_digest,r.adapter_digest,r.os,r.arch,r.protocol,r.status,r.capabilities,r.family,rs.budget
+ FROM functions_jobs j
+ JOIN functions_builds b ON b.id=j.build_id AND b.project_id=j.project_id AND b.environment=j.environment AND b.function_id=j.function_id
+ JOIN functions_functions f ON f.id=j.function_id AND f.project_id=j.project_id AND f.environment=j.environment
+ JOIN functions_sources s ON s.id=b.source_id AND s.project_id=b.project_id
+ JOIN functions_runtimes r ON r.id=b.runtime_id
+ JOIN functions_reservations rs ON rs.build_id=b.id AND rs.kind='build'
+ WHERE j.id=$5 AND j.kind='build' AND j.build_id=$4 AND j.project_id=$1 AND j.environment=$2 AND j.function_id=$3
+ AND j.state IN ('queued','retry_wait','leased','running') AND b.state IN ('queued','retry_wait','leased','running')
+ AND b.cancel_requested_at IS NULL AND f.state NOT IN ('deleting','deleted') AND r.status='qualified'`,
+		project, environment, function, build, job).Scan(&t.PolicyEpoch, &t.JobDeadline, &t.SourceID, &t.SourceObjectID, &t.RuntimeID,
+		&t.Runtime.ID, &t.Runtime.Language, &t.Runtime.ToolchainVersion, &t.Runtime.ImageDigest, &t.Runtime.AdapterDigest, &t.Runtime.OS, &t.Runtime.Arch, &t.Runtime.Protocol, &t.Runtime.Status, &caps, &t.Runtime.Family, &budget)
+	if e != nil {
+		return t, e
+	}
+	t.Runtime.Capabilities = caps
+	var b struct {
+		Offline *buildplane.StoredPolicy `json:"offline_profile"`
+	}
+	if json.Unmarshal(budget, &b) != nil || b.Offline == nil {
+		return t, observer.ErrRefused
+	}
+	t.Offline, e = json.Marshal(*b.Offline)
+	return t, e
+}
+
 // ArtifactSigningKey is the key ID recorded on a verified artifact object.
 func (f facts) ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error) {
 	var key sql.NullString
@@ -193,17 +228,34 @@ func load(path, pin string) (config, observer.Manifest, ed25519.PrivateKey, stri
 
 func main() {
 	if len(os.Args) == 4 && (os.Args[1] == "role-sql" || os.Args[1] == "rollback-sql") {
-		// Prints the generated psql script; run it as postgres via local peer:
-		//   sudo -u postgres psql -d DATABASE -v observer_password="$(cat FILE)" -f SCRIPT
+		// role-sql reads the observer's PLAINTEXT password on STDIN (from its
+		// root-only credential file), derives a SCRAM-SHA-256 verifier here and
+		// prints a script that contains ONLY the verifier:
+		//   functions-observer role-sql ROLE DB < password-file > script   (umask 077)
+		//   sudo -u postgres psql -d DB -f - < script
+		// The plaintext is never on a command line, in SQL, or in the server log.
 		setup, rollback, e := observer.RoleScript(os.Args[2], os.Args[3])
 		if e != nil {
 			os.Exit(64)
 		}
+		stmts, verifier := rollback, ""
 		if os.Args[1] == "role-sql" {
-			fmt.Print(observer.PSQLScript(setup, os.Args[2], true))
-		} else {
-			fmt.Print(observer.PSQLScript(rollback, os.Args[2], false))
+			raw, e := io.ReadAll(io.LimitReader(os.Stdin, 1025))
+			if e != nil {
+				os.Exit(66)
+			}
+			pw := strings.TrimRight(string(raw), "\n")
+			clear(raw)
+			if verifier, e = observer.NewSCRAMVerifier(pw); e != nil {
+				os.Exit(65)
+			}
+			stmts = setup
 		}
+		script, e := observer.PSQLScript(stmts, os.Args[2], verifier)
+		if e != nil {
+			os.Exit(65)
+		}
+		fmt.Print(script)
 		return
 	}
 	if len(os.Args) != 4 || os.Args[1] != "check" && os.Args[1] != "run" {

@@ -63,6 +63,10 @@ type Manifest struct {
 	ArtifactKeyIDs []string `json:",omitempty"`
 	// ReadinessKeys are the policy authority's readiness profile public keys.
 	ReadinessKeys map[string]ed25519.PublicKey `json:",omitempty"`
+	// BuildKeys verify offline build receipts; BuildProfiles are the pinned
+	// offline policy profile digests (policy-v3: 78b76e90…).
+	BuildKeys     map[string]ed25519.PublicKey `json:",omitempty"`
+	BuildProfiles []string                     `json:",omitempty"`
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -84,6 +88,7 @@ type Facts interface {
 	ArtifactSigningKey(ctx context.Context, artifact uuid.UUID) (string, error)
 	Version(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (VersionTruth, error)
 	PreparingProfiles(ctx context.Context, project uuid.UUID, environment string, function, version, configuration uuid.UUID) ([]StoredProfile, error)
+	Build(ctx context.Context, project uuid.UUID, environment string, function, build, job uuid.UUID) (BuildTruth, error)
 }
 
 // ExecutionTruth is what the database says about one active deployment.
@@ -205,6 +210,8 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.executionTemplate(ctx, f.Subject)
 	case "execution-assignment":
 		result, err = o.executionAssignment(ctx, f.Subject)
+	case "job":
+		result, err = o.buildJob(ctx, f.Subject)
 	case "readiness-job", "readiness-assignment":
 		result, err = o.readinessTemplate(ctx, f.Subject, f.Purpose)
 	default:
