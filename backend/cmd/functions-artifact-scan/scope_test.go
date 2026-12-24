@@ -30,4 +30,7 @@ func TestCredentialDir(t *testing.T) {
 	if _, _, ok := credentialDir("/run/credentials/superso-artifact-scan-production.service"); ok {
 		t.Fatal("unresolved credentials directory accepted")
 	}
+	if !stageBound("", "staging") || stageBound("", "production") || stageBound("", "development") || !stageBound("production", "production") || stageBound("production", "staging") {
+		t.Fatal("stage binding")
+	}
 }

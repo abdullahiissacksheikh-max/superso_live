@@ -58,16 +58,27 @@ func ValidReviewSocket(path string) bool {
 }
 
 // ReviewScope reports whether a configured socket may serve stage. Empty
-// means the staging default path. A stage-scoped socket must name stage.
+// means the unscoped staging default path. The unscoped root serves only
+// staging, so another stage without an explicit socket fails closed instead
+// of reaching the staging intake. A stage-scoped socket must name stage.
 func ReviewScope(path, stage string) bool {
 	if path == "" {
-		return true
+		return stage == "staging"
 	}
 	if !ValidReviewSocket(path) {
 		return false
 	}
-	s := ReviewRootStage(strings.TrimSuffix(path, "/"+reviewSocketName))
-	return s == "" || s == stage
+	return ReviewRootScope(strings.TrimSuffix(path, "/"+reviewSocketName), stage)
+}
+
+// ReviewRootScope reports whether a valid root may serve stage: the unscoped
+// root only for staging, a scoped root only for its own stage.
+func ReviewRootScope(root, stage string) bool {
+	if !ValidReviewRoot(root) {
+		return false
+	}
+	s := ReviewRootStage(root)
+	return s == stage || (s == "" && stage == "staging")
 }
 
 // ReviewSocketPath returns the request socket below a valid root.

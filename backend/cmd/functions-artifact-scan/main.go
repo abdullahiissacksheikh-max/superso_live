@@ -206,6 +206,12 @@ func credentialDir(env string) (dir, unitStage string, ok bool) {
 	}
 	return env, unitStage, true
 }
+
+// stageBound binds the unit to the signed config Stage. The unscoped
+// (previous) unit name and default path serve only staging.
+func stageBound(unitStage, stage string) bool {
+	return unitStage == stage || (unitStage == "" && stage == "staging")
+}
 func scanUnit(dir string) (unitStage string, ok bool) {
 	role, unitStage, ok := credfile.Unit(dir)
 	return unitStage, ok && role == "scan"
@@ -238,7 +244,7 @@ func run() error {
 	}
 	var c config
 	var s bp.Signed
-	if !exact(read(dir, "config.json", 1<<20), &c) || !exact(read(dir, "workload.json", 1<<20), &s) || (unitStage != "" && unitStage != c.Stage) {
+	if !exact(read(dir, "config.json", 1<<20), &c) || !exact(read(dir, "workload.json", 1<<20), &s) || !stageBound(unitStage, c.Stage) {
 		return denied
 	}
 	seed := read(dir, "scanner.seed", 32)

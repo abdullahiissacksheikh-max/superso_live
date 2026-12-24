@@ -30,13 +30,19 @@ func TestReviewSocketDefaultsAndValidation(t *testing.T) {
 	if ReviewRootStage("/run/superso-artifact-review-production") != "production" || ReviewRootStage(ReviewRuntimeRoot) != "" {
 		t.Fatal("root stage")
 	}
+	if !ReviewRootScope(ReviewRuntimeRoot, "staging") || ReviewRootScope(ReviewRuntimeRoot, "production") || ReviewRootScope("/run/superso-artifact-review-production", "staging") || !ReviewRootScope("/run/superso-artifact-review-production", "production") || ReviewRootScope("/tmp/x", "staging") {
+		t.Fatal("root scope")
+	}
 	for _, c := range []struct {
 		path, stage string
 		want        bool
 	}{
 		{"", "staging", true},
-		{"", "production", true},
-		{ReviewSocket, "production", true},
+		{"", "production", false},
+		{"", "development", false},
+		{ReviewSocket, "staging", true},
+		{ReviewSocket, "production", false},
+		{"/run/superso-artifact-review-staging/request.sock", "staging", true},
 		{"/run/superso-artifact-review-production/request.sock", "production", true},
 		{"/run/superso-artifact-review-production/request.sock", "staging", false},
 		{"/run/superso-artifact-review-production/request.sockx", "production", false},

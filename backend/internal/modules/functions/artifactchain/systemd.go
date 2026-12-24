@@ -20,13 +20,29 @@ type SystemdRunner struct {
 	ReviewBin string            // /usr/libexec/superso/functions-artifact-review
 	ScanBin   string            // /usr/libexec/superso/functions-artifact-scan
 	ClamdDir  string            // clamd socket directory (scan only, read-write for the socket)
+	Stage     string            // supervisor Stage; only its own unit names are run or reset
+}
+
+// ownUnit reports whether unit is one of this runner's stage units.
+func (s SystemdRunner) ownUnit(unit string) bool {
+	roles, e := StageRoles(s.Stage)
+	if e != nil {
+		return false
+	}
+	for _, r := range roles {
+		if r.Unit == unit {
+			return true
+		}
+	}
+	return false
 }
 
 var userName = regexp.MustCompile(`^[a-z][a-z0-9-]{1,31}$`)
 
 func (s SystemdRunner) Args(r Role, creds map[string]string, remaining time.Duration) ([]string, error) {
 	user, ok := s.Users[r.Name]
-	if !ok || !userName.MatchString(user) || remaining < time.Second {
+	want, known := UnitName(r.Name, s.Stage)
+	if !ok || !known || r.Unit != want || !userName.MatchString(user) || remaining < time.Second {
 		return nil, errors.New("role")
 	}
 	bin := s.ReviewBin
@@ -75,7 +91,7 @@ func (s SystemdRunner) Run(ctx context.Context, r Role, creds map[string]string,
 // Reset stops the exact transient unit and waits until systemd no longer
 // knows it as active, so the next chain can reuse the unit name (S3).
 func (s SystemdRunner) Reset(ctx context.Context, unit string) error {
-	if !unitName.MatchString(unit) {
+	if !s.ownUnit(unit) {
 		return errors.New("unit")
 	}
 	_ = exec.CommandContext(ctx, "/usr/bin/systemctl", "stop", unit).Run()
@@ -92,8 +108,6 @@ func (s SystemdRunner) Reset(ctx context.Context, unit string) error {
 	}
 	return errors.New("unit still active")
 }
-
-var unitName = regexp.MustCompile(`^superso-artifact-(workload|scan|verify|manifest|observe)[.]service$`)
 
 type limited struct {
 	w io.Writer

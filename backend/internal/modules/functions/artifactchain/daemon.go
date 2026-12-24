@@ -37,8 +37,14 @@ func (d Daemon) logf(format string, a ...any) {
 
 // Startup recovers from a crash: every role unit is stopped and waited for,
 // and leftover work directories are removed (S3).
+// Only this supervisor's own stage units are touched, never another
+// instance's on the same host.
 func (d Daemon) Startup(ctx context.Context) error {
-	for _, r := range Roles {
+	roles, e := StageRoles(d.Config.Stage)
+	if e != nil {
+		return e
+	}
+	for _, r := range roles {
 		if e := d.Runner.Reset(ctx, r.Unit); e != nil {
 			return e
 		}
@@ -113,7 +119,11 @@ func (d Daemon) handle(ctx context.Context, spool *os.Root, name string) {
 	envelope, e := Run(ctx, d.Runner, d.Config, spool, p, work, workPath, d.Paths.Spool)
 	if e != nil {
 		d.logf("supervisor: chain refused")
-		for _, r := range Roles { // S3: no stale unit may survive into the next chain
+		// S3: no stale unit of THIS stage may survive into the next chain.
+		// Run already refused an invalid stage; another instance's units are
+		// never touched.
+		roles, _ := StageRoles(d.Config.Stage)
+		for _, r := range roles {
 			if re := d.Runner.Reset(context.Background(), r.Unit); re != nil {
 				d.logf("supervisor: unit %s could not be stopped", r.Unit)
 			}

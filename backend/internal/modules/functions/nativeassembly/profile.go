@@ -110,14 +110,14 @@ func ReadProfile(path, pin, stage string) (Profile, error) {
 }
 
 // reviewValid checks the artifact review transport pins. ReviewSocket is
-// optional; absent keeps sp.ReviewSocket. A configured socket requires a
-// review transport and must be the fixed root or its stage-scoped sibling
-// for this profile's stage.
+// optional only for staging (absent = sp.ReviewSocket, unchanged). Any other
+// stage with a review transport must pin its stage-scoped socket, so it can
+// never dial the staging intake. A socket without a transport is refused.
 func (p Profile) reviewValid() bool {
-	if p.ReviewTransport != nil && (!p.ArtifactReviews || !p.ReviewTransport.Valid(p.Stage)) {
-		return false
+	if p.ReviewTransport == nil {
+		return p.ReviewSocket == ""
 	}
-	return p.ReviewSocket == "" || (p.ReviewTransport != nil && sp.ReviewScope(p.ReviewSocket, p.Stage))
+	return p.ArtifactReviews && p.ReviewTransport.Valid(p.Stage) && sp.ReviewScope(p.ReviewSocket, p.Stage)
 }
 func (p Profile) valid() bool {
 	if !p.reviewValid() {

@@ -36,8 +36,10 @@ func selectRole(dir string) (role, unitStage string, ok bool) {
 }
 
 // unitScope binds a stage-scoped unit name to the signed configuration stage.
-// The unscoped unit name keeps the previous behaviour (any valid stage).
-func unitScope(unitStage, stage string) bool { return unitStage == "" || unitStage == stage }
+// The unscoped (previous) unit names serve only staging.
+func unitScope(unitStage, stage string) bool {
+	return unitStage == stage || (unitStage == "" && stage == "staging")
+}
 
 type intakeConfig struct {
 	Public   config
@@ -45,23 +47,21 @@ type intakeConfig struct {
 	Observer ed25519.PublicKey
 	// RuntimeRoot is the private tmpfs RuntimeDirectory holding the request
 	// socket, spool and receipts. Absent = sp.ReviewRuntimeRoot (staging
-	// default, unchanged). Otherwise it must be the fixed root or its
-	// stage-scoped sibling for Public.Stage.
+	// default, unchanged). The unscoped root serves only staging; any other
+	// stage must name its stage-scoped sibling.
 	RuntimeRoot string `json:",omitempty"`
 }
 
 // root returns the validated runtime root.
 func (p intakeConfig) root() (string, bool) {
-	if p.RuntimeRoot == "" {
-		return sp.ReviewRuntimeRoot, true
+	root := p.RuntimeRoot
+	if root == "" {
+		root = sp.ReviewRuntimeRoot
 	}
-	if !sp.ValidReviewRoot(p.RuntimeRoot) {
+	if !sp.ReviewRootScope(root, p.Public.Stage) {
 		return "", false
 	}
-	if s := sp.ReviewRootStage(p.RuntimeRoot); s != "" && s != p.Public.Stage {
-		return "", false
-	}
-	return p.RuntimeRoot, true
+	return root, true
 }
 
 func (p intakeConfig) valid() bool {

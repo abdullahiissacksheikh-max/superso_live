@@ -41,7 +41,7 @@ func TestSelectRole(t *testing.T) {
 			t.Fatalf("accepted %q", dir)
 		}
 	}
-	if !unitScope("", "production") || !unitScope("production", "production") || unitScope("production", "staging") {
+	if !unitScope("", "staging") || unitScope("", "production") || unitScope("", "development") || !unitScope("production", "production") || unitScope("production", "staging") || !unitScope("staging", "staging") {
 		t.Fatal("unit scope")
 	}
 }
@@ -68,6 +68,11 @@ func TestIntakeRuntimeRoot(t *testing.T) {
 	}
 	prod := base
 	prod.Public.Stage = "production"
+	// Production without RuntimeRoot fails closed instead of using the
+	// staging runtime root.
+	if prod.valid() {
+		t.Fatal("production accepted the unscoped staging root by default")
+	}
 	prod.RuntimeRoot = "/run/superso-artifact-review-production"
 	if !prod.valid() {
 		t.Fatal("production-like configuration refused")
@@ -94,10 +99,15 @@ func TestIntakeRuntimeRoot(t *testing.T) {
 			t.Fatalf("accepted %q", bad)
 		}
 	}
-	// The unscoped root remains acceptable for any stage (previous behaviour).
+	// The unscoped root serves only staging.
 	q := prod
 	q.RuntimeRoot = "/run/superso-artifact-review"
+	if q.valid() {
+		t.Fatal("production accepted the unscoped root")
+	}
+	q = base
+	q.RuntimeRoot = "/run/superso-artifact-review"
 	if !q.valid() {
-		t.Fatal("explicit default root")
+		t.Fatal("explicit staging default root")
 	}
 }
