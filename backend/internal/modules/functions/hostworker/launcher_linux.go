@@ -177,7 +177,11 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 	}
 	// P6: never launch an assignment that already has a stop record, so a
 	// NotStarted record can never stand for a guest that ran afterwards.
-	if observation.recorded(a, t.Packet.Request) {
+	if observation.recorded(a, b, t.Packet.Request) {
+		return denied
+	}
+	// The signed launch marker precedes every step that could create a guest.
+	if observation.started(a, b, t.Packet.Request) != nil {
 		return denied
 	}
 	// Until Start may have created a process, every failure below records a

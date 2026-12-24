@@ -110,6 +110,18 @@ func (s Stop) valid(now int64) bool {
 
 func name(binding string) string { return "launcher-stop-" + binding + ".json" }
 
+func stopLeaseName(lease uuid.UUID) string { return "launcher-stop-lease-" + lease.String() + ".json" }
+
+// StopRecorded reports whether any stop record exists for the lease (by its
+// DB-anchored ID) or for the binding, fresh or stale. Any doubt: recorded.
+func StopRecorded(root *os.Root, lease uuid.UUID, binding string) bool {
+	if root == nil || lease == uuid.Nil {
+		return true
+	}
+	_, e := root.Lstat(stopLeaseName(lease))
+	return !errors.Is(e, os.ErrNotExist) || Recorded(root, binding)
+}
+
 // Recorded reports whether any stop record (or something in its place) exists
 // for binding. The launcher refuses to start an assignment that already has
 // one, so a NotStarted record can never stand for a guest that ran later.
@@ -163,7 +175,10 @@ func Publish(root *os.Root, key ed25519.PrivateKey, s Stop) error {
 		f.Close()
 		return denied
 	}
-	if f.Close() != nil || root.Link(tmp, name(s.Binding)) != nil {
+	// The lease-indexed link is created first and exclusively: one stop per
+	// lease, findable by the DB-anchored lease ID whatever subject the API
+	// later presents (P6).
+	if f.Close() != nil || root.Link(tmp, stopLeaseName(s.LeaseID)) != nil || root.Link(tmp, name(s.Binding)) != nil {
 		return denied
 	}
 	dir, e := root.Open(".")

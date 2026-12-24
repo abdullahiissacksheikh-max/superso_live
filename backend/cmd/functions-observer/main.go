@@ -234,9 +234,9 @@ func (f facts) OpenLease(ctx context.Context, lease uuid.UUID) (observer.Recover
 	e := f.db.QueryRowContext(ctx, `SELECT l.job_id,l.worker_id,l.project_id,j.function_id,l.environment,l.kind,l.state,j.state,l.generation,
  coalesce(j.lease_id=l.id AND j.worker_id=l.worker_id AND j.generation=l.generation AND j.kind=l.kind AND j.project_id=l.project_id AND j.environment=l.environment,false),
  coalesce(l.lease_expires_at+interval '5 seconds'<=clock_timestamp(),false),
- coalesce(j.deadline_at+$2::int*interval '1 second'<=clock_timestamp(),false)
- FROM functions_job_leases l JOIN functions_jobs j ON j.id=l.job_id WHERE l.id=$1`, lease, int(observer.UnmeteredGrace/time.Second)).Scan(
-		&t.JobID, &t.WorkerID, &t.ProjectID, &t.FunctionID, &t.Environment, &t.Kind, &t.LeaseState, &t.JobState, &t.Generation, &t.Current, &t.Expired, &t.PastDeadline)
+ coalesce(l.lease_expires_at+$2::int*interval '1 second'<=clock_timestamp(),false)
+ FROM functions_job_leases l JOIN functions_jobs j ON j.id=l.job_id WHERE l.id=$1`, lease, int(observer.LaunchQuiet/time.Second)).Scan(
+		&t.JobID, &t.WorkerID, &t.ProjectID, &t.FunctionID, &t.Environment, &t.Kind, &t.LeaseState, &t.JobState, &t.Generation, &t.Current, &t.Expired, &t.Quiet)
 	return t, e
 }
 

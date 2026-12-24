@@ -43,11 +43,40 @@ func (o *observer) record(a workerconfig.PoolApproval, b g.Binding, r s.Request,
 
 // recorded: a stop record already exists for this assignment (any doubt: yes).
 // Without an enrolled observer there is nothing to protect.
-func (o *observer) recorded(a workerconfig.PoolApproval, r s.Request) bool {
+func (o *observer) recorded(a workerconfig.PoolApproval, b g.Binding, r s.Request) bool {
 	if a.Observation == nil {
 		return false
 	}
-	return o == nil || obs.Recorded(o.root, r.PhysicalSHA256)
+	if o == nil || obs.StopRecorded(o.root, b.LeaseID, r.PhysicalSHA256) {
+		return true
+	}
+	_, started, e := obs.ReadStart(o.root, o.key.Public().(ed25519.PublicKey), b.LeaseID)
+	return started || e != nil
+}
+
+// started publishes the signed launch marker for this lease BEFORE any guest
+// process can exist (P6). It is exclusive per lease, so a lease launches at
+// most once, and it carries the later of the signed assignment deadline and
+// the supervisor run deadline, which together bound every guest of the lease.
+func (o *observer) started(a workerconfig.PoolApproval, b g.Binding, r s.Request) error {
+	if a.Observation == nil {
+		return nil
+	}
+	if o == nil {
+		return denied
+	}
+	return obs.PublishStart(o.root, o.key, obs.Start{Stage: a.Stage, Certificate: a.CertificateSHA256, Pool: a.Pool, Runtime: a.Runtime, Binding: r.PhysicalSHA256,
+		Deployment: a.Observation.Deployment, ProjectID: b.ProjectID, FunctionID: b.FunctionID, JobID: b.JobID, LeaseID: b.LeaseID, Generation: b.Generation,
+		Issued: time.Now().Unix(), Deadline: max(throughSecond(b.Deadline), throughSecond(r.Limits.Deadline))})
+}
+
+// throughSecond rounds a deadline up to the next whole second.
+func throughSecond(t time.Time) int64 {
+	end := t.Unix()
+	if t.Nanosecond() != 0 {
+		end++
+	}
+	return end
 }
 
 // notStarted publishes the P6 NotStarted stop for a verified assignment whose

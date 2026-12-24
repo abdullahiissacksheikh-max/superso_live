@@ -67,7 +67,7 @@ func TestNotStartedStopPublication(t *testing.T) {
 	a := workerconfig.PoolApproval{Stage: "production", Pool: "build", CertificateSHA256: digest, Runtime: "node-v1", ExpiresAt: time.Now().Add(time.Hour), Observation: &workerconfig.ObservationPin{Deployment: uuid.New(), Key: pub, ReaderGID: 900}}
 	r := s.Request{Limits: s.Limits{MemoryMiB: 256, CPUMillis: 500}, MaxDurationMS: 30000, PhysicalSHA256: digest}
 	b := g.Binding{JobID: uuid.New(), FunctionID: uuid.New(), ProjectID: uuid.New(), Generation: 1, LeaseID: uuid.New(), SourceID: uuid.New(), BuildID: uuid.New(), ImageSHA256: digest, Kind: "build"}
-	if o.recorded(a, r) {
+	if o.recorded(a, b, r) {
 		t.Fatal("recorded before any stop")
 	}
 	if o.notStarted(a, b, r) != nil {
@@ -77,15 +77,44 @@ func TestNotStartedStopPublication(t *testing.T) {
 	if e != nil || !rec.NotStarted || rec.VMID != "" || rec.Measurements.DurationMS != 0 || rec.Measurements.Allocation.MemoryMiB != 256 || rec.LeaseID != b.LeaseID || rec.Expires > time.Now().Unix()+300 {
 		t.Fatal("not-started evidence", e)
 	}
-	if !o.recorded(a, r) || o.notStarted(a, b, r) == nil || o.record(a, b, r, uuid.NewString(), measurements{DurationMS: 5, PeakMemoryBytes: 10}, nil, false, false) == nil {
+	if !o.recorded(a, b, r) || o.notStarted(a, b, r) == nil || o.record(a, b, r, uuid.NewString(), measurements{DurationMS: 5, PeakMemoryBytes: 10}, nil, false, false) == nil {
 		t.Fatal("assignment must stay recorded once")
 	}
+	// The launch marker: exclusive per lease, signed, carries the later deadline.
+	b2 := b
+	b2.LeaseID = uuid.New()
+	b2.Deadline = time.Now().Add(90 * time.Second)
+	r2 := r
+	r2.PhysicalSHA256 = strings.Repeat("e", 64)
+	r2.Limits.Deadline = time.Now().Add(100 * time.Second)
+	if o.recorded(a, b2, r2) || o.started(a, b2, r2) != nil {
+		t.Fatal("first launch marker")
+	}
+	st, ok, e := obs.ReadStart(root, pub, b2.LeaseID)
+	if e != nil || !ok || st.LeaseID != b2.LeaseID || st.JobID != b2.JobID || st.Deadline < r2.Limits.Deadline.Unix() || st.Deadline > r2.Limits.Deadline.Unix()+1 {
+		t.Fatal("launch marker evidence", e)
+	}
+	if !o.recorded(a, b2, r2) || o.started(a, b2, r2) == nil {
+		t.Fatal("a lease must launch at most once")
+	}
+	// A stop for the same lease under any other binding is refused and recorded.
+	r3 := r2
+	r3.PhysicalSHA256 = strings.Repeat("f", 64)
+	if o.notStarted(a, b2, r2) != nil || o.notStarted(a, b2, r3) == nil || !obs.StopRecorded(root, b2.LeaseID, strings.Repeat("0", 64)) {
+		t.Fatal("one stop per lease")
+	}
+	far := b2
+	far.LeaseID = uuid.New()
+	far.Deadline = time.Now().Add(10 * time.Minute)
+	if o.started(a, far, r) == nil {
+		t.Fatal("launch marker beyond the maximum run window")
+	}
 	var none *observer
-	if !none.recorded(a, r) || none.notStarted(a, b, r) == nil {
+	if !none.recorded(a, b, r) || none.notStarted(a, b, r) == nil {
 		t.Fatal("enrolled observation without a store must fail closed")
 	}
 	a.Observation = nil
-	if none.recorded(a, r) || none.notStarted(a, b, r) != nil {
+	if none.recorded(a, b, r) || none.notStarted(a, b, r) != nil {
 		t.Fatal("no observation configured")
 	}
 }

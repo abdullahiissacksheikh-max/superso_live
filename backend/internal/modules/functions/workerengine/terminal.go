@@ -238,6 +238,47 @@ func (s *Store) Complete(ctx context.Context, p Peer, jobID uuid.UUID, f Finish)
 }
 
 func (s *Store) finish(ctx context.Context, tx *sql.Tx, p Peer, a terminalAuthority, f Finish, recovery bool) error {
+	return s.finishWith(ctx, tx, p, a, f, recovery, false)
+}
+
+// finishUnmetered settles a recovered lease that has no launcher meter (P6):
+// only uncertain/WORKER_LOST with zero usage. The allocation comes from the
+// engine's own immutable profile (build: canonical; readiness: the retained
+// profile; execution: the pinned configuration), never from the authority.
+// Only recoverOne calls it, after UnmeteredRecovery proved the case.
+func (s *Store) finishUnmetered(ctx context.Context, tx *sql.Tx, p Peer, a terminalAuthority, f Finish) error {
+	if f.Kind != a.Job.Kind || f.Outcome != "uncertain" || f.ErrorCode != "WORKER_LOST" || f.DurationMS != 0 || f.CPUMS != 0 || f.PeakMemoryBytes != 0 || f.ColdStartMS != 0 || f.ArtifactID != nil || len(f.Output) != 0 || f.ProtocolValid != nil {
+		return ErrUnavailable
+	}
+	return s.finishWith(ctx, tx, p, a, f, true, true)
+}
+
+func (s *Store) unmeteredAllocation(ctx context.Context, tx *sql.Tx, j Job) (Allocation, error) {
+	switch j.Kind {
+	case "build":
+		return Allocation{MemoryMiB: 1024, CPUMillis: 1000, MaxDurationMS: 300000}, nil
+	case "readiness":
+		r, e := s.historicalReadiness(ctx, tx, j)
+		if e != nil {
+			return Allocation{}, ErrUnavailable
+		}
+		return Allocation{MemoryMiB: int64(r.MemoryMiB), CPUMillis: int64(r.CPUMillis), MaxDurationMS: int64(r.DeadlineSeconds) * 1000}, nil
+	case "execution":
+		var a Allocation
+		var deadline int64
+		if e := tx.QueryRowContext(ctx, `SELECT (limits->>'memory_mib')::bigint,(limits->>'cpu_millis')::bigint,(limits->>'deadline_seconds')::bigint FROM functions_configurations WHERE id=$1 AND project_id=$2 AND environment=$3 AND function_id=$4 FOR SHARE`, j.ConfigurationID, j.ProjectID, j.Environment, j.FunctionID).Scan(&a.MemoryMiB, &a.CPUMillis, &deadline); e != nil {
+			return Allocation{}, ErrUnavailable
+		}
+		a.MaxDurationMS = deadline * 1000
+		return a, nil
+	}
+	return Allocation{}, ErrUnavailable
+}
+
+func (s *Store) finishWith(ctx context.Context, tx *sql.Tx, p Peer, a terminalAuthority, f Finish, recovery, unmetered bool) error {
+	if unmetered && (!recovery || f.Outcome != "uncertain") {
+		return ErrUnavailable
+	}
 	clock, err := now(ctx, tx)
 	if err != nil {
 		return err
@@ -263,7 +304,12 @@ func (s *Store) finish(ctx context.Context, tx *sql.Tx, p Peer, a terminalAuthor
 			return ErrUnavailable
 		}
 	}
-	allocation, err := s.Metering.Verify(ctx, tx, p, cloneJob(a.Job), cloneLease(a.Lease), cloneFinish(f))
+	var allocation Allocation
+	if unmetered {
+		allocation, err = s.unmeteredAllocation(ctx, tx, a.Job)
+	} else {
+		allocation, err = s.Metering.Verify(ctx, tx, p, cloneJob(a.Job), cloneLease(a.Lease), cloneFinish(f))
+	}
 	if err != nil {
 		return ErrUnavailable
 	}
@@ -287,8 +333,10 @@ func (s *Store) finish(ctx context.Context, tx *sql.Tx, p Peer, a terminalAuthor
 			return ErrUnavailable
 		}
 	}
-	if err = s.Teardown.Stop(ctx, p, cloneJob(a.Job), cloneLease(a.Lease)); err != nil {
-		return ErrUnavailable
+	if !unmetered {
+		if err = s.Teardown.Stop(ctx, p, cloneJob(a.Job), cloneLease(a.Lease)); err != nil {
+			return ErrUnavailable
+		}
 	}
 	// Quota precedes reservation and successful object insertion/inspection.
 	if _, _, err = reservationInfo(ctx, tx, a.Job); err != nil {
