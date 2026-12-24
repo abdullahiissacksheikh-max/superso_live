@@ -1,6 +1,6 @@
 # REL-SDK-080 — supersosdk 0.8.0 and superso_flutter_sdk 0.8.0 release preparation
 
-Status: passed
+Status: done
 
 Pending → in-progress → approval, 24 December 2026. This is the parallel SDK preparation workstream of [ENG-048](ENG-048.md) milestones M7, M8 and M9, done under the owner's parallel-execution instruction. Branch `prep/sdk-0.8.0-release`, created from `integration/final-completion` 7c45551. Nothing was published, pushed, tagged or deployed. No production host, registry write or secret was touched. Decisions needed: the owner (Functions handling, publication) and the ENG-048 master (custody regeneration, release-branch resync). An independent reviewer is not yet assigned.
 
@@ -180,3 +180,10 @@ The independent review of b136246 (APPROVE WITH NITS), c0834c9 (APPROVE) and 33d
   - Skill tooling: validate 0 errors, unit tests 35/35, verify-dist 0 errors. `ci/candidate-check.py` pins still match.
 - **Archives:** `superso-sdk-v0.8.0-r2.zip` `c146296d…0dea` and `superso-flutter-sdk-v0.8.0-r2.zip` `58465fdd…4891`. Both are in the ignored `skills/dist/` of this worktree. The revision 1 ZIPs are preserved.
 - **Open:** review of revision 2, and copying the r2 ZIPs (plus the r1 ZIPs for history) to the canonical `skills/dist/`.
+
+## Passed → done (24 December 2026, master)
+
+- Independent review of skills revision 2 (9548cf9) and records (66c3a5c): **APPROVE** both; N1–N3 and the record nits closed; validate 0 errors, unit tests 35/35; r2 archives `superso-sdk-v0.8.0-r2.zip` c146296d… and `superso-flutter-sdk-v0.8.0-r2.zip` 58465fdd… match SHA256SUMS and the release manifest.
+- All four 0.8.0 skill archives (r1, r2) copied into the canonical `skills/dist/`.
+- Integrated into `integration/final-completion` (merge 8db54e1).
+- Known follow-ups (not mandatory for this release): JS media route id encoding (0.8.1 patch before Media launch); published CHANGELOG heading wording (next patch); management end-to-end check on superso.live (management documented as not yet verified).
