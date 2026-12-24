@@ -142,6 +142,8 @@ type Observer struct {
 	Decision time.Duration
 	// Tickets persists one custody ticket per object binding (custody-*).
 	Tickets Tickets
+	// Hidden rebuilds digest-only subjects; nil refuses those purposes.
+	Hidden HiddenFacts
 	// PassBudget (≤10 s) and VerifyPerPurpose (≤256) bound one pass (R1, R2).
 	PassBudget       time.Duration
 	VerifyPerPurpose int
@@ -224,10 +226,21 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 	if f.Deployment != o.Manifest.Deployment.String() || !hex64.MatchString(f.Binding) || !o.Manifest.allows(f.Purpose) || now.Unix() >= o.Manifest.NotAfter {
 		return nil, ErrRefused
 	}
-	if len(f.Subject) == 0 {
-		return nil, ErrRefused // digest-only subjects need a purpose-specific reconstruction (not yet implemented)
+	// Digest-only purposes arrive without a subject and are rebuilt from
+	// facts; every other purpose must carry the exact preimage of Binding.
+	if hiddenPurposes[f.Purpose] != (len(f.Subject) == 0) {
+		return nil, ErrRefused
 	}
-	if h := sha256.Sum256(f.Subject); hex.EncodeToString(h[:]) != f.Binding {
+	if len(f.Subject) > 0 {
+		if h := sha256.Sum256(f.Subject); hex.EncodeToString(h[:]) != f.Binding {
+			return nil, ErrRefused
+		}
+	}
+	expires := now.Add(o.Lifetime).Unix()
+	if expires > o.Manifest.NotAfter {
+		expires = o.Manifest.NotAfter
+	}
+	if expires <= now.Unix() {
 		return nil, ErrRefused
 	}
 	var result json.RawMessage
@@ -257,17 +270,18 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.readinessAdmit(ctx, f.Subject, f.Purpose)
 	case "readiness-job", "readiness-assignment":
 		result, err = o.readinessTemplate(ctx, f.Subject, f.Purpose)
+	case "expire-preparation":
+		result, err = o.expirePreparation(ctx, f.Binding)
+	case "activate":
+		result, err = o.activate(ctx, f.Binding)
+	case "invocation":
+		result, err = o.invocation(ctx, f.Binding, expires)
+	case "capture", "secrets":
+		result, err = o.leaseIdentity(ctx, f.Binding, f.Purpose)
 	default:
 		err = ErrRefused // fail closed: no verifier, no record
 	}
-	if err != nil {
-		return nil, ErrRefused
-	}
-	expires := now.Add(o.Lifetime).Unix()
-	if expires > o.Manifest.NotAfter {
-		expires = o.Manifest.NotAfter
-	}
-	if expires <= now.Unix() {
+	if err != nil || o.Now().Unix() >= expires {
 		return nil, ErrRefused
 	}
 	st := sp.Statement{Deployment: f.Deployment, Purpose: f.Purpose, Binding: f.Binding, Issued: now.Unix(), Expires: expires, Result: result}
