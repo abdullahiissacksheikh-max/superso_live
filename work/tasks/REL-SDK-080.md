@@ -1,6 +1,6 @@
 # REL-SDK-080 — supersosdk 0.8.0 and superso_flutter_sdk 0.8.0 release preparation
 
-Status: approval
+Status: passed
 
 Pending → in-progress → approval, 24 December 2026. This is the parallel SDK preparation workstream of [ENG-048](ENG-048.md) milestones M7, M8 and M9, done under the owner's parallel-execution instruction. Branch `prep/sdk-0.8.0-release`, created from `integration/final-completion` 7c45551. Nothing was published, pushed, tagged or deployed. No production host, registry write or secret was touched. Decisions needed: the owner (Functions handling, publication) and the ENG-048 master (custody regeneration, release-branch resync). An independent reviewer is not yet assigned.
 
@@ -117,3 +117,45 @@ An independent review of f9c0e53 returned APPROVED WITH NITS (documentation only
 - The JS "fully wired" and Flutter "ported" status text now matches the Media/Functions not-available notice.
 
 The new local `npm pack` sha256 is `bed59d145603649921470e260fca5a8b389507a10185aa8a01c05183dcd8c4b8`. Tests were not rerun because only Markdown changed. The doc checker still shows only the one error that was already there.
+
+## Publication and synchronization — 24 December 2026
+
+Approval → passed. Packages are **published**; publication is tracked as a release event, not a task state. The release master published both packages under owner authorization. REL-SDK-080 published nothing. `done` waits for an independent review of the skill synchronization and custody regeneration below.
+
+- **Docs review:** the master's reviewer reviewed f9c0e53 and b9fafd6: APPROVE WITH NITS, nits applied.
+- **Published packages, verified read-only by this task:**
+  - npm `supersosdk@0.8.0`: SHA-256 `14d76620…8e9d`, SHA-1 equal to the registry shasum, gitHead `9f61733`, run 51645584843. The registry tarball contents are identical (`diff -r`) to the local pack of be6c66f.
+  - pub.dev `superso_flutter_sdk` 0.8.0: `archive_sha256` `9bdb3f09…a81f3`. All 94 files are byte-identical to `superso_flutter_sdk/` at be6c66f.
+- **Production acceptance (release master):** run `20261224t183435z-12c34c`, JS 35/0/1 and Dart 35/0/1. The skip is the optional foreign-key check.
+- **Clean installs (this task):**
+  - npm: the fresh project resolved 0.8.0. The root and `supersosdk/management` imports expose `functions`, `uploads.putPart`, `file.createToken` and `SupersoManagement`.
+  - Flutter: the fresh app resolved archive `9bdb3f09…`. `flutter analyze` is clean for code using the new APIs and `superso_management.dart`.
+- **JS skill, 0.8.0 r1:**
+  - Inventories were regenerated from the published tarball with the canonical `extract.mjs` (TypeScript 5.9.3).
+  - Catalogs, coverage, websocket aggregate and media recipes were regenerated. 968/968 callables, 301 unique verb/path templates.
+  - New references: functions, management and migration-0.8.0. Updated references: storage, media, core and coverage.
+  - Policy rule 11 says Functions and Media are not available on superso.live.
+  - `verify.sh` against the published package: exit 0, 2566 links, 22/22 mocks.
+  - **Published defect found and recorded, not hidden:** several new JS media routes do not percent-encode ids. The media mock now expects the shipped path expression, and media.md warns about it. A 0.8.1 JS patch is recommended before Media goes live.
+- **Flutter skill, 0.8.0 r1:**
+  - Inventories were regenerated with the canonical Dart `extract.dart`.
+  - `render.py` was extended for the Functions local-path variables, the `_id()` and `index.toString()` encoders, and generic adapters.
+  - The 105 media room events were regenerated from the published source.
+  - `verify.sh` from pub.dev: exit 0. Fixture 44/44, acceptance 8/8, published tests 367/367, analyze clean.
+  - Three tests now expect the published 0.8.0 behaviour: comma-joined tags, pre-cancelled requests not sent, and 105 event names. The verifier copies the publisher's test fixtures.
+- **Pre-existing Flutter skill defects fixed:**
+  - Problem: the 3 pinned `pubspec.lock` files (examples, acceptance fixture, inventory tool) were git-ignored. That left the fresh-acceptance link broken, made `--enforce-lockfile` fail on a clean checkout, and made the VERSION checksum non-reproducible.
+  - Fix: `.gitignore` exceptions now track them, and the checksum was recomputed.
+- **Skill tooling:** `manage_skills.py` validate passed with 0 errors after a fresh pinned fetch, which now includes the 0.8.0 inputs. Unit tests 35/35. `pack` produced the 0.8.0 r1 ZIPs (JS `eba72484…`, Flutter `2d67d1ec…`). `verify-dist` passed with 0 errors.
+- **Skill archives:** the ZIPs are under the git-ignored `skills/dist/` of this worktree. The release manifest and checksums record them, but they are not committed. The master must copy them into the canonical `skills/dist/` next to the older archives.
+- **Previews:** the 0.8.0 candidate preview builder is superseded by the published r1 skills and was not rebuilt. Its pins bind the 4ec8bcb custody tarball, which differs from the published JS archive.
+- **Custody:** regenerated by running `TestOfficialCandidateDualSDKNativeCipherPipeline` locally. It passed in 15.5 s against a disposable owned PostgreSQL. The shell's stale CGO tesseract flags were unset for the run only.
+  - New Flutter artifact `47b0e2b7…`. The npm pipeline artifact `6c0e4f08…` is unchanged.
+  - The new manifest is `DUAL_SDK_FLUTTER_SOURCE_MANIFEST_PUBLISHED_080.json`. The previous record is preserved as `DUAL_SDK_NATIVE_PIPELINE_REALTIME_080.json`.
+  - The `ci/candidate-check.py` pin step matches, and `TestDualSDKRecovery*` passes.
+  - The evidence report is in this worktree's ignored `.run/functions/external-npm-native-1622381422/`.
+- **Open:**
+  - Independent review of the skill synchronization and custody regeneration.
+  - Copy the skill ZIPs to the canonical dist.
+  - A JS media id-encoding patch, before Media launches.
+  - A management end-to-end check on superso.live.

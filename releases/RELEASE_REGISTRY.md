@@ -3,6 +3,6 @@
 
 [Conditional authorization and candidate record](reports/PROGRAMMABLE-PLATFORM.md), 11 December 2026. No candidate released; technical gates pending.
 
-## SDK 0.8.0 — release preparation
+## SDK 0.8.0 — published 24 December 2026
 
-[Draft manifest](reports/SDK-0.8.0-candidate.md), 24 December 2026. supersosdk and superso_flutter_sdk 0.8.0 (minor). Not published. Blocked by Storage production acceptance, the owner decisions on Functions and management, and custody regeneration. Functions and Media are documented as not available on superso.live.
+[Release manifest](reports/SDK-0.8.0-candidate.md). npm `supersosdk@0.8.0` (publish-npm.yml run 51645584843, gitHead 9f61733, tarball SHA-256 `14d76620…`) and pub.dev `superso_flutter_sdk` 0.8.0 (from repository main d261b37, archive SHA-256 `9bdb3f09…`), both minor releases. Production acceptance run `20261224t183435z-12c34c` passed with 35/0/1 per SDK. Clean installs verified. Both skills are synchronized to 0.8.0 revision 1, and their independent review is pending. Functions and Media are NOT available on superso.live.

@@ -1,32 +1,62 @@
 # Release manifest: supersosdk 0.8.0 and superso_flutter_sdk 0.8.0
 
-- Status: draft. Not approved, not published.
-- Source commit / tag: branch `prep/sdk-0.8.0-release`. SDK source is identical to `integration/functions-production` 4ec8bcb (c16566f). Documentation corrections are in f9c0e53 and b9fafd6 (review nits, Markdown only). No tag.
-- Artifacts and SHA-256: local `npm pack` of b9fafd6, `supersosdk-0.8.0.tgz` `bed59d145603649921470e260fca5a8b389507a10185aa8a01c05183dcd8c4b8`. The earlier f9c0e53 pack was `eaec1d90…`; the code is identical and only the README and CHANGELOG differ. The custody pair from 4ec8bcb (`6c0e4f08…`, `1a3a67ce…`) is superseded once custody is regenerated. The Flutter archive is produced at publication.
-- Dependency/toolchain versions: Node 24.7.0, npm 11.5.1, TypeScript ^5.4. Flutter 3.38.5 stable.
+- Status: **published**, 24 December 2026. The release master published both packages under owner authorization. This record was written by REL-SDK-080, which published nothing itself. The file keeps its original `-candidate` path so existing links still work.
+- Source commit / tag:
+  - Canonical source is `prep/sdk-0.8.0-release` at be6c66f.
+  - SDK code is identical to `integration/functions-production` 4ec8bcb.
+  - The documentation corrections are f9c0e53 and b9fafd6.
+  - No tag was recorded.
+- Release repositories:
+  - npm: `superso_sdk` main `9f61733808f331c2e43834ba09947dfca502cb3d`. This equals the npm `gitHead`.
+  - pub.dev: `superso_flutter_sdk` main `d261b37`.
+  - Both repositories were synced from be6c66f. Only the README and CHANGELOG differ from 4ec8bcb.
+- Registry artifacts, checked read-only on 24 December 2026:
+  - npm `supersosdk@0.8.0`:
+    - Tarball SHA-256 `14d76620affbbdcfd5c8352b3634d6a5a11d232d7b7d43ad286c29c947208e9d`.
+    - SHA-1 `d01b234071aa46a250100d0701994bf21369ed23`, which equals the registry `shasum`.
+    - Integrity `sha512-swYUij7FuALSDvLyrrtSAViAfNCuHyvqEkoZpiza4tjKbuTRkZdyzfyKpdA3RyhmD3vsJR0tYDHEJAq6t+vQtw==`.
+    - 773 files, 1,820,854 bytes unpacked.
+    - The tarball contents are identical (`diff -r`, 0 differences) to the local `npm pack` of be6c66f, whose candidate tarball SHA-256 was `bed59d14…`. The two tarballs differ only in archive metadata.
+  - pub.dev `superso_flutter_sdk` 0.8.0:
+    - Archive SHA-256 `9bdb3f093615324358bf5e0f213aea424cdacca6f1b2cf8b25dba46ee44a81f3`, which equals the registry `archive_sha256`.
+    - 94 files, 264,466 bytes, published `2026-12-24T18:39:48Z`.
+    - All 94 files are byte-identical to `superso_flutter_sdk/` at be6c66f.
+- Publication workflow:
+  - npm: `publish-npm.yml` run **51645584843** on `superso_sdk` main. The release master verified `head_sha` 9f61733 and OIDC trusted publishing.
+  - pub.dev: `flutter pub publish` from `superso_flutter_sdk` main d261b37, using the owner-confirmed method.
+- Dependency/toolchain versions: Node 24.7.0, npm 11.5.1, TypeScript ^5.4, Flutter 3.38.5 stable.
 - Included tasks: [REL-SDK-080](../../work/tasks/REL-SDK-080.md), as part of [ENG-048](../../work/tasks/ENG-048.md) M7, M8 and M9.
-- Affected services: the SDK clients for Storage, Realtime (Dart), management, Functions and Media.
-- API changes and breaking changes: additive Functions, management, Storage and Media APIs. TypeScript narrowing of the Media request types and renamed Media event IDs come with migration notes in both changelogs.
-- JS SDK impact: Minor release required (0.7.0 → 0.8.0).
-- Flutter SDK impact: Minor release required (0.7.0 → 0.8.0).
-- SDK compatibility: the published 0.7.0 declarations were compared with the candidate. Root and deep-path exports remain resolvable. JS 316/316 and Flutter 367 tests pass (mocked). Production checks were limited to a 27/36 run per SDK on an earlier candidate.
-- Canonical SDK source manifest and release-repository commits: dedicated `release/0.8.0` branches `b7cce917…` (superso_sdk) and `71afc579…` (superso_flutter_sdk) match 4ec8bcb. They need a resync after f9c0e53 is accepted.
-- Existing publication workflow/ref/environment and actual run head_sha: `publish-npm.yml` on `main`, environment `npm-release`. No run yet.
-- Authentication verified independently of publishing authorization: npm uses an OIDC trusted publisher (no token). The pub.dev credentials file is present but unproven.
-- Backend availability / SDK publication order and consumer migration: Storage production acceptance comes first. Functions and Media are documented as NOT available on superso.live.
-- JS skill impact: new supported-version synchronization after publication. The draft is in REL-SDK-080.
-- Flutter skill impact: the same, plus 2 pre-existing skill defects to fix.
-- Required skill synchronization complete against exact published package: pending.
-- Package inspection / dry-run and fresh-install evidence: `npm pack --dry-run` passed. `flutter pub publish --dry-run` passed with 0 warnings. Fresh install is pending publication.
-- Owner approval for each push / workflow dispatch / SDK publication: NOT APPROVED.
-- Consumer migration requirements: Media TypeScript callers only (see the changelogs).
-- Development evidence: see REL-SDK-080 and ENG-048 (Q1 90/90 on disposable stages for 3b1b400).
-- Staging evidence: Functions staging lifecycle in progress (ENG-048). No SDK staging run recorded for this candidate.
-- Security review (reviewer, date): pending.
-- Migration plan: not applicable (client packages).
-- Backup and restore proof: not applicable.
-- Rollback plan and triggers: npm `deprecate` plus a dist-tag move back to 0.7.0, and pub.dev retraction within its window. Both require owner authorization.
-- Owner approval (identity, date): NOT APPROVED
-- Deployment sequence: see the owner actions in REL-SDK-080.
-- Post-deployment checks and results: `./run.sh --published`, fresh installs, skill synchronization. Pending.
-- Known limitations: Functions and Media are not available on superso.live. Direct uploads over about 4 MB return 413 (use resumable upload). Dart `file.download()` needs an anonymous CDN URL. 14 Dart files are not `dart format` clean.
+- API changes and breaking changes:
+  - Additive: Storage resumable uploads (`putPart`, `complete`, `abort`) and `createToken`, the management entrypoint, Functions and Media.
+  - TypeScript-breaking, Media only: narrowed request types and renamed event IDs. Migration notes are in both changelogs.
+- JS SDK impact: Minor release (0.7.0 → 0.8.0). Flutter SDK impact: Minor release (0.7.0 → 0.8.0).
+- Availability as published:
+  - Auth, Database, Realtime and Storage are accepted on superso.live.
+  - **Functions and Media are NOT available on superso.live**. The published README, CHANGELOG and both skills say so.
+  - The management entrypoint is for trusted developer tooling only and is not yet verified end to end against superso.live.
+- Production acceptance:
+  - Run **`20261224t183435z-12c34c`** against `https://api.superso.live`: JS 35 pass, 0 fail, 1 skip; Dart 35 pass, 0 fail, 1 skip.
+  - The skip is the optional foreign-key check.
+  - It was run on the candidate, whose code equals the published packages.
+  - Functions and Media were excluded.
+- Clean-install evidence (REL-SDK-080, 24 December 2026, fresh scratch projects):
+  - `npm install supersosdk@0.8.0` resolved 0.8.0. Importing `supersosdk` and `supersosdk/management` exposed `functions.invoke`, `storage.uploads.putPart`, `storage.file.createToken` and `SupersoManagement`. The installed README and CHANGELOG carry the not-available notice.
+  - A fresh Flutter app pinned to `superso_flutter_sdk: 0.8.0` resolved the archive SHA-256 `9bdb3f09…`. `flutter analyze` found no issues for code using `functions.invoke<T>`, `storage.uploads.putPart`, `storage.file.createToken` and `superso_management.dart`.
+- SDK tests (REL-SDK-080, same code): JS 316/316, Flutter 367 passed, `flutter analyze` clean, `npm pack --dry-run` and `flutter pub publish --dry-run` with 0 warnings.
+- Custody: `work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_NATIVE_PIPELINE.json` was regenerated through `TestOfficialCandidateDualSDKNativeCipherPipeline`, which passed locally on 24 December 2026.
+  - New Flutter candidate artifact `47b0e2b7…`. The npm pipeline artifact `6c0e4f08…` is unchanged, because the pipeline packs only `dist` and `package.json`.
+  - The previous record is preserved as `DUAL_SDK_NATIVE_PIPELINE_REALTIME_080.json`.
+  - `ci/candidate-check.py` source pins match again. `TestDualSDKRecovery*` passed.
+- JS skill: synchronized to the published 0.8.0 as revision 1. Archive `skills/dist/superso-sdk-v0.8.0.zip`, SHA-256 `eba72484977a0475a82367364f9189c0d9ce48222ce2c798b782d00e6d66e449`.
+- Flutter skill: synchronized to the published 0.8.0 as revision 1. Archive `skills/dist/superso-flutter-sdk-v0.8.0.zip`, SHA-256 `2d67d1ec89866fd6b78d121131b583ba39845514e2deb4fe375bb9a707397a59`.
+- Skill checks: validate (0 errors), unit tests 35/35, pack and verify-dist (0 errors), JS `verify.sh` with 22/22 mocks, and Flutter `verify.sh`.
+  - Flutter `verify.sh` results: fixture 44/44, acceptance 8/8, published tests 367/367.
+  - Independent review of the skill synchronization is pending.
+- Security review: the docs commits f9c0e53 and b9fafd6 were reviewed by the master's reviewer: APPROVE WITH NITS, nits applied.
+- Known defects and limitations:
+  - JS 0.8.0 `MediaAIModule`, `E2EEModule`, `RtmpModule`, `SipModule` and some `SessionsModule` job and lease routes do not percent-encode ids. The Dart SDK encodes them. Media is unavailable on superso.live; a patch is recommended before Media goes live.
+  - Direct uploads over about 4 MB return 413; use resumable upload.
+  - Dart `file.download()` needs an anonymous CDN URL.
+  - 14 Dart files are not `dart format` clean.
+- Rollback plan and triggers: npm `deprecate` plus moving the dist-tag back to 0.7.0, and pub.dev retraction within its window. Both require owner authorization.
+- Owner approval: publication was owner-authorized and executed by the release master (ENG-048).
