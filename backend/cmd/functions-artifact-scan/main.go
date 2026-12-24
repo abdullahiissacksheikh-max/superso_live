@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"superso.io/core/internal/modules/functions/credfile"
 	"time"
 
 	"github.com/google/uuid"
@@ -193,7 +194,8 @@ func read(name string, limit int64) []byte {
 	}
 	defer f.Close()
 	st, e := f.Stat()
-	if e != nil || !st.Mode().IsRegular() || st.Mode().Perm()&0377 != 0 || st.Size() < 1 || st.Size() > limit {
+	lst, le := os.Lstat(path)
+	if e != nil || le != nil || !os.SameFile(st, lst) || !credfile.Acceptable(path, lst) || st.Size() < 1 || st.Size() > limit {
 		return nil
 	}
 	b, e := io.ReadAll(io.LimitReader(f, limit+1))

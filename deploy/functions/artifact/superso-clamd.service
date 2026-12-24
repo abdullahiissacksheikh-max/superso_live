@@ -1,0 +1,34 @@
+[Unit]
+Description=Superso clamd (local socket only, frozen definitions)
+# Own unit instead of Debian's clamav-daemon.service (S8): that unit needs its
+# socket unit, whose activation would make readiness misleading.
+Conflicts=clamav-daemon.service clamav-daemon.socket clamav-freshclam.service
+
+[Service]
+Type=simple
+User=clamav
+Group=clamav
+SupplementaryGroups=sfn-art-scan
+ExecStart=/usr/sbin/clamd --foreground=true --config-file=/etc/superso-artifact/clamd.conf
+# Ready only when the socket exists and answers VERSION (max 30 s).
+ExecStartPost=/usr/bin/timeout 30 /bin/sh -c 'until [ -S /run/clamav/clamd.ctl ] && printf "zVERSION\\0" | /usr/bin/socat -t2 - UNIX-CONNECT:/run/clamav/clamd.ctl | grep -q "^ClamAV "; do sleep 0.2; done'
+RuntimeDirectory=clamav
+RuntimeDirectoryMode=0750
+# S10: writable, size-bounded temporary space, private to clamd.
+TemporaryFileSystem=/tmp:size=512M,mode=1777
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+ReadOnlyPaths=/var/lib/clamav-frozen /etc/superso-artifact/clamd.conf
+MemoryMax=1800M
+MemorySwapMax=0
+LimitCORE=0
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

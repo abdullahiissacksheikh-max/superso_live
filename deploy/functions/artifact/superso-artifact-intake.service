@@ -8,7 +8,10 @@ Group=@INTAKE_USER@
 # Exactly one credential: intake.json (Public config, CoreUID, Observer key).
 LoadCredential=intake.json:/etc/superso-artifact/intake/intake.json
 ExecStart=/usr/libexec/superso/functions-artifact-review
-RuntimeDirectory=superso-artifact-review
+# The intake creates private/ itself (0700). receipts/ is created here so it
+# always exists when the supervisor publishes; both vanish on restart (S4).
+RuntimeDirectory=superso-artifact-review superso-artifact-review/receipts
+RuntimeDirectoryMode=0755
 RuntimeDirectoryPreserve=no
 NoNewPrivileges=yes
 PrivateNetwork=yes
@@ -20,7 +23,6 @@ CapabilityBoundingSet=
 MemoryMax=256M
 MemorySwapMax=0
 LimitCORE=0
-ReadOnlyPaths=@PROOFS_DIR@
 
 [Install]
 WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

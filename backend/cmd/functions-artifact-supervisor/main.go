@@ -15,7 +15,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"sort"
 	"syscall"
 	"time"
 
@@ -31,6 +30,7 @@ type config struct {
 	StaticFiles                    map[string]map[string]string
 	Observer                       ed25519.PublicKey
 	MaxEntries, ChainBudgetSeconds int
+	MaxScanBytes                   int64
 }
 
 func sum(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
@@ -51,7 +51,7 @@ func main() {
 	}
 	raw, e := os.ReadFile(os.Args[1])
 	var c config
-	if e != nil || sum(raw) != os.Args[2] || !exact(raw, &c) || c.ChainBudgetSeconds < 1 || c.ChainBudgetSeconds > 30 || c.MaxEntries < 1 {
+	if e != nil || sum(raw) != os.Args[2] || !exact(raw, &c) || c.ChainBudgetSeconds < 1 || c.ChainBudgetSeconds > 30 || c.MaxEntries < 1 || c.MaxScanBytes < 1 {
 		fmt.Fprintln(os.Stderr, "supervisor refused: config")
 		os.Exit(78)
 	}
@@ -60,74 +60,24 @@ func main() {
 			os.Exit(78)
 		}
 	}
-	roots := map[string]*os.Root{}
-	for k, p := range map[string]string{"spool": c.Spool, "work": c.Work, "records": c.Records, "proofs": c.Proofs} {
-		r, e := os.OpenRoot(p)
-		if e != nil {
-			os.Exit(78)
-		}
-		defer r.Close()
-		roots[k] = r
+	cfg := ac.Config{Deployment: c.Deployment, StaticFiles: c.StaticFiles, Observer: c.Observer, MaxEntries: c.MaxEntries, MaxScanBytes: c.MaxScanBytes, ChainBudget: time.Duration(c.ChainBudgetSeconds) * time.Second}
+	d := ac.Daemon{
+		Paths:  ac.Paths{Spool: c.Spool, Proofs: c.Proofs, Work: c.Work, Records: c.Records, ClamdConf: c.ClamdConf, ClamdConfSHA256: c.ClamdConfSHA256},
+		Config: cfg,
+		Runner: ac.SystemdRunner{Users: c.Users, ReviewBin: c.ReviewBin, ScanBin: c.ScanBin, ClamdDir: c.ClamdDir},
+		Log:    os.Stderr,
 	}
-	cfg := ac.Config{Deployment: c.Deployment, StaticFiles: c.StaticFiles, Observer: c.Observer, MaxEntries: c.MaxEntries, ChainBudget: time.Duration(c.ChainBudgetSeconds) * time.Second}
-	runner := ac.SystemdRunner{Users: c.Users, ReviewBin: c.ReviewBin, ScanBin: c.ScanBin, ClamdDir: c.ClamdDir}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
+	if d.Startup(ctx) != nil { // S3: crash recovery before any chain
+		fmt.Fprintln(os.Stderr, "supervisor refused: startup recovery failed")
+		os.Exit(78)
+	}
 	for ctx.Err() == nil {
-		once(ctx, c, cfg, runner, roots)
+		d.Pass(ctx)
 		select {
 		case <-ctx.Done():
 		case <-time.After(100 * time.Millisecond): // intake waits ≤38 s; poll fast
 		}
-	}
-}
-
-// once handles every pending directory present now, strictly one at a time.
-func once(ctx context.Context, c config, cfg ac.Config, runner ac.Runner, roots map[string]*os.Root) {
-	// P2: the whole clamd.conf is pinned by hash; any drift stops all chains.
-	if b, e := os.ReadFile(c.ClamdConf); e != nil || sum(b) != c.ClamdConfSHA256 {
-		fmt.Fprintln(os.Stderr, "supervisor: clamd.conf does not match its pin; no chain runs")
-		return
-	}
-	d, e := roots["spool"].Open(".")
-	if e != nil {
-		return
-	}
-	names, _ := d.ReadDir(256)
-	d.Close()
-	sort.Slice(names, func(i, j int) bool { return names[i].Name() < names[j].Name() })
-	for _, n := range names {
-		if ctx.Err() != nil {
-			return
-		}
-		handle(ctx, c, cfg, runner, roots, n.Name())
-	}
-}
-
-func handle(ctx context.Context, c config, cfg ac.Config, runner ac.Runner, roots map[string]*os.Root, name string) {
-	defer roots["spool"].RemoveAll(name) // everything removed afterwards, success or not
-	p, e := ac.Inspect(roots["spool"], name, cfg, time.Now())
-	if e != nil {
-		fmt.Fprintln(os.Stderr, "supervisor: refused", e) // never content, only the reason
-		return
-	}
-	work := p.ID
-	if roots["work"].Mkdir(work, 0o700) != nil {
-		return
-	}
-	defer roots["work"].RemoveAll(work)
-	wr, e := roots["work"].OpenRoot(work)
-	if e != nil {
-		return
-	}
-	defer wr.Close()
-	envelope, e := ac.Run(ctx, runner, cfg, roots["spool"], p, wr, filepath.Join(c.Work, work), c.Spool)
-	if e != nil {
-		fmt.Fprintln(os.Stderr, "supervisor: chain refused")
-		return
-	}
-	fname, e := ac.Verify(cfg, p, envelope, time.Now())
-	if e != nil || ac.Publish(roots["records"], roots["proofs"], fname, envelope) != nil {
-		fmt.Fprintln(os.Stderr, "supervisor: publication refused")
 	}
 }

@@ -2,6 +2,10 @@
 Description=Superso artifact review supervisor (one chain at a time)
 After=clamav-daemon.service superso-artifact-intake.service
 Requires=clamav-daemon.service
+# The intake's RuntimeDirectory (spool + receipts) is recreated on every intake
+# start; binding restarts the supervisor with it, so no stale mount or handle
+# survives an intake restart (S4).
+BindsTo=superso-artifact-intake.service
 
 [Service]
 Type=simple
@@ -20,7 +24,7 @@ UMask=0027
 MemoryMax=256M
 MemorySwapMax=0
 LimitCORE=0
-ReadWritePaths=@SPOOL_DIR@ @WORK_DIR@ @AUTHORITY_RECORDS_DIR@ @PROOFS_DIR@
+ReadWritePaths=/run/superso-artifact-review @WORK_DIR@ @AUTHORITY_RECORDS_DIR@
 InaccessiblePaths=@SEED_DIR@
 Restart=on-failure
 RestartSec=2

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"superso.io/core/internal/modules/functions/credfile"
 	"time"
 
 	"github.com/google/uuid"
@@ -295,7 +296,7 @@ func issue(c config, in inputs, stream io.Reader, seed []byte, manifest bool, ob
 func read(dir, name string, limit int64) []byte {
 	path := filepath.Join(dir, name)
 	st, e := os.Lstat(path)
-	if e != nil || !st.Mode().IsRegular() || st.Mode().Perm() != 0400 || st.Size() < 1 || st.Size() > limit {
+	if e != nil || !credfile.Acceptable(path, st) || st.Size() < 1 || st.Size() > limit {
 		return nil
 	}
 	f, e := os.Open(path)

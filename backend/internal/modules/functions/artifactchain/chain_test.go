@@ -55,7 +55,7 @@ func newEnv(t *testing.T, sourceFiles, artifactFiles int) *env {
 			static[r.Name][n] = "/etc/superso-artifact/" + r.Name + "/" + n
 		}
 	}
-	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, ChainBudget: 20 * time.Second}
+	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, MaxScanBytes: 60 << 20, ChainBudget: 20 * time.Second}
 	src, art := zipOf(t, sourceFiles), zipOf(t, artifactFiles)
 	req := sp.ReviewRequest{Schema: "x", Deployment: dep, SourceBytes: int64(len(src))}
 	req.Identity.SizeBytes = int64(len(art))
@@ -79,6 +79,13 @@ type fakeRunner struct {
 	calls   []string
 	fail    string
 	stdinOK bool
+	resets  []string
+	during  func(role string)
+}
+
+func (f *fakeRunner) Reset(ctx context.Context, unit string) error {
+	f.resets = append(f.resets, unit)
+	return nil
 }
 
 func (f *fakeRunner) Run(ctx context.Context, r Role, creds map[string]string, stdin io.Reader) ([]byte, error) {
@@ -98,6 +105,9 @@ func (f *fakeRunner) Run(ctx context.Context, r Role, creds map[string]string, s
 	if !f.stdinOK {
 		f.t.Fatalf("%s stdin %d bytes", r.Unit, len(b))
 	}
+	if f.during != nil {
+		f.during(r.Name)
+	}
 	if r.Name == f.fail {
 		return nil, errors.New("exit 78")
 	}
@@ -105,7 +115,7 @@ func (f *fakeRunner) Run(ctx context.Context, r Role, creds map[string]string, s
 		return []byte(`{"` + r.Name + `":true}`), nil
 	}
 	now := time.Now().Unix()
-	st := sp.Statement{Deployment: f.e.cfg.Deployment, Purpose: "artifact-review", Binding: f.e.pending.Binding, Issued: now, Expires: now + 120, Result: json.RawMessage(`{}`)}
+	st := sp.Statement{Deployment: f.e.cfg.Deployment, Purpose: "artifact-review", Binding: f.e.pending.Binding, Issued: now, Expires: now + 50, Result: json.RawMessage(`{}`)}
 	body, _ := json.Marshal(st)
 	return json.Marshal(sp.Envelope{Statement: st, Signature: ed25519.Sign(f.e.observer, append([]byte(sp.Domain), body...))})
 }
@@ -242,5 +252,48 @@ func TestVerifyBeforePublishAndAllOrNothing(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(base, "records", name)); err == nil {
 		t.Fatal("authority copy left behind after the proofs write failed")
+	}
+}
+
+// Byte limit: archive bytes plus REAL unpacked bytes, refused early with a
+// clear error; a small zip that inflates past the limit (declared sizes lie)
+// is caught by streaming, not by headers.
+func TestScanVolumeRefusedEarly(t *testing.T) {
+	e := newEnv(t, 1, 1)
+	e.cfg.MaxScanBytes = 1 << 20
+	var b bytes.Buffer
+	w := zip.NewWriter(&b)
+	f, _ := w.Create("zeros.bin") // deflate: 2 MiB of zeros compresses to a few KiB
+	f.Write(make([]byte, 2<<20))
+	w.Close()
+	dir := filepath.Join(e.spoolDir, e.name)
+	src, _ := os.ReadFile(filepath.Join(dir, "input"))
+	var req sp.ReviewRequest
+	rb, _ := os.ReadFile(filepath.Join(dir, "request.json"))
+	json.Unmarshal(rb, &req)
+	art := src[req.SourceBytes:]
+	src = src[:req.SourceBytes]
+	_ = art
+	req.SourceBytes = int64(b.Len())
+	nb, _ := json.Marshal(req)
+	os.Chmod(filepath.Join(dir, "request.json"), 0o600)
+	os.Chmod(filepath.Join(dir, "input"), 0o600)
+	os.WriteFile(filepath.Join(dir, "request.json"), nb, 0o400)
+	os.WriteFile(filepath.Join(dir, "input"), append(b.Bytes(), art...), 0o400)
+	if b.Len() > 1<<20 {
+		t.Fatal("fixture should be small compressed")
+	}
+	_, err := Inspect(e.spool, e.name, e.cfg, time.Now())
+	if err == nil || !strings.Contains(err.Error(), "scan volume exceeds 1048576 bytes") {
+		t.Fatal("inflating archive not refused by real unpacked bytes:", err)
+	}
+	ok := newEnv(t, 1, 1)
+	if _, err := Inspect(ok.spool, ok.name, ok.cfg, time.Now()); err != nil {
+		t.Fatal("small artifact refused:", err)
+	}
+	zero := newEnv(t, 1, 1)
+	zero.cfg.MaxScanBytes = 0
+	if _, err := Inspect(zero.spool, zero.name, zero.cfg, time.Now()); err == nil {
+		t.Fatal("missing scan byte limit must refuse")
 	}
 }

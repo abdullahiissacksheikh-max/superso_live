@@ -50,7 +50,14 @@ var Roles = []Role{
 // credentials (name → absolute path) and stdin; it returns stdout.
 type Runner interface {
 	Run(ctx context.Context, r Role, credentials map[string]string, stdin io.Reader) ([]byte, error)
+	// Reset stops the exact transient unit and waits until it is gone (S3).
+	Reset(ctx context.Context, unit string) error
 }
+
+// IsPending: only intake-completed pending-<64 hex> directories are ours.
+// Everything else (e.g. the intake's live .incoming-*) is ignored and NEVER
+// deleted (S1).
+func IsPending(name string) bool { return pendingName.MatchString(name) }
 
 type Config struct {
 	Deployment string
@@ -58,7 +65,12 @@ type Config struct {
 	StaticFiles map[string]map[string]string
 	Observer    ed25519.PublicKey // artifact observer public key (== intake.json Observer)
 	MaxEntries  int               // per archive; refused EARLY with a clear error (P1)
-	ChainBudget time.Duration     // whole chain, < intake's 38 s window
+	// MaxScanBytes bounds what clamd will scan: both archives plus their REAL
+	// unpacked bytes (declared ZIP sizes are untrusted). Measured ~4.5 MiB/s
+	// for incompressible data on the VM; provisional 60 MiB, final value after
+	// measuring on the VDS.
+	MaxScanBytes int64
+	ChainBudget  time.Duration // whole chain, < intake's 38 s window
 }
 
 type Pending struct {
@@ -131,6 +143,10 @@ func Inspect(spool *os.Root, name string, c Config, now time.Time) (Pending, err
 		return p, ErrRefused
 	}
 	defer f.Close()
+	if c.MaxScanBytes <= 0 {
+		return p, ErrRefused
+	}
+	total := p.Source + p.Artifact // clamd scans each archive whole...
 	for _, seg := range [][2]int64{{0, p.Source}, {p.Source, p.Artifact}} {
 		z, e := zip.NewReader(io.NewSectionReader(f, seg[0], seg[1]), seg[1])
 		if e != nil {
@@ -138,6 +154,24 @@ func Inspect(spool *os.Root, name string, c Config, now time.Time) (Pending, err
 		}
 		if c.MaxEntries > 0 && len(z.File) > c.MaxEntries {
 			return p, fmt.Errorf("%w: archive has %d entries, limit %d", ErrRefused, len(z.File), c.MaxEntries)
+		}
+		for _, zf := range z.File { // ...and then every file: count REAL unpacked bytes
+			if total > c.MaxScanBytes {
+				break
+			}
+			r, e := zf.Open()
+			if e != nil {
+				return p, ErrRefused
+			}
+			n, e := io.Copy(io.Discard, io.LimitReader(r, c.MaxScanBytes-total+1))
+			r.Close()
+			total += n
+			if e != nil && total <= c.MaxScanBytes {
+				return p, ErrRefused
+			}
+		}
+		if total > c.MaxScanBytes {
+			return p, fmt.Errorf("%w: scan volume exceeds %d bytes (archives plus unpacked files)", ErrRefused, c.MaxScanBytes)
 		}
 	}
 	p.ID, p.Binding = strings.TrimPrefix(name, "pending-"), digest(i)
@@ -202,7 +236,8 @@ func Verify(c Config, p Pending, envelope []byte, now time.Time) (string, error)
 	canonical, e2 := json.Marshal(env)
 	t := now.Unix()
 	if e != nil || e2 != nil || !bytes.Equal(canonical, envelope) || s.Purpose != "artifact-review" || s.Deployment != c.Deployment ||
-		s.Binding != p.Binding || s.Challenge != "" || s.Issued > t || s.Expires <= t || s.Expires-s.Issued > 300 ||
+		s.Binding != p.Binding || s.Challenge != "" || s.Issued <= 0 || s.Issued > t || s.Expires <= t || s.Expires-s.Issued > 60 ||
+		s.Expires > p.Request.Identity.Deadline.Unix() || // the intake's own rule (S6): never publish what it would refuse
 		!ed25519.Verify(c.Observer, append([]byte(sp.Domain), body...), env.Signature) {
 		return "", ErrRefused
 	}
@@ -212,31 +247,34 @@ func Verify(c Config, p Pending, envelope []byte, now time.Time) (string, error)
 // Publish installs the verified envelope in BOTH the authority store and the
 // intake's read-only proofs view. If either write fails, neither copy stays.
 func Publish(records, proofs *os.Root, name string, envelope []byte) error {
-	if err := install(records, name, envelope); err != nil {
+	if err := install(records, name, envelope, 0o640); err != nil {
 		return ErrRefused
 	}
-	if err := install(proofs, name, envelope); err != nil {
+	// The intake (its own UID) must read the proofs copy; it holds only a
+	// public signed statement and is never writable by others.
+	if err := install(proofs, name, envelope, 0o644); err != nil {
 		_ = records.Remove(name)
 		return ErrRefused
 	}
 	return nil
 }
 
-func install(root *os.Root, name string, b []byte) error {
+func install(root *os.Root, name string, b []byte, mode os.FileMode) error {
 	nonce := make([]byte, 8)
 	if _, e := rand.Read(nonce); e != nil {
 		return e
 	}
 	tmp := ".publish-" + hex.EncodeToString(nonce)
-	f, e := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o640)
+	f, e := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if e != nil {
 		return e
 	}
 	defer root.Remove(tmp)
 	_, we := f.Write(b)
+	he := f.Chmod(mode) // independent of the process umask
 	se := f.Sync()
 	ce := f.Close()
-	if we != nil || se != nil || ce != nil {
+	if we != nil || he != nil || se != nil || ce != nil {
 		return errors.New("write")
 	}
 	if e := root.Link(tmp, name); e != nil {

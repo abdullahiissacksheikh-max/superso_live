@@ -38,7 +38,7 @@ func (s SystemdRunner) Args(r Role, creds map[string]string, remaining time.Dura
 		"-p", "NoNewPrivileges=yes", "-p", "PrivateNetwork=yes", "-p", "RestrictAddressFamilies=AF_UNIX",
 		"-p", "ProtectSystem=strict", "-p", "ProtectHome=yes", "-p", "PrivateTmp=yes", "-p", "PrivateDevices=yes",
 		"-p", "CapabilityBoundingSet=", "-p", "LimitCORE=0", "-p", "MemorySwapMax=0", "-p", "MemoryMax=512M",
-		"-p", "TasksMax=16", "-p", "RuntimeMaxSec=" + strconv.Itoa(int(remaining/time.Second)),
+		"-p", "TasksMax=64", "-p", "Environment=GOMAXPROCS=2", "-p", "RuntimeMaxSec=" + strconv.Itoa(int(remaining/time.Second)),
 		"-p", "StandardError=null"}
 	if r.Name == "scan" {
 		args = append(args, "-p", "BindReadOnlyPaths="+s.ClamdDir)
@@ -71,6 +71,29 @@ func (s SystemdRunner) Run(ctx context.Context, r Role, creds map[string]string,
 	}
 	return out.Bytes(), nil
 }
+
+// Reset stops the exact transient unit and waits until systemd no longer
+// knows it as active, so the next chain can reuse the unit name (S3).
+func (s SystemdRunner) Reset(ctx context.Context, unit string) error {
+	if !unitName.MatchString(unit) {
+		return errors.New("unit")
+	}
+	_ = exec.CommandContext(ctx, "/usr/bin/systemctl", "stop", unit).Run()
+	for i := 0; i < 100; i++ {
+		if exec.CommandContext(ctx, "/usr/bin/systemctl", "is-active", "--quiet", unit).Run() != nil {
+			_ = exec.CommandContext(ctx, "/usr/bin/systemctl", "reset-failed", unit).Run()
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	return errors.New("unit still active")
+}
+
+var unitName = regexp.MustCompile(`^superso-artifact-(workload|scan|verify|manifest|observe)[.]service$`)
 
 type limited struct {
 	w io.Writer
