@@ -1,0 +1,32 @@
+# Release manifest: supersosdk 0.8.0 and superso_flutter_sdk 0.8.0
+
+- Status: draft. Not approved, not published.
+- Source commit / tag: branch `prep/sdk-0.8.0-release`. SDK source is identical to `integration/functions-production` 4ec8bcb (c16566f). Documentation corrections are in f9c0e53. No tag.
+- Artifacts and SHA-256: local `npm pack` of f9c0e53, `supersosdk-0.8.0.tgz` `eaec1d90c4523e65cd59886682029e4d69ab2be4af632b027e65f53373db85da`. The custody pair from 4ec8bcb (`6c0e4f08…`, `1a3a67ce…`) is superseded once custody is regenerated. The Flutter archive is produced at publication.
+- Dependency/toolchain versions: Node 24.7.0, npm 11.5.1, TypeScript ^5.4. Flutter 3.38.5 stable.
+- Included tasks: [REL-SDK-080](../../work/tasks/REL-SDK-080.md), as part of [ENG-048](../../work/tasks/ENG-048.md) M7, M8 and M9.
+- Affected services: the SDK clients for Storage, Realtime (Dart), management, Functions and Media.
+- API changes and breaking changes: additive Functions, management, Storage and Media APIs. TypeScript narrowing of the Media request types and renamed Media event IDs come with migration notes in both changelogs.
+- JS SDK impact: Minor release required (0.7.0 → 0.8.0).
+- Flutter SDK impact: Minor release required (0.7.0 → 0.8.0).
+- SDK compatibility: the published 0.7.0 declarations were compared with the candidate. Root and deep-path exports remain resolvable. JS 316/316 and Flutter 367 tests pass (mocked). Production checks were limited to a 27/36 run per SDK on an earlier candidate.
+- Canonical SDK source manifest and release-repository commits: dedicated `release/0.8.0` branches `b7cce917…` (superso_sdk) and `71afc579…` (superso_flutter_sdk) match 4ec8bcb. They need a resync after f9c0e53 is accepted.
+- Existing publication workflow/ref/environment and actual run head_sha: `publish-npm.yml` on `main`, environment `npm-release`. No run yet.
+- Authentication verified independently of publishing authorization: npm uses an OIDC trusted publisher (no token). The pub.dev credentials file is present but unproven.
+- Backend availability / SDK publication order and consumer migration: Storage production acceptance comes first. Functions and Media are documented as NOT available on superso.live.
+- JS skill impact: new supported-version synchronization after publication. The draft is in REL-SDK-080.
+- Flutter skill impact: the same, plus 2 pre-existing skill defects to fix.
+- Required skill synchronization complete against exact published package: pending.
+- Package inspection / dry-run and fresh-install evidence: `npm pack --dry-run` passed. `flutter pub publish --dry-run` passed with 0 warnings. Fresh install is pending publication.
+- Owner approval for each push / workflow dispatch / SDK publication: NOT APPROVED.
+- Consumer migration requirements: Media TypeScript callers only (see the changelogs).
+- Development evidence: see REL-SDK-080 and ENG-048 (Q1 90/90 on disposable stages for 3b1b400).
+- Staging evidence: Functions staging lifecycle in progress (ENG-048). No SDK staging run recorded for this candidate.
+- Security review (reviewer, date): pending.
+- Migration plan: not applicable (client packages).
+- Backup and restore proof: not applicable.
+- Rollback plan and triggers: npm `deprecate` plus a dist-tag move back to 0.7.0, and pub.dev retraction within its window. Both require owner authorization.
+- Owner approval (identity, date): NOT APPROVED
+- Deployment sequence: see the owner actions in REL-SDK-080.
+- Post-deployment checks and results: `./run.sh --published`, fresh installs, skill synchronization. Pending.
+- Known limitations: Functions and Media are not available on superso.live. Direct uploads over about 4 MB return 413 (use resumable upload). Dart `file.download()` needs an anonymous CDN URL. 14 Dart files are not `dart format` clean.

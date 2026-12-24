@@ -941,3 +941,7 @@ ENG-047, 20 December. Private staging smoke remains on PR11. This successor supp
 ENG-047 staging launcher uses Firecracker configuration-file mode with no management socket. Retain guest CID 3 and /control.vsock. Set the launcher service descriptor limit at or above the explicit Jailer no-file=256 ceiling. Verify the actual native cgroup, device access and restricted service under deployment-specific authorization before admitting work. The isolated passive boot supplies no capacity approval.
 
 ENG-047 launcher placement now requires a private worker-specific delegated subtree. See [launcher placement](../deploy/functions/systemd/README.md#launcher-placement-and-cleanup). Keep workers draining until the compatible Jailer, host constraints, operational evidence and deployment approvals are verified. A passive measurement or CI success does not activate a pool.
+
+### SDK 0.8.0 release preparation — 24 December 2026
+
+[REL-SDK-080](tasks/REL-SDK-080.md) (approval), branch `prep/sdk-0.8.0-release`. JS 316/316 and Flutter 367 tests pass, analyze is clean, and both dry runs pass. The changelogs and notices are corrected to the verified scope (f9c0e53). This invalidates the custody pins, so the master must regenerate custody before CI. The last production acceptance run used an earlier candidate, so rerun it on the exact candidate. Nothing was published or pushed. The record lists the publication blockers and owner actions.
