@@ -99,7 +99,7 @@ Root type-only export.
 Evidence: `dist/src/media/enums.d.ts:16`.
 
 ```ts
-export type MediaSessionMode = 'conference' | 'classroom' | 'webinar' | 'voice';
+export type MediaSessionMode = 'conference' | 'classroom' | 'webinar' | 'voice' | 'call';
 ```
 
 ## MediaSessionStatus

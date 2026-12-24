@@ -20,10 +20,12 @@ interface S3Config {
   region: string;
   access_key_id: string;
   secret_access_key: string;
+  endpoint: string;
+  use_path_style: boolean;
 }
 
 const defaultCloudinary: CloudinaryConfig = { cloud_name: '', upload_preset: '' };
-const defaultS3: S3Config = { bucket: '', region: 'us-east-1', access_key_id: '', secret_access_key: '' };
+const defaultS3: S3Config = { bucket: '', region: 'us-east-1', access_key_id: '', secret_access_key: '', endpoint: '', use_path_style: false };
 
 // ── Toast ─────────────────────────────────────────────────────────────────────
 
@@ -428,14 +430,14 @@ export default function StorageProviders() {
             </div>
           </div>
 
-          {(['bucket', 'region', 'access_key_id', 'secret_access_key'] as const).map((key) => (
+          {(['bucket', 'region', 'endpoint', 'access_key_id', 'secret_access_key'] as const).map((key) => (
             <div key={key} style={s.fieldRow}>
               <label style={s.label}>
                 <span style={s.labelText}>{key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</span>
               </label>
               <input
                 type={key === 'secret_access_key' ? 'password' : 'text'}
-                placeholder={key === 'bucket' ? 'my-bucket' : key === 'region' ? 'us-east-1' : key === 'access_key_id' ? 'AKIAIOSFODNN7EXAMPLE' : '••••••••••••••••'}
+                placeholder={key === 'bucket' ? 'my-bucket' : key === 'region' ? 'us-east-1' : key === 'endpoint' ? 'https://s3.example.com (optional, for S3-compatible providers)' : key === 'access_key_id' ? 'AKIAIOSFODNN7EXAMPLE' : configs.some((c) => c.provider === 's3') ? 'Saved (leave blank to keep it; re-enter if endpoint or key ID changes)' : '••••••••••••••••'}
                 value={s3Form[key]}
                 onChange={(e) => setS3Form((f) => ({ ...f, [key]: e.target.value }))}
                 style={s.input(false)}
@@ -443,6 +445,17 @@ export default function StorageProviders() {
               />
             </div>
           ))}
+
+          <div style={s.fieldRow}>
+            <label style={s.label}>
+              <input
+                type="checkbox"
+                checked={s3Form.use_path_style}
+                onChange={(e) => setS3Form((f) => ({ ...f, use_path_style: e.target.checked }))}
+              />
+              <span style={s.labelText}> Use path-style addressing (required by MinIO, Garage and most S3-compatible providers)</span>
+            </label>
+          </div>
 
           <div style={s.actions}>
             <button

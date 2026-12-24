@@ -8,7 +8,7 @@ Class from `lib/src/ai/ai_module.dart:289`.
 
 ```dart
 class AIError extends SupersoError {
-  const AIError( String message, { int? status, String? code, Object? details, })
+  const AIError( String message, { super.status, super.code, super.details, })
 }
 ```
 
@@ -16,19 +16,19 @@ class AIError extends SupersoError {
 
 ## AIModelError
 
-Class from `lib/src/ai/ai_module.dart:314`.
+Class from `lib/src/ai/ai_module.dart:313`.
 
 ```dart
 class AIModelError extends AIError {
-  const AIModelError( String message, [ int? status, Object? details, ])
+  const AIModelError( super.message, [ int? status, Object? details, ])
 }
 ```
 
-- `AIModelError` constructor at line 316
+- `AIModelError` constructor at line 315
 
 ## AIModelsModule
 
-Class from `lib/src/ai/ai_module.dart:446`.
+Class from `lib/src/ai/ai_module.dart:445`.
 
 ```dart
 class AIModelsModule {
@@ -38,13 +38,13 @@ class AIModelsModule {
 }
 ```
 
-- `AIModelsModule` constructor at line 448
-- `list` method at line 453
-- `byProvider` method at line 461
+- `AIModelsModule` constructor at line 447
+- `list` method at line 452
+- `byProvider` method at line 460
 
 ## AIModule
 
-Class from `lib/src/ai/ai_module.dart:555`.
+Class from `lib/src/ai/ai_module.dart:554`.
 
 ```dart
 class AIModule implements SdkModule {
@@ -58,13 +58,13 @@ class AIModule implements SdkModule {
 }
 ```
 
-- `AIModule` constructor at line 557
-- `client` field at line 562
-- `providers` field at line 565
-- `models` field at line 568
-- `chat` method at line 578
-- `complete` method at line 613
-- `session` method at line 633
+- `AIModule` constructor at line 556
+- `client` field at line 561
+- `providers` field at line 564
+- `models` field at line 567
+- `chat` method at line 577
+- `complete` method at line 612
+- `session` method at line 632
 
 ## AIProvider
 
@@ -92,7 +92,7 @@ Class from `lib/src/ai/ai_module.dart:303`.
 
 ```dart
 class AIProviderError extends AIError {
-  const AIProviderError( String message, [ int? status, Object? details, ])
+  const AIProviderError( super.message, [ int? status, Object? details, ])
 }
 ```
 
@@ -132,7 +132,7 @@ enum AIProviderName {
 
 ## AIProvidersModule
 
-Class from `lib/src/ai/ai_module.dart:368`.
+Class from `lib/src/ai/ai_module.dart:367`.
 
 ```dart
 class AIProvidersModule {
@@ -144,11 +144,11 @@ class AIProvidersModule {
 }
 ```
 
-- `AIProvidersModule` constructor at line 370
-- `list` method at line 416
-- `get` method at line 421
-- `supports` method at line 433
-- `exists` method at line 437
+- `AIProvidersModule` constructor at line 369
+- `list` method at line 415
+- `get` method at line 420
+- `supports` method at line 432
+- `exists` method at line 436
 
 ## ChatMessage
 
@@ -234,7 +234,7 @@ class Choice {
 
 ## ConversationSession
 
-Class from `lib/src/ai/ai_module.dart:477`.
+Class from `lib/src/ai/ai_module.dart:476`.
 
 ```dart
 class ConversationSession {
@@ -249,14 +249,14 @@ class ConversationSession {
 }
 ```
 
-- `ConversationSession` constructor at line 479
-- `systemPrompt` field at line 497
-- `provider` field at line 500
-- `model` field at line 503
-- `send` method at line 508
-- `history` method at line 530
-- `clear` method at line 533
-- `reset` method at line 537
+- `ConversationSession` constructor at line 478
+- `systemPrompt` field at line 496
+- `provider` field at line 499
+- `model` field at line 502
+- `send` method at line 507
+- `history` method at line 529
+- `clear` method at line 532
+- `reset` method at line 536
 
 ## MessageRole
 
@@ -302,7 +302,7 @@ class TokenUsage {
 
 ## withAIErrors
 
-Function from `lib/src/ai/ai_module.dart:327`.
+Function from `lib/src/ai/ai_module.dart:326`.
 
 ```dart
 Future<T> withAIErrors<T>(Future<T> Function() operation)

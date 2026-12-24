@@ -41,7 +41,7 @@
   },
   {
     "file": "dist/src/client/HttpClient.js",
-    "line": 131,
+    "line": 132,
     "owner": "HttpClient",
     "operation": "send",
     "callee": "fetch",
@@ -72,7 +72,7 @@
   },
   {
     "file": "dist/src/media/events.js",
-    "line": 191,
+    "line": 227,
     "owner": "MediaRealtimeClient",
     "operation": "ensureConnected",
     "callee": "Ctor",
@@ -83,12 +83,22 @@
   },
   {
     "file": "dist/src/media/events.js",
-    "line": 217,
+    "line": 253,
     "owner": "MediaRealtimeClient",
     "operation": "buildRealtimeUrl",
     "callee": "this.client.resolveUrl",
     "arguments": [
       "'/realtime'"
+    ]
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 316,
+    "owner": "SessionsModule",
+    "operation": "playbackUrl",
+    "callee": "this.client.resolveUrl",
+    "arguments": [
+      "`/media/leases/${seg(leaseToken)}/stream`"
     ]
   },
   {

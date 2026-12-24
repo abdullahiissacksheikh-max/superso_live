@@ -1,6 +1,7 @@
 package storagehandler
 
 import (
+	"errors"
 	"strconv"
 	"superso.io/core/internal/modules/storage/uploadhttp"
 
@@ -381,6 +382,9 @@ func (h *StorageHandler) UpsertProviderConfig(c *fiber.Ctx) error {
 		return response.Error(c, fiber.StatusBadRequest, "provider is required")
 	}
 	config, err := h.svcs.UpsertProviderConfig(c.UserContext(), pid, req)
+	if errors.Is(err, storageerrors.ErrProviderSecretRequired) {
+		return response.CodedError(c, fiber.StatusBadRequest, "VALIDATION_ERROR", err.Error())
+	}
 	if err != nil {
 		return response.Error(c, fiber.StatusInternalServerError, err.Error())
 	}

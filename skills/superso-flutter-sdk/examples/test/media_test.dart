@@ -132,7 +132,7 @@ void main() {
     expect(sdk.media.tokens.forSession(_sid), isNull);
   });
 
-  test('room event subscribe and all 77 names on a local mock socket',
+  test('room event subscribe and all 105 names on a local mock socket',
       () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
@@ -168,7 +168,7 @@ void main() {
     final joined = sdk.media.on('fixture', MediaParticipantEvents.joined).first;
     final roomEvents = await sdk.media
         .events('fixture')
-        .take(77)
+        .take(105) // 0.8.0: MediaEvents.all grew from 77 to 105 names
         .toList()
         .timeout(const Duration(seconds: 3));
     expect(roomEvents.map((e) => e.event).toSet(), MediaEvents.all);

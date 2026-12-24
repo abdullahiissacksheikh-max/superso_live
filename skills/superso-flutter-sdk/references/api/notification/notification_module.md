@@ -28,7 +28,7 @@ Class from `lib/src/notification/notification_module.dart:50`.
 
 ```dart
 class EventError extends NotificationError {
-  const EventError( String message, [ int? status, Object? details, ])
+  const EventError( super.message, [ int? status, Object? details, ])
 }
 ```
 
@@ -138,7 +138,7 @@ Class from `lib/src/notification/notification_module.dart:16`.
 
 ```dart
 class NotificationError extends SupersoError {
-  const NotificationError( String message, { int? status, String? code, Object? details, })
+  const NotificationError( String message, { super.status, super.code, super.details, })
 }
 ```
 
@@ -244,7 +244,7 @@ Class from `lib/src/notification/notification_module.dart:27`.
 
 ```dart
 class ProviderError extends NotificationError {
-  const ProviderError( String message, [ int? status, Object? details, ])
+  const ProviderError( super.message, [ int? status, Object? details, ])
 }
 ```
 
@@ -316,7 +316,7 @@ Class from `lib/src/notification/notification_module.dart:37`.
 
 ```dart
 class TemplateError extends NotificationError {
-  const TemplateError( String message, [ int? status, Object? details, ])
+  const TemplateError( super.message, [ int? status, Object? details, ])
 }
 ```
 

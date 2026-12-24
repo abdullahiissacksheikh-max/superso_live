@@ -6,12 +6,15 @@
 
 Root runtime export.
 
-Evidence: `dist/src/storage/chunked.d.ts:20`.
+Evidence: `dist/src/storage/chunked.d.ts:8`.
 
 ```ts
-export declare class ChunkedUploadModule implements IChunkedUploadModule  {
+export declare class ChunkedUploadModule implements IResumableUploadModule  {
   constructor(client: HttpClient);
   create(request: InitiateUploadRequest): Promise<ApiResponse<UploadSession>>;
   status(uploadId: string): Promise<ApiResponse<UploadSession>>;
+  putPart(uploadId: string, index: number, bytes: Uint8Array): Promise<ApiResponse<UploadSession>>;
+  complete(uploadId: string): Promise<ApiResponse<UploadSession>>;
+  abort(uploadId: string): Promise<ApiResponse<UploadSession>>;
 }
 ```

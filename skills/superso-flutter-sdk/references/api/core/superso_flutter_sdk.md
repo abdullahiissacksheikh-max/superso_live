@@ -4,7 +4,7 @@
 
 ## Superso
 
-Class from `lib/superso_flutter_sdk.dart:73`.
+Class from `lib/superso_flutter_sdk.dart:75`.
 
 ```dart
 class Superso implements Disposable {
@@ -19,6 +19,7 @@ class Superso implements Disposable {
   late final NotificationModule notification
   late final PaymentModule payment
   late final AIModule ai
+  late final FunctionsModule functions
   void setApiKey(String apiKey)
   void setAccessToken(String accessToken)
   String? getAccessToken()
@@ -30,22 +31,23 @@ class Superso implements Disposable {
 }
 ```
 
-- `Superso` constructor at line 92
-- `config` field at line 128
-- `client` field at line 133
-- `auth` field at line 136
-- `database` field at line 139
-- `storage` field at line 143
-- `realtime` field at line 146
-- `media` field at line 152
-- `notification` field at line 156
-- `payment` field at line 159
-- `ai` field at line 162
-- `setApiKey` method at line 165
-- `setAccessToken` method at line 168
-- `getAccessToken` method at line 171
-- `clearAccessToken` method at line 174
-- `setRefreshToken` method at line 177
-- `getRefreshToken` method at line 181
-- `clearRefreshToken` method at line 184
-- `dispose` method at line 194
+- `Superso` constructor at line 94
+- `config` field at line 131
+- `client` field at line 136
+- `auth` field at line 139
+- `database` field at line 142
+- `storage` field at line 146
+- `realtime` field at line 149
+- `media` field at line 155
+- `notification` field at line 159
+- `payment` field at line 162
+- `ai` field at line 165
+- `functions` field at line 168
+- `setApiKey` method at line 171
+- `setAccessToken` method at line 174
+- `getAccessToken` method at line 177
+- `clearAccessToken` method at line 180
+- `setRefreshToken` method at line 183
+- `getRefreshToken` method at line 187
+- `clearRefreshToken` method at line 190
+- `dispose` method at line 200

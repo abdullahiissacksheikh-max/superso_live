@@ -8,7 +8,7 @@ Class from `lib/src/storage/storage_errors.dart:30`.
 
 ```dart
 class BucketError extends StorageError {
-  const BucketError([ String message = 'The bucket operation failed.', int? status, Object? details, ])
+  const BucketError([ super.message = 'The bucket operation failed.', int? status, Object? details, ])
 }
 ```
 
@@ -16,15 +16,15 @@ class BucketError extends StorageError {
 
 ## MultipartError
 
-Class from `lib/src/storage/storage_errors.dart:81`.
+Class from `lib/src/storage/storage_errors.dart:80`.
 
 ```dart
 class MultipartError extends StorageError {
-  const MultipartError([ String message = 'The multipart upload request was malformed.', int? status, Object? details, ])
+  const MultipartError([ super.message = 'The multipart upload request was malformed.', int? status, Object? details, ])
 }
 ```
 
-- `MultipartError` constructor at line 83
+- `MultipartError` constructor at line 82
 
 ## QuotaExceededError
 
@@ -32,7 +32,7 @@ Class from `lib/src/storage/storage_errors.dart:66`.
 
 ```dart
 class QuotaExceededError extends StorageError {
-  const QuotaExceededError([ String message = 'This upload would exceed the bucket quota.', Object? details, ])
+  const QuotaExceededError([ super.message = 'This upload would exceed the bucket quota.', Object? details, ])
 }
 ```
 
@@ -44,7 +44,7 @@ Class from `lib/src/storage/storage_errors.dart:18`.
 
 ```dart
 class StorageError extends SupersoError {
-  const StorageError( String message, { int? status, String? code, Object? details, })
+  const StorageError( String message, { super.status, super.code, super.details, })
 }
 ```
 
@@ -52,7 +52,7 @@ class StorageError extends SupersoError {
 
 ## StorageErrorFactory
 
-Typedef from `lib/src/storage/storage_errors.dart:96`.
+Typedef from `lib/src/storage/storage_errors.dart:94`.
 
 ```dart
 typedef StorageErrorFactory = StorageError Function(
@@ -68,7 +68,7 @@ Class from `lib/src/storage/storage_errors.dart:55`.
 
 ```dart
 class StorageProviderError extends StorageError {
-  const StorageProviderError([ String message = 'The storage provider is unavailable.', int? status, Object? details, ])
+  const StorageProviderError([ super.message = 'The storage provider is unavailable.', int? status, Object? details, ])
 }
 ```
 
@@ -80,7 +80,7 @@ Class from `lib/src/storage/storage_errors.dart:41`.
 
 ```dart
 class UploadError extends StorageError {
-  const UploadError([ String message = 'The file upload failed.', int? status, Object? details, ])
+  const UploadError([ super.message = 'The file upload failed.', int? status, Object? details, ])
 }
 ```
 
@@ -88,7 +88,7 @@ class UploadError extends StorageError {
 
 ## bucketError
 
-Function from `lib/src/storage/storage_errors.dart:146`.
+Function from `lib/src/storage/storage_errors.dart:144`.
 
 ```dart
 StorageError bucketError(String message, int? status, Object? details)
@@ -96,7 +96,7 @@ StorageError bucketError(String message, int? status, Object? details)
 
 ## providerError
 
-Function from `lib/src/storage/storage_errors.dart:154`.
+Function from `lib/src/storage/storage_errors.dart:152`.
 
 ```dart
 StorageError providerError(String message, int? status, Object? details)
@@ -104,7 +104,7 @@ StorageError providerError(String message, int? status, Object? details)
 
 ## uploadError
 
-Function from `lib/src/storage/storage_errors.dart:150`.
+Function from `lib/src/storage/storage_errors.dart:148`.
 
 ```dart
 StorageError uploadError(String message, int? status, Object? details)
@@ -112,7 +112,7 @@ StorageError uploadError(String message, int? status, Object? details)
 
 ## withStorageErrors
 
-Function from `lib/src/storage/storage_errors.dart:111`.
+Function from `lib/src/storage/storage_errors.dart:109`.
 
 ```dart
 Future<T> withStorageErrors<T>(

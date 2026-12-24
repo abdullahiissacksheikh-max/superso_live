@@ -5,7 +5,7 @@ Four SDK surfaces use the shared WebSocket transport. They have separate ownersh
 | Surface | Upgrade path | Dispatch |
 |---|---|---|
 | General realtime | `/realtime` | Protocol frames, channel events, presence and seven database events. [Lifecycle and protocol](realtime.md) |
-| Media room events | `/realtime` | Per-session `media.<sessionId>` subscriptions and 77 named media events. [Room events](media-events.md) |
+| Media room events | `/realtime` | Per-session `media.<sessionId>` subscriptions and 105 named media events. [Room events](media-events.md) |
 | Media signaling | `/media/signal` | Ready, SDP, ICE, track source, disconnect and control messages. [Signaling](media-signaling.md) |
 | Storage | `/realtime` | `file.uploaded` and `file.deleted` on the storage channel. [Storage subscriptions](storage.md#realtime-file-events) |
 

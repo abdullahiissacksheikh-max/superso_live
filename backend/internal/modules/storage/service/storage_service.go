@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -535,6 +537,27 @@ func (s *StorageServices) ListUploads(ctx context.Context, projectID uuid.UUID, 
 // ── Provider config methods ───────────────────────────────────────────────────
 
 func (s *StorageServices) UpsertProviderConfig(ctx context.Context, projectID uuid.UUID, req storagedto.UpsertProviderConfigRequest) (*storagedto.ProviderConfigResponse, error) {
+	// Responses never return secrets (providerConfigToResponse), so a form
+	// re-saved after loading sends them empty. Keep the stored secret then,
+	// instead of silently breaking the provider.
+	// Any lookup failure other than "no row" aborts: falling through would
+	// overwrite the stored secret with the blank one.
+	existing, err := s.repo.GetProviderConfig(ctx, projectID, req.Provider)
+	switch {
+	case err == nil:
+		var stored map[string]interface{}
+		if err := json.Unmarshal(existing.Config, &stored); err != nil {
+			return nil, fmt.Errorf("StorageServices.UpsertProviderConfig stored config: %w", err)
+		}
+		cfg, err := keepStoredSecrets(stored, req.Config)
+		if err != nil {
+			return nil, err
+		}
+		req.Config = cfg
+	case errors.Is(err, sql.ErrNoRows):
+	default:
+		return nil, fmt.Errorf("StorageServices.UpsertProviderConfig load: %w", err)
+	}
 	cfgJSON, err := json.Marshal(req.Config)
 	if err != nil {
 		return nil, fmt.Errorf("StorageServices.UpsertProviderConfig marshal: %w", err)
@@ -1038,12 +1061,52 @@ func formatBytes(b int64) string {
 	return fmt.Sprintf("%.1f %cB", float64(b)/float64(div), "KMGTPE"[exp])
 }
 
+// providerSecretFields are scrubbed from every provider config response.
+var providerSecretFields = []string{"api_secret", "secret_access_key"}
+
+// providerSecretIdentity are the fields a secret is bound to: the endpoint it
+// is sent to and the key ID it belongs to (S3), or the account and key
+// (Cloudinary). Reusing a stored secret after any of them changes would sign
+// requests for an attacker-chosen endpoint or pair a new key with an old secret.
+var providerSecretIdentity = []string{"endpoint", "access_key_id", "cloud_name", "api_key"}
+
+// keepStoredSecrets returns incoming with each secret field that is absent or
+// empty filled from stored, but only while the secret's identity fields are
+// unchanged; otherwise it returns ErrProviderSecretRequired. A non-empty
+// incoming secret always wins (rotation). A secret cannot be cleared by an
+// upsert; deleting the provider configuration is the way to remove it.
+func keepStoredSecrets(stored, incoming map[string]interface{}) (map[string]interface{}, error) {
+	out := make(map[string]interface{}, len(incoming)+len(providerSecretFields))
+	for k, v := range incoming {
+		out[k] = v
+	}
+	sameIdentity := true
+	for _, field := range providerSecretIdentity {
+		if strVal(out, field) != strVal(stored, field) {
+			sameIdentity = false
+		}
+	}
+	for _, field := range providerSecretFields {
+		if strVal(out, field) != "" {
+			continue
+		}
+		if old := strVal(stored, field); old != "" {
+			if !sameIdentity {
+				return nil, storageerrors.ErrProviderSecretRequired
+			}
+			out[field] = old
+		}
+	}
+	return out, nil
+}
+
 func providerConfigToResponse(pc *storagemodel.ProviderConfig) *storagedto.ProviderConfigResponse {
 	var cfgMap map[string]interface{}
 	_ = json.Unmarshal(pc.Config, &cfgMap)
 	// Scrub secrets before sending to client
-	delete(cfgMap, "api_secret")
-	delete(cfgMap, "secret_access_key")
+	for _, field := range providerSecretFields {
+		delete(cfgMap, field)
+	}
 	return &storagedto.ProviderConfigResponse{
 		ID:        pc.ID,
 		ProjectID: pc.ProjectID,

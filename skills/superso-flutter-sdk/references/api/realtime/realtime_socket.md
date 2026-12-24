@@ -58,9 +58,9 @@ class RealtimeSocket {
 - `isConnected` getter at line 191
 - `reconnectAttempts` getter at line 195
 - `connect` method at line 200
-- `send` method at line 250
-- `disconnect` method at line 265
-- `dispose` method at line 280
+- `send` method at line 259
+- `disconnect` method at line 274
+- `dispose` method at line 289
 
 ## ReconnectPolicy
 

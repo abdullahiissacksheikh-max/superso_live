@@ -1,4 +1,10 @@
-# Storage · superso_flutter_sdk 0.5.1
+# Storage · superso_flutter_sdk 0.8.0
+
+## Resumable uploads and download tokens (0.8.0)
+
+Create a session with `storage.uploads.create`, then send sequential zero-based parts with `putPart(uploadId, index, bytes)` (`Uint8List`, 1 to 2,097,152 bytes, otherwise `ValidationError` before any request; JSON body `{data: base64}` to `PUT /storage/uploads/:uploadId/parts/:index`) using the server-selected chunk size. Resume from `status(uploadId)`; replaying identical bytes at the same index is safe. `complete(uploadId)` (`POST /storage/uploads/:uploadId/complete`) commits once and returns the same file on a retry; `abort(uploadId)` (`DELETE /storage/uploads/:uploadId`) releases the reservation. Prefer resumable uploads above about 4 MB: a larger direct upload can be refused with HTTP 413.
+
+`storage.file.createToken(fileId, expiresIn: 3600, maxDownloads: ..., ipWhitelist: [...])` (`POST /storage/files/:fileId/tokens`, `storage.manage` policy; trusted server keys pass by default) returns a `StorageSignedToken` with the signed URL. Use it for private files: `file.download()` needs an anonymous CDN URL, which S3-compatible providers without public access refuse. Treat the signed URL as a bearer credential. 0.8.0 also fixes upload `tags`, which were sent as JSON and stored with brackets and quotes. Storage needs a provider configured for the project.
 
 Use `sdk.storage.bucket` for buckets, `sdk.storage.file` for file operations, and `sdk.storage.uploads` for upload session tracking. The [Dart examples](../examples/lib/storage.dart) and [mock tests](../examples/test/storage_test.dart) show the requests and typed results.
 

@@ -19,7 +19,7 @@ import sys,json,hashlib
 from pathlib import Path
 package=Path(sys.argv[1]); expected=json.loads(Path(sys.argv[2]).read_text())
 actual=json.loads((package/'package.json').read_text())
-assert (actual['name'],actual['version'])==('supersosdk','0.7.0')
+assert (actual['name'],actual['version'])==('supersosdk','0.8.0')
 assert len([p for p in package.rglob('*') if p.is_file()])==len(expected['files'])
 for row in expected['files']:
  data=(package/row['path']).read_bytes()
@@ -39,5 +39,7 @@ node skill/scripts/coverage-audit.mjs
 python3 skill/scripts/check-links.py
 python3 skill/scripts/scan-fixtures.py
 node skill/scripts/render-media-recipes.mjs
+node skill/scripts/render-media-events.mjs
+diff -q "$here/references/media-events.md" skill/references/media-events.md
 find skill/examples skill/scripts -name '*.ts' -print0 | xargs -0 "$typescript/bin/tsc" --strict --noEmit --target ES2022 --module NodeNext --lib ES2022,DOM
 find skill/scripts \( -name '*mock*.mjs' -o -name 'verify-media-signaling.mjs' \) -print0 | xargs -0 node --test

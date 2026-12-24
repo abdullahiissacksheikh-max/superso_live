@@ -196,7 +196,7 @@ try {
   assert.deepEqual(await exhausted, { attempts: 1 });
   assert.equal(subscriber.connectionState(), "closed");
 
-  console.log("PASS media signaling frames, credentials, token capture, reconnect policy and all 77 typed room events (mock WebSocket)");
+  console.log(`PASS media signaling frames, credentials, token capture, reconnect policy and all ${MEDIA_EVENT_NAMES.length} typed room events (mock WebSocket)`);
 } finally {
   callbacks.forEach((off) => off());
   connection.disconnect();

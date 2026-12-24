@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:154`.
+Evidence: `dist/src/storage/types.d.ts:148`.
 
 ```ts
 export interface CloudinaryConfig  {
@@ -19,7 +19,7 @@ export interface CloudinaryConfig  {
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:191`.
+Evidence: `dist/src/storage/types.d.ts:185`.
 
 ```ts
 export interface StorageActivityLog  {
@@ -81,7 +81,7 @@ export interface StorageBucket  {
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:177`.
+Evidence: `dist/src/storage/types.d.ts:171`.
 
 ```ts
 export interface StorageDailyUsage  {
@@ -115,7 +115,7 @@ export interface StorageFile  {
   provider: StorageProviderName;
   provider_id?: string;
   provider_url?: string;
-  cdn_url: string;
+  cdn_url?: string;
   thumbnail_url?: string | null;
   width?: number | null;
   height?: number | null;
@@ -144,7 +144,7 @@ export type StorageLogAction = 'upload' | 'delete' | 'download' | 'update' | 'ac
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:143`.
+Evidence: `dist/src/storage/types.d.ts:137`.
 
 ```ts
 export interface StorageProviderConfig  {
@@ -183,7 +183,7 @@ export type StorageRealtimeEvent = 'file.uploaded' | 'file.deleted';
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:122`.
+Evidence: `dist/src/storage/types.d.ts:116`.
 
 ```ts
 export interface StorageSignedToken  {
@@ -204,7 +204,7 @@ export interface StorageSignedToken  {
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:164`.
+Evidence: `dist/src/storage/types.d.ts:158`.
 
 ```ts
 export interface StorageUsage  {
@@ -235,7 +235,7 @@ export type StorageVisibility = 'public' | 'private';
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:211`.
+Evidence: `dist/src/storage/types.d.ts:205`.
 
 ```ts
 export interface StorageWebhook  {
@@ -267,7 +267,7 @@ export type StorageWebhookEvent = 'file.uploaded' | 'file.deleted' | 'file.updat
 
 Root type-only export.
 
-Evidence: `dist/src/storage/types.d.ts:95`.
+Evidence: `dist/src/storage/types.d.ts:96`.
 
 ```ts
 export interface UploadSession  {

@@ -1722,7 +1722,7 @@
     "owner": "ChunkedUploadModule",
     "name": "constructor",
     "file": "dist/src/storage/chunked.d.ts",
-    "line": 22,
+    "line": 10,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -1745,7 +1745,7 @@
     "owner": "ChunkedUploadModule",
     "name": "create",
     "file": "dist/src/storage/chunked.d.ts",
-    "line": 24,
+    "line": 12,
     "kind": "MethodDeclaration",
     "signature": "create(request: InitiateUploadRequest): Promise<ApiResponse<UploadSession>>;",
     "optional": false,
@@ -1768,9 +1768,92 @@
     "owner": "ChunkedUploadModule",
     "name": "status",
     "file": "dist/src/storage/chunked.d.ts",
-    "line": 26,
+    "line": 14,
     "kind": "MethodDeclaration",
     "signature": "status(uploadId: string): Promise<ApiResponse<UploadSession>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "uploadId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "uploadId: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<UploadSession>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "ChunkedUploadModule",
+    "name": "putPart",
+    "file": "dist/src/storage/chunked.d.ts",
+    "line": 15,
+    "kind": "MethodDeclaration",
+    "signature": "putPart(uploadId: string, index: number, bytes: Uint8Array): Promise<ApiResponse<UploadSession>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "uploadId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "uploadId: string"
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "index: number"
+      },
+      {
+        "name": "bytes",
+        "type": "Uint8Array",
+        "optional": false,
+        "rest": false,
+        "declaration": "bytes: Uint8Array"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<UploadSession>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "ChunkedUploadModule",
+    "name": "complete",
+    "file": "dist/src/storage/chunked.d.ts",
+    "line": 16,
+    "kind": "MethodDeclaration",
+    "signature": "complete(uploadId: string): Promise<ApiResponse<UploadSession>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "uploadId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "uploadId: string"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<UploadSession>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "ChunkedUploadModule",
+    "name": "abort",
+    "file": "dist/src/storage/chunked.d.ts",
+    "line": 17,
+    "kind": "MethodDeclaration",
+    "signature": "abort(uploadId: string): Promise<ApiResponse<UploadSession>>;",
     "optional": false,
     "static": false,
     "parameters": [
@@ -2931,6 +3014,306 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "E2EECrypto",
+    "name": "generateKeyPair",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 33,
+    "kind": "MethodDeclaration",
+    "signature": "static generateKeyPair(algorithm?: 'p-256' | 'x25519'): Promise<E2EEKeyPair>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "algorithm",
+        "type": "'p-256' | 'x25519'",
+        "optional": true,
+        "rest": false,
+        "declaration": "algorithm?: 'p-256' | 'x25519'"
+      }
+    ],
+    "returnType": "Promise<E2EEKeyPair>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EECrypto",
+    "name": "importRemotePublicKey",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 37,
+    "kind": "MethodDeclaration",
+    "signature": "static importRemotePublicKey(base64: string, algorithm?: 'p-256' | 'x25519'): Promise<CryptoKey>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "base64",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "base64: string"
+      },
+      {
+        "name": "algorithm",
+        "type": "'p-256' | 'x25519'",
+        "optional": true,
+        "rest": false,
+        "declaration": "algorithm?: 'p-256' | 'x25519'"
+      }
+    ],
+    "returnType": "Promise<CryptoKey>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EECrypto",
+    "name": "deriveSharedKey",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 42,
+    "kind": "MethodDeclaration",
+    "signature": "static deriveSharedKey(localPrivate: CryptoKey, remotePublic: CryptoKey): Promise<CryptoKey>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "localPrivate",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "localPrivate: CryptoKey"
+      },
+      {
+        "name": "remotePublic",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "remotePublic: CryptoKey"
+      }
+    ],
+    "returnType": "Promise<CryptoKey>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EECrypto",
+    "name": "encryptFrame",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 47,
+    "kind": "MethodDeclaration",
+    "signature": "static encryptFrame(key: CryptoKey, plaintext: Uint8Array | ArrayBuffer, epoch: number): Promise<E2EEEncrypted>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "key",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "key: CryptoKey"
+      },
+      {
+        "name": "plaintext",
+        "type": "Uint8Array | ArrayBuffer",
+        "optional": false,
+        "rest": false,
+        "declaration": "plaintext: Uint8Array | ArrayBuffer"
+      },
+      {
+        "name": "epoch",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "epoch: number"
+      }
+    ],
+    "returnType": "Promise<E2EEEncrypted>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EECrypto",
+    "name": "decryptFrame",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 52,
+    "kind": "MethodDeclaration",
+    "signature": "static decryptFrame(key: CryptoKey, encrypted: E2EEEncrypted): Promise<Uint8Array>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "key",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "key: CryptoKey"
+      },
+      {
+        "name": "encrypted",
+        "type": "E2EEEncrypted",
+        "optional": false,
+        "rest": false,
+        "declaration": "encrypted: E2EEEncrypted"
+      }
+    ],
+    "returnType": "Promise<Uint8Array>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EECrypto",
+    "name": "verifyEpochKey",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 57,
+    "kind": "MethodDeclaration",
+    "signature": "static verifyEpochKey(remotePublicKeyBase64: string, algorithm: E2EEAlgorithm, epoch: number): Promise<boolean>;",
+    "optional": false,
+    "static": true,
+    "parameters": [
+      {
+        "name": "remotePublicKeyBase64",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "remotePublicKeyBase64: string"
+      },
+      {
+        "name": "algorithm",
+        "type": "E2EEAlgorithm",
+        "optional": false,
+        "rest": false,
+        "declaration": "algorithm: E2EEAlgorithm"
+      },
+      {
+        "name": "epoch",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "epoch: number"
+      }
+    ],
+    "returnType": "Promise<boolean>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EEModule",
+    "name": "constructor",
+    "file": "dist/src/media/e2ee.d.ts",
+    "line": 21,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      }
+    ],
+    "returnType": "E2EEModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EEModule",
+    "name": "announceKey",
+    "file": "dist/src/media/e2ee.d.ts",
+    "line": 28,
+    "kind": "MethodDeclaration",
+    "signature": "announceKey(sessionId: string, body: AnnounceKeyBody): Promise<E2EEKeyResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "AnnounceKeyBody",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: AnnounceKeyBody"
+      }
+    ],
+    "returnType": "Promise<E2EEKeyResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EEModule",
+    "name": "listKeys",
+    "file": "dist/src/media/e2ee.d.ts",
+    "line": 34,
+    "kind": "MethodDeclaration",
+    "signature": "listKeys(sessionId: string): Promise<E2EEKeyResponse[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      }
+    ],
+    "returnType": "Promise<E2EEKeyResponse[]>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "E2EEModule",
+    "name": "generateAndAnnounce",
+    "file": "dist/src/media/e2ee.d.ts",
+    "line": 40,
+    "kind": "MethodDeclaration",
+    "signature": "generateAndAnnounce(sessionId: string, epoch: number, algorithm?: E2EEAlgorithm): Promise<import('./e2ee-crypto.js').E2EEKeyPair>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "epoch",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "epoch: number"
+      },
+      {
+        "name": "algorithm",
+        "type": "E2EEAlgorithm",
+        "optional": true,
+        "rest": false,
+        "declaration": "algorithm?: E2EEAlgorithm"
+      }
+    ],
+    "returnType": "Promise<import('./e2ee-crypto.js').E2EEKeyPair>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "EmailModule",
     "name": "constructor",
     "file": "dist/src/auth/email.d.ts",
@@ -3185,7 +3568,7 @@
     "owner": "EventsModule",
     "name": "constructor",
     "file": "dist/src/media/events.d.ts",
-    "line": 252,
+    "line": 396,
     "kind": "Constructor",
     "signature": "constructor(realtime: MediaRealtimeClient);",
     "optional": false,
@@ -3208,7 +3591,7 @@
     "owner": "EventsModule",
     "name": "subscribe",
     "file": "dist/src/media/events.d.ts",
-    "line": 253,
+    "line": 397,
     "kind": "MethodDeclaration",
     "signature": "subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;",
     "optional": false,
@@ -3238,7 +3621,7 @@
     "owner": "EventsModule",
     "name": "on",
     "file": "dist/src/media/events.d.ts",
-    "line": 254,
+    "line": 398,
     "kind": "MethodDeclaration",
     "signature": "on<K extends MediaEventName>(sessionId: string, event: K, handler: MediaEventHandler<K>): MediaUnsubscribe;",
     "optional": false,
@@ -3275,7 +3658,7 @@
     "owner": "EventsModule",
     "name": "onAny",
     "file": "dist/src/media/events.d.ts",
-    "line": 256,
+    "line": 400,
     "kind": "MethodDeclaration",
     "signature": "onAny<K extends MediaEventName>(sessionId: string, events: readonly K[], handler: (payload: MediaEventPayloadMap[K], event: K) => void): MediaUnsubscribe;",
     "optional": false,
@@ -3312,7 +3695,7 @@
     "owner": "EventsModule",
     "name": "onSessionStarted",
     "file": "dist/src/media/events.d.ts",
-    "line": 257,
+    "line": 401,
     "kind": "MethodDeclaration",
     "signature": "onSessionStarted(sessionId: string, handler: MediaEventHandler<'session_started'>): MediaUnsubscribe;",
     "optional": false,
@@ -3342,7 +3725,7 @@
     "owner": "EventsModule",
     "name": "onSessionUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 258,
+    "line": 402,
     "kind": "MethodDeclaration",
     "signature": "onSessionUpdated(sessionId: string, handler: MediaEventHandler<'session_updated'>): MediaUnsubscribe;",
     "optional": false,
@@ -3372,7 +3755,7 @@
     "owner": "EventsModule",
     "name": "onSessionEnded",
     "file": "dist/src/media/events.d.ts",
-    "line": 259,
+    "line": 403,
     "kind": "MethodDeclaration",
     "signature": "onSessionEnded(sessionId: string, handler: MediaEventHandler<'session_ended'>): MediaUnsubscribe;",
     "optional": false,
@@ -3402,7 +3785,7 @@
     "owner": "EventsModule",
     "name": "onSessionArchived",
     "file": "dist/src/media/events.d.ts",
-    "line": 260,
+    "line": 404,
     "kind": "MethodDeclaration",
     "signature": "onSessionArchived(sessionId: string, handler: MediaEventHandler<'session_archived'>): MediaUnsubscribe;",
     "optional": false,
@@ -3432,7 +3815,7 @@
     "owner": "EventsModule",
     "name": "onRoomEmpty",
     "file": "dist/src/media/events.d.ts",
-    "line": 261,
+    "line": 405,
     "kind": "MethodDeclaration",
     "signature": "onRoomEmpty(sessionId: string, handler: MediaEventHandler<'room_empty'>): MediaUnsubscribe;",
     "optional": false,
@@ -3462,7 +3845,7 @@
     "owner": "EventsModule",
     "name": "onHostLeft",
     "file": "dist/src/media/events.d.ts",
-    "line": 262,
+    "line": 406,
     "kind": "MethodDeclaration",
     "signature": "onHostLeft(sessionId: string, handler: MediaEventHandler<'host_left'>): MediaUnsubscribe;",
     "optional": false,
@@ -3492,7 +3875,7 @@
     "owner": "EventsModule",
     "name": "onHostReturned",
     "file": "dist/src/media/events.d.ts",
-    "line": 263,
+    "line": 407,
     "kind": "MethodDeclaration",
     "signature": "onHostReturned(sessionId: string, handler: MediaEventHandler<'host_returned'>): MediaUnsubscribe;",
     "optional": false,
@@ -3522,7 +3905,7 @@
     "owner": "EventsModule",
     "name": "onParticipantJoined",
     "file": "dist/src/media/events.d.ts",
-    "line": 264,
+    "line": 408,
     "kind": "MethodDeclaration",
     "signature": "onParticipantJoined(sessionId: string, handler: MediaEventHandler<'participant_joined'>): MediaUnsubscribe;",
     "optional": false,
@@ -3552,7 +3935,7 @@
     "owner": "EventsModule",
     "name": "onParticipantLeft",
     "file": "dist/src/media/events.d.ts",
-    "line": 265,
+    "line": 409,
     "kind": "MethodDeclaration",
     "signature": "onParticipantLeft(sessionId: string, handler: MediaEventHandler<'participant_left'>): MediaUnsubscribe;",
     "optional": false,
@@ -3582,7 +3965,7 @@
     "owner": "EventsModule",
     "name": "onParticipantReconnected",
     "file": "dist/src/media/events.d.ts",
-    "line": 266,
+    "line": 410,
     "kind": "MethodDeclaration",
     "signature": "onParticipantReconnected(sessionId: string, handler: MediaEventHandler<'participant_reconnected'>): MediaUnsubscribe;",
     "optional": false,
@@ -3612,7 +3995,7 @@
     "owner": "EventsModule",
     "name": "onKicked",
     "file": "dist/src/media/events.d.ts",
-    "line": 267,
+    "line": 411,
     "kind": "MethodDeclaration",
     "signature": "onKicked(sessionId: string, handler: MediaEventHandler<'participant_kicked'>): MediaUnsubscribe;",
     "optional": false,
@@ -3642,7 +4025,7 @@
     "owner": "EventsModule",
     "name": "onBanned",
     "file": "dist/src/media/events.d.ts",
-    "line": 268,
+    "line": 412,
     "kind": "MethodDeclaration",
     "signature": "onBanned(sessionId: string, handler: MediaEventHandler<'participant_banned'>): MediaUnsubscribe;",
     "optional": false,
@@ -3672,7 +4055,7 @@
     "owner": "EventsModule",
     "name": "onMediaStateChanged",
     "file": "dist/src/media/events.d.ts",
-    "line": 269,
+    "line": 413,
     "kind": "MethodDeclaration",
     "signature": "onMediaStateChanged(sessionId: string, handler: MediaEventHandler<'participant_media_state_changed'>): MediaUnsubscribe;",
     "optional": false,
@@ -3702,7 +4085,7 @@
     "owner": "EventsModule",
     "name": "onSpeakingChanged",
     "file": "dist/src/media/events.d.ts",
-    "line": 270,
+    "line": 414,
     "kind": "MethodDeclaration",
     "signature": "onSpeakingChanged(sessionId: string, handler: MediaEventHandler<'participant_speaking_changed'>): MediaUnsubscribe;",
     "optional": false,
@@ -3732,7 +4115,7 @@
     "owner": "EventsModule",
     "name": "onParticipantStateChanged",
     "file": "dist/src/media/events.d.ts",
-    "line": 271,
+    "line": 415,
     "kind": "MethodDeclaration",
     "signature": "onParticipantStateChanged(sessionId: string, handler: MediaEventHandler<'participant_state_changed'>): MediaUnsubscribe;",
     "optional": false,
@@ -3762,7 +4145,7 @@
     "owner": "EventsModule",
     "name": "onRoleChanged",
     "file": "dist/src/media/events.d.ts",
-    "line": 272,
+    "line": 416,
     "kind": "MethodDeclaration",
     "signature": "onRoleChanged(sessionId: string, handler: MediaEventHandler<'participant_role_changed'>): MediaUnsubscribe;",
     "optional": false,
@@ -3792,7 +4175,7 @@
     "owner": "EventsModule",
     "name": "onMuted",
     "file": "dist/src/media/events.d.ts",
-    "line": 274,
+    "line": 418,
     "kind": "MethodDeclaration",
     "signature": "onMuted(sessionId: string, handler: (payload: MediaEventPayloadMap['participant_muted' | 'voice.muted']) => void): MediaUnsubscribe;",
     "optional": false,
@@ -3822,7 +4205,7 @@
     "owner": "EventsModule",
     "name": "onUnmuted",
     "file": "dist/src/media/events.d.ts",
-    "line": 276,
+    "line": 420,
     "kind": "MethodDeclaration",
     "signature": "onUnmuted(sessionId: string, handler: (payload: MediaEventPayloadMap['participant_unmuted' | 'voice.unmuted']) => void): MediaUnsubscribe;",
     "optional": false,
@@ -3852,7 +4235,7 @@
     "owner": "EventsModule",
     "name": "onForceMuted",
     "file": "dist/src/media/events.d.ts",
-    "line": 277,
+    "line": 421,
     "kind": "MethodDeclaration",
     "signature": "onForceMuted(sessionId: string, handler: MediaEventHandler<'participant_force_muted'>): MediaUnsubscribe;",
     "optional": false,
@@ -3882,7 +4265,7 @@
     "owner": "EventsModule",
     "name": "onForceMuteCleared",
     "file": "dist/src/media/events.d.ts",
-    "line": 278,
+    "line": 422,
     "kind": "MethodDeclaration",
     "signature": "onForceMuteCleared(sessionId: string, handler: MediaEventHandler<'participant_force_mute_cleared'>): MediaUnsubscribe;",
     "optional": false,
@@ -3912,7 +4295,7 @@
     "owner": "EventsModule",
     "name": "onVideoHidden",
     "file": "dist/src/media/events.d.ts",
-    "line": 279,
+    "line": 423,
     "kind": "MethodDeclaration",
     "signature": "onVideoHidden(sessionId: string, handler: MediaEventHandler<'participant_video_hidden'>): MediaUnsubscribe;",
     "optional": false,
@@ -3942,7 +4325,7 @@
     "owner": "EventsModule",
     "name": "onVideoShown",
     "file": "dist/src/media/events.d.ts",
-    "line": 280,
+    "line": 424,
     "kind": "MethodDeclaration",
     "signature": "onVideoShown(sessionId: string, handler: MediaEventHandler<'participant_video_visible'>): MediaUnsubscribe;",
     "optional": false,
@@ -3972,7 +4355,7 @@
     "owner": "EventsModule",
     "name": "onPinned",
     "file": "dist/src/media/events.d.ts",
-    "line": 281,
+    "line": 425,
     "kind": "MethodDeclaration",
     "signature": "onPinned(sessionId: string, handler: MediaEventHandler<'participant_pinned'>): MediaUnsubscribe;",
     "optional": false,
@@ -4002,7 +4385,7 @@
     "owner": "EventsModule",
     "name": "onUnpinned",
     "file": "dist/src/media/events.d.ts",
-    "line": 282,
+    "line": 426,
     "kind": "MethodDeclaration",
     "signature": "onUnpinned(sessionId: string, handler: MediaEventHandler<'participant_unpinned'>): MediaUnsubscribe;",
     "optional": false,
@@ -4032,7 +4415,7 @@
     "owner": "EventsModule",
     "name": "onSpotlightOn",
     "file": "dist/src/media/events.d.ts",
-    "line": 283,
+    "line": 427,
     "kind": "MethodDeclaration",
     "signature": "onSpotlightOn(sessionId: string, handler: MediaEventHandler<'participant_spotlighted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4062,7 +4445,7 @@
     "owner": "EventsModule",
     "name": "onSpotlightOff",
     "file": "dist/src/media/events.d.ts",
-    "line": 284,
+    "line": 428,
     "kind": "MethodDeclaration",
     "signature": "onSpotlightOff(sessionId: string, handler: MediaEventHandler<'participant_unspotlighted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4092,7 +4475,7 @@
     "owner": "EventsModule",
     "name": "onStageRequested",
     "file": "dist/src/media/events.d.ts",
-    "line": 285,
+    "line": 429,
     "kind": "MethodDeclaration",
     "signature": "onStageRequested(sessionId: string, handler: MediaEventHandler<'participant_requested_stage'>): MediaUnsubscribe;",
     "optional": false,
@@ -4122,7 +4505,7 @@
     "owner": "EventsModule",
     "name": "onRequestCancelled",
     "file": "dist/src/media/events.d.ts",
-    "line": 286,
+    "line": 430,
     "kind": "MethodDeclaration",
     "signature": "onRequestCancelled(sessionId: string, handler: MediaEventHandler<'participant_cancelled_request'>): MediaUnsubscribe;",
     "optional": false,
@@ -4152,7 +4535,7 @@
     "owner": "EventsModule",
     "name": "onStageApproved",
     "file": "dist/src/media/events.d.ts",
-    "line": 287,
+    "line": 431,
     "kind": "MethodDeclaration",
     "signature": "onStageApproved(sessionId: string, handler: MediaEventHandler<'participant_stage_approved'>): MediaUnsubscribe;",
     "optional": false,
@@ -4182,7 +4565,7 @@
     "owner": "EventsModule",
     "name": "onStageRejected",
     "file": "dist/src/media/events.d.ts",
-    "line": 288,
+    "line": 432,
     "kind": "MethodDeclaration",
     "signature": "onStageRejected(sessionId: string, handler: MediaEventHandler<'participant_stage_rejected'>): MediaUnsubscribe;",
     "optional": false,
@@ -4212,7 +4595,7 @@
     "owner": "EventsModule",
     "name": "onInvitedToStage",
     "file": "dist/src/media/events.d.ts",
-    "line": 289,
+    "line": 433,
     "kind": "MethodDeclaration",
     "signature": "onInvitedToStage(sessionId: string, handler: MediaEventHandler<'participant_invited_to_stage'>): MediaUnsubscribe;",
     "optional": false,
@@ -4242,7 +4625,7 @@
     "owner": "EventsModule",
     "name": "onStageInviteAccepted",
     "file": "dist/src/media/events.d.ts",
-    "line": 290,
+    "line": 434,
     "kind": "MethodDeclaration",
     "signature": "onStageInviteAccepted(sessionId: string, handler: MediaEventHandler<'participant_invite_accepted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4272,7 +4655,7 @@
     "owner": "EventsModule",
     "name": "onStageInviteDeclined",
     "file": "dist/src/media/events.d.ts",
-    "line": 291,
+    "line": 435,
     "kind": "MethodDeclaration",
     "signature": "onStageInviteDeclined(sessionId: string, handler: MediaEventHandler<'participant_invite_declined'>): MediaUnsubscribe;",
     "optional": false,
@@ -4302,7 +4685,7 @@
     "owner": "EventsModule",
     "name": "onRemovedFromStage",
     "file": "dist/src/media/events.d.ts",
-    "line": 292,
+    "line": 436,
     "kind": "MethodDeclaration",
     "signature": "onRemovedFromStage(sessionId: string, handler: MediaEventHandler<'participant_removed_stage'>): MediaUnsubscribe;",
     "optional": false,
@@ -4332,7 +4715,7 @@
     "owner": "EventsModule",
     "name": "onPromoted",
     "file": "dist/src/media/events.d.ts",
-    "line": 293,
+    "line": 437,
     "kind": "MethodDeclaration",
     "signature": "onPromoted(sessionId: string, handler: MediaEventHandler<'participant_promoted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4362,7 +4745,7 @@
     "owner": "EventsModule",
     "name": "onDemoted",
     "file": "dist/src/media/events.d.ts",
-    "line": 294,
+    "line": 438,
     "kind": "MethodDeclaration",
     "signature": "onDemoted(sessionId: string, handler: MediaEventHandler<'participant_demoted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4392,7 +4775,7 @@
     "owner": "EventsModule",
     "name": "onCameraRequested",
     "file": "dist/src/media/events.d.ts",
-    "line": 295,
+    "line": 439,
     "kind": "MethodDeclaration",
     "signature": "onCameraRequested(sessionId: string, handler: MediaEventHandler<'camera_requested'>): MediaUnsubscribe;",
     "optional": false,
@@ -4422,7 +4805,7 @@
     "owner": "EventsModule",
     "name": "onMicrophoneRequested",
     "file": "dist/src/media/events.d.ts",
-    "line": 296,
+    "line": 440,
     "kind": "MethodDeclaration",
     "signature": "onMicrophoneRequested(sessionId: string, handler: MediaEventHandler<'microphone_requested'>): MediaUnsubscribe;",
     "optional": false,
@@ -4452,7 +4835,7 @@
     "owner": "EventsModule",
     "name": "onScreenRequested",
     "file": "dist/src/media/events.d.ts",
-    "line": 297,
+    "line": 441,
     "kind": "MethodDeclaration",
     "signature": "onScreenRequested(sessionId: string, handler: MediaEventHandler<'screen_requested'>): MediaUnsubscribe;",
     "optional": false,
@@ -4482,7 +4865,7 @@
     "owner": "EventsModule",
     "name": "onCameraPermissionGranted",
     "file": "dist/src/media/events.d.ts",
-    "line": 298,
+    "line": 442,
     "kind": "MethodDeclaration",
     "signature": "onCameraPermissionGranted(sessionId: string, handler: MediaEventHandler<'camera_permission_granted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4512,7 +4895,7 @@
     "owner": "EventsModule",
     "name": "onCameraPermissionRevoked",
     "file": "dist/src/media/events.d.ts",
-    "line": 299,
+    "line": 443,
     "kind": "MethodDeclaration",
     "signature": "onCameraPermissionRevoked(sessionId: string, handler: MediaEventHandler<'camera_permission_revoked'>): MediaUnsubscribe;",
     "optional": false,
@@ -4542,7 +4925,7 @@
     "owner": "EventsModule",
     "name": "onCameraPermissionRejected",
     "file": "dist/src/media/events.d.ts",
-    "line": 300,
+    "line": 444,
     "kind": "MethodDeclaration",
     "signature": "onCameraPermissionRejected(sessionId: string, handler: MediaEventHandler<'camera_permission_rejected'>): MediaUnsubscribe;",
     "optional": false,
@@ -4572,7 +4955,7 @@
     "owner": "EventsModule",
     "name": "onMicrophonePermissionGranted",
     "file": "dist/src/media/events.d.ts",
-    "line": 301,
+    "line": 445,
     "kind": "MethodDeclaration",
     "signature": "onMicrophonePermissionGranted(sessionId: string, handler: MediaEventHandler<'microphone_permission_granted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4602,7 +4985,7 @@
     "owner": "EventsModule",
     "name": "onMicrophonePermissionRevoked",
     "file": "dist/src/media/events.d.ts",
-    "line": 302,
+    "line": 446,
     "kind": "MethodDeclaration",
     "signature": "onMicrophonePermissionRevoked(sessionId: string, handler: MediaEventHandler<'microphone_permission_revoked'>): MediaUnsubscribe;",
     "optional": false,
@@ -4632,7 +5015,7 @@
     "owner": "EventsModule",
     "name": "onMicrophonePermissionRejected",
     "file": "dist/src/media/events.d.ts",
-    "line": 303,
+    "line": 447,
     "kind": "MethodDeclaration",
     "signature": "onMicrophonePermissionRejected(sessionId: string, handler: MediaEventHandler<'microphone_permission_rejected'>): MediaUnsubscribe;",
     "optional": false,
@@ -4662,7 +5045,7 @@
     "owner": "EventsModule",
     "name": "onScreenPermissionGranted",
     "file": "dist/src/media/events.d.ts",
-    "line": 304,
+    "line": 448,
     "kind": "MethodDeclaration",
     "signature": "onScreenPermissionGranted(sessionId: string, handler: MediaEventHandler<'screen_permission_granted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4692,7 +5075,7 @@
     "owner": "EventsModule",
     "name": "onScreenPermissionRevoked",
     "file": "dist/src/media/events.d.ts",
-    "line": 305,
+    "line": 449,
     "kind": "MethodDeclaration",
     "signature": "onScreenPermissionRevoked(sessionId: string, handler: MediaEventHandler<'screen_permission_revoked'>): MediaUnsubscribe;",
     "optional": false,
@@ -4722,7 +5105,7 @@
     "owner": "EventsModule",
     "name": "onScreenPermissionRejected",
     "file": "dist/src/media/events.d.ts",
-    "line": 306,
+    "line": 450,
     "kind": "MethodDeclaration",
     "signature": "onScreenPermissionRejected(sessionId: string, handler: MediaEventHandler<'screen_permission_rejected'>): MediaUnsubscribe;",
     "optional": false,
@@ -4752,7 +5135,7 @@
     "owner": "EventsModule",
     "name": "onScreenStarted",
     "file": "dist/src/media/events.d.ts",
-    "line": 307,
+    "line": 451,
     "kind": "MethodDeclaration",
     "signature": "onScreenStarted(sessionId: string, handler: MediaEventHandler<'screen_share_started'>): MediaUnsubscribe;",
     "optional": false,
@@ -4782,7 +5165,7 @@
     "owner": "EventsModule",
     "name": "onScreenStopped",
     "file": "dist/src/media/events.d.ts",
-    "line": 308,
+    "line": 452,
     "kind": "MethodDeclaration",
     "signature": "onScreenStopped(sessionId: string, handler: MediaEventHandler<'screen_share_stopped'>): MediaUnsubscribe;",
     "optional": false,
@@ -4812,7 +5195,7 @@
     "owner": "EventsModule",
     "name": "onVoiceRoomStarted",
     "file": "dist/src/media/events.d.ts",
-    "line": 309,
+    "line": 453,
     "kind": "MethodDeclaration",
     "signature": "onVoiceRoomStarted(sessionId: string, handler: MediaEventHandler<'voice_room.started'>): MediaUnsubscribe;",
     "optional": false,
@@ -4842,7 +5225,7 @@
     "owner": "EventsModule",
     "name": "onVoiceRoomUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 310,
+    "line": 454,
     "kind": "MethodDeclaration",
     "signature": "onVoiceRoomUpdated(sessionId: string, handler: MediaEventHandler<'voice_room.updated'>): MediaUnsubscribe;",
     "optional": false,
@@ -4872,7 +5255,7 @@
     "owner": "EventsModule",
     "name": "onVoiceParticipantJoined",
     "file": "dist/src/media/events.d.ts",
-    "line": 311,
+    "line": 455,
     "kind": "MethodDeclaration",
     "signature": "onVoiceParticipantJoined(sessionId: string, handler: MediaEventHandler<'voice.participant_joined'>): MediaUnsubscribe;",
     "optional": false,
@@ -4902,7 +5285,7 @@
     "owner": "EventsModule",
     "name": "onHandRaised",
     "file": "dist/src/media/events.d.ts",
-    "line": 312,
+    "line": 456,
     "kind": "MethodDeclaration",
     "signature": "onHandRaised(sessionId: string, handler: MediaEventHandler<'voice.hand_raised'>): MediaUnsubscribe;",
     "optional": false,
@@ -4932,7 +5315,7 @@
     "owner": "EventsModule",
     "name": "onHandLowered",
     "file": "dist/src/media/events.d.ts",
-    "line": 313,
+    "line": 457,
     "kind": "MethodDeclaration",
     "signature": "onHandLowered(sessionId: string, handler: MediaEventHandler<'voice.hand_lowered'>): MediaUnsubscribe;",
     "optional": false,
@@ -4962,7 +5345,7 @@
     "owner": "EventsModule",
     "name": "onSpeakerPromoted",
     "file": "dist/src/media/events.d.ts",
-    "line": 314,
+    "line": 458,
     "kind": "MethodDeclaration",
     "signature": "onSpeakerPromoted(sessionId: string, handler: MediaEventHandler<'voice.speaker_promoted'>): MediaUnsubscribe;",
     "optional": false,
@@ -4992,7 +5375,7 @@
     "owner": "EventsModule",
     "name": "onSpeakerRemoved",
     "file": "dist/src/media/events.d.ts",
-    "line": 315,
+    "line": 459,
     "kind": "MethodDeclaration",
     "signature": "onSpeakerRemoved(sessionId: string, handler: MediaEventHandler<'voice.speaker_removed'>): MediaUnsubscribe;",
     "optional": false,
@@ -5022,7 +5405,7 @@
     "owner": "EventsModule",
     "name": "onVoiceHostChanged",
     "file": "dist/src/media/events.d.ts",
-    "line": 316,
+    "line": 460,
     "kind": "MethodDeclaration",
     "signature": "onVoiceHostChanged(sessionId: string, handler: MediaEventHandler<'voice.host_changed'>): MediaUnsubscribe;",
     "optional": false,
@@ -5052,7 +5435,7 @@
     "owner": "EventsModule",
     "name": "onModeratorAdded",
     "file": "dist/src/media/events.d.ts",
-    "line": 317,
+    "line": 461,
     "kind": "MethodDeclaration",
     "signature": "onModeratorAdded(sessionId: string, handler: MediaEventHandler<'voice.moderator_added'>): MediaUnsubscribe;",
     "optional": false,
@@ -5082,7 +5465,7 @@
     "owner": "EventsModule",
     "name": "onModeratorRemoved",
     "file": "dist/src/media/events.d.ts",
-    "line": 318,
+    "line": 462,
     "kind": "MethodDeclaration",
     "signature": "onModeratorRemoved(sessionId: string, handler: MediaEventHandler<'voice.moderator_removed'>): MediaUnsubscribe;",
     "optional": false,
@@ -5112,7 +5495,7 @@
     "owner": "EventsModule",
     "name": "onWaitingRoomUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 319,
+    "line": 463,
     "kind": "MethodDeclaration",
     "signature": "onWaitingRoomUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['waiting.participant_joined' | 'waiting.admitted' | 'waiting.rejected' | 'waiting.banned'], event: 'waiting.participant_joined' | 'waiting.admitted' | 'waiting.rejected' | 'waiting.banned') => void): MediaUnsubscribe;",
     "optional": false,
@@ -5142,7 +5525,7 @@
     "owner": "EventsModule",
     "name": "onAdmitted",
     "file": "dist/src/media/events.d.ts",
-    "line": 320,
+    "line": 464,
     "kind": "MethodDeclaration",
     "signature": "onAdmitted(sessionId: string, handler: MediaEventHandler<'waiting.admitted'>): MediaUnsubscribe;",
     "optional": false,
@@ -5172,7 +5555,7 @@
     "owner": "EventsModule",
     "name": "onBreakoutUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 321,
+    "line": 465,
     "kind": "MethodDeclaration",
     "signature": "onBreakoutUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['breakout.created' | 'breakout.updated' | 'breakout.closed' | 'breakout.deleted'], event: 'breakout.created' | 'breakout.updated' | 'breakout.closed' | 'breakout.deleted') => void): MediaUnsubscribe;",
     "optional": false,
@@ -5202,7 +5585,7 @@
     "owner": "EventsModule",
     "name": "onBreakoutParticipantMoved",
     "file": "dist/src/media/events.d.ts",
-    "line": 323,
+    "line": 467,
     "kind": "MethodDeclaration",
     "signature": "onBreakoutParticipantMoved(sessionId: string, handler: (payload: MediaEventPayloadMap['breakout.participant_joined' | 'breakout.participant_left'], event: 'breakout.participant_joined' | 'breakout.participant_left') => void): MediaUnsubscribe;",
     "optional": false,
@@ -5232,7 +5615,7 @@
     "owner": "EventsModule",
     "name": "onAttendanceUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 324,
+    "line": 468,
     "kind": "MethodDeclaration",
     "signature": "onAttendanceUpdated(sessionId: string, handler: (payload: MediaEventPayloadMap['attendance.joined' | 'attendance.left'], event: 'attendance.joined' | 'attendance.left') => void): MediaUnsubscribe;",
     "optional": false,
@@ -5262,7 +5645,7 @@
     "owner": "EventsModule",
     "name": "onSpeakerQueueUpdated",
     "file": "dist/src/media/events.d.ts",
-    "line": 325,
+    "line": 469,
     "kind": "MethodDeclaration",
     "signature": "onSpeakerQueueUpdated(sessionId: string, handler: MediaEventHandler<'speaker_queue.updated'>): MediaUnsubscribe;",
     "optional": false,
@@ -5292,7 +5675,7 @@
     "owner": "EventsModule",
     "name": "onSpeakerQueuePromoted",
     "file": "dist/src/media/events.d.ts",
-    "line": 326,
+    "line": 470,
     "kind": "MethodDeclaration",
     "signature": "onSpeakerQueuePromoted(sessionId: string, handler: MediaEventHandler<'speaker_queue.promoted'>): MediaUnsubscribe;",
     "optional": false,
@@ -5322,7 +5705,7 @@
     "owner": "EventsModule",
     "name": "onSpeakerQueueDone",
     "file": "dist/src/media/events.d.ts",
-    "line": 327,
+    "line": 471,
     "kind": "MethodDeclaration",
     "signature": "onSpeakerQueueDone(sessionId: string, handler: MediaEventHandler<'speaker_queue.done'>): MediaUnsubscribe;",
     "optional": false,
@@ -5350,9 +5733,849 @@
   },
   {
     "owner": "EventsModule",
+    "name": "onSuccessionOffered",
+    "file": "dist/src/media/events.d.ts",
+    "line": 473,
+    "kind": "MethodDeclaration",
+    "signature": "onSuccessionOffered(sessionId: string, handler: MediaEventHandler<'succession.offered'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'succession.offered'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'succession.offered'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onSuccessionAccepted",
+    "file": "dist/src/media/events.d.ts",
+    "line": 475,
+    "kind": "MethodDeclaration",
+    "signature": "onSuccessionAccepted(sessionId: string, handler: MediaEventHandler<'succession.accepted'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'succession.accepted'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'succession.accepted'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onSuccessionDeclined",
+    "file": "dist/src/media/events.d.ts",
+    "line": 477,
+    "kind": "MethodDeclaration",
+    "signature": "onSuccessionDeclined(sessionId: string, handler: MediaEventHandler<'succession.declined'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'succession.declined'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'succession.declined'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onCallInvited",
+    "file": "dist/src/media/events.d.ts",
+    "line": 479,
+    "kind": "MethodDeclaration",
+    "signature": "onCallInvited(sessionId: string, handler: MediaEventHandler<'call.invited'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'call.invited'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'call.invited'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onCallAccepted",
+    "file": "dist/src/media/events.d.ts",
+    "line": 481,
+    "kind": "MethodDeclaration",
+    "signature": "onCallAccepted(sessionId: string, handler: MediaEventHandler<'call.accepted'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'call.accepted'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'call.accepted'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onCallDeclined",
+    "file": "dist/src/media/events.d.ts",
+    "line": 483,
+    "kind": "MethodDeclaration",
+    "signature": "onCallDeclined(sessionId: string, handler: MediaEventHandler<'call.declined'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'call.declined'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'call.declined'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onCallMissed",
+    "file": "dist/src/media/events.d.ts",
+    "line": 485,
+    "kind": "MethodDeclaration",
+    "signature": "onCallMissed(sessionId: string, handler: MediaEventHandler<'call.missed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'call.missed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'call.missed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onCallCancelled",
+    "file": "dist/src/media/events.d.ts",
+    "line": 487,
+    "kind": "MethodDeclaration",
+    "signature": "onCallCancelled(sessionId: string, handler: MediaEventHandler<'call.cancelled'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'call.cancelled'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'call.cancelled'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onConsentRequested",
+    "file": "dist/src/media/events.d.ts",
+    "line": 489,
+    "kind": "MethodDeclaration",
+    "signature": "onConsentRequested(sessionId: string, handler: MediaEventHandler<'recording.consent_requested'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'recording.consent_requested'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'recording.consent_requested'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onConsentUpdated",
+    "file": "dist/src/media/events.d.ts",
+    "line": 491,
+    "kind": "MethodDeclaration",
+    "signature": "onConsentUpdated(sessionId: string, handler: MediaEventHandler<'recording.consent_updated'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'recording.consent_updated'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'recording.consent_updated'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onRecordingStarted",
+    "file": "dist/src/media/events.d.ts",
+    "line": 493,
+    "kind": "MethodDeclaration",
+    "signature": "onRecordingStarted(sessionId: string, handler: MediaEventHandler<'recording.started'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'recording.started'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'recording.started'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onRecordingStopped",
+    "file": "dist/src/media/events.d.ts",
+    "line": 495,
+    "kind": "MethodDeclaration",
+    "signature": "onRecordingStopped(sessionId: string, handler: MediaEventHandler<'recording.stopped'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'recording.stopped'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'recording.stopped'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onJobCreated",
+    "file": "dist/src/media/events.d.ts",
+    "line": 497,
+    "kind": "MethodDeclaration",
+    "signature": "onJobCreated(sessionId: string, handler: MediaEventHandler<'job.created'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'job.created'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'job.created'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onJobStateChanged",
+    "file": "dist/src/media/events.d.ts",
+    "line": 499,
+    "kind": "MethodDeclaration",
+    "signature": "onJobStateChanged(sessionId: string, handler: MediaEventHandler<'job.state_changed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'job.state_changed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'job.state_changed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onJobDone",
+    "file": "dist/src/media/events.d.ts",
+    "line": 501,
+    "kind": "MethodDeclaration",
+    "signature": "onJobDone(sessionId: string, handler: MediaEventHandler<'job.done'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'job.done'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'job.done'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onJobFailed",
+    "file": "dist/src/media/events.d.ts",
+    "line": 503,
+    "kind": "MethodDeclaration",
+    "signature": "onJobFailed(sessionId: string, handler: MediaEventHandler<'job.failed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'job.failed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'job.failed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onViewerLeaseExpiring",
+    "file": "dist/src/media/events.d.ts",
+    "line": 505,
+    "kind": "MethodDeclaration",
+    "signature": "onViewerLeaseExpiring(sessionId: string, handler: MediaEventHandler<'viewer.lease_expiring'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'viewer.lease_expiring'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'viewer.lease_expiring'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onE2EEKeyAnnounced",
+    "file": "dist/src/media/events.d.ts",
+    "line": 507,
+    "kind": "MethodDeclaration",
+    "signature": "onE2EEKeyAnnounced(sessionId: string, handler: MediaEventHandler<'e2ee.key_announced'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'e2ee.key_announced'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'e2ee.key_announced'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onE2EEEpochChanged",
+    "file": "dist/src/media/events.d.ts",
+    "line": 509,
+    "kind": "MethodDeclaration",
+    "signature": "onE2EEEpochChanged(sessionId: string, handler: MediaEventHandler<'e2ee.epoch_changed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'e2ee.epoch_changed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'e2ee.epoch_changed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onRtmpSourceLive",
+    "file": "dist/src/media/events.d.ts",
+    "line": 511,
+    "kind": "MethodDeclaration",
+    "signature": "onRtmpSourceLive(sessionId: string, handler: MediaEventHandler<'rtmp.source_live'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'rtmp.source_live'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'rtmp.source_live'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onRtmpSourceEnded",
+    "file": "dist/src/media/events.d.ts",
+    "line": 513,
+    "kind": "MethodDeclaration",
+    "signature": "onRtmpSourceEnded(sessionId: string, handler: MediaEventHandler<'rtmp.source_ended'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'rtmp.source_ended'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'rtmp.source_ended'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onAIJobRequested",
+    "file": "dist/src/media/events.d.ts",
+    "line": 515,
+    "kind": "MethodDeclaration",
+    "signature": "onAIJobRequested(sessionId: string, handler: MediaEventHandler<'ai.job_requested'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'ai.job_requested'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'ai.job_requested'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onAIJobCancelled",
+    "file": "dist/src/media/events.d.ts",
+    "line": 517,
+    "kind": "MethodDeclaration",
+    "signature": "onAIJobCancelled(sessionId: string, handler: MediaEventHandler<'ai.job_cancelled'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'ai.job_cancelled'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'ai.job_cancelled'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onAIJobCompleted",
+    "file": "dist/src/media/events.d.ts",
+    "line": 519,
+    "kind": "MethodDeclaration",
+    "signature": "onAIJobCompleted(sessionId: string, handler: MediaEventHandler<'ai.job_completed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'ai.job_completed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'ai.job_completed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onAIJobFailed",
+    "file": "dist/src/media/events.d.ts",
+    "line": 521,
+    "kind": "MethodDeclaration",
+    "signature": "onAIJobFailed(sessionId: string, handler: MediaEventHandler<'ai.job_failed'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'ai.job_failed'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'ai.job_failed'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onSipLegDialing",
+    "file": "dist/src/media/events.d.ts",
+    "line": 523,
+    "kind": "MethodDeclaration",
+    "signature": "onSipLegDialing(sessionId: string, handler: MediaEventHandler<'sip.leg_dialing'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'sip.leg_dialing'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'sip.leg_dialing'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onSipLegConnected",
+    "file": "dist/src/media/events.d.ts",
+    "line": 525,
+    "kind": "MethodDeclaration",
+    "signature": "onSipLegConnected(sessionId: string, handler: MediaEventHandler<'sip.leg_connected'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'sip.leg_connected'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'sip.leg_connected'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
+    "name": "onSipLegEnded",
+    "file": "dist/src/media/events.d.ts",
+    "line": 527,
+    "kind": "MethodDeclaration",
+    "signature": "onSipLegEnded(sessionId: string, handler: MediaEventHandler<'sip.leg_ended'>): MediaUnsubscribe;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "handler",
+        "type": "MediaEventHandler<'sip.leg_ended'>",
+        "optional": false,
+        "rest": false,
+        "declaration": "handler: MediaEventHandler<'sip.leg_ended'>"
+      }
+    ],
+    "returnType": "MediaUnsubscribe",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "EventsModule",
     "name": "disconnect",
     "file": "dist/src/media/events.d.ts",
-    "line": 328,
+    "line": 528,
     "kind": "MethodDeclaration",
     "signature": "disconnect(): void;",
     "optional": false,
@@ -5451,7 +6674,7 @@
     "owner": "FileModule",
     "name": "constructor",
     "file": "dist/src/storage/file.d.ts",
-    "line": 24,
+    "line": 25,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -5474,7 +6697,7 @@
     "owner": "FileModule",
     "name": "upload",
     "file": "dist/src/storage/file.d.ts",
-    "line": 33,
+    "line": 34,
     "kind": "MethodDeclaration",
     "signature": "upload(file: UploadableFile, options: UploadFileOptions): Promise<ApiResponse<StorageFile>>;",
     "optional": false,
@@ -5504,7 +6727,7 @@
     "owner": "FileModule",
     "name": "list",
     "file": "dist/src/storage/file.d.ts",
-    "line": 35,
+    "line": 36,
     "kind": "MethodDeclaration",
     "signature": "list(bucketId: string, params?: ListFilesParams): Promise<ApiResponse<ListFilesResult>>;",
     "optional": false,
@@ -5534,7 +6757,7 @@
     "owner": "FileModule",
     "name": "get",
     "file": "dist/src/storage/file.d.ts",
-    "line": 37,
+    "line": 38,
     "kind": "MethodDeclaration",
     "signature": "get(fileId: string): Promise<ApiResponse<StorageFile>>;",
     "optional": false,
@@ -5557,7 +6780,7 @@
     "owner": "FileModule",
     "name": "delete",
     "file": "dist/src/storage/file.d.ts",
-    "line": 39,
+    "line": 40,
     "kind": "MethodDeclaration",
     "signature": "delete(fileId: string): Promise<ApiResponse<StorageActionResult>>;",
     "optional": false,
@@ -5572,6 +6795,230 @@
       }
     ],
     "returnType": "Promise<ApiResponse<StorageActionResult>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FileModule",
+    "name": "createToken",
+    "file": "dist/src/storage/file.d.ts",
+    "line": 47,
+    "kind": "MethodDeclaration",
+    "signature": "createToken(fileId: string, options?: CreateTokenOptions): Promise<ApiResponse<StorageSignedToken>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "fileId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "fileId: string"
+      },
+      {
+        "name": "options",
+        "type": "CreateTokenOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: CreateTokenOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<StorageSignedToken>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "constructor",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 7,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      }
+    ],
+    "returnType": "FunctionsModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "invoke",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 8,
+    "kind": "MethodDeclaration",
+    "signature": "invoke<T = FunctionJsonValue>(functionId: string, input: FunctionJsonValue, options: FunctionCallOptions): Promise<ApiResponse<InvocationOutcome<T>>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "functionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "functionId: string"
+      },
+      {
+        "name": "input",
+        "type": "FunctionJsonValue",
+        "optional": false,
+        "rest": false,
+        "declaration": "input: FunctionJsonValue"
+      },
+      {
+        "name": "options",
+        "type": "FunctionCallOptions",
+        "optional": false,
+        "rest": false,
+        "declaration": "options: FunctionCallOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<InvocationOutcome<T>>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "invokeAsync",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 9,
+    "kind": "MethodDeclaration",
+    "signature": "invokeAsync(functionId: string, input: FunctionJsonValue, options: FunctionCallOptions): Promise<ApiResponse<AcceptedInvocation>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "functionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "functionId: string"
+      },
+      {
+        "name": "input",
+        "type": "FunctionJsonValue",
+        "optional": false,
+        "rest": false,
+        "declaration": "input: FunctionJsonValue"
+      },
+      {
+        "name": "options",
+        "type": "FunctionCallOptions",
+        "optional": false,
+        "rest": false,
+        "declaration": "options: FunctionCallOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<AcceptedInvocation>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "getExecution",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 10,
+    "kind": "MethodDeclaration",
+    "signature": "getExecution(executionId: string, options?: RequestOptions): Promise<ApiResponse<FunctionExecution>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "executionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "executionId: string"
+      },
+      {
+        "name": "options",
+        "type": "RequestOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: RequestOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<FunctionExecution>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "getResult",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 11,
+    "kind": "MethodDeclaration",
+    "signature": "getResult<T = FunctionJsonValue>(executionId: string, options?: RequestOptions): Promise<ApiResponse<FunctionResult<T>>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "executionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "executionId: string"
+      },
+      {
+        "name": "options",
+        "type": "RequestOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: RequestOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<FunctionResult<T>>>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "FunctionsModule",
+    "name": "cancelExecution",
+    "file": "dist/src/functions/functions.d.ts",
+    "line": 12,
+    "kind": "MethodDeclaration",
+    "signature": "cancelExecution(executionId: string, reason: string, options: FunctionCallOptions): Promise<ApiResponse<FunctionExecution>>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "executionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "executionId: string"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "reason: string"
+      },
+      {
+        "name": "options",
+        "type": "FunctionCallOptions",
+        "optional": false,
+        "rest": false,
+        "declaration": "options: FunctionCallOptions"
+      }
+    ],
+    "returnType": "Promise<ApiResponse<FunctionExecution>>",
     "visibility": "public",
     "runtime": true,
     "verification": "published declaration and runtime member"
@@ -6549,6 +7996,193 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "MediaAIModule",
+    "name": "constructor",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 17,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      },
+      {
+        "name": "tokens",
+        "type": "ParticipantTokenStore | undefined",
+        "optional": true,
+        "rest": false,
+        "declaration": "tokens?: ParticipantTokenStore | undefined"
+      }
+    ],
+    "returnType": "MediaAIModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaAIModule",
+    "name": "request",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 23,
+    "kind": "MethodDeclaration",
+    "signature": "request(sessionId: string, body: RequestAIJobBody): Promise<AIJobResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "RequestAIJobBody",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: RequestAIJobBody"
+      }
+    ],
+    "returnType": "Promise<AIJobResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaAIModule",
+    "name": "list",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 29,
+    "kind": "MethodDeclaration",
+    "signature": "list(sessionId: string, state?: AIJobState): Promise<AIJobResponse[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "state",
+        "type": "AIJobState",
+        "optional": true,
+        "rest": false,
+        "declaration": "state?: AIJobState"
+      }
+    ],
+    "returnType": "Promise<AIJobResponse[]>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaAIModule",
+    "name": "get",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 35,
+    "kind": "MethodDeclaration",
+    "signature": "get(sessionId: string, jobId: string): Promise<AIJobResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      }
+    ],
+    "returnType": "Promise<AIJobResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaAIModule",
+    "name": "process",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 42,
+    "kind": "MethodDeclaration",
+    "signature": "process(sessionId: string, jobId: string, transcript: string): Promise<AIJobResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      },
+      {
+        "name": "transcript",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "transcript: string"
+      }
+    ],
+    "returnType": "Promise<AIJobResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaAIModule",
+    "name": "cancel",
+    "file": "dist/src/media/ai.d.ts",
+    "line": 48,
+    "kind": "MethodDeclaration",
+    "signature": "cancel(sessionId: string, jobId: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "MediaAnalyticsModule",
     "name": "constructor",
     "file": "dist/src/media/analytics.d.ts",
@@ -6911,10 +8545,153 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "MediaFrameCipher",
+    "name": "constructor",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 66,
+    "kind": "Constructor",
+    "signature": "constructor(key: CryptoKey, epoch: number);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "key",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "key: CryptoKey"
+      },
+      {
+        "name": "epoch",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "epoch: number"
+      }
+    ],
+    "returnType": "MediaFrameCipher",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaFrameCipher",
+    "name": "rotate",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 68,
+    "kind": "MethodDeclaration",
+    "signature": "rotate(key: CryptoKey, epoch: number): void;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "key",
+        "type": "CryptoKey",
+        "optional": false,
+        "rest": false,
+        "declaration": "key: CryptoKey"
+      },
+      {
+        "name": "epoch",
+        "type": "number",
+        "optional": false,
+        "rest": false,
+        "declaration": "epoch: number"
+      }
+    ],
+    "returnType": "void",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaFrameCipher",
+    "name": "seal",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 69,
+    "kind": "MethodDeclaration",
+    "signature": "seal(frame: Uint8Array): Promise<Uint8Array>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "frame",
+        "type": "Uint8Array",
+        "optional": false,
+        "rest": false,
+        "declaration": "frame: Uint8Array"
+      }
+    ],
+    "returnType": "Promise<Uint8Array>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaFrameCipher",
+    "name": "open",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 70,
+    "kind": "MethodDeclaration",
+    "signature": "open(packet: Uint8Array): Promise<Uint8Array>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "packet",
+        "type": "Uint8Array",
+        "optional": false,
+        "rest": false,
+        "declaration": "packet: Uint8Array"
+      }
+    ],
+    "returnType": "Promise<Uint8Array>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "MediaFrameCipher",
+    "name": "attach",
+    "file": "dist/src/media/e2ee-crypto.d.ts",
+    "line": 72,
+    "kind": "MethodDeclaration",
+    "signature": "attach(endpoint: RTCRtpSender | RTCRtpReceiver, direction: 'send' | 'receive', signal?: AbortSignal): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "endpoint",
+        "type": "RTCRtpSender | RTCRtpReceiver",
+        "optional": false,
+        "rest": false,
+        "declaration": "endpoint: RTCRtpSender | RTCRtpReceiver"
+      },
+      {
+        "name": "direction",
+        "type": "'send' | 'receive'",
+        "optional": false,
+        "rest": false,
+        "declaration": "direction: 'send' | 'receive'"
+      },
+      {
+        "name": "signal",
+        "type": "AbortSignal",
+        "optional": true,
+        "rest": false,
+        "declaration": "signal?: AbortSignal"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "MediaModule",
     "name": "constructor",
     "file": "dist/src/media/media.d.ts",
-    "line": 64,
+    "line": 76,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -6937,7 +8714,7 @@
     "owner": "MediaModule",
     "name": "onParticipantJoined",
     "file": "dist/src/media/media.d.ts",
-    "line": 65,
+    "line": 77,
     "kind": "MethodDeclaration",
     "signature": "onParticipantJoined(sessionId: string, handler: MediaEventHandler<'participant_joined'>): MediaUnsubscribe;",
     "optional": false,
@@ -6967,7 +8744,7 @@
     "owner": "MediaModule",
     "name": "onParticipantLeft",
     "file": "dist/src/media/media.d.ts",
-    "line": 66,
+    "line": 78,
     "kind": "MethodDeclaration",
     "signature": "onParticipantLeft(sessionId: string, handler: MediaEventHandler<'participant_left'>): MediaUnsubscribe;",
     "optional": false,
@@ -6997,7 +8774,7 @@
     "owner": "MediaModule",
     "name": "onSessionStarted",
     "file": "dist/src/media/media.d.ts",
-    "line": 67,
+    "line": 79,
     "kind": "MethodDeclaration",
     "signature": "onSessionStarted(sessionId: string, handler: MediaEventHandler<'session_started'>): MediaUnsubscribe;",
     "optional": false,
@@ -7027,7 +8804,7 @@
     "owner": "MediaModule",
     "name": "onSessionEnded",
     "file": "dist/src/media/media.d.ts",
-    "line": 68,
+    "line": 80,
     "kind": "MethodDeclaration",
     "signature": "onSessionEnded(sessionId: string, handler: MediaEventHandler<'session_ended'>): MediaUnsubscribe;",
     "optional": false,
@@ -7057,7 +8834,7 @@
     "owner": "MediaModule",
     "name": "onMuted",
     "file": "dist/src/media/media.d.ts",
-    "line": 69,
+    "line": 81,
     "kind": "MethodDeclaration",
     "signature": "onMuted(sessionId: string, handler: Parameters<EventsModule['onMuted']>[1]): MediaUnsubscribe;",
     "optional": false,
@@ -7087,7 +8864,7 @@
     "owner": "MediaModule",
     "name": "onWebSocketClosed",
     "file": "dist/src/media/media.d.ts",
-    "line": 71,
+    "line": 83,
     "kind": "MethodDeclaration",
     "signature": "onWebSocketClosed(handler: Parameters<WebSocketModule['onClose']>[0]): MediaUnsubscribe;",
     "optional": false,
@@ -7110,7 +8887,7 @@
     "owner": "MediaModule",
     "name": "subscribe",
     "file": "dist/src/media/media.d.ts",
-    "line": 73,
+    "line": 85,
     "kind": "MethodDeclaration",
     "signature": "subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;",
     "optional": false,
@@ -7140,7 +8917,7 @@
     "owner": "MediaModule",
     "name": "disconnectRealtime",
     "file": "dist/src/media/media.d.ts",
-    "line": 75,
+    "line": 87,
     "kind": "MethodDeclaration",
     "signature": "disconnectRealtime(): void;",
     "optional": false,
@@ -7155,7 +8932,7 @@
     "owner": "MediaRealtimeClient",
     "name": "constructor",
     "file": "dist/src/media/events.d.ts",
-    "line": 231,
+    "line": 375,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -7178,7 +8955,7 @@
     "owner": "MediaRealtimeClient",
     "name": "subscribe",
     "file": "dist/src/media/events.d.ts",
-    "line": 233,
+    "line": 377,
     "kind": "MethodDeclaration",
     "signature": "subscribe(sessionId: string, handler: MediaRawEventHandler): MediaUnsubscribe;",
     "optional": false,
@@ -7208,7 +8985,7 @@
     "owner": "MediaRealtimeClient",
     "name": "on",
     "file": "dist/src/media/events.d.ts",
-    "line": 235,
+    "line": 379,
     "kind": "MethodDeclaration",
     "signature": "on<K extends MediaEventName>(sessionId: string, event: K, handler: MediaEventHandler<K>): MediaUnsubscribe;",
     "optional": false,
@@ -7245,7 +9022,7 @@
     "owner": "MediaRealtimeClient",
     "name": "dispatch",
     "file": "dist/src/media/events.d.ts",
-    "line": 237,
+    "line": 381,
     "kind": "MethodDeclaration",
     "signature": "dispatch(channel: string, message: MediaRealtimeMessage): void;",
     "optional": false,
@@ -7275,7 +9052,7 @@
     "owner": "MediaRealtimeClient",
     "name": "disconnect",
     "file": "dist/src/media/events.d.ts",
-    "line": 239,
+    "line": 383,
     "kind": "MethodDeclaration",
     "signature": "disconnect(): void;",
     "optional": false,
@@ -11247,9 +13024,157 @@
   },
   {
     "owner": "PermissionsModule",
+    "name": "acceptSuccession",
+    "file": "dist/src/media/permissions.d.ts",
+    "line": 49,
+    "kind": "MethodDeclaration",
+    "signature": "acceptSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "participantId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "participantId: string"
+      },
+      {
+        "name": "options",
+        "type": "ParticipantCallOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ParticipantCallOptions"
+      }
+    ],
+    "returnType": "Promise<SelfServiceResult>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PermissionsModule",
+    "name": "declineSuccession",
+    "file": "dist/src/media/permissions.d.ts",
+    "line": 54,
+    "kind": "MethodDeclaration",
+    "signature": "declineSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "participantId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "participantId: string"
+      },
+      {
+        "name": "options",
+        "type": "ParticipantCallOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ParticipantCallOptions"
+      }
+    ],
+    "returnType": "Promise<SelfServiceResult>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PermissionsModule",
+    "name": "acceptCall",
+    "file": "dist/src/media/permissions.d.ts",
+    "line": 59,
+    "kind": "MethodDeclaration",
+    "signature": "acceptCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "participantId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "participantId: string"
+      },
+      {
+        "name": "options",
+        "type": "ParticipantCallOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ParticipantCallOptions"
+      }
+    ],
+    "returnType": "Promise<SelfServiceResult>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PermissionsModule",
+    "name": "declineCall",
+    "file": "dist/src/media/permissions.d.ts",
+    "line": 64,
+    "kind": "MethodDeclaration",
+    "signature": "declineCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "participantId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "participantId: string"
+      },
+      {
+        "name": "options",
+        "type": "ParticipantCallOptions",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: ParticipantCallOptions"
+      }
+    ],
+    "returnType": "Promise<SelfServiceResult>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "PermissionsModule",
     "name": "listRequests",
     "file": "dist/src/media/permissions.d.ts",
-    "line": 46,
+    "line": 66,
     "kind": "MethodDeclaration",
     "signature": "listRequests(sessionId: string): Promise<ListPermissionRequestsResult>;",
     "optional": false,
@@ -11272,7 +13197,7 @@
     "owner": "PermissionsModule",
     "name": "audit",
     "file": "dist/src/media/permissions.d.ts",
-    "line": 48,
+    "line": 68,
     "kind": "MethodDeclaration",
     "signature": "audit(sessionId: string, params?: MediaPageParams): Promise<PermissionAuditResult>;",
     "optional": false,
@@ -14378,6 +16303,149 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "RtmpModule",
+    "name": "constructor",
+    "file": "dist/src/media/rtmp.d.ts",
+    "line": 16,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      },
+      {
+        "name": "tokens",
+        "type": "ParticipantTokenStore | undefined",
+        "optional": true,
+        "rest": false,
+        "declaration": "tokens?: ParticipantTokenStore | undefined"
+      }
+    ],
+    "returnType": "RtmpModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "RtmpModule",
+    "name": "create",
+    "file": "dist/src/media/rtmp.d.ts",
+    "line": 23,
+    "kind": "MethodDeclaration",
+    "signature": "create(sessionId: string, body: CreateRtmpSourceBody): Promise<RtmpSourceResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "CreateRtmpSourceBody",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: CreateRtmpSourceBody"
+      }
+    ],
+    "returnType": "Promise<RtmpSourceResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "RtmpModule",
+    "name": "list",
+    "file": "dist/src/media/rtmp.d.ts",
+    "line": 29,
+    "kind": "MethodDeclaration",
+    "signature": "list(sessionId: string): Promise<RtmpSourceResponse[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      }
+    ],
+    "returnType": "Promise<RtmpSourceResponse[]>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "RtmpModule",
+    "name": "regenerateKey",
+    "file": "dist/src/media/rtmp.d.ts",
+    "line": 35,
+    "kind": "MethodDeclaration",
+    "signature": "regenerateKey(sessionId: string, sourceId: string): Promise<RtmpSourceResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "sourceId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sourceId: string"
+      }
+    ],
+    "returnType": "Promise<RtmpSourceResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "RtmpModule",
+    "name": "delete",
+    "file": "dist/src/media/rtmp.d.ts",
+    "line": 41,
+    "kind": "MethodDeclaration",
+    "signature": "delete(sessionId: string, sourceId: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "sourceId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sourceId: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "ScheduleError",
     "name": "constructor",
     "file": "dist/src/notification/errors.d.ts",
@@ -15586,10 +17654,568 @@
     "verification": "published declaration and runtime member"
   },
   {
+    "owner": "SessionsModule",
+    "name": "getPlacement",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 67,
+    "kind": "MethodDeclaration",
+    "signature": "getPlacement(sessionId: string): Promise<SessionPlacementResult>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      }
+    ],
+    "returnType": "Promise<SessionPlacementResult>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "setConsent",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 69,
+    "kind": "MethodDeclaration",
+    "signature": "setConsent(sessionId: string, body: SetConsentRequest): Promise<RecordingConsent>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "SetConsentRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: SetConsentRequest"
+      }
+    ],
+    "returnType": "Promise<RecordingConsent>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "getConsent",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 71,
+    "kind": "MethodDeclaration",
+    "signature": "getConsent(sessionId: string, participantId?: string): Promise<RecordingConsent>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "participantId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "participantId?: string"
+      }
+    ],
+    "returnType": "Promise<RecordingConsent>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "createJob",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 73,
+    "kind": "MethodDeclaration",
+    "signature": "createJob(sessionId: string, body: CreateJobRequest): Promise<ProcessingJob>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "CreateJobRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: CreateJobRequest"
+      }
+    ],
+    "returnType": "Promise<ProcessingJob>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "listJobs",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 75,
+    "kind": "MethodDeclaration",
+    "signature": "listJobs(sessionId: string, state?: string): Promise<ProcessingJob[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "state?: string"
+      }
+    ],
+    "returnType": "Promise<ProcessingJob[]>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "getJob",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 77,
+    "kind": "MethodDeclaration",
+    "signature": "getJob(sessionId: string, jobId: string): Promise<ProcessingJob>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      }
+    ],
+    "returnType": "Promise<ProcessingJob>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "cancelJob",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 79,
+    "kind": "MethodDeclaration",
+    "signature": "cancelJob(sessionId: string, jobId: string): Promise<ProcessingJob>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      }
+    ],
+    "returnType": "Promise<ProcessingJob>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "deleteJob",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 81,
+    "kind": "MethodDeclaration",
+    "signature": "deleteJob(sessionId: string, jobId: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "jobId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "jobId: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "startRecording",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 87,
+    "kind": "MethodDeclaration",
+    "signature": "startRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "breakoutRoomId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "breakoutRoomId?: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "pauseRecording",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 88,
+    "kind": "MethodDeclaration",
+    "signature": "pauseRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "breakoutRoomId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "breakoutRoomId?: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "resumeRecording",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 89,
+    "kind": "MethodDeclaration",
+    "signature": "resumeRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "breakoutRoomId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "breakoutRoomId?: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "stopRecording",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 96,
+    "kind": "MethodDeclaration",
+    "signature": "stopRecording(sessionId: string, breakoutRoomId?: string): Promise<ProcessingJob>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "breakoutRoomId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "breakoutRoomId?: string"
+      }
+    ],
+    "returnType": "Promise<ProcessingJob>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "recordingStatus",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 98,
+    "kind": "MethodDeclaration",
+    "signature": "recordingStatus(sessionId: string, breakoutRoomId?: string): Promise<{\n        recording: boolean;\n        paused: boolean;\n        partial: boolean;\n    }>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "breakoutRoomId",
+        "type": "string",
+        "optional": true,
+        "rest": false,
+        "declaration": "breakoutRoomId?: string"
+      }
+    ],
+    "returnType": "Promise<{\n        recording: boolean;\n        paused: boolean;\n        partial: boolean;\n    }>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "issueViewerLease",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 110,
+    "kind": "MethodDeclaration",
+    "signature": "issueViewerLease(sessionId: string, body: IssueViewerLeaseRequest, options?: {\n        participantToken?: string;\n    }): Promise<ViewerLease>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "IssueViewerLeaseRequest",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: IssueViewerLeaseRequest"
+      },
+      {
+        "name": "options",
+        "type": "{\n        participantToken?: string;\n    }",
+        "optional": true,
+        "rest": false,
+        "declaration": "options?: {\n        participantToken?: string;\n    }"
+      }
+    ],
+    "returnType": "Promise<ViewerLease>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "renewViewerLease",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 114,
+    "kind": "MethodDeclaration",
+    "signature": "renewViewerLease(leaseToken: string): Promise<ViewerLease>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "Promise<ViewerLease>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "revokeViewerLease",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 116,
+    "kind": "MethodDeclaration",
+    "signature": "revokeViewerLease(leaseToken: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "Promise<void>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "thumbnailUrl",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 118,
+    "kind": "MethodDeclaration",
+    "signature": "thumbnailUrl(leaseToken: string): string;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "string",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "livePlaybackUrl",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 120,
+    "kind": "MethodDeclaration",
+    "signature": "livePlaybackUrl(leaseToken: string): string;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "string",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "playbackUrl",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 126,
+    "kind": "MethodDeclaration",
+    "signature": "playbackUrl(leaseToken: string): string;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "string",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SessionsModule",
+    "name": "streamDelivery",
+    "file": "dist/src/media/sessions.d.ts",
+    "line": 132,
+    "kind": "MethodDeclaration",
+    "signature": "streamDelivery(leaseToken: string): Promise<ViewerLease>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "leaseToken",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "leaseToken: string"
+      }
+    ],
+    "returnType": "Promise<ViewerLease>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
     "owner": "SettingsModule",
     "name": "constructor",
     "file": "dist/src/media/settings.d.ts",
-    "line": 8,
+    "line": 9,
     "kind": "Constructor",
     "signature": "constructor(client: HttpClient);",
     "optional": false,
@@ -15612,7 +18238,7 @@
     "owner": "SettingsModule",
     "name": "get",
     "file": "dist/src/media/settings.d.ts",
-    "line": 10,
+    "line": 11,
     "kind": "MethodDeclaration",
     "signature": "get(): Promise<MediaSettings>;",
     "optional": false,
@@ -15627,7 +18253,7 @@
     "owner": "SettingsModule",
     "name": "update",
     "file": "dist/src/media/settings.d.ts",
-    "line": 19,
+    "line": 20,
     "kind": "MethodDeclaration",
     "signature": "update(request: UpdateMediaSettingsRequest): Promise<MediaSettings>;",
     "optional": false,
@@ -15642,6 +18268,36 @@
       }
     ],
     "returnType": "Promise<MediaSettings>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SettingsModule",
+    "name": "getCapabilities",
+    "file": "dist/src/media/settings.d.ts",
+    "line": 29,
+    "kind": "MethodDeclaration",
+    "signature": "getCapabilities(): Promise<CapabilitiesResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [],
+    "returnType": "Promise<CapabilitiesResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SettingsModule",
+    "name": "listRegions",
+    "file": "dist/src/media/settings.d.ts",
+    "line": 37,
+    "kind": "MethodDeclaration",
+    "signature": "listRegions(): Promise<MediaRegion[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [],
+    "returnType": "Promise<MediaRegion[]>",
     "visibility": "public",
     "runtime": true,
     "verification": "published declaration and runtime member"
@@ -15807,6 +18463,119 @@
     "static": false,
     "parameters": [],
     "returnType": "void",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SipModule",
+    "name": "constructor",
+    "file": "dist/src/media/sip.d.ts",
+    "line": 20,
+    "kind": "Constructor",
+    "signature": "constructor(client: HttpClient, tokens?: ParticipantTokenStore | undefined);",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "client",
+        "type": "HttpClient",
+        "optional": false,
+        "rest": false,
+        "declaration": "client: HttpClient"
+      },
+      {
+        "name": "tokens",
+        "type": "ParticipantTokenStore | undefined",
+        "optional": true,
+        "rest": false,
+        "declaration": "tokens?: ParticipantTokenStore | undefined"
+      }
+    ],
+    "returnType": "SipModule",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SipModule",
+    "name": "dial",
+    "file": "dist/src/media/sip.d.ts",
+    "line": 26,
+    "kind": "MethodDeclaration",
+    "signature": "dial(sessionId: string, body: DialOutBody): Promise<SipLegResponse>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "body",
+        "type": "DialOutBody",
+        "optional": false,
+        "rest": false,
+        "declaration": "body: DialOutBody"
+      }
+    ],
+    "returnType": "Promise<SipLegResponse>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SipModule",
+    "name": "listLegs",
+    "file": "dist/src/media/sip.d.ts",
+    "line": 32,
+    "kind": "MethodDeclaration",
+    "signature": "listLegs(sessionId: string): Promise<SipLegResponse[]>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      }
+    ],
+    "returnType": "Promise<SipLegResponse[]>",
+    "visibility": "public",
+    "runtime": true,
+    "verification": "published declaration and runtime member"
+  },
+  {
+    "owner": "SipModule",
+    "name": "hangup",
+    "file": "dist/src/media/sip.d.ts",
+    "line": 38,
+    "kind": "MethodDeclaration",
+    "signature": "hangup(sessionId: string, legId: string): Promise<void>;",
+    "optional": false,
+    "static": false,
+    "parameters": [
+      {
+        "name": "sessionId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "sessionId: string"
+      },
+      {
+        "name": "legId",
+        "type": "string",
+        "optional": false,
+        "rest": false,
+        "declaration": "legId: string"
+      }
+    ],
+    "returnType": "Promise<void>",
     "visibility": "public",
     "runtime": true,
     "verification": "published declaration and runtime member"
@@ -16764,7 +19533,7 @@
     "owner": "Superso",
     "name": "constructor",
     "file": "dist/index.d.ts",
-    "line": 42,
+    "line": 44,
     "kind": "Constructor",
     "signature": "constructor(options: SupersoConfigOptions);",
     "optional": false,
@@ -16787,7 +19556,7 @@
     "owner": "Superso",
     "name": "setApiKey",
     "file": "dist/index.d.ts",
-    "line": 44,
+    "line": 46,
     "kind": "MethodDeclaration",
     "signature": "setApiKey(apiKey: string): void;",
     "optional": false,
@@ -16810,7 +19579,7 @@
     "owner": "Superso",
     "name": "setAccessToken",
     "file": "dist/index.d.ts",
-    "line": 46,
+    "line": 48,
     "kind": "MethodDeclaration",
     "signature": "setAccessToken(accessToken: string): void;",
     "optional": false,
@@ -16833,7 +19602,7 @@
     "owner": "Superso",
     "name": "clearAccessToken",
     "file": "dist/index.d.ts",
-    "line": 48,
+    "line": 50,
     "kind": "MethodDeclaration",
     "signature": "clearAccessToken(): void;",
     "optional": false,
@@ -16848,7 +19617,7 @@
     "owner": "Superso",
     "name": "getAccessToken",
     "file": "dist/index.d.ts",
-    "line": 50,
+    "line": 52,
     "kind": "MethodDeclaration",
     "signature": "getAccessToken(): string | undefined;",
     "optional": false,
@@ -16863,7 +19632,7 @@
     "owner": "Superso",
     "name": "setRefreshToken",
     "file": "dist/index.d.ts",
-    "line": 52,
+    "line": 54,
     "kind": "MethodDeclaration",
     "signature": "setRefreshToken(refreshToken: string): void;",
     "optional": false,
@@ -16886,7 +19655,7 @@
     "owner": "Superso",
     "name": "clearRefreshToken",
     "file": "dist/index.d.ts",
-    "line": 54,
+    "line": 56,
     "kind": "MethodDeclaration",
     "signature": "clearRefreshToken(): void;",
     "optional": false,
@@ -16901,7 +19670,7 @@
     "owner": "Superso",
     "name": "getRefreshToken",
     "file": "dist/index.d.ts",
-    "line": 56,
+    "line": 58,
     "kind": "MethodDeclaration",
     "signature": "getRefreshToken(): string | undefined;",
     "optional": false,

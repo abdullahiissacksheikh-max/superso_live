@@ -9,9 +9,13 @@ Read the [domain guide](../storage.md) for facade aliases, parameters, authentic
 | GET | `/storage/buckets/:bucketId` | `BucketModule.get` | `dist/src/storage/bucket.js:24` |
 | PATCH | `/storage/buckets/:bucketId` | `BucketModule.update` | `dist/src/storage/bucket.js:32` |
 | DELETE | `/storage/buckets/:bucketId` | `BucketModule.delete` | `dist/src/storage/bucket.js:36` |
-| POST | `/storage/uploads` | `ChunkedUploadModule.create` | `dist/src/storage/chunked.js:25` |
-| GET | `/storage/uploads/:uploadId` | `ChunkedUploadModule.status` | `dist/src/storage/chunked.js:29` |
+| POST | `/storage/uploads` | `ChunkedUploadModule.create` | `dist/src/storage/chunked.js:13` |
+| GET | `/storage/uploads/:uploadId` | `ChunkedUploadModule.status` | `dist/src/storage/chunked.js:17` |
+| PUT | `/storage/uploads/:uploadId/parts/${encodeSegment(String(index))}` | `ChunkedUploadModule.putPart` | `dist/src/storage/chunked.js:27` |
+| POST | `/storage/uploads/:uploadId/complete` | `ChunkedUploadModule.complete` | `dist/src/storage/chunked.js:30` |
+| DELETE | `/storage/uploads/:uploadId` | `ChunkedUploadModule.abort` | `dist/src/storage/chunked.js:33` |
 | GET | `/storage/buckets/:bucketId/files` | `FileModule.list` | `dist/src/storage/file.js:36` |
 | GET | `/storage/files/:fileId` | `FileModule.get` | `dist/src/storage/file.js:42` |
 | DELETE | `/storage/files/:fileId` | `FileModule.delete` | `dist/src/storage/file.js:46` |
+| POST | `/storage/files/:fileId/tokens` | `FileModule.createToken` | `dist/src/storage/file.js:60` |
 | POST | `/storage/files/upload` | `UploadService.upload` | `dist/src/storage/upload.js:20` |

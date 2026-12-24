@@ -4,7 +4,7 @@
 
 ## GatewayModule
 
-Class from `lib/src/payment/payment_module.dart:166`.
+Class from `lib/src/payment/payment_module.dart:165`.
 
 ```dart
 class GatewayModule {
@@ -13,8 +13,8 @@ class GatewayModule {
 }
 ```
 
-- `GatewayModule` constructor at line 168
-- `get` method at line 176
+- `GatewayModule` constructor at line 167
+- `get` method at line 175
 
 ## GatewayNotConfiguredError
 
@@ -22,7 +22,7 @@ Class from `lib/src/payment/payment_module.dart:46`.
 
 ```dart
 class GatewayNotConfiguredError extends PaymentError {
-  const GatewayNotConfiguredError( String message, [ int? status, Object? details, ])
+  const GatewayNotConfiguredError( super.message, [ int? status, Object? details, ])
 }
 ```
 
@@ -30,7 +30,7 @@ class GatewayNotConfiguredError extends PaymentError {
 
 ## HppModule
 
-Class from `lib/src/payment/payment_module.dart:194`.
+Class from `lib/src/payment/payment_module.dart:193`.
 
 ```dart
 class HppModule {
@@ -40,9 +40,9 @@ class HppModule {
 }
 ```
 
-- `HppModule` constructor at line 196
-- `purchase` method at line 208
-- `refund` method at line 253
+- `HppModule` constructor at line 195
+- `purchase` method at line 207
+- `refund` method at line 252
 
 ## PaymentDeclinedError
 
@@ -50,7 +50,7 @@ Class from `lib/src/payment/payment_module.dart:37`.
 
 ```dart
 class PaymentDeclinedError extends PaymentError {
-  const PaymentDeclinedError( String message, [ Object? details, ])
+  const PaymentDeclinedError( super.message, [ Object? details, ])
 }
 ```
 
@@ -62,7 +62,7 @@ Class from `lib/src/payment/payment_module.dart:23`.
 
 ```dart
 class PaymentError extends SupersoError {
-  const PaymentError( String message, { int? status, String? code, Object? details, })
+  const PaymentError( String message, { super.status, super.code, super.details, })
 }
 ```
 
@@ -70,7 +70,7 @@ class PaymentError extends SupersoError {
 
 ## PaymentModule
 
-Class from `lib/src/payment/payment_module.dart:558`.
+Class from `lib/src/payment/payment_module.dart:557`.
 
 ```dart
 class PaymentModule implements SdkModule {
@@ -92,25 +92,25 @@ class PaymentModule implements SdkModule {
 }
 ```
 
-- `PaymentModule` constructor at line 560
-- `client` field at line 567
-- `gateway` field at line 570
-- `hpp` field at line 573
-- `transactions` field at line 576
-- `stripe` field at line 579
-- `purchase` method at line 585
-- `reversal` method at line 621
-- `preauthorize` method at line 643
-- `commit` method at line 675
-- `cancel` method at line 697
-- `status` method at line 725
-- `transaction` method at line 751
-- `waitForCompletion` method at line 760
-- `watch` method at line 787
+- `PaymentModule` constructor at line 559
+- `client` field at line 566
+- `gateway` field at line 569
+- `hpp` field at line 572
+- `transactions` field at line 575
+- `stripe` field at line 578
+- `purchase` method at line 584
+- `reversal` method at line 620
+- `preauthorize` method at line 642
+- `commit` method at line 674
+- `cancel` method at line 696
+- `status` method at line 724
+- `transaction` method at line 750
+- `waitForCompletion` method at line 759
+- `watch` method at line 786
 
 ## PaymentTransactionsModule
 
-Class from `lib/src/payment/payment_module.dart:281`.
+Class from `lib/src/payment/payment_module.dart:280`.
 
 ```dart
 class PaymentTransactionsModule {
@@ -119,12 +119,12 @@ class PaymentTransactionsModule {
 }
 ```
 
-- `PaymentTransactionsModule` constructor at line 283
-- `get` method at line 294
+- `PaymentTransactionsModule` constructor at line 282
+- `get` method at line 293
 
 ## StripeModule
 
-Class from `lib/src/payment/payment_module.dart:316`.
+Class from `lib/src/payment/payment_module.dart:315`.
 
 ```dart
 class StripeModule {
@@ -141,20 +141,20 @@ class StripeModule {
 }
 ```
 
-- `StripeModule` constructor at line 318
-- `createPaymentIntent` method at line 325
-- `getPaymentIntent` method at line 358
-- `capturePaymentIntent` method at line 372
-- `cancelPaymentIntent` method at line 390
-- `createCustomer` method at line 401
-- `getCustomer` method at line 422
-- `createSetupIntent` method at line 433
-- `createCheckoutSession` method at line 452
-- `createRefund` method at line 491
+- `StripeModule` constructor at line 317
+- `createPaymentIntent` method at line 324
+- `getPaymentIntent` method at line 357
+- `capturePaymentIntent` method at line 371
+- `cancelPaymentIntent` method at line 389
+- `createCustomer` method at line 400
+- `getCustomer` method at line 421
+- `createSetupIntent` method at line 432
+- `createCheckoutSession` method at line 451
+- `createRefund` method at line 490
 
 ## withPaymentErrors
 
-Function from `lib/src/payment/payment_module.dart:69`.
+Function from `lib/src/payment/payment_module.dart:68`.
 
 ```dart
 Future<T> withPaymentErrors<T>(Future<T> Function() operation)

@@ -1,4 +1,20 @@
-# Exact published 0.6.0 → 0.7.0 delta
+# Exact published 0.7.0 → 0.8.0 delta
+
+Both inputs are published npm distributions (0.8.0: `supersosdk-0.8.0.tgz`, SHA-256 `14d76620affbbdcfd5c8352b3634d6a5a11d232d7b7d43ad286c29c947208e9d`, SHA-1 `d01b234071aa46a250100d0701994bf21369ed23` equal to the registry shasum, registry integrity `sha512-swYUij7F…`, gitHead `9f61733808f331c2e43834ba09947dfca502cb3d`). The [changed-file inventory](../inventories/version-diff.json) records SHA-256 before/after for all 120 differing paths: 64 modified and 56 added; none removed; 717 → 773 files. Changes are in `dist/src/media/`, `dist/src/storage/` (`chunked`, `file` and their types), new `dist/src/functions/` and `dist/src/management/`, `dist/management.*`, `dist/index.*`, `dist/src/client/HttpClient.*`, README, CHANGELOG and package.json. Auth, database, realtime, notification, payment and AI sources are byte-identical to 0.7.0. See [migration](migration-0.8.0.md).
+
+| Change | Published evidence | Integration consequence |
+|---|---|---|
+| `storage.uploads.putPart/complete/abort` | `storage/chunked.*`, `interfaces.d.ts` (`IResumableUploadModule`) | `PUT /storage/uploads/:id/parts/:index`, `POST /storage/uploads/:id/complete`, `DELETE /storage/uploads/:id` |
+| `storage.file.createToken` | `storage/file.*`, `requests.d.ts` (`CreateTokenOptions`) | `POST /storage/files/:id/tokens` (`storage.manage` policy) |
+| Storage types | `storage/{types,responses}.d.ts` | `StorageActionResult` is `{ deleted: true }`; `StorageFile.cdn_url` optional |
+| `functions.*` (5 methods, NOT available on superso.live) | new `functions/*`, `index.d.ts` (`Superso.functions`) | `POST /functions/:id/invoke`, `GET /functions/executions/:id[/result]`, `POST /functions/executions/:id/cancel`; see [functions](functions.md) |
+| `supersosdk/management` (trusted tooling) | new `dist/management.*`, `management/*`, package `exports` | Not re-exported by the root; see [management](management.md) |
+| Media additions (NOT available on superso.live) | `media/*` incl. new `ai`, `e2ee`, `e2ee-crypto`, `rtmp`, `sip` | 38 new media verb/path routes; 28 new room event names; TypeScript narrowing of `CreateJobRequest` / `IssueViewerLeaseRequest` |
+| Transport | `client/HttpClient.js` | Caller abort forwarded in every runtime; timeout covers body read; Functions routes bind status to receipt kind |
+
+Root declaration names 799 → 852 (53 added: 42 media, 9 functions, 2 storage: `CreateTokenOptions`, `IResumableUploadModule`; none removed); runtime names 291 → 299; type names 509 → 554; deep-only 8 → 87 (management subpath). Own public class callable/accessor declarations 741 → 835 (567 → 655 methods, 161 → 167 constructors, 13 accessors); root functions 103 → 104 (`verifyMediaMembership`); public callable entries 873 → 968. HTTP call sites 213 → 255, dispatch rows 261 → 307, unique verb/path templates 256 → 301.
+
+## Historical: published 0.6.0 → 0.7.0 delta
 
 Both inputs are published npm distributions (0.7.0: `supersosdk-0.7.0.tgz`, SHA-256 `e3b6ab33d88fcbbcbee96b85a4b874fe4fd99f506508ce35ac50db105e7e843e`, registry integrity `sha512-IZDml1JF…`, gitHead `395ee80cb61c3e909e03196db0f4270d29fd8445`). The [changed-file inventory](../inventories/version-diff.json) records SHA-256 before/after for all 43 differing paths: 39 modified and 4 added (`dist/src/notification/channels.{js,d.ts,js.map,d.ts.map}`); none removed; 713 → 717 files. Changes are confined to `dist/src/notification/`, README, CHANGELOG and package.json; auth, database, realtime, media, storage, payment and AI sources are byte-identical to 0.6.0. See [migration](migration-0.7.0.md).
 

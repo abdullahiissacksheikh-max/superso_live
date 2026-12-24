@@ -4,6 +4,11 @@ Read the [domain guide](../media.md) for facade aliases, parameters, authenticat
 
 | Verb | Relative path | Direct operation or dispatch | Evidence |
 |---|---|---|---|
+| POST | `/media/sessions/:sessionId/ai-jobs` | `MediaAIModule.request` | `dist/src/media/ai.js:20` |
+| GET | `/media/sessions/:sessionId/ai-jobs:params` | `MediaAIModule.list` | `dist/src/media/ai.js:30` |
+| GET | `/media/sessions/:sessionId/ai-jobs/:jobId` | `MediaAIModule.get` | `dist/src/media/ai.js:39` |
+| POST | `/media/sessions/:sessionId/ai-jobs/:jobId/process` | `MediaAIModule.process` | `dist/src/media/ai.js:49` |
+| DELETE | `/media/sessions/:sessionId/ai-jobs/:jobId` | `MediaAIModule.cancel` | `dist/src/media/ai.js:58` |
 | GET | `/media/overview` | `MediaAnalyticsModule.overview` | `dist/src/media/analytics.js:10` |
 | GET | `/media/sessions/:sessionId/attendance` | `AttendanceModule.summary` | `dist/src/media/attendance.js:14` |
 | GET | `/media/sessions/:sessionId/attendance/events` | `AttendanceModule.events` | `dist/src/media/attendance.js:21` |
@@ -16,6 +21,8 @@ Read the [domain guide](../media.md) for facade aliases, parameters, authenticat
 | DELETE | `/media/sessions/:sessionId/breakout-rooms/:roomId` | `BreakoutRoomsModule.remove` | `dist/src/media/breakout-rooms.js:61` |
 | POST | `/media/sessions/:sessionId/breakout-rooms/:roomId/participants/:participantId/move` | `BreakoutRoomsModule.move` | `dist/src/media/breakout-rooms.js:67` |
 | POST | `/media/sessions/:sessionId/breakout-rooms/participants/:participantId/return` | `BreakoutRoomsModule.returnToMain` | `dist/src/media/breakout-rooms.js:74` |
+| POST | `/media/sessions/:sessionId/e2ee/keys` | `E2EEModule.announceKey` | `dist/src/media/e2ee.js:23` |
+| GET | `/media/sessions/:sessionId/e2ee/keys` | `E2EEModule.listKeys` | `dist/src/media/e2ee.js:32` |
 | POST | `/media/sessions/:sessionId/participants/:participantId/approve-camera` | `ModerationModule.approveCamera` | `dist/src/media/moderation.js:55` / `dist/src/media/moderation.js:61` |
 | POST | `/media/sessions/:sessionId/participants/:participantId/reject-camera` | `ModerationModule.rejectCamera` | `dist/src/media/moderation.js:55` / `dist/src/media/moderation.js:65` |
 | POST | `/media/sessions/:sessionId/participants/:participantId/revoke-camera` | `ModerationModule.revokeCamera` | `dist/src/media/moderation.js:55` / `dist/src/media/moderation.js:69` |
@@ -48,17 +55,25 @@ Read the [domain guide](../media.md) for facade aliases, parameters, authenticat
 | GET | `/media/participants/:participantId` | `ParticipantsModule.get` | `dist/src/media/participants.js:29` |
 | POST | `/media/sessions/:sessionId/participants/:participantId/leave` | `ParticipantsModule.leave` | `dist/src/media/participants.js:41` |
 | PATCH | `/media/sessions/:sessionId/participants/:participantId/media-state` | `ParticipantsModule.updateMediaState` | `dist/src/media/participants.js:53` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/request-stage` | `PermissionsModule.requestStage` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:45` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/cancel-stage-request` | `PermissionsModule.cancelStageRequest` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:49` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/accept-stage-invite` | `PermissionsModule.acceptStageInvite` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:53` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/decline-stage-invite` | `PermissionsModule.declineStageInvite` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:57` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/request-camera` | `PermissionsModule.requestCamera` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:61` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/request-microphone` | `PermissionsModule.requestMicrophone` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:65` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/request-screen` | `PermissionsModule.requestScreen` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:69` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/cancel-request` | `PermissionsModule.cancelRequest` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:74` |
-| POST | `/media/sessions/:sessionId/participants/:participantId/stop-screen-share` | `PermissionsModule.stopScreenShare` | `dist/src/media/permissions.js:37` / `dist/src/media/permissions.js:78` |
-| GET | `/media/sessions/:sessionId/permission-requests` | `PermissionsModule.listRequests` | `dist/src/media/permissions.js:83` |
-| GET | `/media/sessions/:sessionId/permission-audit` | `PermissionsModule.audit` | `dist/src/media/permissions.js:90` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/request-stage` | `PermissionsModule.requestStage` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:51` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/cancel-stage-request` | `PermissionsModule.cancelStageRequest` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:55` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/accept-stage-invite` | `PermissionsModule.acceptStageInvite` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:59` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/decline-stage-invite` | `PermissionsModule.declineStageInvite` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:63` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/request-camera` | `PermissionsModule.requestCamera` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:67` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/request-microphone` | `PermissionsModule.requestMicrophone` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:71` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/request-screen` | `PermissionsModule.requestScreen` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:75` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/cancel-request` | `PermissionsModule.cancelRequest` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:80` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/stop-screen-share` | `PermissionsModule.stopScreenShare` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:84` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/accept-succession` | `PermissionsModule.acceptSuccession` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:91` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/decline-succession` | `PermissionsModule.declineSuccession` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:98` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/accept-call` | `PermissionsModule.acceptCall` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:106` |
+| POST | `/media/sessions/:sessionId/participants/:participantId/decline-call` | `PermissionsModule.declineCall` | `dist/src/media/permissions.js:43` / `dist/src/media/permissions.js:113` |
+| GET | `/media/sessions/:sessionId/permission-requests` | `PermissionsModule.listRequests` | `dist/src/media/permissions.js:118` |
+| GET | `/media/sessions/:sessionId/permission-audit` | `PermissionsModule.audit` | `dist/src/media/permissions.js:125` |
+| POST | `/media/sessions/:sessionId/rtmp-sources` | `RtmpModule.create` | `dist/src/media/rtmp.js:19` |
+| GET | `/media/sessions/:sessionId/rtmp-sources` | `RtmpModule.list` | `dist/src/media/rtmp.js:28` |
+| POST | `/media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key` | `RtmpModule.regenerateKey` | `dist/src/media/rtmp.js:37` |
+| DELETE | `/media/sessions/:sessionId/rtmp-sources/:sourceId` | `RtmpModule.delete` | `dist/src/media/rtmp.js:46` |
 | POST | `path` (caller supplied) | `joinAndStore` | `dist/src/media/sessions.js:18` |
 | POST | `/media/sessions/:sessionId/join` | `SessionsModule.join` | `dist/src/media/sessions.js:18` / `dist/src/media/sessions.js:118` |
 | POST | `/media/voice-rooms/:roomId/join` | `VoiceRoomsModule.join` | `dist/src/media/sessions.js:18` / `dist/src/media/voice-rooms.js:84` |
@@ -74,8 +89,30 @@ Read the [domain guide](../media.md) for facade aliases, parameters, authenticat
 | GET | `/media/sessions/:sessionId/participants/:participantId` | `SessionsModule.getParticipant` | `dist/src/media/sessions.js:132` |
 | GET | `/media/sessions/:sessionId/timeline` | `SessionsModule.timeline` | `dist/src/media/sessions.js:139` |
 | GET | `/media/sessions/:sessionId/tracks` | `SessionsModule.tracks` | `dist/src/media/sessions.js:148` |
+| GET | `/media/sessions/:sessionId/placement` | `SessionsModule.getPlacement` | `dist/src/media/sessions.js:158` |
+| PUT | `/media/sessions/:sessionId/consent` | `SessionsModule.setConsent` | `dist/src/media/sessions.js:166` |
+| GET | `/media/sessions/:sessionId/consent` | `SessionsModule.getConsent` | `dist/src/media/sessions.js:173` |
+| POST | `/media/sessions/:sessionId/jobs` | `SessionsModule.createJob` | `dist/src/media/sessions.js:184` |
+| GET | `/media/sessions/:sessionId/jobs` | `SessionsModule.listJobs` | `dist/src/media/sessions.js:191` |
+| GET | `/media/sessions/:sessionId/jobs/:jobId` | `SessionsModule.getJob` | `dist/src/media/sessions.js:200` |
+| POST | `/media/sessions/:sessionId/jobs/:jobId/cancel` | `SessionsModule.cancelJob` | `dist/src/media/sessions.js:207` |
+| DELETE | `/media/sessions/:sessionId/jobs/:jobId` | `SessionsModule.deleteJob` | `dist/src/media/sessions.js:214` |
+| POST | `/media/sessions/:sessionId/recording/start` | `SessionsModule.startRecording` | `dist/src/media/sessions.js:225` |
+| POST | `/media/sessions/:sessionId/recording/pause` | `SessionsModule.pauseRecording` | `dist/src/media/sessions.js:233` |
+| POST | `/media/sessions/:sessionId/recording/resume` | `SessionsModule.resumeRecording` | `dist/src/media/sessions.js:241` |
+| POST | `/media/sessions/:sessionId/recording/stop` | `SessionsModule.stopRecording` | `dist/src/media/sessions.js:255` |
+| GET | `/media/sessions/:sessionId/recording` | `SessionsModule.recordingStatus` | `dist/src/media/sessions.js:265` |
+| POST | `/media/sessions/:sessionId/leases` | `SessionsModule.issueViewerLease` | `dist/src/media/sessions.js:283` |
+| POST | `/media/leases/:leaseToken/renew` | `SessionsModule.renewViewerLease` | `dist/src/media/sessions.js:292` |
+| POST | `/media/leases/:leaseToken/revoke` | `SessionsModule.revokeViewerLease` | `dist/src/media/sessions.js:299` |
+| GET | `/media/leases/:leaseToken/stream` | `SessionsModule.streamDelivery` | `dist/src/media/sessions.js:325` |
 | GET | `/media/settings` | `SettingsModule.get` | `dist/src/media/settings.js:10` |
 | PUT | `/media/settings` | `SettingsModule.update` | `dist/src/media/settings.js:24` |
+| GET | `/media/capabilities` | `SettingsModule.getCapabilities` | `dist/src/media/settings.js:38` |
+| GET | `/media/regions` | `SettingsModule.listRegions` | `dist/src/media/settings.js:51` |
+| POST | `/media/sessions/:sessionId/sip/dial` | `SipModule.dial` | `dist/src/media/sip.js:20` |
+| GET | `/media/sessions/:sessionId/sip/legs` | `SipModule.listLegs` | `dist/src/media/sip.js:29` |
+| DELETE | `/media/sessions/:sessionId/sip/legs/:legId` | `SipModule.hangup` | `dist/src/media/sip.js:38` |
 | GET | `/media/sessions/:sessionId/speaker-queue` | `SpeakerQueueModule.list` | `dist/src/media/speaker-queue.js:18` |
 | POST | `/media/sessions/:sessionId/speaker-queue` | `SpeakerQueueModule.join` | `dist/src/media/speaker-queue.js:30` |
 | DELETE | `/media/sessions/:sessionId/speaker-queue/:participantId` | `SpeakerQueueModule.leave` | `dist/src/media/speaker-queue.js:38` |

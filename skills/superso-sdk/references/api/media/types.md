@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:342`.
+Evidence: `dist/src/media/types.d.ts:350`.
 
 ```ts
 export interface AttendanceRecord  {
@@ -25,7 +25,7 @@ export interface AttendanceRecord  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:304`.
+Evidence: `dist/src/media/types.d.ts:312`.
 
 ```ts
 export interface BreakoutRoom  {
@@ -46,7 +46,7 @@ export interface BreakoutRoom  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:321`.
+Evidence: `dist/src/media/types.d.ts:329`.
 
 ```ts
 export interface BreakoutRoomParticipant  {
@@ -65,7 +65,7 @@ export interface BreakoutRoomParticipant  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:317`.
+Evidence: `dist/src/media/types.d.ts:325`.
 
 ```ts
 export interface BreakoutRoomWithParticipants extends BreakoutRoom  {
@@ -73,11 +73,66 @@ export interface BreakoutRoomWithParticipants extends BreakoutRoom  {
 }
 ```
 
+## CapabilitiesResponse
+
+Root type-only export.
+
+Evidence: `dist/src/media/types.d.ts:445`.
+
+```ts
+export interface CapabilitiesResponse  {
+  profile: string;
+  version: number;
+  codecs: string[];
+  features: CapabilityFeatures;
+  limits: CapabilityLimits;
+  turn_secret_configured: boolean;
+}
+```
+
+## CapabilityFeatures
+
+Root type-only export.
+
+Evidence: `dist/src/media/types.d.ts:419`.
+
+```ts
+export interface CapabilityFeatures  {
+  webrtc: boolean;
+  voice_rooms: boolean;
+  screen_share: boolean;
+  waiting_room: boolean;
+  moderation: boolean;
+  analytics: boolean;
+  audit: boolean;
+  recording: boolean;
+  broadcast: boolean;
+  e2ee: boolean;
+}
+```
+
+## CapabilityLimits
+
+Root type-only export.
+
+Evidence: `dist/src/media/types.d.ts:432`.
+
+```ts
+export interface CapabilityLimits  {
+  max_sessions: number;
+  max_publishers_per_session: number;
+  max_participants_per_session: number;
+  max_session_duration_sec: number;
+  max_video_bitrate_kbps: number;
+  max_audio_bitrate_kbps: number;
+}
+```
+
 ## ConnectionQuality
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:145`.
+Evidence: `dist/src/media/types.d.ts:151`.
 
 ```ts
 export interface ConnectionQuality  {
@@ -90,7 +145,7 @@ export interface ConnectionQuality  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:228`.
+Evidence: `dist/src/media/types.d.ts:234`.
 
 ```ts
 export interface DailyMediaUsage  {
@@ -105,6 +160,7 @@ export interface DailyMediaUsage  {
   peak_concurrent_participants: number;
   total_bandwidth_bytes: number;
   total_errors: number;
+  total_dropped_packets: number;
   updated_at: string;
 }
 ```
@@ -113,7 +169,7 @@ export interface DailyMediaUsage  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:411`.
+Evidence: `dist/src/media/types.d.ts:454`.
 
 ```ts
 export interface IceCandidatePayload  {
@@ -127,7 +183,7 @@ export interface IceCandidatePayload  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:155`.
+Evidence: `dist/src/media/types.d.ts:161`.
 
 ```ts
 export interface IceServerConfig  {
@@ -141,7 +197,7 @@ export interface IceServerConfig  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:422`.
+Evidence: `dist/src/media/types.d.ts:465`.
 
 ```ts
 export interface MediaConnectionInfo  {
@@ -159,7 +215,7 @@ export interface MediaConnectionInfo  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:166`.
+Evidence: `dist/src/media/types.d.ts:172`.
 
 ```ts
 export interface MediaConstraints  {
@@ -177,7 +233,7 @@ export interface MediaConstraints  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:256`.
+Evidence: `dist/src/media/types.d.ts:264`.
 
 ```ts
 export interface MediaOverview  {
@@ -218,7 +274,7 @@ export interface MediaPage<T>  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:72`.
+Evidence: `dist/src/media/types.d.ts:76`.
 
 ```ts
 export interface MediaParticipant  {
@@ -289,6 +345,7 @@ export interface MediaParticipant  {
   left_at?: string;
   last_seen_at?: string;
   duration_sec: number;
+  succession_offered?: boolean;
 }
 ```
 
@@ -296,7 +353,7 @@ export interface MediaParticipant  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:150`.
+Evidence: `dist/src/media/types.d.ts:156`.
 
 ```ts
 export interface MediaParticipantDetail  {
@@ -350,6 +407,8 @@ export interface MediaSession  {
   host_left_at?: string;
   host_leave_timeout_sec: number;
   last_activity_at?: string;
+  capability_snapshot?: CapabilitiesResponse;
+  opt_in_succession: boolean;
   created_by?: string;
   created_at: string;
   updated_at: string;
@@ -360,7 +419,7 @@ export interface MediaSession  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:273`.
+Evidence: `dist/src/media/types.d.ts:281`.
 
 ```ts
 export interface MediaSettings  {
@@ -399,7 +458,7 @@ export interface MediaSettings  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:332`.
+Evidence: `dist/src/media/types.d.ts:340`.
 
 ```ts
 export interface ParticipantAttendanceSummary  {
@@ -417,7 +476,7 @@ export interface ParticipantAttendanceSummary  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:384`.
+Evidence: `dist/src/media/types.d.ts:392`.
 
 ```ts
 export interface PermissionAuditEntry  {
@@ -438,7 +497,7 @@ export interface PermissionAuditEntry  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:369`.
+Evidence: `dist/src/media/types.d.ts:377`.
 
 ```ts
 export interface PermissionRequest  {
@@ -461,7 +520,7 @@ export interface PermissionRequest  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:399`.
+Evidence: `dist/src/media/types.d.ts:407`.
 
 ```ts
 export interface PermissionSnapshot  {
@@ -481,7 +540,7 @@ export interface PermissionSnapshot  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:243`.
+Evidence: `dist/src/media/types.d.ts:251`.
 
 ```ts
 export interface PermissionStats  {
@@ -502,7 +561,7 @@ export interface PermissionStats  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:417`.
+Evidence: `dist/src/media/types.d.ts:460`.
 
 ```ts
 export interface SessionDescriptionPayload  {
@@ -515,7 +574,7 @@ export interface SessionDescriptionPayload  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:353`.
+Evidence: `dist/src/media/types.d.ts:361`.
 
 ```ts
 export interface SpeakerQueueEntry  {
@@ -539,7 +598,7 @@ export interface SpeakerQueueEntry  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:191`.
+Evidence: `dist/src/media/types.d.ts:197`.
 
 ```ts
 export interface TimelineEvent  {
@@ -557,7 +616,7 @@ export interface TimelineEvent  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:201`.
+Evidence: `dist/src/media/types.d.ts:207`.
 
 ```ts
 export interface Track  {
@@ -592,7 +651,7 @@ export interface Track  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:64`.
+Evidence: `dist/src/media/types.d.ts:68`.
 
 ```ts
 export interface VoiceRoom extends MediaSession  {
@@ -604,7 +663,7 @@ export interface VoiceRoom extends MediaSession  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/types.d.ts:177`.
+Evidence: `dist/src/media/types.d.ts:183`.
 
 ```ts
 export interface WaitingRoomEntry  {

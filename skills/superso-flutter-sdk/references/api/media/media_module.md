@@ -4,7 +4,7 @@
 
 ## MediaAttendanceModule
 
-Class from `lib/src/media/media_module.dart:1654`.
+Class from `lib/src/media/media_module.dart:1956`.
 
 ```dart
 class MediaAttendanceModule {
@@ -14,13 +14,13 @@ class MediaAttendanceModule {
 }
 ```
 
-- `MediaAttendanceModule` constructor at line 1656
-- `summary` method at line 1662
-- `events` method at line 1675
+- `MediaAttendanceModule` constructor at line 1958
+- `summary` method at line 1964
+- `events` method at line 1977
 
 ## MediaBreakoutRoomsModule
 
-Class from `lib/src/media/media_module.dart:1285`.
+Class from `lib/src/media/media_module.dart:1587`.
 
 ```dart
 class MediaBreakoutRoomsModule {
@@ -37,20 +37,20 @@ class MediaBreakoutRoomsModule {
 }
 ```
 
-- `MediaBreakoutRoomsModule` constructor at line 1287
-- `list` method at line 1293
-- `get` method at line 1305
-- `create` method at line 1315
-- `update` method at line 1330
-- `close` method at line 1346
-- `closeAll` method at line 1360
-- `delete` method at line 1370
-- `move` method at line 1381
-- `returnToMain` method at line 1400
+- `MediaBreakoutRoomsModule` constructor at line 1589
+- `list` method at line 1595
+- `get` method at line 1607
+- `create` method at line 1617
+- `update` method at line 1632
+- `close` method at line 1648
+- `closeAll` method at line 1662
+- `delete` method at line 1672
+- `move` method at line 1683
+- `returnToMain` method at line 1702
 
 ## MediaEvent
 
-Class from `lib/src/media/media_module.dart:2016`.
+Class from `lib/src/media/media_module.dart:2549`.
 
 ```dart
 class MediaEvent {
@@ -68,21 +68,21 @@ class MediaEvent {
 }
 ```
 
-- `MediaEvent` constructor at line 2018
-- `MediaEvent.fromJson` constructor at line 2021
-- `event` field at line 2028
-- `data` field at line 2031
-- `raw` field at line 2034
-- `dataAsMap` getter at line 2037
-- `sessionId` getter at line 2045
-- `participantId` getter at line 2051
-- `asParticipant` getter at line 2058
-- `asSession` getter at line 2067
-- `toString` method at line 2075
+- `MediaEvent` constructor at line 2551
+- `MediaEvent.fromJson` constructor at line 2554
+- `event` field at line 2561
+- `data` field at line 2564
+- `raw` field at line 2567
+- `dataAsMap` getter at line 2570
+- `sessionId` getter at line 2578
+- `participantId` getter at line 2584
+- `asParticipant` getter at line 2591
+- `asSession` getter at line 2600
+- `toString` method at line 2608
 
 ## MediaModerationModule
 
-Class from `lib/src/media/media_module.dart:792`.
+Class from `lib/src/media/media_module.dart:1094`.
 
 ```dart
 class MediaModerationModule {
@@ -118,39 +118,39 @@ class MediaModerationModule {
 }
 ```
 
-- `MediaModerationModule` constructor at line 794
-- `approveCamera` method at line 799
-- `rejectCamera` method at line 804
-- `revokeCamera` method at line 809
-- `approveMicrophone` method at line 814
-- `rejectMicrophone` method at line 819
-- `revokeMicrophone` method at line 824
-- `approveScreen` method at line 829
-- `rejectScreen` method at line 834
-- `revokeScreen` method at line 839
-- `mute` method at line 844
-- `unmute` method at line 849
-- `forceMute` method at line 855
-- `clearForceMute` method at line 860
-- `hideVideo` method at line 865
-- `showVideo` method at line 870
-- `pin` method at line 875
-- `unpin` method at line 880
-- `spotlight` method at line 885
-- `unspotlight` method at line 890
-- `approveStageRequest` method at line 895
-- `rejectStageRequest` method at line 900
-- `inviteToStage` method at line 905
-- `removeFromStage` method at line 910
-- `promote` method at line 915
-- `demote` method at line 921
-- `kick` method at line 926
-- `ban` method at line 931
-- `assignRole` method at line 939
+- `MediaModerationModule` constructor at line 1096
+- `approveCamera` method at line 1101
+- `rejectCamera` method at line 1106
+- `revokeCamera` method at line 1111
+- `approveMicrophone` method at line 1116
+- `rejectMicrophone` method at line 1121
+- `revokeMicrophone` method at line 1126
+- `approveScreen` method at line 1131
+- `rejectScreen` method at line 1136
+- `revokeScreen` method at line 1141
+- `mute` method at line 1146
+- `unmute` method at line 1151
+- `forceMute` method at line 1157
+- `clearForceMute` method at line 1162
+- `hideVideo` method at line 1167
+- `showVideo` method at line 1172
+- `pin` method at line 1177
+- `unpin` method at line 1182
+- `spotlight` method at line 1187
+- `unspotlight` method at line 1192
+- `approveStageRequest` method at line 1197
+- `rejectStageRequest` method at line 1202
+- `inviteToStage` method at line 1207
+- `removeFromStage` method at line 1212
+- `promote` method at line 1217
+- `demote` method at line 1223
+- `kick` method at line 1228
+- `ban` method at line 1233
+- `assignRole` method at line 1241
 
 ## MediaModule
 
-Class from `lib/src/media/media_module.dart:1809`.
+Class from `lib/src/media/media_module.dart:2111`.
 
 ```dart
 class MediaModule implements SdkModule, Disposable {
@@ -172,6 +172,22 @@ class MediaModule implements SdkModule, Disposable {
   Future<ApiResponse<MediaResource>> overview()
   Future<ApiResponse<List<MediaResource>>> usage({int? days})
   Future<ApiResponse<MediaSettings>> getSettings()
+  Future<ApiResponse<MediaCapabilitiesResponse>> getCapabilities()
+  Future<ApiResponse<List<MediaRegion>>> listRegions()
+  Future<ApiResponse<E2EEKey>> announceE2EEKey( String sessionId, { required int epoch, required String publicKey, String algorithm = 'x25519', })
+  Future<ApiResponse<List<E2EEKey>>> listE2EEKeys(String sessionId)
+  Future<ApiResponse<RtmpSource>> createRtmpSource( String sessionId, { required String name, })
+  Future<ApiResponse<List<RtmpSource>>> listRtmpSources(String sessionId)
+  Future<ApiResponse<RtmpSource>> regenerateStreamKey( String sessionId, String sourceId, )
+  Future<ApiResponse<void>> deleteRtmpSource( String sessionId, String sourceId, )
+  Future<ApiResponse<AIJob>> requestAIJob( String sessionId, { required String purpose, String provider = 'internal', })
+  Future<ApiResponse<List<AIJob>>> listAIJobs(String sessionId)
+  Future<ApiResponse<AIJob>> getAIJob(String sessionId, String jobId)
+  Future<ApiResponse<AIJob>> processAIJob( String sessionId, String jobId, String transcript)
+  Future<ApiResponse<void>> cancelAIJob(String sessionId, String jobId)
+  Future<ApiResponse<SipLeg>> dialOut( String sessionId, { required String phoneNumber, String? displayName, String provider = 'internal', })
+  Future<ApiResponse<List<SipLeg>>> listSipLegs(String sessionId)
+  Future<ApiResponse<void>> hangupSipLeg(String sessionId, String legId)
   Future<ApiResponse<MediaSettings>> updateSettings({ bool? enabled, int? maxSessions, int? maxPublishersPerSession, int? maxParticipantsPerSession, int? maxSessionDurationSec, int? connectionTimeoutSec, bool? voiceRoomsEnabled, bool? webrtcEnabled, List<String>? stunUrls, bool? turnEnabled, String? turnUrl, String? turnUsername, String? turnCredential, int? maxVideoBitrateKbps, int? maxAudioBitrateKbps, String? defaultResolution, int? defaultFps, bool? noiseSuppression, bool? echoCancellation, bool? waitingRoomDefault, bool? screenShareDefault, bool? moderationEnabled, bool? analyticsEnabled, bool? auditEnabled, })
   Stream<MediaEvent> events(String sessionId)
   Stream<MediaEvent> on(String sessionId, String eventName)
@@ -181,34 +197,50 @@ class MediaModule implements SdkModule, Disposable {
 }
 ```
 
-- `MediaModule` constructor at line 1811
-- `client` field at line 1829
-- `tokens` field at line 1833
-- `sessions` field at line 1836
-- `participants` field at line 1839
-- `permissions` field at line 1842
-- `moderation` field at line 1845
-- `voiceRooms` field at line 1848
-- `breakoutRooms` field at line 1851
-- `waitingRoom` field at line 1854
-- `speakerQueue` field at line 1857
-- `attendance` field at line 1860
-- `publishers` field at line 1863
-- `subscribers` field at line 1866
-- `websocket` field at line 1870
-- `overview` method at line 1875
-- `usage` method at line 1883
-- `getSettings` method at line 1896
-- `updateSettings` method at line 1908
-- `events` method at line 1979
-- `on` method at line 1988
-- `disconnect` method at line 1992
-- `disconnectAll` method at line 1998
-- `dispose` method at line 2005
+- `MediaModule` constructor at line 2113
+- `client` field at line 2131
+- `tokens` field at line 2135
+- `sessions` field at line 2138
+- `participants` field at line 2141
+- `permissions` field at line 2144
+- `moderation` field at line 2147
+- `voiceRooms` field at line 2150
+- `breakoutRooms` field at line 2153
+- `waitingRoom` field at line 2156
+- `speakerQueue` field at line 2159
+- `attendance` field at line 2162
+- `publishers` field at line 2165
+- `subscribers` field at line 2168
+- `websocket` field at line 2172
+- `overview` method at line 2177
+- `usage` method at line 2185
+- `getSettings` method at line 2198
+- `getCapabilities` method at line 2209
+- `listRegions` method at line 2221
+- `announceE2EEKey` method at line 2237
+- `listE2EEKeys` method at line 2259
+- `createRtmpSource` method at line 2272
+- `listRtmpSources` method at line 2287
+- `regenerateStreamKey` method at line 2299
+- `deleteRtmpSource` method at line 2314
+- `requestAIJob` method at line 2329
+- `listAIJobs` method at line 2348
+- `getAIJob` method at line 2359
+- `processAIJob` method at line 2372
+- `cancelAIJob` method at line 2385
+- `dialOut` method at line 2397
+- `listSipLegs` method at line 2418
+- `hangupSipLeg` method at line 2429
+- `updateSettings` method at line 2441
+- `events` method at line 2512
+- `on` method at line 2521
+- `disconnect` method at line 2525
+- `disconnectAll` method at line 2531
+- `dispose` method at line 2538
 
 ## MediaParticipantsModule
 
-Class from `lib/src/media/media_module.dart:533`.
+Class from `lib/src/media/media_module.dart:793`.
 
 ```dart
 class MediaParticipantsModule {
@@ -219,14 +251,14 @@ class MediaParticipantsModule {
 }
 ```
 
-- `MediaParticipantsModule` constructor at line 535
-- `list` method at line 543
-- `get` method at line 570
-- `pushTelemetry` method at line 585
+- `MediaParticipantsModule` constructor at line 795
+- `list` method at line 803
+- `get` method at line 830
+- `pushTelemetry` method at line 845
 
 ## MediaPermissionsModule
 
-Class from `lib/src/media/media_module.dart:627`.
+Class from `lib/src/media/media_module.dart:887`.
 
 ```dart
 class MediaPermissionsModule {
@@ -240,27 +272,35 @@ class MediaPermissionsModule {
   Future<ApiResponse<MediaSelfServiceResult>> requestScreen( String sessionId, String participantId, { String? reason, String? participantToken, })
   Future<ApiResponse<MediaSelfServiceResult>> cancelRequest( String sessionId, String participantId, MediaRequestType requestType, { String? participantToken, })
   Future<ApiResponse<MediaSelfServiceResult>> stopScreenShare( String sessionId, String participantId, { String? participantToken, })
+  Future<ApiResponse<MediaSelfServiceResult>> acceptSuccession( String sessionId, String participantId, { String? participantToken, })
+  Future<ApiResponse<MediaSelfServiceResult>> declineSuccession( String sessionId, String participantId, { String? participantToken, })
+  Future<ApiResponse<MediaSelfServiceResult>> acceptCall( String sessionId, String participantId, { String? participantToken, })
+  Future<ApiResponse<MediaSelfServiceResult>> declineCall( String sessionId, String participantId, { String? participantToken, })
   Future<ApiResponse<List<PermissionRequest>>> listRequests(String sessionId)
   Future<ApiResponse<MediaPage<MediaResource>>> audit( String sessionId, { int? limit, int? offset, })
 }
 ```
 
-- `MediaPermissionsModule` constructor at line 629
-- `requestStage` method at line 635
-- `cancelStageRequest` method at line 645
-- `acceptStageInvite` method at line 654
-- `declineStageInvite` method at line 663
-- `requestCamera` method at line 672
-- `requestMicrophone` method at line 682
-- `requestScreen` method at line 692
-- `cancelRequest` method at line 704
-- `stopScreenShare` method at line 724
-- `listRequests` method at line 734
-- `audit` method at line 747
+- `MediaPermissionsModule` constructor at line 889
+- `requestStage` method at line 895
+- `cancelStageRequest` method at line 905
+- `acceptStageInvite` method at line 914
+- `declineStageInvite` method at line 923
+- `requestCamera` method at line 932
+- `requestMicrophone` method at line 942
+- `requestScreen` method at line 952
+- `cancelRequest` method at line 964
+- `stopScreenShare` method at line 984
+- `acceptSuccession` method at line 996
+- `declineSuccession` method at line 1006
+- `acceptCall` method at line 1018
+- `declineCall` method at line 1027
+- `listRequests` method at line 1036
+- `audit` method at line 1049
 
 ## MediaPublishersModule
 
-Class from `lib/src/media/media_module.dart:1699`.
+Class from `lib/src/media/media_module.dart:2001`.
 
 ```dart
 class MediaPublishersModule {
@@ -271,10 +311,10 @@ class MediaPublishersModule {
 }
 ```
 
-- `MediaPublishersModule` constructor at line 1701
-- `connection` field at line 1707
-- `join` method at line 1714
-- `leave` method at line 1739
+- `MediaPublishersModule` constructor at line 2003
+- `connection` field at line 2009
+- `join` method at line 2016
+- `leave` method at line 2041
 
 ## MediaSessionsModule
 
@@ -283,7 +323,7 @@ Class from `lib/src/media/media_module.dart:167`.
 ```dart
 class MediaSessionsModule {
   MediaSessionsModule(this._client, this._tokens)
-  Future<ApiResponse<MediaSession>> create({ required String title, String? description, String? type, String? visibility, String? password, String? sessionMode, int? maxPublishers, int? maxParticipants, bool? waitingRoom, bool? screenShareEnabled, bool? guestAllowed, bool? attendanceEnabled, bool? allowSelfUnmute, int? hostLeaveTimeoutSec, String? topic, String? scheduledAt, String? expiresAt, Map<String, dynamic>? metadata, String? hostUserId, })
+  Future<ApiResponse<MediaSession>> create({ required String title, String? description, String? type, String? visibility, String? password, String? sessionMode, int? maxPublishers, int? maxParticipants, bool? waitingRoom, bool? screenShareEnabled, bool? guestAllowed, bool? attendanceEnabled, bool? allowSelfUnmute, int? hostLeaveTimeoutSec, String? topic, String? scheduledAt, String? expiresAt, Map<String, dynamic>? metadata, String? hostUserId, List<String>? inviteSubjects, int? callRingDeadlineSec, })
   Future<ApiResponse<MediaSessionList>> list({ String? status, bool? voiceRoom, int? limit, int? offset, })
   Future<ApiResponse<MediaJoinTokenResolution>> byJoinToken(String joinToken)
   Future<ApiResponse<MediaSession>> get(String sessionId)
@@ -299,30 +339,72 @@ class MediaSessionsModule {
   Future<ApiResponse<List<MediaParticipant>>> speakers(String sessionId)
   Future<ApiResponse<MediaPage<MediaResource>>> timeline( String sessionId, { int? limit, int? offset, })
   Future<ApiResponse<MediaPage<MediaResource>>> tracks( String sessionId, { int? limit, int? offset, })
+  Future<ApiResponse<SessionPlacement>> getPlacement(String sessionId)
+  Future<ApiResponse<RecordingConsent>> setConsent( String sessionId, Map<String, dynamic> body, )
+  Future<ApiResponse<RecordingConsent>> getConsent(String sessionId, {String? participantId})
+  Future<ApiResponse<ProcessingJob>> createJob( String sessionId, Map<String, dynamic> body, )
+  Future<ApiResponse<List<ProcessingJob>>> listJobs(String sessionId)
+  Future<ApiResponse<ProcessingJob>> getJob(String sessionId, String jobId)
+  Future<ApiResponse<ProcessingJob>> cancelJob( String sessionId, String jobId)
+  Future<ApiResponse<void>> deleteJob(String sessionId, String jobId)
+  Future<ApiResponse<void>> startRecording(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<void>> pauseRecording(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<void>> resumeRecording(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<ProcessingJob>> stopRecording(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<bool>> recordingStatus(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<RecordingStatus>> recordingDetails(String sessionId, {String? breakoutRoomId})
+  Future<ApiResponse<ViewerLease>> issueViewerLease( String sessionId, Map<String, dynamic> body, { String? participantToken, })
+  Future<ApiResponse<ViewerLease>> renewViewerLease(String leaseToken)
+  Future<ApiResponse<void>> revokeViewerLease(String leaseToken)
+  String thumbnailUrl(String leaseToken)
+  String livePlaybackUrl(String leaseToken)
+  String playbackUrl(String leaseToken)
+  Future<ApiResponse<ViewerLease>> streamDelivery(String leaseToken)
 }
 ```
 
 - `MediaSessionsModule` constructor at line 169
 - `create` method at line 181
-- `list` method at line 238
-- `byJoinToken` method at line 261
-- `get` method at line 274
-- `update` method at line 285
-- `start` method at line 324
-- `end` method at line 334
-- `cancel` method at line 345
-- `join` method at line 363
-- `participants` method at line 393
-- `getParticipant` method at line 421
-- `leave` method at line 436
-- `updateMediaState` method at line 456
-- `speakers` method at line 484
-- `timeline` method at line 497
-- `tracks` method at line 513
+- `list` method at line 243
+- `byJoinToken` method at line 266
+- `get` method at line 279
+- `update` method at line 290
+- `start` method at line 329
+- `end` method at line 339
+- `cancel` method at line 350
+- `join` method at line 368
+- `participants` method at line 398
+- `getParticipant` method at line 426
+- `leave` method at line 441
+- `updateMediaState` method at line 461
+- `speakers` method at line 489
+- `timeline` method at line 502
+- `tracks` method at line 518
+- `getPlacement` method at line 535
+- `setConsent` method at line 547
+- `getConsent` method at line 562
+- `createJob` method at line 579
+- `listJobs` method at line 593
+- `getJob` method at line 604
+- `cancelJob` method at line 614
+- `deleteJob` method at line 626
+- `startRecording` method at line 638
+- `pauseRecording` method at line 651
+- `resumeRecording` method at line 664
+- `stopRecording` method at line 679
+- `recordingStatus` method at line 695
+- `recordingDetails` method at line 709
+- `issueViewerLease` method at line 726
+- `renewViewerLease` method at line 743
+- `revokeViewerLease` method at line 754
+- `thumbnailUrl` method at line 764
+- `livePlaybackUrl` method at line 767
+- `playbackUrl` method at line 772
+- `streamDelivery` method at line 778
 
 ## MediaSpeakerQueueModule
 
-Class from `lib/src/media/media_module.dart:1524`.
+Class from `lib/src/media/media_module.dart:1826`.
 
 ```dart
 class MediaSpeakerQueueModule {
@@ -337,18 +419,18 @@ class MediaSpeakerQueueModule {
 }
 ```
 
-- `MediaSpeakerQueueModule` constructor at line 1526
-- `list` method at line 1533
-- `join` method at line 1544
-- `leave` method at line 1567
-- `promote` method at line 1588
-- `endTurn` method at line 1603
-- `remove` method at line 1617
-- `setPriority` method at line 1631
+- `MediaSpeakerQueueModule` constructor at line 1828
+- `list` method at line 1835
+- `join` method at line 1846
+- `leave` method at line 1869
+- `promote` method at line 1890
+- `endTurn` method at line 1905
+- `remove` method at line 1919
+- `setPriority` method at line 1933
 
 ## MediaSubscribersModule
 
-Class from `lib/src/media/media_module.dart:1745`.
+Class from `lib/src/media/media_module.dart:2047`.
 
 ```dart
 class MediaSubscribersModule {
@@ -359,14 +441,14 @@ class MediaSubscribersModule {
 }
 ```
 
-- `MediaSubscribersModule` constructor at line 1747
-- `connection` field at line 1753
-- `join` method at line 1758
-- `leave` method at line 1783
+- `MediaSubscribersModule` constructor at line 2049
+- `connection` field at line 2055
+- `join` method at line 2060
+- `leave` method at line 2085
 
 ## MediaVoiceRoomsModule
 
-Class from `lib/src/media/media_module.dart:986`.
+Class from `lib/src/media/media_module.dart:1288`.
 
 ```dart
 class MediaVoiceRoomsModule {
@@ -393,30 +475,30 @@ class MediaVoiceRoomsModule {
 }
 ```
 
-- `MediaVoiceRoomsModule` constructor at line 988
-- `list` method at line 994
-- `create` method at line 1015
-- `get` method at line 1060
-- `update` method at line 1068
-- `start` method at line 1097
-- `end` method at line 1107
-- `transferHost` method at line 1118
-- `join` method at line 1133
-- `participants` method at line 1163
-- `raiseHand` method at line 1191
-- `lowerHand` method at line 1199
-- `promote` method at line 1207
-- `demote` method at line 1212
-- `mute` method at line 1217
-- `unmute` method at line 1222
-- `acceptHand` method at line 1227
-- `rejectHand` method at line 1232
-- `addModerator` method at line 1237
-- `removeModerator` method at line 1242
+- `MediaVoiceRoomsModule` constructor at line 1290
+- `list` method at line 1296
+- `create` method at line 1317
+- `get` method at line 1362
+- `update` method at line 1370
+- `start` method at line 1399
+- `end` method at line 1409
+- `transferHost` method at line 1420
+- `join` method at line 1435
+- `participants` method at line 1465
+- `raiseHand` method at line 1493
+- `lowerHand` method at line 1501
+- `promote` method at line 1509
+- `demote` method at line 1514
+- `mute` method at line 1519
+- `unmute` method at line 1524
+- `acceptHand` method at line 1529
+- `rejectHand` method at line 1534
+- `addModerator` method at line 1539
+- `removeModerator` method at line 1544
 
 ## MediaWaitingRoomModule
 
-Class from `lib/src/media/media_module.dart:1422`.
+Class from `lib/src/media/media_module.dart:1724`.
 
 ```dart
 class MediaWaitingRoomModule {
@@ -430,10 +512,10 @@ class MediaWaitingRoomModule {
 }
 ```
 
-- `MediaWaitingRoomModule` constructor at line 1424
-- `queue` method at line 1432
-- `status` method at line 1447
-- `admit` method at line 1464
-- `reject` method at line 1473
-- `ban` method at line 1482
-- `admitAll` method at line 1491
+- `MediaWaitingRoomModule` constructor at line 1726
+- `queue` method at line 1734
+- `status` method at line 1749
+- `admit` method at line 1766
+- `reject` method at line 1775
+- `ban` method at line 1784
+- `admitAll` method at line 1793

@@ -54,6 +54,9 @@ Current Programmable Platform — PROG-10 through PROG-22 in-progress, PROG-23 a
 | ENG-046 | Core engineering closure | in-progress | [record](tasks/ENG-046.md) |
 | ENG-047 | Coordinated final integration | in-progress | [record](tasks/ENG-047.md) |
 | ENG-048 | Final completion mission and infrastructure coordination | in-progress | [record](tasks/ENG-048.md) |
+| REL-SDK-080 | supersosdk and superso_flutter_sdk 0.8.0 release preparation | done | [record](tasks/REL-SDK-080.md) |
+| ENG-048-SF | Storage final acceptance and Functions dashboard/backend readiness (parallel preparation) | approval | [record](tasks/ENG-048-SF.md) |
+| ENG-049 | GitHub integration plan and permanent CI preparation | approval | [record](tasks/ENG-049.md) |
 | FUNC-PROD-01 | Functions production deployment/rollback plan and consolidated owner decision package (paper only) | approval | [record](tasks/FUNC-PROD-01.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 

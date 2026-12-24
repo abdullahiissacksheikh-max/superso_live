@@ -227,7 +227,8 @@ class RealtimeSocket {
 
       _attempt = 0;
       _setState(RealtimeConnectionState.connected);
-      _client.config.log(SupersoLogLevel.debug, 'Realtime connected: $uri');
+      _client.config
+          .log(SupersoLogLevel.debug, 'Realtime connected: ${_redact('$uri')}');
 
       final ch = channel;
       if (ch != null) {
@@ -235,11 +236,19 @@ class RealtimeSocket {
       }
       _startHeartbeat();
     } on Object catch (error) {
+      // A channel whose handshake failed never completes close(), so keeping it
+      // would make a later disconnect() or dispose() wait forever.
+      _channel = null;
+      // The platform exception text contains the full URL, credentials included.
+      final failure = SupersoError(
+        message: 'Superso: realtime connection failed: ${_redact('$error')}',
+        code: 'REALTIME_CONNECT_FAILED',
+      );
       _client.config
-          .log(SupersoLogLevel.warning, 'Realtime connect failed', error);
+          .log(SupersoLogLevel.warning, 'Realtime connect failed', failure);
       _setState(RealtimeConnectionState.disconnected);
       _scheduleReconnect();
-      rethrow;
+      throw failure;
     }
   }
 
@@ -287,6 +296,10 @@ class RealtimeSocket {
   }
 
   // ── internals ───────────────────────────────────────────────────────────
+
+  /// Removes URL query strings, which carry `api_key` and `token`.
+  static String _redact(String text) =>
+      text.replaceAll(RegExp(r'''\?[^\s'"]*'''), '?<redacted>');
 
   String _buildUrl() {
     final httpUrl = _client.resolveUrl(path);
@@ -336,7 +349,8 @@ class RealtimeSocket {
   }
 
   void _onError(Object error) {
-    _client.config.log(SupersoLogLevel.warning, 'Realtime socket error', error);
+    _client.config.log(
+        SupersoLogLevel.warning, 'Realtime socket error', _redact('$error'));
   }
 
   void _onDone() {

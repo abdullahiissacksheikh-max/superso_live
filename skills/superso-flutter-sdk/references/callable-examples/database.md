@@ -2,7 +2,7 @@
 
 ## CollectionLimitReachedError.CollectionLimitReachedError
 
-Published `lib/src/database/database_errors.dart:119`; [CollectionLimitReachedError.CollectionLimitReachedError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:112`; [CollectionLimitReachedError.CollectionLimitReachedError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 CollectionLimitReachedError(message, details);
@@ -10,7 +10,7 @@ CollectionLimitReachedError(message, details);
 
 ## CollectionNotFoundError.CollectionNotFoundError
 
-Published `lib/src/database/database_errors.dart:36`; [CollectionNotFoundError.CollectionNotFoundError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:34`; [CollectionNotFoundError.CollectionNotFoundError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 CollectionNotFoundError(message, details);
@@ -362,7 +362,7 @@ receiver.toString();
 
 ## DocumentNotFoundError.DocumentNotFoundError
 
-Published `lib/src/database/database_errors.dart:53`; [DocumentNotFoundError.DocumentNotFoundError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:50`; [DocumentNotFoundError.DocumentNotFoundError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 DocumentNotFoundError(message, details);
@@ -450,7 +450,7 @@ receiver.list(collection, limit: limit, offset: offset);
 
 ## IndexRequiredError.IndexRequiredError
 
-Published `lib/src/database/database_errors.dart:139`; [IndexRequiredError.IndexRequiredError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:131`; [IndexRequiredError.IndexRequiredError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 IndexRequiredError(message, details);
@@ -490,7 +490,7 @@ OrderByDirection(wireValue);
 
 ## PermissionDeniedError.PermissionDeniedError
 
-Published `lib/src/database/database_errors.dart:68`; [PermissionDeniedError.PermissionDeniedError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:64`; [PermissionDeniedError.PermissionDeniedError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 PermissionDeniedError(message, details);
@@ -610,7 +610,7 @@ receiver.exists();
 
 ## QueryPatternInvalidError.QueryPatternInvalidError
 
-Published `lib/src/database/database_errors.dart:104`; [QueryPatternInvalidError.QueryPatternInvalidError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:98`; [QueryPatternInvalidError.QueryPatternInvalidError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 QueryPatternInvalidError(message, details);
@@ -618,7 +618,7 @@ QueryPatternInvalidError(message, details);
 
 ## ReservedFieldConflictError.ReservedFieldConflictError
 
-Published `lib/src/database/database_errors.dart:89`; [ReservedFieldConflictError.ReservedFieldConflictError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:84`; [ReservedFieldConflictError.ReservedFieldConflictError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 ReservedFieldConflictError(message, details);
@@ -666,7 +666,7 @@ increment(n);
 
 ## mapDatabaseError
 
-Published `lib/src/database/database_errors.dart:157`; [mapDatabaseError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:148`; [mapDatabaseError declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 mapDatabaseError(error);
@@ -706,7 +706,7 @@ toPage(raw);
 
 ## withDatabaseErrors
 
-Published `lib/src/database/database_errors.dart:201`; [withDatabaseErrors declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/database/database_errors.dart:192`; [withDatabaseErrors declaration](../api/database/database_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 withDatabaseErrors(operation);
