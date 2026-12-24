@@ -4,6 +4,10 @@ The [ENG-047 cancellation correction](tasks/ENG-047.md#op05-quiet-worker-cancell
 
 See [ENG-047](tasks/ENG-047.md) for RC scope. Run migrations separately before startup. A verified restricted rollback build is still required. Only isolated staging and nonpublishing candidate branches are authorized.
 
+## Functions dashboard readiness — 24 December 2026
+
+[ENG-048-FD](tasks/ENG-048-FD.md) is in approval on `prep/functions-dashboard-release` (local, not pushed). Production enablement switches: dashboard `VITE_FUNCTIONS_ENABLED=true` at build time, backend `FUNCTIONS_CONTROL_PLANE_ENABLED=true` after migrations. Both stay off until backend acceptance. Run `UI_TOOLS=<jsdom+esbuild+axe-core node_modules> npm run test:functions` from `frontend/`. Independent review and browser/stage acceptance are open.
+
 ## Coordinated integration — 17 December 2026
 
 [ENG-047](tasks/ENG-047.md) supersedes the separate-branch integration hold for Core a6ce766, Functions 32102ad and Media ab4e710. Worktree superso_final_integration on integration/final-closure. The integrated branch remains under qualification. Keep migration 011 out of shared startup. Preserve both SDK 0.8.0 custody archives and regenerate after any package change. The signed event adapter has no public activation. Read the coordinated master closure registry for outstanding producer, trust and release gates.

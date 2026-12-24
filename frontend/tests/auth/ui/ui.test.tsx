@@ -454,7 +454,11 @@ test('SMS limits: caps and prefixes validate locally and save the exact payload'
     assert.match(m.el.textContent ?? '', /Prefixes start with \+/);
     await typeInto(draft, '+254');
     await act(async () => { buttonNamed(m.el, 'Add prefix').click(); });
-    await act(async () => { m.el.querySelector<HTMLButtonElement>('button[aria-label="Remove prefix +252"]')!.click(); });
+    // Exact aria-label match without a CSS attribute selector: jsdom 25's
+    // selector engine (nwsapi 2.2.28) returns null for a quoted value with "+".
+    const remove = [...m.el.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Remove prefix +252');
+    assert.ok(remove, 'Remove prefix +252 button exists');
+    await act(async () => { remove!.click(); });
     await act(async () => { buttonNamed(m.el, 'Save limits').click(); });
     await settle();
     assert.deepEqual(writes, [{ hour_cap: 50, day_cap: 200, month_cap: 1000, hard_stop: true, allowed_prefixes: ['+254'] }]);

@@ -1,7 +1,7 @@
 import { BROWSER_ONLY_DOMAIN_HINT, DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, localToIso, normalizeDomain, normalizeIp, trustedKeyErrors, trustedKeyServerError } from './apiKeyForm';
 import TrustedServerField from './TrustedServerField';
 import { useState } from 'react';
-import { PERMISSIONS, type ExpiresInOption } from '../../types/api-key.types';
+import { offeredPermissions, type ExpiresInOption } from '../../types/api-key.types';
 import type { CreateAPIKeyPayload } from '../../types/api-key.types';
 import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
@@ -223,7 +223,7 @@ export default function CreateApiKeyModal({ isOpen, isSubmitting, onClose, onCre
 
           <FieldGroup label="Permissions *" hint={PERMISSION_HINT} error={errors.permissions}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-              {PERMISSIONS.map((perm) => {
+              {offeredPermissions().map((perm) => {
                 const selected = form.permissions.includes(perm);
                 return (
                   <button
