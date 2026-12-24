@@ -56,7 +56,7 @@ func newEnv(t *testing.T, sourceFiles, artifactFiles int) *env {
 			static[r.Name][n] = "/etc/superso-artifact/" + r.Name + "/" + n
 		}
 	}
-	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, MaxScanBytes: 60 << 20, ChainBudget: 20 * time.Second, RecordsGID: uint32(os.Getgid())}
+	e.cfg = Config{Deployment: dep.String(), StaticFiles: static, Observer: pub, MaxEntries: 100, MaxScanBytes: 60 << 20, ChainBudget: 20 * time.Second, RecordsGID: testGID()}
 	src, art := zipOf(t, sourceFiles), zipOf(t, artifactFiles)
 	req := sp.ReviewRequest{Schema: "x", Deployment: dep, SourceBytes: int64(len(src))}
 	req.Identity.SizeBytes = int64(len(art))
@@ -235,7 +235,7 @@ func TestVerifyBeforePublishAndAllOrNothing(t *testing.T) {
 	proofs, _ := os.OpenRoot(filepath.Join(base, "proofs"))
 	defer records.Close()
 	defer proofs.Close()
-	gid := uint32(os.Getgid())
+	gid := testGID()
 	if err := Publish(records, proofs, name, envelope, 0); err == nil {
 		t.Fatal("published with records group 0 (root:root, unreadable by the authority)")
 	}
@@ -334,4 +334,14 @@ func TestScanVolumeRefusedEarly(t *testing.T) {
 	if _, err := Inspect(zero.spool, zero.name, zero.cfg, time.Now()); err == nil {
 		t.Fatal("missing scan byte limit must refuse")
 	}
+}
+
+// testGID is a group Publish may assign: the process's own group, or, as root
+// (whose group 0 Publish refuses on purpose), a fixed non-zero group that root
+// may always assign (T2).
+func testGID() uint32 {
+	if g := os.Getgid(); g != 0 {
+		return uint32(g)
+	}
+	return 4242
 }
