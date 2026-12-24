@@ -140,7 +140,7 @@ func (c config) artifactDecision(root *os.Root, q sp.Request) ([]byte, error) {
 	if !c.validArtifacts() || !exact(q.Subject, &request) || !artifactHash(request.Identity) || !artifactHash(request.Active) {
 		return nil, denied
 	}
-	grant, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "artifact-review", Binding: request.Identity})
+	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "artifact-review", Binding: request.Identity}, nil)
 	var review ArtifactReview
 	if e != nil || len(grant.Result) > 16<<10 || !exact(grant.Result, &review) || review.Identity.Stage != c.Stage {
 		return nil, denied

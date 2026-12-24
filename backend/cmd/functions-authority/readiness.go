@@ -142,11 +142,12 @@ func (c config) issueReadiness(root *os.Root, q sp.Request) ([]byte, error) {
 	key := ed25519.NewKeyFromSeed(c.Readiness.Seed)
 	defer clear(key)
 	scope := c.Readiness.scope(c, ed25519.PublicKey(key[32:]), b)
-	hash, e := scopeHash(scope)
+	pre, e := json.Marshal(scope)
 	if e != nil || !sp.StageEnvironment(c.Stage, b.Environment) || b.JobID == b.DeploymentID {
 		return nil, denied
 	}
-	grant, e := c.approved(root, sp.Request{Purpose: purpose, Deployment: q.Deployment, Binding: hash})
+	hash := hashBytes(pre)
+	grant, e := c.approvedFor(root, sp.Request{Purpose: purpose, Deployment: q.Deployment, Binding: hash}, pre)
 	now := time.Now().UTC()
 	p := scope.profile(b, now, time.Unix(grant.Expires, 0).UTC())
 	if e != nil || string(grant.Result) != "true" || d.CheckProfileFields(p, b, p.AdmissionPolicySHA256, now) != nil || b.DeadlineAt.After(now.Add(time.Duration(b.Resources.DeadlineSeconds)*time.Second)) {

@@ -66,16 +66,23 @@ func (c config) validGateway() bool {
 	defer clear(key)
 	return bytes.Equal(key[32:], i.Profile.Public)
 }
-func (s GatewayScope) binding() (string, error) {
+func (s GatewayScope) preimage() ([]byte, error) {
 	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || s.Deployment == uuid.Nil || !sp.StageEnvironment(s.Stage, s.Object.Environment) || !s.Profile.valid() {
-		return "", denied
+		return nil, denied
 	}
 	_, n, e := g.CheckedObject(s.Object)
 	if e != nil || n > s.Profile.MaxStoredBytes {
-		return "", denied
+		return nil, denied
 	}
 	s.Object.ID, s.Object.StorageKey = uuid.Nil, ""
-	return scopeHash(s)
+	return json.Marshal(s)
+}
+func (s GatewayScope) binding() (string, error) {
+	b, e := s.preimage()
+	if e != nil {
+		return "", denied
+	}
+	return hashBytes(b), nil
 }
 func prepareGateway(raw []byte, purpose string) ([]byte, error) {
 	var in struct {
@@ -165,18 +172,19 @@ func (c config) gatewayDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		return nil, denied
 	}
 	scope := GatewayScope{c.Stage, c.Deployment, profile, r.spec}
-	hash, e := scope.binding()
+	pre, e := scope.preimage()
 	if e != nil {
 		return nil, denied
 	}
-	grant, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "custody-" + r.operation, Binding: hash})
+	hash := hashBytes(pre)
+	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "custody-" + r.operation, Binding: hash}, pre)
 	var ticket uuid.UUID
 	if e != nil || !exact(grant.Result, &ticket) || ticket == uuid.Nil {
 		return nil, denied
 	}
 	expires := grant.Expires
 	if r.operation == "put" {
-		cap, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "custody-capacity", Binding: hash})
+		cap, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "custody-capacity", Binding: hash}, pre)
 		if e != nil || !bytes.Equal(grant.Result, cap.Result) {
 			return nil, denied
 		}

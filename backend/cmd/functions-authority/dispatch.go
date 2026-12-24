@@ -24,37 +24,45 @@ type DispatchScope struct {
 	ArtifactKeyID string
 }
 
-func (s DispatchScope) binding(purpose string) (string, error) {
+func (s DispatchScope) preimage(purpose string) ([]byte, error) {
 	j, p := &s.Subject.Job, s.Subject.Peer
 	h, e := hex.DecodeString(p.CertificateFingerprint)
 	if !dispatchPurpose(purpose) || e != nil || len(h) != 32 || hex.EncodeToString(h) != p.CertificateFingerprint || p.ID == uuid.Nil || s.Deployment == uuid.Nil || s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || !sp.StageEnvironment(s.Stage, j.Environment) || p.Pool != j.Kind || j.ID == uuid.Nil || j.ResourceID == uuid.Nil || j.DeadlineAt.IsZero() || j.BuildProfile != nil {
-		return "", denied
+		return nil, denied
 	}
 	if purpose == "execution-assignment" {
 		if validExecution(s.Stage, s.Subject) != nil || j.ExecutionID == nil || *j.ExecutionID != j.ResourceID {
-			return "", denied
+			return nil, denied
 		}
 		j.ExecutionID = nil
 	} else {
 		profile, e := readinessJob(s.Subject)
 		if e != nil {
-			return "", denied
+			return nil, denied
 		}
 		if purpose == "readiness-peer" {
 			if s.ArtifactKeyID != "" {
-				return "", denied
+				return nil, denied
 			}
-			return scopeHash(sp.PeerRuntime{Peer: p, Runtime: j.RuntimeKey})
+			return json.Marshal(sp.PeerRuntime{Peer: p, Runtime: j.RuntimeKey})
 		}
 		profile.Candidate.JobID, profile.Candidate.DeploymentID = uuid.Nil, uuid.Nil
 		profile.Candidate.DeadlineAt, profile.IssuedAt, profile.ExpiresAt = time.Time{}, time.Time{}, time.Time{}
 		j.ReadinessProfile, j.ReadinessProfileDigest, j.DeploymentID = &profile, "", nil
 	}
 	if purpose == "readiness-job" && s.ArtifactKeyID != "" || purpose != "readiness-job" && (s.ArtifactKeyID == "" || len(s.ArtifactKeyID) > 128) {
-		return "", denied
+		return nil, denied
 	}
 	j.ID, j.ResourceID, j.DeadlineAt = uuid.Nil, uuid.Nil, time.Time{}
-	return scopeHash(s)
+	return json.Marshal(s)
+}
+// binding is the SHA-256 of the exact preimage, which the optional observer spool receives.
+func (s DispatchScope) binding(purpose string) (string, error) {
+	b, e := s.preimage(purpose)
+	if e != nil {
+		return "", denied
+	}
+	return hashBytes(b), nil
 }
 
 func prepareDispatch(raw []byte, purpose string) ([]byte, error) {
@@ -119,11 +127,11 @@ func (c config) dispatch(root *os.Root, q sp.Request) ([]byte, error) {
 		if !ok || pin.Pool != "readiness" || pin.Runtime != a.Job.RuntimeKey {
 			return nil, denied
 		}
-		peer, e := scope.binding("readiness-peer")
+		pre, e := scope.preimage("readiness-peer")
 		if e != nil {
 			return nil, denied
 		}
-		granted, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: peer})
+		granted, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(pre)}, pre)
 		if e != nil || string(granted.Result) != "true" || granted.Expires < throughSecond(a.Job.DeadlineAt) {
 			return nil, denied
 		}
@@ -144,11 +152,11 @@ func (c config) dispatch(root *os.Root, q sp.Request) ([]byte, error) {
 		return nil, denied
 	}
 	purpose := scope.Subject.Job.Kind + "-" + q.Purpose
-	hash, e := scope.binding(purpose)
+	pre, e := scope.preimage(purpose)
 	if e != nil {
 		return nil, denied
 	}
-	grant, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: purpose, Binding: hash})
+	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: purpose, Binding: hashBytes(pre)}, pre)
 	now := time.Now()
 	deadline := scope.Subject.Job.DeadlineAt
 	if e != nil || string(grant.Result) != "true" || !until.After(now) || deadline.After(now.Add(time.Minute)) || grant.Expires < throughSecond(deadline) {

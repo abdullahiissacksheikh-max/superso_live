@@ -57,11 +57,18 @@ func validExecution(stage string, subject sp.QualifiedJob) error {
 	}
 	return nil
 }
-func (c config) templateDigest(subject sp.QualifiedJob) (string, error) {
+func (c config) templatePreimage(subject sp.QualifiedJob) ([]byte, error) {
 	j, p := subject.Job, subject.Peer
 	pin := c.Launchers[p.CertificateFingerprint]
 	j.ID, j.ResourceID, j.ExecutionID, j.DeadlineAt = uuid.Nil, uuid.Nil, nil, time.Time{}
-	return scopeHash([]any{c.Stage, c.Deployment, pin, p, j})
+	return json.Marshal([]any{c.Stage, c.Deployment, pin, p, j})
+}
+func (c config) templateDigest(subject sp.QualifiedJob) (string, error) {
+	b, e := c.templatePreimage(subject)
+	if e != nil {
+		return "", denied
+	}
+	return hashBytes(b), nil
 }
 
 func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
@@ -95,11 +102,11 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		if !deadline.After(now) || deadline.After(now.Add(time.Minute)) {
 			return nil, denied
 		}
-		peerBinding, e := scopeHash(sp.PeerRuntime{Peer: subject.Peer, Runtime: subject.Job.RuntimeKey})
+		peerPre, e := json.Marshal(sp.PeerRuntime{Peer: subject.Peer, Runtime: subject.Job.RuntimeKey})
 		if e != nil {
 			return nil, denied
 		}
-		current, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: peerBinding})
+		current, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(peerPre)}, peerPre)
 		if e != nil || string(current.Result) != "true" || current.Expires < throughSecond(deadline) {
 			return nil, denied
 		}
@@ -113,7 +120,11 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		}
 		activeThrough = stop.Expires
 	}
-	grant, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding})
+	pre, e := c.templatePreimage(subject)
+	if e != nil || hashBytes(pre) != binding {
+		return nil, denied
+	}
+	grant, e := c.approvedFor(root, sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding}, pre)
 	if e != nil || string(grant.Result) != "true" || q.Purpose == "job" && grant.Expires < activeThrough {
 		return nil, denied
 	}

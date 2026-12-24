@@ -36,6 +36,8 @@ type config struct {
 	Readiness                      *ReadinessIssuer `json:",omitempty"`
 	ExecutionPolicy                bool             `json:",omitempty"`
 	records                        *os.Root
+	Spool                          string `json:",omitempty"`
+	spool                          *os.Root
 	ReaderGID                      uint32             `json:",omitempty"`
 	Launchers                      map[string]obs.Pin `json:",omitempty"`
 	Stage, Role, Socket, Directory string
@@ -77,7 +79,7 @@ func load(path, pin string) (config, error) {
 		bytes.Equal(c.Observer, ed25519.NewKeyFromSeed(c.Seed).Public().(ed25519.PublicKey)) {
 		return config{}, denied
 	}
-	if !c.validObserver() || c.Artifacts != nil && !c.validArtifacts() {
+	if !c.validSpool() || !c.validObserver() || c.Artifacts != nil && !c.validArtifacts() {
 		return config{}, denied
 	}
 	if c.Gateway != nil && !c.validGateway() {
@@ -173,7 +175,11 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 }
 
 func (c config) exactDecision(root *os.Root, q sp.Request) ([]byte, error) {
-	s, e := c.approved(root, q)
+	var subject []byte
+	if sp.ProjectsSubject(q.Purpose) {
+		subject = q.Subject
+	}
+	s, e := c.approvedFor(root, q, subject)
 	if e != nil {
 		return nil, e
 	}
@@ -379,6 +385,13 @@ func main() {
 			os.Exit(78)
 		}
 		defer c.records.Close()
+	}
+	if c.Spool != "" {
+		c.spool, err = os.OpenRoot(c.Spool)
+		if err != nil {
+			os.Exit(78)
+		}
+		defer c.spool.Close()
 	}
 	if os.Args[1] == "check" {
 		return

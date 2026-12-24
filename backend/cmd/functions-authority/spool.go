@@ -1,0 +1,103 @@
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"time"
+
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
+)
+
+// Optional observer request spool. It is OFF unless the pinned profile sets
+// Spool. It never grants anything: a decision still requires a fresh record
+// signed by the independent Observer key. On a denied lookup the authority
+// offers the exact request (and, when it holds them, the preimage bytes whose
+// SHA-256 is Binding) so an observer can verify the facts independently. The
+// spool and the records Directory are plain directories, so the observer may
+// run on this host or receive them through a separate transport.
+type spoolEntry struct {
+	Deployment, Purpose, Binding string
+	Subject                      json.RawMessage `json:",omitempty"`
+	Requested                    int64
+}
+
+const (
+	spoolMaxEntries = 4096
+	spoolMaxSubject = 256 << 10
+)
+
+func hashBytes(b []byte) string {
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+func (c config) validSpool() bool {
+	if c.Spool == "" {
+		return true
+	}
+	if !filepath.IsAbs(c.Spool) || filepath.Clean(c.Spool) != c.Spool {
+		return false
+	}
+	for _, other := range []string{c.Directory, filepath.Dir(c.Socket)} {
+		rel, e := filepath.Rel(other, c.Spool)
+		back, e2 := filepath.Rel(c.Spool, other)
+		if e != nil || e2 != nil || rel == "." || filepath.IsLocal(rel) || filepath.IsLocal(back) {
+			return false
+		}
+	}
+	st, e := os.Lstat(c.Spool)
+	return e == nil && st.IsDir() && st.Mode().Perm()&0002 == 0
+}
+
+// offer is best effort and silent: every failure leaves the decision denied.
+func (c config) offer(q sp.Request, subject []byte) {
+	if c.spool == nil || q.Purpose == "" || len(q.Binding) != 64 || len(subject) > spoolMaxSubject {
+		return
+	}
+	if len(subject) > 0 && hashBytes(subject) != q.Binding {
+		return
+	}
+	name := q.Purpose + "-" + q.Binding + ".json"
+	if _, e := c.spool.Lstat(name); !errors.Is(e, fs.ErrNotExist) {
+		return
+	}
+	dir, e := c.spool.Open(".")
+	if e != nil {
+		return
+	}
+	names, _ := dir.ReadDir(spoolMaxEntries + 1)
+	dir.Close()
+	if len(names) >= spoolMaxEntries {
+		return
+	}
+	body, e := json.Marshal(spoolEntry{Deployment: q.Deployment, Purpose: q.Purpose, Binding: q.Binding, Subject: subject, Requested: time.Now().Unix()})
+	if e != nil {
+		return
+	}
+	tmp := ".offer-" + name
+	f, e := c.spool.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o640)
+	if e != nil {
+		return
+	}
+	_, werr := f.Write(body)
+	serr := f.Sync()
+	cerr := f.Close()
+	if werr != nil || serr != nil || cerr != nil || c.spool.Rename(tmp, name) != nil {
+		_ = c.spool.Remove(tmp)
+	}
+}
+
+// approvedFor is approved plus an offer on denial. subject must be the exact
+// preimage of q.Binding, or nil when the authority holds only the digest.
+func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Statement, error) {
+	s, e := c.approved(root, q)
+	if e != nil {
+		c.offer(q, subject)
+	}
+	return s, e
+}
