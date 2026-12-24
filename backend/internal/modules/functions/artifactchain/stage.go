@@ -8,8 +8,11 @@ import (
 
 // CheckStage validates a supervisor Stage against its paths and role users.
 //
-// Absent Stage: the previous staging supervisor; nothing new is checked, so
-// an existing pinned configuration behaves byte-identically.
+// Absent Stage: the previous staging supervisor. Its unit names, args and
+// config bytes are unchanged, but Spool and Proofs must be exactly the
+// legacy staging values /run/superso-artifact-review/{private,receipts}.
+// A mis-pinned non-staging supervisor.json without Stage therefore exits
+// instead of resetting the unscoped staging units.
 //
 // Set Stage (staging, development or production):
 //   - Spool and Proofs must be exactly <root>/private and <root>/receipts of
@@ -28,6 +31,9 @@ func CheckStage(stage, spool, proofs string, users map[string]string) error {
 		return ErrRefused
 	}
 	if stage == "" {
+		if spool != sp.ReviewRuntimeRoot+"/private" || proofs != sp.ReviewRuntimeRoot+"/receipts" {
+			return ErrRefused
+		}
 		return nil
 	}
 	root := filepath.Dir(proofs)

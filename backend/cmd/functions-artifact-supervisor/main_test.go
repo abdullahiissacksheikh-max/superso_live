@@ -11,7 +11,7 @@ func users() map[string]string {
 }
 
 func TestConfigStage(t *testing.T) {
-	legacy := config{Spool: "/srv/spool", Proofs: "/srv/proofs", Users: map[string]string{"workload": "x"}, ChainBudgetSeconds: 20}
+	legacy := config{Spool: "/run/superso-artifact-review/private", Proofs: "/run/superso-artifact-review/receipts", Users: map[string]string{"workload": "x"}, ChainBudgetSeconds: 20}
 	raw, e := json.Marshal(legacy)
 	if e != nil || bytes.Contains(raw, []byte("Stage")) {
 		t.Fatal("absent Stage must not be emitted")
@@ -19,6 +19,11 @@ func TestConfigStage(t *testing.T) {
 	var back config
 	if !exact(raw, &back) || !back.scoped() {
 		t.Fatal("an existing staging supervisor.json must stay exact and accepted unchanged")
+	}
+	// A production supervisor.json mis-pinned without Stage exits (78).
+	misPinned := config{Spool: "/run/superso-artifact-review-production/private", Proofs: "/run/superso-artifact-review-production/receipts", Users: users()}
+	if misPinned.scoped() {
+		t.Fatal("production paths without Stage accepted")
 	}
 	prod := config{Stage: "production", Spool: "/run/superso-artifact-review-production/private", Proofs: "/run/superso-artifact-review-production/receipts", Users: users()}
 	raw, _ = json.Marshal(prod)

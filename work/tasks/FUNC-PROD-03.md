@@ -1,7 +1,7 @@
 # FUNC-PROD-03: Stage-scoped artifact review chain (second instance on one host)
 Hierarchy: Product → ENG-048 final completion → M4 Functions production → production Functions code blocker (found by infra)
 - Initiative / feature: ENG-048 (owner-directed, 25 December 2026)
-- Status: approval (review round 1 findings fixed; re-review open)
+- Status: approval. Round 2 re-review approved 92fd460 (with nits) and a528711. The nit-1 hardening (round 3) awaits review confirmation.
 - Priority: high (production code blocker)
 - Owner: delegated agent (master integration session)
 - Reviewer: independent security review round 1. cf84971 REQUEST CHANGES (B1 blocking, plus one nit); 1ec02b8 APPROVE WITH NITS. Fixes are new commits; re-review is open.
@@ -41,6 +41,12 @@ The review chain could not run a second (production) instance on the same host. 
   - `intakeConfig.root()`
 
   Profile `reviewValid` now requires a stage-scoped ReviewSocket for any non-staging stage that has a ReviewTransport, and refuses a socket without a transport. A production profile without ReviewSocket fails closed instead of dialling the staging intake.
+
+## Review round 2 nits
+- **Nit 1 (fixed).** Previously, with Stage absent, CheckStage checked nothing. A production supervisor.json mis-pinned without Stage would keep resetting the unscoped staging units. Now an absent Stage requires Spool = `/run/superso-artifact-review/private` and Proofs = `/run/superso-artifact-review/receipts` exactly; anything else exits 78. Users stay unchecked for the legacy supervisor, as before.
+  - Assumption: those are the legacy staging values. They match the intake's fixed `private/` and `receipts/` layout, the intake unit's RuntimeDirectory and the supervisor unit's ReadWritePaths in `deploy/functions/artifact/`.
+  - Not verified: the installed staging supervisor.json was not read (no VDS access). Before rollout, infra must confirm its Spool/Proofs equal these values. Otherwise the staging supervisor will refuse to start.
+- **Nit 2 (documented, operational rule).** A supervisor with explicit `"Stage":"staging"` and a legacy supervisor (Stage absent) must never both run on the unscoped root `/run/superso-artifact-review`. They use different unit names (`-staging` versus unscoped), so neither would reset the other. But both would take pending directories from the same spool and publish into the same receipts view. Run at most one staging supervisor per intake root. An explicit staging supervisor next to a legacy one must use `/run/superso-artifact-review-staging` with its own intake.
 
 ## Production-like configuration (for infra; config, not code)
 - Intake unit `superso-artifact-intake-production.service` with `RuntimeDirectory=superso-artifact-review-production`. The supervisor creates the transient role units `superso-artifact-{workload,scan,verify,manifest,observe}-production.service` itself.
@@ -94,6 +100,13 @@ The review chain could not run a second (production) instance on the same host. 
 
   These supersede the round 0 digests below.
 
+## Round 3 evidence (nit 1, 25 Dec 2026)
+- `go vet` (darwin and GOOS=linux) is clean for artifactchain and functions-artifact-supervisor.
+- macOS tests pass, 19 PASS. Linux arm64 (Lima `obs-uid`): artifactchain 18 PASS, supervisor 1 PASS, 0 FAIL.
+- `TestCheckStage` covers the legacy staging paths (accepted) and production, scoped-staging, mixed, arbitrary and trailing-slash paths without Stage (refused).
+- `TestConfigStage` covers the legacy-shaped config: exact round trip, no `Stage` key emitted, accepted. A production supervisor.json without Stage is refused.
+- functions-artifact-supervisor (linux/amd64, built twice, second with `-a`, identical): `fec7a77019f171f1b42832e2f068a4a90d461fa956c88bbb49846c06ef705160`. This supersedes the round 1 supervisor digest. api, review and scan are unchanged from round 1.
+
 ## Reproducible binaries, round 0, superseded (linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, second after `go clean -cache`, identical)
 - api `c69419ada1c779d22acd5ae7b042f30232af70579832ecba4b84ffbd073cc8c2`
 - functions-artifact-review `e7f556caed30b6b6c13edfa6412de07f29a0a29f66e0a575ae891a07bdcca833`
@@ -110,3 +123,4 @@ The api digest differs from FUNC-PROD-02 because of the profile/supervisorproof 
 ## Session history
 - 25 Dec 2026: pending → in-progress → approval (independent review open).
 - 25 Dec 2026: review round 1 REQUEST CHANGES (B1 + nit), confirmed by infra in Lima → in-progress. Fixed as new commits to infra's contract → approval (re-review open).
+- 25 Dec 2026: round 2 approved 92fd460 (with nits) and a528711. Nit 1 hardened and nit 2 documented as a new commit.

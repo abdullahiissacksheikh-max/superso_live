@@ -135,8 +135,21 @@ func TestCheckStage(t *testing.T) {
 		return map[string]string{"workload": "p-w", "scan": "p-s", "verify": "p-v", "manifest": "p-m", "observe": "p-o"}
 	}
 	const pr = "/run/superso-artifact-review-production"
-	if CheckStage("", "/any/spool", "/any/proofs", nil) != nil {
-		t.Fatal("absent stage must stay unchecked (previous behaviour)")
+	// Absent Stage: only the legacy staging spool/proofs, nothing else (users
+	// stay unchecked as before).
+	if CheckStage("", "/run/superso-artifact-review/private", "/run/superso-artifact-review/receipts", nil) != nil {
+		t.Fatal("legacy staging supervisor refused")
+	}
+	for _, c := range [][2]string{
+		{pr + "/private", pr + "/receipts"},
+		{"/run/superso-artifact-review-staging/private", "/run/superso-artifact-review-staging/receipts"},
+		{"/run/superso-artifact-review/private", pr + "/receipts"},
+		{"/any/spool", "/any/proofs"},
+		{"/run/superso-artifact-review/private/", "/run/superso-artifact-review/receipts"},
+	} {
+		if CheckStage("", c[0], c[1], nil) == nil {
+			t.Fatalf("absent Stage accepted non-legacy paths %v", c)
+		}
 	}
 	if CheckStage("production", pr+"/private", pr+"/receipts", u()) != nil {
 		t.Fatal("production refused")
