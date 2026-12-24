@@ -44,7 +44,7 @@ None taken. Recommendations only.
 `python3 local/engineering-tools/check-docs.py`, worktree on prep/functions-production-plan from 7c45551, 24 Dec 2026. Revision 1 result: only the pre-existing ENG-048 anchor error. Revision 2 (after merging 22bcedc, where that anchor is fixed): 0 errors, 0 warnings.
 
 ## Blockers
-E1 (staging owner run not finished; staging receipts expire 2026-12-25 08:16:12Z). Unverified host topology (plan §2). Engineering package not yet reviewed.
+E1 (staging owner run not finished; staging receipts expire 2026-12-25 08:16:12Z). Shared production/staging host (DNS evidence; owner decision A1). Engineering package not yet reviewed.
 
 ## Next action
 Master: link this record from ENG-048, request an independent review, and present the package to the owner in one sitting.
@@ -56,5 +56,6 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 24 Dec 2026, revision 3: tracker uses the 11 milestone names from the owner directive, with a separate completed list; A1 and plan §2 record the master's DNS evidence (superso.live → 84.247.188.51 = vmi3850216, shared with Functions staging).
 - 24 Dec 2026, revision 2 (coordinator owner directive): merged integration tip 22bcedc into the branch (registry conflicts resolved by keeping both sides). Package rewritten as one final package (sections A–H, MANDATORY/OPTIONAL) and an 11-milestone tracker. SDK publication decisions dropped (published, REL-SDK-080). P10 recast as accepted risk B3 (b1819e2 line). Storage fix release R1 added. Observer lifetimes B1/B2. Credential rotation steps G1–G3. Plan updated to the new IDs. Checker: 0 errors.
 - 24 Dec 2026: pending → in-progress → approval (documents complete; awaiting independent review and owner decisions).

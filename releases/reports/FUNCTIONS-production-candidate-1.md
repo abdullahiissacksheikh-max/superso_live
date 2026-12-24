@@ -24,7 +24,7 @@
 
 | ID | Item | Class | Options | Recommendation | Risk | Staging evidence reused | Gate |
 |---|---|---|---|---|---|---|---|
-| A1 | Production Functions host | MANDATORY | (a) existing VDS (owner 24 Dec: no additional server); (b) separate host | Confirm (a), name the exact machine, and accept in writing the shared-kernel risk with staging. Order the dated Master Runbook §2/§3/§6 refresh (the 7 Dec text describes the older VPS layout; plan §2). | Wrong host makes the host-bound receipts invalid. A shared kernel lets a staging compromise reach production. | Phase-1 tooling (amd64-rehearsed) | now |
+| A1 | Production Functions host | MANDATORY | (a) existing VDS (owner 24 Dec: no additional server); (b) separate host | **Evidence (master, 24 Dec, DNS only):** superso.live resolves to 84.247.188.51, the same VDS (vmi3850216) that runs Functions staging. Production and staging Functions therefore share one host and kernel. The owner still decides: confirm (a) and accept the shared-host/kernel risk in writing, or choose (b). Either way, order the dated Master Runbook §2/§3/§6 refresh: its 7 Dec hostname and layout are stale. | Wrong host makes the host-bound receipts invalid. A shared kernel lets a staging compromise reach production. | Phase-1 tooling (amd64-rehearsed) | now |
 | A2 | Owner-only usage manifest | MANDATORY | Owner ID plus explicit project allowlist, fail closed, no API keys at first activation | Approve. Name the production owner account and the first project. | Tenant use before independent external observation exists | Staging manifest (OwnerID, project pins) | now |
 | A3 | Production observer data scope | MANDATORY | (a) column-limited read, no plaintext env values; (b) the staging-equal read including `environment_variables` | **(a)** | (b) widens access next to secrets | Staging master decision (staging only) | now |
 | A4 | Signed G1 units and grants: CAP_SETUID ambient (P8), authority RW spool paths, tmpfs work root, asset modes, receipt-derived asset placement (P7), `infrastructure` workers, API authority-client group, start order, EXECUTE grants plus post-migration gate (P5) | MANDATORY | Approve as signed units and manifests; or redesign | Approve. Return StartLimitBurst to default once P6 lands. Add hostcheck items for CapEff and receipt digests. | Launch failures as on staging (EPERM, exit 78); first Functions write denied | Staging drop-ins 21/22/27/28/68; grants 5bbe820f / 775c4122 (0 SECURITY DEFINER) | now |
@@ -104,19 +104,29 @@
 
 ## Milestone status tracker (evidence-based, 24 Dec 2026)
 
+The 11 remaining milestones, named as in the owner directive:
+
 | # | Milestone | Status | Evidence | Remaining / blocker |
 |---|---|---|---|---|
-| M1 | PR16 integration and acceptance | **Done** | CI run 51313502389; production on 3b1b400 since 23 Dec | — |
-| M2 | Persistent worker activation (staging) | **In progress** | Phase 1 complete (Part 1 v4 2289/0/0, Part 2 v7, OP08); build passed 16:53Z (version 2918f681) | P13 physical observer package (ReadinessKeys + lifetime 120) awaiting signature; readiness → activate → invoke; N2/N3. Activations expire **2026-12-25 08:16:12Z**. |
-| M3 | Full public API | **Done** | Live 23 Dec; external checks; authenticated SDK round-trip in acceptance run 20261224t183435z-12c34c | — |
-| M4 | Functions production backend and dashboard | **Not started (live)**; candidate in preparation | b1819e2 line reviewed; dashboard/backend 62/62 operations aligned (ENG-048-SF) | Workstream B P4/P6; M2; sections A, B, C; R2 window |
-| M5 | Storage live | **Acceptance passed; fix not deployed** | Production acceptance 35/0/1 per SDK; storage fix reviewed and merged | D1 deploy R1; D2/D3 live checks; D4 escrow |
-| M6 | Permanent CI/CD | **Approval** | candidate-ci hosted on `rc/platform-*` (run 51355743237); `ci.yml` reviewed and merged (ENG-049) | E2 billing variable; E3 required checks; first hosted PR #17 run |
-| M7 | npm supersosdk 0.8.0 | **Done** | publish-npm.yml run 51645584843 (OIDC), head 9f61733; clean install | — |
-| M8 | pub.dev superso_flutter_sdk 0.8.0 | **Done** | Published from d261b37; clean resolve and analyze | — |
-| M9 | Skills and docs | **Done for 0.8.0**; Functions docs pending | REL-SDK-080 done (skills r2) | Skill/docs revision after H3; Master Runbook refresh (A1); published CHANGELOG heading nit (next patch) |
-| M10 | Final end-to-end acceptance | **Partial** | Core + Storage + published SDKs passed on production | H1–H5 |
-| M11 | GitHub integration and release | **In progress** | integration/final-completion pushed; draft PR #17 → main; secret scan clean | E1 merge order; Functions PR series |
+| 1 | Persistent Worker Activation | **In progress** | Staging phase 1 complete (Part 1 v4 2289/0/0, Part 2 v7, OP08). Owner-run build passed 16:53Z (version 2918f681). | P13 physical observer package (ReadinessKeys + lifetime 120) awaiting signature. Then readiness → activate → invoke, N2/N3, and H1. Activations expire **2026-12-25 08:16:12Z**. |
+| 2 | Production Functions Backend | **Not started (live)**; candidate in preparation | prep/functions-production-candidate b1819e2: renewal, wait, heartbeat and read-back fixes independently reviewed; 960a8690 absent | Workstream B P4/P6; milestone 1; sections A–C; R2 window |
+| 3 | Production Functions Dashboard | **Not started (live)** | Dashboard/backend parity 62/62 operations (ENG-048-SF, local). Production dashboard built with `VITE_FUNCTIONS_ENABLED=false`. | Built and deployed with R2 (F3) after the backend is live |
+| 4 | Storage Fix Deployment | **Ready, not deployed** | Storage fix reviewed and merged into 22bcedc. Delta from 3b1b400 is storage-only, no migrations. Production still on 3b1b400. | D1 approval and window (R1) |
+| 5 | Storage Final Closure | **Open** | Production acceptance passed (see completed list). Local tests for checks 10/12 pass. | Milestone 4. D2 live check 10, D3 check 12 decision, D4 restic key escrow. |
+| 6 | GitHub Main Integration | **In progress** | integration/final-completion pushed; draft PR #17 → main; secret scan clean | E1 merge order (after R1 verified); Functions PR series after R2 |
+| 7 | Production VDS Deployment | **Not started** | Plan and signed-package pattern ready (api17 precedent). Host evidence under A1. | A1 decision; R1 then R2 per F1–F5 |
+| 8 | Permanent CI/CD Activation | **Approval** | candidate-ci hosted runs on `rc/platform-*` (run 51355743237); `ci.yml` reviewed and merged (ENG-049) | E2 billing variable, E3 required checks, first hosted PR #17 run |
+| 9 | Credential Rotation | **Open** | Exposures recorded in ENG-048 (staging super-admin password in chat; partial staging control-listener key in a local transcript) | G1 owner reset, G2 signed rotation package, G3 production separation attestation |
+| 10 | Production Security Acceptance | **Open** | Storage security review done; custody read-back fix reviewed | G4–G6 on R2, A3/A4, B3–B5 |
+| 11 | Final End-to-End Platform Acceptance | **Partial** | Core + Storage + published SDKs passed on production (run 20261224t183435z-12c34c) | H1–H6, including the real superso.live Functions lifecycle (H3) |
+
+### Completed (not counted among the 11)
+
+- npm `supersosdk` 0.8.0 published: publish-npm.yml run 51645584843 (OIDC), head 9f61733, clean install (REL-SDK-080)
+- pub.dev `superso_flutter_sdk` 0.8.0 published from d261b37, clean resolve and analyze (REL-SDK-080)
+- Official skills 0.8.0 revision 2 done (REL-SDK-080 done)
+- Storage production acceptance passed: run 20261224t183435z-12c34c, 35 pass / 0 fail / 1 skip per SDK
+- Full public API live (23 Dec) and PR16 integration (CI run 51313502389)
 
 ### Short decision list (for the owner sitting)
 
