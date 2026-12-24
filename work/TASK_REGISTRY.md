@@ -57,6 +57,7 @@ Current Programmable Platform — PROG-10 through PROG-22 in-progress, PROG-23 a
 | REL-SDK-080 | supersosdk and superso_flutter_sdk 0.8.0 release preparation | done | [record](tasks/REL-SDK-080.md) |
 | ENG-048-SF | Storage final acceptance and Functions dashboard/backend readiness (parallel preparation) | approval | [record](tasks/ENG-048-SF.md) |
 | ENG-049 | GitHub integration plan and permanent CI preparation | approval | [record](tasks/ENG-049.md) |
+| ENG-048-FD | Functions dashboard production readiness (workstream C) | approval | [record](tasks/ENG-048-FD.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 
 ## Proposed, not yet tasks

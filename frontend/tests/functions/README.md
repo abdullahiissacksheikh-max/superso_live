@@ -22,3 +22,7 @@ Source-download visit guards passed a separate independent 162-case mocked captu
 ### Current candidate rerun
 
 From frontend with UI_TOOLS exported to the isolated jsdom and esbuild node_modules, use the existing harness once per Functions test entry except project-layout-identity.test.tsx. For that entry run `node tests/functions/run-layout.mjs`. This adds localStorage, matchMedia, the disabled Functions menu flag and an inert account dropdown. It leaves real project navigation, theme and routing effects in the test. Project switching in the overview tests uses matching UUIDs and project outlet context.
+
+### Single command (ENG-048-FD, 24 December 2026)
+
+From `frontend/`, with `UI_TOOLS` pointing at a node_modules directory that contains jsdom 25, esbuild 0.25 and axe-core 4, run `npm run test:functions`. The script `tests/functions/run-all.mjs` runs every Functions entry (`project-layout-identity` goes through `run-layout.mjs`) and every `tests/api-client` suite. It exits non-zero on any failure. `accessibility.test.tsx` runs axe on all 24 Functions screens with mocked services. Contrast and layout are not checked under jsdom. `error-guidance.test.tsx` covers the backend error-code guidance, the readiness-pending note and the Functions API key scopes being hidden while the flag is off. The local result on 24 December 2026 was 36 entries, 300 pass, 0 fail. These are mocked results only.
