@@ -2,6 +2,48 @@
 
 [Module index](index.md). Signatures retain Dart nullability, defaults, and source spelling. Class bodies below list explicitly declared public members. The extends/implements clauses point to inherited contracts.
 
+## AIJob
+
+Class from `lib/src/media/media_types.dart:2240`.
+
+```dart
+class AIJob {
+  const AIJob({ this.raw = const {}, required this.id, required this.sessionId, required this.purpose, required this.provider, required this.state, required this.createdAt, required this.updatedAt, this.finishedAt, })
+  factory AIJob.fromJson(Map<String, dynamic> json)
+  final Map<String, dynamic> raw
+  String? get projectId
+  Object? get resultRef
+  Object? get metadata
+  String? get startedAt
+  String? get errorMessage
+  final String id
+  final String sessionId
+  final String purpose
+  final String provider
+  final String state
+  final String createdAt
+  final String updatedAt
+  final String? finishedAt
+}
+```
+
+- `AIJob` constructor at line 2242
+- `AIJob.fromJson` constructor at line 2255
+- `raw` field at line 2267
+- `projectId` getter at line 2269
+- `resultRef` getter at line 2271
+- `metadata` getter at line 2273
+- `startedAt` getter at line 2275
+- `errorMessage` getter at line 2277
+- `id` field at line 2280
+- `sessionId` field at line 2282
+- `purpose` field at line 2284
+- `provider` field at line 2286
+- `state` field at line 2288
+- `createdAt` field at line 2290
+- `updatedAt` field at line 2292
+- `finishedAt` field at line 2294
+
 ## ClassroomRole
 
 Enum from `lib/src/media/media_types.dart:151`.
@@ -43,6 +85,38 @@ enum ClassroomRole {
 - `isPrivileged` getter at line 191
 - `fromWire` method at line 199
 - `assignable` field at line 212
+
+## E2EEKey
+
+Class from `lib/src/media/media_types.dart:2139`.
+
+```dart
+class E2EEKey {
+  const E2EEKey({ required this.id, required this.sessionId, required this.participantId, required this.epoch, required this.publicKey, required this.algorithm, required this.createdAt, required this.raw, })
+  factory E2EEKey.fromJson(Map<String, dynamic> json)
+  String? get membership
+  final String id
+  final String sessionId
+  final String participantId
+  final int epoch
+  final String publicKey
+  final String algorithm
+  final String createdAt
+  final Map<String, dynamic> raw
+}
+```
+
+- `E2EEKey` constructor at line 2141
+- `E2EEKey.fromJson` constructor at line 2153
+- `membership` getter at line 2165
+- `id` field at line 2168
+- `sessionId` field at line 2170
+- `participantId` field at line 2172
+- `epoch` field at line 2174
+- `publicKey` field at line 2176
+- `algorithm` field at line 2179
+- `createdAt` field at line 2181
+- `raw` field at line 2183
 
 ## IceServerConfig
 
@@ -105,6 +179,86 @@ class MediaBreakoutRoom {
 - `updatedAt` field at line 1518
 - `raw` field at line 1521
 - `isOpen` getter at line 1524
+
+## MediaCapabilitiesResponse
+
+Class from `lib/src/media/media_types.dart:1913`.
+
+```dart
+class MediaCapabilitiesResponse {
+  const MediaCapabilitiesResponse({ required this.features, required this.limits, required this.raw, })
+  factory MediaCapabilitiesResponse.fromJson(Map<String, dynamic> json)
+  final MediaCapabilityFeatures features
+  final MediaCapabilityLimits limits
+  final Map<String, dynamic> raw
+}
+```
+
+- `MediaCapabilitiesResponse` constructor at line 1915
+- `MediaCapabilitiesResponse.fromJson` constructor at line 1922
+- `features` field at line 1930
+- `limits` field at line 1933
+- `raw` field at line 1936
+
+## MediaCapabilityFeatures
+
+Class from `lib/src/media/media_types.dart:1807`.
+
+```dart
+class MediaCapabilityFeatures {
+  const MediaCapabilityFeatures({ required this.raw, this.voiceRooms = false, this.webrtc = false, this.waitingRoom = false, this.breakoutRooms = false, this.screenShare = false, this.attendance = false, this.speakerQueue = false, this.optInSuccession = false, })
+  factory MediaCapabilityFeatures.fromJson(Map<String, dynamic> json)
+  final bool voiceRooms
+  final bool webrtc
+  final bool waitingRoom
+  final bool breakoutRooms
+  final bool screenShare
+  final bool attendance
+  final bool speakerQueue
+  final bool optInSuccession
+  final Map<String, dynamic> raw
+}
+```
+
+- `MediaCapabilityFeatures` constructor at line 1809
+- `MediaCapabilityFeatures.fromJson` constructor at line 1822
+- `voiceRooms` field at line 1836
+- `webrtc` field at line 1839
+- `waitingRoom` field at line 1842
+- `breakoutRooms` field at line 1845
+- `screenShare` field at line 1848
+- `attendance` field at line 1851
+- `speakerQueue` field at line 1854
+- `optInSuccession` field at line 1857
+- `raw` field at line 1860
+
+## MediaCapabilityLimits
+
+Class from `lib/src/media/media_types.dart:1865`.
+
+```dart
+class MediaCapabilityLimits {
+  const MediaCapabilityLimits({ required this.raw, this.maxSessions, this.maxPublishersPerSession, this.maxParticipantsPerSession, this.maxSessionDurationSec, this.maxVideoBitrateKbps, this.maxAudioBitrateKbps, })
+  factory MediaCapabilityLimits.fromJson(Map<String, dynamic> json)
+  final int? maxSessions
+  final int? maxPublishersPerSession
+  final int? maxParticipantsPerSession
+  final int? maxSessionDurationSec
+  final int? maxVideoBitrateKbps
+  final int? maxAudioBitrateKbps
+  final Map<String, dynamic> raw
+}
+```
+
+- `MediaCapabilityLimits` constructor at line 1867
+- `MediaCapabilityLimits.fromJson` constructor at line 1878
+- `maxSessions` field at line 1890
+- `maxPublishersPerSession` field at line 1893
+- `maxParticipantsPerSession` field at line 1896
+- `maxSessionDurationSec` field at line 1899
+- `maxVideoBitrateKbps` field at line 1902
+- `maxAudioBitrateKbps` field at line 1905
+- `raw` field at line 1908
 
 ## MediaConstraints
 
@@ -453,6 +607,36 @@ enum MediaParticipantRole {
 - `MediaParticipantRole` constructor at line 133
 - `wireValue` field at line 136
 - `fromWire` method at line 140
+
+## MediaRegion
+
+Class from `lib/src/media/media_types.dart:2091`.
+
+```dart
+class MediaRegion {
+  const MediaRegion({ required this.id, required this.projectId, required this.name, required this.displayName, required this.admissionMode, required this.relayEnabled, required this.maxRelayHops, required this.raw, })
+  factory MediaRegion.fromJson(Map<String, dynamic> json)
+  final String id
+  final String projectId
+  final String name
+  final String? displayName
+  final String admissionMode
+  final bool relayEnabled
+  final int maxRelayHops
+  final Map<String, dynamic> raw
+}
+```
+
+- `MediaRegion` constructor at line 2093
+- `MediaRegion.fromJson` constructor at line 2105
+- `id` field at line 2117
+- `projectId` field at line 2119
+- `name` field at line 2121
+- `displayName` field at line 2123
+- `admissionMode` field at line 2126
+- `relayEnabled` field at line 2128
+- `maxRelayHops` field at line 2130
+- `raw` field at line 2132
 
 ## MediaRequestType
 
@@ -949,3 +1133,189 @@ class PermissionRequest {
 - `createdAt` field at line 1414
 - `updatedAt` field at line 1417
 - `toString` method at line 1420
+
+## ProcessingJob
+
+Class from `lib/src/media/media_types.dart:2008`.
+
+```dart
+class ProcessingJob {
+  const ProcessingJob({ required this.id, required this.sessionId, required this.jobType, required this.state, required this.raw, })
+  factory ProcessingJob.fromJson(Map<String, dynamic> json)
+  Object? get sourceRef
+  Object? get resultRef
+  String? get errorMessage
+  final String id
+  final String sessionId
+  final String jobType
+  final String state
+  final Map<String, dynamic> raw
+}
+```
+
+- `ProcessingJob` constructor at line 2010
+- `ProcessingJob.fromJson` constructor at line 2019
+- `sourceRef` getter at line 2027
+- `resultRef` getter at line 2029
+- `errorMessage` getter at line 2031
+- `id` field at line 2034
+- `sessionId` field at line 2037
+- `jobType` field at line 2040
+- `state` field at line 2044
+- `raw` field at line 2047
+
+## RecordingConsent
+
+Class from `lib/src/media/media_types.dart:1976`.
+
+```dart
+class RecordingConsent {
+  const RecordingConsent({ required this.sessionId, required this.participantId, required this.consentState, required this.raw, })
+  factory RecordingConsent.fromJson(Map<String, dynamic> json)
+  final String sessionId
+  final String participantId
+  final String consentState
+  final Map<String, dynamic> raw
+}
+```
+
+- `RecordingConsent` constructor at line 1978
+- `RecordingConsent.fromJson` constructor at line 1986
+- `sessionId` field at line 1995
+- `participantId` field at line 1998
+- `consentState` field at line 2001
+- `raw` field at line 2004
+
+## RecordingStatus
+
+Class from `lib/src/media/media_types.dart:2358`.
+
+```dart
+class RecordingStatus {
+  RecordingStatus.fromJson(Map<String, dynamic> data)
+  final bool recording
+  final bool paused
+  final bool partial
+}
+```
+
+- `RecordingStatus.fromJson` constructor at line 2360
+- `recording` field at line 2366
+- `paused` field at line 2368
+- `partial` field at line 2370
+
+## RtmpSource
+
+Class from `lib/src/media/media_types.dart:2189`.
+
+```dart
+class RtmpSource {
+  const RtmpSource({ required this.id, required this.sessionId, required this.name, required this.streamKeyPrefix, required this.state, this.ingestUrl, this.streamKey, required this.createdAt, required this.updatedAt, })
+  factory RtmpSource.fromJson(Map<String, dynamic> json)
+  final String id
+  final String sessionId
+  final String name
+  final String streamKeyPrefix
+  final String state
+  final String? ingestUrl
+  final String? streamKey
+  final String createdAt
+  final String updatedAt
+}
+```
+
+- `RtmpSource` constructor at line 2191
+- `RtmpSource.fromJson` constructor at line 2204
+- `id` field at line 2217
+- `sessionId` field at line 2219
+- `name` field at line 2221
+- `streamKeyPrefix` field at line 2223
+- `state` field at line 2225
+- `ingestUrl` field at line 2227
+- `streamKey` field at line 2230
+- `createdAt` field at line 2232
+- `updatedAt` field at line 2234
+
+## SessionPlacement
+
+Class from `lib/src/media/media_types.dart:1942`.
+
+```dart
+class SessionPlacement {
+  const SessionPlacement({ required this.sessionId, required this.nodeId, required this.assignedAt, required this.raw, })
+  factory SessionPlacement.fromJson(Map<String, dynamic> json)
+  final String sessionId
+  final String nodeId
+  final String assignedAt
+  final Map<String, dynamic> raw
+}
+```
+
+- `SessionPlacement` constructor at line 1944
+- `SessionPlacement.fromJson` constructor at line 1952
+- `sessionId` field at line 1961
+- `nodeId` field at line 1964
+- `assignedAt` field at line 1967
+- `raw` field at line 1970
+
+## SipLeg
+
+Class from `lib/src/media/media_types.dart:2300`.
+
+```dart
+class SipLeg {
+  const SipLeg({ required this.id, required this.sessionId, required this.direction, required this.phoneNumber, required this.state, required this.provider, required this.createdAt, this.displayName, this.updatedAt, this.carrierRef, this.metadata = const {}, })
+  factory SipLeg.fromJson(Map<String, dynamic> json)
+  final String id
+  final String sessionId
+  final String direction
+  final String phoneNumber
+  final String? displayName
+  final String state
+  final String provider
+  final String createdAt
+  final String? updatedAt
+  final String? carrierRef
+  final Map<String, dynamic> metadata
+  int? get connectedMilliseconds
+}
+```
+
+- `SipLeg` constructor at line 2302
+- `SipLeg.fromJson` constructor at line 2317
+- `id` field at line 2332
+- `sessionId` field at line 2334
+- `direction` field at line 2336
+- `phoneNumber` field at line 2338
+- `displayName` field at line 2340
+- `state` field at line 2342
+- `provider` field at line 2344
+- `createdAt` field at line 2346
+- `updatedAt` field at line 2348
+- `carrierRef` field at line 2350
+- `metadata` field at line 2352
+- `connectedMilliseconds` getter at line 2354
+
+## ViewerLease
+
+Class from `lib/src/media/media_types.dart:2053`.
+
+```dart
+class ViewerLease {
+  const ViewerLease({ required this.leaseToken, required this.sessionId, required this.deliveryType, required this.expiresAt, required this.raw, })
+  factory ViewerLease.fromJson(Map<String, dynamic> json)
+  final String leaseToken
+  final String sessionId
+  final String deliveryType
+  final String expiresAt
+  final Map<String, dynamic> raw
+}
+```
+
+- `ViewerLease` constructor at line 2055
+- `ViewerLease.fromJson` constructor at line 2064
+- `leaseToken` field at line 2073
+- `sessionId` field at line 2076
+- `deliveryType` field at line 2079
+- `expiresAt` field at line 2082
+- `raw` field at line 2085

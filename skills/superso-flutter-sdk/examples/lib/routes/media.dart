@@ -246,14 +246,119 @@ Future<ApiResponse<MediaParticipant>> mediaModerationModuleUnspotlight(
         {String? reason}) =>
     receiver.unspotlight(sessionId, participantId, reason: reason);
 
+/// POST /media/sessions/:sessionId/e2ee/keys
+Future<ApiResponse<E2EEKey>> mediaModuleAnnounceE2EEKey(
+  MediaModule receiver,
+  String sessionId, {
+  required int epoch,
+  required String publicKey,
+  String algorithm = 'x25519',
+}) =>
+    receiver.announceE2EEKey(sessionId,
+        epoch: epoch, publicKey: publicKey, algorithm: algorithm);
+
+/// DELETE /media/sessions/:sessionId/ai-jobs/:jobId
+Future<ApiResponse<void>> mediaModuleCancelAIJob(
+        MediaModule receiver, String sessionId, String jobId) =>
+    receiver.cancelAIJob(sessionId, jobId);
+
+/// POST /media/sessions/:sessionId/rtmp-sources
+Future<ApiResponse<RtmpSource>> mediaModuleCreateRtmpSource(
+  MediaModule receiver,
+  String sessionId, {
+  required String name,
+}) =>
+    receiver.createRtmpSource(sessionId, name: name);
+
+/// DELETE /media/sessions/:sessionId/rtmp-sources/:sourceId
+Future<ApiResponse<void>> mediaModuleDeleteRtmpSource(
+  MediaModule receiver,
+  String sessionId,
+  String sourceId,
+) =>
+    receiver.deleteRtmpSource(sessionId, sourceId);
+
+/// POST /media/sessions/:sessionId/sip/dial
+Future<ApiResponse<SipLeg>> mediaModuleDialOut(
+  MediaModule receiver,
+  String sessionId, {
+  required String phoneNumber,
+  String? displayName,
+  String provider = 'internal',
+}) =>
+    receiver.dialOut(sessionId,
+        phoneNumber: phoneNumber, displayName: displayName, provider: provider);
+
+/// GET /media/sessions/:sessionId/ai-jobs/:jobId
+Future<ApiResponse<AIJob>> mediaModuleGetAIJob(
+        MediaModule receiver, String sessionId, String jobId) =>
+    receiver.getAIJob(sessionId, jobId);
+
+/// GET /media/capabilities
+Future<ApiResponse<MediaCapabilitiesResponse>> mediaModuleGetCapabilities(
+        MediaModule receiver) =>
+    receiver.getCapabilities();
+
 /// GET /media/settings
 Future<ApiResponse<MediaSettings>> mediaModuleGetSettings(
         MediaModule receiver) =>
     receiver.getSettings();
 
+/// DELETE /media/sessions/:sessionId/sip/legs/:legId
+Future<ApiResponse<void>> mediaModuleHangupSipLeg(
+        MediaModule receiver, String sessionId, String legId) =>
+    receiver.hangupSipLeg(sessionId, legId);
+
+/// GET /media/sessions/:sessionId/ai-jobs
+Future<ApiResponse<List<AIJob>>> mediaModuleListAIJobs(
+        MediaModule receiver, String sessionId) =>
+    receiver.listAIJobs(sessionId);
+
+/// GET /media/sessions/:sessionId/e2ee/keys
+Future<ApiResponse<List<E2EEKey>>> mediaModuleListE2EEKeys(
+        MediaModule receiver, String sessionId) =>
+    receiver.listE2EEKeys(sessionId);
+
+/// GET /media/regions
+Future<ApiResponse<List<MediaRegion>>> mediaModuleListRegions(
+        MediaModule receiver) =>
+    receiver.listRegions();
+
+/// GET /media/sessions/:sessionId/rtmp-sources
+Future<ApiResponse<List<RtmpSource>>> mediaModuleListRtmpSources(
+        MediaModule receiver, String sessionId) =>
+    receiver.listRtmpSources(sessionId);
+
+/// GET /media/sessions/:sessionId/sip/legs
+Future<ApiResponse<List<SipLeg>>> mediaModuleListSipLegs(
+        MediaModule receiver, String sessionId) =>
+    receiver.listSipLegs(sessionId);
+
 /// GET /media/overview
 Future<ApiResponse<MediaResource>> mediaModuleOverview(MediaModule receiver) =>
     receiver.overview();
+
+/// POST /media/sessions/:sessionId/ai-jobs/:jobId/process
+Future<ApiResponse<AIJob>> mediaModuleProcessAIJob(MediaModule receiver,
+        String sessionId, String jobId, String transcript) =>
+    receiver.processAIJob(sessionId, jobId, transcript);
+
+/// POST /media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key
+Future<ApiResponse<RtmpSource>> mediaModuleRegenerateStreamKey(
+  MediaModule receiver,
+  String sessionId,
+  String sourceId,
+) =>
+    receiver.regenerateStreamKey(sessionId, sourceId);
+
+/// POST /media/sessions/:sessionId/ai-jobs
+Future<ApiResponse<AIJob>> mediaModuleRequestAIJob(
+  MediaModule receiver,
+  String sessionId, {
+  required String purpose,
+  String provider = 'internal',
+}) =>
+    receiver.requestAIJob(sessionId, purpose: purpose, provider: provider);
 
 /// PUT /media/settings
 Future<ApiResponse<MediaSettings>> mediaModuleUpdateSettings(
@@ -360,6 +465,16 @@ Future<ApiResponse<MediaParticipant?>> mediaParticipantsModulePushTelemetry(
         dtlsState: dtlsState,
         participantToken: participantToken);
 
+/// POST /media/sessions/:sessionId/participants/:participantId/accept-call
+Future<ApiResponse<MediaSelfServiceResult>> mediaPermissionsModuleAcceptCall(
+  MediaPermissionsModule receiver,
+  String sessionId,
+  String participantId, {
+  String? participantToken,
+}) =>
+    receiver.acceptCall(sessionId, participantId,
+        participantToken: participantToken);
+
 /// POST /media/sessions/:sessionId/participants/:participantId/accept-stage-invite
 Future<ApiResponse<MediaSelfServiceResult>>
     mediaPermissionsModuleAcceptStageInvite(
@@ -369,6 +484,17 @@ Future<ApiResponse<MediaSelfServiceResult>>
   String? participantToken,
 }) =>
         receiver.acceptStageInvite(sessionId, participantId,
+            participantToken: participantToken);
+
+/// POST /media/sessions/:sessionId/participants/:participantId/accept-succession
+Future<ApiResponse<MediaSelfServiceResult>>
+    mediaPermissionsModuleAcceptSuccession(
+  MediaPermissionsModule receiver,
+  String sessionId,
+  String participantId, {
+  String? participantToken,
+}) =>
+        receiver.acceptSuccession(sessionId, participantId,
             participantToken: participantToken);
 
 /// GET /media/sessions/:sessionId/permission-audit
@@ -402,6 +528,16 @@ Future<ApiResponse<MediaSelfServiceResult>>
         receiver.cancelStageRequest(sessionId, participantId,
             participantToken: participantToken);
 
+/// POST /media/sessions/:sessionId/participants/:participantId/decline-call
+Future<ApiResponse<MediaSelfServiceResult>> mediaPermissionsModuleDeclineCall(
+  MediaPermissionsModule receiver,
+  String sessionId,
+  String participantId, {
+  String? participantToken,
+}) =>
+    receiver.declineCall(sessionId, participantId,
+        participantToken: participantToken);
+
 /// POST /media/sessions/:sessionId/participants/:participantId/decline-stage-invite
 Future<ApiResponse<MediaSelfServiceResult>>
     mediaPermissionsModuleDeclineStageInvite(
@@ -411,6 +547,17 @@ Future<ApiResponse<MediaSelfServiceResult>>
   String? participantToken,
 }) =>
         receiver.declineStageInvite(sessionId, participantId,
+            participantToken: participantToken);
+
+/// POST /media/sessions/:sessionId/participants/:participantId/decline-succession
+Future<ApiResponse<MediaSelfServiceResult>>
+    mediaPermissionsModuleDeclineSuccession(
+  MediaPermissionsModule receiver,
+  String sessionId,
+  String participantId, {
+  String? participantToken,
+}) =>
+        receiver.declineSuccession(sessionId, participantId,
             participantToken: participantToken);
 
 /// GET /media/sessions/:sessionId/permission-requests
@@ -484,6 +631,11 @@ Future<ApiResponse<MediaSession>> mediaSessionsModuleCancel(
         MediaSessionsModule receiver, String sessionId) =>
     receiver.cancel(sessionId);
 
+/// POST /media/sessions/:sessionId/jobs/:jobId/cancel
+Future<ApiResponse<ProcessingJob>> mediaSessionsModuleCancelJob(
+        MediaSessionsModule receiver, String sessionId, String jobId) =>
+    receiver.cancelJob(sessionId, jobId);
+
 /// POST /media/sessions
 Future<ApiResponse<MediaSession>> mediaSessionsModuleCreate(
   MediaSessionsModule receiver, {
@@ -506,6 +658,8 @@ Future<ApiResponse<MediaSession>> mediaSessionsModuleCreate(
   String? expiresAt,
   Map<String, dynamic>? metadata,
   String? hostUserId,
+  List<String>? inviteSubjects,
+  int? callRingDeadlineSec,
 }) =>
     receiver.create(
         title: title,
@@ -526,7 +680,22 @@ Future<ApiResponse<MediaSession>> mediaSessionsModuleCreate(
         scheduledAt: scheduledAt,
         expiresAt: expiresAt,
         metadata: metadata,
-        hostUserId: hostUserId);
+        hostUserId: hostUserId,
+        inviteSubjects: inviteSubjects,
+        callRingDeadlineSec: callRingDeadlineSec);
+
+/// POST /media/sessions/:sessionId/jobs
+Future<ApiResponse<ProcessingJob>> mediaSessionsModuleCreateJob(
+  MediaSessionsModule receiver,
+  String sessionId,
+  Map<String, dynamic> body,
+) =>
+    receiver.createJob(sessionId, body);
+
+/// DELETE /media/sessions/:sessionId/jobs/:jobId
+Future<ApiResponse<void>> mediaSessionsModuleDeleteJob(
+        MediaSessionsModule receiver, String sessionId, String jobId) =>
+    receiver.deleteJob(sessionId, jobId);
 
 /// POST /media/sessions/:sessionId/end
 Future<ApiResponse<MediaSession>> mediaSessionsModuleEnd(
@@ -538,6 +707,17 @@ Future<ApiResponse<MediaSession>> mediaSessionsModuleGet(
         MediaSessionsModule receiver, String sessionId) =>
     receiver.get(sessionId);
 
+/// GET /media/sessions/:sessionId/consent
+Future<ApiResponse<RecordingConsent>> mediaSessionsModuleGetConsent(
+        MediaSessionsModule receiver, String sessionId,
+        {String? participantId}) =>
+    receiver.getConsent(sessionId, participantId: participantId);
+
+/// GET /media/sessions/:sessionId/jobs/:jobId
+Future<ApiResponse<ProcessingJob>> mediaSessionsModuleGetJob(
+        MediaSessionsModule receiver, String sessionId, String jobId) =>
+    receiver.getJob(sessionId, jobId);
+
 /// GET /media/sessions/:sessionId/participants/:participantId
 Future<ApiResponse<MediaParticipant>> mediaSessionsModuleGetParticipant(
   MediaSessionsModule receiver,
@@ -545,6 +725,21 @@ Future<ApiResponse<MediaParticipant>> mediaSessionsModuleGetParticipant(
   String participantId,
 ) =>
     receiver.getParticipant(sessionId, participantId);
+
+/// GET /media/sessions/:sessionId/placement
+Future<ApiResponse<SessionPlacement>> mediaSessionsModuleGetPlacement(
+        MediaSessionsModule receiver, String sessionId) =>
+    receiver.getPlacement(sessionId);
+
+/// POST /media/sessions/:sessionId/leases
+Future<ApiResponse<ViewerLease>> mediaSessionsModuleIssueViewerLease(
+  MediaSessionsModule receiver,
+  String sessionId,
+  Map<String, dynamic> body, {
+  String? participantToken,
+}) =>
+    receiver.issueViewerLease(sessionId, body,
+        participantToken: participantToken);
 
 /// POST /media/sessions/:sessionId/join
 Future<ApiResponse<MediaJoinResult>> mediaSessionsModuleJoin(
@@ -592,6 +787,11 @@ Future<ApiResponse<MediaSessionList>> mediaSessionsModuleList(
     receiver.list(
         status: status, voiceRoom: voiceRoom, limit: limit, offset: offset);
 
+/// GET /media/sessions/:sessionId/jobs
+Future<ApiResponse<List<ProcessingJob>>> mediaSessionsModuleListJobs(
+        MediaSessionsModule receiver, String sessionId) =>
+    receiver.listJobs(sessionId);
+
 /// GET /media/sessions/:sessionId/participants
 Future<ApiResponse<MediaParticipantList>> mediaSessionsModuleParticipants(
   MediaSessionsModule receiver,
@@ -611,6 +811,48 @@ Future<ApiResponse<MediaParticipantList>> mediaSessionsModuleParticipants(
         limit: limit,
         offset: offset);
 
+/// POST /media/sessions/:sessionId/recording/pause
+Future<ApiResponse<void>> mediaSessionsModulePauseRecording(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.pauseRecording(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// GET /media/sessions/:sessionId/recording
+Future<ApiResponse<RecordingStatus>> mediaSessionsModuleRecordingDetails(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.recordingDetails(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// GET /media/sessions/:sessionId/recording
+Future<ApiResponse<bool>> mediaSessionsModuleRecordingStatus(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.recordingStatus(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// POST /media/leases/:leaseToken/renew
+Future<ApiResponse<ViewerLease>> mediaSessionsModuleRenewViewerLease(
+        MediaSessionsModule receiver, String leaseToken) =>
+    receiver.renewViewerLease(leaseToken);
+
+/// POST /media/sessions/:sessionId/recording/resume
+Future<ApiResponse<void>> mediaSessionsModuleResumeRecording(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.resumeRecording(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// POST /media/leases/:leaseToken/revoke
+Future<ApiResponse<void>> mediaSessionsModuleRevokeViewerLease(
+        MediaSessionsModule receiver, String leaseToken) =>
+    receiver.revokeViewerLease(leaseToken);
+
+/// PUT /media/sessions/:sessionId/consent
+Future<ApiResponse<RecordingConsent>> mediaSessionsModuleSetConsent(
+  MediaSessionsModule receiver,
+  String sessionId,
+  Map<String, dynamic> body,
+) =>
+    receiver.setConsent(sessionId, body);
+
 /// GET /media/sessions/:sessionId/speakers
 Future<ApiResponse<List<MediaParticipant>>> mediaSessionsModuleSpeakers(
         MediaSessionsModule receiver, String sessionId) =>
@@ -620,6 +862,23 @@ Future<ApiResponse<List<MediaParticipant>>> mediaSessionsModuleSpeakers(
 Future<ApiResponse<MediaSession>> mediaSessionsModuleStart(
         MediaSessionsModule receiver, String sessionId) =>
     receiver.start(sessionId);
+
+/// POST /media/sessions/:sessionId/recording/start
+Future<ApiResponse<void>> mediaSessionsModuleStartRecording(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.startRecording(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// POST /media/sessions/:sessionId/recording/stop
+Future<ApiResponse<ProcessingJob>> mediaSessionsModuleStopRecording(
+        MediaSessionsModule receiver, String sessionId,
+        {String? breakoutRoomId}) =>
+    receiver.stopRecording(sessionId, breakoutRoomId: breakoutRoomId);
+
+/// GET /media/leases/:leaseToken/stream
+Future<ApiResponse<ViewerLease>> mediaSessionsModuleStreamDelivery(
+        MediaSessionsModule receiver, String leaseToken) =>
+    receiver.streamDelivery(leaseToken);
 
 /// GET /media/sessions/:sessionId/timeline
 Future<ApiResponse<MediaPage<MediaResource>>> mediaSessionsModuleTimeline(

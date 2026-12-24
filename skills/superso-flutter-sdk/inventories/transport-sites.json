@@ -27,7 +27,7 @@
   },
   {
     "file": "lib/src/client/superso_http_client.dart",
-    "line": 159,
+    "line": 165,
     "owner": "SupersoHttpClient",
     "operation": "postMultipart",
     "callee": "send",
@@ -40,7 +40,7 @@
   },
   {
     "file": "lib/src/client/superso_http_client.dart",
-    "line": 261,
+    "line": 273,
     "owner": "SupersoHttpClient",
     "operation": "_attempt",
     "callee": "send",
@@ -53,7 +53,7 @@
   },
   {
     "file": "lib/src/client/superso_http_client.dart",
-    "line": 372,
+    "line": 388,
     "owner": "SupersoHttpClient",
     "operation": "_buildUrl",
     "callee": "resolveUrl",
@@ -61,6 +61,19 @@
     "typeArguments": null,
     "arguments": [
       "path"
+    ],
+    "named": {}
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 773,
+    "owner": "MediaSessionsModule",
+    "operation": "playbackUrl",
+    "callee": "resolveUrl",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "'/media/leases/${encodeSegment(leaseToken)}/stream'"
     ],
     "named": {}
   },
@@ -79,7 +92,7 @@
   },
   {
     "file": "lib/src/realtime/realtime_socket.dart",
-    "line": 292,
+    "line": 305,
     "owner": "RealtimeSocket",
     "operation": "_buildUrl",
     "callee": "resolveUrl",

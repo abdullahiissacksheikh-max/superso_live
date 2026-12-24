@@ -1,5 +1,5 @@
 {
-  "package": "supersosdk@0.7.0",
+  "package": "supersosdk@0.8.0",
   "connection": {
     "urlExpression": "client.resolveUrl('/realtime').replace(/^http/, 'ws')",
     "query": {

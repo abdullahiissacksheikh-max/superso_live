@@ -13,7 +13,7 @@ media = read('media-contracts')
 storage = read('storage-events')
 notification = read('notification-events')
 result = {
-    'package': 'superso_flutter_sdk@0.7.0',
+    'package': 'superso_flutter_sdk@0.8.0',
     'counting': {
         'transports': 4, 'distinctUpgradePaths': 2,
         'generalServerFrames': len(realtime['serverFrames']),

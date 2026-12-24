@@ -1,0 +1,67 @@
+{
+  "updated_at": "2026-12-23T23:33:09+03:00",
+  "status": "passed",
+  "author": "ENG-048 master integration",
+  "independent_reviewer": "pending for this regeneration; the previous record keeps its own reviewer",
+  "scope": "External candidate npm and Flutter apps against loopback native application API, PostgreSQL, AES input/results, native leases/admission/accounting; physical worker outcomes/host/key/physicalquota qualification EXPLICITLY SIMULATED",
+  "evidence": ".run/functions/external-npm-native-1210415887/REPORT.json",
+  "report_path": ".run/functions/external-npm-native-1210415887/REPORT.json",
+  "package_artifacts": {
+    "artifact_sha256": "6c0e4f0840d20fc7fe3f3093ef5cf7143ea802ac1b6ecef497663a5449b03466",
+    "candidate_version": "0.8.0",
+    "flutter_artifact_sha256": "1a3a67ce0ce54f7252ebf039e5e13578756c4ccee5fbd6263c6966e3d487d7c7",
+    "flutter_scenarios": 8,
+    "npm_scenarios": 8,
+    "physical_worker": "SIMULATED: trusted fixture outcome only",
+    "published": false,
+    "scope": "native local API+PostgreSQL+AES custody+official candidate package",
+    "shared_staging_verified": false,
+    "flutter_source_manifest": "work/initiatives/SUPERSO-FUNCTIONS/DUAL_SDK_FLUTTER_SOURCE_MANIFEST_REALTIME_080.json",
+    "flutter_source_files": 70,
+    "regeneration_reason": "Flutter realtime credential redaction and disconnect fix; JS storage response types; 0.8.0 availability notices"
+  },
+  "checks": [
+    "sync completed",
+    "async accepted",
+    "idempotent replay",
+    "execution status",
+    "persisted JSON result",
+    "explicit cancellation",
+    "invalid API-key denial",
+    "cross-project denial"
+  ],
+  "native_authentication": "Actual shared APIKeyMiddleware+native resolver and trusted-server allowlisted test keys; application-user login/browser auth not covered",
+  "source_sha256": {
+    "backend/internal/modules/functions/custody/sdk_pipeline_test.go": "30b8c95919676cf92c1050b21acb26107833c239f684fb6876b84733d6f78716",
+    "backend/internal/modules/functions/custody/flutter_pipeline_fixture_test.go": "37ee7efee957d4fb117b883e6f5ca1f5da377c2306bdb835bf7dc3fec9dfa814",
+    "backend/internal/modules/functions/custody/input_test.go": "91bc7a8f5e60ad33c3266c93462a93044e3495b2debb01d0402e95592f34b72b",
+    "local/engineering-tools/functions-sdk-candidate.mjs": "f690cc2d76fbc28b62b4d87d815b8387dd993010fda4815d6c7e555f61e359c7",
+    "local/engineering-tools/functions-flutter-candidate.dart": "e97b06dda095c73fb180304aeea23d32671c2314a1384756a5a43fe7a563baa3",
+    "backend/internal/modules/extauth/middleware/apikey.go": "1ea6fdf0b4a306edced82dc372262666cf81ca5e20e1e4cf5cde31c040a37cfb"
+  },
+  "verification": {
+    "go_test_pass": 1,
+    "go_test_fail": 0,
+    "go_test_skip": 0,
+    "race_detector": false,
+    "external_apps": 2,
+    "scenarios_per_app": 8
+  },
+  "limits": [
+    "Local candidate source artifacts only; no registry/published verification",
+    "Flutter test VM +Node externalfixture, not Android/iOS/macOS/Web production builds or React browserapp",
+    "No real tenant code/microVM execution, sharedstage or production verification",
+    "Fresh combined backend and stage acceptance still open"
+  ],
+  "restriction": "Unknown prior terminal verification stays UNRESOLVED; no reproduction/bypass",
+  "previous_record": "DUAL_SDK_NATIVE_PIPELINE_MEMBERSHIP_080.json",
+  "lifecycle": [
+    "pending",
+    "in-progress",
+    "approval",
+    "passed",
+    "done"
+  ],
+  "local_acceptance": "Only the pinned SDK archive and external local consumer scope. No approval of physical outcomes or release.",
+  "recovery": "DUAL_SDK_RESTORE.py with paired 0.8.0 archives. Fresh source extract passed TestDualSDKRecovery. Modified archives refused before installation."
+}

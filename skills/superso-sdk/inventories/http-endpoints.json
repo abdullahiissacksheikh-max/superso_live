@@ -966,6 +966,198 @@
     "sdkOperation": "executeExists"
   },
   {
+    "file": "dist/src/functions/functions.js",
+    "line": 111,
+    "owner": "FunctionsModule",
+    "operation": "invoke",
+    "callee": "this.client.post",
+    "arguments": [
+      "path",
+      "{ input, mode: 'sync' }",
+      "mutationOptions(options)"
+    ],
+    "method": "POST",
+    "path": "/functions/${id(functionId)}/invoke",
+    "body": "{ input, mode: 'sync' }",
+    "options": "mutationOptions(options)",
+    "verification": "published runtime call site",
+    "pathExpression": "`/functions/${id(functionId)}/invoke`",
+    "module": "functions",
+    "sdkOperation": "FunctionsModule.invoke"
+  },
+  {
+    "file": "dist/src/functions/functions.js",
+    "line": 118,
+    "owner": "FunctionsModule",
+    "operation": "invokeAsync",
+    "callee": "this.client.post",
+    "arguments": [
+      "path",
+      "{ input, mode: 'async' }",
+      "mutationOptions(options)"
+    ],
+    "method": "POST",
+    "path": "/functions/${id(functionId)}/invoke",
+    "body": "{ input, mode: 'async' }",
+    "options": "mutationOptions(options)",
+    "verification": "published runtime call site",
+    "pathExpression": "`/functions/${id(functionId)}/invoke`",
+    "module": "functions",
+    "sdkOperation": "FunctionsModule.invokeAsync"
+  },
+  {
+    "file": "dist/src/functions/functions.js",
+    "line": 126,
+    "owner": "FunctionsModule",
+    "operation": "getExecution",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/functions/executions/${id(executionId)}`",
+      "options"
+    ],
+    "method": "GET",
+    "path": "/functions/executions/${id(executionId)}",
+    "options": "options",
+    "verification": "published runtime call site",
+    "pathExpression": "`/functions/executions/${id(executionId)}`",
+    "module": "functions",
+    "sdkOperation": "FunctionsModule.getExecution"
+  },
+  {
+    "file": "dist/src/functions/functions.js",
+    "line": 130,
+    "owner": "FunctionsModule",
+    "operation": "getResult",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/functions/executions/${id(executionId)}/result`",
+      "options"
+    ],
+    "method": "GET",
+    "path": "/functions/executions/${id(executionId)}/result",
+    "options": "options",
+    "verification": "published runtime call site",
+    "pathExpression": "`/functions/executions/${id(executionId)}/result`",
+    "module": "functions",
+    "sdkOperation": "FunctionsModule.getResult"
+  },
+  {
+    "file": "dist/src/functions/functions.js",
+    "line": 137,
+    "owner": "FunctionsModule",
+    "operation": "cancelExecution",
+    "callee": "this.client.post",
+    "arguments": [
+      "path",
+      "{ reason }",
+      "mutationOptions(options)"
+    ],
+    "method": "POST",
+    "path": "/functions/executions/${id(executionId)}/cancel",
+    "body": "{ reason }",
+    "options": "mutationOptions(options)",
+    "verification": "published runtime call site",
+    "pathExpression": "`/functions/executions/${id(executionId)}/cancel`",
+    "module": "functions",
+    "sdkOperation": "FunctionsModule.cancelExecution"
+  },
+  {
+    "file": "dist/src/media/ai.js",
+    "line": 20,
+    "owner": "MediaAIModule",
+    "operation": "request",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/ai-jobs`",
+      "{ purpose: body.purpose, provider: body.provider ?? 'internal' }",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/ai-jobs",
+    "body": "{ purpose: body.purpose, provider: body.provider ?? 'internal' }",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/ai-jobs`",
+    "module": "media",
+    "sdkOperation": "MediaAIModule.request"
+  },
+  {
+    "file": "dist/src/media/ai.js",
+    "line": 30,
+    "owner": "MediaAIModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/sessions/${sessionId}/ai-jobs${params}`",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/ai-jobs:params",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/ai-jobs${params}`",
+    "module": "media",
+    "sdkOperation": "MediaAIModule.list"
+  },
+  {
+    "file": "dist/src/media/ai.js",
+    "line": 39,
+    "owner": "MediaAIModule",
+    "operation": "get",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/sessions/${sessionId}/ai-jobs/${jobId}`",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/ai-jobs/${jobId}`",
+    "module": "media",
+    "sdkOperation": "MediaAIModule.get"
+  },
+  {
+    "file": "dist/src/media/ai.js",
+    "line": 49,
+    "owner": "MediaAIModule",
+    "operation": "process",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/ai-jobs/${jobId}/process`",
+      "{ transcript }",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId/process",
+    "body": "{ transcript }",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/ai-jobs/${jobId}/process`",
+    "module": "media",
+    "sdkOperation": "MediaAIModule.process"
+  },
+  {
+    "file": "dist/src/media/ai.js",
+    "line": 58,
+    "owner": "MediaAIModule",
+    "operation": "cancel",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/media/sessions/${sessionId}/ai-jobs/${jobId}`",
+      "undefined",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "DELETE",
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId",
+    "body": "undefined",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/ai-jobs/${jobId}`",
+    "module": "media",
+    "sdkOperation": "MediaAIModule.cancel"
+  },
+  {
     "file": "dist/src/media/analytics.js",
     "line": 10,
     "owner": "MediaAnalyticsModule",
@@ -1162,6 +1354,40 @@
     "pathExpression": "sessionPath(sessionId, `/breakout-rooms/participants/${seg(participantId)}/return`)",
     "module": "media",
     "sdkOperation": "BreakoutRoomsModule.returnToMain"
+  },
+  {
+    "file": "dist/src/media/e2ee.js",
+    "line": 23,
+    "owner": "E2EEModule",
+    "operation": "announceKey",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/e2ee/keys`",
+      "{ epoch: body.epoch, public_key: body.public_key, algorithm: body.algorithm ?? 'x25519' }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/e2ee/keys",
+    "body": "{ epoch: body.epoch, public_key: body.public_key, algorithm: body.algorithm ?? 'x25519' }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/e2ee/keys`",
+    "module": "media",
+    "sdkOperation": "E2EEModule.announceKey"
+  },
+  {
+    "file": "dist/src/media/e2ee.js",
+    "line": 32,
+    "owner": "E2EEModule",
+    "operation": "listKeys",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/sessions/${sessionId}/e2ee/keys`"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/e2ee/keys",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/e2ee/keys`",
+    "module": "media",
+    "sdkOperation": "E2EEModule.listKeys"
   },
   {
     "file": "dist/src/media/moderation.js",
@@ -2023,7 +2249,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2042,7 +2268,7 @@
     "sdkOperation": "PermissionsModule.requestStage",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 45,
+      "line": 51,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2054,7 +2280,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2073,7 +2299,7 @@
     "sdkOperation": "PermissionsModule.cancelStageRequest",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 49,
+      "line": 55,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2085,7 +2311,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2104,7 +2330,7 @@
     "sdkOperation": "PermissionsModule.acceptStageInvite",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 53,
+      "line": 59,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2116,7 +2342,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2135,7 +2361,7 @@
     "sdkOperation": "PermissionsModule.declineStageInvite",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 57,
+      "line": 63,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2147,7 +2373,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2166,7 +2392,7 @@
     "sdkOperation": "PermissionsModule.requestCamera",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 61,
+      "line": 67,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2178,7 +2404,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2197,7 +2423,7 @@
     "sdkOperation": "PermissionsModule.requestMicrophone",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 65,
+      "line": 71,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2209,7 +2435,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2228,7 +2454,7 @@
     "sdkOperation": "PermissionsModule.requestScreen",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 69,
+      "line": 75,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2240,7 +2466,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2259,7 +2485,7 @@
     "sdkOperation": "PermissionsModule.cancelRequest",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 74,
+      "line": 80,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2271,7 +2497,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 37,
+    "line": 43,
     "owner": "PermissionsModule",
     "operation": "self",
     "callee": "this.client.post",
@@ -2290,7 +2516,7 @@
     "sdkOperation": "PermissionsModule.stopScreenShare",
     "dispatch": {
       "file": "dist/src/media/permissions.js",
-      "line": 78,
+      "line": 84,
       "arguments": [
         "sessionId",
         "participantId",
@@ -2302,7 +2528,131 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 83,
+    "line": 43,
+    "owner": "PermissionsModule",
+    "operation": "self",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body",
+      "{\n                headers,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/participants/:participantId/accept-succession",
+    "body": "body",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "module": "media",
+    "sdkOperation": "PermissionsModule.acceptSuccession",
+    "dispatch": {
+      "file": "dist/src/media/permissions.js",
+      "line": 91,
+      "arguments": [
+        "sessionId",
+        "participantId",
+        "'accept-succession'",
+        "undefined",
+        "options"
+      ]
+    }
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 43,
+    "owner": "PermissionsModule",
+    "operation": "self",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body",
+      "{\n                headers,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/participants/:participantId/decline-succession",
+    "body": "body",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "module": "media",
+    "sdkOperation": "PermissionsModule.declineSuccession",
+    "dispatch": {
+      "file": "dist/src/media/permissions.js",
+      "line": 98,
+      "arguments": [
+        "sessionId",
+        "participantId",
+        "'decline-succession'",
+        "undefined",
+        "options"
+      ]
+    }
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 43,
+    "owner": "PermissionsModule",
+    "operation": "self",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body",
+      "{\n                headers,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/participants/:participantId/accept-call",
+    "body": "body",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "module": "media",
+    "sdkOperation": "PermissionsModule.acceptCall",
+    "dispatch": {
+      "file": "dist/src/media/permissions.js",
+      "line": 106,
+      "arguments": [
+        "sessionId",
+        "participantId",
+        "'accept-call'",
+        "undefined",
+        "options"
+      ]
+    }
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 43,
+    "owner": "PermissionsModule",
+    "operation": "self",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+      "body",
+      "{\n                headers,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/participants/:participantId/decline-call",
+    "body": "body",
+    "options": "{\n                headers,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionParticipantPath(sessionId, participantId, `/${action}`)",
+    "module": "media",
+    "sdkOperation": "PermissionsModule.declineCall",
+    "dispatch": {
+      "file": "dist/src/media/permissions.js",
+      "line": 113,
+      "arguments": [
+        "sessionId",
+        "participantId",
+        "'decline-call'",
+        "undefined",
+        "options"
+      ]
+    }
+  },
+  {
+    "file": "dist/src/media/permissions.js",
+    "line": 118,
     "owner": "PermissionsModule",
     "operation": "listRequests",
     "callee": "this.client.get",
@@ -2318,7 +2668,7 @@
   },
   {
     "file": "dist/src/media/permissions.js",
-    "line": 90,
+    "line": 125,
     "owner": "PermissionsModule",
     "operation": "audit",
     "callee": "this.client.get",
@@ -2333,6 +2683,84 @@
     "pathExpression": "sessionPath(sessionId, '/permission-audit')",
     "module": "media",
     "sdkOperation": "PermissionsModule.audit"
+  },
+  {
+    "file": "dist/src/media/rtmp.js",
+    "line": 19,
+    "owner": "RtmpModule",
+    "operation": "create",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/rtmp-sources`",
+      "body",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/rtmp-sources",
+    "body": "body",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/rtmp-sources`",
+    "module": "media",
+    "sdkOperation": "RtmpModule.create"
+  },
+  {
+    "file": "dist/src/media/rtmp.js",
+    "line": 28,
+    "owner": "RtmpModule",
+    "operation": "list",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/sessions/${sessionId}/rtmp-sources`",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/rtmp-sources",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/rtmp-sources`",
+    "module": "media",
+    "sdkOperation": "RtmpModule.list"
+  },
+  {
+    "file": "dist/src/media/rtmp.js",
+    "line": 37,
+    "owner": "RtmpModule",
+    "operation": "regenerateKey",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/rtmp-sources/${sourceId}/regenerate-key`",
+      "{}",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key",
+    "body": "{}",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/rtmp-sources/${sourceId}/regenerate-key`",
+    "module": "media",
+    "sdkOperation": "RtmpModule.regenerateKey"
+  },
+  {
+    "file": "dist/src/media/rtmp.js",
+    "line": 46,
+    "owner": "RtmpModule",
+    "operation": "delete",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/media/sessions/${sessionId}/rtmp-sources/${sourceId}`",
+      "undefined",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "DELETE",
+    "path": "/media/sessions/:sessionId/rtmp-sources/:sourceId",
+    "body": "undefined",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/rtmp-sources/${sourceId}`",
+    "module": "media",
+    "sdkOperation": "RtmpModule.delete"
   },
   {
     "file": "dist/src/media/sessions.js",
@@ -2622,6 +3050,316 @@
     "sdkOperation": "SessionsModule.tracks"
   },
   {
+    "file": "dist/src/media/sessions.js",
+    "line": 158,
+    "owner": "SessionsModule",
+    "operation": "getPlacement",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/placement')"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/placement",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/placement')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.getPlacement"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 166,
+    "owner": "SessionsModule",
+    "operation": "setConsent",
+    "callee": "this.client.put",
+    "arguments": [
+      "sessionPath(sessionId, '/consent')",
+      "body",
+      "{ headers: this.tokens.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "PUT",
+    "path": "/media/sessions/:sessionId/consent",
+    "body": "body",
+    "options": "{ headers: this.tokens.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/consent')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.setConsent"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 173,
+    "owner": "SessionsModule",
+    "operation": "getConsent",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/consent')",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: participantId ? { participant_id: participantId } : undefined,\n            }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/consent",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: participantId ? { participant_id: participantId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/consent')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.getConsent"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 184,
+    "owner": "SessionsModule",
+    "operation": "createJob",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/jobs')",
+      "body"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/jobs",
+    "body": "body",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/jobs')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.createJob"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 191,
+    "owner": "SessionsModule",
+    "operation": "listJobs",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/jobs')",
+      "{\n                query: state ? { state } : undefined,\n            }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/jobs",
+    "options": "{\n                query: state ? { state } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/jobs')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.listJobs"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 200,
+    "owner": "SessionsModule",
+    "operation": "getJob",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, `/jobs/${jobId}`)"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/jobs/:jobId",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, `/jobs/${jobId}`)",
+    "module": "media",
+    "sdkOperation": "SessionsModule.getJob"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 207,
+    "owner": "SessionsModule",
+    "operation": "cancelJob",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, `/jobs/${jobId}/cancel`)",
+      "{}"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/jobs/:jobId/cancel",
+    "body": "{}",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, `/jobs/${jobId}/cancel`)",
+    "module": "media",
+    "sdkOperation": "SessionsModule.cancelJob"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 214,
+    "owner": "SessionsModule",
+    "operation": "deleteJob",
+    "callee": "this.client.delete",
+    "arguments": [
+      "sessionPath(sessionId, `/jobs/${jobId}`)"
+    ],
+    "method": "DELETE",
+    "path": "/media/sessions/:sessionId/jobs/:jobId",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, `/jobs/${jobId}`)",
+    "module": "media",
+    "sdkOperation": "SessionsModule.deleteJob"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 225,
+    "owner": "SessionsModule",
+    "operation": "startRecording",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/recording/start')",
+      "{}",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/recording/start",
+    "body": "{}",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/recording/start')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.startRecording"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 233,
+    "owner": "SessionsModule",
+    "operation": "pauseRecording",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/recording/pause')",
+      "{}",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/recording/pause",
+    "body": "{}",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/recording/pause')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.pauseRecording"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 241,
+    "owner": "SessionsModule",
+    "operation": "resumeRecording",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/recording/resume')",
+      "{}",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/recording/resume",
+    "body": "{}",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/recording/resume')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.resumeRecording"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 255,
+    "owner": "SessionsModule",
+    "operation": "stopRecording",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/recording/stop')",
+      "{}",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/recording/stop",
+    "body": "{}",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/recording/stop')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.stopRecording"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 265,
+    "owner": "SessionsModule",
+    "operation": "recordingStatus",
+    "callee": "this.client.get",
+    "arguments": [
+      "sessionPath(sessionId, '/recording')",
+      "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/recording",
+    "options": "{\n                headers: this.tokens.headers(this.tokens.validToken(sessionId)),\n                query: breakoutRoomId ? { breakout_room_id: breakoutRoomId } : undefined,\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/recording')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.recordingStatus"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 283,
+    "owner": "SessionsModule",
+    "operation": "issueViewerLease",
+    "callee": "this.client.post",
+    "arguments": [
+      "sessionPath(sessionId, '/leases')",
+      "body",
+      "{\n                headers: this.tokens.headers(token),\n            }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/leases",
+    "body": "body",
+    "options": "{\n                headers: this.tokens.headers(token),\n            }",
+    "verification": "published runtime call site",
+    "pathExpression": "sessionPath(sessionId, '/leases')",
+    "module": "media",
+    "sdkOperation": "SessionsModule.issueViewerLease"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 292,
+    "owner": "SessionsModule",
+    "operation": "renewViewerLease",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/leases/${leaseToken}/renew`",
+      "{}"
+    ],
+    "method": "POST",
+    "path": "/media/leases/:leaseToken/renew",
+    "body": "{}",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/leases/${leaseToken}/renew`",
+    "module": "media",
+    "sdkOperation": "SessionsModule.renewViewerLease"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 299,
+    "owner": "SessionsModule",
+    "operation": "revokeViewerLease",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/leases/${leaseToken}/revoke`",
+      "{}"
+    ],
+    "method": "POST",
+    "path": "/media/leases/:leaseToken/revoke",
+    "body": "{}",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/leases/${leaseToken}/revoke`",
+    "module": "media",
+    "sdkOperation": "SessionsModule.revokeViewerLease"
+  },
+  {
+    "file": "dist/src/media/sessions.js",
+    "line": 325,
+    "owner": "SessionsModule",
+    "operation": "streamDelivery",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/leases/${leaseToken}/stream`"
+    ],
+    "method": "GET",
+    "path": "/media/leases/:leaseToken/stream",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/leases/${leaseToken}/stream`",
+    "module": "media",
+    "sdkOperation": "SessionsModule.streamDelivery"
+  },
+  {
     "file": "dist/src/media/settings.js",
     "line": 10,
     "owner": "SettingsModule",
@@ -2654,6 +3392,96 @@
     "pathExpression": "'/media/settings'",
     "module": "media",
     "sdkOperation": "SettingsModule.update"
+  },
+  {
+    "file": "dist/src/media/settings.js",
+    "line": 38,
+    "owner": "SettingsModule",
+    "operation": "getCapabilities",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/capabilities'"
+    ],
+    "method": "GET",
+    "path": "/media/capabilities",
+    "verification": "published runtime call site",
+    "pathExpression": "'/media/capabilities'",
+    "module": "media",
+    "sdkOperation": "SettingsModule.getCapabilities"
+  },
+  {
+    "file": "dist/src/media/settings.js",
+    "line": 51,
+    "owner": "SettingsModule",
+    "operation": "listRegions",
+    "callee": "this.client.get",
+    "arguments": [
+      "'/media/regions'"
+    ],
+    "method": "GET",
+    "path": "/media/regions",
+    "verification": "published runtime call site",
+    "pathExpression": "'/media/regions'",
+    "module": "media",
+    "sdkOperation": "SettingsModule.listRegions"
+  },
+  {
+    "file": "dist/src/media/sip.js",
+    "line": 20,
+    "owner": "SipModule",
+    "operation": "dial",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/media/sessions/${sessionId}/sip/dial`",
+      "{ phone_number: body.phone_number, display_name: body.display_name, provider: body.provider ?? 'internal' }",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "POST",
+    "path": "/media/sessions/:sessionId/sip/dial",
+    "body": "{ phone_number: body.phone_number, display_name: body.display_name, provider: body.provider ?? 'internal' }",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/sip/dial`",
+    "module": "media",
+    "sdkOperation": "SipModule.dial"
+  },
+  {
+    "file": "dist/src/media/sip.js",
+    "line": 29,
+    "owner": "SipModule",
+    "operation": "listLegs",
+    "callee": "this.client.get",
+    "arguments": [
+      "`/media/sessions/${sessionId}/sip/legs`",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "GET",
+    "path": "/media/sessions/:sessionId/sip/legs",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/sip/legs`",
+    "module": "media",
+    "sdkOperation": "SipModule.listLegs"
+  },
+  {
+    "file": "dist/src/media/sip.js",
+    "line": 38,
+    "owner": "SipModule",
+    "operation": "hangup",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/media/sessions/${sessionId}/sip/legs/${legId}`",
+      "undefined",
+      "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }"
+    ],
+    "method": "DELETE",
+    "path": "/media/sessions/:sessionId/sip/legs/:legId",
+    "body": "undefined",
+    "options": "{ headers: this.tokens?.headers(this.tokens.validToken(sessionId)) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/media/sessions/${sessionId}/sip/legs/${legId}`",
+    "module": "media",
+    "sdkOperation": "SipModule.hangup"
   },
   {
     "file": "dist/src/media/speaker-queue.js",
@@ -5053,7 +5881,7 @@
   },
   {
     "file": "dist/src/storage/chunked.js",
-    "line": 25,
+    "line": 13,
     "owner": "ChunkedUploadModule",
     "operation": "create",
     "callee": "this.client.post",
@@ -5071,7 +5899,7 @@
   },
   {
     "file": "dist/src/storage/chunked.js",
-    "line": 29,
+    "line": 17,
     "owner": "ChunkedUploadModule",
     "operation": "status",
     "callee": "this.client.get",
@@ -5084,6 +5912,56 @@
     "pathExpression": "`/storage/uploads/${encodeSegment(uploadId)}`",
     "module": "storage",
     "sdkOperation": "ChunkedUploadModule.status"
+  },
+  {
+    "file": "dist/src/storage/chunked.js",
+    "line": 27,
+    "owner": "ChunkedUploadModule",
+    "operation": "putPart",
+    "callee": "this.client.put",
+    "arguments": [
+      "`/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(String(index))}`",
+      "{ data: btoa(data) }"
+    ],
+    "method": "PUT",
+    "path": "/storage/uploads/:uploadId/parts/${encodeSegment(String(index))}",
+    "body": "{ data: btoa(data) }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(String(index))}`",
+    "module": "storage",
+    "sdkOperation": "ChunkedUploadModule.putPart"
+  },
+  {
+    "file": "dist/src/storage/chunked.js",
+    "line": 30,
+    "owner": "ChunkedUploadModule",
+    "operation": "complete",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/storage/uploads/${encodeSegment(uploadId)}/complete`"
+    ],
+    "method": "POST",
+    "path": "/storage/uploads/:uploadId/complete",
+    "verification": "published runtime call site",
+    "pathExpression": "`/storage/uploads/${encodeSegment(uploadId)}/complete`",
+    "module": "storage",
+    "sdkOperation": "ChunkedUploadModule.complete"
+  },
+  {
+    "file": "dist/src/storage/chunked.js",
+    "line": 33,
+    "owner": "ChunkedUploadModule",
+    "operation": "abort",
+    "callee": "this.client.delete",
+    "arguments": [
+      "`/storage/uploads/${encodeSegment(uploadId)}`"
+    ],
+    "method": "DELETE",
+    "path": "/storage/uploads/:uploadId",
+    "verification": "published runtime call site",
+    "pathExpression": "`/storage/uploads/${encodeSegment(uploadId)}`",
+    "module": "storage",
+    "sdkOperation": "ChunkedUploadModule.abort"
   },
   {
     "file": "dist/src/storage/file.js",
@@ -5134,6 +6012,24 @@
     "pathExpression": "`/storage/files/${encodeSegment(fileId)}`",
     "module": "storage",
     "sdkOperation": "FileModule.delete"
+  },
+  {
+    "file": "dist/src/storage/file.js",
+    "line": 60,
+    "owner": "FileModule",
+    "operation": "createToken",
+    "callee": "this.client.post",
+    "arguments": [
+      "`/storage/files/${encodeSegment(fileId)}/tokens`",
+      "body"
+    ],
+    "method": "POST",
+    "path": "/storage/files/:fileId/tokens",
+    "body": "{ expires_in: options?.expiresIn ?? 3600 }",
+    "verification": "published runtime call site",
+    "pathExpression": "`/storage/files/${encodeSegment(fileId)}/tokens`",
+    "module": "storage",
+    "sdkOperation": "FileModule.createToken"
   },
   {
     "file": "dist/src/storage/upload.js",

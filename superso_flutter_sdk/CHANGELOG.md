@@ -1,12 +1,39 @@
 # Changelog
 
-## 0.8.0 (unpublished candidate)
+## 0.8.0 (unpublished release candidate)
 
-### Core storage
+> **Availability on superso.live for 0.8.0:** Auth, Database and Realtime were exercised against `https://api.superso.live` with a pre-release candidate; final acceptance on this release candidate is recorded in the release manifest. Notifications, Payments and AI keep their 0.7.0 behaviour. The 0.8.0 Storage additions need a storage provider configured for the project. The management entrypoint is for trusted developer tooling only, never for applications, and its end-to-end use against superso.live is not yet verified. **Functions are NOT available on superso.live**: the methods are included, but calls fail until a later platform release. **Media is NOT available on superso.live** (calls, SFU rooms, recording, RTMP/SIP ingest, live HLS, Media AI jobs, encrypted media): it is a separate future milestone. Some Media control routes respond with authentication, but transport, recording and processing do not work. Do not build production features on Functions or Media yet. This notice describes superso.live only; it makes no claim that Functions or Media work on self-hosted deployments.
+
+### Core changes
+
+#### Security
+
+- Realtime connection errors and debug logs no longer contain the API key or
+  user token. A failed connect now throws `SupersoError` with code
+  `REALTIME_CONNECT_FAILED`, and `disconnect()` returns after one.
+
+#### Storage (needs a storage provider configured for the project)
 
 - Add storage.uploads.putPart, complete and abort. Resume via status using the server-selected chunk size. Optional path, tags and metadata accompany creation. Requires the matching resumable Storage API.
+- Fix upload `tags`: they were sent as JSON and stored with brackets and quotes.
+- Add `storage.files.createToken` (`POST /v1/storage/files/:fileId/tokens`): a time-limited download link for a private file, with optional download limit and IP allow-list. Needs the `storage.manage` policy, which trusted server keys pass by default. Additive; needs a Core that serves `GET /v1/storage/files/download`.
 
-### Media
+### Trusted developer tooling (new, not for applications)
+
+- Add the `package:superso_flutter_sdk/superso_management.dart` library (`SupersoManagement`) for trusted Dart developer tooling: collections, rules, indexes, policies, enforcement, would-deny evidence, configuration, operations, audit and authorization. It is not exported by the application library, and the web transport rejects. It needs authorized, short-lived, project-bound management credentials from a caller-supplied `ManagementCredentialProvider`; application keys, user tokens and trusted runtime keys are not management authorization. End-to-end use against superso.live is not yet verified for this release.
+
+### Included but NOT available on superso.live
+
+Do not use these in production applications against superso.live.
+
+#### Functions
+
+- Add the five application runtime methods `functions.invoke`, `invokeAsync`, `getExecution`, `getResult` and `cancelExecution`, using the existing shared transport. No management, secret or worker API is exported.
+- Preserve accepted versus completed outcomes and successful null output versus terminal execution failures. Require caller-supplied UUID idempotency keys for mutations; do not retry these POST requests automatically.
+- Validate UUID paths and bounded, finite JSON input. Client cancellation is separate from explicit server execution cancellation.
+- Not available on superso.live: calls fail until a later platform release. Development and Staging acceptance are in progress, and this release makes no Functions availability claim.
+
+#### Media
 
 - Added optional membership proofs to announced keys and a verifyMediaMembership helper. Use a separately pinned Ed25519 issuer and refresh listings before the 30-second proof expires.
 
@@ -36,19 +63,10 @@
 - Use recordingDetails for paused and partial capture flags. recordingStatus
   keeps returning the original boolean. getConsent accepts participantId.
   Connect protect and unprotect to the native encoded-frame adapter.
-
-### Functions
-
 - Media: reading AI jobs and results needs a session host or trusted server key; job `source_ref` is hidden from other readers.
 - Media: add server-side recording (`startRecording`, `stopRecording`, `recordingStatus`, events `recording.started`/`recording.stopped`). Needs a Core with FFmpeg and readable recording storage.
 - Media: add AI job processing (`ai.process` / `processAIJob`) and `playbackUrl(leaseToken)` for recordings. A recording lease now sends the stored participant token.
 - **Behaviour change in Core:** creating or cancelling processing jobs needs a session host or a trusted server key; listing SIP legs needs a host or trusted server key; a participant may record only their own consent.
-- Fix upload `tags`: they were sent as JSON and stored with brackets and quotes.
-- Add `storage.files.createToken` (`POST /v1/storage/files/:fileId/tokens`): a time-limited download link for a private file, with optional download limit and IP allow-list. Needs the `storage.manage` policy, which trusted server keys pass by default. Additive; needs a Core that serves `GET /v1/storage/files/download`.
-- Add the five application runtime methods `functions.invoke`, `invokeAsync`, `getExecution`, `getResult` and `cancelExecution`, using the existing shared transport. No management, secret or worker API is exported.
-- Preserve accepted versus completed outcomes and successful null output versus terminal execution failures. Require caller-supplied UUID idempotency keys for mutations; do not retry these POST requests automatically.
-- Validate UUID paths and bounded, finite JSON input. Client cancellation is separate from explicit server execution cancellation.
-- Keep package versions unchanged pending the coordinated platform release. These methods are local candidate code; live Development, Staging and published-package acceptance remain pending.
 
 ## 0.7.0
 

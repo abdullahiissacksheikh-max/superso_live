@@ -74,7 +74,8 @@ Superso _fixture(List<_Call> calls) {
         'path': 'attachments',
         'visibility': 'private',
         'metadata': '{"category":"document"}',
-        'tags': '["project","attachment"]',
+        // 0.8.0 fix: tags are comma-joined (0.7.0 sent a JSON array string).
+        'tags': 'project,attachment',
       }.entries) {
         expect(body, contains('name="${part.key}"\r\n\r\n${part.value}'));
       }

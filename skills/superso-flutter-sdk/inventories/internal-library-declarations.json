@@ -222,6 +222,261 @@
     ]
   },
   {
+    "name": "requireTrustedPlatform",
+    "kind": "function",
+    "file": "lib/src/management/platform_io.dart",
+    "line": 8,
+    "signature": "void requireTrustedPlatform()",
+    "returnType": "void",
+    "parameters": []
+  },
+  {
+    "name": "sendManagement",
+    "kind": "function",
+    "file": "lib/src/management/platform_io.dart",
+    "line": 11,
+    "signature": "Future<ManagementHttpResponse> sendManagement(\n    ManagementHttpRequest input)",
+    "returnType": "Future<ManagementHttpResponse>",
+    "parameters": [
+      {
+        "name": "input",
+        "signature": "ManagementHttpRequest input",
+        "type": "ManagementHttpRequest",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "requireTrustedPlatform",
+    "kind": "function",
+    "file": "lib/src/management/platform_stub.dart",
+    "line": 5,
+    "signature": "void requireTrustedPlatform()",
+    "returnType": "void",
+    "parameters": []
+  },
+  {
+    "name": "sendManagement",
+    "kind": "function",
+    "file": "lib/src/management/platform_stub.dart",
+    "line": 9,
+    "signature": "Future<ManagementHttpResponse> sendManagement(\n        ManagementHttpRequest request)",
+    "returnType": "Future<ManagementHttpResponse>",
+    "parameters": [
+      {
+        "name": "request",
+        "signature": "ManagementHttpRequest request",
+        "type": "ManagementHttpRequest",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "managementUuid",
+    "kind": "function",
+    "file": "lib/src/management/transport.dart",
+    "line": 8,
+    "signature": "String managementUuid(String value)",
+    "returnType": "String",
+    "parameters": [
+      {
+        "name": "value",
+        "signature": "String value",
+        "type": "String",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "managementId",
+    "kind": "function",
+    "file": "lib/src/management/transport.dart",
+    "line": 18,
+    "signature": "String managementId(String value)",
+    "returnType": "String",
+    "parameters": [
+      {
+        "name": "value",
+        "signature": "String value",
+        "type": "String",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "managementScope",
+    "kind": "function",
+    "file": "lib/src/management/transport.dart",
+    "line": 21,
+    "signature": "String managementScope(String value)",
+    "returnType": "String",
+    "parameters": [
+      {
+        "name": "value",
+        "signature": "String value",
+        "type": "String",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "ManagementTransport",
+    "kind": "class",
+    "file": "lib/src/management/transport.dart",
+    "line": 75,
+    "signature": "class ManagementTransport",
+    "members": [
+      {
+        "name": "ManagementTransport",
+        "kind": "constructor",
+        "file": "lib/src/management/transport.dart",
+        "line": 77,
+        "signature": "ManagementTransport(\n      {required String baseUrl,\n      required this.projectId,\n      required ManagementCredentialProvider credentialProvider,\n      Duration timeout = const Duration(seconds: 30),\n      ManagementSender? sender})",
+        "owner": "ManagementTransport",
+        "parameters": [
+          {
+            "name": "baseUrl",
+            "signature": "required String baseUrl",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "projectId",
+            "signature": "required this.projectId",
+            "type": "String",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "credentialProvider",
+            "signature": "required ManagementCredentialProvider credentialProvider",
+            "type": "ManagementCredentialProvider",
+            "named": true,
+            "required": true
+          },
+          {
+            "name": "timeout",
+            "signature": "Duration timeout = const Duration(seconds: 30)",
+            "type": "Duration",
+            "named": true,
+            "required": false,
+            "default": "const Duration(seconds: 30)"
+          },
+          {
+            "name": "sender",
+            "signature": "ManagementSender? sender",
+            "type": "ManagementSender?",
+            "named": true,
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": "projectId",
+        "kind": "field",
+        "file": "lib/src/management/transport.dart",
+        "line": 106,
+        "signature": "final String projectId",
+        "owner": "ManagementTransport",
+        "static": false,
+        "type": "String"
+      },
+      {
+        "name": "request",
+        "kind": "method",
+        "file": "lib/src/management/transport.dart",
+        "line": 113,
+        "signature": "Future<ManagementResult<T>> request<T>(\n      String method, String path, T Function(Object?) decode,\n      {Object? body,\n      ManagementJson? query,\n      ManagementReadOptions? options,\n      bool auth = true,\n      bool global = false})",
+        "owner": "ManagementTransport",
+        "static": false,
+        "returnType": "Future<ManagementResult<T>>",
+        "parameters": [
+          {
+            "name": "method",
+            "signature": "String method",
+            "type": "String",
+            "named": false,
+            "required": true
+          },
+          {
+            "name": "path",
+            "signature": "String path",
+            "type": "String",
+            "named": false,
+            "required": true
+          },
+          {
+            "name": "decode",
+            "signature": "T Function(Object?) decode",
+            "type": "T Function(Object?)",
+            "named": false,
+            "required": true
+          },
+          {
+            "name": "body",
+            "signature": "Object? body",
+            "type": "Object?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "query",
+            "signature": "ManagementJson? query",
+            "type": "ManagementJson?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "options",
+            "signature": "ManagementReadOptions? options",
+            "type": "ManagementReadOptions?",
+            "named": true,
+            "required": false
+          },
+          {
+            "name": "auth",
+            "signature": "bool auth = true",
+            "type": "bool",
+            "named": true,
+            "required": false,
+            "default": "true"
+          },
+          {
+            "name": "global",
+            "signature": "bool global = false",
+            "type": "bool",
+            "named": true,
+            "required": false,
+            "default": "false"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "managementObject",
+    "kind": "function",
+    "file": "lib/src/management/transport.dart",
+    "line": 272,
+    "signature": "ManagementJson managementObject(Object? value)",
+    "returnType": "ManagementJson",
+    "parameters": [
+      {
+        "name": "value",
+        "signature": "Object? value",
+        "type": "Object?",
+        "named": false,
+        "required": true
+      }
+    ]
+  },
+  {
     "name": "parseMediaType",
     "kind": "function",
     "file": "lib/src/utils/mime.dart",

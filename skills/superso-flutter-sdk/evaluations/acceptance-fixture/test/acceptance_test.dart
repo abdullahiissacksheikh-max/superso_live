@@ -149,7 +149,8 @@ void main() {
       final boundary = contentType.split('boundary=').last;
       final parts = request.body.split('--$boundary');
       expect(parts, contains(contains('name="bucket_id"\r\n\r\nbucket-1\r\n')));
-      expect(parts, contains(contains('name="tags"\r\n\r\n["notes"]\r\n')));
+      // 0.8.0 fix: tags are comma-joined, not a JSON array string.
+      expect(parts, contains(contains('name="tags"\r\n\r\nnotes\r\n')));
       final file = parts.singleWhere((part) => part.contains('filename='));
       expect(file, contains('name="file"; filename="note.txt"'));
       expect(file.toLowerCase(), contains('content-type: text/plain'));

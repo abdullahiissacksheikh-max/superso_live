@@ -4,15 +4,19 @@
 
 | Operation | Method and relative path | Response data type | Source |
 |---|---|---|---|
-| `BucketModule.create` | `POST /storage/buckets` | `StorageBucket` | `lib/src/storage/storage_module.dart:203` |
-| `BucketModule.list` | `GET /storage/buckets` | `List<StorageBucket>` | `lib/src/storage/storage_module.dart:215` |
-| `BucketModule.get` | `GET /storage/buckets/:bucketId` | `StorageBucket` | `lib/src/storage/storage_module.dart:229` |
-| `BucketModule.update` | `PATCH /storage/buckets/:bucketId` | `StorageBucket` | `lib/src/storage/storage_module.dart:243` |
-| `BucketModule.delete` | `DELETE /storage/buckets/:bucketId` | `StorageActionResult` | `lib/src/storage/storage_module.dart:255` |
-| `FileModule.upload` | `POST /storage/files/upload` | `StorageFile` | `lib/src/storage/storage_module.dart:331` |
-| `FileModule.list` | `GET /storage/buckets/:bucketId/files` | `ListFilesResult` | `lib/src/storage/storage_module.dart:349` |
-| `FileModule.get` | `GET /storage/files/:fileId` | `StorageFile` | `lib/src/storage/storage_module.dart:365` |
-| `FileModule.delete` | `DELETE /storage/files/:fileId` | `StorageActionResult` | `lib/src/storage/storage_module.dart:379` |
-| `FileModule.download` | `GET Uri.parse(file.cdnUrl)` | `Uint8List` | `lib/src/storage/storage_module.dart:398` |
-| `ChunkedUploadModule.create` | `POST /storage/uploads` | `UploadSession` | `lib/src/storage/storage_module.dart:450` |
-| `ChunkedUploadModule.status` | `GET /storage/uploads/:uploadId` | `UploadSession` | `lib/src/storage/storage_module.dart:469` |
+| `BucketModule.create` | `POST /storage/buckets` | `StorageBucket` | `lib/src/storage/storage_module.dart:204` |
+| `BucketModule.list` | `GET /storage/buckets` | `List<StorageBucket>` | `lib/src/storage/storage_module.dart:216` |
+| `BucketModule.get` | `GET /storage/buckets/:bucketId` | `StorageBucket` | `lib/src/storage/storage_module.dart:230` |
+| `BucketModule.update` | `PATCH /storage/buckets/:bucketId` | `StorageBucket` | `lib/src/storage/storage_module.dart:244` |
+| `BucketModule.delete` | `DELETE /storage/buckets/:bucketId` | `StorageActionResult` | `lib/src/storage/storage_module.dart:256` |
+| `FileModule.upload` | `POST /storage/files/upload` | `StorageFile` | `lib/src/storage/storage_module.dart:332` |
+| `FileModule.list` | `GET /storage/buckets/:bucketId/files` | `ListFilesResult` | `lib/src/storage/storage_module.dart:350` |
+| `FileModule.get` | `GET /storage/files/:fileId` | `StorageFile` | `lib/src/storage/storage_module.dart:366` |
+| `FileModule.delete` | `DELETE /storage/files/:fileId` | `StorageActionResult` | `lib/src/storage/storage_module.dart:380` |
+| `FileModule.download` | `GET Uri.parse(file.cdnUrl)` | `Uint8List` | `lib/src/storage/storage_module.dart:399` |
+| `FileModule.createToken` | `POST /storage/files/:fileId/tokens` | `StorageSignedToken` | `lib/src/storage/storage_module.dart:434` |
+| `ChunkedUploadModule.create` | `POST /storage/uploads` | `UploadSession` | `lib/src/storage/storage_module.dart:474` |
+| `ChunkedUploadModule.status` | `GET /storage/uploads/:uploadId` | `UploadSession` | `lib/src/storage/storage_module.dart:496` |
+| `ChunkedUploadModule.putPart` | `PUT /storage/uploads/:uploadId/parts/:index` | `UploadSession` | `lib/src/storage/storage_module.dart:511` |
+| `ChunkedUploadModule.complete` | `POST /storage/uploads/:uploadId/complete` | `UploadSession` | `lib/src/storage/storage_module.dart:523` |
+| `ChunkedUploadModule.abort` | `DELETE /storage/uploads/:uploadId` | `UploadSession` | `lib/src/storage/storage_module.dart:533` |

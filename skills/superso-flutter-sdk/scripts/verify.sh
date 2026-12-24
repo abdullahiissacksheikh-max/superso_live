@@ -9,7 +9,7 @@ fi
 mkdir -- "$1"
 scratch="$(cd "$1" && pwd)"
 cd "$scratch"
-python3 "$skill/scripts/acquire.py" 0.7.0 source
+python3 "$skill/scripts/acquire.py" 0.8.0 source
 python3 - "$skill" <<'COPY'
 import shutil
 import sys
@@ -36,6 +36,7 @@ dart run bin/extract.dart "$scratch/source/package" ../../inventories
 cd ../..
 python3 scripts/render.py
 python3 scripts/aggregate-events.py
+python3 scripts/render-media-events.py
 python3 scripts/report-coverage.py
 python3 scripts/bridge.py
 diff -q "$skill/evaluations/coverage-report.md" evaluations/coverage-report.md
@@ -54,6 +55,8 @@ dart format --output=none --set-exit-if-changed lib test
 flutter analyze --no-pub
 flutter test --no-pub --reporter expanded
 cp -R "$scratch/source/package/test" published_tests
+# 0.8.0 publisher tests read fixtures relative to the working directory (test/fixtures/...).
+if [[ -d published_tests/fixtures ]]; then mkdir -p test/fixtures && cp -R published_tests/fixtures/. test/fixtures/; fi
 flutter test --no-pub --reporter expanded published_tests
 cd "$scratch/skill/evaluations/acceptance-fixture"
 flutter pub get --enforce-lockfile

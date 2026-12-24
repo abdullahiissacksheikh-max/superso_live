@@ -2,7 +2,7 @@
 
 ## ConnectionError.ConnectionError
 
-Published `lib/src/realtime/realtime_errors.dart:33`; [ConnectionError.ConnectionError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:31`; [ConnectionError.ConnectionError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 ConnectionError(message, errorCode, details);
@@ -154,7 +154,7 @@ receiver.fromWire(value);
 
 ## ProtocolError.ProtocolError
 
-Published `lib/src/realtime/realtime_errors.dart:64`; [ProtocolError.ProtocolError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:62`; [ProtocolError.ProtocolError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 ProtocolError(message, errorCode, details);
@@ -650,7 +650,7 @@ receiver.connect();
 
 ## RealtimeSocket.send
 
-Published `lib/src/realtime/realtime_socket.dart:250`; [RealtimeSocket.send declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_socket.dart:259`; [RealtimeSocket.send declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.send(frame);
@@ -658,7 +658,7 @@ receiver.send(frame);
 
 ## RealtimeSocket.disconnect
 
-Published `lib/src/realtime/realtime_socket.dart:265`; [RealtimeSocket.disconnect declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_socket.dart:274`; [RealtimeSocket.disconnect declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.disconnect();
@@ -666,7 +666,7 @@ receiver.disconnect();
 
 ## RealtimeSocket.dispose
 
-Published `lib/src/realtime/realtime_socket.dart:280`; [RealtimeSocket.dispose declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_socket.dart:289`; [RealtimeSocket.dispose declaration](../api/realtime/realtime_socket.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 receiver.dispose();
@@ -674,7 +674,7 @@ receiver.dispose();
 
 ## RealtimeTimeoutError.RealtimeTimeoutError
 
-Published `lib/src/realtime/realtime_errors.dart:54`; [RealtimeTimeoutError.RealtimeTimeoutError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:52`; [RealtimeTimeoutError.RealtimeTimeoutError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 RealtimeTimeoutError(message, details);
@@ -698,7 +698,7 @@ receiver.delayFor(attempt);
 
 ## SubscriptionError.SubscriptionError
 
-Published `lib/src/realtime/realtime_errors.dart:44`; [SubscriptionError.SubscriptionError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:42`; [SubscriptionError.SubscriptionError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 SubscriptionError(message, errorCode, details);
@@ -714,7 +714,7 @@ inferChannelType(channel);
 
 ## mapRealtimeErrorFrame
 
-Published `lib/src/realtime/realtime_errors.dart:75`; [mapRealtimeErrorFrame declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:73`; [mapRealtimeErrorFrame declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 mapRealtimeErrorFrame(frame);
@@ -722,7 +722,7 @@ mapRealtimeErrorFrame(frame);
 
 ## mapRealtimeRestError
 
-Published `lib/src/realtime/realtime_errors.dart:113`; [mapRealtimeRestError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:111`; [mapRealtimeRestError declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 mapRealtimeRestError(error);
@@ -730,7 +730,7 @@ mapRealtimeRestError(error);
 
 ## withRealtimeRestErrors
 
-Published `lib/src/realtime/realtime_errors.dart:143`; [withRealtimeRestErrors declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
+Published `lib/src/realtime/realtime_errors.dart:141`; [withRealtimeRestErrors declaration](../api/realtime/realtime_errors.md). Argument identifiers below stand for values with the exact types/defaults in the declaration; this is a call-shape example, not an independently runnable test.
 
 ```dart
 withRealtimeRestErrors(operation);

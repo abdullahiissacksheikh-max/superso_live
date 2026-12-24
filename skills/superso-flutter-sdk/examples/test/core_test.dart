@@ -194,7 +194,9 @@ void main() {
         throwsA(isA<CancelledError>()),
       );
       await Future<void>.delayed(Duration.zero);
-      expect(pendingAttempts, 2);
+      // 0.8.0: an already-cancelled token throws CancelledError before any
+      // request is sent (0.7.0 still dispatched it), so only one attempt.
+      expect(pendingAttempts, 1);
       removeRequest();
       removeResponse();
     },

@@ -1,13 +1,13 @@
 {
   "package": "superso_flutter_sdk",
-  "version": "0.7.0",
-  "publishedUtc": "2026-12-08T19:47:01.466982Z",
-  "retrievedDate": "2026-12-09",
+  "version": "0.8.0",
+  "publishedUtc": "2026-12-24T18:39:48.325944Z",
+  "retrievedDate": "2026-12-24",
   "metadataUrl": "https://pub.dev/api/packages/superso_flutter_sdk",
-  "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.7.0.tar.gz",
-  "sha256": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae",
-  "publisherSha256": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae",
-  "archiveBytes": 210541,
+  "archiveUrl": "https://pub.dev/api/archives/superso_flutter_sdk-0.8.0.tar.gz",
+  "sha256": "9bdb3f093615324358bf5e0f213aea424cdacca6f1b2cf8b25dba46ee44a81f3",
+  "publisherSha256": "9bdb3f093615324358bf5e0f213aea424cdacca6f1b2cf8b25dba46ee44a81f3",
+  "archiveBytes": 264466,
   "pubspec": {
     "name": "superso_flutter_sdk",
     "topics": [
@@ -18,7 +18,7 @@
       "authentication"
     ],
     "flutter": null,
-    "version": "0.7.0",
+    "version": "0.8.0",
     "repository": "https://github.com/abdullahiissacksheikh-max/superso_flutter_sdk",
     "description": "Official Flutter SDK for Superso Core: Auth, Database, Storage, Realtime, Media, Notifications, Payments and AI behind one strongly-typed client.",
     "environment": {
@@ -32,6 +32,7 @@
         "sdk": "flutter"
       },
       "http_parser": "^4.0.2",
+      "cryptography": "^2.7.0",
       "web_socket_channel": "^3.0.3"
     },
     "documentation": "https://docs.superso.io",
@@ -46,8 +47,8 @@
   "files": [
     {
       "path": "CHANGELOG.md",
-      "size": 51915,
-      "sha256": "07e3116642d36f35f6d3ed8804b0945759d0433a1037d73dd204438cac19e04f"
+      "size": 58180,
+      "sha256": "b3190ea05bc8774477e41679ec631f4ce4ab8532f0730b591afeef9f72e66254"
     },
     {
       "path": "LICENSE",
@@ -56,8 +57,8 @@
     },
     {
       "path": "README.md",
-      "size": 23265,
-      "sha256": "b5aa38dc79e854d6a71171e26ff4e1583528f56260f9d617ae68abf94dcc8eca"
+      "size": 32009,
+      "sha256": "ad3dc1fbf956621cbb143c8dc7c3495efaaea68a2af9b64bdaed43dd3bbd8734"
     },
     {
       "path": "analysis_options.yaml",
@@ -75,19 +76,24 @@
       "sha256": "b0be26ccfd9997ae17a346781fb53e9154973db52fb5c7c37a1c1d542c8f00d4"
     },
     {
+      "path": "example/tool/management.dart",
+      "size": 6164,
+      "sha256": "f92577e742bb1336186479464e543b80f7706794dbb69114e5d07bde7854ff08"
+    },
+    {
       "path": "lib/src/ai/ai.dart",
       "size": 72,
       "sha256": "fff76bbca2b5d04e62473bec6ee6b9055e5861a0db0e34c5de66eac0dcdc3be7"
     },
     {
       "path": "lib/src/ai/ai_module.dart",
-      "size": 19596,
-      "sha256": "361cab489d9e07b9921785e60005822932d1e3aedbbc4cb2900a9831bf0d3347"
+      "size": 19513,
+      "sha256": "f02d82d295d1818b6d164c67594cc43587eb99d121209d1eed463c4b6ab52102"
     },
     {
       "path": "lib/src/auth/auth.dart",
       "size": 742,
-      "sha256": "fd30913791026e0a090bfe431d6c4cf0d913a28b1dd202976c93b0b4cb209cc2"
+      "sha256": "d5e26c3bcd045eaf9d8ffe926dea866a82be1dcddc90f7117995eca033ea3ccf"
     },
     {
       "path": "lib/src/auth/auth_decoders.dart",
@@ -112,12 +118,12 @@
     {
       "path": "lib/src/auth/email_module.dart",
       "size": 4679,
-      "sha256": "d6ce9ac71344c5a9a487da9ef46d37c4cdca06675d84bee2bca06705dc0fc6e5"
+      "sha256": "a2170ec031e51c74e14dabec678691230e705d721ea25f53721e32093b4da16b"
     },
     {
       "path": "lib/src/auth/oauth_module.dart",
       "size": 5138,
-      "sha256": "a9302f0a7323e0ee3ab1638037e548183d54aa72958d63b6bb364265bbc9a385"
+      "sha256": "17e9bd92092cbbdefa12ee323a8c9ddd5e33c99266499d3443ac2c15d38a546a"
     },
     {
       "path": "lib/src/auth/otp.dart",
@@ -127,47 +133,47 @@
     {
       "path": "lib/src/auth/password_module.dart",
       "size": 1855,
-      "sha256": "22bdb4688b55eb2d76b3b72818ba674dc7dc57c0aa26259cc2c29765317747a1"
+      "sha256": "55d2d1bc147493b8e4730858fb93a5a4f917b776bc89455cb8e4e1a87da5225f"
     },
     {
       "path": "lib/src/auth/phone_module.dart",
       "size": 3216,
-      "sha256": "1f33948ca547aa60c43c05e2014823cebc6fffd9d467a69e64836e5476d3ebdc"
+      "sha256": "c09eabbec32706386eb5f714e8794ed836b4c61022ac7881f716faf273e076d8"
     },
     {
       "path": "lib/src/auth/profile_module.dart",
       "size": 956,
-      "sha256": "54a2dc5b4c75a58920f7d4caad3e2633e9cc89fd7f8285e114d64f966c851dd0"
+      "sha256": "7aa5f71b558f8ee1ac0fabe1562fe52e3344528a2f257292d02a681f938a69c3"
     },
     {
       "path": "lib/src/auth/session_capture.dart",
       "size": 2372,
-      "sha256": "6bd1a9ee4f7de1274276915186d4ff3e03e96cd6b580ab3b06e557f0fe5abc7b"
+      "sha256": "a8f749207c06b574ba70c3efe38dc3f75bf5d09cc61f7358faee4efc04073f00"
     },
     {
       "path": "lib/src/auth/session_module.dart",
       "size": 4856,
-      "sha256": "8714595333d229a78b940c0fe0c9599bb6a2837c9282c18ffa2e573087a6e329"
+      "sha256": "6fe481a83b3c21a67a82cf8df1b4188b7cf3d038b9727be668ab7687e2031717"
     },
     {
       "path": "lib/src/auth/tokens_module.dart",
       "size": 1855,
-      "sha256": "addf4c941f89bce8283149101df9bd852411841c82cb8431935e609fc561a36f"
+      "sha256": "ccd7ba333467ad2462fe78b1d235702d28f28e04cffd377381fbb14f880c527a"
     },
     {
       "path": "lib/src/auth/user_module.dart",
       "size": 4073,
-      "sha256": "03683e1c8c8530dec272c30b08b68a93bc31057ba9d0f765565c754070cf61ee"
+      "sha256": "d1dc5ae6cf3e5e30199ace26d0679a393c75de2f7524e089a0a209e10fbf7a1e"
     },
     {
       "path": "lib/src/client/superso_http_client.dart",
-      "size": 16331,
-      "sha256": "5fbdf7571d2dd6eb00e9ab4903571f61f31fd1f34d4240b29f34df8e593e7720"
+      "size": 18671,
+      "sha256": "0345e1ae96696f2b2f5aacf46db870b5acd9850abac00e7788f950ab7dcc1565"
     },
     {
       "path": "lib/src/config/superso_config.dart",
-      "size": 14631,
-      "sha256": "763e658eba5222c1ca0efbbceb4008b25f038d07990e12bef45d17dd0f7f45d0"
+      "size": 14600,
+      "sha256": "bc35380bce7f49393f257220af0424df9fdac38be85ed2c2cc58f0a64230a16c"
     },
     {
       "path": "lib/src/database/database.dart",
@@ -176,8 +182,8 @@
     },
     {
       "path": "lib/src/database/database_errors.dart",
-      "size": 6773,
-      "sha256": "591d2e932bdf1f1898ae5134756fed0e5fefc156f1d9936d424033cc770349c9"
+      "size": 6578,
+      "sha256": "ffcdd1ab85f279e9d331f8e73d90ee3ffa6ae0ab00a0e1fca533f50bdafa4ca8"
     },
     {
       "path": "lib/src/database/database_filters.dart",
@@ -187,47 +193,107 @@
     {
       "path": "lib/src/database/database_module.dart",
       "size": 20105,
-      "sha256": "9d3f57900f80676379599c277968f82fcbe9d92eae78d5dcc14af82811597a1c"
+      "sha256": "31c5b2bb794f860b9228cdf7d84ce31fadbadcca1f40a023d579129fe0f1e0d4"
     },
     {
       "path": "lib/src/database/database_types.dart",
-      "size": 17053,
-      "sha256": "64e8dda7900a5c83a4c0c33aecb78a51c5765c950d3efff90e54379700b61e6d"
+      "size": 17059,
+      "sha256": "024974caeef081559f5b9fcb3c93f204355c8f398fcec5f7d865b8be6b2cdaa4"
     },
     {
       "path": "lib/src/errors/superso_error.dart",
       "size": 15051,
-      "sha256": "4272c552439f83ddeb0c19970128e4a428fb96f7133a89543d83a82857ca2f6e"
+      "sha256": "901f3e849bdaabf89e926eab07527d14c565d6b3b4b33a4cecf1d6bb983322be"
+    },
+    {
+      "path": "lib/src/functions/functions.dart",
+      "size": 63,
+      "sha256": "686f06aafcdd41b3117a72fe954d7b93f65ef01f51d53c1d52795fce6071aaa8"
+    },
+    {
+      "path": "lib/src/functions/functions_module.dart",
+      "size": 5774,
+      "sha256": "fbaf1d17098864fa7af8624de5999c4ad1e8124bc2552d3287ed6de8a1003f05"
+    },
+    {
+      "path": "lib/src/functions/functions_types.dart",
+      "size": 11622,
+      "sha256": "6a9668e08f45ed5459eb388d34335fb19cfdcb28b29b17383704c88395b835af"
     },
     {
       "path": "lib/src/interfaces/sdk_module.dart",
       "size": 1341,
-      "sha256": "bcefde72faa8b1361b42af6f63b56fa3f224b555c6cfee24084ed40dda9d1dc7"
+      "sha256": "111eb74182985cc903805704423facd29435faa83d0258a9f0eb6018a047da99"
+    },
+    {
+      "path": "lib/src/management/client.dart",
+      "size": 29515,
+      "sha256": "1877c1b6bc49e69dcdf4ff016a4d2239363c91ac6b01a07cba9c42fcde01d1ef"
+    },
+    {
+      "path": "lib/src/management/errors.dart",
+      "size": 4424,
+      "sha256": "9fe20c5e85e573054e7db6a1fccffecdcaec11481c9fa2e7bf6f65482f217238"
+    },
+    {
+      "path": "lib/src/management/models.dart",
+      "size": 31108,
+      "sha256": "31909825d5d4303f33e5a7e78b837bd1ecf8facd9e8cac1e717ae237af0c886a"
+    },
+    {
+      "path": "lib/src/management/platform_io.dart",
+      "size": 1447,
+      "sha256": "1ebc94b97b8948eb3c90af1c5ef87fbffac594769a9d8d4909f36e7352a56029"
+    },
+    {
+      "path": "lib/src/management/platform_stub.dart",
+      "size": 444,
+      "sha256": "b16d0f22bda436aef0393a1b1062974b67d85bb775771c6763d79768b69cab8a"
+    },
+    {
+      "path": "lib/src/management/transport.dart",
+      "size": 9899,
+      "sha256": "0821dd8c8dc310e6f0895f030c32eb3633b52ee821cf6fee32a9b225273585b9"
+    },
+    {
+      "path": "lib/src/management/wire.dart",
+      "size": 1559,
+      "sha256": "7f828e2d5df4b7e615d2097b4b36ede2efaab7e2821e9ed6ec7ab85b6a65b743"
     },
     {
       "path": "lib/src/media/media.dart",
-      "size": 255,
-      "sha256": "81c943b5a5c2bf8d7cf8069405ac1ad81e65cf785a3ba9a86c6cf755ef2f4455"
+      "size": 315,
+      "sha256": "2287da066fb6474ac91fb3df5ec4a8b3854662af1a966c2e8d2516d976f4d924"
+    },
+    {
+      "path": "lib/src/media/media_cipher.dart",
+      "size": 2521,
+      "sha256": "a29cde82fcef26ff2776037fb71bcb22e1658c44473c59677054b1bbcda7450f"
     },
     {
       "path": "lib/src/media/media_errors.dart",
-      "size": 8295,
-      "sha256": "f8efbf3b51b0a421829cbc9547e6858b2e0030a198ce2c4f694bb14aa55dc978"
+      "size": 8368,
+      "sha256": "16945f51b2490923dcddb3514a638a2ba7ae868577d9a188626894ae4958fbcf"
     },
     {
       "path": "lib/src/media/media_events.dart",
-      "size": 13006,
-      "sha256": "c3fcf1fe0ca6874b3a8053418a91211370b3747f774c0e1d98df67c2206b0abe"
+      "size": 17841,
+      "sha256": "7a4766d13092da1e7ee790761ee84ce9e5d8acd971126789ac73343e8e38ac25"
+    },
+    {
+      "path": "lib/src/media/media_membership.dart",
+      "size": 2947,
+      "sha256": "5be9d6402745ea1447b6bb2a455fca5f027db625bd0ff10d33928c84add632f4"
     },
     {
       "path": "lib/src/media/media_module.dart",
-      "size": 71989,
-      "sha256": "5013df21a5c56532eda2f9bb1c75373b99ec6996230a13e7635b999e9567067a"
+      "size": 93609,
+      "sha256": "a03c2c272883fd6c693679fd1a4d2b1633f017ceed08ceda7d90ea32baf274b6"
     },
     {
       "path": "lib/src/media/media_signaling.dart",
-      "size": 30466,
-      "sha256": "7b78a295facee1c58ef450b4b40765df8e0c23e26ca0070bf1d9f08b54fb25ee"
+      "size": 30607,
+      "sha256": "55697ea528eec2103b190b15ab7c254e983f65c61113b99178cb3aaf1d94ae83"
     },
     {
       "path": "lib/src/media/media_state_control.dart",
@@ -241,8 +307,8 @@
     },
     {
       "path": "lib/src/media/media_types.dart",
-      "size": 52979,
-      "sha256": "05dfc35dfa0f463900a70d8fadee98127f202d4c4d39fe742701f5aed1a1431d"
+      "size": 72198,
+      "sha256": "39f7062a36a66526e7a3646073a0d8fdd8cef96d82569d3caabb693ba264b3d3"
     },
     {
       "path": "lib/src/notification/notification.dart",
@@ -251,13 +317,13 @@
     },
     {
       "path": "lib/src/notification/notification_module.dart",
-      "size": 60744,
-      "sha256": "1bb988dcce63dbf8b2319a31f80676459ace24893f51ebec3345d82452aac366"
+      "size": 60665,
+      "sha256": "feaa2ce00d4f5fbf28f35363abf2d5fa235260aba860ece474712652a66e4a4b"
     },
     {
       "path": "lib/src/notification/notification_types.dart",
       "size": 46869,
-      "sha256": "2522de57465ecd7149fe4bcd39ae18dd1256b98ce6111bbd9ff6203e66135ee4"
+      "sha256": "49804c7404ff3b55b0784d90cf24ea211ba580fa8a8279b88c93904877e3f013"
     },
     {
       "path": "lib/src/payment/payment.dart",
@@ -266,13 +332,13 @@
     },
     {
       "path": "lib/src/payment/payment_module.dart",
-      "size": 27077,
-      "sha256": "f715ac5db6b07cc8160f8e903ebea622679dde8bd24859a16ed0edd53075e29d"
+      "size": 26998,
+      "sha256": "c1848b59969521fa55ca60cecad6034ce2c67b9cb303ccbda5f2dd9c0f5058fa"
     },
     {
       "path": "lib/src/payment/payment_types.dart",
-      "size": 22120,
-      "sha256": "9f8a5dcd761f3ba9dde728056789fafdaeb2cab7f9bdf010b3377a8ac777b8a3"
+      "size": 22586,
+      "sha256": "50862b7c62a547bdcc6799efebec2c5bb8a5f959e988fa2e9124e7eb32dc9889"
     },
     {
       "path": "lib/src/realtime/realtime.dart",
@@ -281,18 +347,18 @@
     },
     {
       "path": "lib/src/realtime/realtime_errors.dart",
-      "size": 4872,
-      "sha256": "9e0352541aab64a1cde2db571258f2d6654d8529b24df39bf12b62641cee653c"
+      "size": 4777,
+      "sha256": "527b0747a296bb5a634b5e34409a24b2fcaf9d53de5bb9989237c5edd67d55f5"
     },
     {
       "path": "lib/src/realtime/realtime_module.dart",
       "size": 17735,
-      "sha256": "7bc1fca81677f5e8d5fc53be8b83810aadf4590b5aa6cd42e7d16a628468d141"
+      "sha256": "25417684c7f82bf41b5b782e4e1c49dc5b94c92032c6fdf2193034ecec3f41b0"
     },
     {
       "path": "lib/src/realtime/realtime_socket.dart",
-      "size": 13049,
-      "sha256": "199d45fd0488bbe36ee8d903a2c8e252ea26c211d913050d1b6a538210b9df05"
+      "size": 13695,
+      "sha256": "2cc04c7298dd3d8eeaaca7f7d522584676658390165f77a1b76e3569c444b213"
     },
     {
       "path": "lib/src/realtime/realtime_types.dart",
@@ -306,23 +372,23 @@
     },
     {
       "path": "lib/src/storage/storage_errors.dart",
-      "size": 5453,
-      "sha256": "478e28db7527569037905f8b64ec1a74a7cff8ec8eba489842383732fb0a50b9"
+      "size": 5334,
+      "sha256": "912f134bc0263ecd47fe54f7572cf7827c438b61e1281328839f84b64b28e0eb"
     },
     {
       "path": "lib/src/storage/storage_module.dart",
-      "size": 19626,
-      "sha256": "d5ae1169bb2bc4999b6ac10fdd2aaffd1fecef039148ea464ee6f593a79572b6"
+      "size": 21753,
+      "sha256": "6694a65ce9e5b829c565bf12bf8f83449063bdb1ece2eea47e70cedd03d1f63d"
     },
     {
       "path": "lib/src/storage/storage_types.dart",
-      "size": 30096,
-      "sha256": "9b621f94e7007f4d86eb66f697c8c75b45591866abfac74992045468e4b0ccb0"
+      "size": 30092,
+      "sha256": "cfcb9a177f9535d4e6a8c872913424bc1f2110d01e34d3056425e1635deb9088"
     },
     {
       "path": "lib/src/types/common.dart",
       "size": 7087,
-      "sha256": "513f867e185b5b842b16163cce3b091bebfc97c1c329cf1ea5694b30fb605077"
+      "sha256": "50df1fec14d8fadc4c338f139c75f98d6f91eb8376ef0cd659fe89699da6e318"
     },
     {
       "path": "lib/src/utils/mime.dart",
@@ -332,17 +398,22 @@
     {
       "path": "lib/src/utils/url.dart",
       "size": 2053,
-      "sha256": "f5a8e69902601c30e9164a4e512b7aa4bd0012f2deb7676d0015f8f1f66e90c1"
+      "sha256": "974ca3fc04b1404ea079ac4a7d383a0fe2f117c01ae0e564ef8f64a19eccf341"
     },
     {
       "path": "lib/superso_flutter_sdk.dart",
-      "size": 7999,
-      "sha256": "f9ad468b23d7763a1919f03fdea572f479585339749c1065a98716abbb21b293"
+      "size": 8231,
+      "sha256": "e056231924544c012c703e9e6a7b117b36a53c2c7503e6ec308a3f6aab198b54"
+    },
+    {
+      "path": "lib/superso_management.dart",
+      "size": 332,
+      "sha256": "142f6890c3ec5d3f1d10a01c5c16e886e1b34531855012cacd7551265f1c0996"
     },
     {
       "path": "pubspec.yaml",
-      "size": 1249,
-      "sha256": "48c7f996a04c4915d6b4e056a4db229bc933f69e8a5a8fd69838958e5fb0e391"
+      "size": 1272,
+      "sha256": "16728b279f698580772c0e74f3f1e30645d681fa2c54d03ed43e729e3a9052d9"
     },
     {
       "path": "test/auth_oauth_test.dart",
@@ -355,19 +426,49 @@
       "sha256": "c97dd10b24dcb024093385278c69bf6e131359384fd59c8ccd1151b3cf6b8c90"
     },
     {
+      "path": "test/fixtures/media-ai.json",
+      "size": 1268,
+      "sha256": "c46f00dc0a996b743dbcb11710eeae7b69dc78d256b3a545b0cefe826f6decc5"
+    },
+    {
+      "path": "test/functions_test.dart",
+      "size": 18972,
+      "sha256": "ef43e68435f6c58a4db80b5d185b80733a2b0da91c9fc23aa0cae2306d0e94b9"
+    },
+    {
+      "path": "test/management_test.dart",
+      "size": 26070,
+      "sha256": "6b9bbb816a84bb8a9ddf0c0910ec1bdb0a80e4baa6de72ad5ce47ce6e15cdd2b"
+    },
+    {
+      "path": "test/management_web_guard.dart",
+      "size": 660,
+      "sha256": "251fd3e63a6c6ac18daa3aab84dc29cb903a0a62277f822140d7046ca4627888"
+    },
+    {
+      "path": "test/media_cipher_test.dart",
+      "size": 1678,
+      "sha256": "4490d8fe76dd1ce3e56a6c4eb469c3c3bfbd102d6f2cd6e34e23b7ebc0de13c8"
+    },
+    {
+      "path": "test/media_membership_test.dart",
+      "size": 2434,
+      "sha256": "6c213acc63f6328f80c4b0c355308d5fc681eb7b0192b795306318ebe2e14211"
+    },
+    {
       "path": "test/media_state_control_test.dart",
       "size": 18920,
       "sha256": "d97dacb4e70b32ee029b676708910a97e841141c4a192e52f4eda105a5d80946"
     },
     {
       "path": "test/media_test.dart",
-      "size": 48404,
-      "sha256": "18c42ba2d2a8d7316cdbc09a3209ec31aebee56a35a0399830c990cf8d80521c"
+      "size": 60569,
+      "sha256": "41df2e95260c46b29048521bf216ac3911f0c53529e9c74926e6506b23f44a12"
     },
     {
       "path": "test/modules_test.dart",
-      "size": 21597,
-      "sha256": "74a12d63cb5fb9741c79d9d63c418db648057ac509def672acc33b80f365f648"
+      "size": 23506,
+      "sha256": "24c0e2b9a20cc99be095285869664783c2938e2f3a0624e40187c105ca5ca81a"
     },
     {
       "path": "test/notification_070_test.dart",
@@ -378,6 +479,11 @@
       "path": "test/payment_054_test.dart",
       "size": 4546,
       "sha256": "2841685982ef15215e3d641d20089bcf0cc114f8084d5a11091493473f53d177"
+    },
+    {
+      "path": "test/realtime_connect_failure_test.dart",
+      "size": 1165,
+      "sha256": "b48e9abdce36b519224742c212b2ae648cd94baec60f1d20357993b5dc7b3699"
     },
     {
       "path": "test/sdk_060_test.dart",
@@ -393,6 +499,16 @@
       "path": "test/url_contract_test.dart",
       "size": 9392,
       "sha256": "59d89610e49902b50535df2b20c31ba179a716f2f6e0a1367aef17261feafb55"
+    },
+    {
+      "path": "tool/media_frame_interop.dart",
+      "size": 563,
+      "sha256": "93ae5c2de356bba16644df40f5f1fe31fd5111e8d60cc7284d8982413d92eb6e"
+    },
+    {
+      "path": "tool/media_http.dart",
+      "size": 2753,
+      "sha256": "4a3bf82b59bf54febdbc35fa31972d70b746ff3a5f537b11c0d18fa10370f3df"
     },
     {
       "path": "verify.sh",

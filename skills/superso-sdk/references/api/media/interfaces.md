@@ -6,7 +6,7 @@
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:150`.
+Evidence: `dist/src/media/interfaces.d.ts:156`.
 
 ```ts
 export interface IAttendanceModule  {
@@ -19,7 +19,7 @@ export interface IAttendanceModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:119`.
+Evidence: `dist/src/media/interfaces.d.ts:125`.
 
 ```ts
 export interface IBreakoutRoomsModule  {
@@ -51,7 +51,7 @@ export interface IMediaAnalyticsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:74`.
+Evidence: `dist/src/media/interfaces.d.ts:76`.
 
 ```ts
 export interface IModerationModule  {
@@ -105,7 +105,7 @@ export interface IParticipantsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:105`.
+Evidence: `dist/src/media/interfaces.d.ts:107`.
 
 ```ts
 export interface IPermissionsModule  {
@@ -118,6 +118,8 @@ export interface IPermissionsModule  {
   requestScreen(sessionId: string, participantId: string, request?: SelfServiceRequest, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   cancelRequest(sessionId: string, participantId: string, request: CancelPermissionRequestRequest, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   stopScreenShare(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  acceptSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  declineSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   listRequests(sessionId: string): Promise<ListPermissionRequestsResult>;
   audit(sessionId: string, params?: MediaPageParams): Promise<PermissionAuditResult>;
 }
@@ -157,6 +159,7 @@ Evidence: `dist/src/media/interfaces.d.ts:69`.
 export interface ISettingsModule  {
   get(): Promise<MediaSettings>;
   update(request: UpdateMediaSettingsRequest): Promise<MediaSettings>;
+  getCapabilities(): Promise<CapabilitiesResponse>;
 }
 ```
 
@@ -164,7 +167,7 @@ export interface ISettingsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:140`.
+Evidence: `dist/src/media/interfaces.d.ts:146`.
 
 ```ts
 export interface ISpeakerQueueModule  {
@@ -182,7 +185,7 @@ export interface ISpeakerQueueModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:155`.
+Evidence: `dist/src/media/interfaces.d.ts:161`.
 
 ```ts
 export interface ISpeakersModule  {
@@ -249,7 +252,7 @@ export interface IVoiceRoomsModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/interfaces.d.ts:131`.
+Evidence: `dist/src/media/interfaces.d.ts:137`.
 
 ```ts
 export interface IWaitingRoomModule  {

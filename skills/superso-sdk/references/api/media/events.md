@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/src/media/events.d.ts:250`.
+Evidence: `dist/src/media/events.d.ts:394`.
 
 ```ts
 export declare class EventsModule  {
@@ -82,6 +82,34 @@ export declare class EventsModule  {
   onSpeakerQueueUpdated(sessionId: string, handler: MediaEventHandler<'speaker_queue.updated'>): MediaUnsubscribe;
   onSpeakerQueuePromoted(sessionId: string, handler: MediaEventHandler<'speaker_queue.promoted'>): MediaUnsubscribe;
   onSpeakerQueueDone(sessionId: string, handler: MediaEventHandler<'speaker_queue.done'>): MediaUnsubscribe;
+  onSuccessionOffered(sessionId: string, handler: MediaEventHandler<'succession.offered'>): MediaUnsubscribe;
+  onSuccessionAccepted(sessionId: string, handler: MediaEventHandler<'succession.accepted'>): MediaUnsubscribe;
+  onSuccessionDeclined(sessionId: string, handler: MediaEventHandler<'succession.declined'>): MediaUnsubscribe;
+  onCallInvited(sessionId: string, handler: MediaEventHandler<'call.invited'>): MediaUnsubscribe;
+  onCallAccepted(sessionId: string, handler: MediaEventHandler<'call.accepted'>): MediaUnsubscribe;
+  onCallDeclined(sessionId: string, handler: MediaEventHandler<'call.declined'>): MediaUnsubscribe;
+  onCallMissed(sessionId: string, handler: MediaEventHandler<'call.missed'>): MediaUnsubscribe;
+  onCallCancelled(sessionId: string, handler: MediaEventHandler<'call.cancelled'>): MediaUnsubscribe;
+  onConsentRequested(sessionId: string, handler: MediaEventHandler<'recording.consent_requested'>): MediaUnsubscribe;
+  onConsentUpdated(sessionId: string, handler: MediaEventHandler<'recording.consent_updated'>): MediaUnsubscribe;
+  onRecordingStarted(sessionId: string, handler: MediaEventHandler<'recording.started'>): MediaUnsubscribe;
+  onRecordingStopped(sessionId: string, handler: MediaEventHandler<'recording.stopped'>): MediaUnsubscribe;
+  onJobCreated(sessionId: string, handler: MediaEventHandler<'job.created'>): MediaUnsubscribe;
+  onJobStateChanged(sessionId: string, handler: MediaEventHandler<'job.state_changed'>): MediaUnsubscribe;
+  onJobDone(sessionId: string, handler: MediaEventHandler<'job.done'>): MediaUnsubscribe;
+  onJobFailed(sessionId: string, handler: MediaEventHandler<'job.failed'>): MediaUnsubscribe;
+  onViewerLeaseExpiring(sessionId: string, handler: MediaEventHandler<'viewer.lease_expiring'>): MediaUnsubscribe;
+  onE2EEKeyAnnounced(sessionId: string, handler: MediaEventHandler<'e2ee.key_announced'>): MediaUnsubscribe;
+  onE2EEEpochChanged(sessionId: string, handler: MediaEventHandler<'e2ee.epoch_changed'>): MediaUnsubscribe;
+  onRtmpSourceLive(sessionId: string, handler: MediaEventHandler<'rtmp.source_live'>): MediaUnsubscribe;
+  onRtmpSourceEnded(sessionId: string, handler: MediaEventHandler<'rtmp.source_ended'>): MediaUnsubscribe;
+  onAIJobRequested(sessionId: string, handler: MediaEventHandler<'ai.job_requested'>): MediaUnsubscribe;
+  onAIJobCancelled(sessionId: string, handler: MediaEventHandler<'ai.job_cancelled'>): MediaUnsubscribe;
+  onAIJobCompleted(sessionId: string, handler: MediaEventHandler<'ai.job_completed'>): MediaUnsubscribe;
+  onAIJobFailed(sessionId: string, handler: MediaEventHandler<'ai.job_failed'>): MediaUnsubscribe;
+  onSipLegDialing(sessionId: string, handler: MediaEventHandler<'sip.leg_dialing'>): MediaUnsubscribe;
+  onSipLegConnected(sessionId: string, handler: MediaEventHandler<'sip.leg_connected'>): MediaUnsubscribe;
+  onSipLegEnded(sessionId: string, handler: MediaEventHandler<'sip.leg_ended'>): MediaUnsubscribe;
   disconnect(): void;
 }
 ```
@@ -93,7 +121,7 @@ Root runtime export.
 Evidence: `dist/src/media/events.d.ts:21`.
 
 ```ts
-const MEDIA_CANONICAL_EVENTS: readonly ["session_started", "session_updated", "session_ended", "session_archived", "room_empty", "host_left", "host_returned", "participant_joined", "participant_left", "participant_reconnected", "participant_kicked", "participant_banned", "participant_media_state_changed", "participant_speaking_changed", "participant_state_changed", "participant_role_changed", "participant_requested_stage", "participant_cancelled_request", "participant_stage_approved", "participant_stage_rejected", "participant_invited_to_stage", "participant_invite_accepted", "participant_invite_declined", "participant_removed_stage", "participant_promoted", "participant_demoted", "camera_requested", "microphone_requested", "screen_requested", "camera_permission_granted", "camera_permission_revoked", "camera_permission_rejected", "microphone_permission_granted", "microphone_permission_revoked", "microphone_permission_rejected", "screen_permission_granted", "screen_permission_revoked", "screen_permission_rejected", "screen_share_started", "screen_share_stopped", "participant_muted", "participant_unmuted", "participant_force_muted", "participant_force_mute_cleared", "participant_video_hidden", "participant_video_visible", "participant_pinned", "participant_unpinned", "participant_spotlighted", "participant_unspotlighted", "voice_room.started", "voice_room.updated", "voice.participant_joined", "voice.hand_raised", "voice.hand_lowered", "voice.speaker_promoted", "voice.speaker_removed", "voice.muted", "voice.unmuted", "voice.host_changed", "voice.moderator_added", "voice.moderator_removed", "breakout.created", "breakout.updated", "breakout.closed", "breakout.deleted", "breakout.participant_joined", "breakout.participant_left", "waiting.participant_joined", "waiting.admitted", "waiting.rejected", "waiting.banned", "attendance.joined", "attendance.left", "speaker_queue.updated", "speaker_queue.promoted", "speaker_queue.done"]
+const MEDIA_CANONICAL_EVENTS: readonly ["session_started", "session_updated", "session_ended", "session_archived", "room_empty", "host_left", "host_returned", "participant_joined", "participant_left", "participant_reconnected", "participant_kicked", "participant_banned", "participant_media_state_changed", "participant_speaking_changed", "participant_state_changed", "participant_role_changed", "participant_requested_stage", "participant_cancelled_request", "participant_stage_approved", "participant_stage_rejected", "participant_invited_to_stage", "participant_invite_accepted", "participant_invite_declined", "participant_removed_stage", "participant_promoted", "participant_demoted", "camera_requested", "microphone_requested", "screen_requested", "camera_permission_granted", "camera_permission_revoked", "camera_permission_rejected", "microphone_permission_granted", "microphone_permission_revoked", "microphone_permission_rejected", "screen_permission_granted", "screen_permission_revoked", "screen_permission_rejected", "screen_share_started", "screen_share_stopped", "participant_muted", "participant_unmuted", "participant_force_muted", "participant_force_mute_cleared", "participant_video_hidden", "participant_video_visible", "participant_pinned", "participant_unpinned", "participant_spotlighted", "participant_unspotlighted", "voice_room.started", "voice_room.updated", "voice.participant_joined", "voice.hand_raised", "voice.hand_lowered", "voice.speaker_promoted", "voice.speaker_removed", "voice.muted", "voice.unmuted", "voice.host_changed", "voice.moderator_added", "voice.moderator_removed", "breakout.created", "breakout.updated", "breakout.closed", "breakout.deleted", "breakout.participant_joined", "breakout.participant_left", "waiting.participant_joined", "waiting.admitted", "waiting.rejected", "waiting.banned", "attendance.joined", "attendance.left", "speaker_queue.updated", "speaker_queue.promoted", "speaker_queue.done", "succession.offered", "succession.accepted", "succession.declined", "call.invited", "call.accepted", "call.declined", "call.missed", "call.cancelled", "recording.consent_requested", "recording.consent_updated", "recording.started", "recording.stopped", "job.created", "job.state_changed", "job.done", "job.failed", "viewer.lease_expiring", "e2ee.key_announced", "e2ee.epoch_changed", "rtmp.source_live", "rtmp.source_ended", "ai.job_requested", "ai.job_cancelled", "ai.job_completed", "ai.job_failed", "sip.leg_dialing", "sip.leg_connected", "sip.leg_ended"]
 ```
 
 ## MEDIA_EVENT_NAMES
@@ -103,7 +131,7 @@ Root runtime export.
 Evidence: `dist/src/media/events.d.ts:27`.
 
 ```ts
-const MEDIA_EVENT_NAMES: readonly ["session_started", "session_updated", "session_ended", "session_archived", "room_empty", "host_left", "host_returned", "participant_joined", "participant_left", "participant_reconnected", "participant_kicked", "participant_banned", "participant_media_state_changed", "participant_speaking_changed", "participant_state_changed", "participant_role_changed", "participant_requested_stage", "participant_cancelled_request", "participant_stage_approved", "participant_stage_rejected", "participant_invited_to_stage", "participant_invite_accepted", "participant_invite_declined", "participant_removed_stage", "participant_promoted", "participant_demoted", "camera_requested", "microphone_requested", "screen_requested", "camera_permission_granted", "camera_permission_revoked", "camera_permission_rejected", "microphone_permission_granted", "microphone_permission_revoked", "microphone_permission_rejected", "screen_permission_granted", "screen_permission_revoked", "screen_permission_rejected", "screen_share_started", "screen_share_stopped", "participant_muted", "participant_unmuted", "participant_force_muted", "participant_force_mute_cleared", "participant_video_hidden", "participant_video_visible", "participant_pinned", "participant_unpinned", "participant_spotlighted", "participant_unspotlighted", "voice_room.started", "voice_room.updated", "voice.participant_joined", "voice.hand_raised", "voice.hand_lowered", "voice.speaker_promoted", "voice.speaker_removed", "voice.muted", "voice.unmuted", "voice.host_changed", "voice.moderator_added", "voice.moderator_removed", "breakout.created", "breakout.updated", "breakout.closed", "breakout.deleted", "breakout.participant_joined", "breakout.participant_left", "waiting.participant_joined", "waiting.admitted", "waiting.rejected", "waiting.banned", "attendance.joined", "attendance.left", "speaker_queue.updated", "speaker_queue.promoted", "speaker_queue.done"]
+const MEDIA_EVENT_NAMES: readonly ["session_started", "session_updated", "session_ended", "session_archived", "room_empty", "host_left", "host_returned", "participant_joined", "participant_left", "participant_reconnected", "participant_kicked", "participant_banned", "participant_media_state_changed", "participant_speaking_changed", "participant_state_changed", "participant_role_changed", "participant_requested_stage", "participant_cancelled_request", "participant_stage_approved", "participant_stage_rejected", "participant_invited_to_stage", "participant_invite_accepted", "participant_invite_declined", "participant_removed_stage", "participant_promoted", "participant_demoted", "camera_requested", "microphone_requested", "screen_requested", "camera_permission_granted", "camera_permission_revoked", "camera_permission_rejected", "microphone_permission_granted", "microphone_permission_revoked", "microphone_permission_rejected", "screen_permission_granted", "screen_permission_revoked", "screen_permission_rejected", "screen_share_started", "screen_share_stopped", "participant_muted", "participant_unmuted", "participant_force_muted", "participant_force_mute_cleared", "participant_video_hidden", "participant_video_visible", "participant_pinned", "participant_unpinned", "participant_spotlighted", "participant_unspotlighted", "voice_room.started", "voice_room.updated", "voice.participant_joined", "voice.hand_raised", "voice.hand_lowered", "voice.speaker_promoted", "voice.speaker_removed", "voice.muted", "voice.unmuted", "voice.host_changed", "voice.moderator_added", "voice.moderator_removed", "breakout.created", "breakout.updated", "breakout.closed", "breakout.deleted", "breakout.participant_joined", "breakout.participant_left", "waiting.participant_joined", "waiting.admitted", "waiting.rejected", "waiting.banned", "attendance.joined", "attendance.left", "speaker_queue.updated", "speaker_queue.promoted", "speaker_queue.done", "succession.offered", "succession.accepted", "succession.declined", "call.invited", "call.accepted", "call.declined", "call.missed", "call.cancelled", "recording.consent_requested", "recording.consent_updated", "recording.started", "recording.stopped", "job.created", "job.state_changed", "job.done", "job.failed", "viewer.lease_expiring", "e2ee.key_announced", "e2ee.epoch_changed", "rtmp.source_live", "rtmp.source_ended", "ai.job_requested", "ai.job_cancelled", "ai.job_completed", "ai.job_failed", "sip.leg_dialing", "sip.leg_connected", "sip.leg_ended"]
 ```
 
 ## MediaEventBase
@@ -114,6 +142,7 @@ Evidence: `dist/src/media/events.d.ts:29`.
 
 ```ts
 export interface MediaEventBase  {
+  event_id?: string;
   session_id: string;
 }
 ```
@@ -122,7 +151,7 @@ export interface MediaEventBase  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:218`.
+Evidence: `dist/src/media/events.d.ts:362`.
 
 ```ts
 export type MediaEventHandler<K extends MediaEventName = MediaEventName> = (payload: MediaEventPayloadMap[K]) => void;
@@ -132,7 +161,7 @@ export type MediaEventHandler<K extends MediaEventName = MediaEventName> = (payl
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:212`.
+Evidence: `dist/src/media/events.d.ts:356`.
 
 ```ts
 export type MediaEventName = keyof MediaEventPayloadMap;
@@ -142,7 +171,7 @@ export type MediaEventName = keyof MediaEventPayloadMap;
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:59`.
+Evidence: `dist/src/media/events.d.ts:61`.
 
 ```ts
 export interface MediaEventPayloadMap  {
@@ -294,6 +323,120 @@ export interface MediaEventPayloadMap  {
         entry_id: string;
         participant_id: string;
     };
+  'succession.offered': MediaEventBase & {
+        offered_participant_id: string;
+    };
+  'succession.accepted': ParticipantEventPayload & {
+        new_host_participant_id: string;
+    };
+  'succession.declined': ParticipantEventPayload;
+  'recording.consent_requested': MediaEventBase & {
+        participant_id: string;
+    };
+  'recording.consent_updated': MediaEventBase & {
+        participant_id: string | null;
+        consent_state: 'pending' | 'granted' | 'denied' | 'withdrawn';
+        scope: string[];
+    };
+  'recording.started': MediaEventBase & {
+        breakout_room_id?: string;
+    };
+  'recording.stopped': MediaEventBase & {
+        breakout_room_id?: string;
+    };
+  'job.created': MediaEventBase & {
+        job_id: string;
+        job_type: string;
+    };
+  'job.state_changed': MediaEventBase & {
+        job_id: string;
+        job_type: string;
+        state: 'pending' | 'claimed' | 'running' | 'done' | 'failed' | 'cancelled';
+        progress_pct: number | null;
+    };
+  'job.done': MediaEventBase & {
+        job_id: string;
+        job_type: string;
+        result_ref: Record<string, unknown> | null;
+    };
+  'job.failed': MediaEventBase & {
+        job_id: string;
+        job_type: string;
+        error_message: string | null;
+        retry_count: number;
+    };
+  'viewer.lease_expiring': MediaEventBase & {
+        lease_token: string;
+        expires_at: string;
+    };
+  'e2ee.key_announced': MediaEventBase & {
+        participant_id: string;
+        epoch: number;
+        algorithm: string;
+    };
+  'e2ee.epoch_changed': MediaEventBase & {
+        participant_id: string;
+        epoch: number;
+        algorithm: string;
+    };
+  'rtmp.source_live': MediaEventBase & {
+        rtmp_source_id: string;
+        name: string;
+        state?: import('./responses.js').RtmpState;
+    };
+  'rtmp.source_ended': MediaEventBase & {
+        rtmp_source_id: string;
+        name: string;
+        state?: import('./responses.js').RtmpState;
+    };
+  'ai.job_requested': MediaEventBase & {
+        ai_job_id: string;
+        purpose: string;
+    };
+  'ai.job_cancelled': MediaEventBase & {
+        ai_job_id: string;
+    };
+  'ai.job_completed': MediaEventBase & {
+        ai_job_id: string;
+        purpose: string;
+    };
+  'ai.job_failed': MediaEventBase & {
+        ai_job_id: string;
+        error_message?: string;
+    };
+  'sip.leg_dialing': MediaEventBase & {
+        sip_leg_id: string;
+        direction: string;
+        phone_number: string;
+    };
+  'sip.leg_connected': MediaEventBase & {
+        sip_leg_id: string;
+        state?: import('./responses.js').SipLegState;
+    };
+  'sip.leg_ended': MediaEventBase & {
+        sip_leg_id: string;
+        state?: import('./responses.js').SipLegState;
+    };
+  'call.invited': MediaEventBase & {
+        invite_id: string;
+        invitee_id: string;
+        deadline: string;
+    };
+  'call.accepted': MediaEventBase & {
+        invite_id: string;
+        invitee_id: string;
+        participant_id: string;
+    };
+  'call.declined': MediaEventBase & {
+        invite_id: string;
+        invitee_id: string;
+        participant_id: string;
+    };
+  'call.missed': MediaEventBase & {
+        invite_id: string;
+        invitee_id: string;
+    };
+  'call.cancelled': MediaEventBase;
 }
 ```
 
@@ -301,7 +444,7 @@ export interface MediaEventPayloadMap  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:219`.
+Evidence: `dist/src/media/events.d.ts:363`.
 
 ```ts
 export type MediaRawEventHandler = (message: MediaRealtimeMessage) => void;
@@ -311,7 +454,7 @@ export type MediaRawEventHandler = (message: MediaRealtimeMessage) => void;
 
 Root runtime export.
 
-Evidence: `dist/src/media/events.d.ts:225`.
+Evidence: `dist/src/media/events.d.ts:369`.
 
 ```ts
 export declare class MediaRealtimeClient  {
@@ -327,7 +470,7 @@ export declare class MediaRealtimeClient  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:214`.
+Evidence: `dist/src/media/events.d.ts:358`.
 
 ```ts
 export interface MediaRealtimeMessage  {
@@ -350,7 +493,7 @@ export type MediaUnsubscribe = () => void;
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:38`.
+Evidence: `dist/src/media/events.d.ts:40`.
 
 ```ts
 export interface ParticipantEventPayload extends MediaEventBase  {
@@ -366,7 +509,7 @@ export interface ParticipantEventPayload extends MediaEventBase  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:46`.
+Evidence: `dist/src/media/events.d.ts:48`.
 
 ```ts
 export interface PermissionRequestEventPayload extends ParticipantEventPayload  {
@@ -393,7 +536,7 @@ export declare class SimpleEmitter<EventMap extends object>  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:51`.
+Evidence: `dist/src/media/events.d.ts:53`.
 
 ```ts
 export interface VoiceParticipantEventPayload extends ParticipantEventPayload  {
@@ -405,7 +548,7 @@ export interface VoiceParticipantEventPayload extends ParticipantEventPayload  {
 
 Root type-only export.
 
-Evidence: `dist/src/media/events.d.ts:55`.
+Evidence: `dist/src/media/events.d.ts:57`.
 
 ```ts
 export interface WaitingDecisionEventPayload extends ParticipantEventPayload  {

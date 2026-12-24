@@ -22,7 +22,7 @@ export interface IBucketModule  {
 
 Root type-only export.
 
-Evidence: `dist/src/storage/interfaces.d.ts:24`.
+Evidence: `dist/src/storage/interfaces.d.ts:26`.
 
 ```ts
 export interface IChunkedUploadModule  {
@@ -43,5 +43,20 @@ export interface IFileModule  {
   list(bucketId: string, params?: ListFilesParams): Promise<ApiResponse<ListFilesResult>>;
   get(fileId: string): Promise<ApiResponse<StorageFile>>;
   delete(fileId: string): Promise<ApiResponse<StorageActionResult>>;
+  createToken(fileId: string, options?: import('./requests.js').CreateTokenOptions): Promise<ApiResponse<import('./types.js').StorageSignedToken>>;
+}
+```
+
+## IResumableUploadModule
+
+Root type-only export.
+
+Evidence: `dist/src/storage/interfaces.d.ts:30`.
+
+```ts
+export interface IResumableUploadModule extends IChunkedUploadModule  {
+  putPart(uploadId: string, index: number, bytes: Uint8Array): Promise<ApiResponse<UploadSession>>;
+  complete(uploadId: string): Promise<ApiResponse<UploadSession>>;
+  abort(uploadId: string): Promise<ApiResponse<UploadSession>>;
 }
 ```
