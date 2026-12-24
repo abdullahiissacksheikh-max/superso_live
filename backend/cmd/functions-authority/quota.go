@@ -7,8 +7,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/google/uuid"
 	"golang.org/x/sys/unix"
@@ -21,6 +23,54 @@ import (
 type quotaLedger struct {
 	root      *os.Root
 	path, pin string
+}
+
+// P4 (production fix for per-content ticket poisoning). The policy observer
+// keeps ONE ticket per content binding, but each hold binds one object
+// identity. A put interrupted before the API committed its row (crash,
+// abort, rollback) left that hold behind, and every later put of the same
+// content under a new object ID was refused forever. A ticket therefore owns
+// a contiguous chain of hold generations: hold-<ticket> (generation 0, the
+// original format) and hold-<ticket>.<n>. A new generation may supersede the
+// latest one only when that put was aborted, or when its hold is older than
+// staleHold by this authority's own durable record (the hold file's mtime).
+// Earlier generations stay intact, so an object that was committed after all
+// still passes stat/open against its own generation; the authority never
+// rewrites or deletes a hold. This keeps one in-flight object per ticket and
+// bounds re-binding to one object per ticket per staleHold. Physical orphans
+// are reclaimed only by the existing maintenance role.
+const (
+	staleHold      = 120 * time.Second
+	maxGenerations = 4096
+)
+
+func generation(ticket uuid.UUID, n int) (hold, terminal string) {
+	if n == 0 {
+		return "hold-" + ticket.String(), "terminal-" + ticket.String()
+	}
+	suffix := "." + strconv.Itoa(n)
+	return "hold-" + ticket.String() + suffix, "terminal-" + ticket.String() + suffix
+}
+
+// supersedable reports whether generation n of ticket may be superseded.
+func (l *quotaLedger) supersedable(ticket uuid.UUID, n int) (bool, error) {
+	hold, terminal := generation(ticket, n)
+	a, e := l.read(hold)
+	if e != nil || a == nil {
+		return false, denied
+	}
+	end, e := l.read(terminal)
+	if e != nil {
+		return false, denied
+	}
+	if end != nil && bytes.Equal(end, append([]byte("aborted\n"), a...)) {
+		return true, nil // nothing was published under the aborted hold
+	}
+	st, e := l.root.Lstat(hold)
+	if e != nil || !st.Mode().IsRegular() {
+		return false, denied
+	}
+	return time.Since(st.ModTime()) > staleHold, nil
 }
 
 func openLedger(c config) (*quotaLedger, error) {
@@ -58,7 +108,7 @@ func pinnedLedger(path, pin string) (*quotaLedger, error) {
 		root.Close()
 		return nil, denied
 	}
-	return &quotaLedger{root, path, pin}, nil
+	return &quotaLedger{root: root, path: path, pin: pin}, nil
 }
 func (l *quotaLedger) read(name string) ([]byte, error) {
 	st, e := l.root.Lstat(name)
@@ -112,25 +162,26 @@ func (l *quotaLedger) check(purpose string, r gatewayRequest, ticket uuid.UUID) 
 	// replaying an existing decision. Never follow a replaced state tree.
 	fresh, e := pinnedLedger(l.path, l.pin)
 	if e != nil {
-		return denied
+		return refuse("ledger-pin")
 	}
 	defer fresh.root.Close()
 	before, e := l.root.Stat(".")
 	if e != nil {
-		return denied
+		return refuse("ledger-pin")
 	}
 	dir, e := fresh.root.Open(".")
 	if e != nil {
-		return denied
+		return refuse("ledger-pin")
 	}
 	defer dir.Close()
 	after, e := dir.Stat()
-	if e != nil || !os.SameFile(before, after) || unix.Flock(int(dir.Fd()), unix.LOCK_EX|unix.LOCK_NB) != nil {
-		return denied
+	if e != nil || !os.SameFile(before, after) {
+		return refuse("ledger-pin")
 	}
-	holding := "hold-" + ticket.String()
+	if unix.Flock(int(dir.Fd()), unix.LOCK_EX|unix.LOCK_NB) != nil {
+		return refuse("ledger-busy")
+	}
 	object := "binding-" + r.spec.ProjectID.String() + "-" + r.spec.ID.String()
-	terminal := "terminal-" + ticket.String()
 	raw, e := json.Marshal(struct {
 		Ticket  uuid.UUID
 		Binding string
@@ -139,29 +190,61 @@ func (l *quotaLedger) check(purpose string, r gatewayRequest, ticket uuid.UUID) 
 	if e != nil {
 		return denied
 	}
-	a, e := l.read(holding)
-	if e != nil || a != nil && !bytes.Equal(a, raw) {
-		return denied
+	// P4: the observer issues one stable ticket per CONTENT binding, while a
+	// hold binds one object identity. Find the generation that holds exactly
+	// this object; otherwise decide whether a new generation may supersede the
+	// latest one (see supersedable). Generations are contiguous from 0.
+	gen, last := -1, -1
+	var a []byte
+	for i := 0; i < maxGenerations; i++ {
+		h, _ := generation(ticket, i)
+		v, e := l.read(h)
+		if e != nil {
+			return refuse("ledger-state")
+		}
+		if v == nil {
+			break
+		}
+		last = i
+		if gen < 0 && bytes.Equal(v, raw) {
+			gen, a = i, v
+		}
 	}
+	if gen < 0 {
+		if last >= 0 {
+			ok, e := l.supersedable(ticket, last)
+			if e != nil {
+				return refuse("ledger-state")
+			}
+			if r.operation != "put" || !ok {
+				return refuse("ledger-hold-mismatch")
+			}
+		}
+		gen = last + 1
+		if gen >= maxGenerations {
+			return refuse("ledger-generations")
+		}
+	}
+	holding, terminal := generation(ticket, gen)
 	b, e := l.read(object)
 	if e != nil || b != nil && (a == nil || !bytes.Equal(b, raw)) {
-		return denied
+		return refuse("ledger-binding")
 	}
 	end, e := l.read(terminal)
 	if e != nil || end != nil && (a == nil || b == nil) {
-		return denied
+		return refuse("ledger-terminal")
 	}
 	published := append([]byte("published\n"), raw...)
 	aborted := append([]byte("aborted\n"), raw...)
 	if end != nil && !bytes.Equal(end, published) && !bytes.Equal(end, aborted) {
-		return denied
+		return refuse("ledger-terminal")
 	}
 	if bytes.Equal(end, aborted) && purpose != "physical-aborted" {
-		return denied
+		return refuse("ledger-aborted")
 	}
 	if r.operation != "put" {
 		if !bytes.Equal(end, published) {
-			return denied
+			return refuse("ledger-unpublished")
 		}
 		return dir.Sync()
 	}
