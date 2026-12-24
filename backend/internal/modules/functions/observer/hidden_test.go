@@ -106,13 +106,26 @@ func truthOf(s workerlogs.Scope) LeaseTruth {
 	t := LeaseTruth{ProjectID: j.ProjectID, FunctionID: j.FunctionID, ResourceID: j.ResourceID, LeaseJobID: j.ID, Environment: j.Environment, Kind: j.Kind,
 		JobState: "running", LeaseKind: l.Kind, LeaseState: "running", JobLeaseID: &lid, JobGeneration: l.Generation, LeaseGeneration: l.Generation,
 		PolicyEpoch: j.PolicyEpoch, DeadlineAt: j.DeadlineAt, Current: true, FunctionState: "enabled", FunctionEnabled: true, LeaseAttemptID: l.ExecutionAttemptID, JobAttemptID: l.ExecutionAttemptID}
+	rid := j.RuntimeID
 	if j.Kind == "build" {
 		t.BuildID, t.FunctionState, t.FunctionEnabled = j.BuildID, "draft", false
+		t.BuildSourceID, t.BuildRuntimeID = j.SourceID, &rid
 		return t
 	}
+	t.DeploymentConfigurationID, t.DeploymentVersionID, t.VersionObjectID, t.VersionRuntimeID = j.ConfigurationID, j.VersionID, j.ArtifactID, &rid
 	actor, state := j.ActorType, "running"
 	t.ExecutionID, t.ExecutionDeploymentID, t.ActorType, t.ActorKeyID, t.SubjectID, t.ExecutionState = j.ExecutionID, j.DeploymentID, &actor, j.ActorKeyID, j.SubjectID, &state
 	return t
+}
+
+// l1 is an owner execution whose DB truth differs in one L1 field.
+func (x *hiddenFixture) l1(purpose string, mut func(*LeaseTruth)) Offer {
+	s := x.scope("owner", nil)
+	x.known(s)
+	t := x.h.leases[s.Lease.LeaseID]
+	mut(&t)
+	x.h.leases[s.Lease.LeaseID] = t
+	return x.real(purpose, s)
 }
 
 func (x *hiddenFixture) known(s workerlogs.Scope) {
@@ -467,6 +480,18 @@ func TestCaptureAndSecrets(t *testing.T) {
 				return x.real(purpose, s)
 			},
 			"missing lease row": func(x *hiddenFixture) Offer { return x.real(purpose, x.scope("owner", nil)) },
+			"L1 configuration not the deployment's": func(x *hiddenFixture) Offer {
+				return x.l1(purpose, func(t *LeaseTruth) { o := uuid.New(); t.DeploymentConfigurationID = &o })
+			},
+			"L1 version not the deployment's": func(x *hiddenFixture) Offer {
+				return x.l1(purpose, func(t *LeaseTruth) { o := uuid.New(); t.DeploymentVersionID = &o })
+			},
+			"L1 artifact not the version's": func(x *hiddenFixture) Offer {
+				return x.l1(purpose, func(t *LeaseTruth) { o := uuid.New(); t.VersionObjectID = &o })
+			},
+			"L1 runtime not the version's": func(x *hiddenFixture) Offer {
+				return x.l1(purpose, func(t *LeaseTruth) { o := uuid.New(); t.VersionRuntimeID = &o })
+			},
 			"db error": func(x *hiddenFixture) Offer {
 				s := x.scope("owner", nil)
 				x.known(s)
@@ -544,6 +569,24 @@ func TestBuildCapture(t *testing.T) {
 			x.known(s)
 			t := x.h.leases[s.Lease.LeaseID]
 			t.FunctionState = "deleting"
+			x.h.leases[s.Lease.LeaseID] = t
+			return s
+		},
+		"L1 source not the build's": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			x.known(s)
+			t := x.h.leases[s.Lease.LeaseID]
+			o := uuid.New()
+			t.BuildSourceID = &o
+			x.h.leases[s.Lease.LeaseID] = t
+			return s
+		},
+		"L1 runtime not the build's": func(x *hiddenFixture) workerlogs.Scope {
+			s := x.buildScope()
+			x.known(s)
+			t := x.h.leases[s.Lease.LeaseID]
+			o := uuid.New()
+			t.BuildRuntimeID = &o
 			x.h.leases[s.Lease.LeaseID] = t
 			return s
 		},

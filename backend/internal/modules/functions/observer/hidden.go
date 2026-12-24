@@ -64,6 +64,11 @@ type LeaseTruth struct {
 	ActorKeyID, ExecutionDeploymentID                  *uuid.UUID
 	SubjectID, ExecutionState                          *string
 	ExecutionCancelled                                 bool
+	// L1: the execution's OWN deployment (not necessarily the active one) and
+	// its version; for builds, the build row.
+	DeploymentConfigurationID, DeploymentVersionID *uuid.UUID
+	VersionObjectID, VersionRuntimeID              *uuid.UUID
+	BuildSourceID, BuildRuntimeID                  *uuid.UUID
 }
 
 func hiddenDigest(v any) string {
@@ -245,7 +250,8 @@ func (o *Observer) leaseScope(ctx context.Context, raw []byte, binding, purpose 
 	case "build":
 		ok = purpose == "capture" && j.BuildID != nil && t.BuildID != nil && *j.BuildID == *t.BuildID && j.ResourceID == *j.BuildID &&
 			j.ExecutionID == nil && t.ExecutionID == nil && l.ExecutionAttemptID == nil && t.LeaseAttemptID == nil &&
-			j.ActorType == "" && j.ActorKeyID == nil && j.SubjectID == nil && t.FunctionState != "deleting" && t.FunctionState != "deleted"
+			j.ActorType == "" && j.ActorKeyID == nil && j.SubjectID == nil && t.FunctionState != "deleting" && t.FunctionState != "deleted" &&
+			j.SourceID != nil && sameID(j.SourceID, t.BuildSourceID) && t.BuildRuntimeID != nil && j.RuntimeID == *t.BuildRuntimeID
 	}
 	if !ok {
 		return nil, ErrRefused
@@ -266,6 +272,12 @@ func (o *Observer) executionActor(ctx context.Context, j w.Job, l w.Lease, t Lea
 		!sameID(l.ExecutionAttemptID, t.JobAttemptID) || t.ExecutionState == nil || !running(*t.ExecutionState) || t.ExecutionCancelled ||
 		!t.FunctionEnabled || t.FunctionState != "enabled" || t.ActorType == nil || *t.ActorType != j.ActorType || !sameID(j.ActorKeyID, t.ActorKeyID) ||
 		(j.SubjectID == nil) != (t.SubjectID == nil) || j.SubjectID != nil && *j.SubjectID != *t.SubjectID {
+		return false
+	}
+	// L1: configuration, version, artifact and runtime are the execution's own
+	// deployment's (earlier executions keep running on a superseded deployment).
+	if j.ConfigurationID == nil || !sameID(j.ConfigurationID, t.DeploymentConfigurationID) || j.VersionID == nil || !sameID(j.VersionID, t.DeploymentVersionID) ||
+		j.ArtifactID == nil || !sameID(j.ArtifactID, t.VersionObjectID) || t.VersionRuntimeID == nil || j.RuntimeID != *t.VersionRuntimeID {
 		return false
 	}
 	switch j.ActorType {

@@ -413,6 +413,29 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 				t.Fatalf("%s with a real subject refused: %v", purpose, e)
 			}
 		}
+		// L1: each of the four execution fields pointing elsewhere is refused.
+		for name, mut := range map[string]func(*workerlogs.Scope){
+			"configuration": func(v *workerlogs.Scope) { o := uuid.New(); v.Job.ConfigurationID = &o },
+			"version":       func(v *workerlogs.Scope) { o := uuid.New(); v.Job.VersionID = &o },
+			"artifact":      func(v *workerlogs.Scope) { o := uuid.New(); v.Job.ArtifactID = &o },
+			"runtime":       func(v *workerlogs.Scope) { v.Job.RuntimeID = uuid.New() },
+		} {
+			v := s
+			mut(&v)
+			if _, e := o.Decide(ctx, offer("secrets", v)); !errors.Is(e, observer.ErrRefused) {
+				t.Fatalf("L1 %s mismatch signed", name)
+			}
+		}
+		// An execution on its own, now superseded deployment is still accepted.
+		newer := newDeployment()
+		exec(`UPDATE functions_deployments SET state='superseded' WHERE id=$1`, active)
+		exec(`UPDATE functions_deployments SET state='active',activation_generation=2 WHERE id=$1`, newer)
+		exec(`UPDATE functions_functions SET active_deployment_id=$2,generation=2 WHERE id=$1`, fn, newer)
+		for _, purpose := range []string{"capture", "secrets"} {
+			if _, e := o.Decide(ctx, offer(purpose, s)); e != nil {
+				t.Fatalf("%s on a non-active older deployment refused: %v", purpose, e)
+			}
+		}
 		stale := s
 		stale.Lease.Generation = 2
 		trigger := s
@@ -458,6 +481,16 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 		}
 		if _, e := o.Decide(ctx, offer("secrets", bs)); !errors.Is(e, observer.ErrRefused) {
 			t.Fatal("build secrets signed")
+		}
+		for name, mut := range map[string]func(*workerlogs.Scope){
+			"source":  func(v *workerlogs.Scope) { o := uuid.New(); v.Job.SourceID = &o },
+			"runtime": func(v *workerlogs.Scope) { v.Job.RuntimeID = uuid.New() },
+		} {
+			v := bs
+			mut(&v)
+			if _, e := o.Decide(ctx, offer("capture", v)); !errors.Is(e, observer.ErrRefused) {
+				t.Fatalf("L1 build %s mismatch signed", name)
+			}
 		}
 		if _, e := pol.LeaseFacts(ctx, uuid.New(), uuid.New()); !errors.Is(e, sql.ErrNoRows) {
 			t.Fatal("missing job/lease must be no rows:", e)

@@ -213,14 +213,19 @@ func (f facts) LeaseFacts(ctx context.Context, job, lease uuid.UUID) (observer.L
  l.job_id,l.kind,l.state,l.generation,l.execution_attempt_id,
  coalesce(l.lease_expires_at>clock_timestamp() AND j.lease_expires_at>clock_timestamp() AND j.deadline_at>clock_timestamp(),false),
  fn.policy_epoch,fn.state,fn.enabled,
- e.actor_type,e.actor_key_id,e.subject_id,e.deployment_id,e.state,coalesce(e.cancel_requested_at IS NOT NULL,false)
+ e.actor_type,e.actor_key_id,e.subject_id,e.deployment_id,e.state,coalesce(e.cancel_requested_at IS NOT NULL,false),
+ d.configuration_id,d.version_id,v.object_id,v.runtime_id,b.source_id,b.runtime_id
  FROM functions_jobs j
  JOIN functions_job_leases l ON l.id=$2 AND l.job_id=j.id AND l.project_id=j.project_id AND l.environment=j.environment
  JOIN functions_functions fn ON fn.id=j.function_id AND fn.project_id=j.project_id AND fn.environment=j.environment
  LEFT JOIN functions_executions e ON e.id=j.execution_id
+ LEFT JOIN functions_deployments d ON d.id=e.deployment_id
+ LEFT JOIN functions_versions v ON v.id=d.version_id
+ LEFT JOIN functions_builds b ON b.id=j.build_id
  WHERE j.id=$1`, job, lease).Scan(&t.ProjectID, &t.Environment, &t.Kind, &t.FunctionID, &t.ResourceID, &t.BuildID, &t.ExecutionID, &t.JobState, &t.JobLeaseID, &t.JobGeneration, &t.JobAttemptID, &t.DeadlineAt,
 		&t.LeaseJobID, &t.LeaseKind, &t.LeaseState, &t.LeaseGeneration, &t.LeaseAttemptID, &t.Current,
 		&t.PolicyEpoch, &t.FunctionState, &t.FunctionEnabled,
-		&t.ActorType, &t.ActorKeyID, &t.SubjectID, &t.ExecutionDeploymentID, &t.ExecutionState, &t.ExecutionCancelled)
+		&t.ActorType, &t.ActorKeyID, &t.SubjectID, &t.ExecutionDeploymentID, &t.ExecutionState, &t.ExecutionCancelled,
+		&t.DeploymentConfigurationID, &t.DeploymentVersionID, &t.VersionObjectID, &t.VersionRuntimeID, &t.BuildSourceID, &t.BuildRuntimeID)
 	return t, e
 }
