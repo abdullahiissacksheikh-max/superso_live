@@ -54,6 +54,7 @@ Current Programmable Platform — PROG-10 through PROG-22 in-progress, PROG-23 a
 | ENG-046 | Core engineering closure | in-progress | [record](tasks/ENG-046.md) |
 | ENG-047 | Coordinated final integration | in-progress | [record](tasks/ENG-047.md) |
 | ENG-048 | Final completion mission and infrastructure coordination | in-progress | [record](tasks/ENG-048.md) |
+| FUNC-PROD-01 | Functions production deployment/rollback plan and consolidated owner decision package (paper only) | approval | [record](tasks/FUNC-PROD-01.md) |
 | TASK-AUTH-001 | AUTH VNEXT | in-progress | [record](tasks/TASK-AUTH-001.md) |
 
 ## Proposed, not yet tasks

@@ -7,6 +7,7 @@ Status: current navigation, 7 December 2026. Owner: engineering lead. This index
 | Need | Canonical reference |
 |---|---|
 | Approved Production release or rollback | [Master Runbook](SUPERSO_PRODUCTION_INFRASTRUCTURE_MASTER_RUNBOOK.md), [deployment boundaries](deployment.md) |
+| Functions production release plan and owner decisions (proposed, not authorized) | [Functions production plan](functions-production-release.md), [candidate 1 decision package](../../releases/reports/FUNCTIONS-production-candidate-1.md#consolidated-owner-decision-package) |
 | SDK decisions, publication and release evidence | [release management](release.md), [release registry](../../releases/RELEASE_REGISTRY.md) |
 | Backup, migrations, monitoring and incidents | [backup](backup-restore.md), [migrations](migrations.md), [monitoring](monitoring.md), [incidents](incidents.md) |
 | Existing delivery versus optional unattended automation | [CI/CD classification](cicd.md) |
