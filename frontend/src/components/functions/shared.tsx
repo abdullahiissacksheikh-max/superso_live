@@ -6,25 +6,52 @@ export function FunctionButton(props:ComponentProps<typeof PlatformButton>) {
   return <PlatformButton {...props} aria-label={label}/>;
 }
 const Button=FunctionButton;
+import { isAxiosError } from 'axios';
 import { ApiError, requestIdForError } from '../../services/api';
 import type { FunctionPage, FunctionsLogPage } from '../../services/functions.service';
 
 export const panelStyle = { padding: 'clamp(16px, 3vw, 24px)', display: 'grid', gap: 16, minWidth: 0 };
 export const rowStyle = { display: 'flex', flexWrap: 'wrap' as const, gap: 12, alignItems: 'center' };
+// Guidance for the owner-route error codes the backend emits (control/http.go
+// and its per-plane mappers). The server text is kept as a reference suffix.
+export const FUNCTIONS_UNAVAILABLE_GUIDANCE = 'Functions is temporarily unavailable for this request. The server has not yet confirmed something it depends on, such as runtime qualification, worker readiness, deployment readiness review or secret custody. Try again later. If this continues, contact the platform operator.';
+export const FUNCTIONS_NOT_ENABLED_GUIDANCE = 'Functions is not enabled on this server. Contact the platform operator.';
+export const FUNCTIONS_UNREACHABLE_GUIDANCE = 'Cannot reach the Functions service. Check your connection, then reconnect.';
+function serverReference(error: ApiError): string {
+  return ` (Server response: ${error.code ? error.code + ': ' : ''}${error.message})`;
+}
+// Axios errors without a JSON body: only no-response failures and Axios' own
+// generic gateway message are mapped. A response object is never read here.
+function transportProblem(error: unknown): string | undefined {
+  if (!isAxiosError(error)) return undefined;
+  if (error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') return FUNCTIONS_UNREACHABLE_GUIDANCE;
+  if (/^Request failed with status code 50[234]$/.test(error.message)) return FUNCTIONS_UNAVAILABLE_GUIDANCE;
+  return undefined;
+}
 export function problem(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Your session expired. Sign in to continue.';
     if (error.status === 403) return 'You do not have permission to access this Functions resource.';
+    // An unmounted route reaches the generic router 404 ("Cannot GET …"), never a Functions NOT_FOUND.
+    if (error.status === 404 && error.code === 'ERROR' && /^Cannot (GET|HEAD|POST|PUT|PATCH|DELETE) /.test(error.message)) return FUNCTIONS_NOT_ENABLED_GUIDANCE;
     if (error.status === 404) return 'This Functions resource is unavailable.';
+    if (error.code === 'SERVICE_UNAVAILABLE') return FUNCTIONS_UNAVAILABLE_GUIDANCE + serverReference(error);
+    if (error.code === 'RUNTIME_UNSUPPORTED') return 'This runtime is not qualified on this server. Choose a qualified runtime and try again.' + serverReference(error);
+    if (error.code === 'RESULT_NOT_READY') return 'The execution result is not ready yet. Refresh after the execution reaches a final state.';
+    if (error.code === 'RESULT_EXPIRED') return 'This execution result has expired under the retention policy and can no longer be read.';
+    if (error.code === 'QUOTA_EXCEEDED') return 'A Functions quota or capacity limit is reached. Wait at least a minute, or reduce queued work or adjust project limits, before trying again.' + serverReference(error);
+    if (error.code === 'RATE_LIMIT_EXCEEDED' || error.code === 'RATE_LIMITED') return 'Too many Functions requests. Wait at least a minute before trying again.' + serverReference(error);
     if (error.status === 409) return `${error.code ?? 'STATE_CONFLICT'}: ${error.message} Refresh and review the current revision before trying again.`;
     return `${error.code ? error.code + ': ' : ''}${error.message}`;
   }
+  const transport = transportProblem(error);
+  if (transport) return transport;
   if (error instanceof Error) return error.message;
   return 'The Functions service is unavailable. Reconnect and try again.';
 }
 /** Presentation only. Callers retain ownership of current-visit/read guards. */
 export function captureProblem(error:unknown,staticFallback:string):{error:string;requestId?:string} {
-  return {error:error instanceof ApiError?problem(error):error instanceof Error?error.message:staticFallback,requestId:requestIdForError(error)};
+  return {error:error instanceof ApiError?problem(error):transportProblem(error)??(error instanceof Error?error.message:staticFallback),requestId:requestIdForError(error)};
 }
 export function JsonValue({ value, label = 'API response' }: {value:unknown;label?:string}) {
   return <pre aria-label={label} tabIndex={0} style={{ margin:0, padding:12, maxHeight:400, overflow:'auto', whiteSpace:'pre-wrap', overflowWrap:'anywhere', background:'var(--bg-raised)', borderRadius:'var(--radius-md)', fontSize:'var(--text-xs)' }}>{JSON.stringify(value,null,2)}</pre>;
