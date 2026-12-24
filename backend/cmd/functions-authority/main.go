@@ -44,6 +44,10 @@ type config struct {
 	Deployment                     uuid.UUID
 	Observer                       ed25519.PublicKey
 	Seed                           []byte
+	// replyBy is set per connection (handle works on its own copy): the
+	// latest instant a first-decision wait may run to, leaving time to answer
+	// before the connection deadline. Zero means no connection is attached.
+	replyBy time.Time
 }
 
 func exact(data []byte, dst any) bool {
@@ -263,9 +267,11 @@ func (c config) sign(s sp.Statement, q sp.Request) ([]byte, error) {
 
 func (c config) handle(root *os.Root, conn net.Conn) {
 	defer conn.Close()
-	if conn.SetDeadline(time.Now().Add(2*time.Second)) != nil {
+	deadline := time.Now().Add(connectionDeadline)
+	if conn.SetDeadline(deadline) != nil {
 		return
 	}
+	c.replyBy = deadline.Add(-answerReserve)
 	r := io.LimitReader(conn, 320<<10)
 	dec := json.NewDecoder(r)
 	var raw json.RawMessage

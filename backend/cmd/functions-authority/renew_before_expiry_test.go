@@ -119,3 +119,25 @@ func TestFirstRequestDeniedWithinBound(t *testing.T) {
 		t.Fatal("spool off must deny immediately")
 	}
 }
+
+// The first-decision wait never runs past the connection's reply deadline,
+// which every decision of one request shares; an already passed deadline
+// denies at once without waiting.
+func TestFirstDecisionWaitStopsAtReplyDeadline(t *testing.T) {
+	f := newSpoolFixture(t, true)
+	q, _ := peerRequest(t, f.cfg.Deployment)
+	c := f.cfg
+	c.replyBy = time.Now().Add(150 * time.Millisecond)
+	start := time.Now()
+	if _, e := c.answer(f.records, q); e == nil {
+		t.Fatal("approved without a record")
+	}
+	if d := time.Since(start); d < 100*time.Millisecond || d > 400*time.Millisecond {
+		t.Fatalf("wait not bounded by the reply deadline: %v", d)
+	}
+	c.replyBy = time.Now().Add(-time.Millisecond)
+	start = time.Now()
+	if _, e := c.answer(f.records, q); e == nil || time.Since(start) > 100*time.Millisecond {
+		t.Fatal("expired reply deadline must deny without waiting")
+	}
+}

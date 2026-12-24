@@ -130,7 +130,8 @@ func cleanSpool(root *os.Root) {
 // On a denial with the spool enabled, the authority waits briefly for the
 // observer's answer (it polls the spool every PollMilliseconds and signs in
 // well under a second) instead of failing the first request for every new
-// binding. The wait is bounded below the 2 s connection deadline and the
+// binding. The wait (10 ms poll doubling to 100 ms) is bounded at 1.4 s and by
+// the connection's reply deadline (shared by every decision of one request); the
 // record is still read and verified exactly as for any other request.
 func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Statement, error) {
 	s, e := c.approved(root, q)
@@ -140,18 +141,30 @@ func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Sta
 	if e == nil || c.spool == nil {
 		return s, e
 	}
-	for until := time.Now().Add(firstDecisionWait); time.Now().Before(until); {
-		time.Sleep(firstDecisionPoll)
+	until := time.Now().Add(firstDecisionWait)
+	if !c.replyBy.IsZero() && c.replyBy.Before(until) {
+		// Several decisions in one request share the connection's budget:
+		// never wait past the point where the answer could still be written.
+		until = c.replyBy
+	}
+	for poll := firstDecisionPoll; ; poll = min(2*poll, firstDecisionMaxPoll) {
+		left := time.Until(until)
+		if left <= 0 {
+			return s, e
+		}
+		time.Sleep(min(poll, left))
 		if fresh, err := c.approved(root, q); err == nil {
 			return fresh, nil
 		}
 	}
-	return s, e
 }
 
 const (
-	firstDecisionWait = 1400 * time.Millisecond
-	firstDecisionPoll = 10 * time.Millisecond
+	firstDecisionWait    = 1400 * time.Millisecond
+	firstDecisionPoll    = 10 * time.Millisecond
+	firstDecisionMaxPoll = 100 * time.Millisecond
+	connectionDeadline   = 2 * time.Second
+	answerReserve        = 200 * time.Millisecond
 )
 
 func renewDue(s sp.Statement, now int64) bool {
