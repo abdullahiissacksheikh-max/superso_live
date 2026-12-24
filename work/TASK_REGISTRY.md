@@ -250,3 +250,4 @@ Authorization: [owner authorization record](../docs/project-knowledge/SUPERSO_ME
 | MEDIA-F10 | Passive delivery and distribution | pending | [record](tasks/MEDIA-F10.md) |
 | MEDIA-F11 | Regional scaling | pending | [record](tasks/MEDIA-F11.md) |
 | MEDIA-F12 | Optional advanced capabilities (E2EE, AI, ingress, telephony) | pending | [record](tasks/MEDIA-F12.md) |
+| FUNC-PROD-02 | Functions production blockers P4 (ticket poisoning), P6 (build/readiness recovery), P12 (refusal reasons) | approval | [record](tasks/FUNC-PROD-02.md) |
