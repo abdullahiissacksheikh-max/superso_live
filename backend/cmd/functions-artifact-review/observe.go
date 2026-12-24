@@ -10,8 +10,6 @@ import (
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 )
 
-const observerUnit = "/run/credentials/superso-artifact-observe.service"
-
 // The supervisor supplies the public observer pin independently of the review.
 // Never sign a caller-supplied statement or accept a target purpose over stdin.
 type observation struct {

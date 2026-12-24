@@ -31,6 +31,7 @@ import (
 // setting. The approved digest is supplied independently by the service unit.
 type Profile struct {
 	ReviewTransport *sp.ReviewTransport          `json:",omitempty"`
+	ReviewSocket    string                       `json:",omitempty"` // absent = sp.ReviewSocket (staging default)
 	VerifierKeys    map[string]ed25519.PublicKey `json:",omitempty"`
 
 	BuildBootAuthority                                            ed25519.PublicKey      `json:",omitempty"`
@@ -107,8 +108,19 @@ func ReadProfile(path, pin, stage string) (Profile, error) {
 	}
 	return p, nil
 }
-func (p Profile) valid() bool {
+
+// reviewValid checks the artifact review transport pins. ReviewSocket is
+// optional; absent keeps sp.ReviewSocket. A configured socket requires a
+// review transport and must be the fixed root or its stage-scoped sibling
+// for this profile's stage.
+func (p Profile) reviewValid() bool {
 	if p.ReviewTransport != nil && (!p.ArtifactReviews || !p.ReviewTransport.Valid(p.Stage)) {
+		return false
+	}
+	return p.ReviewSocket == "" || (p.ReviewTransport != nil && sp.ReviewScope(p.ReviewSocket, p.Stage))
+}
+func (p Profile) valid() bool {
+	if !p.reviewValid() {
 		return false
 	}
 	if !p.HTTPTransport.valid(p.HTTPInput != nil) {
@@ -232,7 +244,7 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 			proof.Close()
 		}
 	}()
-	policy := &sp.Policy{ReviewTransport: p.ReviewTransport, ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
+	policy := &sp.Policy{ReviewTransport: p.ReviewTransport, ReviewSocket: p.ReviewSocket, ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
 	if p.BrokerProfiles {
 		policy.BrokerEvidence = physical
 	}

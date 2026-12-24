@@ -7,6 +7,9 @@ import (
 	"io"
 	"net"
 	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -22,7 +25,54 @@ import (
 // the socket. It cannot grant a review. Only the policy authority can.
 type ReviewTransport struct{ UID uint32 }
 
-const ReviewSocket = "/run/superso-artifact-review/request.sock"
+// ReviewRuntimeRoot and ReviewSocket are the staging defaults. A second
+// instance on the same host (for example production) is selected only by an
+// explicit, pinned configuration value that passes ValidReviewRoot or
+// ValidReviewSocket; an absent value keeps these exact paths.
+const ReviewRuntimeRoot = "/run/superso-artifact-review"
+const ReviewSocket = ReviewRuntimeRoot + "/" + reviewSocketName
+const reviewSocketName = "request.sock"
+
+var reviewRoot = regexp.MustCompile(`^/run/superso-artifact-review(-(staging|development|production))?$`)
+
+// ValidReviewRoot accepts only the fixed runtime root or its stage-scoped
+// sibling: absolute, clean, no traversal, no other prefix.
+func ValidReviewRoot(root string) bool {
+	return filepath.IsAbs(root) && filepath.Clean(root) == root && reviewRoot.MatchString(root)
+}
+
+// ReviewRootStage returns the stage suffix of a valid root, or "" for the
+// unscoped staging default.
+func ReviewRootStage(root string) string {
+	m := reviewRoot.FindStringSubmatch(root)
+	if m == nil {
+		return ""
+	}
+	return m[2]
+}
+
+// ValidReviewSocket accepts exactly <valid root>/request.sock.
+func ValidReviewSocket(path string) bool {
+	root, ok := strings.CutSuffix(path, "/"+reviewSocketName)
+	return ok && ValidReviewRoot(root)
+}
+
+// ReviewScope reports whether a configured socket may serve stage. Empty
+// means the staging default path. A stage-scoped socket must name stage.
+func ReviewScope(path, stage string) bool {
+	if path == "" {
+		return true
+	}
+	if !ValidReviewSocket(path) {
+		return false
+	}
+	s := ReviewRootStage(strings.TrimSuffix(path, "/"+reviewSocketName))
+	return s == "" || s == stage
+}
+
+// ReviewSocketPath returns the request socket below a valid root.
+func ReviewSocketPath(root string) string { return root + "/" + reviewSocketName }
+
 const ReviewProtocol = "superso.functions.artifact-request/1"
 
 type ReviewRequest struct {
@@ -54,7 +104,14 @@ func (p *Policy) RequestReview(ctx context.Context, s ac.Scope, o accounting.Obj
 		return w.ErrUnavailable
 	}
 	header := ReviewRequest{ReviewProtocol, dep, subject, *s.Job.SourceObjectID, size, s.Job.BuildProfile.Policy.Offline, receipt}
-	return dispatchReview(ctx, ReviewSocket, p.ReviewTransport.UID, header, stream)
+	socket := p.ReviewSocket
+	if socket == "" {
+		socket = ReviewSocket
+	}
+	if !ReviewScope(socket, p.Stage) {
+		return w.ErrUnavailable
+	}
+	return dispatchReview(ctx, socket, p.ReviewTransport.UID, header, stream)
 }
 func dispatchReview(ctx context.Context, path string, uid uint32, r ReviewRequest, body io.Reader) error {
 	deadline := time.Now().Add(40 * time.Second)
