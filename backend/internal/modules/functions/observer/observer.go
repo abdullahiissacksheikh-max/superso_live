@@ -75,6 +75,12 @@ type Manifest struct {
 	// (as in the policy authority profile); CustodyKinds the allowed object kinds.
 	GatewayProfile json.RawMessage `json:",omitempty"`
 	CustodyKinds   []string        `json:",omitempty"`
+	// Standing records (policy role): signed only from these pinned values.
+	Control        *sp.ControlScope    `json:",omitempty"`
+	WrappingKeyIDs []string            `json:",omitempty"`
+	CapabilityKeys map[string][]string `json:",omitempty"`
+	InputKeyIDs    []string            `json:",omitempty"`
+	BuildReceipt   json.RawMessage     `json:",omitempty"` // buildplane.Signed offline receipt
 }
 type Worker struct {
 	ID                      uuid.UUID
@@ -99,6 +105,7 @@ type Facts interface {
 	Build(ctx context.Context, project uuid.UUID, environment string, function, build, job uuid.UUID) (BuildTruth, error)
 	ManifestIdentity(ctx context.Context, project uuid.UUID, environment string, function, version uuid.UUID) (string, error)
 	// Configuration returns ONLY digests and resources, never values.
+	FunctionLive(ctx context.Context, project uuid.UUID, environment string, function uuid.UUID) (bool, error)
 	ObjectRecorded(ctx context.Context, project uuid.UUID, environment, kind, sha256 string, size int64) (bool, error)
 	Configuration(ctx context.Context, project uuid.UUID, environment string, function, configuration uuid.UUID) (hash string, resources d.Resources, snapshotSHA256 string, err error)
 }
@@ -226,6 +233,16 @@ func (o *Observer) Decide(ctx context.Context, f Offer) ([]byte, error) {
 		result, err = o.executionAssignment(ctx, f.Subject)
 	case "job":
 		result, err = o.buildJob(ctx, f.Subject)
+	case "control":
+		result, err = o.control(f.Subject)
+	case "wrapping":
+		result, err = o.wrapping(f.Subject)
+	case "capability-key":
+		result, err = o.capabilityKey(f.Subject)
+	case "input-mac":
+		result, err = o.inputMAC(ctx, f.Subject)
+	case "build":
+		result, err = o.buildAttest(ctx, f.Subject)
 	case "custody-put", "custody-capacity", "custody-stat", "custody-open":
 		result, err = o.custody(ctx, f.Subject, f.Purpose)
 	case "readiness-admit", "readiness-finish":

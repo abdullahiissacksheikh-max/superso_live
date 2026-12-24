@@ -55,6 +55,9 @@ func (f compatFacts) ManifestIdentity(context.Context, uuid.UUID, string, uuid.U
 func (f compatFacts) Configuration(context.Context, uuid.UUID, string, uuid.UUID, uuid.UUID) (string, d.Resources, string, error) {
 	return "", d.Resources{}, "", errors.New("unused")
 }
+func (f compatFacts) FunctionLive(context.Context, uuid.UUID, string, uuid.UUID) (bool, error) {
+	return false, errors.New("unused")
+}
 func (f compatFacts) ObjectRecorded(context.Context, uuid.UUID, string, string, string, int64) (bool, error) {
 	return false, errors.New("unused")
 }

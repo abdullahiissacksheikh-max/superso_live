@@ -215,6 +215,13 @@ func (f facts) Configuration(ctx context.Context, project uuid.UUID, environment
 	return h, r, snap, nil
 }
 
+// FunctionLive: the function exists in this project/environment and is enabled.
+func (f facts) FunctionLive(ctx context.Context, project uuid.UUID, environment string, function uuid.UUID) (bool, error) {
+	var ok bool
+	e := f.db.QueryRowContext(ctx, `SELECT enabled AND state='enabled' FROM functions_functions WHERE id=$3 AND project_id=$1 AND environment=$2`, project, environment, function).Scan(&ok)
+	return ok, e
+}
+
 // ObjectRecorded: a live object row with exactly this identity exists.
 func (f facts) ObjectRecorded(ctx context.Context, project uuid.UUID, environment, kind, sha string, size int64) (bool, error) {
 	var ok bool

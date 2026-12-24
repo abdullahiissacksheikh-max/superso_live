@@ -208,6 +208,8 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 		noRows("Version", e)
 		_, e = g.PreparingProfiles(ctx, id, "development", id, id, id)
 		noRows("PreparingProfiles", e)
+		_, e = g.FunctionLive(ctx, id, "development", id)
+		noRows("FunctionLive", e)
 	}
 	_, e = f.WorkerActive(ctx, id, "execution", strings.Repeat("a", 64))
 	noRows("WorkerActive", e)
