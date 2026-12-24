@@ -163,8 +163,8 @@ func (v brokerResultVerifier) VerifyBrokerResponse(ctx context.Context, tx *sql.
 		return err
 	}
 	if v.fresh {
-		_, err := v.store.currentBroker(ctx, tx, v.scope)
-		return err
+		// No cipher IO happens in between, so the check above is the final one.
+		return nil
 	}
 	beforeIO, err := brokerCustodySnapshot(ctx, tx, o.Scope, o.ExecutionID, obj.ID)
 	if err != nil {

@@ -5,12 +5,17 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/functions/accounting"
 	"superso.io/core/internal/modules/functions/broker"
+	"superso.io/core/internal/modules/functions/buildplane"
 )
 
 // These tests run the creating paths under the committed-only observer rule
@@ -185,5 +190,105 @@ func TestNewTriggerInputIsNotOpenedInItsCreatingTransaction(t *testing.T) {
 	}
 	if ok, err = f.tick(); err != nil || ok {
 		t.Fatal("occurrence replay", ok, err)
+	}
+}
+
+// garbageAfterPutGateway models a receipt-signing gateway that persists
+// garbage: the inner Put stores real ciphertext and returns its VALID signed
+// receipt, then every object file it created is overwritten. Creation can no
+// longer prove persistence (no read-back in the creating transaction); the
+// first committed read must detect it and fail closed without plaintext.
+type garbageAfterPutGateway struct {
+	buildplane.Gateway
+	root      string
+	corrupted *atomic.Int64
+}
+
+func objectFiles(root string) map[string]bool {
+	out := map[string]bool{}
+	filepath.Walk(root, func(p string, i os.FileInfo, e error) error {
+		if e == nil && strings.HasSuffix(p, ".object") {
+			out[p] = true
+		}
+		return nil
+	})
+	return out
+}
+func (g garbageAfterPutGateway) Put(ctx context.Context, s buildplane.ObjectSpec, r io.Reader) (buildplane.Signed, error) {
+	before := objectFiles(g.root)
+	receipt, err := g.Gateway.Put(ctx, s, r)
+	if err != nil {
+		return receipt, err
+	}
+	for p := range objectFiles(g.root) {
+		if before[p] {
+			continue
+		}
+		if os.Chmod(p, 0600) != nil || os.WriteFile(p, []byte("receipt-signing gateway stored garbage"), 0600) != nil {
+			return buildplane.Signed{}, ErrUnavailable
+		}
+		g.corrupted.Add(1)
+	}
+	return receipt, nil
+}
+
+func TestNewResultGarbageAfterValidReceiptIsRefusedAtFirstCommittedRead(t *testing.T) {
+	f := setupResult(t)
+	f.claim(t)
+	clean := f.results.Objects
+	var corrupted atomic.Int64
+	o := *clean
+	o.Gateway = garbageAfterPutGateway{Gateway: o.Gateway, root: f.root, corrupted: &corrupted}
+	f.results.Objects = &o
+	raw := `{"private":"deferred-detection-result"}`
+	f.complete(t, raw) // accepted: valid receipt, no creation-time read-back
+	if corrupted.Load() != 1 {
+		t.Fatal("fixture did not corrupt exactly the new result", corrupted.Load())
+	}
+	f.results.Objects = clean
+	out, err := f.read()
+	if err == nil || len(out.Output) != 0 {
+		t.Fatal("garbage result returned at committed read", out.State, err)
+	}
+}
+
+func TestNewInputGarbageAfterValidReceiptIsRefusedAtFirstCommittedRead(t *testing.T) {
+	f := setup(t)
+	ctx := context.Background()
+	clean := f.s.Objects
+	var corrupted atomic.Int64
+	o := *clean
+	o.Gateway = garbageAfterPutGateway{Gateway: o.Gateway, root: f.root, corrupted: &corrupted}
+	f.s.Objects = &o
+	body := []byte(`{"private":"deferred-detection-input"}`)
+	tx, err := f.s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	a, err := f.publish(t, tx, body)
+	if err != nil || a.NewBytes != int64(len(body)) || corrupted.Load() != 1 {
+		t.Fatal("creation with a valid receipt", err, corrupted.Load())
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	f.s.Objects = clean
+	tx, err = f.s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if v, err := f.s.VerifyInputAtKey(ctx, tx, f.scope, a.ObjectID, a.Fingerprint.KeyID); err == nil || v.PlaintextBytes != 0 {
+		t.Fatal("garbage input verified at committed read", err)
+	}
+	tx.Rollback()
+	tx, err = f.s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	if _, err = f.publish(t, tx, body); err == nil {
+		t.Fatal("dedup reuse of a garbage committed input accepted")
 	}
 }

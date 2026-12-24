@@ -303,8 +303,6 @@ func (s *Results) Commit(ctx context.Context, tx *sql.Tx, p workerengine.Peer, j
 		if digest(verified) != digest(raw) {
 			return out, ErrUnavailable
 		}
-	} else if obj.SHA256 != digest(raw) || obj.SizeBytes != int64(len(raw)) {
-		return out, ErrUnavailable
 	}
 	current, err := ledger.Inspect(ctx, tx, sc, id)
 	if err != nil || !unchangedResultCharge(expected, current) {

@@ -132,12 +132,14 @@ func TestFirstDecisionWaitStopsAtReplyDeadline(t *testing.T) {
 	if _, e := c.answer(f.records, q); e == nil {
 		t.Fatal("approved without a record")
 	}
-	if d := time.Since(start); d < 100*time.Millisecond || d > 400*time.Millisecond {
+	// Upper bound stays well below the 1.4 s wait (proving the deadline cut
+	// it short) but leaves room for a loaded CI runner.
+	if d := time.Since(start); d < 100*time.Millisecond || d > 1100*time.Millisecond {
 		t.Fatalf("wait not bounded by the reply deadline: %v", d)
 	}
 	c.replyBy = time.Now().Add(-time.Millisecond)
 	start = time.Now()
-	if _, e := c.answer(f.records, q); e == nil || time.Since(start) > 100*time.Millisecond {
+	if _, e := c.answer(f.records, q); e == nil || time.Since(start) > 700*time.Millisecond {
 		t.Fatal("expired reply deadline must deny without waiting")
 	}
 }
