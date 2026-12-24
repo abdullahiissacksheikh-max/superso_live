@@ -256,8 +256,9 @@ func TestNativeTriggerMissingAndTypedNilQualificationsNeverPublish(t *testing.T)
 type triggerGatewayHook struct {
 	buildplane.Gateway
 	op    string
-	hook  func(context.Context, buildplane.ObjectSpec) error
-	calls atomic.Int64
+	hook   func(context.Context, buildplane.ObjectSpec) error
+	calls  atomic.Int64
+	opened atomic.Int64
 }
 
 func (g *triggerGatewayHook) Put(ctx context.Context, s buildplane.ObjectSpec, r io.Reader) (buildplane.Signed, error) {
@@ -271,6 +272,7 @@ func (g *triggerGatewayHook) Put(ctx context.Context, s buildplane.ObjectSpec, r
 }
 func (g *triggerGatewayHook) Open(ctx context.Context, s buildplane.ObjectSpec) (io.ReadCloser, buildplane.Signed, error) {
 	g.calls.Add(1)
+	g.opened.Add(1)
 	if g.op == "open" {
 		if err := g.hook(ctx, s); err != nil {
 			return nil, buildplane.Signed{}, err
@@ -294,6 +296,14 @@ func TestNativeTriggerCryptoCallbacksCannotMutateAuthorityOrAccounting(t *testin
 					return err
 				}
 				f.inputs.Objects.Gateway = g
+				if op == "open" {
+					// A new input is never read back in its creating transaction
+					// (committed-only observer rule), so no open callback runs.
+					if ok, err := f.tick(); err != nil || !ok || g.opened.Load() != 0 {
+						t.Fatal("creating tick opened its new input", ok, err, g.opened.Load())
+					}
+					return
+				}
 				if _, err := f.tick(); err == nil {
 					t.Fatal("mutating cipher callback accepted")
 				}
@@ -626,6 +636,12 @@ func TestNativeTriggerRetainedSecretReferenceAndEnvelopeCannotChangeDuringIO(t *
 					return err
 				}
 				f.inputs.Objects.Gateway = g
+				if op == "open" {
+					if ok, err := f.tick(); err != nil || !ok || g.opened.Load() != 0 {
+						t.Fatal("creating tick opened its new input", ok, err, g.opened.Load())
+					}
+					return
+				}
 				if _, err := f.tick(); err == nil {
 					t.Fatal("native secret envelope changed during input IO")
 				}

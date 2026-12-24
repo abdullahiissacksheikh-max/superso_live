@@ -141,18 +141,46 @@ func TestBrokerResponseActualCipherAndDurableDirectSettlement(t *testing.T) {
 }
 func TestBrokerResponsePostCipherMetadataDriftKeepsCommittedIntentHold(t *testing.T) {
 	f := setupBrokerCipher(t)
+	clean := f.store.Objects
 	o := *f.store.Objects
 	o.Gateway = resultMutatingGateway{o.Gateway}
 	f.store.Objects = &o
+	// A NEW broker result is not opened in its creating transaction any more
+	// (committed-only observer rule), so the mutating Open is unreachable on
+	// publication: settlement succeeds and the object metadata is unchanged.
 	if err := f.withCurrent(t, func(ctx context.Context, tx *sql.Tx, s broker.Scope) error {
 		_, err := f.store.PublishBrokerResult(ctx, tx, s, json.RawMessage(`null`))
 		return err
-	}); err == nil {
-		t.Fatal("postIO result substitution accepted")
+	}); err != nil {
+		t.Fatal("new broker result publication", err)
 	}
-	var held bool
-	if err := f.base.s.DB.QueryRow(`SELECT q.storage_bytes=0 AND q.reserved_storage_bytes=1310720+4096 AND o.state='pending' AND o.response_settled_at IS NULL AND o.result_object_id IS NULL AND NOT EXISTS(SELECT 1 FROM functions_objects WHERE kind='result') FROM functions_service_operations o JOIN functions_quotas q ON q.project_id=o.project_id WHERE o.id=$1`, f.scope.Operation.ID).Scan(&held); err != nil || !held {
-		t.Fatal("failed settlement erased durable intent/hold", err)
+	var unchanged bool
+	if err := f.base.s.DB.QueryRow(`SELECT count(*)=1 AND bool_and(storage_key NOT LIKE '%-changed') FROM functions_objects WHERE kind='result'`).Scan(&unchanged); err != nil || !unchanged {
+		t.Fatal("publication opened its new result", unchanged, err)
+	}
+	// The committed read still opens: post-cipher drift is refused and rolled
+	// back, and the committed settlement stays readable.
+	if err := f.withCurrent(t, func(ctx context.Context, tx *sql.Tx, s broker.Scope) error {
+		b, err := f.store.ReadBrokerResult(ctx, tx, s)
+		if len(b) > 0 {
+			clear(b)
+			t.Error("drifted read returned bytes")
+		}
+		return err
+	}); err == nil {
+		t.Fatal("postIO metadata drift accepted on committed read")
+	}
+	f.store.Objects = clean
+	var settled bool
+	if err := f.base.s.DB.QueryRow(`SELECT o.state='succeeded' AND o.response_settled_at IS NOT NULL AND o.result_object_id IS NOT NULL FROM functions_service_operations o WHERE o.id=$1`, f.scope.Operation.ID).Scan(&settled); err != nil || !settled {
+		t.Fatal("failed read changed committed settlement", err)
+	}
+	if err := f.withCurrent(t, func(ctx context.Context, tx *sql.Tx, s broker.Scope) error {
+		b, err := f.store.ReadBrokerResult(ctx, tx, s)
+		clear(b)
+		return err
+	}); err != nil {
+		t.Fatal("committed result unreadable after refused drift", err)
 	}
 }
 func TestBrokerResponseCurrentExpiryPolicyAndSizeDenyBeforePublication(t *testing.T) {
