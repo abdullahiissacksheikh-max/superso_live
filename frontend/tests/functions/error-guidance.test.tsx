@@ -22,7 +22,7 @@ test('backend 503 SERVICE_UNAVAILABLE maps to guidance and keeps the server refe
  assert.ok(text.startsWith(FUNCTIONS_UNAVAILABLE_GUIDANCE));
  assert.match(text,/deployment readiness review/);
  assert.match(text,/Server response: SERVICE_UNAVAILABLE: Functions service unavailable/);
- assert.deepEqual(captureProblem(new ApiError('Functions service unavailable','SERVICE_UNAVAILABLE',503,'req-1'),'fallback').requestId,'req-1');
+ assert.equal(captureProblem(new ApiError('Functions service unavailable','SERVICE_UNAVAILABLE',503,'req-1'),'fallback').requestId,'req-1');
 });
 
 test('other 503 codes keep their existing code and message presentation',()=>{
@@ -37,8 +37,8 @@ test('unmounted Functions routes map to not-enabled guidance; resource NOT_FOUND
 
 test('runtime, result, quota and rate codes map to actionable guidance',()=>{
  assert.match(problem(new ApiError('Runtime is not qualified','RUNTIME_UNSUPPORTED',422)),/^This runtime is not qualified on this server\. Choose a qualified runtime/);
- assert.equal(problem(new ApiError('Execution result not ready','RESULT_NOT_READY',409)),'The execution result is not ready yet. Refresh after the execution reaches a final state.');
- assert.match(problem(new ApiError('Execution result expired','RESULT_EXPIRED',410)),/expired under the retention policy/);
+ assert.equal(problem(new ApiError('Execution result not ready','RESULT_NOT_READY',409)),'The execution result is not ready yet. Refresh after the execution reaches a final state. (Server response: RESULT_NOT_READY: Execution result not ready)');
+ assert.match(problem(new ApiError('Execution result expired','RESULT_EXPIRED',410)),/expired under the retention policy.*\(Server response: RESULT_EXPIRED: Execution result expired\)$/);
  for(const msg of ['Functions quota exceeded','Functions readiness admission capacity exceeded'])assert.match(problem(new ApiError(msg,'QUOTA_EXCEEDED',429)),/^A Functions quota or capacity limit is reached\. Wait at least a minute/);
  for(const code of ['RATE_LIMIT_EXCEEDED','RATE_LIMITED'])assert.match(problem(new ApiError('Functions rate exceeded',code,429)),/^Too many Functions requests\./);
  assert.match(problem(new ApiError('Functions state conflict','STATE_CONFLICT',409)),/^STATE_CONFLICT: Functions state conflict Refresh and review/);
@@ -47,8 +47,8 @@ test('runtime, result, quota and rate codes map to actionable guidance',()=>{
 test('no-response and generic gateway Axios failures map to guidance; other raw messages are preserved',()=>{
  assert.equal(captureProblem(new AxiosError('Network Error','ERR_NETWORK'),'fallback').error,FUNCTIONS_UNREACHABLE_GUIDANCE);
  assert.equal(captureProblem(new AxiosError('timeout of 15000ms exceeded','ECONNABORTED'),'fallback').error,FUNCTIONS_UNREACHABLE_GUIDANCE);
- assert.equal(problem(new AxiosError('Request failed with status code 502','ERR_BAD_RESPONSE')),FUNCTIONS_UNAVAILABLE_GUIDANCE);
- assert.equal(captureProblem(new AxiosError('Request failed with status code 504','ERR_BAD_RESPONSE'),'fallback').error,FUNCTIONS_UNAVAILABLE_GUIDANCE);
+ assert.equal(problem(new AxiosError('Request failed with status code 502','ERR_BAD_RESPONSE')),FUNCTIONS_UNAVAILABLE_GUIDANCE+' (HTTP 502)');
+ assert.equal(captureProblem(new AxiosError('Request failed with status code 504','ERR_BAD_RESPONSE'),'fallback').error,FUNCTIONS_UNAVAILABLE_GUIDANCE+' (HTTP 504)');
  assert.equal(captureProblem(new AxiosError('Raw message','ERR_BAD_RESPONSE'),'fallback').error,'Raw message');
  assert.equal(captureProblem(new Error('ordinary'),'fallback').error,'ordinary');
  assert.equal(captureProblem('x','fallback').error,'fallback');

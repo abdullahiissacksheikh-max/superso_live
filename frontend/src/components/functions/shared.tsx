@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type ComponentProps } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import PlatformButton from '../ui/Button';
@@ -6,7 +7,6 @@ export function FunctionButton(props:ComponentProps<typeof PlatformButton>) {
   return <PlatformButton {...props} aria-label={label}/>;
 }
 const Button=FunctionButton;
-import { isAxiosError } from 'axios';
 import { ApiError, requestIdForError } from '../../services/api';
 import type { FunctionPage, FunctionsLogPage } from '../../services/functions.service';
 
@@ -25,7 +25,8 @@ function serverReference(error: ApiError): string {
 function transportProblem(error: unknown): string | undefined {
   if (!isAxiosError(error)) return undefined;
   if (error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') return FUNCTIONS_UNREACHABLE_GUIDANCE;
-  if (/^Request failed with status code 50[234]$/.test(error.message)) return FUNCTIONS_UNAVAILABLE_GUIDANCE;
+  const gateway = /^Request failed with status code (50[234])$/.exec(error.message);
+  if (gateway) return `${FUNCTIONS_UNAVAILABLE_GUIDANCE} (HTTP ${gateway[1]})`;
   return undefined;
 }
 export function problem(error: unknown): string {
@@ -37,8 +38,8 @@ export function problem(error: unknown): string {
     if (error.status === 404) return 'This Functions resource is unavailable.';
     if (error.code === 'SERVICE_UNAVAILABLE') return FUNCTIONS_UNAVAILABLE_GUIDANCE + serverReference(error);
     if (error.code === 'RUNTIME_UNSUPPORTED') return 'This runtime is not qualified on this server. Choose a qualified runtime and try again.' + serverReference(error);
-    if (error.code === 'RESULT_NOT_READY') return 'The execution result is not ready yet. Refresh after the execution reaches a final state.';
-    if (error.code === 'RESULT_EXPIRED') return 'This execution result has expired under the retention policy and can no longer be read.';
+    if (error.code === 'RESULT_NOT_READY') return 'The execution result is not ready yet. Refresh after the execution reaches a final state.' + serverReference(error);
+    if (error.code === 'RESULT_EXPIRED') return 'This execution result has expired under the retention policy and can no longer be read.' + serverReference(error);
     if (error.code === 'QUOTA_EXCEEDED') return 'A Functions quota or capacity limit is reached. Wait at least a minute, or reduce queued work or adjust project limits, before trying again.' + serverReference(error);
     if (error.code === 'RATE_LIMIT_EXCEEDED' || error.code === 'RATE_LIMITED') return 'Too many Functions requests. Wait at least a minute before trying again.' + serverReference(error);
     if (error.status === 409) return `${error.code ?? 'STATE_CONFLICT'}: ${error.message} Refresh and review the current revision before trying again.`;
