@@ -20,6 +20,18 @@ export const PRIVILEGED_USER_PERMISSION = 'users:admin';
 
 export type Permission = typeof PERMISSIONS[number];
 
+/**
+ * Permissions shown as choices. Functions scopes follow the dashboard
+ * Functions flag; a scope an existing key already holds stays visible so the
+ * owner can still remove it. Hidden scopes are never stripped from a key.
+ */
+export function offeredPermissions(
+  held: readonly string[] = [],
+  functionsEnabled = import.meta.env?.VITE_FUNCTIONS_ENABLED === 'true',
+): Permission[] {
+  return PERMISSIONS.filter((p) => functionsEnabled || !p.startsWith('functions:') || held.includes(p));
+}
+
 export interface APIKey {
   id: string;
   project_id: string;

@@ -11,8 +11,19 @@ const layout = readFileSync(resolve(root, 'src/pages/projects/ProjectLayout.tsx'
 const routes = readFileSync(resolve(root, 'src/routes/AppRoutes.tsx'), 'utf8');
 const labels = [...layout.matchAll(/\{\s*label:\s*'([^']+)'/g)].map((m) => m[1]);
 
+// Functions is a build-flag-gated entry: present only inside the
+// VITE_FUNCTIONS_ENABLED === 'true' spread, first in the list, never unconditional.
+const functionsGate = /\.\.\.\(import\.meta\.env\.VITE_FUNCTIONS_ENABLED === 'true' \? \[\{ label: 'Functions', path: `\$\{basePath\}\/functions`,[^\]]*\}\] : \[\]\),/;
+
+test('Functions sidebar entry exists only behind the VITE_FUNCTIONS_ENABLED flag', () => {
+  assert.match(layout, functionsGate);
+  assert.equal(labels.filter((l) => l === 'Functions').length, 1, 'exactly one Functions entry');
+  assert.equal(labels[0], 'Functions', 'the gated entry is first');
+  assert.equal(layout.replace(functionsGate, '').includes("label: 'Functions'"), false, 'no unconditional Functions entry');
+});
+
 test('sidebar entries: Logs removed, Analytics enabled, everything else intact', () => {
-  assert.deepEqual(labels, ['Overview', 'API Keys', 'Authentication', 'Database', 'Realtime', 'Media', 'Storage',
+  assert.deepEqual(labels.slice(1), ['Overview', 'API Keys', 'Authentication', 'Database', 'Realtime', 'Media', 'Storage',
     'Notifications', 'Payment Gateways', 'AI Gateway', 'Analytics', 'Settings']);
   assert.match(layout, /label: 'Analytics',\s+path: `\$\{basePath\}\/analytics`,.*enabled: true },/);
 });

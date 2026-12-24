@@ -2,7 +2,7 @@ import { toDatetimeLocal } from './apiKeyForm';
 import { BROWSER_ONLY_DOMAIN_HINT, DOMAIN_HINT, IP_HINT, PERMISSION_HINT, errorMessage, localNowMin, localToIso, normalizeDomain, normalizeIp, trustedKeyErrors, trustedKeyServerError } from './apiKeyForm';
 import TrustedServerField from './TrustedServerField';
 import { useState, useEffect } from 'react';
-import { PERMISSIONS, PRIVILEGED_USER_PERMISSION, type UpdateExpiresInOption } from '../../types/api-key.types';
+import { offeredPermissions, PRIVILEGED_USER_PERMISSION, type UpdateExpiresInOption } from '../../types/api-key.types';
 import type { APIKey, UpdateAPIKeyPayload } from '../../types/api-key.types';
 import { useDialogAccessibility } from '../ui/useDialogAccessibility';
 
@@ -238,7 +238,7 @@ export default function EditApiKeyModal({ apiKey, isOpen, isSubmitting, onClose,
 
           <FieldGroup label="Permissions *" hint={PERMISSION_HINT} error={errors.permissions}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-              {PERMISSIONS.map((perm) => {
+              {offeredPermissions(apiKey?.permissions).map((perm) => {
                 const selected = form.permissions.includes(perm);
                 return (
                   <button
