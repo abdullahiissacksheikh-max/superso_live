@@ -437,7 +437,7 @@ export default function StorageProviders() {
               </label>
               <input
                 type={key === 'secret_access_key' ? 'password' : 'text'}
-                placeholder={key === 'bucket' ? 'my-bucket' : key === 'region' ? 'us-east-1' : key === 'endpoint' ? 'https://s3.example.com (optional, for S3-compatible providers)' : key === 'access_key_id' ? 'AKIAIOSFODNN7EXAMPLE' : configs.some((c) => c.provider === 's3') ? 'Saved (leave blank to keep it)' : '••••••••••••••••'}
+                placeholder={key === 'bucket' ? 'my-bucket' : key === 'region' ? 'us-east-1' : key === 'endpoint' ? 'https://s3.example.com (optional, for S3-compatible providers)' : key === 'access_key_id' ? 'AKIAIOSFODNN7EXAMPLE' : configs.some((c) => c.provider === 's3') ? 'Saved (leave blank to keep it; re-enter if endpoint or key ID changes)' : '••••••••••••••••'}
                 value={s3Form[key]}
                 onChange={(e) => setS3Form((f) => ({ ...f, [key]: e.target.value }))}
                 style={s.input(false)}
