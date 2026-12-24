@@ -6,6 +6,10 @@ Status: implementation in progress, feature/superso-functions, 2026-12-12. Funct
 
 The owner imported the existing63-artifact blueprint and authorized this isolated worktree. Historical research-only/path restrictions are superseded for this mission. The concurrent Programmable Backend worktree remains separate. Do not use historical source-preservation reports as current implementation verification.
 
+## Dashboard and backend contract parity — 24 December 2026
+
+The owner OpenAPI operations (62 of 79), the routes registered by `control.RegisterOwner` (local route dump, the same in native mode) and the calls in `frontend/src/services/functions.service.ts` match one to one. Local results: 228/228 mocked dashboard tests and 631 Functions Go test events passed. Remaining gaps are release gates (production builds with the flags off, M2/M4, browser and stage acceptance), not code defects. See [ENG-048-SF](../../work/tasks/ENG-048-SF.md).
+
 ## Candidate implementation
 
 The Go module at `backend/internal/modules/functions/` preserves the canonical31 entities/290 constraints and indexes. Registered implementation migrations001–010 add separately inventoried controls, including two forward analytics tables and retained signed version identity; the current isolated schema has33 Functions tables. Proposed011 remains unregistered. Native SQL/cipher slices cover control metadata, immutable configuration, encrypted source/input/results/artifacts, write-only secrets, build/deployment orchestration, durable admission/lease/settlement, logs, exact forward analytics and the guarded four-action database broker. These are candidate software components, not qualified function execution. [Schema extensions](../../work/initiatives/SUPERSO-FUNCTIONS/SCHEMA_EXTENSIONS.json) retain the baseline and implementation inventory separately.

@@ -2,6 +2,12 @@
 
 Status: describes the working tree on 2026-12-04 (base `c167bce` plus uncommitted AUTH VNEXT changes). Method: static source reading; no live verification. Owner: project owner.
 
+## Final acceptance status — 24 December 2026
+
+Production storage uses self-hosted Garage behind `https://superso.live:8443`, with project-level S3 provider configuration (ENG-048 M5). The acceptance checklist, its evidence and the remaining owner actions are in [ENG-048-SF](../../work/tasks/ENG-048-SF.md). Matrix checks 1–9 and 11 passed on the host (historical, 23 December). Checks 10 and 12 passed only as local tests; live checks remain open. SDK acceptance on `eng048-acceptance` is blocked because no S3 provider configuration has been saved yet.
+
+Provider responses never return `secret_access_key` or `api_secret`. Since fix 3848197, an empty or absent secret in an upsert keeps the stored value. That fix is not deployed: the production API 3b1b400 still overwrites the stored secret with an empty one. A tenant S3 endpoint that resolves to a non-public address is refused unless the operator sets `STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS=true`. Keep that flag unset in production.
+
 ## Overview
 Buckets and files with multipart and chunked upload, signed access, quotas, events.
 
