@@ -50,8 +50,9 @@ func (f facts) ExpiredPreparations(ctx context.Context, projects []uuid.UUID) ([
 
 // PendingActivations mirrors persistence.activateTx (transactions.go): a
 // ready, uncancelled deployment of a function that is not being deleted,
-// with a qualified runtime, verified artifact, succeeded build and existing
-// configuration.
+// with a qualified runtime, verified artifact, succeeded build, existing
+// configuration, and no secret reference whose secret is revoked or whose
+// version is revoked or purged (A1; the same columns deploymentFor reads).
 func (f facts) PendingActivations(ctx context.Context, project uuid.UUID, environment string) ([]observer.Activation, error) {
 	rows, e := f.db.QueryContext(ctx, `SELECT d.function_id,d.id FROM functions_deployments d
  JOIN functions_functions fn ON fn.id=d.function_id AND fn.project_id=d.project_id AND fn.environment=d.environment
@@ -60,6 +61,8 @@ func (f facts) PendingActivations(ctx context.Context, project uuid.UUID, enviro
  JOIN functions_configurations c ON c.id=d.configuration_id
  WHERE d.project_id=$1 AND d.environment=$2 AND d.cancel_requested_at IS NULL AND d.state='ready'
  AND fn.state NOT IN ('deleting','deleted') AND r.status='qualified' AND o.state='verified' AND b.state='succeeded'
+ AND NOT EXISTS(SELECT 1 FROM functions_secret_refs ref JOIN functions_secrets s ON s.id=ref.secret_id JOIN functions_secret_versions sv ON sv.id=ref.version_id
+   WHERE ref.configuration_id=d.configuration_id AND (s.revoked OR sv.revoked OR sv.purged_at IS NOT NULL))
  ORDER BY d.id LIMIT $3`, project, environment, hiddenLimit)
 	if e != nil {
 		return nil, e

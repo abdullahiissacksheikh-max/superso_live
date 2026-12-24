@@ -214,6 +214,12 @@ func TestActivate(t *testing.T) {
 		"wrong stage": func(x *hiddenFixture) Offer {
 			return x.offer("activate", subject(x, "production", x.o.Manifest.OwnerID))
 		},
+		// A1: a deployment whose configuration references a revoked or purged
+		// secret is not listed by PendingActivations, so it is refused.
+		"revoked or purged secret reference (not listed)": func(x *hiddenFixture) Offer {
+			x.h.acts = []Activation{{Function: a.Function, Deployment: uuid.New()}}
+			return x.offer("activate", subject(x, "development", x.o.Manifest.OwnerID))
+		},
 		"not pending": func(x *hiddenFixture) Offer {
 			x.h.acts = nil
 			return x.offer("activate", subject(x, "development", x.o.Manifest.OwnerID))

@@ -286,9 +286,25 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 		if _, e := policy.Activate(ctx, apiTx, scope, fn, ready); e == nil {
 			t.Fatal("API accepted activate without a record")
 		}
+		// A1: one ready deployment per bad configuration: a revoked secret, and
+		// a purged secret version. Neither may be listed or signed.
+		badReady := map[string]uuid.UUID{}
+		for i, mode := range []string{"revoked secret", "purged version"} {
+			c := id(`INSERT INTO functions_configurations(project_id,environment,function_id,revision,environment_variables,limits,invocation_policy,content_hash)
+ VALUES($1,'development',$2,$3,'{}','{}','{}',repeat('6',64)) RETURNING id`, pid, fn, i+2)
+			sec := id(`INSERT INTO functions_secrets(project_id,environment,name) VALUES($1,'development',$2) RETURNING id`, pid, "A1_"+strings.ReplaceAll(strings.ToUpper(mode), " ", "_"))
+			ver := id(`INSERT INTO functions_secret_versions(project_id,environment,secret_id,number,ciphertext,wrapped_key,key_id,nonce) VALUES($1,'development',$2,1,'c','w','fixture','n') RETURNING id`, pid, sec)
+			exec(`INSERT INTO functions_secret_refs(project_id,environment,configuration_id,secret_id,version_id,name) VALUES($1,'development',$2,$3,$4,'A1')`, pid, c, sec, ver)
+			if mode == "revoked secret" {
+				exec(`UPDATE functions_secrets SET revoked=true WHERE id=$1`, sec)
+			} else {
+				exec(`UPDATE functions_secret_versions SET revoked=true,purged_at=clock_timestamp(),ciphertext=NULL,wrapped_key=NULL,nonce=NULL WHERE id=$1`, ver)
+			}
+			badReady[mode] = id(`INSERT INTO functions_deployments(project_id,environment,function_id,version_id,configuration_id,state,expected_generation) VALUES($1,'development',$2,$3,$4,'ready',0) RETURNING id`, pid, fn, version, c)
+		}
 		cands, e := pol.PendingActivations(ctx, pid, "development")
 		if e != nil || len(cands) != 1 || cands[0].Deployment != ready || cands[0].Function != fn {
-			t.Fatalf("pending activation not listed: %v %+v", e, cands)
+			t.Fatalf("pending activation list wrong (bad configurations must be excluded): %v %+v", e, cands)
 		}
 		o := newObserver("policy", pol)
 		if e := sign(o, "activate", sum([]any{scope, fn, uuid.New()})); !errors.Is(e, observer.ErrRefused) {
@@ -300,6 +316,14 @@ func TestHiddenFactsMatchAPI(t *testing.T) {
 		revoke, e := policy.Activate(ctx, apiTx, scope, fn, ready)
 		if e != nil || !revoke {
 			t.Fatalf("API did not accept the observer record: revoke=%v %v", revoke, e)
+		}
+		for mode, d := range badReady {
+			if e := sign(o, "activate", sum([]any{scope, fn, d})); !errors.Is(e, observer.ErrRefused) {
+				t.Fatalf("activate with a %s signed", mode)
+			}
+			if _, e := policy.Activate(ctx, apiTx, scope, fn, d); e == nil {
+				t.Fatalf("API accepted activate with a %s without a record", mode)
+			}
 		}
 	})
 
