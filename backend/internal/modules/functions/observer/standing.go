@@ -58,6 +58,25 @@ func (o *Observer) inputMAC(ctx context.Context, raw []byte) (json.RawMessage, e
 	if ok, e := o.Facts.FunctionLive(ctx, s.Principal.ProjectID, s.Principal.Environment, s.FunctionID); e != nil || !ok {
 		return nil, ErrRefused
 	}
+	// U4, the agreed actor rule: the pinned owner (execution.owner semantics:
+	// OwnerID set, no key, no subject), or an application key pinned to THIS
+	// project and active and unexpired in the DB. Everything else is refused.
+	pr := s.Principal
+	switch {
+	case pr.OwnerID != uuid.Nil:
+		if pr.OwnerID != o.Manifest.OwnerID || pr.KeyID != uuid.Nil || pr.SubjectID != "" {
+			return nil, ErrRefused
+		}
+	case pr.KeyID != uuid.Nil:
+		if o.Manifest.ApplicationKeys[pr.KeyID] != pr.ProjectID {
+			return nil, ErrRefused
+		}
+		if active, e := o.Facts.ApplicationKeyActive(ctx, pr.ProjectID, pr.KeyID); e != nil || !active {
+			return nil, ErrRefused
+		}
+	default:
+		return nil, ErrRefused
+	}
 	return json.RawMessage("true"), nil
 }
 

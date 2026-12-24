@@ -36,7 +36,7 @@ func TestStandingRecordsOnlyFromPinnedValues(t *testing.T) {
 	ctx := context.Background()
 	x := standingFixture(t)
 	ctrl := *x.o.Manifest.Control
-	in := execution.InputScope{Principal: execution.Principal{ProjectID: x.o.Manifest.Projects[0], Environment: "development", SubjectID: "caller"}, FunctionID: uuid.New()}
+	in := execution.InputScope{Principal: execution.Principal{ProjectID: x.o.Manifest.Projects[0], OwnerID: x.o.Manifest.OwnerID, Environment: "development"}, FunctionID: uuid.New()}
 	good := map[string]any{
 		"control":        ctrl,
 		"wrapping":       "stg-6ff3be4c-v1",
@@ -120,5 +120,44 @@ func TestBuildAttestRelaysOnlyThePinnedVerifiedReceipt(t *testing.T) {
 			t.Fatal("build signed despite:", name)
 		}
 		b.o.Manifest, b.f.qualified = saved, savedQ
+	}
+}
+
+// U4: the input-mac actor rule, case by case.
+func TestInputMACActorRule(t *testing.T) {
+	ctx := context.Background()
+	key := uuid.New()
+	base := func() (*fixture, execution.InputScope) {
+		x := standingFixture(t)
+		x.o.Manifest.ApplicationKeys = map[uuid.UUID]uuid.UUID{key: x.o.Manifest.Projects[0]}
+		x.f.keyActive = true
+		return x, execution.InputScope{Principal: execution.Principal{ProjectID: x.o.Manifest.Projects[0], Environment: "development"}, FunctionID: uuid.New()}
+	}
+	type c struct {
+		name string
+		ok   bool
+		set  func(x *fixture, p *execution.Principal)
+	}
+	for _, tc := range []c{
+		{"owner", true, func(x *fixture, p *execution.Principal) { p.OwnerID = x.o.Manifest.OwnerID }},
+		{"pinned active app key", true, func(x *fixture, p *execution.Principal) { p.KeyID = key; p.SubjectID = "end-user-1" }},
+		{"foreign owner", false, func(x *fixture, p *execution.Principal) { p.OwnerID = uuid.New() }},
+		{"owner with key", false, func(x *fixture, p *execution.Principal) { p.OwnerID = x.o.Manifest.OwnerID; p.KeyID = key }},
+		{"owner with subject", false, func(x *fixture, p *execution.Principal) { p.OwnerID = x.o.Manifest.OwnerID; p.SubjectID = "s" }},
+		{"unpinned app key", false, func(x *fixture, p *execution.Principal) { p.KeyID = uuid.New() }},
+		{"key pinned to other project", false, func(x *fixture, p *execution.Principal) {
+			p.KeyID = key
+			x.o.Manifest.ApplicationKeys[key] = uuid.New()
+		}},
+		{"inactive key", false, func(x *fixture, p *execution.Principal) { p.KeyID = key; x.f.keyActive = false }},
+		{"no pinned keys", false, func(x *fixture, p *execution.Principal) { p.KeyID = key; x.o.Manifest.ApplicationKeys = nil }},
+		{"anonymous", false, func(x *fixture, p *execution.Principal) {}},
+	} {
+		x, in := base()
+		tc.set(x, &in.Principal)
+		_, e := x.o.Decide(ctx, standingOffer(x, "input-mac", []any{in, "stg-6ff3be4c-v1"}))
+		if (e == nil) != tc.ok {
+			t.Fatalf("%s: signed=%v want %v", tc.name, e == nil, tc.ok)
+		}
 	}
 }
