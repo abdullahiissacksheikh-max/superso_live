@@ -6,11 +6,10 @@ Before=superso-functions-authority@%i.service
 
 [Service]
 Type=simple
-User=@OBSERVER_USER@
-Group=@OBSERVER_GROUP@
+# User, Group, ExecStart and ReadWritePaths come from the per-instance
+# drop-in rendered by render_observer.py (paths differ per role).
 # Records must stay readable by the authority group and never group-writable (G-d).
 UMask=0027
-ExecStart=/usr/libexec/superso/functions-observer run /etc/superso-functions/@STAGE@/observer/%i.json @OBSERVER_CONFIG_SHA256@
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
@@ -32,9 +31,7 @@ SystemCallArchitectures=native
 MemorySwapMax=0
 MemoryMax=128M
 TasksMax=32
-# Only the spool (consume) and the authority records directory (publish).
-ReadWritePaths=@SPOOL_DIR@ @RECORDS_DIR@
-InaccessiblePaths=-/etc/superso-functions/@STAGE@/authority -/etc/superso-functions/launchers
+InaccessiblePaths=-/etc/superso-functions/launchers
 
 [Install]
-WantedBy=superso-functions-@STAGE@.target
+WantedBy=multi-user.target

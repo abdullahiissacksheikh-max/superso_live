@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"context"
 	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
 	"regexp"
+	"strings"
 
 	"github.com/google/uuid"
 	g "superso.io/core/internal/modules/functions/gateway"
@@ -122,27 +125,59 @@ func (d DirTickets) Get(binding string) (uuid.UUID, bool, error) {
 	return t, true, nil
 }
 
+// Create is crash-safe (K1): the ticket is written to a random temp name,
+// fsynced, then hard-linked to the final name WITHOUT overwriting, so a reader
+// never sees an empty or partial ticket and the first writer wins.
 func (d DirTickets) Create(binding string) (uuid.UUID, error) {
 	if !bindingName.MatchString(binding) {
 		return uuid.Nil, errors.New("binding")
 	}
 	t := uuid.New()
-	f, e := d.Root.OpenFile(binding, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if errors.Is(e, fs.ErrExist) { // concurrent creation: the first ticket wins
-		t, ok, e := d.Get(binding)
-		if e != nil || !ok {
-			return uuid.Nil, errors.New("ticket")
-		}
-		return t, nil
+	nonce := make([]byte, 8)
+	if _, e := rand.Read(nonce); e != nil {
+		return uuid.Nil, e
 	}
+	tmp := ".ticket-" + hex.EncodeToString(nonce)
+	f, e := d.Root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if e != nil {
 		return uuid.Nil, e
 	}
 	_, we := f.WriteString(t.String())
 	se := f.Sync()
 	ce := f.Close()
+	defer d.Root.Remove(tmp)
 	if we != nil || se != nil || ce != nil {
 		return uuid.Nil, errors.New("ticket write")
 	}
+	if e := d.Root.Link(tmp, binding); e != nil {
+		if errors.Is(e, fs.ErrExist) { // concurrent creation: the first ticket wins
+			t, ok, e := d.Get(binding)
+			if e != nil || !ok {
+				return uuid.Nil, errors.New("ticket")
+			}
+			return t, nil
+		}
+		return uuid.Nil, e
+	}
+	if dir, e := d.Root.Open("."); e == nil {
+		_ = dir.Sync()
+		dir.Close()
+	}
 	return t, nil
+}
+
+// Clean removes temp files left by an interrupted Create; run at startup.
+func (d DirTickets) Clean() error {
+	dir, e := d.Root.Open(".")
+	if e != nil {
+		return e
+	}
+	defer dir.Close()
+	names, _ := dir.ReadDir(-1)
+	for _, n := range names {
+		if strings.HasPrefix(n.Name(), ".ticket-") {
+			_ = d.Root.Remove(n.Name())
+		}
+	}
+	return nil
 }

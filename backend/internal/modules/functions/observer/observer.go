@@ -152,7 +152,15 @@ var hex64 = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 const maxLifetime = 300 * time.Second
 
+// refusedPurposes are never handled here. artifact-review has its own
+// observer (functions-artifact-review observe mode, ArtifactObserver key),
+// kept separate by design; relaying through this observer would weaken that.
+var refusedPurposes = map[string]bool{"artifact-review": true}
+
 func (m Manifest) allows(purpose string) bool {
+	if refusedPurposes[purpose] {
+		return false
+	}
 	for _, p := range m.Purposes {
 		if p == purpose {
 			return true
@@ -167,7 +175,7 @@ func (o *Observer) valid() bool {
 		o.Lifetime >= time.Second && o.Lifetime <= maxLifetime && m.Deployment != uuid.Nil &&
 		(m.Stage == "development" || m.Stage == "staging" || m.Stage == "production") &&
 		(m.Role == "physical" || m.Role == "policy") && m.Runtime != "" && len(m.Workers) > 0 && m.NotAfter > 0 &&
-		m.OwnerID != uuid.Nil && len(m.Projects) > 0 && m.MaxPerMinute >= 1 && m.MaxPerMinute <= 600
+		m.OwnerID != uuid.Nil && len(m.Projects) > 0 && m.MaxPerMinute >= 1 && m.MaxPerMinute <= 600 && !m.listsRefused()
 }
 
 // admit is a per-purpose sliding one-minute window over SIGNATURES only.
@@ -413,4 +421,14 @@ func (o *Observer) Once(ctx context.Context) (signed, refused int, err error) {
 func hashOf(b []byte) string {
 	h := sha256.Sum256(b)
 	return hex.EncodeToString(h[:])
+}
+
+// listsRefused: a manifest that lists a refused purpose is invalid as a whole.
+func (m Manifest) listsRefused() bool {
+	for _, p := range m.Purposes {
+		if refusedPurposes[p] {
+			return true
+		}
+	}
+	return false
 }

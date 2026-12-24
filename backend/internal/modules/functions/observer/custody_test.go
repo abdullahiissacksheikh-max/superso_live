@@ -102,3 +102,57 @@ func TestCustodyStableTicketAndRefusals(t *testing.T) {
 		}
 	}
 }
+
+// K1: an empty leftover from an interrupted create neither blocks the object
+// nor survives cleanup, and the final ticket is never partial.
+func TestTicketCreateIsCrashSafe(t *testing.T) {
+	dir := t.TempDir()
+	root, e := os.OpenRoot(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer root.Close()
+	d := DirTickets{Root: root}
+	binding := strings.Repeat("c", 64)
+	if e := os.WriteFile(dir+"/.ticket-0000000000000000", nil, 0o600); e != nil {
+		t.Fatal(e)
+	}
+	first, e := d.Create(binding)
+	if e != nil {
+		t.Fatal("create blocked by leftover:", e)
+	}
+	again, e := d.Create(binding)
+	if e != nil || again != first {
+		t.Fatal("second create did not return the first ticket", e)
+	}
+	if got, ok, e := d.Get(binding); e != nil || !ok || got != first {
+		t.Fatal("get", e, ok)
+	}
+	if e := d.Clean(); e != nil {
+		t.Fatal(e)
+	}
+	names, _ := os.ReadDir(dir)
+	for _, n := range names {
+		if strings.HasPrefix(n.Name(), ".ticket-") {
+			t.Fatal("leftover survived cleanup:", n.Name())
+		}
+	}
+	if len(names) != 1 {
+		t.Fatal("unexpected files", len(names))
+	}
+}
+
+// artifact-review belongs to functions-artifact-review's own observer.
+func TestArtifactReviewIsNeverHandled(t *testing.T) {
+	x := newFixture(t)
+	x.o.Manifest.Purposes = append(x.o.Manifest.Purposes, "artifact-review")
+	if _, e := x.o.Decide(context.Background(), x.peerOffer(x.peer(), "python-v1")); e == nil {
+		t.Fatal("a manifest listing artifact-review must be invalid as a whole")
+	}
+	x = newFixture(t)
+	f := x.peerOffer(x.peer(), "python-v1")
+	f.Purpose = "artifact-review"
+	if _, e := x.o.Decide(context.Background(), f); e == nil {
+		t.Fatal("artifact-review signed")
+	}
+}

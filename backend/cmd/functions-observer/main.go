@@ -337,7 +337,11 @@ func main() {
 			os.Exit(78)
 		}
 		defer root.Close()
-		tickets = observer.DirTickets{Root: root}
+		dt := observer.DirTickets{Root: root}
+		if dt.Clean() != nil {
+			os.Exit(78)
+		}
+		tickets = dt
 	}
 	o := &observer.Observer{Seed: key, Manifest: m, Facts: facts{db}, Out: observer.Dir{Spool: spool, Records: records},
 		Lifetime: time.Duration(c.LifetimeSeconds) * time.Second, Now: time.Now, Decision: 5 * time.Second, Tickets: tickets,
