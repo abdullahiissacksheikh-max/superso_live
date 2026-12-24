@@ -30,7 +30,7 @@ func TestQuietLeaseCancellation(t *testing.T) {
 					case "partition":
 						select {
 						case <-r.Context().Done():
-						case <-time.After(3 * time.Second):
+						case <-time.After(heartbeatProbe + 2*time.Second):
 						}
 						return
 					}
@@ -49,7 +49,8 @@ func TestQuietLeaseCancellation(t *testing.T) {
 				if mode == "healthy" || calls.Load() != 2 {
 					t.Fatalf("unexpected cancellation after %d requests", calls.Load())
 				}
-			case <-time.After(2 * time.Second):
+			// A partition is detected within one tick plus heartbeatProbe.
+			case <-time.After(heartbeatProbe + 1500*time.Millisecond):
 				if mode != "healthy" || calls.Load() < 3 {
 					t.Fatalf("monitor failed, requests=%d", calls.Load())
 				}
