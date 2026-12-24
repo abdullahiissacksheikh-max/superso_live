@@ -191,6 +191,7 @@ func (c config) gatewayDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		expires = min(expires, cap.Expires)
 	}
 	if e := c.ledger.check(q.Purpose, r, ticket); e != nil {
+		c.note(reasonOf(e))
 		return nil, denied
 	}
 	now := time.Now().UTC()

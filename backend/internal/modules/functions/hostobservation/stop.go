@@ -28,8 +28,13 @@ type Pin struct {
 }
 
 type Stop struct {
-	Ready                                                      bool                     `json:",omitempty"`
-	NeedsRedaction                                             bool                     `json:",omitempty"`
+	Ready          bool `json:",omitempty"`
+	NeedsRedaction bool `json:",omitempty"`
+	// NotStarted (P6): the launcher verified this exact assignment but no guest
+	// process was ever created (the failure preceded the jailer/VM exec). It
+	// carries no VM, zero usage and the requested allocation, proves teardown
+	// for recovery only, and can never meter a normal completion (DurationMS 0).
+	NotStarted                                                 bool                     `json:",omitempty"`
 	Drain                                                      *[]workerlogs.FlushChunk `json:",omitempty"`
 	VMID, ImageSHA256, ApplicationSHA256                       string
 	SourceID                                                   uuid.UUID
@@ -51,8 +56,18 @@ func digest(s string) bool {
 }
 
 func (s Stop) valid(now int64) bool {
-	vm, e := uuid.Parse(s.VMID)
-	if e != nil || vm == uuid.Nil || vm.String() != s.VMID || s.SourceID == uuid.Nil || !digest(s.ImageSHA256) || s.Pool == "build" && s.ApplicationSHA256 != "" || s.Pool != "build" && !digest(s.ApplicationSHA256) {
+	m := s.Measurements
+	if s.NotStarted {
+		if s.VMID != "" || s.Ready || s.NeedsRedaction || s.Drain != nil || m.DurationMS != 0 || m.ColdStartMS != 0 || m.CPUMS != 0 || m.PeakMemoryBytes != 0 {
+			return false
+		}
+	} else {
+		vm, e := uuid.Parse(s.VMID)
+		if e != nil || vm == uuid.Nil || vm.String() != s.VMID || m.DurationMS < 1 || m.PeakMemoryBytes < 1 {
+			return false
+		}
+	}
+	if s.SourceID == uuid.Nil || !digest(s.ImageSHA256) || s.Pool == "build" && s.ApplicationSHA256 != "" || s.Pool != "build" && !digest(s.ApplicationSHA256) {
 		return false
 	}
 	if s.Ready && s.Pool != "readiness" {
@@ -76,10 +91,9 @@ func (s Stop) valid(now int64) bool {
 			return false
 		}
 	}
-	m := s.Measurements
 	if s.Stage != "development" && s.Stage != "staging" && s.Stage != "production" || !digest(s.Certificate) || !digest(s.Binding) || s.Runtime == "" || s.Deployment == uuid.Nil || s.ProjectID == uuid.Nil || s.FunctionID == uuid.Nil || s.JobID == uuid.Nil || s.LeaseID == uuid.Nil || s.BuildID == uuid.Nil || s.Generation < 1 ||
 		s.Issued > now || s.Issued < now-300 || s.Expires <= now || s.Expires > s.Issued+300 ||
-		m.DurationMS < 1 || m.ColdStartMS < 0 || m.ColdStartMS > m.DurationMS || m.CPUMS < 0 || m.PeakMemoryBytes < 1 || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 || m.Allocation.MaxDurationMS > 300000 {
+		m.ColdStartMS < 0 || m.ColdStartMS > m.DurationMS || m.CPUMS < 0 || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 || m.Allocation.MaxDurationMS > 300000 {
 		return false
 	}
 	id := func(v *uuid.UUID) bool { return v != nil && *v != uuid.Nil }
@@ -95,6 +109,33 @@ func (s Stop) valid(now int64) bool {
 }
 
 func name(binding string) string { return "launcher-stop-" + binding + ".json" }
+
+// Recorded reports whether any stop record (or something in its place) exists
+// for binding. The launcher refuses to start an assignment that already has
+// one, so a NotStarted record can never stand for a guest that ran later.
+// Any doubt counts as recorded.
+func Recorded(root *os.Root, binding string) bool {
+	if root == nil || !digest(binding) {
+		return true
+	}
+	_, e := root.Lstat(name(binding))
+	return !errors.Is(e, os.ErrNotExist)
+}
+
+func sameID(a, b *uuid.UUID) bool {
+	return a == nil && b == nil || a != nil && b != nil && *a == *b
+}
+
+// Matches binds a verified stop to the exact physical subject (sealed claim
+// without bearer material) and the independently pinned launcher. Shared by
+// the physical authority and the physical observer's recover verifier.
+func (s Stop) Matches(b w.Physical, pin Pin, stage string, deployment uuid.UUID) bool {
+	p := b.Peer
+	return b.Job.BuildID != nil && b.Job.SourceID != nil && pin.Pool == p.Pool && pin.Runtime == b.Job.RuntimeKey && s.Stage == stage && s.Deployment == deployment && s.Certificate == p.CertificateFingerprint &&
+		s.Pool == p.Pool && s.Runtime == pin.Runtime && s.ProjectID == b.Job.ProjectID && s.FunctionID == b.Job.FunctionID &&
+		s.JobID == b.Job.ID && s.LeaseID == b.Lease.LeaseID && s.Generation == b.Lease.Generation && s.BuildID == *b.Job.BuildID && s.SourceID == *b.Job.SourceID &&
+		sameID(s.ExecutionID, b.Job.ExecutionID) && sameID(s.ApplicationDeployment, b.Job.DeploymentID) && sameID(s.AttemptID, b.Lease.ExecutionAttemptID)
+}
 
 // Publish makes the fully synced evidence visible once. No attempt can
 // replace or refresh an existing observation. The root must be private and

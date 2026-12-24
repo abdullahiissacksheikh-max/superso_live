@@ -48,6 +48,8 @@ type config struct {
 	// latest instant a first-decision wait may run to, leaving time to answer
 	// before the connection deadline. Zero means no connection is attached.
 	replyBy time.Time
+	// why collects this connection's typed refusal reason (P12, operator log only).
+	why *refusalNote
 }
 
 func exact(data []byte, dst any) bool {
@@ -136,19 +138,19 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 	digest, err := hex.DecodeString(q.Binding)
 	if e != nil || id == uuid.Nil || id.String() != q.Challenge || err != nil || len(digest) != 32 || hex.EncodeToString(digest) != q.Binding ||
 		q.Deployment != c.Deployment.String() || role(q.Purpose) != c.Role {
-		return nil, denied
+		return nil, refuse("request")
 	}
 	// A hidden projection is encoded as JSON null. On unmarshal a RawMessage
 	// contains the four bytes "null", not a nil slice. Its signed binding is
 	// the digest of the private subject held by Core, never the digest of null.
 	hidden := len(q.Subject) == 0 || bytes.Equal(q.Subject, []byte("null"))
 	if sp.ProjectsSubject(q.Purpose) == hidden {
-		return nil, denied
+		return nil, refuse("subject")
 	}
 	if !hidden {
 		hash := sha256.Sum256(q.Subject)
 		if !bytes.Equal(hash[:], digest) {
-			return nil, denied
+			return nil, refuse("subject")
 		}
 	}
 	if q.Purpose == "reviewed-scan" || q.Purpose == "reviewed-seal" {
@@ -277,12 +279,27 @@ func (c config) handle(root *os.Root, conn net.Conn) {
 	var raw json.RawMessage
 	var q sp.Request
 	if dec.Decode(&raw) != nil || !exact(raw, &q) {
+		logRefusal("invalid", "request")
 		return
 	}
+	c.why = &refusalNote{}
 	result, e := c.answer(root, q)
-	if e == nil && len(result) <= 2<<20 {
-		_, _ = conn.Write(result)
+	if e == nil && len(result) > 2<<20 {
+		e = refuse("reply-size")
 	}
+	if e != nil {
+		// No reply on refusal: the client learns nothing; the operator log
+		// gets a typed reason.
+		reason := reasonOf(e)
+		c.why.mu.Lock()
+		if c.why.reason != "" {
+			reason = c.why.reason
+		}
+		c.why.mu.Unlock()
+		logRefusal(q.Purpose, reason)
+		return
+	}
+	_, _ = conn.Write(result)
 }
 
 func run(ctx context.Context, c config) error {
@@ -425,7 +442,7 @@ func (c config) measured(root *os.Root, q sp.Request) ([]byte, error) {
 		}
 	}
 	if q.Purpose == "launcher-eof" {
-		if s.Pool == "readiness" {
+		if s.Pool == "readiness" || s.NotStarted {
 			return nil, denied
 		}
 		proof := sp.LauncherDrain{NeedsRedaction: s.NeedsRedaction}
@@ -461,18 +478,11 @@ func (c config) verifiedStop(root *os.Root, q sp.Request) (obs.Stop, error) {
 	}
 	s, e := obs.Read(root, pin.Key, q.Binding)
 	if e != nil || !matchesStop(s, b, pin, c.Stage, c.Deployment) {
+		c.note("launcher-stop")
 		return obs.Stop{}, denied
 	}
 	return s, nil
 }
 func matchesStop(s obs.Stop, b sp.Physical, pin obs.Pin, stage string, deployment uuid.UUID) bool {
-	p := b.Peer
-	if b.Job.BuildID == nil || b.Job.SourceID == nil || pin.Pool != p.Pool || pin.Runtime != b.Job.RuntimeKey || s.Stage != stage || s.Deployment != deployment || s.Certificate != p.CertificateFingerprint ||
-		s.Pool != p.Pool || s.Runtime != pin.Runtime || s.ProjectID != b.Job.ProjectID || s.FunctionID != b.Job.FunctionID ||
-		s.JobID != b.Job.ID || s.LeaseID != b.Lease.LeaseID || s.Generation != b.Lease.Generation || s.BuildID != *b.Job.BuildID || s.SourceID != *b.Job.SourceID ||
-		!sameID(s.ExecutionID, b.Job.ExecutionID) || !sameID(s.ApplicationDeployment, b.Job.DeploymentID) ||
-		!sameID(s.AttemptID, b.Lease.ExecutionAttemptID) {
-		return false
-	}
-	return true
+	return s.Matches(b, pin, stage, deployment)
 }

@@ -139,6 +139,9 @@ func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Sta
 		c.offer(q, subject)
 	}
 	if e == nil || c.spool == nil {
+		if e != nil {
+			c.note("observer-record:" + q.Purpose)
+		}
 		return s, e
 	}
 	until := time.Now().Add(firstDecisionWait)
@@ -150,6 +153,7 @@ func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Sta
 	for poll := firstDecisionPoll; ; poll = min(2*poll, firstDecisionMaxPoll) {
 		left := time.Until(until)
 		if left <= 0 {
+			c.note("observer-record:" + q.Purpose)
 			return s, e
 		}
 		time.Sleep(min(poll, left))
