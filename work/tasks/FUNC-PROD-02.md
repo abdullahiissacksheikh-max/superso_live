@@ -51,7 +51,15 @@ Permanent correctness fixes for the documented production blockers, without the 
   - `TestObserveUnmeteredRecovery`
   - an OpenLease section in `TestFactsAgainstMigratedSchema`
 - DB-backed, throwaway local PostgreSQL 16.13 (macOS): `cmd/functions-observer` `TestFactsAgainstMigratedSchema` and `TestHiddenFactsMatchAPI` PASS. OpenLease runs as the generated physical role on a real expired lease. The policy role is denied.
-- Linux arm64 (local Lima VM, cross-compiled test binaries, PG16 testutil): observer facts PASS, hostworker PASS. workerengine and custody: see Session history.
+- Linux arm64 (local Lima VM `obs-uid`, cross-compiled test binaries, PG16 testutil): observer facts PASS, hostworker PASS.
+- Linux arm64 full suites, compared with base b1819e2 built the same way in the same VM.
+  - **workerengine:** candidate 70 PASS / 2 FAIL; base 64 PASS / 2 FAIL.
+    - `TestSupervisedTerminalAndRestart` fails in both: the VM has no `go` binary.
+    - `TestCustodyRecoveryCallbackSnapshotsCannotRewriteAuthority` failed in the candidate's full run. It passed twice in isolation on both the candidate and the base.
+  - **custody:** candidate 118 PASS / 42 FAIL. Base, with the base-only hang in `TestOfficialCandidateDualSDKNativeCipherPipeline` skipped, 121 PASS / 38 FAIL.
+    - The same 38 tests fail in both. They are environment failures in this VM: no `go` binary, no qualified worker capability, missing `/.run` paths.
+    - The candidate fails the skipped test in 0.6 s, where the base hangs.
+    - Three tests failed only in the candidate's full run: `TestNativeAssignmentCurrentActorAndUnknownOriginalActorDenied`, `TestRecoveryBrokerFingerprintCannotCommitNativeConfigMutation` and `TestResultsExpiryAndKeyExpiryDuringCipherIO`. Each passed twice in isolation on the candidate, which points to run-order or timing flakes. That is not proven. A CI or Linux host with the full toolchain should rerun both suites before approval.
 
 ## Reproducible binaries (linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built 3 times including once after `go clean -cache`, identical)
 - api `7eeb57ee16ce345e61139d6c199b8f83a3df9d492e62acdc2d1ab93fd56326bb`
@@ -65,6 +73,7 @@ Permanent correctness fixes for the documented production blockers, without the 
 - P4 bounds re-binding to one new object per content per 120 s. A compromised API could store a duplicate physical copy of identical content after that window. Gateway MaxObjects/MaxStoredBytes bound it, and maintenance reclaims orphans.
 - `recover-unmetered` settles with zero usage, so a guest that ran but whose launcher crashed before recording is not metered. The job deadline still bounded it. Physical leftovers remain an operations cleanup item.
 - Execution leases without a stop record still need the existing execution path. They are not changed here.
+- The custody and workerengine suites have not been run on a fully provisioned Linux host (see the evidence above).
 - Linux hostworker launcher integration (a real jailer/VM) was not exercised. Only unit-level publication tests ran.
 - `custody/trigger_input_test.go` is not gofmt-formatted. This is pre-existing and was left untouched.
 
