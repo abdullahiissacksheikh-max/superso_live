@@ -123,10 +123,18 @@ func cleanSpool(root *os.Root) {
 
 // approvedFor is approved plus an offer on denial. subject must be the exact
 // preimage of q.Binding, or nil when the authority holds only the digest.
+// A still-valid record in the last third of its life is served AND offered for
+// renewal, so bindings in continuous use (control, peer) never lapse. The offer
+// grants nothing: the observer re-verifies every fact before signing again.
 func (c config) approvedFor(root *os.Root, q sp.Request, subject []byte) (sp.Statement, error) {
 	s, e := c.approved(root, q)
-	if e != nil {
+	if e != nil || renewDue(s, time.Now().Unix()) {
 		c.offer(q, subject)
 	}
 	return s, e
+}
+
+func renewDue(s sp.Statement, now int64) bool {
+	life := s.Expires - s.Issued
+	return life > 0 && s.Expires-now <= life/3
 }
