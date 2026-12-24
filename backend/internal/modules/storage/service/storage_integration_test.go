@@ -76,6 +76,38 @@ func TestStorageEngineIntegration(t *testing.T) {
 
 	svc := storageservice.NewStorageServices(db)
 
+	// Re-saving an S3 configuration loaded from the dashboard (secret scrubbed
+	// from the response) keeps the stored secret; a new secret rotates it.
+	s3cfg := func(secret any) storagedto.UpsertProviderConfigRequest {
+		c := map[string]any{"region": "superso-vds", "bucket": "b", "access_key_id": "AK", "endpoint": "https://s3.example.com", "use_path_style": true}
+		if secret != nil {
+			c["secret_access_key"] = secret
+		}
+		return storagedto.UpsertProviderConfigRequest{Provider: "s3", Config: c}
+	}
+	storedSecret := func() string {
+		var v string
+		if e := db.QueryRowContext(ctx, `SELECT config->>'secret_access_key' FROM storage_provider_configs WHERE project_id=$1 AND provider='s3'`, projectID).Scan(&v); e != nil {
+			t.Fatal(e)
+		}
+		return v
+	}
+	for i, req := range []storagedto.UpsertProviderConfigRequest{s3cfg("first"), s3cfg(""), s3cfg(nil), s3cfg("rotated")} {
+		resp, e := svc.UpsertProviderConfig(ctx, projectID, req)
+		if e != nil {
+			t.Fatalf("upsert s3 %d: %v", i, e)
+		}
+		if _, leaked := resp.Config["secret_access_key"]; leaked {
+			t.Fatal("secret returned in provider response")
+		}
+		if want := map[int]string{0: "first", 1: "first", 2: "first", 3: "rotated"}[i]; storedSecret() != want {
+			t.Fatalf("upsert s3 %d: stored secret is not %q", i, want)
+		}
+	}
+	if _, e := db.ExecContext(ctx, `DELETE FROM storage_provider_configs WHERE project_id=$1 AND provider='s3'`, projectID); e != nil {
+		t.Fatal(e)
+	}
+
 	// 1. Create a private bucket using the local provider.
 	desc := "integration test bucket"
 	bucket, err := svc.CreateBucket(ctx, projectID, storagedto.CreateBucketRequest{

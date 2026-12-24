@@ -535,6 +535,15 @@ func (s *StorageServices) ListUploads(ctx context.Context, projectID uuid.UUID, 
 // ── Provider config methods ───────────────────────────────────────────────────
 
 func (s *StorageServices) UpsertProviderConfig(ctx context.Context, projectID uuid.UUID, req storagedto.UpsertProviderConfigRequest) (*storagedto.ProviderConfigResponse, error) {
+	// Responses never return secrets (providerConfigToResponse), so a form
+	// re-saved after loading sends them empty. Keep the stored secret then,
+	// instead of silently breaking the provider.
+	if existing, err := s.repo.GetProviderConfig(ctx, projectID, req.Provider); err == nil {
+		var stored map[string]interface{}
+		if json.Unmarshal(existing.Config, &stored) == nil {
+			req.Config = keepStoredSecrets(stored, req.Config)
+		}
+	}
 	cfgJSON, err := json.Marshal(req.Config)
 	if err != nil {
 		return nil, fmt.Errorf("StorageServices.UpsertProviderConfig marshal: %w", err)
@@ -1038,12 +1047,34 @@ func formatBytes(b int64) string {
 	return fmt.Sprintf("%.1f %cB", float64(b)/float64(div), "KMGTPE"[exp])
 }
 
+// providerSecretFields are scrubbed from every provider config response.
+var providerSecretFields = []string{"api_secret", "secret_access_key"}
+
+// keepStoredSecrets returns incoming with each secret field that is absent or
+// empty filled from stored. A non-empty incoming value always wins (rotation).
+func keepStoredSecrets(stored, incoming map[string]interface{}) map[string]interface{} {
+	out := make(map[string]interface{}, len(incoming)+len(providerSecretFields))
+	for k, v := range incoming {
+		out[k] = v
+	}
+	for _, field := range providerSecretFields {
+		if strVal(out, field) != "" {
+			continue
+		}
+		if old := strVal(stored, field); old != "" {
+			out[field] = old
+		}
+	}
+	return out
+}
+
 func providerConfigToResponse(pc *storagemodel.ProviderConfig) *storagedto.ProviderConfigResponse {
 	var cfgMap map[string]interface{}
 	_ = json.Unmarshal(pc.Config, &cfgMap)
 	// Scrub secrets before sending to client
-	delete(cfgMap, "api_secret")
-	delete(cfgMap, "secret_access_key")
+	for _, field := range providerSecretFields {
+		delete(cfgMap, field)
+	}
 	return &storagedto.ProviderConfigResponse{
 		ID:        pc.ID,
 		ProjectID: pc.ProjectID,
