@@ -1,0 +1,250 @@
+// Package artifactchain is the host supervisor and receipt publisher for the
+// artifact review chain (intake → workload → scan → verify → manifest →
+// observe → publish). It treats every pending directory as hostile, holds no
+// signing seed (systemd LoadCredential reads them in PID 1), runs one chain
+// at a time and removes everything afterwards.
+package artifactchain
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	"superso.io/core/internal/modules/functions/artifact"
+	sp "superso.io/core/internal/modules/functions/supervisorproof"
+)
+
+var ErrRefused = errors.New("artifact chain refused")
+
+// Roles in order, with the EXACT unit names the binaries read under
+// /run/credentials/<unit>/ and the credential files each one requires.
+type Role struct {
+	Name, Unit string
+	Inputs     []string // chain outputs passed as credentials
+	Static     []string // operator files passed as credentials (config, seed, ...)
+	Output     string   // file the stdout becomes ("" = the observer envelope)
+}
+
+var Roles = []Role{
+	{"workload", "superso-artifact-workload.service", []string{"request.json"}, []string{"config.json", "reviewer.seed"}, "workload.json"},
+	{"scan", "superso-artifact-scan.service", []string{"workload.json"}, []string{"config.json", "scanner.seed"}, "scan.json"},
+	{"verify", "superso-artifact-verify.service", []string{"workload.json", "scan.json", "object.json"}, []string{"config.json", "verifier.seed"}, "verification.json"},
+	{"manifest", "superso-artifact-manifest.service", []string{"workload.json", "scan.json", "object.json", "verification.json"}, []string{"config.json", "manifest.seed"}, "review.json"},
+	{"observe", "superso-artifact-observe.service", []string{"workload.json", "scan.json", "object.json", "verification.json", "review.json"}, []string{"config.json", "observer.json", "observer.seed"}, ""},
+}
+
+// Runner runs one role as its own transient unit with exactly these
+// credentials (name → absolute path) and stdin; it returns stdout.
+type Runner interface {
+	Run(ctx context.Context, r Role, credentials map[string]string, stdin io.Reader) ([]byte, error)
+}
+
+type Config struct {
+	Deployment string
+	// StaticFiles[role][name] = absolute operator path (config.json, seeds, observer.json).
+	StaticFiles map[string]map[string]string
+	Observer    ed25519.PublicKey // artifact observer public key (== intake.json Observer)
+	MaxEntries  int               // per archive; refused EARLY with a clear error (P1)
+	ChainBudget time.Duration     // whole chain, < intake's 38 s window
+}
+
+type Pending struct {
+	ID       string
+	Request  sp.ReviewRequest
+	Binding  string // sha256(json(Identity)): the artifact-review binding
+	Source   int64
+	Artifact int64
+}
+
+var pendingName = regexp.MustCompile(`^pending-[0-9a-f]{64}$`)
+
+func digest(v any) string {
+	b, _ := json.Marshal(v)
+	h := sha256.Sum256(b)
+	return hex.EncodeToString(h[:])
+}
+
+// Inspect validates one pending directory as hostile input: exact name, a
+// real directory, exactly {input, object.json, request.json} as regular files
+// (no symlinks), bounded sizes, input length == declared source + artifact,
+// live identity deadline, and archive entry counts within MaxEntries.
+func Inspect(spool *os.Root, name string, c Config, now time.Time) (Pending, error) {
+	var p Pending
+	if !pendingName.MatchString(name) {
+		return p, ErrRefused
+	}
+	st, e := spool.Lstat(name)
+	if e != nil || !st.IsDir() || st.Mode()&fs.ModeSymlink != 0 {
+		return p, ErrRefused
+	}
+	dir, e := spool.Open(name)
+	if e != nil {
+		return p, ErrRefused
+	}
+	entries, e := dir.ReadDir(8)
+	dir.Close()
+	if e != nil || len(entries) != 3 {
+		return p, ErrRefused
+	}
+	limits := map[string]int64{"input": artifact.MaxSourceBytes + artifact.MaxArtifactBytes, "object.json": 1 << 20, "request.json": 256 << 10}
+	for _, ent := range entries {
+		max, ok := limits[ent.Name()]
+		if !ok {
+			return p, ErrRefused
+		}
+		fi, e := spool.Lstat(name + "/" + ent.Name())
+		if e != nil || !fi.Mode().IsRegular() || fi.Size() < 1 || fi.Size() > max {
+			return p, ErrRefused
+		}
+	}
+	raw, e := spool.ReadFile(name + "/request.json")
+	if e != nil {
+		return p, ErrRefused
+	}
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.DisallowUnknownFields()
+	if d.Decode(&p.Request) != nil || p.Request.Deployment.String() != c.Deployment {
+		return p, ErrRefused
+	}
+	i := p.Request.Identity
+	p.Source, p.Artifact = p.Request.SourceBytes, i.SizeBytes
+	in, _ := spool.Lstat(name + "/input")
+	if p.Source < 1 || p.Source > artifact.MaxSourceBytes || p.Artifact < 1 || p.Artifact > artifact.MaxArtifactBytes ||
+		in.Size() != p.Source+p.Artifact || !i.Deadline.After(now) {
+		return p, ErrRefused
+	}
+	f, e := spool.Open(name + "/input")
+	if e != nil {
+		return p, ErrRefused
+	}
+	defer f.Close()
+	for _, seg := range [][2]int64{{0, p.Source}, {p.Source, p.Artifact}} {
+		z, e := zip.NewReader(io.NewSectionReader(f, seg[0], seg[1]), seg[1])
+		if e != nil {
+			return p, ErrRefused
+		}
+		if c.MaxEntries > 0 && len(z.File) > c.MaxEntries {
+			return p, fmt.Errorf("%w: archive has %d entries, limit %d", ErrRefused, len(z.File), c.MaxEntries)
+		}
+	}
+	p.ID, p.Binding = strings.TrimPrefix(name, "pending-"), digest(i)
+	return p, nil
+}
+
+// Run executes the chain for one inspected pending directory. work is a
+// fresh root-only directory that is removed afterwards by the caller.
+func Run(ctx context.Context, run Runner, c Config, spool *os.Root, p Pending, work *os.Root, workPath, spoolPath string) ([]byte, error) {
+	if c.ChainBudget <= 0 || c.ChainBudget > 30*time.Second {
+		return nil, ErrRefused
+	}
+	ctx, cancel := context.WithTimeout(ctx, c.ChainBudget)
+	defer cancel()
+	for _, n := range []string{"request.json", "object.json"} {
+		b, e := spool.ReadFile("pending-" + p.ID + "/" + n)
+		if e != nil || work.WriteFile(n, b, 0o400) != nil {
+			return nil, ErrRefused
+		}
+	}
+	var envelope []byte
+	for _, r := range Roles {
+		creds := map[string]string{}
+		for _, n := range r.Inputs {
+			creds[n] = workPath + "/" + n
+		}
+		for _, n := range r.Static {
+			path, ok := c.StaticFiles[r.Name][n]
+			if !ok || !strings.HasPrefix(path, "/") {
+				return nil, ErrRefused
+			}
+			creds[n] = path
+		}
+		in, e := spool.Open("pending-" + p.ID + "/input")
+		if e != nil {
+			return nil, ErrRefused
+		}
+		out, e := run.Run(ctx, r, creds, io.LimitReader(in, p.Source+p.Artifact))
+		in.Close()
+		if e != nil || len(out) == 0 || len(out) > 1<<20 || ctx.Err() != nil {
+			return nil, ErrRefused // any error, timeout or empty output denies
+		}
+		if r.Output == "" {
+			envelope = out
+		} else if work.WriteFile(r.Output, out, 0o400) != nil {
+			return nil, ErrRefused
+		}
+	}
+	return envelope, nil
+}
+
+// Verify checks the observer envelope BEFORE anything is published (P4).
+func Verify(c Config, p Pending, envelope []byte, now time.Time) (string, error) {
+	var env sp.Envelope
+	d := json.NewDecoder(bytes.NewReader(envelope))
+	d.DisallowUnknownFields()
+	if len(envelope) > 32<<10 || d.Decode(&env) != nil || len(c.Observer) != ed25519.PublicKeySize {
+		return "", ErrRefused
+	}
+	s := env.Statement
+	body, e := json.Marshal(s)
+	canonical, e2 := json.Marshal(env)
+	t := now.Unix()
+	if e != nil || e2 != nil || !bytes.Equal(canonical, envelope) || s.Purpose != "artifact-review" || s.Deployment != c.Deployment ||
+		s.Binding != p.Binding || s.Challenge != "" || s.Issued > t || s.Expires <= t || s.Expires-s.Issued > 300 ||
+		!ed25519.Verify(c.Observer, append([]byte(sp.Domain), body...), env.Signature) {
+		return "", ErrRefused
+	}
+	return "artifact-review-" + s.Binding + ".json", nil
+}
+
+// Publish installs the verified envelope in BOTH the authority store and the
+// intake's read-only proofs view. If either write fails, neither copy stays.
+func Publish(records, proofs *os.Root, name string, envelope []byte) error {
+	if err := install(records, name, envelope); err != nil {
+		return ErrRefused
+	}
+	if err := install(proofs, name, envelope); err != nil {
+		_ = records.Remove(name)
+		return ErrRefused
+	}
+	return nil
+}
+
+func install(root *os.Root, name string, b []byte) error {
+	nonce := make([]byte, 8)
+	if _, e := rand.Read(nonce); e != nil {
+		return e
+	}
+	tmp := ".publish-" + hex.EncodeToString(nonce)
+	f, e := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o640)
+	if e != nil {
+		return e
+	}
+	defer root.Remove(tmp)
+	_, we := f.Write(b)
+	se := f.Sync()
+	ce := f.Close()
+	if we != nil || se != nil || ce != nil {
+		return errors.New("write")
+	}
+	if e := root.Link(tmp, name); e != nil {
+		return e
+	}
+	if dir, e := root.Open("."); e == nil {
+		_ = dir.Sync()
+		dir.Close()
+	}
+	return nil
+}
