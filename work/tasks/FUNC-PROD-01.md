@@ -56,6 +56,7 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 26 Dec 2026, revision 6.5: step 1b (asset placement) described in §5.3. Docs checker run before commit.
 - 26 Dec 2026, revision 6.4: step 3 under S2a before S2b; order updated in §1.2/§1.4/§5.3/§7. Docs checker run before commit.
 - 26 Dec 2026, revision 6.3: explicit R1 → S2a → R2 deploy → steps 1–2c → S2b → 4–9 → go-live order; S2a/S2b document lists (Part 1 plan moved to S2b; image_procedure 084285b9); S2a owner steps (OWNER-STEPS-S2.md d6b0b258); records_gid 1993. Docs checker run before commit.
 - 25 Dec 2026, revision 6.2: S2 split into S2a/S2b (count S1, S2a, S2b), OD-11 (b) forced, host conditions, jail ids, image pipeline accepted. Docs checker run before commit.
