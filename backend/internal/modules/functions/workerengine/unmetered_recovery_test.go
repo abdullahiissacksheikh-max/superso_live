@@ -6,12 +6,14 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"superso.io/core/internal/modules/functions/artifact"
+	obs "superso.io/core/internal/modules/functions/hostobservation"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 	w "superso.io/core/internal/modules/functions/workerengine"
 )
@@ -38,7 +40,7 @@ func (c *capturing) ObserveRecovery(ctx context.Context, p w.Peer, j w.Job, l w.
 // RecoveryAuthority, Metering and Teardown (production wiring), for a metered
 // stop, a NotStarted stop and an unmetered (no stop) recovery.
 func TestRecoverExpiredWithSupervisorProof(t *testing.T) {
-	for _, mode := range []string{"metered", "not-started", "unmetered"} {
+	for _, mode := range []string{"metered", "not-started", "unmetered", "expired-sealed-lease"} {
 		t.Run(mode, func(t *testing.T) {
 			f := setup(t)
 			ctx := context.Background()
@@ -88,6 +90,33 @@ func TestRecoverExpiredWithSupervisorProof(t *testing.T) {
 				sign("recover", true)
 				sign("stopped", true)
 				sign("meter", sp.Measurements{Allocation: alloc})
+			case "expired-sealed-lease":
+				// N1-a: the launcher refused a packet whose sealed lease expiry
+				// had passed and wrote this signed NotStarted stop for the lease
+				// (hostworker observer.begin → notStarted, same fields). The
+				// physical authority's measured() then answers "stopped" and
+				// "meter" from exactly this verified record.
+				obsRoot, e := os.OpenRoot(t.TempDir())
+				if e != nil {
+					t.Fatal(e)
+				}
+				defer obsRoot.Close()
+				lpub, lkey, _ := ed25519.GenerateKey(nil)
+				sj, sl := auth.subject.Job, auth.subject.Lease
+				now := time.Now().Unix()
+				stop := obs.Stop{NotStarted: true, SourceID: *sj.SourceID, ImageSHA256: strings.Repeat("0", 64), Stage: "staging", Certificate: auth.subject.Peer.CertificateFingerprint, Pool: sj.Kind, Runtime: sj.RuntimeKey, Binding: binding,
+					Deployment: deployment, ProjectID: sj.ProjectID, FunctionID: sj.FunctionID, JobID: sj.ID, LeaseID: sl.LeaseID, BuildID: *sj.BuildID, Generation: sl.Generation,
+					Issued: now, Expires: now + 300, Measurements: w.Measurements{Allocation: alloc}}
+				if e := obs.Publish(obsRoot, lkey, stop); e != nil {
+					t.Fatal("publish not-started stop", e)
+				}
+				verified, e := obs.Read(obsRoot, lpub, binding)
+				if e != nil || !verified.NotStarted || !verified.Matches(*auth.subject, obs.Pin{Pool: sj.Kind, Runtime: sj.RuntimeKey, Key: lpub}, "staging", deployment) {
+					t.Fatal("verified stop", e)
+				}
+				sign("recover", true)
+				sign("stopped", true)
+				sign("meter", verified.Measurements)
 			case "unmetered":
 				// A recover approval without a stop never settles.
 				sign("recover", true)
