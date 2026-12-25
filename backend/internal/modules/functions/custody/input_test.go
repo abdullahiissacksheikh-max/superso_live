@@ -28,12 +28,25 @@ import (
 type fixturePolicy struct {
 	key    ed25519.PrivateKey
 	denied atomic.Bool
+	// committedOnly, when set, simulates the independent observer's production
+	// rule (without the staging-only in-flight relaxation): stat/open is
+	// authorized only for an object whose row is committed, as seen from a
+	// separate connection. refused counts such refusals.
+	committedOnly atomic.Pointer[sql.DB]
+	refused       atomic.Int64
 }
 
 func (p *fixturePolicy) Attest(ctx context.Context, op string, s gateway.ObjectSpec, h gateway.Host) (gateway.Signed, error) {
 	a, ok := CurrentAccess(ctx)
 	if !ok || a.Object != s || a.Operation != op || p.denied.Load() {
 		return gateway.Signed{}, ErrUnavailable
+	}
+	if db := p.committedOnly.Load(); db != nil && (op == "open" || op == "stat") {
+		var committed bool
+		if db.QueryRowContext(context.Background(), `SELECT EXISTS(SELECT 1 FROM functions_objects WHERE id=$1)`, s.ID).Scan(&committed) != nil || !committed {
+			p.refused.Add(1)
+			return gateway.Signed{}, ErrUnavailable
+		}
 	}
 	b, _ := json.Marshal(s)
 	now := time.Now()

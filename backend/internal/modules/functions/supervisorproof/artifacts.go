@@ -38,7 +38,7 @@ type ArtifactSeal struct {
 
 func (p *Policy) artifactIdentity(s ac.Scope, o accounting.Object, i ac.Inspection) (ArtifactIdentity, error) {
 	var origin struct{ Request fnruntime.BuildRequest }
-	if s.Job.BuildID == nil || s.Job.SourceID == nil || s.Job.BuildProfile == nil || s.Job.Environment != "development" || json.Unmarshal(i.Provenance, &origin) != nil {
+	if s.Job.BuildID == nil || s.Job.SourceID == nil || s.Job.BuildProfile == nil || !StageEnvironment(p.Stage, s.Job.Environment) || json.Unmarshal(i.Provenance, &origin) != nil {
 		return ArtifactIdentity{}, w.ErrUnavailable
 	}
 	files, err := digest(i.Parsed.Files)

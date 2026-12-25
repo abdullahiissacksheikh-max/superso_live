@@ -31,7 +31,7 @@ type Activation struct {
 type envelope struct{ Payload, Signature []byte }
 
 func validate(a Activation, root ed25519.PublicKey, now time.Time) bool {
-	if a.Stage != "development" && a.Stage != "staging" || !private(a.Address) || a.Slots < 1 || a.Slots > 16 || a.UID == 0 || a.UID == ^uint32(0) || a.IssuedAt.After(now) || !a.ExpiresAt.After(now) || a.ExpiresAt.Sub(a.IssuedAt) > 24*time.Hour {
+	if a.Stage != "development" && a.Stage != "staging" && a.Stage != "production" || !private(a.Address) || a.Slots < 1 || a.Slots > 16 || a.UID == 0 || a.UID == ^uint32(0) || a.IssuedAt.After(now) || !a.ExpiresAt.After(now) || a.ExpiresAt.Sub(a.IssuedAt) > 24*time.Hour {
 		return false
 	}
 	seen := map[string]bool{"": true, string(make([]byte, 32)): true}

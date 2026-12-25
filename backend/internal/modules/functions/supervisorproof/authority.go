@@ -34,6 +34,7 @@ var (
 	_ w.Teardown                  = (*Authority)(nil)
 	_ w.Metering                  = (*Authority)(nil)
 	_ w.RecoveryAuthority         = (*Authority)(nil)
+	_ w.UnmeteredRecovery         = (*Authority)(nil)
 	_ w.Qualifications            = (*Authority)(nil)
 	_ execution.RecoveryAuthority = (*Authority)(nil)
 	_ workerlogs.FlushReceipts    = (*Authority)(nil)
@@ -79,7 +80,10 @@ type Request struct {
 // projections go to the issuer. Other subjects must remain digest-only.
 func ProjectsSubject(purpose string) bool {
 	switch purpose {
-	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued":
+	case "reviewed-scan", "reviewed-seal", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "stopped", "meter", "launcher-eof", "recover", "recover-unmetered", "readiness-complete", "launcher-readiness", "readiness-release", "drained-eof", "peer", "job", "input-mac", "capability-key", "wrapping", "control", "build", "expire-queued",
+		// capture/secrets: workerlogs.Scope with LeaseToken blanked; audited 24 Dec:
+		// IDs, digests, signed public policy, actor IDs, no token/key/secret value.
+		"capture", "secrets":
 		return true
 	}
 	return false
@@ -246,12 +250,14 @@ func physical(p w.Peer, j w.Job, l w.Lease) (Physical, error) {
 	return w.PhysicalScope(p, j, l)
 }
 
+// Verify meters a normal completion. A launcher NotStarted record meters zero
+// and is accepted only by Observe (recovery), never here: DurationMS < 1.
 func (a *Authority) Verify(ctx context.Context, tx *sql.Tx, p w.Peer, j w.Job, l w.Lease, f w.Finish) (w.Allocation, error) {
 	var m Measurements
 	b, err := physical(p, j, l)
 	if err != nil || tx == nil || f.Generation != l.Generation || f.LeaseID != l.LeaseID || f.Kind != j.Kind ||
 		a.read(ctx, "meter", b, &m) != nil || m.DurationMS != f.DurationMS || m.CPUMS != f.CPUMS ||
-		m.PeakMemoryBytes != f.PeakMemoryBytes || m.ColdStartMS != f.ColdStartMS || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 {
+		m.PeakMemoryBytes != f.PeakMemoryBytes || m.ColdStartMS != f.ColdStartMS || m.DurationMS < 1 || m.Allocation.MemoryMiB < 1 || m.Allocation.CPUMillis < 1 || m.Allocation.MaxDurationMS < 1 {
 		return w.Allocation{}, w.ErrUnavailable
 	}
 	return m.Allocation, nil
@@ -263,13 +269,52 @@ func (a *Authority) Stop(ctx context.Context, p w.Peer, j w.Job, l w.Lease) erro
 	}
 	return a.allow(ctx, "stopped", b)
 }
-func (a *Authority) Observe(ctx context.Context, p w.Peer, j w.Job, l w.Lease) (w.Finish, error) {
+
+// ObserveRecovery settles an expired lease as uncertain/WORKER_LOST; it can
+// never manufacture a success.
+//   - A launcher stop record exists: the independent "recover" approval and
+//     the measured meter are required. A measured stop returns its usage
+//     (unmetered=false; the engine then runs Verify and Teardown.Stop). A
+//     NotStarted stop meters exactly zero usage (unmetered=true): no guest
+//     process was ever created, so there is nothing to verify or tear down.
+//   - No stop record: BUILD or READINESS only, with the independent
+//     "recover-unmetered" approval (the observer requires that no launcher
+//     recorded the lease, or that its signed launch deadline plus grace has
+//     passed), unmetered=true.
+func (a *Authority) ObserveRecovery(ctx context.Context, p w.Peer, j w.Job, l w.Lease) (w.Finish, bool, error) {
 	b, err := physical(p, j, l)
-	var m Measurements
-	if err != nil || a.allow(ctx, "recover", b) != nil || a.Stop(ctx, p, j, l) != nil || a.read(ctx, "meter", b, &m) != nil {
+	if err != nil {
+		return w.Finish{}, false, w.ErrUnavailable
+	}
+	lost := w.Finish{Kind: j.Kind, Outcome: "uncertain", ErrorCode: "WORKER_LOST"}
+	if a.Stop(ctx, p, j, l) == nil {
+		var m Measurements
+		if a.allow(ctx, "recover", b) != nil || a.read(ctx, "meter", b, &m) != nil {
+			return w.Finish{}, false, w.ErrUnavailable
+		}
+		if m.DurationMS == 0 {
+			if m.CPUMS != 0 || m.PeakMemoryBytes != 0 || m.ColdStartMS != 0 {
+				return w.Finish{}, false, w.ErrUnavailable
+			}
+			return lost, true, nil
+		}
+		lost.DurationMS, lost.CPUMS, lost.PeakMemoryBytes, lost.ColdStartMS = m.DurationMS, m.CPUMS, m.PeakMemoryBytes, m.ColdStartMS
+		return lost, false, nil
+	}
+	if j.Kind != "build" && j.Kind != "readiness" || a.allow(ctx, "recover-unmetered", b) != nil {
+		return w.Finish{}, false, w.ErrUnavailable
+	}
+	return lost, true, nil
+}
+
+// Observe is the metered-only RecoveryAuthority form: it refuses any
+// recovery that has no launcher meter (those need ObserveRecovery).
+func (a *Authority) Observe(ctx context.Context, p w.Peer, j w.Job, l w.Lease) (w.Finish, error) {
+	f, unmetered, err := a.ObserveRecovery(ctx, p, j, l)
+	if err != nil || unmetered {
 		return w.Finish{}, w.ErrUnavailable
 	}
-	return w.Finish{Kind: j.Kind, DurationMS: m.DurationMS, CPUMS: m.CPUMS, PeakMemoryBytes: m.PeakMemoryBytes, ColdStartMS: m.ColdStartMS, Outcome: "uncertain", ErrorCode: "WORKER_LOST"}, nil
+	return f, nil
 }
 func (a *Authority) AuthorizeRecovery(ctx context.Context, tx *sql.Tx, project uuid.UUID) error {
 	if tx == nil || project == uuid.Nil {

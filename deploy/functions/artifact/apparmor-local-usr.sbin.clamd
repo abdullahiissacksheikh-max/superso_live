@@ -1,0 +1,5 @@
+# /etc/apparmor.d/local/usr.sbin.clamd (S9): READ-ONLY access for the
+# frozen definitions and Superso's pinned clamd.conf. Nothing else is added.
+/var/lib/clamav-frozen/ r,
+/var/lib/clamav-frozen/** r,
+/etc/superso-artifact/clamd.conf r,

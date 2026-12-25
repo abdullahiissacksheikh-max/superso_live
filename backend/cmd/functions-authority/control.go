@@ -33,7 +33,7 @@ func (in ControlInput) statement() (sp.Statement, error) {
 	v := in.Subject
 	now := time.Now().Unix()
 	pin, e := hex.DecodeString(v.ConfigSHA256)
-	if in.Deployment == uuid.Nil || v.Stage != "staging" || v.Database != "superso_staging" || v.Role != "superso_stage_local" ||
+	if in.Deployment == uuid.Nil || !controlTarget(v.Stage, v.Database, v.Role) ||
 		v.Server != "127.0.0.1" || v.Port != 5432 ||
 		e != nil || len(pin) != sha256.Size || hex.EncodeToString(pin) != v.ConfigSHA256 || bytes.Equal(pin, make([]byte, sha256.Size)) ||
 		in.Issued < now-300 || in.Issued > now || in.Expires <= now || in.Expires > in.Issued+300 {
@@ -85,4 +85,16 @@ func assembleControl(r io.Reader, expected string) ([]byte, error) {
 		return nil, denied
 	}
 	return json.Marshal(sp.Envelope{Statement: st, Signature: approval.Signature})
+}
+
+// controlTarget binds each Functions stage to its own database and runtime role.
+// Production uses the production runtime role; stages never share credentials.
+func controlTarget(stage, database, role string) bool {
+	switch stage {
+	case "staging":
+		return database == "superso_staging" && role == "superso_stage_local"
+	case "production":
+		return database == "superso_production" && role == "superso_live"
+	}
+	return false
 }

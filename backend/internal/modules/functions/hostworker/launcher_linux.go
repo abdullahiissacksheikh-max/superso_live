@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"os"
@@ -174,6 +175,21 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 	if e != nil || b.Kind != a.Pool || b.RuntimeKey != a.Runtime || b.Deadline.After(a.ExpiresAt) || c.SetDeadline(b.Deadline) != nil {
 		return denied
 	}
+	// P6: never launch an assignment that already has a stop record, so a
+	// NotStarted record can never stand for a guest that ran afterwards.
+	// Recorded/started guard, sealed lease expiry (N1), then the signed launch
+	// marker: all before every step that could create a guest.
+	if observation.begin(a, b, t.Packet, time.Now()) != nil {
+		return denied
+	}
+	// Until Start may have created a process, every failure below records a
+	// NotStarted stop (no VM, zero usage) for automatic WORKER_LOST recovery.
+	launched := false
+	defer func() {
+		if !launched {
+			_ = observation.notStarted(a, b, t.Packet.Request)
+		}
+	}()
 	if _, err := s.CheckHost(a.Receipt, cfg); err != nil {
 		return denied
 	}
@@ -211,8 +227,12 @@ func serveSlot(ctx context.Context, c *net.UnixConn, a workerconfig.PoolApproval
 	if e != nil {
 		return denied
 	}
+	launched = true
 	vm, e := supervisor.Start(ctx, a.Receipt, t.Packet.Request, b)
 	if e != nil {
+		if errors.Is(e, s.ErrNotStarted) {
+			launched = false
+		}
 		return denied
 	}
 	// The launcher's own cgroup observation survives loss of the worker

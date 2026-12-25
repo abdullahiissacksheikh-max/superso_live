@@ -28,7 +28,7 @@ func validDrainResult(raw []byte) bool {
 
 func prepareDrain(raw []byte) ([]byte, error) {
 	var in DrainInput
-	if !exact(raw, &in) || (in.Stage != "development" && in.Stage != "staging") || in.Deployment == uuid.Nil {
+	if !exact(raw, &in) || (in.Stage != "development" && in.Stage != "staging" && in.Stage != "production") || in.Deployment == uuid.Nil {
 		return nil, denied
 	}
 	s := in.Evidence.Stop
@@ -36,7 +36,7 @@ func prepareDrain(raw []byte) ([]byte, error) {
 	digest, e := w.PhysicalDigest(p, j, l)
 	if e != nil || l.LeaseToken != "" || !obs.VerifyEnvelope(in.Evidence, in.Pin.Key, digest) ||
 		!matchesStop(s, in.Physical, in.Pin, in.Stage, in.Deployment) || s.Pool != "execution" || !s.NeedsRedaction || s.Drain != nil ||
-		(j.Environment != "development" && j.Environment != "production") || j.PolicyEpoch < 0 {
+		!sp.StageEnvironment(in.Stage, j.Environment) || j.PolicyEpoch < 0 {
 		return nil, denied
 	}
 	b := workerlogs.FlushBinding{JobID: j.ID, LeaseID: l.LeaseID, WorkerID: p.ID, ProjectID: j.ProjectID, Environment: j.Environment, Kind: j.Kind, Generation: l.Generation, PolicyEpoch: j.PolicyEpoch}

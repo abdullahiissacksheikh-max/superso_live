@@ -217,7 +217,7 @@ func (s *Inputs) Publish(ctx context.Context, tx *sql.Tx, a execution.Authorized
 	if e = ledger.ChargeDirect(ctx, tx, hold, obj.ID); e != nil {
 		return out, e
 	}
-	v, e := s.VerifyInputAtKey(ctx, tx, a.Scope, obj.ID, fp.KeyID)
+	v, e := s.verifyNewInput(ctx, tx, a.Scope, obj, fp.KeyID, body)
 	if e != nil || v.RequestFingerprint != fp.MAC || v.PlaintextBytes != len(body) {
 		return out, ErrUnavailable
 	}
@@ -226,6 +226,31 @@ func (s *Inputs) Publish(ctx context.Context, tx *sql.Tx, a execution.Authorized
 		return out, ErrUnavailable
 	}
 	return execution.PublishedInput{ObjectID: obj.ID}, nil
+}
+
+// verifyNewInput is VerifyInputAtKey for an object created in this still
+// uncommitted transaction, without a custody open (the independent observer
+// authorizes opens only for committed objects). What the open provided is
+// already enforced before the put: canonical(raw) bounds the body to
+// 256 KiB of canonical JSON and Publish requires body == raw; Objects.put
+// verified the gateway-signed receipt for these exact bytes and the spec's
+// size/SHA-256. Authorization, the exact charged ledger row and a fresh
+// fingerprint under the current MAC policy are re-checked here.
+func (s *Inputs) verifyNewInput(ctx context.Context, tx *sql.Tx, scope execution.InputScope, obj accounting.Object, key string, body []byte) (execution.VerifiedInput, error) {
+	var out execution.VerifiedInput
+	if e := s.authorize(ctx, tx, scope); e != nil {
+		return out, e
+	}
+	sc := accounting.Scope{ProjectID: scope.Principal.ProjectID, Environment: scope.Principal.Environment}
+	c, e := (accounting.Ledger{}).Inspect(ctx, tx, sc, obj.ID)
+	if e != nil || c.Object != obj || c.State != "charged" || !c.Bytes.Valid || c.Bytes.Int64 != c.Object.SizeBytes || c.Object.State != "verified" || c.Object.Kind != "input" || c.Object.SizeBytes != int64(len(body)) || c.Object.SHA256 != digest(body) || len(body) < 1 || len(body) > 256<<10 {
+		return out, ErrUnavailable
+	}
+	fp, e := s.Fingerprint(ctx, tx, scope, key, body)
+	if e != nil {
+		return out, e
+	}
+	return execution.VerifiedInput{RequestFingerprint: fp.MAC, PlaintextBytes: len(body)}, nil
 }
 func (s *Inputs) VerifyInputAtKey(ctx context.Context, tx *sql.Tx, scope execution.InputScope, id uuid.UUID, key string) (execution.VerifiedInput, error) {
 	var out execution.VerifiedInput

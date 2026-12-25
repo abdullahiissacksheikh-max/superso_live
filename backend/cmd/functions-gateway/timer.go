@@ -14,7 +14,7 @@ import (
 // tick consumes a root-provisioned digest, never a path or command from an
 // inventory item. The profile remains live so withdrawal stops later checks.
 func tick(ctx context.Context, stage, path, approval, state string) error {
-	if stage != "development" && stage != "staging" || !filepath.IsAbs(approval) || !filepath.IsAbs(state) {
+	if stage != "development" && stage != "staging" && stage != "production" || !filepath.IsAbs(approval) || !filepath.IsAbs(state) {
 		return g.ErrDenied
 	}
 	f, err := os.OpenFile(approval, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)

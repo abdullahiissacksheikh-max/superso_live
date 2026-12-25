@@ -28,7 +28,7 @@ func validBrokerSnapshot(raw []byte) bool {
 
 func prepareBroker(raw []byte, purpose string) ([]byte, error) {
 	var v brokerApproval
-	if !exact(raw, &v) || v.Deployment == uuid.Nil || !v.Profile.Valid(purpose) || validExecution(v.Profile.Subject) != nil || v.Issued <= 0 || v.Expires <= v.Issued || v.Expires-v.Issued > 300 {
+	if !exact(raw, &v) || v.Deployment == uuid.Nil || !v.Profile.Valid(purpose) || validExecution(v.Profile.Stage, v.Profile.Subject) != nil || v.Issued <= 0 || v.Expires <= v.Issued || v.Expires-v.Issued > 300 {
 		return nil, denied
 	}
 	result := json.RawMessage("true")

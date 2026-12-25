@@ -550,12 +550,17 @@ func TestResultsPostIOLogicalObjectMutationRollsBack(t *testing.T) {
 		o := *f.results.Objects
 		o.Gateway = resultMutatingGateway{o.Gateway}
 		f.results.Objects = &o
-		if _, err := f.engine.Complete(context.Background(), f.peer, f.lease.JobID, f.finish(`null`)); err == nil {
-			t.Fatal("changed object metadata succeeded")
+		// The publisher no longer opens its new result inside the creating
+		// transaction (committed-only observer rule), so the mutating Open is
+		// unreachable: completion succeeds and the object is unchanged. The
+		// reader below keeps the post-IO mutation guard for committed results.
+		ack, err := f.engine.Complete(context.Background(), f.peer, f.lease.JobID, f.finish(`null`))
+		if err != nil || !ack.Accepted {
+			t.Fatal("publisher completion", err)
 		}
-		var held bool
-		if err := f.s.DB.QueryRow(`SELECT q.storage_bytes=0 AND q.reserved_storage_bytes=1310720 AND r.settled_at IS NULL AND NOT EXISTS(SELECT 1 FROM functions_objects WHERE kind='result') FROM functions_quotas q JOIN functions_reservations r ON r.project_id=q.project_id WHERE r.execution_id=$1`, f.execution.ID).Scan(&held); err != nil || !held {
-			t.Fatal("postIO mutation did not rollback", held, err)
+		var unchanged bool
+		if err := f.s.DB.QueryRow(`SELECT count(*)=1 AND bool_and(storage_key NOT LIKE '%-changed') FROM functions_objects WHERE kind='result'`).Scan(&unchanged); err != nil || !unchanged {
+			t.Fatal("publisher opened its new result", unchanged, err)
 		}
 	})
 	t.Run("reader", func(t *testing.T) {

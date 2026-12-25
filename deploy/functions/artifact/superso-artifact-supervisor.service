@@ -1,0 +1,35 @@
+[Unit]
+Description=Superso artifact review supervisor (one chain at a time)
+# S11: our own clamd unit. Naming Debian's clamav-daemon.service here started it,
+# and its Conflicts= then stopped superso-clamd.
+After=superso-clamd.service superso-artifact-intake.service
+Requires=superso-clamd.service
+# The intake's RuntimeDirectory (spool + receipts) is recreated on every intake
+# start; binding restarts the supervisor with it, so no stale mount or handle
+# survives an intake restart (S4).
+BindsTo=superso-artifact-intake.service
+
+[Service]
+Type=simple
+# root only because systemd-run (transient system units) requires it. It reads
+# no seed: LoadCredential= is resolved by PID 1. No network at all.
+User=root
+ExecStart=/usr/libexec/superso/functions-artifact-supervisor /etc/superso-artifact/supervisor.json @SUPERVISOR_CONFIG_SHA256@
+NoNewPrivileges=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0027
+MemoryMax=256M
+MemorySwapMax=0
+LimitCORE=0
+ReadWritePaths=/run/superso-artifact-review @WORK_DIR@ @AUTHORITY_RECORDS_DIR@
+InaccessiblePaths=@SEED_DIR@
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

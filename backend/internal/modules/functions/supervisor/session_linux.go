@@ -53,7 +53,7 @@ func CheckHost(receipt SignedQualification, c Config) (Qualification, error) {
 func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r Request, b g.Binding) (*Session, error) {
 	q, err := CheckHost(receipt, s.config)
 	if err != nil || q.RootFSSHA256 != b.ImageSHA256 || q.AdapterSHA256 != b.AdapterSHA256 || q.RuntimeKey != b.RuntimeKey || r.RequestSHA256 != b.RequestSHA256 || r.JobID != b.JobID || r.LeaseID != b.LeaseID {
-		return nil, ErrUnqualified
+		return nil, ErrNotStarted
 	}
 	raw, _ := json.Marshal(b)
 	ctx, cancel := context.WithCancel(ctx)
@@ -61,7 +61,11 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 	ready := make(chan struct{})
 	owner := *s
 	var dir string
+	// invoked is written only by the Run goroutine before any process can
+	// exist and read only after v.done is closed (happens-after).
+	invoked := false
 	owner.launch = func(ctx context.Context, p Plan) (out Observation, err error) {
+		invoked = true
 		layout, err := bindNative(&p)
 		if err != nil {
 			return Observation{}, ErrUnqualified
@@ -164,6 +168,9 @@ func (s *Supervisor) Start(ctx context.Context, receipt SignedQualification, r R
 		return v, nil
 	case <-v.done:
 		cancel()
+		if !invoked {
+			return nil, ErrNotStarted // Run failed before the launch step
+		}
 		return nil, ErrUnqualified
 	case <-ctx.Done():
 		cancel()

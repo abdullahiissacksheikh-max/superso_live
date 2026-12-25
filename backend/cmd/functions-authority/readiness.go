@@ -53,7 +53,7 @@ func (i *ReadinessIssuer) scope(c config, key ed25519.PublicKey, b d.Candidate) 
 func (s ReadinessScope) valid() bool {
 	_, e := d.AdmissionPolicySHA256(s.MaxProjectPending, s.MaxGlobalPending)
 	h, err := hex.DecodeString(s.EvidenceSHA256)
-	return e == nil && err == nil && len(h) == 32 && hex.EncodeToString(h) == s.EvidenceSHA256 && !bytes.Equal(h, make([]byte, 32)) && (s.Stage == "development" || s.Stage == "staging") && s.Deployment != uuid.Nil && len(s.Public) == 32 && !bytes.Equal(s.Public, make([]byte, 32)) && s.KeyID != "" && len(s.KeyID) <= 120
+	return e == nil && err == nil && len(h) == 32 && hex.EncodeToString(h) == s.EvidenceSHA256 && !bytes.Equal(h, make([]byte, 32)) && (s.Stage == "development" || s.Stage == "staging" || s.Stage == "production") && s.Deployment != uuid.Nil && len(s.Public) == 32 && !bytes.Equal(s.Public, make([]byte, 32)) && s.KeyID != "" && len(s.KeyID) <= 120
 }
 func (s ReadinessScope) profile(b d.Candidate, issued, expires time.Time) d.Profile {
 	policy, _ := d.AdmissionPolicySHA256(s.MaxProjectPending, s.MaxGlobalPending)
@@ -68,7 +68,7 @@ func prepareReadiness(raw []byte, purpose string) ([]byte, error) {
 		return nil, denied
 	}
 	b := in.Scope.Candidate
-	if b.Environment != "development" || b.JobID != uuid.Nil || b.DeploymentID != uuid.Nil || !b.DeadlineAt.IsZero() {
+	if !sp.StageEnvironment(in.Scope.Stage, b.Environment) || b.JobID != uuid.Nil || b.DeploymentID != uuid.Nil || !b.DeadlineAt.IsZero() {
 		return nil, denied
 	}
 	// Check bounds using ephemeral local values only. These values are never
@@ -142,11 +142,12 @@ func (c config) issueReadiness(root *os.Root, q sp.Request) ([]byte, error) {
 	key := ed25519.NewKeyFromSeed(c.Readiness.Seed)
 	defer clear(key)
 	scope := c.Readiness.scope(c, ed25519.PublicKey(key[32:]), b)
-	hash, e := scopeHash(scope)
-	if e != nil || b.Environment != "development" || b.JobID == b.DeploymentID {
+	pre, e := json.Marshal(scope)
+	if e != nil || !sp.StageEnvironment(c.Stage, b.Environment) || b.JobID == b.DeploymentID {
 		return nil, denied
 	}
-	grant, e := c.approved(root, sp.Request{Purpose: purpose, Deployment: q.Deployment, Binding: hash})
+	hash := hashBytes(pre)
+	grant, e := c.approvedFor(root, sp.Request{Purpose: purpose, Deployment: q.Deployment, Binding: hash}, pre)
 	now := time.Now().UTC()
 	p := scope.profile(b, now, time.Unix(grant.Expires, 0).UTC())
 	if e != nil || string(grant.Result) != "true" || d.CheckProfileFields(p, b, p.AdmissionPolicySHA256, now) != nil || b.DeadlineAt.After(now.Add(time.Duration(b.Resources.DeadlineSeconds)*time.Second)) {

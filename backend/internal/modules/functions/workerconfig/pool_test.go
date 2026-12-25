@@ -40,7 +40,7 @@ func TestPoolRequiresIndependentSignedPins(t *testing.T) {
 			a.AssignmentKeys = map[string]ed25519.PublicKey{strings.Repeat("a", 81): launch}
 		},
 		"worker":        func(a *PoolApproval) { a.WorkerUID = a.UID },
-		"stage":         func(a *PoolApproval) { a.Stage = "production" },
+		"stage":         func(a *PoolApproval) { a.Stage = "prod" },
 		"expired":       func(a *PoolApproval) { a.ExpiresAt = now },
 		"public":        func(a *PoolApproval) { a.Control = "203.0.113.1:443" },
 		"binary":        func(a *PoolApproval) { a.WorkerSHA256 = "" },

@@ -197,3 +197,26 @@ func TestPreparationSweepRotatesBlockedHead(t *testing.T) {
 		}
 	}
 }
+
+// The sweep must see production projects. Otherwise a stuck production build
+// keeps its quota reservation forever.
+func TestPreparationSweepSelectsProductionProjects(t *testing.T) {
+	f := setup(t)
+	expireBuild(t, f)
+	a, _ := queueExpiry(t, f, f.build)
+	if _, e := f.db.Exec(`DO $$ DECLARE r record; BEGIN
+ SET LOCAL session_replication_role = replica;
+ FOR r IN SELECT c.relname FROM pg_class c JOIN pg_attribute a ON a.attrelid=c.oid AND a.attname='environment' AND NOT a.attisdropped
+  WHERE c.relnamespace='public'::regnamespace AND c.relkind='r' AND c.relname LIKE 'functions\_%' LOOP
+  EXECUTE format('UPDATE public.%I SET environment=$1 WHERE environment=$2', r.relname) USING 'production','development';
+ END LOOP;
+ UPDATE projects SET environment='production';
+END $$`); e != nil {
+		t.Fatal(e)
+	}
+	// Selected but unapproved, so it is counted as blocked rather than skipped.
+	out, e := f.store.TimeoutPreparations(context.Background(), a, 10)
+	if e != nil || out.Settled != 0 || out.Blocked != 1 {
+		t.Fatal(out, e)
+	}
+}

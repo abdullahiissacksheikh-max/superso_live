@@ -47,62 +47,11 @@ func candidate(ctx context.Context, tx *sql.Tx, p Principal, env string, fid uui
 	if e != nil {
 		return c, e
 	}
-	var limits, snapshot []byte
-	e = tx.QueryRowContext(ctx, `SELECT content_hash,limits,jsonb_build_object('environment_variables',environment_variables,'limits',limits,'invocation_policy',invocation_policy,'retry_policy',retry_policy) FROM functions_configurations WHERE id=$1 AND project_id=$2 AND environment=$3 AND function_id=$4 FOR SHARE`, req.ConfigurationID, p.ProjectID, env, fid).Scan(&c.ConfigurationHash, &limits, &snapshot)
-	if errors.Is(e, sql.ErrNoRows) {
-		return c, ErrNotFound
+	var snapErr error
+	c.ConfigurationHash, c.Resources, c.ConfigurationSnapshotSHA256, snapErr = configurationSnapshot(ctx, tx, p.ProjectID, env, fid, req.ConfigurationID, true)
+	if snapErr != nil {
+		return c, snapErr
 	}
-	if e != nil {
-		return c, e
-	}
-	if !validDigest(c.ConfigurationHash) {
-		return c, ErrUnavailable
-	}
-	var l struct {
-		Memory   int `json:"memory_mib"`
-		CPU      int `json:"cpu_millis"`
-		Deadline int `json:"deadline_seconds"`
-		Tmp      int `json:"tmp_mib"`
-	}
-	if strict(limits, &l) != nil {
-		return c, ErrUnavailable
-	}
-	c.Resources = Resources{l.Memory, l.CPU, 64, l.Tmp, l.Deadline, 1 << 20}
-	// Lock secret revocation authority without loading ciphertext. Grant rows and
-	// secret references are immutable configuration descendants; the validator must
-	// freshly check exact broker ceilings/policies inside this same transaction.
-	rows, e := tx.QueryContext(ctx, `SELECT s.revoked OR v.revoked OR v.purged_at IS NOT NULL OR s.deleted_at IS NOT NULL FROM functions_secret_refs r JOIN functions_secrets s ON s.id=r.secret_id JOIN functions_secret_versions v ON v.id=r.version_id WHERE r.configuration_id=$1 AND r.project_id=$2 AND r.environment=$3 FOR SHARE OF r,s,v`, req.ConfigurationID, p.ProjectID, env)
-	if e != nil {
-		return c, e
-	}
-	bad := false
-	for rows.Next() {
-		var revoked bool
-		if e = rows.Scan(&revoked); e != nil {
-			rows.Close()
-			return c, e
-		}
-		bad = bad || revoked
-	}
-	e = rows.Err()
-	rows.Close()
-	if e != nil {
-		return c, e
-	}
-	if bad {
-		return c, ErrUnavailable
-	}
-	var refs, grants []byte
-	e = tx.QueryRowContext(ctx, `SELECT coalesce((SELECT jsonb_agg(jsonb_build_object('secret_id',secret_id,'version_id',version_id,'name',name) ORDER BY name) FROM functions_secret_refs WHERE configuration_id=$1),'[]'::jsonb),coalesce((SELECT jsonb_agg(jsonb_build_object('service',service,'actions',actions,'resources',resources,'mode',mode,'limits',limits) ORDER BY service) FROM functions_grants WHERE configuration_id=$1),'[]'::jsonb)`, req.ConfigurationID).Scan(&refs, &grants)
-	if e != nil {
-		return c, e
-	}
-	combined, _ := json.Marshal(struct{ Configuration, Secrets, Grants json.RawMessage }{snapshot, refs, grants})
-	normalized, e := canonicalJSON(combined)
-	if e != nil {
-		return c, e
-	}
-	c.ConfigurationSnapshotSHA256 = digest(normalized)
 	clock, e := now(ctx, tx)
 	if e != nil {
 		return c, e
@@ -253,4 +202,85 @@ func (s *Store) prepare(ctx context.Context, p Principal, fid, key uuid.UUID, re
 		return Deployment{}, e
 	}
 	return out, tx.Commit()
+}
+
+// Queryer is satisfied by *sql.Tx and *sql.DB.
+type Queryer interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+}
+
+// configurationSnapshot assembles the readiness configuration facts exactly
+// once for both callers: prepare (lock=true, inside its transaction) and the
+// independent observer (lock=false, read-only). Values are only digested;
+// they are never returned. Errors never include row values.
+func configurationSnapshot(ctx context.Context, q Queryer, project uuid.UUID, env string, fid, cfg uuid.UUID, lock bool) (hash string, res Resources, snapshotSHA string, err error) {
+	var e error
+	var limits, snapshot []byte
+	lockConfig, lockSecrets := "", ""
+	if lock {
+		lockConfig, lockSecrets = " FOR SHARE", " FOR SHARE OF r,s,v"
+	}
+	e = q.QueryRowContext(ctx, `SELECT content_hash,limits,jsonb_build_object('environment_variables',environment_variables,'limits',limits,'invocation_policy',invocation_policy,'retry_policy',retry_policy) FROM functions_configurations WHERE id=$1 AND project_id=$2 AND environment=$3 AND function_id=$4`+lockConfig, cfg, project, env, fid).Scan(&hash, &limits, &snapshot)
+	if errors.Is(e, sql.ErrNoRows) {
+		return "", Resources{}, "", ErrNotFound
+	}
+	if e != nil {
+		return "", Resources{}, "", e
+	}
+	if !validDigest(hash) {
+		return "", Resources{}, "", ErrUnavailable
+	}
+	var l struct {
+		Memory   int `json:"memory_mib"`
+		CPU      int `json:"cpu_millis"`
+		Deadline int `json:"deadline_seconds"`
+		Tmp      int `json:"tmp_mib"`
+	}
+	if strict(limits, &l) != nil {
+		return "", Resources{}, "", ErrUnavailable
+	}
+	res = Resources{l.Memory, l.CPU, 64, l.Tmp, l.Deadline, 1 << 20}
+	// Lock secret revocation authority without loading ciphertext. Grant rows and
+	// secret references are immutable configuration descendants; the validator must
+	// freshly check exact broker ceilings/policies inside this same transaction.
+	rows, e := q.QueryContext(ctx, `SELECT s.revoked OR v.revoked OR v.purged_at IS NOT NULL OR s.deleted_at IS NOT NULL FROM functions_secret_refs r JOIN functions_secrets s ON s.id=r.secret_id JOIN functions_secret_versions v ON v.id=r.version_id WHERE r.configuration_id=$1 AND r.project_id=$2 AND r.environment=$3`+lockSecrets, cfg, project, env)
+	if e != nil {
+		return "", Resources{}, "", e
+	}
+	bad := false
+	for rows.Next() {
+		var revoked bool
+		if e = rows.Scan(&revoked); e != nil {
+			rows.Close()
+			return "", Resources{}, "", e
+		}
+		bad = bad || revoked
+	}
+	e = rows.Err()
+	rows.Close()
+	if e != nil {
+		return "", Resources{}, "", e
+	}
+	if bad {
+		return "", Resources{}, "", ErrUnavailable
+	}
+	var refs, grants []byte
+	e = q.QueryRowContext(ctx, `SELECT coalesce((SELECT jsonb_agg(jsonb_build_object('secret_id',secret_id,'version_id',version_id,'name',name) ORDER BY name) FROM functions_secret_refs WHERE configuration_id=$1 AND project_id=$2 AND environment=$3),'[]'::jsonb),coalesce((SELECT jsonb_agg(jsonb_build_object('service',service,'actions',actions,'resources',resources,'mode',mode,'limits',limits) ORDER BY service) FROM functions_grants WHERE configuration_id=$1 AND project_id=$2 AND environment=$3),'[]'::jsonb)`, cfg, project, env).Scan(&refs, &grants)
+	if e != nil {
+		return "", Resources{}, "", e
+	}
+	combined, _ := json.Marshal(struct{ Configuration, Secrets, Grants json.RawMessage }{snapshot, refs, grants})
+	normalized, e := canonicalJSON(combined)
+	if e != nil {
+		return "", Resources{}, "", e
+	}
+	return hash, res, digest(normalized), nil
+}
+
+// ObservedConfiguration is the lock-free, read-only path for the independent
+// observer: content hash, resources and ConfigurationSnapshotSHA256, computed
+// by the same code (canonicalJSON, digest) as prepare. No value is returned.
+func ObservedConfiguration(ctx context.Context, q Queryer, project uuid.UUID, env string, fid, cfg uuid.UUID) (string, Resources, string, error) {
+	return configurationSnapshot(ctx, q, project, env, fid, cfg, false)
 }

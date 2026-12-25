@@ -8,8 +8,14 @@ to AF_UNIX. Give the unit bounded memory, no swap, no core dump, read-only
 filesystem and a runtime limit under one minute. Connect stdin and stdout to
 the trusted supervisor using private pipes. Never send stdout to a journal.
 
-The unit name is `superso-artifact-scan.service`. Supply exactly these
-read-only systemd credentials (0400) under its normal /run/credentials path.
+The unit name is `superso-artifact-scan.service`, or the stage-scoped
+`superso-artifact-scan-<stage>.service` (`staging`, `development` or
+`production`) for a second instance on the same host. The credentials
+directory is taken from systemd's CREDENTIALS_DIRECTORY and must be exactly
+the unit's /run/credentials path; without it the staging default path is
+used unchanged. A stage-scoped unit requires config.json Stage = `<stage>`;
+the unscoped name and default path serve only Stage `staging`.
+Supply exactly these read-only systemd credentials (0400) there.
 
 * `config.json` is the operator-installed canonical Go JSON encoding of
   `config` in main.go. Scanner and Reviewer are distinct Ed25519 public keys.

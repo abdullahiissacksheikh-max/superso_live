@@ -187,6 +187,11 @@ func (s *DocumentIngress) admit(ctx context.Context, tx *sql.Tx, r triggers.Admi
 		return empty, ErrUnavailable
 	}
 	if extra > 0 {
+		// The committed-object read-back enforces at most 2048 bytes; a new
+		// object is not read back (verifyNewInput), so bound it before IO.
+		if len(body) < 1 || len(body) > 2048 {
+			return empty, ErrUnavailable
+		}
 		hold, e := ledger.ReserveDirect(ctx, tx, sc, extra)
 		if e != nil {
 			return empty, e
@@ -206,10 +211,33 @@ func (s *DocumentIngress) admit(ctx context.Context, tx *sql.Tx, r triggers.Admi
 			return empty, e
 		}
 	}
-	if s.verifyInput(ctx, tx, p, body) != nil || s.qualify(ctx, tx, p, false) != nil {
+	verify := s.verifyInput
+	if extra > 0 {
+		verify = s.verifyNewInput
+	}
+	if verify(ctx, tx, p, body) != nil || s.qualify(ctx, tx, p, false) != nil {
 		return empty, ErrUnavailable
 	}
 	return p.CommitGraph(ctx, tx)
+}
+
+// verifyNewInput is verifyInput for an object created in this still
+// uncommitted transaction, without a custody open (the independent observer
+// authorizes opens only for committed objects). The open compared the
+// decrypted bytes with body (<= 2048 bytes); admit bounds body before the put
+// and Objects.put verified the gateway-signed receipt for exactly these bytes
+// and the spec's size/SHA-256. The charged ledger row and binding hash are
+// re-checked exactly as in verifyInput.
+func (s *DocumentIngress) verifyNewInput(ctx context.Context, tx *sql.Tx, p execution.DocumentProof, body []byte) error {
+	sc := accounting.Scope{ProjectID: p.ProjectID, Environment: p.Environment}
+	charge, e := (accounting.Ledger{}).Inspect(ctx, tx, sc, p.ObjectID)
+	if e != nil || charge.State != "charged" || !charge.Bytes.Valid || charge.Bytes.Int64 != int64(len(body)) || charge.Object.Kind != "input" || charge.Object.State != "verified" || charge.Object.SHA256 != p.InputSHA || charge.Object.SHA256 != digest(body) || charge.Object.SizeBytes != int64(len(body)) || charge.Object.ManifestSHA256 != nil || charge.Object.SigningKeyID != nil || len(body) < 1 || len(body) > 2048 {
+		return ErrUnavailable
+	}
+	if triggerauthority.BindingHash(objectSpec(sc, charge.Object)) != p.Binding {
+		return ErrUnavailable
+	}
+	return nil
 }
 
 func (s *DocumentIngress) verifyInput(ctx context.Context, tx *sql.Tx, p execution.DocumentProof, body []byte) error {

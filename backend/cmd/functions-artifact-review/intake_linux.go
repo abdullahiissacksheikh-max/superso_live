@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/binary"
@@ -20,28 +19,6 @@ import (
 	bp "superso.io/core/internal/modules/functions/buildplane"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 )
-
-const intakeUnit = "/run/credentials/superso-artifact-intake.service"
-const root = "/run/superso-artifact-review"
-
-type intakeConfig struct {
-	Public   config
-	CoreUID  uint32
-	Observer ed25519.PublicKey
-}
-
-func (p intakeConfig) valid() bool {
-	c := p.Public
-	if !c.separate() || p.CoreUID == 0 || int(p.CoreUID) == os.Geteuid() || !validKey(p.Observer) || (c.Stage != "staging" && c.Stage != "development") {
-		return false
-	}
-	for _, k := range []ed25519.PublicKey{c.Scanner, c.Reviewer, c.Manifest, c.Gateway, c.Verifier} {
-		if bytes.Equal(k, p.Observer) {
-			return false
-		}
-	}
-	return true
-}
 
 // The spool is private tmpfs. Only the host supervisor receives a complete
 // request. The API never sees any operator signing seed.
@@ -60,7 +37,7 @@ func receive(c io.Reader, p intakeConfig, dir string) (sp.ReviewRequest, error) 
 		return r, denied
 	}
 	i := r.Identity
-	if r.Schema != sp.ReviewProtocol || r.Deployment != p.Public.Deployment || i.Stage != p.Public.Stage || i.Environment != "development" || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes || r.SourceBytes < 1 || r.SourceBytes > artifact.MaxSourceBytes || !time.Now().Before(i.Deadline) {
+	if r.Schema != sp.ReviewProtocol || r.Deployment != p.Public.Deployment || i.Stage != p.Public.Stage || !sp.StageEnvironment(i.Stage, i.Environment) || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes || r.SourceBytes < 1 || r.SourceBytes > artifact.MaxSourceBytes || !time.Now().Before(i.Deadline) {
 		return r, denied
 	}
 	var obj bp.ObjectReceipt
@@ -151,23 +128,28 @@ func handle(c *net.UnixConn, p intakeConfig, spool, proofs string) {
 		time.Sleep(50 * time.Millisecond)
 	}
 }
-func intake() error {
+func intake(dir, unitStage string) error {
 	var p intakeConfig
-	files, e := os.ReadDir(intakeUnit)
-	if e != nil || len(files) != 1 || !exact(read(intakeUnit, "intake.json", 1<<20), &p) || !p.valid() {
+	files, e := os.ReadDir(dir)
+	if e != nil || len(files) != 1 || !exact(read(dir, "intake.json", 1<<20), &p) || !p.valid() || !unitScope(unitStage, p.Public.Stage) {
 		return denied
 	}
+	root, ok := p.root()
+	if !ok {
+		return denied
+	}
+	socket := sp.ReviewSocketPath(root)
 	spool := root + "/private"
 	var fs unix.Statfs_t
 	if unix.Statfs(root, &fs) != nil || fs.Type != unix.TMPFS_MAGIC || os.Mkdir(spool, 0700) != nil {
 		return denied
 	}
-	l, e := net.ListenUnix("unix", &net.UnixAddr{Name: sp.ReviewSocket, Net: "unix"})
+	l, e := net.ListenUnix("unix", &net.UnixAddr{Name: socket, Net: "unix"})
 	if e != nil {
 		return denied
 	}
 	defer l.Close()
-	if os.Chmod(sp.ReviewSocket, 0660) != nil {
+	if os.Chmod(socket, 0660) != nil {
 		return denied
 	}
 	for {

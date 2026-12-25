@@ -1,0 +1,39 @@
+[Unit]
+Description=Superso Functions independent observer (%i)
+# Instance = <stage>-<role>, e.g. stg-physical. One UID, seed, DB role and manifest per instance.
+After=network-online.target postgresql.service
+Before=superso-functions-authority@%i.service
+
+[Service]
+Type=simple
+# User, Group, ExecStart, ReadWritePaths and the authority-profile
+# InaccessiblePaths come from the per-instance drop-in rendered by
+# render_observer.py (paths differ per role). Nothing starts at boot unless
+# the operator-approved activation target is started.
+# Records must stay readable by the authority group and never group-writable (G-d).
+UMask=0027
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+MemorySwapMax=0
+MemoryMax=128M
+TasksMax=32
+InaccessiblePaths=-/etc/superso-functions/launchers
+
+[Install]
+WantedBy=@EXPLICIT_OPERATOR_APPROVED_ACTIVATION_TARGET@

@@ -304,6 +304,8 @@ func (a *attempt) ResolveGuest(ctx context.Context, b g.Binding) (*g.Material, e
 // Budget 500 ms between probes and 600 ms for a local control response,
 // leaving time for the launcher to reclaim the guest within the 2s grace.
 // The same worker may issue additional checks before individual effects.
+const heartbeatProbe = 2500 * time.Millisecond
+
 func (a *attempt) watchLease(ctx context.Context, cancel context.CancelFunc) {
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
@@ -312,7 +314,12 @@ func (a *attempt) watchLease(ctx context.Context, cancel context.CancelFunc) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			probe, stop := context.WithTimeout(ctx, 600*time.Millisecond)
+			// The probe must outlast the longest time an authorized same-lease
+			// request may hold the lease row (WithAuthority/WithLogAuthority are
+			// bounded at 1 s) plus the heartbeat's own 1 s budget; otherwise this
+			// worker's own custody I/O makes its heartbeat "late" and it abandons
+			// a live lease. Still far inside the 15 s lease extension.
+			probe, stop := context.WithTimeout(ctx, heartbeatProbe)
 			err := a.heartbeat(probe)
 			late := probe.Err() != nil
 			stop()

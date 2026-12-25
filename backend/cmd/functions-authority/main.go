@@ -36,12 +36,20 @@ type config struct {
 	Readiness                      *ReadinessIssuer `json:",omitempty"`
 	ExecutionPolicy                bool             `json:",omitempty"`
 	records                        *os.Root
+	Spool                          string `json:",omitempty"`
+	spool                          *os.Root
 	ReaderGID                      uint32             `json:",omitempty"`
 	Launchers                      map[string]obs.Pin `json:",omitempty"`
 	Stage, Role, Socket, Directory string
 	Deployment                     uuid.UUID
 	Observer                       ed25519.PublicKey
 	Seed                           []byte
+	// replyBy is set per connection (handle works on its own copy): the
+	// latest instant a first-decision wait may run to, leaving time to answer
+	// before the connection deadline. Zero means no connection is attached.
+	replyBy time.Time
+	// why collects this connection's typed refusal reason (P12, operator log only).
+	why *refusalNote
 }
 
 func exact(data []byte, dst any) bool {
@@ -71,13 +79,13 @@ func load(path, pin string) (config, error) {
 	defer clear(data)
 	h := sha256.Sum256(data)
 	if e != nil || len(data) > 16384 || hex.EncodeToString(h[:]) != pin || !exact(data, &c) ||
-		c.Stage != "development" && c.Stage != "staging" || c.Role != "physical" && c.Role != "policy" || c.Deployment == uuid.Nil ||
+		c.Stage != "development" && c.Stage != "staging" && c.Stage != "production" || c.Role != "physical" && c.Role != "policy" || c.Deployment == uuid.Nil ||
 		!filepath.IsAbs(c.Directory) || !filepath.IsAbs(c.Socket) || filepath.Dir(c.Socket) == c.Directory ||
 		len(c.Observer) != 32 || len(c.Seed) != 32 || bytes.Equal(c.Seed, make([]byte, 32)) || bytes.Equal(c.Observer, make([]byte, 32)) ||
 		bytes.Equal(c.Observer, ed25519.NewKeyFromSeed(c.Seed).Public().(ed25519.PublicKey)) {
 		return config{}, denied
 	}
-	if !c.validObserver() || c.Artifacts != nil && !c.validArtifacts() {
+	if !c.validSpool() || !c.validObserver() || c.Artifacts != nil && !c.validArtifacts() {
 		return config{}, denied
 	}
 	if c.Gateway != nil && !c.validGateway() {
@@ -117,7 +125,7 @@ func load(path, pin string) (config, error) {
 
 func role(p string) string {
 	switch p {
-	case "expire-preparation", "launcher-readiness", "launcher-eof", "peer", "job", "stopped", "meter", "recover", "expire-queued", "drained-eof":
+	case "expire-preparation", "launcher-readiness", "launcher-eof", "peer", "job", "stopped", "meter", "recover", "recover-unmetered", "expire-queued", "drained-eof":
 		return "physical"
 	case "broker-profile", "broker-fingerprint", "reviewed-scan", "reviewed-seal", "readiness-release", "gateway", "physical-reserved", "physical-published", "physical-aborted", "gateway-key", "readiness-profile", "assignment", "readiness-complete", "input-mac", "capability-key", "wrapping", "control", "build", "invocation", "activate", "grants", "artifact-scan", "artifact-seal", "capture", "secrets", "operation-key", "broker", "schedule-qualify", "schedule-mac", "schedule-admit", "schedule-execute", "http-secret", "http-admit", "document-qualify", "document-admit", "document-execute":
 		return "policy"
@@ -130,19 +138,19 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 	digest, err := hex.DecodeString(q.Binding)
 	if e != nil || id == uuid.Nil || id.String() != q.Challenge || err != nil || len(digest) != 32 || hex.EncodeToString(digest) != q.Binding ||
 		q.Deployment != c.Deployment.String() || role(q.Purpose) != c.Role {
-		return nil, denied
+		return nil, refuse("request")
 	}
 	// A hidden projection is encoded as JSON null. On unmarshal a RawMessage
 	// contains the four bytes "null", not a nil slice. Its signed binding is
 	// the digest of the private subject held by Core, never the digest of null.
 	hidden := len(q.Subject) == 0 || bytes.Equal(q.Subject, []byte("null"))
 	if sp.ProjectsSubject(q.Purpose) == hidden {
-		return nil, denied
+		return nil, refuse("subject")
 	}
 	if !hidden {
 		hash := sha256.Sum256(q.Subject)
 		if !bytes.Equal(hash[:], digest) {
-			return nil, denied
+			return nil, refuse("subject")
 		}
 	}
 	if q.Purpose == "reviewed-scan" || q.Purpose == "reviewed-seal" {
@@ -166,6 +174,18 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 	if c.DispatchPolicy && (q.Purpose == "job" || q.Purpose == "assignment") {
 		return c.dispatch(root, q)
 	}
+	if q.Purpose == "recover-unmetered" {
+		// Build/readiness only, for a pinned launcher; the observer gates it on
+		// the database (open, current, expired lease past the job deadline).
+		var b sp.Physical
+		if !exact(q.Subject, &b) || b.Lease.LeaseToken != "" || b.Job.Kind != "build" && b.Job.Kind != "readiness" || b.Peer.Pool != b.Job.Kind {
+			return nil, refuse("subject")
+		}
+		if pin, ok := c.Launchers[b.Peer.CertificateFingerprint]; c.Launchers != nil && (!ok || pin.Pool != b.Peer.Pool || pin.Runtime != b.Job.RuntimeKey) {
+			return nil, refuse("launcher-pin")
+		}
+		return c.exactDecision(root, q)
+	}
 	if c.ExecutionPolicy && (q.Purpose == "job" || q.Purpose == "recover") {
 		return c.executionDecision(root, q)
 	}
@@ -173,7 +193,11 @@ func (c config) answer(root *os.Root, q sp.Request) ([]byte, error) {
 }
 
 func (c config) exactDecision(root *os.Root, q sp.Request) ([]byte, error) {
-	s, e := c.approved(root, q)
+	var subject []byte
+	if sp.ProjectsSubject(q.Purpose) {
+		subject = q.Subject
+	}
+	s, e := c.approvedFor(root, q, subject)
 	if e != nil {
 		return nil, e
 	}
@@ -189,7 +213,7 @@ func (c config) validObserver() bool {
 	if k == nil {
 		return true
 	}
-	if c.Deployment == uuid.Nil || (c.Stage != "staging" && c.Stage != "development") || !c.validArtifacts() || len(k) != ed25519.PublicKeySize || bytes.Equal(k, make([]byte, 32)) {
+	if c.Deployment == uuid.Nil || (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") || !c.validArtifacts() || len(k) != ed25519.PublicKeySize || bytes.Equal(k, make([]byte, 32)) {
 		return false
 	}
 	key := ed25519.NewKeyFromSeed(c.Seed)
@@ -257,20 +281,41 @@ func (c config) sign(s sp.Statement, q sp.Request) ([]byte, error) {
 
 func (c config) handle(root *os.Root, conn net.Conn) {
 	defer conn.Close()
-	if conn.SetDeadline(time.Now().Add(2*time.Second)) != nil {
+	deadline := time.Now().Add(connectionDeadline)
+	if conn.SetDeadline(deadline) != nil {
 		return
 	}
+	c.replyBy = deadline.Add(-answerReserve)
 	r := io.LimitReader(conn, 320<<10)
 	dec := json.NewDecoder(r)
 	var raw json.RawMessage
 	var q sp.Request
 	if dec.Decode(&raw) != nil || !exact(raw, &q) {
+		logRefusal("invalid", "request")
 		return
 	}
+	c.why = &refusalNote{}
 	result, e := c.answer(root, q)
-	if e == nil && len(result) <= 2<<20 {
-		_, _ = conn.Write(result)
+	if e == nil && len(result) > 2<<20 {
+		e = refuse("reply-size")
 	}
+	if e != nil {
+		// No reply on refusal: the client learns nothing; the operator log
+		// gets a typed reason.
+		reason := reasonOf(e)
+		c.why.mu.Lock()
+		if c.why.reason != "" {
+			reason = c.why.reason
+		}
+		c.why.mu.Unlock()
+		purpose := q.Purpose
+		if role(purpose) == "" {
+			purpose = "invalid" // never echo a client-chosen purpose
+		}
+		logRefusal(purpose, reason)
+		return
+	}
+	_, _ = conn.Write(result)
 }
 
 func run(ctx context.Context, c config) error {
@@ -380,6 +425,14 @@ func main() {
 		}
 		defer c.records.Close()
 	}
+	if c.Spool != "" {
+		c.spool, err = os.OpenRoot(c.Spool)
+		if err != nil {
+			os.Exit(78)
+		}
+		defer c.spool.Close()
+		cleanSpool(c.spool)
+	}
 	if os.Args[1] == "check" {
 		return
 	}
@@ -405,7 +458,7 @@ func (c config) measured(root *os.Root, q sp.Request) ([]byte, error) {
 		}
 	}
 	if q.Purpose == "launcher-eof" {
-		if s.Pool == "readiness" {
+		if s.Pool == "readiness" || s.NotStarted {
 			return nil, denied
 		}
 		proof := sp.LauncherDrain{NeedsRedaction: s.NeedsRedaction}
@@ -441,18 +494,11 @@ func (c config) verifiedStop(root *os.Root, q sp.Request) (obs.Stop, error) {
 	}
 	s, e := obs.Read(root, pin.Key, q.Binding)
 	if e != nil || !matchesStop(s, b, pin, c.Stage, c.Deployment) {
+		c.note("launcher-stop")
 		return obs.Stop{}, denied
 	}
 	return s, nil
 }
 func matchesStop(s obs.Stop, b sp.Physical, pin obs.Pin, stage string, deployment uuid.UUID) bool {
-	p := b.Peer
-	if b.Job.BuildID == nil || b.Job.SourceID == nil || pin.Pool != p.Pool || pin.Runtime != b.Job.RuntimeKey || s.Stage != stage || s.Deployment != deployment || s.Certificate != p.CertificateFingerprint ||
-		s.Pool != p.Pool || s.Runtime != pin.Runtime || s.ProjectID != b.Job.ProjectID || s.FunctionID != b.Job.FunctionID ||
-		s.JobID != b.Job.ID || s.LeaseID != b.Lease.LeaseID || s.Generation != b.Lease.Generation || s.BuildID != *b.Job.BuildID || s.SourceID != *b.Job.SourceID ||
-		!sameID(s.ExecutionID, b.Job.ExecutionID) || !sameID(s.ApplicationDeployment, b.Job.DeploymentID) ||
-		!sameID(s.AttemptID, b.Lease.ExecutionAttemptID) {
-		return false
-	}
-	return true
+	return s.Matches(b, pin, stage, deployment)
 }
