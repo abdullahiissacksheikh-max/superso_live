@@ -1,7 +1,7 @@
 # FUNC-PROD-02: Functions production blockers P4, P6, P12 (engineering package, workstream B)
 Hierarchy: Product → ENG-048 final completion → M4 Functions production → FUNC-PROD-01 decisions D3, D4, D20
 - Initiative / feature: ENG-048 (owner-directed workstream B, 24–25 December 2026)
-- Status: approval (code and local tests complete; independent review and a staging rerun are open)
+- Status: approval (review fixes complete; independent re-review of b1ab93b/06f0423 and a staging rerun are open)
 - Priority: high (documented production blockers)
 - Owner: workstream B agent (delegated by the master integration session)
 - Reviewer: open. Independent code review required; the author does not self-approve.
@@ -100,47 +100,83 @@ Placeholders: `<stage>` (staging), `<deployment>` (the stage deployment UUID), `
    - (d) Force a launcher failure before start: a NotStarted stop is published, then settles via `recover`.
    - (e) No break-glass DML is used.
 
-## Test evidence (real runs, 25 Dec 2026, this branch)
-- `go vet` (CGO_ENABLED=0) for cmd/... and for the observer, supervisorproof, hostobservation, workerengine and custody packages. GOOS=linux vet for hostworker, supervisor, functions-launcher and functions-worker. All clean.
-- macOS unit run (CGO_ENABLED=0): cmd/functions-authority, cmd/functions-observer, observer, hostobservation, supervisorproof, hostworker, supervisor. 151 passed, 0 failed. The scram test is a documented SKIP, not a pass.
-- New tests:
-  - `TestQuotaLedgerStaleHoldGenerations`
-  - `TestRefusalLogIsTypedAndBounded`
-  - `TestRecoverUnmeteredRouting`
-  - `TestNotStartedStop`
-  - `TestNotStartedStopPublication`
-  - `TestRecoverBuildAndReadiness` (positive case, plus 22 refusal cases per kind)
-  - `TestRecoverWithPublishedLauncherStop`
-  - `TestRecoverUnmeteredWithoutStopRecord`
-  - `TestObserveUnmeteredRecovery`
-  - an OpenLease section in `TestFactsAgainstMigratedSchema`
-- DB-backed, throwaway local PostgreSQL 16.13 (macOS): `cmd/functions-observer` `TestFactsAgainstMigratedSchema` and `TestHiddenFactsMatchAPI` PASS. OpenLease runs as the generated physical role on a real expired lease. The policy role is denied.
-- Linux arm64 (local Lima VM `obs-uid`, cross-compiled test binaries, PG16 testutil): observer facts PASS, hostworker PASS.
-- Linux arm64 full suites, compared with base b1819e2 built the same way in the same VM.
-  - **workerengine:** candidate 70 PASS / 2 FAIL; base 64 PASS / 2 FAIL.
-    - `TestSupervisedTerminalAndRestart` fails in both: the VM has no `go` binary.
-    - `TestCustodyRecoveryCallbackSnapshotsCannotRewriteAuthority` failed in the candidate's full run. It passed twice in isolation on both the candidate and the base.
-  - **custody:** candidate 118 PASS / 42 FAIL. Base, with the base-only hang in `TestOfficialCandidateDualSDKNativeCipherPipeline` skipped, 121 PASS / 38 FAIL.
-    - The same 38 tests fail in both. They are environment failures in this VM: no `go` binary, no qualified worker capability, missing `/.run` paths.
-    - The candidate fails the skipped test in 0.6 s, where the base hangs.
-    - Three tests failed only in the candidate's full run: `TestNativeAssignmentCurrentActorAndUnknownOriginalActorDenied`, `TestRecoveryBrokerFingerprintCannotCommitNativeConfigMutation` and `TestResultsExpiryAndKeyExpiryDuringCipherIO`. Each passed twice in isolation on the candidate, which points to run-order or timing flakes. That is not proven. A CI or Linux host with the full toolchain should rerun both suites before approval.
+## Test evidence (real runs, 25 Dec 2026, this branch at b1ab93b)
 
-## Reproducible binaries (linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built 3 times including once after `go clean -cache`, identical)
-- api `7eeb57ee16ce345e61139d6c199b8f83a3df9d492e62acdc2d1ab93fd56326bb`
-- functions-authority `14972152567c8f7abc4ff79f975a0bb9455b0e9ac5260203fc6a2a799daa6ee2`
-- functions-observer `8dbe13b084d7dfece4aea08c1e981d97a98a055dc58ae397771a5cb03dc3e3e1`
-- functions-worker `f6d161fd0eda3a4c93095da2aa4df095a4b3d6b4e025f74424ab37e00f029a2b`
-- functions-launcher `258c75f8d6d957cf7acdcd725c3320857756aec6b910320b9160e8e8166992a2`
+### Static checks and unit tests
+- `go vet` (CGO_ENABLED=0) for cmd/... and for the observer, supervisorproof, hostobservation, workerengine, custody and nativeassembly packages. GOOS=linux vet for hostworker, supervisor, functions-launcher and functions-worker. All clean.
+- macOS unit run (CGO_ENABLED=0): cmd/functions-authority, cmd/functions-observer, observer, hostobservation, supervisorproof, hostworker, supervisor. 152 passed, 0 failed. The scram test is a documented SKIP, not a pass.
+
+### New tests
+- `TestQuotaLedgerStaleHoldGenerations` (includes the superseded-generation, abort-only rule)
+- `TestRefusalLogIsTypedAndBounded`
+- `TestRecoverUnmeteredRouting`
+- `TestNotStartedStop`
+- `TestNotStartedStopPublication` (includes the launch marker and one stop per lease)
+- `TestRecoverBuildAndReadiness`: positive case plus 22 refusal cases per kind
+- `TestRecoverWithPublishedLauncherStop`
+- `TestRecoverUnmeteredWithoutStopRecord`: unmarked/quiet, marker deadline + grace, plus 14 refusal cases per kind
+- `TestDirStopsLeaseIndexed`
+- `TestObserveUnmeteredRecovery`: ObserveRecovery for measured, NotStarted and unmetered
+- An OpenLease section in `TestFactsAgainstMigratedSchema`
+- **Engine level (B1):** `TestRecoverExpiredWithSupervisorProof`. It runs `RecoverExpired` with the real `supervisorproof.Authority` as RecoveryAuthority, Metering and Teardown, on a real lease, for the metered, NotStarted and unmetered cases. It asserts the build fails, the lease is uncertain, the job is terminal, the reservation is released, running = 0, and the duration is metered or 0. It also asserts there is no replay.
+
+### DB-backed runs
+- **Throwaway local PostgreSQL 16.13 (macOS):** cmd/functions-observer `TestFactsAgainstMigratedSchema` and `TestHiddenFactsMatchAPI` PASS, on the a886e2d code. OpenLease ran as the generated physical role on a real expired lease, and the policy role was denied.
+- **Linux arm64, b1ab93b code** (local Lima VM `obs-uid`, cross-compiled test binaries, PG16 testutil): observer facts PASS (OpenLease with the quiet window), hostworker PASS, `TestRecoverExpiredWithSupervisorProof` PASS (all 3 subtests; also PASS in both full workerengine runs).
+
+### Flake settlement (coordinator request)
+Same VM, same build method. "old" = a886e2d candidate, "new" = b1ab93b candidate, base = b1819e2.
+
+| Test | count=10 old | count=10 new | count=10 base | full runs old (2) | full runs new (2) | full runs base |
+|---|---|---|---|---|---|---|
+| custody `TestNativeAssignmentCurrentActorAndUnknownOriginalActorDenied` | 9/10 | 10/10 | 8/10 | PASS, PASS | PASS, PASS | PASS, PASS, FAIL |
+| custody `TestRecoveryBrokerFingerprintCannotCommitNativeConfigMutation` | 10/10 | 10/10 | 10/10 | PASS, PASS | PASS, PASS | PASS, PASS, PASS |
+| custody `TestResultsExpiryAndKeyExpiryDuringCipherIO` | 10/10 | 9/10, then 10/10 | 10/10 | PASS, PASS | PASS, PASS | PASS, PASS, PASS |
+| workerengine `TestCustodyRecoveryCallbackSnapshotsCannotRewriteAuthority` | 10/10 | 10/10 | 10/10 | PASS, PASS | PASS, PASS | PASS, PASS |
+
+Further results:
+- **Rare one-offs.** These first failed in the new candidate's full run 1, and each was then run count=10:
+  - `TestResultsRecoveryPhysicalCancellationCannotMasqueradeAsUnstarted`: 9/10 new, 10/10 base.
+  - `TestPreparationReadinessDeadline` (workerengine): 9/10 new, 10/10 base.
+  - `TestNativeAssignmentCombinedValidFieldsCannotOverflowOrdinaryFrame`: 10/10 new, 10/10 base.
+  - `TestWorkerTLSProjectAIChat`: 10/10 new, 9/10 base.
+- **Root-cause finding.** None of these failures is caused by P4, NotStarted or the recover changes.
+  - The custody and workerengine fixtures never touch the authority ledger (cmd/functions-authority) or the launcher markers.
+  - The only workerengine change on these paths is `finish` → `finishWith(..., unmetered=false)`. It is behaviourally identical: the unmetered branches are not taken.
+  - `TimeoutPreparations` and the custody read paths are unchanged.
+  - Every failure message is a timing symptom in a 2-CPU VM. Examples:
+    - "functions worker lease stale" at fixture claim (15 s lease);
+    - "qualified application/functions worker capability unavailable" (short-lived qualification);
+    - `TestPreparationReadinessDeadline` sleeping only 20 ms past a DB-clock deadline;
+    - the 250 ms key-expiry race in `TestResultsExpiryAndKeyExpiryDuringCipherIO`.
+  - The same failures occur on base at similar rates.
+- **Not fixed.** These are timing-tolerance issues in pre-existing fixtures, outside this task's scope. They are not skipped.
+- **Full-package totals.**
+  - workerengine new: 71/2 and 72/1. The persistent failure is `TestSupervisedTerminalAndRestart`, because the VM has no `go` binary.
+  - custody new: 119/41 and 112/9; old: 121/39 and 111/10; base: 120/39 and 119/40.
+  - About 38 custody failures are environmental in every run: no `go` binary, no qualified worker capability, missing `/.run`.
+  - `TestOfficialCandidateDualSDKNativeCipherPipeline` intermittently hangs on base and on the candidate. The second custody run of each candidate stopped there (it was killed or timed out), which is why its counts are lower.
+
+## Reproducible binaries (b1ab93b; linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, the second after `go clean -cache`, identical)
+- api `8da7a2807ca30fa40209c879cd0be487045d98e559a2146a3cec8855363b43fd`
+- functions-authority `4b999ecf138eed506f591d67a98faff658da5b7a162f3e400b23304b4533b444`
+- functions-observer `30355ce42e4c6090583eae5a8daca71f76c8d9bb1ecc8cacad3cb61c22c9a141`
+- functions-worker `49c0cdead585ce5d2b67bda42d8324eeaf032c9bf5803624574d12084f428eee`
+- functions-launcher `0ad1448a346fefa7c205b5d2ed59eae15cf1871dd081160879416397ba05731b`
+- Superseded (3a86091, do not deploy): api 7eeb57ee…, authority 14972152…, observer 8dbe13b0…, worker f6d161fd…, launcher 258c75f8…
 
 ## Remaining gaps / risks
 - Independent review is open. A staging rerun of this exact candidate is open: crash-retry of identical content, a killed worker for build and readiness, and a launcher pre-Start failure.
 - P4 bounds re-binding to one new object per content per 120 s. A compromised API could store a duplicate physical copy of identical content after that window. Gateway MaxObjects/MaxStoredBytes bound it, and maintenance reclaims orphans.
-- `recover-unmetered` settles with zero usage, so a guest that ran but whose launcher crashed before recording is not metered. The job deadline still bounded it. Physical leftovers remain an operations cleanup item.
-- Execution leases without a stop record still need the existing execution path. They are not changed here.
+- `recover-unmetered` settles with zero usage, so a guest that ran but whose launcher crashed before recording is not metered. Its signed launch deadline still bounded it. Physical leftovers remain an operations cleanup item.
+- A stop record that went stale before recovery ran (more than 300 s, for example with the observer down) blocks both paths (fail closed, as the review requested). That lease needs an operator decision.
+- Under a compromised API role, DB facts such as lease_expires_at stay mutable. The unmarked quiet window relies on them only to know that no launch can begin any more. Marked leases rely only on launcher-signed evidence.
+- Execution leases without any stop record still need the existing execution path (`recover-unmetered` is build/readiness only). An execution with a NotStarted stop now settles through `execution-recover` plus that stop, with zero usage.
 - The custody and workerengine suites have not been run on a fully provisioned Linux host (see the evidence above).
 - Linux hostworker launcher integration (a real jailer/VM) was not exercised. Only unit-level publication tests ran.
 - `custody/trigger_input_test.go` is not gofmt-formatted. This is pre-existing and was left untouched.
 
 ## Session history
 - 24 Dec 2026: pending → in-progress. P4/P12/P6 design and implementation.
-- 25 Dec 2026: resumed after the usage-limit interruption. Added `recover-unmetered` for the d2dec3ae case (no stop record). Commits 6edc995, 9cc578d, 3a86091. Local and DB-backed tests above. Reproducible binaries. → approval (independent review and staging rerun open).
+- 25 Dec 2026: resumed after the usage-limit interruption. Added `recover-unmetered` for the d2dec3ae case (no stop record). Commits 6edc995, 9cc578d, 3a86091. Local and DB-backed tests. Reproducible binaries. → approval.
+- 25 Dec 2026: independent security review. P4, P12 and the records were APPROVED WITH NITS. P6 got REQUEST CHANGES (B1: no settlement for NotStarted/unmetered; B2: recover-unmetered rested on API-controlled facts). Fixed in b1ab93b (engine unmetered route, lease-keyed launch markers and stops) and 06f0423 (P4/P12 nits). Flake settlement above. → approval (re-review and staging rerun open).
