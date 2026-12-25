@@ -56,6 +56,7 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 25 Dec 2026, revision 6.1: go-live product scope (development-environment projects only), N8 rollback B satisfied (scenario B valid again), R2 deploy package 3ea04b7 and production build 263f904d/1117fe50 recorded. Docs checker run before commit.
 - 25 Dec 2026, revision 6 (FINAL owner authorization package): AUTHORIZE page (S1 statement, R1 gates/waivers, G3 check; S2 scope and hardware steps; owner non-signature actions); P6 acceptance PASSED; final R1/R2 artifacts; tooling complete; 30-day rotation obligation. Docs checker run before commit.
 - 25 Dec 2026, revision 5.3: OD-17 updated with the GitHub Pro requirement, usage estimate and the single "CI required gate" check; OD-14 review status (APPROVE WITH NITS). Docs checker run before commit.
 - 25 Dec 2026, revision 5.2: OD-14 updated with the prepared observer change (7473e28, FUNC-PROD-06, pending), exact columns, plaintext environment-value statement, observer digest 4b2900d5…. Docs checker run before commit.

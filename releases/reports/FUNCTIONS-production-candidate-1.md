@@ -1,6 +1,6 @@
 # Release manifest and consolidated owner decision package: Superso production (Storage fix release R1, Functions release R2)
 
-- Status: draft. **NOT APPROVED.** Paper preparation only ([FUNC-PROD-01](../../work/tasks/FUNC-PROD-01.md)). **Revision 6, 25 December 2026: FINAL owner authorization package.** Nothing in this file was executed. No host was accessed to write it.
+- Status: draft. **NOT APPROVED.** Paper preparation only ([FUNC-PROD-01](../../work/tasks/FUNC-PROD-01.md)). **Revision 6.1, 25 December 2026: FINAL owner authorization package.** Nothing in this file was executed. No host was accessed to write it.
 - Purpose: this is the **single document the owner reads to authorize R1, R2 and production Functions Phase-1**. It supersedes revision 4 (decision IDs A1–H6), revision 2/3 and revision 1 (D1–D28). Revision 4 text is preserved in Git (`prep/functions-production-plan` 7df6466); the revision history is at the end.
 - Sources: [ENG-048](../../work/tasks/ENG-048.md) (current to the P6 acceptance and final artifacts, 25 Dec); infrastructure drafts read as evidence, not instructions: `superso_vds/m2-activation/followups/PRODUCTION-DECISION-PACKAGE.md`, `PRODUCTION-HOST-QUALIFICATION-PLAN.md`, `prd-units/PHASE1-RUNSHEET.md`, `prd-tools/{IMAGE-PIPELINE-MAP,PRD-IMAGE-PLAN,PART2-PORT-PLAN}.md`; code at r2b 4d949dd (read-only). The [Functions production plan](../../docs/operations/functions-production-release.md) gives the runbook mapping; where it conflicts with this revision, this revision wins.
 
@@ -41,11 +41,12 @@ This page is what the owner approves. Everything after it is the supporting reco
 ### 1.2 S2: R2 Functions + production Phase-1 + go-live (one cover, production key)
 
 **S2 authorizes:**
-- Release **R2**: `release/functions-production-r2-release` `76efa23172044eb24802992c0c2b4255952569bc` (R1 + r2b 88a1f3b + the dashboard fix) with the binaries in §2.2. The production-recipe API digest is **produced at deploy time** from a plain clone of that commit and recorded.
+- Release **R2**: `release/functions-production-r2-release` `76efa23172044eb24802992c0c2b4255952569bc` (R1 + r2b 88a1f3b + the dashboard fix) with the binaries in §2.2. R2 production build (deploy package prep/r2-deploy-package `3ea04b7`, review complete): API `263f904d`, migrate `1117fe50`.
 - The migration 113 → 123 with `FUNCTIONS_CONTROL_PLANE_ENABLED=true` in the same restart, `SUPERSO_BACKGROUND_WORKERS` unset, the P5 grants and post-migration gate, and the OD-20 rollback mode.
 - Production Phase-1 steps 1–9 in the run-sheet order (qualification → predicate → receipts → readiness → compose → activation) with the §3 values, including the worker leaf pre-authorization (OD-12 (b)).
 - `api_native_prd` (API native switch), worker activation, the dashboard flag-on build (activation manifest `4085bc59`), and the production lifecycle acceptance.
 - The R2 merge into `main` and its push after go-live (OD-25).
+- **Product scope acknowledgement (owner acknowledges in S2):** on stage=production, **Functions works only for projects in the DEVELOPMENT environment**; the product refuses production-environment projects on the Functions path (review, scan, authority, supervisor; api18 "source blockers 2"; the Part 2 client binds `Environment=="development"`). Go-live therefore means Functions is visible and operational on superso.live **for development-environment projects, owner-only at first**. Support for production-environment projects is a later product change.
 
 **Hardware steps the owner performs:**
 1. **D4 production key enrollment**: a new Secure Enclave key (Touch ID) at the sitting (OD-10 (b)).
@@ -84,7 +85,7 @@ This page is what the owner approves. Everything after it is the supporting reco
 | Backend | Storage secret-preserving save (storage module only, 0 migrations) | Functions control plane, authority, observers, gateway, workers, launchers, artifact chain; migrations 113 → 123 |
 | Dashboard | S3 form fix, dependency security upgrades, Functions UI **absent** | Dashboard fix plus Functions UI on (`VITE_FUNCTIONS_ENABLED=true`) |
 | Host | Binary swap only | New production Functions units, identities, keys, slices and ports beside staging; Phase-1 qualification; API native mode |
-| Users see | One short API restart | Several API restarts; Functions owner-only at first |
+| Users see | One short API restart | Several API restarts. Functions visible and operational **only for development-environment projects**, owner-only at first; production-environment projects are refused on the Functions path (later product change) |
 
 **Order.** R1 → storage checks → merge PR #17 → R2 deploy with migration → production Phase-1 → API native → workers active → dashboard flag on → production lifecycle acceptance → CI on → merge R2 (§5).
 
@@ -95,7 +96,7 @@ This page is what the owner approves. Everything after it is the supporting reco
 
 **Rollback.**
 - R1: automatic exact rollback (3b1b400 `381ed21d…`, `3b1b400-ui-storage2`).
-- R2 before the migration restart: nothing changed. After it: **roll forward or reverse-migrate** (OD-20), never the previous binary.
+- R2 before the migration restart: nothing changed. After it: **scenario B to the R1 binary `89c84fe2` with `FUNCTIONS_CONTROL_PLANE_ENABLED` on and grants kept** (gate N8 satisfied by rehearsal), or roll forward (OD-20).
 - Functions problems with Core healthy: scenario F (control-plane-only).
 - Dashboard: the previous directory.
 
@@ -131,7 +132,7 @@ Source: clean `git clone` at bf98b84 (`vcs.modified=false`) plus a `git archive`
 | Item | Value |
 |---|---|
 | Source | **`release/functions-production-r2-release` `76efa23172044eb24802992c0c2b4255952569bc`** = R1 + r2b 88a1f3b (the P6 acceptance candidate) + the dashboard fix. It contains the R1 storage fix. It merges into `main` after go-live. |
-| API | `-buildvcs=false` build: `9d8f688b` (reference). **Production recipe** (`-trimpath`, keeps `vcs.revision`): built from a plain clone at the deployed commit; **the digest is produced at deploy time** and recorded here and in the deploy record. |
+| API | **R2 production build: API `263f904d`, migrate `1117fe50`** (deploy package prep/r2-deploy-package `3ea04b7`, review complete). `-buildvcs=false` reference build: `9d8f688b`. The deploy-time build from a plain clone at the deployed commit must reproduce the production digest; it is recorded in the deploy record. |
 | Functions binaries (stripped recipe, shared by both stages, as applied on staging by T1) | functions-authority `29aafcbc`, functions-observer **`4b2900d5`** (`4b2900d551f228f21ff3ec3e80d54592cc779b8400a311c73b04d7baece2a06b`; OD-14; if OD-14 is refused: `9a8a6c1f`), functions-worker `7eb32984`, functions-launcher `cf462882`, functions-gateway `ecd23311`, functions-artifact-review `a61af542`, functions-artifact-scan `f61e2bec`, functions-artifact-supervisor `9fd46e44` |
 | Migrations | functions_001…010 (113 → 123). 011–013 held (development only). |
 | Dashboard | Activation build (`VITE_FUNCTIONS_ENABLED=true`): manifest `4085bc59`. Flag-off build of the same commit: manifest `82bd1924`. Same env as R1. Directory `<76efa23>-ui-functions`. |
@@ -166,7 +167,7 @@ Each decision is needed before the signature named in its "Signed in" column. Al
 | OD-17 | **CI billing and branch protection.** Branch protection and rulesets on this **private** repository return 403 "Upgrade to GitHub Pro or make this repository public", so required checks need GitHub Pro (paid plan) or a public repository. Estimated usage: ~23 billed minutes per run × ~130 runs a month ≈ **3,000 min/month** (range 1,600–4,000); Free includes 2,000, Pro 3,000. The only required check is **"CI required gate"**, an aggregate job that fails unless every heavy job succeeds (branch prep/ci-activation 8321f6b; owner commands in [CI/CD, section "CI activation readiness — 25 December 2026"](../../docs/operations/cicd.md)). Until activation, merging that branch makes CI runs red (intended). | **(a) GitHub Pro + `SUPERSO_CI_INCLUDED_RUNS=true` + protection requiring only "CI required gate" on `main`.** Budget ~1,000 overage minutes a month or enable setup-go caching. Activate before merging R2; recommended before merging PR #17. Jobs skip unless the variable is set, and a skipped required check passes, which is why the aggregate gate is the required check. | Recurring cost (Pro plan plus possible overage minutes). | (b) Variable only: CI runs but is advisory, nothing enforces it, so a red run does not block a merge. (c) Public repository: not recommended (exposes the private code and history). No decision: no hosted CI evidence for the merges. | owner GitHub settings and billing (no signature) |
 | OD-18 | **G1: staging super-admin password rotation** (exposed in chat). | Owner only, on the owner's Mac: run `deploy/security/staging-admin-rotate.py` (branch prep/security-closure). Type a new unique password locally (never in chat or an agent session); store it in the password manager. The reset raises `session_version`, which revokes every session of that admin. The flow proves that an old session and the old password are refused and the new password is accepted. | **Side effect:** that admin's CI principals must be re-created afterwards. | The exposed staging credential stays valid. | owner action (no signature) |
 | OD-19 | **G3: production credential separation.** Covers the production super-admin password, production API keys and key material, and (with OD-27) distinct `JWT_SECRET` values and disjoint admin UUIDs between staging and production. | Owner attests in S1, backed by the read-only check `deploy/security/credential_separation_check.py` (branch prep/security-closure; prints verdicts only, no secret values). **The Master's attempt to run it on the host was blocked by the session safety classifier, so it has not run.** The check therefore needs either (i) the owner explicitly allowing the Master to run it, or (ii) the owner running it: `python3 -I credential_separation_check.py` as root on the VDS, and recording the verdicts in S1. | Relies on the owner's statement plus the verdict output. | Without the check, OD-27 (a) is an unverified attestation; without either, S1 cannot record G3. | S1 |
-| OD-20 | **R2 rollback mode after the migration.** After 123 the previous binary is not a valid target (migration ledger coupling). | **Roll forward** (corrected R2 build through the same package) as the default. Pre-authorize in S2 the rehearsed **reverse migration** (api18 `unmigrate` 123 → 113) **only while no Functions data exists** (before Phase-1 step 9), with a fresh dump first. After step 9, reverse migration is scenario E and needs its own approval. | A rehearsed but never production-run tool. | No pre-authorization: any post-migration failure before go-live waits for a new owner signature while the API runs at 123. | S2 |
+| OD-20 | **R2 rollback mode after the migration.** **Owner gate N8 (rollback B validity) is SATISFIED by evidence, no waiver needed:** rollback-B rehearsal PASS 20/20 on PostgreSQL 18.7 with the exact production build, along the production migration path to 123. R2 `263f904d` with the flag ON: ready. R1 `89c84fe2` with the flag ON and grants kept: ready. R1 OFF and R2 OFF: refused. P5 PASS after each. Evidence `m2-activation/r2-tools/rollback-b-evidence-20261225.txt` (sha `5034a19f`). This corrects revision 5's "previous binary is not a valid target". | **Scenario B** (R1 `89c84fe2`, flag ON, grants kept, migrations stay) as the automatic rollback; **roll forward** for defects that need a fix. Pre-authorize in S2 the rehearsed **reverse migration** (api18 `unmigrate` 123 → 113) **only while no Functions data exists** (before Phase-1 step 9), with a fresh dump first. After step 9, reverse migration is scenario E and needs its own approval. | A rehearsed but never production-run tool. | No pre-authorization: any post-migration failure before go-live waits for a new owner signature while the API runs at 123. | S2 |
 | OD-21 | **Owner-only usage manifest (A2).** | Owner ID plus an explicit project allowlist, fail closed, no API keys at first activation. Name the production owner account and the first project. The owner admin id is recorded after the production one-time setup (as in staging S2-0). | None. | Tenant use before external observation exists. | S2 |
 | OD-22 | **P5 grants rule and post-migration gate.** API role EXECUTE on every DDL-owned public function except `pg_stat_statements_reset`; gate: no missing EXECUTE, no unlisted SECURITY DEFINER. | Approve as part of the R2 migration step. | None. | Without it the first Functions write is denied (staging needed 37 grants). | S2 |
 | OD-23 | **Readiness-log evidence.** Readiness leases close with `logs_incomplete=true` (synthetic probe); production qualification has no readiness-log evidence. | Accept for the first release; record it. | Readiness diagnosis relies on the result, not logs. | Adding a flush path is a code change and a new review. | S2 |
@@ -220,7 +221,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 |---|---|---|---|
 | W2-0 | Read-only pre-flight: live exe = R1 `89c84fe2…`, dashboard = R1 dir, 113 migrations, staging hostcheck PASS | — | — |
 | W2-1 | Backup: **real isolated restore with per-table counts** (mandatory), restic snapshot, binary/dist/unit/drop-ins/nginx, grants snapshot and prior-ACL rollback SQL | stop on any missing table | — |
-| W2-2 | **R2 deploy + migration in one restart:** install `/opt/superso/owner/<76efa23 full sha>/api` (production recipe, digest recorded at deploy); set `FUNCTIONS_CONTROL_PLANE_ENABLED=true` **in the same restart** that runs migrations 113 → 123; native off; **`SUPERSO_BACKGROUND_WORKERS` UNSET** (the API exits at startup in production if it is set; unset means all workers, including `infrastructure`; the staging drop-in 68 must not be copied); P5 grants + post-migration gate (OD-22) | 180 s health/ready; `/v1/functions` 401 without key; migrations 123 | Before restart: nothing changed. After migration: roll forward, or reverse-migrate per OD-20. Not the previous binary. |
+| W2-2 | **R2 deploy + migration in one restart:** install `/opt/superso/owner/<76efa23 full sha>/api` (production recipe, digest recorded at deploy); set `FUNCTIONS_CONTROL_PLANE_ENABLED=true` **in the same restart** that runs migrations 113 → 123; native off; **`SUPERSO_BACKGROUND_WORKERS` UNSET** (the API exits at startup in production if it is set; unset means all workers, including `infrastructure`; the staging drop-in 68 must not be copied); P5 grants + post-migration gate (OD-22) | 180 s health/ready; `/v1/functions` 401 without key; migrations 123 | Before restart: nothing changed. After migration: scenario B to R1 `89c84fe2` with the flag ON and grants kept (N8 rehearsed), or roll forward / reverse-migrate per OD-20. |
 | W2-3 | Phase-1 step 1: production identities and rendered units, inactive (staging slice applied in T1) | hostcheck_prd pre-mode (I3, I6, I7, I10, I15, I16) | `install_prd` rollback |
 | W2-4 | Step 2a keys (OD-06, OD-13); 2b worker requests → CA → leaves (OD-12 (b)) → 3 draining enrollment rows; 2c production images + offline build policy (OD-11 (b)) | I2, I7; identical double image build; window ≤ 28 d | key rollback (unpinned only); `enroll-rollback.sql`; images unpublished |
 | W2-5 | Step 3 gateway qualification (gateway-only G6 activation) | TLS 1.3 mutual pins | stop gateway |
@@ -232,7 +233,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 | W2-11 | **api_native_prd:** API native switch (second EnvironmentFile, authority-client group), control Role `superso_live`; workers start only after the API is native; safeguards §5.4 installed and tested | 150 s liveness; workers 0 restarts | fallback drop-in → control-plane-only, restart |
 | W2-12 | **Worker activation** (draining → active) and Phase-1 step 9: one real job per pool, P6 recover exercised once | M2 verifier checklist; hostcheck_prd run 3 (I1–I16 all PASS); staging hostcheck PASS | kill switch; scenario F |
 | W2-13 | **Dashboard flag on:** `<76efa23>-ui-functions` (manifest `4085bc59`) | watch check | Scenario A to the R1 dir |
-| W2-14 | **Production lifecycle acceptance (H3):** owner-only, under production units: create → upload → validate → build → readiness → activate → invoke → result → logs; `/v1/functions` 401 without key; dashboard behind owner mTLS; **zero break-glass DML**; alarm test receipt; 30 min watch; N2/N3 latency recorded | evidence in this file | scenario F; scenario A |
+| W2-14 | **Production lifecycle acceptance (H3):** owner-only, under production units: create → upload → validate → build → readiness → activate → invoke → result → logs; run on a **development-environment** project (production-environment projects are refused on the Functions path, by design for this release); `/v1/functions` 401 without key; dashboard behind owner mTLS; **zero break-glass DML**; alarm test receipt; 30 min watch; N2/N3 latency recorded | evidence in this file | scenario F; scenario A |
 | W2-15 | **CI activation** (OD-17; may be done earlier) and **merge R2** (76efa23 branch) into main (push authorized by S2) | hosted CI green on the merge head | — |
 | W2-16 | Records: this manifest, registry, PROJECT_STATUS, handover, ENG-048; H4 published-SDK Functions case; H6 skill-only revision | independent review | — |
 
@@ -250,7 +251,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 |---|---|---|
 | R1 API unhealthy | B (automatic) | 3b1b400 `381ed21d…` |
 | Dashboard broken, API healthy | A | previous dashboard dir (`3b1b400-ui-storage2` for R1; the R1 dir for R2) |
-| R2 API unhealthy after migration | roll forward / reverse-migrate (OD-20) | corrected R2 build, or 113 via `unmigrate` before step 9 only |
+| R2 API unhealthy after migration | B (N8 rehearsed) / roll forward / reverse-migrate (OD-20) | R1 `89c84fe2` with `FUNCTIONS_CONTROL_PLANE_ENABLED` on and grants kept; or a corrected R2 build; or 113 via `unmigrate` before step 9 only |
 | Functions misbehaves, Core healthy | F | control-plane-only: close admission → workers draining → stop workers, launchers, gateway, observers, authorities → prove 0 VMMs/cgroups → reconcile → fallback drop-in → keep evidence |
 | Env key error | C | backed-up drop-in (never rotate `JWT_SECRET` or `API_KEY_ENCRYPTION_KEY`) |
 | nginx error | D | backed-up site files (test both sites) |
@@ -272,6 +273,8 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 | OD-14 observer change (prep/functions-observer-prd-config 7473e28, FUNC-PROD-06) | **Independently reviewed** (APPROVE WITH NITS); live on staging via T1; **owner approval pending** | observer `4b2900d5…` |
 | Build-pool fix (r2b 88a1f3b) | **Independently reviewed**; staging-proven by the P6 acceptance | availability nits in §6.2 |
 | R1 deploy package | **Review complete** | prep/r1-deploy-package 36e5489 |
+| R2 deploy package and production build | **Review complete** | prep/r2-deploy-package 3ea04b7; API `263f904d`, migrate `1117fe50` |
+| R2 owner gate N8 (rollback B validity) | **SATISFIED** (no waiver) | rehearsal 20/20 on PostgreSQL 18.7; `rollback-b-evidence-20261225.txt` sha `5034a19f` (OD-20) |
 | Production tooling (infra) | **Complete** (paper/VM; nothing ran on the production host) | §6.3; vm_chain 22/22 |
 
 ### 6.2 Open items and known limitations (none of these is PASSED)
@@ -280,6 +283,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 - **P6 R2 deviation:** a worker killed during guest boot leaves no stop record. The lease settles automatically through recover-unmetered with 0 usage and `logs_incomplete`. About 1 s of guest time is unmetered.
 - **Build-fix review availability nits:** cancellation latency up to about 12.5 s under project-row contention; connection pinning; budgets are per stage.
 - Readiness leases close with `logs_incomplete=true` (OD-23).
+- **Product scope:** on stage=production, **Functions works only for projects in the DEVELOPMENT environment**; the product refuses production-environment projects on the Functions path (review/scan/authority/supervisor; api18 "source blockers 2"; the Part 2 client binds `Environment=="development"`). Production-environment project support is a later product change; the owner acknowledges this in S2.
 - Known risk B2: provider credentials are encrypted with a key derived from `JWT_SECRET` (O-09).
 
 | Item | Status | Needed by |
@@ -288,7 +292,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 | Owner values for §3 (OD-03, OD-09 id, OD-11, OD-13, OD-15, OD-16, OD-21) feeding `render.py` | **OPEN** (owner sitting) | S2 |
 | Independent security review of the production covers | **OPEN** | S2 |
 | Master Runbook §2/§3/§6 refresh | **OPEN** | S2 |
-| Production-recipe API digest of 76efa23 | **Produced at deploy time** (by design) | W2-2 |
+| Deploy-time rebuild reproduces API `263f904d` | **At deploy** (by design) | W2-2 |
 | Dashboard browser navigation smoke after the router patch | **OPEN** | R1-4 |
 | Storage live check 10 | **OPEN** | R1-4 |
 | G1 staging password rotation (`staging-admin-rotate.py`; CI principals re-created after); G3 attestation with the separation check (host run blocked by the session classifier: owner allows it or runs it) | **OPEN** (owner) | S1 |
@@ -327,7 +331,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 |---|---|---|---|---|
 | **S1** | **R1 authorization** (one cover) | existing owner key (api17 pattern) | At or right after the sitting; R1 does not wait for Functions | OD-02 (R1), OD-16 (W1), OD-19 attestation with the separation-check verdicts, OD-27 (a); the release approval for the exact PR #17 head; R1 artifacts `89c84fe2…` / `ecc6347b…`; binary-only swap; dashboard; checks 10/12; PR #17 merge and push; the signed record of all §3 decisions |
 | T1 | Staging swap (staging authority only) | staging owner key | **Given and applied 25 Dec 15:34Z** | r2b 88a1f3b set, OD-14 observer, staging slice (OD-08), ratifications (OD-24); P6 acceptance PASSED |
-| **S2** | **R2 + production Phase-1 + go-live** (one cover over one SHA256SUMS) | **D4 production key** | After the §6.2 S2 items are closed and hostcheck_prd pre-mode is ready | R2 release approval (76efa23 and every hash in §2.2; production-recipe API digest recorded at deploy), W2, migration + P5 gate, OD-20 rollback mode, Phase-1 steps 1–9 with all OD values, leaf pre-authorization (OD-12 (b)), go-live (OD-25), R2 merge and push |
+| **S2** | **R2 + production Phase-1 + go-live** (one cover over one SHA256SUMS) | **D4 production key** | After the §6.2 S2 items are closed and hostcheck_prd pre-mode is ready | R2 release approval (76efa23, API `263f904d`, migrate `1117fe50` and every hash in §2.2), W2, migration + P5 gate, OD-20 rollback mode (scenario B per N8), the product scope acknowledgement (development-environment projects only), Phase-1 steps 1–9 with all OD values, leaf pre-authorization (OD-12 (b)), go-live (OD-25), R2 merge and push |
 | S3 | Image approval (only if it cannot fold into S2) | D4 key | Before Phase-1 step 2c | issuance plan (3 message hashes, 28-day window), constructor source hashes and inputs, "publish only if both constructor runs give identical digests" |
 | — | Production predicate (Phase-1 step 5) | D4 key | inside W2 | Folds into S2 if the predicate tool accepts a cover-bound predicate (to verify in the predicate port); otherwise one more signature inside W2 |
 
@@ -335,6 +339,7 @@ The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API
 
 ## Revision history
 
+- **Revision 6.1, 25 Dec 2026**: go-live product scope stated (Functions only for development-environment projects on stage=production; owner acknowledges in S2); R2 owner gate N8 satisfied by the rollback-B rehearsal (20/20, evidence sha 5034a19f), so scenario B to R1 with the flag on and grants kept is valid again (corrects revision 5's OD-20 text); R2 deploy package 3ea04b7 review-complete; R2 production build API 263f904d, migrate 1117fe50.
 - **Revision 6, 25 Dec 2026 (FINAL owner authorization package)**: §1 is now the AUTHORIZE page (the S1 statement with its gates and waivers and the G3 check; S2 scope and the owner's hardware steps; non-signature owner actions). P6 acceptance PASSED (r2b 88a1f3b, T1 applied 15:34Z) with known limitations listed. Final artifacts: R2 76efa23, Functions binaries (observer 4b2900d5, worker 7eb32984, supervisor 9fd46e44), dashboard 4085bc59 / 82bd1924; R1 deploy package 36e5489. Production tooling complete (infra). 30-day rotations recorded as a post-go-live obligation. §3–§5 unchanged apart from the artifact references.
 - **Revision 5.3, 25 Dec 2026**: OD-17 rewritten (private-repo protection needs GitHub Pro; usage estimate ≈ 3,000 min/month; single required check "CI required gate" on prep/ci-activation 8321f6b; options (a) Pro + variable + protection, (b) advisory only, (c) public). §6.2 OD-14 row: independent review APPROVE WITH NITS, pending owner approval.
 - **Revision 5.2, 25 Dec 2026**: OD-14 updated with the prepared code change (prep/functions-observer-prd-config 7473e28, FUNC-PROD-06, pending), the exact columns, the excluded secret material, the plain statement on plaintext environment values, and the new observer digest `4b2900d5…` (replaces `9a8a6c1f`; carried by T1).
