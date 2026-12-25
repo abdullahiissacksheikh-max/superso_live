@@ -1,6 +1,6 @@
 # Release manifest and consolidated owner decision package: Superso production (Storage fix release R1, Functions release R2)
 
-- Status: draft. **NOT APPROVED.** Paper preparation only ([FUNC-PROD-01](../../work/tasks/FUNC-PROD-01.md)). **Revision 6.2, 25 December 2026: FINAL owner authorization package.** Nothing in this file was executed. No host was accessed to write it.
+- Status: draft. **NOT APPROVED.** Paper preparation only ([FUNC-PROD-01](../../work/tasks/FUNC-PROD-01.md)). **Revision 6.3, 26 December 2026: FINAL owner authorization package.** Nothing in this file was executed. No host was accessed to write it.
 - Purpose: this is the **single document the owner reads to authorize R1, R2 and production Functions Phase-1**. It supersedes revision 4 (decision IDs A1–H6), revision 2/3 and revision 1 (D1–D28). Revision 4 text is preserved in Git (`prep/functions-production-plan` 7df6466); the revision history is at the end.
 - Sources: [ENG-048](../../work/tasks/ENG-048.md) (current to the P6 acceptance and final artifacts, 25 Dec); infrastructure drafts read as evidence, not instructions: `superso_vds/m2-activation/followups/PRODUCTION-DECISION-PACKAGE.md`, `PRODUCTION-HOST-QUALIFICATION-PLAN.md`, `prd-units/PHASE1-RUNSHEET.md`, `prd-tools/{IMAGE-PIPELINE-MAP,PRD-IMAGE-PLAN,PART2-PORT-PLAN}.md`; code at r2b 4d949dd (read-only). The [Functions production plan](../../docs/operations/functions-production-release.md) gives the runbook mapping; where it conflicts with this revision, this revision wins.
 
@@ -40,19 +40,34 @@ This page is what the owner approves. Everything after it is the supporting reco
 
 ### 1.2 S2 = S2a + S2b: R2 Functions + production Phase-1 + go-live (production key)
 
-**S2a, at the sitting (D4 production key), authorizes the R2 deploy and Phase-1 steps 1–3, including the image construction:**
+**Order (explicit):**
+1. R1 live.
+2. **S2a sitting.** It authorizes the R2 production deploy window and run-sheet steps 1–3, including 2c.
+3. R2 deploy: `r2_api_deploy`, migrate 113 → 123, P5, API `263f904d`.
+4. Cover copy and kernel hold.
+5. Steps 1, 1b, 2a, 2a′ (supervisor unit), 2b, 2c.
+6. **S2b.**
+7. Steps 4–9.
+8. Go-live.
+
+**S2a, at the sitting (D4 production key), authorizes the R2 production deploy window and Phase-1 steps 1–3, including the image construction (2c):**
 - Release **R2**: `release/functions-production-r2-release` `76efa23172044eb24802992c0c2b4255952569bc` (R1 + r2b 88a1f3b + the dashboard fix) with the binaries in §2.2. R2 production build (deploy package prep/r2-deploy-package `3ea04b7`, review complete): API `263f904d`, migrate `1117fe50`.
 - The migration 113 → 123 with `FUNCTIONS_CONTROL_PLANE_ENABLED=true` in the same restart, `SUPERSO_BACKGROUND_WORKERS` unset, the P5 grants and post-migration gate, and the OD-20 rollback mode (scenario B per N8).
-- The Phase-1 cover over:
-  - the §3 decisions;
-  - `image_procedure` (`b891a8bc`), which replaces the separate image approval;
-  - the **Part 1 plan**: 43 binaries, including 16 added changed security packages, with 2 proposed exclusions. `TestStageControlCLI` and `TestEndToEndWithRealAuthority` need the Go toolchain at runtime; the owner approves or refuses the exclusions;
+- The §3 decisions (as `decisions.json`).
+- **S2a documents:**
+  - the pinned tool package (`prd_sha256sums`);
   - the run sheet;
-  - the pinned tool tree.
-- Steps 1–3: identities and units; keys and worker leaves (OD-12 (b)); 2c the production images and the offline build policy (OD-11 (b)); gateway qualification.
+  - `image_procedure` `084285b9`, which replaces the separate image approval.
+- Steps 1–3: step 1 identities and units; 1b; 2a keys; 2a′ the supervisor unit; 2b worker leaves (OD-12 (b)); 2c the production images and the offline build policy (OD-11 (b)); step 3 gateway qualification.
 - **Product scope acknowledgement (owner acknowledges in S2a):** on stage=production, **Functions works only for projects in the DEVELOPMENT environment**; the product refuses production-environment projects on the Functions path (review, scan, authority, supervisor; api18 "source blockers 2"; the Part 2 client binds `Environment=="development"`). Go-live therefore means Functions is visible and operational on superso.live **for development-environment projects, owner-only at first**. Support for production-environment projects is a later product change.
 
-**S2b, shortly after step 2c (D4 key): one signature over the mechanically generated `part2_plan` + `op08_plan` + predicate, exact bytes.** The lane values come from the dual-signed image receipts. S2b authorizes steps 4–9:
+**S2b, shortly after step 2c (D4 key): one signature over the mechanically generated plans, as exact bytes.**
+- **S2b documents:**
+  - the **Part 1 plan**. It is generated after R2 and 2c, because the suite runner enforces a ≤ 24 h window and requires the installed binaries to equal the plan. It has 43 binaries, including 16 added changed security packages, and 2 proposed exclusions: `TestStageControlCLI` and `TestEndToEndWithRealAuthority`, which need the Go toolchain at runtime. The owner approves or refuses the exclusions;
+  - the Part 2 plan;
+  - the OP08 plan;
+  - the predicate.
+- The lane values come from the dual-signed image receipts. S2b authorizes steps 4–9:
 - qualification;
 - predicate → receipts;
 - readiness;
@@ -60,6 +75,18 @@ This page is what the owner approves. Everything after it is the supporting reco
 - DB roles;
 - one real job per pool;
 - `api_native_prd`, worker activation, the dashboard flag-on build (activation manifest `4085bc59`), the production lifecycle acceptance, and the R2 merge into `main` and its push (OD-25).
+
+**S2a owner steps** (exact commands: `OWNER-STEPS-S2.md` `d6b0b258`):
+1. Enroll the production key. This prints the D4 pin.
+2. Fill in `decisions.json`. Recommendations:
+   - D1: (a) share clamd. D2: accept the provisional slices.
+   - D3: a deployment UUIDv4, ports, ids, alarm address, jail ids 1990/1991/1992 and records_gid 1993 (all verified free).
+   - D4: (b) a production key.
+   - P1 and P13: 120 s each. P15: per OD-05. P16: no-ca-key.
+   - leaf_approval: cover-preauthorized. vault_age_recipient: the owner's production recipient. Boot authority: (b).
+3. to 6. The Master binds and assembles the package; the digests are printed.
+7. The reviewer recomputes the package and hands over the cover digest.
+8. The owner compares the digest and the decisions in the Approval dialog, types the digest, and confirms with Touch ID.
 
 **Hardware steps the owner performs:**
 1. **D4 production key enrollment**: a new Secure Enclave key (Touch ID) at the sitting (OD-10 (b)).
@@ -108,7 +135,7 @@ Every state-changing prd tool verifies the owner cover and the pinned tree befor
 | Host | Binary swap only | New production Functions units, identities, keys, slices and ports beside staging; Phase-1 qualification; API native mode |
 | Users see | One short API restart | Several API restarts. Functions visible and operational **only for development-environment projects**, owner-only at first; production-environment projects are refused on the Functions path (later product change) |
 
-**Order.** R1 → storage checks → merge PR #17 → R2 deploy with migration → production Phase-1 → API native → workers active → dashboard flag on → production lifecycle acceptance → CI on → merge R2 (§5).
+**Order.** R1 live (storage checks, merge PR #17) → **S2a** → R2 deploy (`r2_api_deploy`, 113 → 123, P5, API `263f904d`) → cover copy + kernel hold → steps 1, 1b, 2a, 2a′, 2b, 2c → **S2b** → steps 4–9 → API native → workers active → dashboard flag on → production lifecycle acceptance → CI on → merge R2 (§5).
 
 **Risk.**
 - R1: low.
@@ -177,9 +204,9 @@ Each decision is needed before the signature named in its "Signed in" column. Al
 | OD-06 | **P16: control-listener CA custody.** (a) offline production listener CA (leaf-only rotation); (b) no-CA-key model (CA key never persisted; each rotation = new CA + G6 re-sign). | **(b) no-CA-key.** It is the staging model, proven live by the G2 rotation (25 Dec 05:13Z), and leaves no CA key to protect. Activations are re-signed daily anyway, so a G6 re-sign per rotation costs nothing extra. Production gets its own listener CA, separate from staging. Changes the revision 4 recommendation (escrowed CA). | Each rotation is a signed package step. | (a) needs an owner custody path for the CA key that is **not implemented** in the tools (`keys.json`); it would delay R2. | S2 |
 | OD-07 | **D1: clamd.** (a) share staging's `superso-clamd`; (b) a separate production instance. | **(a) share.** Read-only scanner, frozen and pinned definitions; saves ≈ 1 GiB RAM (measured 976 MiB). | A definitions update is one event for both stages and changes both ScanDigests. | (b) costs ≈ 1 GiB and one more unit to qualify. | S2 |
 | OD-08 | **D2: slices.** Production `superso-functions-production.slice` 8 GiB / 400 % / TasksMax 1024; staging slice 6 GiB / 300 % (a staging change). | Accept the provisional values for Phase-1; **re-fix them from the Part 2 peaks** before go-live (inside S2's gate rule, no new signature unless a value rises). | Limits not yet measured. | No caps: staging can starve production (or the reverse). | S2 (production), T1 (staging slice) |
-| OD-09 | **D3: deployment id, ports, ids, alarm recipient.** | Fresh UUIDv4 generated at the sitting; ports 127.0.0.1:18543–18545 (verified free); workers uid 1987/1988/1989 (build/readiness/execution), worker gid 1983 (`sfn-prd-workers`), gateway uid 1983 / gid 1984 (`sfn-prd-gateway`); **production jail ids 1990/1991/1992** (verified free; disjoint from staging); alarm recipient: the owner. | None (verified free 25 Dec, read-only). | Any overlap with staging is refused by the render gates. | S2 |
+| OD-09 | **D3: deployment id, ports, ids, alarm recipient.** | Fresh UUIDv4 generated at the sitting; ports 127.0.0.1:18543–18545 (verified free); workers uid 1987/1988/1989 (build/readiness/execution), worker gid 1983 (`sfn-prd-workers`), gateway uid 1983 / gid 1984 (`sfn-prd-gateway`); **production jail ids 1990/1991/1992** and **records_gid 1993** (verified free; disjoint from staging); alarm recipient: the owner. | None (verified free 25 Dec, read-only). | Any overlap with staging is refused by the render gates. | S2 |
 | OD-10 | **D4: production cover key.** (a) reuse `owner.der` (staging/signature-1 key); (b) a production-specific Secure Enclave key. | **(b)**, enrolled at the sitting (one Touch ID enrollment). Staging covers are signed often (36 superseded so far); a separate key means no staging-habit signature can authorize production. | One more key and pin to manage. | (a): one key authorizes both stages. | enrollment at the sitting; used for S2 |
-| OD-11 | **Boot authority.** Every guest image embeds `/superso/boot-authority.pub` and boot profiles (guestbuild `native_linux.go:163`, guestbridge `agent_linux.go:97`). (a) production reuses the staging boot / target-boot authority and images; (b) production images with production boot keys. | **(b) production images: FORCED.** (a) cannot support production builds without signing the production build policy with the **staging boot key**, which is cross-stage key use. The owner confirms (b). Staging images also **expire 2027-01-20**. Production gets 5 new key roles (target-boot, build-verifier, build-approver, role-verifier, image-approver). The image pipeline was accepted after two rounds of independent review. The image approval is folded into S2a as `image_procedure` `b891a8bc`. | Longest Phase-1 step; recurring every ≤ 28 days per stage, each cycle invalidates receipts and reruns the guest qualification parts. | (a): one signing authority spans both stages; a staging boot-key compromise reaches production guests; production images still expire 2027-01-20. Not a viable production option. | S2a |
+| OD-11 | **Boot authority.** Every guest image embeds `/superso/boot-authority.pub` and boot profiles (guestbuild `native_linux.go:163`, guestbridge `agent_linux.go:97`). (a) production reuses the staging boot / target-boot authority and images; (b) production images with production boot keys. | **(b) production images: FORCED.** (a) cannot support production builds without signing the production build policy with the **staging boot key**, which is cross-stage key use. The owner confirms (b). Staging images also **expire 2027-01-20**. Production gets 5 new key roles (target-boot, build-verifier, build-approver, role-verifier, image-approver). The image pipeline was accepted after two rounds of independent review. The image approval is folded into S2a as `image_procedure` `084285b9`. | Longest Phase-1 step; recurring every ≤ 28 days per stage, each cycle invalidates receipts and reruns the guest qualification parts. | (a): one signing authority spans both stages; a staging boot-key compromise reaches production guests; production images still expire 2027-01-20. Not a viable production option. | S2a |
 | OD-12 | **leaf_approval** (worker leaf certificates, step 2b). (a) intake signature: the owner signs the request inventory after step 2; (b) cover-preauthorized: S2 authorizes exactly one draining leaf per pool for requests that pass the mechanical gates. | **(b).** Leaves are single use, sandboxed principals, draining until activation. | A gate defect would issue a leaf without a human look at the inventory. | (a) adds one owner signature in the middle of Phase-1, inside the 24 h window. | S2 |
 | OD-13 | **vault_age_recipient.** The production gateway vault key is wrapped to this age recipient as `public/vault.age`; never stored unwrapped off the host. | Name the owner's production custody age recipient (the same custody practice as the CA key). Also use it for the restic key escrow (optional item O-04). | None. | `generate_keys_prd` refuses without it: Phase-1 step 2a cannot run. Without escrow, host loss means loss of stored Functions objects. | S2 |
 | OD-14 | **Production observer access to configuration and secret-reference columns.** `observer/role.go:110` grants these columns to the **policy** role only in development/staging. Readiness-admit/finish must recompute `ConfigurationSnapshotSHA256`. Without these columns the production policy observer cannot approve readiness, so **activation and invocation cannot be approved and Functions cannot run**. **Code change prepared:** prep/functions-observer-prd-config 7473e28 (FUNC-PROD-06), **PENDING approval**. The production POLICY observer gets the same column set as staging; the physical observer gets none. New observer digest `4b2900d551f228f21ff3ec3e80d54592cc779b8400a311c73b04d7baece2a06b` replaces `9a8a6c1f` in R2; the staging swap T1 carries it. | **Approve; grant to the production policy observer role only**, exactly: `functions_configurations`(id, project_id, environment, function_id, content_hash, limits, environment_variables, invocation_policy, retry_policy); `functions_secret_refs`(configuration_id, project_id, environment, secret_id, version_id, name); `functions_secrets`(id, revoked, deleted_at); `functions_secret_versions`(id, revoked, purged_at); `functions_grants`(project_id, environment, configuration_id, service, actions, resources, mode, limits). **No secret material is granted:** ciphertext, wrapped_key, nonce and key_id are excluded. Supersedes revision 4 A3(a). | **Stated plainly:** `functions_configurations.environment_variables` holds **customers' plaintext configuration values**. Secrets are stored separately, and an environment variable may not reuse a secret's name. The observer reads and hashes these values to bind the deployment configuration. Staging has the same exposure. Approving means accepting that the production policy observer (owner-only, read-only role, statement_timeout 5 s, pg_hba-confined) can read them. | Without it Functions cannot run in production. A snapshot redesign that avoids reading values is a larger code change with no staging evidence. | S2 (+ T1) |
@@ -236,7 +263,7 @@ Gate rule (Master Runbook): a stop condition ends the run and is recorded here. 
 
 #### 5.3 R2 deploy, Phase-1 and go-live (window W2; signatures S2a then S2b)
 
-W2-0 to W2-5 (R2 deploy and Phase-1 steps 1–3) run under **S2a**. **S2b** is signed after step 2c, and W2-6 onward (steps 4–9 and go-live) runs under S2b. The §1.2 host conditions hold throughout. The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API on `superso-owner`, so the R2 deploy and migration come **before** Phase-1 step 1.
+Order: **S2a** (sitting) → W2-0 to W2-2 (R2 deploy: `r2_api_deploy`, migrate 113 → 123, P5, API `263f904d`) → cover copy + kernel hold → W2-3/W2-4 (steps 1, 1b, 2a, 2a′ supervisor unit, 2b, 2c) → **S2b** → W2-5 onward (step 3 as the run sheet orders it, steps 4–9, go-live) under S2b's plans. The §1.2 host conditions hold throughout. The run sheet §0a order is fixed by code: hostcheck_prd I16 requires the R2 API on `superso-owner`, so the R2 deploy and migration come **before** Phase-1 step 1.
 
 | Step | Action | Backup / gate | Rollback |
 |---|---|---|---|
@@ -353,13 +380,14 @@ W2-0 to W2-5 (R2 deploy and Phase-1 steps 1–3) run under **S2a**. **S2b** is s
 |---|---|---|---|---|
 | **S1** | **R1 authorization** (one cover) | existing owner key (api17 pattern) | At or right after the sitting; R1 does not wait for Functions | OD-02 (R1), OD-16 (W1), OD-19 attestation with the separation-check verdicts, OD-27 (a); the release approval for the exact PR #17 head; R1 artifacts `89c84fe2…` / `ecc6347b…`; binary-only swap; dashboard; checks 10/12; PR #17 merge and push; the signed record of all §3 decisions |
 | T1 | Staging swap (staging authority only) | staging owner key | **Given and applied 25 Dec 15:34Z** | r2b 88a1f3b set, OD-14 observer, staging slice (OD-08), ratifications (OD-24); P6 acceptance PASSED |
-| **S2a** | **R2 deploy + Phase-1 cover** (one cover over one SHA256SUMS) | **D4 production key** (enrolled at the sitting) | At the sitting, after the §6.2 S2 items are closed and hostcheck_prd pre-mode is ready | It covers:<br>• R2 release approval: 76efa23, API `263f904d`, migrate `1117fe50` and every hash in §2.2;<br>• W2; migration + P5 gate; OD-20 rollback mode (scenario B per N8);<br>• the product scope acknowledgement;<br>• all §3 decisions;<br>• `image_procedure` `b891a8bc`;<br>• the Part 1 plan (43 binaries, 2 proposed exclusions);<br>• the run sheet and the pinned tool tree;<br>• Phase-1 steps 1–3 including the image construction, and the leaf pre-authorization (OD-12 (b)). |
-| **S2b** | **Qualification plans + predicate** (one signature, exact bytes) | D4 key | Shortly after Phase-1 step 2c | The mechanically generated `part2_plan`, `op08_plan` and predicate, with lane values from the dual-signed image receipts. It authorizes Phase-1 steps 4–9, `api_native_prd`, worker activation, the dashboard flag on, the lifecycle acceptance (OD-25) and the R2 merge and push. |
+| **S2a** | **R2 deploy window + Phase-1 cover** (one cover over one SHA256SUMS) | **D4 production key** (enrolled at the sitting) | At the sitting, after R1 is live, the §6.2 S2 items are closed and hostcheck_prd pre-mode is ready | It covers:<br>• R2 release approval: 76efa23, API `263f904d`, migrate `1117fe50` and every hash in §2.2;<br>• W2; migration + P5 gate; OD-20 rollback mode (scenario B per N8);<br>• the product scope acknowledgement;<br>• all §3 decisions (`decisions.json`);<br>• documents: the pinned tool package (`prd_sha256sums`), the run sheet, `image_procedure` `084285b9`;<br>• Phase-1 steps 1–3 including 2c, and the leaf pre-authorization (OD-12 (b)).<br>Exact owner commands: `OWNER-STEPS-S2.md` `d6b0b258`. |
+| **S2b** | **Generated plans** (one signature, exact bytes) | D4 key | Shortly after Phase-1 step 2c | Documents: the Part 1 plan (43 binaries, 2 proposed exclusions; generated after R2 + 2c), the Part 2 plan, the OP08 plan and the predicate, with lane values from the dual-signed image receipts. It authorizes Phase-1 steps 4–9, `api_native_prd`, worker activation, the dashboard flag on, the lifecycle acceptance (OD-25) and the R2 merge and push. |
 
 **Count:** **three production signatures: S1, S2a, S2b.** There is no separate image approval: it is folded into S2a. The predicate is part of S2b. The staging signature T1 is already given. Non-signature owner actions: D4 key enrollment (Touch ID), G1 password reset (then re-create that admin's CI principals), running or allowing the credential separation check, the production Resend key, GitHub Pro, the CI variable and branch protection (OD-17), the window announcements.
 
 ## Revision history
 
+- **Revision 6.3, 26 Dec 2026**: explicit order everywhere (R1 live → S2a → R2 deploy → cover copy + kernel hold → steps 1, 1b, 2a, 2a′, 2b, 2c → S2b → steps 4–9 → go-live). S2a documents: `prd_sha256sums`, run sheet, `image_procedure` 084285b9 (replaces b891a8bc). The Part 1 plan moved to S2b (≤ 24 h window, installed binaries must equal the plan). The S2a owner steps summary refers to OWNER-STEPS-S2.md d6b0b258. records_gid 1993 added to D3.
 - **Revision 6.2, 25 Dec 2026**:
   - S2 split into S2a (sitting: D4 enrollment + Phase-1 cover incl. `image_procedure` b891a8bc, Part 1 plan with 43 binaries and 2 proposed exclusions, run sheet, pinned tree; steps 1–3) and S2b (after step 2c: part2_plan + op08_plan + predicate; steps 4–9). Count: S1, S2a, S2b.
   - OD-11 (b) forced: (a) would need cross-stage use of the staging boot key.
