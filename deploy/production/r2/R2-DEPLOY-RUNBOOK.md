@@ -10,7 +10,7 @@ Status: prepared on 25 December 2026 (ENG-048, agent 04). **Nothing in this pack
 | Starting state | R1 live: `/opt/superso/owner/bf98b84c…/api` (exe `89c84fe25a84fc345142fad1d8b1b17d0a8589ddd0875a189551a1aac4a17ddb`) through `r1-release.conf`, `storage.conf`, the unit's `FUNCTIONS_CONTROL_PLANE_ENABLED=false`, ledger **113**. |
 | Schema | Functions migrations `functions_001`–`functions_010` (`backend/internal/modules/functions/migrations/migrations.go` `All`) take the ledger to **123**. 011–013 are separate activation migrations and are not part of R2. |
 | Who migrates | Only `cmd/migrate`, never the API (`cmd/api/main.go`: "Only cmd/migrate may apply DDL"). The API's startup check (`migrations.CheckRuntime` with `schemacatalog.For(flag)`) requires the exact ledger for its catalog: flag off needs 113, flag on needs 123. **From the migration onwards, every API start needs `FUNCTIONS_CONTROL_PLANE_ENABLED=true`.** |
-| Artifacts (from the R2 build, pinned as params) | the R2 `api` and `migrate` linux binaries (shas from the reproducible build record) |
+| Artifacts (infra production-recipe build, pinned in the script and the params) | `api` `263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d` and `migrate` `1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8`, from `m2-activation/r2-tools/build-76efa23/` (`build-record.json`: two clean clones, byte-identical, vcs.revision 76efa23…, vcs.modified=false). |
 | Infra files ([`r2-tools`](#interface-contracts)) | `promote.sql` `86ba303d587b6239db71c42fa414089b183c9a56f5266767dc3366560222f1f9`, `p5_manifest.json` `f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b5a77d2bde` (both pinned in the script), plus `p5_gate.sql` and `rollback_grants.sql` (shas as params, from `gen_p5.py`). The workstation copies hash to `3673ce27…24c66` and `b765cd21…45b0`. Take the values to use from the signed R2 cover. |
 | Catalog equality | `schemacatalog`, `internal/migrations` and the Functions migrations are byte-identical between R1 bf98b84 and R2 76efa23. R1 with the flag on therefore accepts the 123 ledger, which is what makes rollback B possible. The api18 rehearsal showed the same for 3b1b400 (RAN, `.run/eng048/api18/README.md`). |
 
@@ -20,7 +20,7 @@ Status: prepared on 25 December 2026 (ENG-048, agent 04). **Nothing in this pack
 - `restore_gate.sh` (Master Runbook Phase F isolated restore; `--accept-drift` is an owner decision)
 - `test_r2_package.py` (offline self-test)
 
-Params file: `/var/lib/superso-r2-stage/params` (root, 0600). It holds strict `KEY=value` lines and is never sourced. Keys: `R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA`. The R2 binary shas come from infra's production-recipe build. Staged binaries go to `/var/lib/superso-r2-stage/{api,migrate}`.
+Params file: `/var/lib/superso-r2-stage/params` (root, 0600). It holds strict `KEY=value` lines and is never sourced. Keys: `R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA`. The R2 binary shas are pinned in the script and must also appear in the params: api `263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d` and migrate `1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8`. Both come from infra's production-recipe build: two clean clones at 76efa23 gave byte-identical output (go1.25.0, `-trimpath`, CGO off, linux/amd64, vcs.modified=false; `build-record.json`). See `params.example`. The staged migrate is re-checked before every `-plan` and `-approval` run, and the running exe must be `263f904d` after start. Staged binaries go to `/var/lib/superso-r2-stage/{api,migrate}`.
 
 ## Hazards and how they are handled
 
@@ -134,6 +134,5 @@ The project has no down migrations. After the window there are two ways forward:
 Restoring the pre-window backup is a third, destructive option (Master Runbook Scenario E). It loses all later writes and needs explicit owner approval.
 
 ## Gaps and assumptions (to confirm before the window)
-- The R2 `api` and `migrate` linux binary shas are params. Take them from the R2 reproducible build record. They were not available to this package.
 - Confirmed by read-only host reads (25 Dec): the migration env file, systemd 255.4 and `superso-owner-ddl`, the PostgreSQL 18 binaries and the C.UTF-8 locale, the backup unit identity, pg_hba peer and DDL rules. Infra's harness confirmed the PASS line under `-Xqw` byte-exact.
 - The restore gate's data directory location differs from the requested `/root/superso-r2/restore-<ts>`, because postgres cannot traverse `/root`. The reports stay there.

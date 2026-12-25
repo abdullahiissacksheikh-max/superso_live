@@ -1,0 +1,11 @@
+# R2 params example: copy to /var/lib/superso-r2-stage/params (root 0600). KEY=value only; never sourced.
+# Binary shas: infra production-recipe build of 76efa23 (also pinned in r2_api_deploy.sh).
+R2_API_SHA=263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d
+R2_MIGRATE_SHA=1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8
+# Infra r2-tools (promote.sql 86ba303d and p5_manifest.json f9e54fdd are pinned in the script).
+PROMOTE_SQL=/var/lib/superso-r2-stage/promote.sql
+P5_GATE_SQL=/var/lib/superso-r2-stage/p5_gate.sql
+P5_GATE_SHA=3673ce27f0d4756939f8a7cc5ed3fa5ed9bdb54a53498cc560373b0a9f124c66
+P5_MANIFEST=/var/lib/superso-r2-stage/p5_manifest.json
+ROLLBACK_GRANTS_SQL=/var/lib/superso-r2-stage/rollback_grants.sql
+ROLLBACK_GRANTS_SHA=b765cd21da9f9b8173bb9a2ada314ab16d610a3c93500368d01e1d73fbda45b0

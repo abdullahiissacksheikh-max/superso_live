@@ -76,6 +76,10 @@ readonly LOCAL_BACKUP_UNIT=superso-local-backup.service
 readonly SETTLE=150
 readonly PROMOTE_SHA=86ba303d587b6239db71c42fa414089b183c9a56f5266767dc3366560222f1f9      # infra r2-tools
 readonly P5_MANIFEST_SHA=f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b5a77d2bde  # infra r2-tools
+# R2 production-recipe build (infra, two clean clones at 76efa23, byte-identical; go1.25.0,
+# -trimpath, CGO off, linux/amd64, vcs.modified=false). The params must name exactly these.
+readonly R2_API_PIN=263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d
+readonly R2_MIGRATE_PIN=1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 readonly TS
 # params (read from $PARAMS by load_params; never sourced)
@@ -257,11 +261,16 @@ wait_window(){
   die "still inside the CRL timer window"
 }
 record(){ install -d -m 0700 "$STATE"; printf '%s=%s\n' "$1" "$2" >> "$STATE/record-$TS.env"; }
-params(){ load_params "$PARAMS" || die "params file $PARAMS missing or malformed (keys: ${P_KEYS[*]})"; }
+params_pins_ok(){ [ "$P_R2_API_SHA" = "$R2_API_PIN" ] && [ "$P_R2_MIGRATE_SHA" = "$R2_MIGRATE_PIN" ]; }
+params(){
+  load_params "$PARAMS" || die "params file $PARAMS missing or malformed (keys: ${P_KEYS[*]})"
+  params_pins_ok || die "params binary shas are not the pinned R2 build (api $R2_API_PIN, migrate $R2_MIGRATE_PIN)"
+}
 
 # cmd/migrate under a transient sandboxed unit. The credential comes only from EnvironmentFile=;
 # this script never opens that file. Output: the plan JSON on stdout.
 migrate_run(){
+  sha_ok "$R2_MIGRATE" "$R2_MIGRATE_PIN" || die "installed migrate is not sha $R2_MIGRATE_PIN"
   systemd-run --quiet --pipe --wait --collect --service-type=exec --expand-environment=no \
     -p "EnvironmentFile=$MIGRATION_ENV" -p PrivateTmp=yes -p ProtectHome=yes -p ProtectSystem=strict \
     -p PrivateDevices=yes -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p 'RestrictAddressFamilies=AF_UNIX AF_INET' \
@@ -299,8 +308,8 @@ p5_gate(){  # $1 = label for the record
   record "p5_$1" "$out"
 }
 staged_ok(){
-  need "R2 api staged, sha pinned" sha_ok "$STAGE/api" "$P_R2_API_SHA"
-  need "R2 migrate staged, sha pinned" sha_ok "$STAGE/migrate" "$P_R2_MIGRATE_SHA"
+  need "R2 api staged, sha 263f904d" sha_ok "$STAGE/api" "$R2_API_PIN"
+  need "R2 migrate staged, sha 1117fe50" sha_ok "$STAGE/migrate" "$R2_MIGRATE_PIN"
   need "promote.sql root-owned, pinned" sha_ok "$P_PROMOTE_SQL" "$PROMOTE_SHA"
   need "promote.sql not group/other writable" root_file_ok "$P_PROMOTE_SQL"
   need "p5_gate.sql root-owned, pinned" sha_ok "$P_P5_GATE_SQL" "$P_P5_GATE_SHA"

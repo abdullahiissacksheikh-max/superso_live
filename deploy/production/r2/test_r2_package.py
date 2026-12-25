@@ -103,6 +103,10 @@ class Params(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("/var/lib/superso-r2-stage/promote_sql " + H, r.stdout)
 
+    def test_example_file(self):
+        r = fn(API, 'load_params "$1" && params_pins_ok', str(HERE / "params.example"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_rejects(self):
         g = self.good()
         cases = []
@@ -269,6 +273,30 @@ class RestoreGate(unittest.TestCase):
             self.assertEqual(fn(GATE, "valid_locale", v).returncode, 0)
         for v in ("x'; drop", "a b", ""):
             self.assertNotEqual(fn(GATE, "valid_locale", v).returncode, 0)
+
+
+class BuildPins(unittest.TestCase):
+    API_PIN = "263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d"
+    MIG_PIN = "1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8"
+
+    def test_pins(self):
+        api = API.read_text()
+        self.assertIn("readonly R2_API_PIN=" + self.API_PIN, api)
+        self.assertIn("readonly R2_MIGRATE_PIN=" + self.MIG_PIN, api)
+        m = api[api.index("migrate_run(){"):]
+        self.assertLess(m.index('"$R2_MIGRATE_PIN"'), m.index("systemd-run"))   # pinned before every run
+        ex = (HERE / "params.example").read_text()
+        self.assertIn("R2_API_SHA=" + self.API_PIN, ex)
+        self.assertIn("R2_MIGRATE_SHA=" + self.MIG_PIN, ex)
+
+    def test_params_must_match_pins(self):
+        t = Path(tempfile.mkdtemp())
+        try:
+            f = t / "p"
+            f.write_text((HERE / "params.example").read_text().replace(self.API_PIN, "e" * 64))
+            self.assertNotEqual(fn(API, 'load_params "$1" && params_pins_ok', str(f)).returncode, 0)
+        finally:
+            shutil.rmtree(t)
 
 
 class Consistency(unittest.TestCase):
