@@ -4,7 +4,7 @@
 - Owner of change: AGENT 02 under Master Integration (ENG-048). Scope: a merge only. No new code. Files changed by this task: the merge resolution and this record.
 - Purpose: R2 deployed alone would revert the R1 storage fix (PR #17). This branch is R1 plus R2b, so deploying it cannot revert R1.
 - Base: `integration/final-completion` c272276 (R1 / PR #17 head; 3b1b400 + 204 commits, 198 non-merge). Merged: `prep/functions-production-r2b` 4d949dd (3b1b400 + 63). Then `integration/final-completion` a8e41f3, which moved while this task ran. a8e41f3 only adds lines to work/tasks/ENG-048.md and merged without conflict.
-- Commits: 2f93171 (merges r2b), 52aaf95 (merges a8e41f3, code-complete), then this record.
+- Commits: 2f93171 (merges r2b), 52aaf95 (merges a8e41f3), 01e385d (this record); update 2: 001350f (merges 88a1f3b), 2702c79 (merges 61230e6).
 
 ## Merge resolution (reproducible)
 `git switch -c prep/functions-production-r2-release c272276 && git merge --no-ff --no-commit 4d949dd` conflicts in exactly six files. All were resolved to the integration side (`git checkout --ours`):
@@ -56,3 +56,44 @@ Env: `unset CGO_LDFLAGS CGO_CFLAGS; GOTOOLCHAIN=go1.25.0 CGO_ENABLED=0 GOOS=linu
 - Backend: no new change. R1 (storage) and R2b (Functions) are combined unchanged.
 - JS SDK: no change. Flutter SDK: no change. JS skill: no change. Flutter skill: no change. This is beyond what PR #17 already records. The SDK docs conflict was resolved to the already-published 0.8.0 text.
 - Deployment: R2 deployment should use this branch, not r2b. Functions binaries equal r2b, so the r2b Functions qualification still applies to them. The API binary is new (R1 + R2b) and needs its own staging check before production.
+
+## Update 2 (25 Dec): r2b final candidate 88a1f3b and dashboard acceptance 61230e6
+Base: this branch at 01e385d. Applies review nits N1 and N2. No blanket `--ours`: neither merge conflicted, so no file needed resolving and StorageProviders.tsx was not touched.
+
+- `git merge --no-ff 88a1f3b` gave commit 001350f. Contents: 4d949dd + 6304d6d (build-completion fix: same-lease requests wait behind artifact Register, expired review receipts replaced) + 7473e28 (OD-14 observer production grant, pending owner approval). No conflicts.
+- `git merge --no-ff 61230e6` (prep/functions-dashboard-acceptance: Functions sidebar icon fix, browser acceptance harness, ENG-048-FD record; branched from c272276). No conflicts. Head: 2702c79.
+- N2 checks:
+  - `git diff 88a1f3b HEAD -- backend/` lists only storage files: `storage/errors/errors.go`, `storage/handler/storage_handler.go`, `storage/service/storage_service.go`, and tests `storage/provider/s3/private_endpoint_test.go`, `storage/service/{provider_http,provider_secret,storage_integration}_test.go`.
+  - `git show --remerge-diff` is empty for both new merges. For 2f93171 it lists only the six known files from the table above.
+  - Functions `migrations.All` still registers 10 entries (001–007, AnalyticsExtension as 008, 009, 010). The 011–013 SQL files are present but unregistered, as on 88a1f3b.
+
+Verification (macOS arm64, Go 1.25.0):
+- `go build ./...` and the vet set pass.
+- Storage + functions tests: 1519 pass, 1065 skip, 2 fail. The two failures are the same two as before:
+  - `TestDualSDKRecoveryFrozenPackagesAndExternalBindings`: needs the missing local `.run` evidence directory.
+  - `TestDetachedRedactedExecution`: socket-ready timeout under the full parallel run. It skips in a custody-only rerun.
+- Frontend:
+  - `npm ci --prefer-offline` passed.
+  - `npm run test:functions`: 36 entries, 300 pass, 0 fail, 0 skip, with the flag unset and `=true`.
+  - `tests/analytics/ui/run_ui_tests.mjs` (covers 61230e6's navigation test): 9 pass, 0 fail.
+  - The browser acceptance harness was not run; it needs a browser.
+
+Dist manifests: `cd dist && find . -type f -print0 | sort -z | xargs -0 shasum -a 256 | shasum -a 256`, built with `env -i PATH=$PATH HOME=$HOME VITE_API_URL=/api/v1 VITE_STORAGE_ENABLED=true [VITE_FUNCTIONS_ENABLED=true] npm run build`. Six files each.
+- Functions off: `82bd1924ef20122967e705c9940a158a37e41ba2b11ab8f1958aba67564b74ea`
+- Functions on: `4085bc594739d3101295cfe4c4fafba649d371a32fad12e599248d6e1699a092`. A rebuild gave the same digest.
+
+Reproducible linux/amd64 `-buildvcs=false` digests, same recipe as above. Built twice, both rounds identical. Every Functions binary equals r2b 88a1f3b; only api changes.
+
+| Binary | sha256 |
+|---|---|
+| api | 9d8f688bd09048b69cd977d947b0b4dc043c856ab07653690220b7c10528925e (R1 + r2b final) |
+| functions-authority | 29aafcbc91361ac6300a4dbbde02497b7fe8066916ba80b07079aef77ce79079 |
+| functions-observer | 4b2900d551f228f21ff3ec3e80d54592cc779b8400a311c73b04d7baece2a06b |
+| functions-worker | 7eb32984d904e9f4cca22363e491ecfb2f7b3e21b6c89388e7adb0c9a16ab3aa |
+| functions-launcher | cf46288268a79cda8e312c7017d3f3637c6560e9ebaa5ff108b8abe2b812f064 |
+| functions-artifact-review | a61af5426cba2363f840f5d73e7169e37b1daca8a0006ee04a1d6e2c44c7ad03 |
+| functions-artifact-scan | f61e2bec7186798abda887dd72771afc8726ab5c4333760afea74e2232137489 |
+| functions-artifact-supervisor | 9fd46e44d6066afac14ce1759cd14e327b92391351c8171bc6b5b96230fa676e |
+| functions-gateway | ecd23311d8a6dc7145e093f1cb1b351f6fe264d3bf68b5b4466bb48153c03394 |
+
+Impact is unchanged: no JS SDK, Flutter SDK, JS skill or Flutter skill change. OD-14 (7473e28) remains pending owner approval, as recorded in its own task.
