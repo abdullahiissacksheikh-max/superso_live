@@ -5,7 +5,7 @@ Hierarchy: Product → ENG-048 final completion → M4 Functions production / M1
 - Priority: high (production release preparation)
 - Owner: master integration session (delegated preparation agent)
 - Reviewer: open. An independent reviewer and the owner decide the package. The author does not self-approve.
-- Branch: prep/functions-production-plan (worktree only, not pushed)
+- Branch: prep/functions-production-plan; revision 5 on prep/production-decision-package (worktree only, not pushed)
 - Target environment: none. Documentation plus local reproducible builds (worktree `.run/`, ignored). No host, production, staging or VDS access.
 - Credential reference/purpose: none used
 - Backend/API impact: no change (documentation only)
@@ -35,7 +35,7 @@ In scope: [plan](../../docs/operations/functions-production-release.md), [candid
 Done: both documents written from ENG-048 (to the 24 Dec ~17:15 UTC entry) and the two infrastructure drafts. Remaining: independent review; the owner sitting; then update with the staging run result and the exact candidate SHA.
 
 ## Modified paths
-`docs/operations/functions-production-release.md`, `releases/reports/FUNCTIONS-production-candidate-1.md`, `docs/operations/README.md` (one row), `releases/RELEASE_REGISTRY.md` (one entry), `work/TASK_REGISTRY.md` (one row), this record.
+`docs/operations/functions-production-release.md`, `releases/reports/FUNCTIONS-production-candidate-1.md`, `docs/operations/README.md` (one row), revision 5 status note in the plan, `releases/RELEASE_REGISTRY.md` (one entry), `work/TASK_REGISTRY.md` (one row), this record.
 
 ## Decisions
 None taken. Recommendations only.
@@ -56,6 +56,7 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 25 Dec 2026, revision 5 (branch prep/production-decision-package from prep/functions-production-plan 7df6466): package rewritten as the single authorization document: one-page summary; exact R1 (PR #17 head = bf98b84 tree, API 89c84fe2, dist ecc6347b, rollback 3b1b400/381ed21d + 3b1b400-ui-storage2) and R2 versions (merge(main after R1, r2b 4d949dd); API TBD; Functions binaries = r2b; observer TBD if OD-14); 26 mandatory decisions OD-01…OD-26; optional O-01…O-08; release sequence with backups, per-step rollback and shared-host safeguards; evidence with OPEN items (build pool OPEN); signatures S1 + S2 (+S3 image approval if not folded) and staging T1. Stale revision 4 items corrected (multi-PR order, 13.140 host, background workers, previous-binary rollback, A3, B9). Sources: ENG-048 to the consolidated dependency review, infrastructure run sheet and prd-tools plans, r2b `observer/role.go` read-only. Docs checker run before commit.
 - 25 Dec 2026, revision 4: merged integration tip bf98b84 (registry conflict: kept both sides). Re-derived R1 (backend storage-only, 0 migrations; frontend storage + flag-gated Functions + dependency upgrades); recommended shipping the tip as-is. Built R1 artifacts reproducibly in `.run/r1-bf98b84/` (ignored): API production recipe `89c84fe2…` and stripped recipe `f7ee7bc3…` (each built twice, identical), dist manifest `ecc6347b…` (built twice, identical). Found that plain `-trimpath` reproduces deployed 3b1b400 `381ed21d…` while the stripped recipe does not. Added P14–P16 (B7–B9), G2 re-sign, M1 PASSED (pending verification), rollback targets.
 - 24 Dec 2026, revision 3: tracker uses the 11 milestone names from the owner directive, with a separate completed list; A1 and plan §2 record the master's DNS evidence (superso.live → 84.247.188.51 = vmi3850216, shared with Functions staging).
 - 24 Dec 2026, revision 2 (coordinator owner directive): merged integration tip 22bcedc into the branch (registry conflicts resolved by keeping both sides). Package rewritten as one final package (sections A–H, MANDATORY/OPTIONAL) and an 11-milestone tracker. SDK publication decisions dropped (published, REL-SDK-080). P10 recast as accepted risk B3 (b1819e2 line). Storage fix release R1 added. Observer lifetimes B1/B2. Credential rotation steps G1–G3. Plan updated to the new IDs. Checker: 0 errors.
