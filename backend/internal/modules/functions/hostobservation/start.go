@@ -18,7 +18,10 @@ const StartDomain = "superso.functions.launcher-start/1\x00"
 // MaxLaunchSeconds bounds Deadline-Issued in a launch marker. The supervisor
 // refuses any request whose deadline is more than 5 minutes after launch
 // (build; 60 s for the other pools), and the marker is written immediately
-// before the launch.
+// before the launch. The marker carries whole seconds: Issued is the launch
+// time rounded down and Deadline the deadline rounded up, so a deadline exactly
+// at the 300 s budget can measure 301. valid allows that one second of rounding
+// (the supervisor still enforces the exact bound at full precision).
 const MaxLaunchSeconds = 300
 
 // Start is the launcher's signed launch marker, written exclusively per lease
@@ -40,7 +43,7 @@ type StartEnvelope struct {
 func (s Start) valid() bool {
 	return (s.Stage == "development" || s.Stage == "staging" || s.Stage == "production") && digest(s.Certificate) && digest(s.Binding) &&
 		(s.Pool == "build" || s.Pool == "readiness" || s.Pool == "execution") && s.Runtime != "" && s.Deployment != uuid.Nil && s.ProjectID != uuid.Nil &&
-		s.FunctionID != uuid.Nil && s.JobID != uuid.Nil && s.LeaseID != uuid.Nil && s.Generation >= 1 && s.Issued > 0 && s.Deadline > s.Issued && s.Deadline-s.Issued <= MaxLaunchSeconds
+		s.FunctionID != uuid.Nil && s.JobID != uuid.Nil && s.LeaseID != uuid.Nil && s.Generation >= 1 && s.Issued > 0 && s.Deadline > s.Issued && s.Deadline-s.Issued <= MaxLaunchSeconds+1
 }
 
 func startName(lease uuid.UUID) string { return "launcher-start-" + lease.String() + ".json" }
