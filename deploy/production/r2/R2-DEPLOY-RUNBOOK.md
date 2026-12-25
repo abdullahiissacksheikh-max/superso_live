@@ -20,7 +20,7 @@ Status: prepared on 25 December 2026 (ENG-048, agent 04). **Nothing in this pack
 - `restore_gate.sh` (Master Runbook Phase F isolated restore; `--accept-drift` is an owner decision)
 - `test_r2_package.py` (offline self-test)
 
-Params file: `/var/lib/superso-r2-stage/params` (root, 0600). It holds strict `KEY=value` lines and is never sourced. Keys: `R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA BACKUP_ENV_FILE`. Staged binaries go to `/var/lib/superso-r2-stage/{api,migrate}`.
+Params file: `/var/lib/superso-r2-stage/params` (root, 0600). It holds strict `KEY=value` lines and is never sourced. Keys: `R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA`. The R2 binary shas come from infra's production-recipe build. Staged binaries go to `/var/lib/superso-r2-stage/{api,migrate}`.
 
 ## Hazards and how they are handled
 
@@ -46,11 +46,12 @@ These are infra's contracts as forwarded by the Master on 25 December. Assumptio
   - the environment must hold `MIGRATION_DATABASE_URL` = `postgres://superso_production_ddl:…@127.0.0.1:5432/superso_production?sslmode=disable` and **no `PG*` variable**;
   - it takes advisory lock 74321051.
 
-  **Assumption:** `/etc/superso/db/production.migration` holds `MIGRATION_DATABASE_URL` and no `PG*` key. agent17's `grants()` relied on the first part; if the second part is wrong, migrate refuses safely.
+  **Confirmed on the host (25 Dec):** `/etc/superso/db/production.migration` is root:root 0600 and holds only `MIGRATION_DATABASE_URL`, with no `PG*` key. PID 1 reads it before dropping privileges. systemd is 255.4, `superso-owner-ddl` exists, and `--expand-environment=no` is kept.
 - `promote.sql`: runs as superso_production_ddl over TCP. It is one transaction: exit 0 means committed, non-zero means nothing changed. It is idempotent. It refuses while superso_live is connected.
 - `p5_gate.sql`: read-only (ends in ROLLBACK). Success is exit 0 plus exactly one stdout line, `P5 PASS f9e54fdd…`, compared with the pinned manifest sha. Failure is a non-zero exit with `P5 FAIL: <reason>`. It runs twice: after promote, and again after the 150 s settle.
 - `rollback_grants.sql`: pinned and kept, **never run by this package**. It is not part of rollback B.
-- Backup-grant proof: a one-shot `pg_dump --schema-only -f /dev/null` as `superso-backup`. **Assumption:** this uses the backup env file named by `BACKUP_ENV_FILE` (`PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSFILE`, as in `deploy/backup/pg-backup-env.template`, for example `/etc/superso/backup-production.env`). Infra must confirm the path and that it matches the host's existing backup unit.
+- Backup-grant proof (host facts, 25 Dec): a transient unit with the identity of `superso-local-backup.service`, which is User/Group `superso-backup` with `EnvironmentFile=/etc/superso/local-backup.env`. pg_hba has `local all all peer`, so the OS user maps to the DB role over the socket and no password is used. The proof runs `systemd-run … -p Environment=PGHOST=/var/run/postgresql -p ProtectSystem=strict -p PrivateTmp=yes /usr/bin/pg_dump --schema-only --no-password -d superso_production -f /dev/null`, and it must exit 0.
+- DDL runner database: pg_hba line 9 rejects host connections for superso_production_ddl to postgres, template0 and template1. The runner always uses `-d superso_production`, and its helper refuses any credential that does not name `superso_production_ddl@127.0.0.1:5432/superso_production`.
 
 ## Order
 
@@ -77,7 +78,7 @@ bash r2_api_deploy.sh preflight
 bash r2_api_deploy.sh backup                  # /root/superso-r2/backup-<ts>, sha recorded
 bash restore_gate.sh                          # temporary instance, counts only; writes restore-gate.pass
 ```
-The restore gate starts a temporary PostgreSQL of the live major version. Its data directory is `/var/lib/postgresql/superso-r2-restore-<ts>` (postgres cannot traverse `/root`), and its reports go to `/root/superso-r2/restore-<ts>`. It listens on a Unix socket only, in that private directory, with port 55433 and no TCP. It restores the globals and then the dump, and compares the table set, every table's row count, the ledger (count and names digest) and the key tables with the live database inside a read-only transaction. Then it stops the instance and wipes the directory.
+The restore gate starts a temporary PostgreSQL 18 from `/usr/lib/postgresql/18/bin`, the same major as the live cluster 18/main (18.7). It runs `initdb --encoding=UTF8 --locale-provider=libc --locale=C.UTF-8`, matching the live databases (UTF8, C.UTF-8, libc); it never uses en_US or ICU. It restores as the throwaway cluster's own superuser over its private socket, and loads the globals with every role password stripped, so production password hashes never enter it. Its data directory is `/var/lib/postgresql/superso-r2-restore-<ts>` (postgres cannot traverse `/root`), and its reports go to `/root/superso-r2/restore-<ts>`. It listens on a Unix socket only, in that private directory, with port 55433 and no TCP. It restores the globals and then the dump, and compares the table set, every table's row count, the ledger (count and names digest) and the key tables with the live database inside a read-only transaction. Then it stops the instance and wipes the directory.
 - Exit 3 means row counts drifted, which happens when writes land after the dump. Investigate. Then either rerun backup and gate at a quiet moment, or record the owner's acceptance with `restore_gate.sh --accept-drift`. The table set and the ledger must match in every case.
 
 ### 4. Plan and approval (within 45 minutes of the backup)
@@ -134,8 +135,5 @@ Restoring the pre-window backup is a third, destructive option (Master Runbook S
 
 ## Gaps and assumptions (to confirm before the window)
 - The R2 `api` and `migrate` linux binary shas are params. Take them from the R2 reproducible build record. They were not available to this package.
-- The backup env file path and its keys for `superso-backup`. The script needs `BACKUP_ENV_FILE`.
-- `/etc/superso/db/production.migration` holds no `PG*` key. migrate refuses otherwise, safely.
-- `systemd-run --expand-environment=no` and `SupplementaryGroups=superso-owner-ddl` behave as in the api17 run. They are copied from agent17.
-- PostgreSQL binaries live at `/usr/lib/postgresql/<major>/bin` (Debian/Ubuntu layout), and the host locales match the source database's collation.
+- Confirmed by read-only host reads (25 Dec): the migration env file, systemd 255.4 and `superso-owner-ddl`, the PostgreSQL 18 binaries and the C.UTF-8 locale, the backup unit identity, pg_hba peer and DDL rules. Infra's harness confirmed the PASS line under `-Xqw` byte-exact.
 - The restore gate's data directory location differs from the requested `/root/superso-r2/restore-<ts>`, because postgres cannot traverse `/root`. The reports stay there.

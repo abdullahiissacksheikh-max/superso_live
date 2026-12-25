@@ -22,6 +22,9 @@ umask 077
 readonly HOST=vmi3850216
 readonly STATE=/root/superso-r2
 readonly PORT=${R2_RESTORE_PORT:-55433}
+# Host facts (25 Dec): cluster 18/main, server 18.7; databases UTF8, collate=ctype=C.UTF-8, libc.
+readonly PG_MAJOR=18
+readonly BIN=/usr/lib/postgresql/$PG_MAJOR/bin
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 readonly TS
 # postgres cannot traverse /root (0700), so the data directory lives in postgres's home;
@@ -50,6 +53,15 @@ compare_counts(){
   [ -z "$drift" ] && return 0
   printf '%s\n' "$drift"
   return 3
+}
+# strip_passwords: globals for the throwaway cluster without any role password (production
+# password hashes are never loaded into it). Fails if a PASSWORD clause would remain.
+strip_passwords(){
+  local out
+  ! grep -q "PASSWORD '[^']*''" "$1" || return 1          # an escaped quote: refuse, never guess
+  out=$(sed -E "s/ PASSWORD '[^']*'//g; s/ PASSWORD NULL//g" "$1")
+  ! grep -qi "PASSWORD" <<<"$out" || return 1
+  printf '%s\n' "$out"
 }
 valid_locale(){ [[ $1 =~ ^[A-Za-z0-9_.@-]+$ ]]; }
 
@@ -83,10 +95,11 @@ main(){
 DRY RUN — nothing is executed.
 restore_gate (root on $HOST):
   - backup dir (arg or $STATE/last-backup): dump sha matches superso_production.dump.sha256; globals.sql present
-  - major = live server_version_num/10000; binaries /usr/lib/postgresql/<major>/bin (initdb, pg_ctl, pg_restore, psql)
+  - live server major must be $PG_MAJOR; binaries $BIN (initdb, pg_ctl, pg_restore, psql)
   - free space under /var/lib/postgresql > 3 x live database size + 1 GiB; nothing listening as $WORK
-  - as postgres: initdb -D $WORK/data (peer auth, UTF8, C); pg_ctl start with listen_addresses='' unix_socket_directories=$WORK/sock port=$PORT fsync=off
-  - globals.sql -> postgres db (only 'role "postgres" already exists' may error); CREATE DATABASE with the live encoding/collation
+  - as postgres: initdb -D $WORK/data --encoding=UTF8 --locale-provider=libc --locale=C.UTF-8 (peer auth); pg_ctl start with listen_addresses='' unix_socket_directories=$WORK/sock port=$PORT fsync=off
+  - globals.sql with every PASSWORD clause stripped -> throwaway postgres db as its own superuser over the private socket
+    (only 'role "postgres" already exists' may error); CREATE DATABASE with the live encoding/collation (libc)
   - pg_restore --exit-on-error (dump on stdin) into superso_production
   - live (READ ONLY transaction) vs restored: table set, per-table row counts, ledger count + names digest, key tables (${KEY_TABLES[*]})
   - reports (names and counts only) in $REPORT; always: pg_ctl stop, rm -rf $WORK
@@ -104,8 +117,7 @@ EOF
   need "globals.sql present" test -s "$d/globals.sql"
   local major dbsize avail enc coll ctype
   major=$(live "SELECT current_setting('server_version_num')::int/10000")
-  [[ $major =~ ^[0-9]{2}$ ]] || die "unexpected server version"
-  BIN=/usr/lib/postgresql/$major/bin
+  need "live server major is $PG_MAJOR" test "$major" = "$PG_MAJOR"
   for b in initdb pg_ctl pg_restore psql; do need "$BIN/$b present" test -x "$BIN/$b"; done
   dbsize=$(live "SELECT pg_database_size('superso_production')")
   avail=$(df --output=avail -B1 /var/lib/postgresql | tail -n1 | tr -d ' ')
@@ -117,17 +129,19 @@ EOF
   install -d -m 0700 "$REPORT"
   trap cleanup EXIT
   install -d -m 0700 -o postgres -g postgres "$WORK" "$WORK/sock"
-  (cd / && runuser -u postgres -- "$BIN/initdb" -D "$WORK/data" -U postgres --auth=peer -E UTF8 --locale=C >/dev/null)
+  (cd / && runuser -u postgres -- "$BIN/initdb" -D "$WORK/data" -U postgres --auth=peer --encoding=UTF8 --locale-provider=libc --locale=C.UTF-8 >/dev/null)
   (cd / && runuser -u postgres -- "$BIN/pg_ctl" -D "$WORK/data" -w -t 120 -l "$WORK/server.log" \
     -o "-c listen_addresses='' -c unix_socket_directories='$WORK/sock' -c port=$PORT -c fsync=off -c full_page_writes=off" start >/dev/null)
   need "temporary instance has no TCP listener" test "$(tmpq postgres "SELECT current_setting('listen_addresses')")" = ""
   log "temporary instance up (socket only, port $PORT, PostgreSQL $major)"
   # globals: roles and grants; only the bootstrap role may already exist
-  (cd / && runuser -u postgres -- "$BIN/psql" -Xqw -h "$WORK/sock" -p "$PORT" -d postgres) < "$d/globals.sql" > "$REPORT/globals.log" 2>&1 || true
+  local g; g=$(strip_passwords "$d/globals.sql") || die "could not strip role passwords from globals"
+  (cd / && runuser -u postgres -- "$BIN/psql" -Xqw -h "$WORK/sock" -p "$PORT" -d postgres) <<<"$g" > "$REPORT/globals.log" 2>&1 || true
+  unset g
   local errs; errs=$(grep -c 'ERROR:' "$REPORT/globals.log" || true)
   local bad; bad=$(grep 'ERROR:' "$REPORT/globals.log" | grep -vc 'role "postgres" already exists' || true)
   need "globals restored ($errs expected 'postgres exists' errors only)" test "$bad" = 0
-  tmpq postgres "CREATE DATABASE superso_production TEMPLATE template0 ENCODING '$enc' LC_COLLATE '$coll' LC_CTYPE '$ctype'" >/dev/null
+  tmpq postgres "CREATE DATABASE superso_production TEMPLATE template0 ENCODING '$enc' LOCALE_PROVIDER libc LC_COLLATE '$coll' LC_CTYPE '$ctype'" >/dev/null
   (cd / && runuser -u postgres -- "$BIN/pg_restore" --exit-on-error -h "$WORK/sock" -p "$PORT" -d superso_production) < "$d/superso_production.dump" > "$REPORT/restore.log" 2>&1 \
     || die "pg_restore failed (see $REPORT/restore.log)"
   log "restore completed"

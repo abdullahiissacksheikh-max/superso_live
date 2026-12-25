@@ -82,7 +82,7 @@ class Cli(unittest.TestCase):
 
 class Params(unittest.TestCase):
     KEYS = ["R2_API_SHA", "R2_MIGRATE_SHA", "PROMOTE_SQL", "P5_GATE_SQL", "P5_GATE_SHA", "P5_MANIFEST",
-            "ROLLBACK_GRANTS_SQL", "ROLLBACK_GRANTS_SHA", "BACKUP_ENV_FILE"]
+            "ROLLBACK_GRANTS_SQL", "ROLLBACK_GRANTS_SHA"]
 
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
@@ -115,6 +115,7 @@ class Params(unittest.TestCase):
         cases.append((g, "UNKNOWN_KEY=/x\n"))
         cases.append((g, "PROMOTE_SHA=%s\n" % H))                       # pinned in the script, not a param
         cases.append((g, "R2_API_SHA =%s\n" % H))
+        cases.append((g, "BACKUP_ENV_FILE=/etc/superso/backup-production.env\n"))  # dropped: host facts
         for vals, extra in cases:
             self.assertNotEqual(self.load(vals, extra).returncode, 0, (vals, extra))
 
@@ -250,6 +251,19 @@ class RestoreGate(unittest.TestCase):
                   "/var/lib/postgresql/superso-r2-restore-20261225T120000Z/../16"):
             self.assertNotEqual(fn(GATE, "safe_work_dir", p).returncode, 0, p)
 
+    def test_strip_passwords(self):
+        g = self.d / "globals.sql"
+        g.write_text("CREATE ROLE superso_live;\nALTER ROLE superso_live WITH NOSUPERUSER LOGIN PASSWORD 'SCRAM-SHA-256$4096:abc$def:ghi';\n"
+                     "ALTER ROLE x WITH LOGIN PASSWORD NULL;\nGRANT a TO b;\n")
+        r = fn(GATE, "strip_passwords", str(g))
+        self.assertEqual(r.returncode, 0)
+        self.assertNotIn("PASSWORD", r.stdout)
+        self.assertNotIn("SCRAM", r.stdout)
+        self.assertIn("ALTER ROLE superso_live WITH NOSUPERUSER LOGIN;", r.stdout)
+        self.assertIn("GRANT a TO b;", r.stdout)
+        g.write_text("ALTER ROLE y PASSWORD 'it''s';\n")      # cannot be stripped cleanly -> refuse
+        self.assertNotEqual(fn(GATE, "strip_passwords", str(g)).returncode, 0)
+
     def test_locale(self):
         for v in ("UTF8", "C.UTF-8", "en_US.UTF-8", "C"):
             self.assertEqual(fn(GATE, "valid_locale", v).returncode, 0)
@@ -276,6 +290,28 @@ class Consistency(unittest.TestCase):
         # the password reaches psql through the environment, never argv
         self.assertIn("PGPASSWORD=u.unquote(t.password)", api)
         self.assertIn("-U','superso_production_ddl'", api)
+
+    def test_host_facts(self):
+        api, gate = API.read_text(), GATE.read_text()
+        proof = api[api.index("backup_grant_proof(){"):]
+        proof = proof[:proof.index("\n}\n")]
+        for needle in ("User=superso-backup", "Group=superso-backup", "EnvironmentFile=$LOCAL_BACKUP_ENV",
+                       "Environment=PGHOST=/var/run/postgresql", "ProtectSystem=strict", "PrivateTmp=yes",
+                       "pg_dump --schema-only --no-password -d superso_production -f /dev/null"):
+            self.assertIn(needle, proof)
+        self.assertIn("readonly LOCAL_BACKUP_ENV=/etc/superso/local-backup.env", api)
+        self.assertNotIn("PGPASSFILE=", api)
+        helper = api[api.index("readonly DDL_HELPER="):api.index("ddl_sql(){")]
+        self.assertIn("t.path!='/'+db", helper)
+        self.assertIn("'-d',db", helper)
+        self.assertNotIn("template", helper)
+        self.assertIn("readonly DDL_DB=superso_production", api)
+        self.assertIn("readonly BIN=/usr/lib/postgresql/$PG_MAJOR/bin", gate)
+        self.assertIn("readonly PG_MAJOR=18", gate)
+        self.assertIn("--encoding=UTF8 --locale-provider=libc --locale=C.UTF-8", gate)
+        self.assertNotIn("en_US", gate)
+        self.assertNotIn("icu", gate.lower().replace("--locale-provider=libc", ""))
+        self.assertNotIn('< "$d/globals.sql"', gate)       # globals only through strip_passwords
 
     def test_window_order(self):
         api = API.read_text()

@@ -80,7 +80,12 @@ TS=$(date -u +%Y%m%dT%H%M%SZ)
 readonly TS
 # params (read from $PARAMS by load_params; never sourced)
 # PROMOTE_SHA and P5_MANIFEST_SHA are pinned above; p5_gate/rollback_grants shas come from gen_p5.py.
-P_KEYS=(R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA BACKUP_ENV_FILE)
+P_KEYS=(R2_API_SHA R2_MIGRATE_SHA PROMOTE_SQL P5_GATE_SQL P5_GATE_SHA P5_MANIFEST ROLLBACK_GRANTS_SQL ROLLBACK_GRANTS_SHA)
+# superso-local-backup.service identity (host facts, 25 Dec): User/Group superso-backup, this env
+# file (root 0600, PGDATABASE + restic keys, no PGHOST/PGPASSFILE), peer auth over the socket.
+readonly LOCAL_BACKUP_ENV=/etc/superso/local-backup.env
+# pg_hba rejects host connections for superso_production_ddl to any other database.
+readonly DDL_DB=superso_production
 
 # ---------------------------------------------------------------- pure helpers (self-tested)
 log(){ printf '[r2-api %s] %s\n' "$(date -u +%H:%M:%SZ)" "$*"; }
@@ -165,10 +170,15 @@ dropins_are(){
 sql(){ printf '%s;\n' "$1" | (cd / && runuser -u postgres -- psql -XAtqw -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5432 -d superso_production); }
 # ddl_sql FILE SECONDS: run FILE as superso_production_ddl (TCP 127.0.0.1:5432), as agent17 grants().
 # The credential stays in the transient unit: EnvironmentFile= -> helper -> PGPASSWORD for psql.
-readonly DDL_HELPER="import os,urllib.parse as u
+# The helper refuses unless the credential names exactly superso_production_ddl@127.0.0.1:5432/superso_production,
+# and psql is always started with -d superso_production (never postgres/template0/template1).
+readonly DDL_HELPER="import os,sys,urllib.parse as u
+db='$DDL_DB'
 t=u.urlsplit(os.environ['MIGRATION_DATABASE_URL'])
-os.execve('/usr/bin/psql',['psql','-Xqw','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','5432','-U','superso_production_ddl','-d','superso_production'],dict(PGPASSWORD=u.unquote(t.password),PGSSLMODE='disable',PATH='/usr/bin:/bin'))"
+if db!='superso_production' or t.username!='superso_production_ddl' or t.hostname!='127.0.0.1' or t.port!=5432 or t.path!='/'+db or not t.password:sys.exit('ddl target refused')
+os.execve('/usr/bin/psql',['psql','-Xqw','-v','ON_ERROR_STOP=1','-h','127.0.0.1','-p','5432','-U','superso_production_ddl','-d',db],dict(PGPASSWORD=u.unquote(t.password),PGSSLMODE='disable',PATH='/usr/bin:/bin'))"
 ddl_sql(){
+  [ "$DDL_DB" = superso_production ] || die "DDL runner may only target superso_production"
   systemd-run --quiet --pipe --wait --collect --service-type=exec --expand-environment=no \
     -p SupplementaryGroups=superso-owner-ddl -p DynamicUser=yes -p PrivateTmp=yes -p ProtectHome=yes -p ProtectSystem=strict \
     -p PrivateDevices=yes -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p ProtectKernelTunables=yes \
@@ -178,13 +188,14 @@ ddl_sql(){
     -p TemporaryFileSystem=/etc/superso:ro -p 'InaccessiblePaths=/etc/superso-functions /opt/superso /opt/superso-staging' \
     /usr/bin/python3 -IBS -c "$DDL_HELPER" < "$1"
 }
-# backup_grant_proof: one-shot schema-only dump as superso-backup with the backup env file
-# (PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSFILE); output discarded. Proves the new backup grant.
+# backup_grant_proof: one-shot schema-only dump with the identity of superso-local-backup.service
+# (User/Group superso-backup, its env file, peer auth over the socket, no password); output
+# discarded. Must exit 0: proves the backup grant after promote.
 backup_grant_proof(){
   systemd-run --quiet --pipe --wait --collect --service-type=exec \
-    -p User=superso-backup -p Group=superso-backup -p "EnvironmentFile=$P_BACKUP_ENV_FILE" -p PrivateTmp=yes \
-    -p ProtectHome=yes -p ProtectSystem=strict -p PrivateDevices=yes -p NoNewPrivileges=yes -p RuntimeMaxSec=300 \
-    /usr/bin/pg_dump --schema-only -f /dev/null < /dev/null
+    -p User=superso-backup -p Group=superso-backup -p "EnvironmentFile=$LOCAL_BACKUP_ENV" \
+    -p Environment=PGHOST=/var/run/postgresql -p ProtectSystem=strict -p PrivateTmp=yes -p RuntimeMaxSec=300 \
+    /usr/bin/pg_dump --schema-only --no-password -d superso_production -f /dev/null < /dev/null
 }
 http_local(){ runuser -u www-data -- env -i /usr/bin/curl -q --noproxy '*' -s --max-time 4 -o /dev/null -w '%{http_code}' "http://127.0.0.1:19081/$1" 2>/dev/null || true; }
 http_edge(){ local host=$1 path=$2; shift 2; curl -q --noproxy '*' -s --max-time 5 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "$@" "https://$host$path" 2>/dev/null || true; }
@@ -295,7 +306,8 @@ staged_ok(){
   need "p5_gate.sql root-owned, pinned" sha_ok "$P_P5_GATE_SQL" "$P_P5_GATE_SHA"
   need "p5_gate.sql not group/other writable" root_file_ok "$P_P5_GATE_SQL"
   need "p5_manifest.json pinned" sha_ok "$P_P5_MANIFEST" "$P5_MANIFEST_SHA"
-  need "backup env file present (not opened)" root_file_ok "$P_BACKUP_ENV_FILE"
+  need "local backup env file present (not opened)" test -f "$LOCAL_BACKUP_ENV"
+  need "OS user superso-backup exists" id -u superso-backup
   need "rollback_grants.sql pinned (kept for the owner, never run here)" sha_ok "$P_ROLLBACK_GRANTS_SQL" "$P_ROLLBACK_GRANTS_SHA"
 }
 
