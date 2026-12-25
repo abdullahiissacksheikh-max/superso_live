@@ -1,7 +1,7 @@
 # FUNC-PROD-02: Functions production blockers P4, P6, P12 (engineering package, workstream B)
 Hierarchy: Product → ENG-048 final completion → M4 Functions production → FUNC-PROD-01 decisions D3, D4, D20
 - Initiative / feature: ENG-048 (owner-directed workstream B, 24–25 December 2026)
-- Status: approval (review fixes complete; independent re-review of b1ab93b/06f0423 and a staging rerun are open)
+- Status: approval (re-review: 06f0423 APPROVE, b1ab93b APPROVE WITH NITS, N1 hardening e554abb pending review; staging rerun open)
 - Priority: high (documented production blockers)
 - Owner: workstream B agent (delegated by the master integration session)
 - Reviewer: open. Independent code review required; the author does not self-approve.
@@ -50,6 +50,11 @@ Permanent correctness fixes for the documented production blockers, without the 
     - It writes an exclusive, signed `launcher-start-<lease>` marker before any step that could create a guest. A lease launches at most once.
     - Any failure before a guest process can exist publishes a signed NotStarted stop. This includes `supervisor.ErrNotStarted`, which Start returns when the launch step never ran.
     - Every stop is also linked as `launcher-stop-lease-<lease>`, exclusively, so there is one stop per lease.
+  - **N1 hardening (re-review nit).**
+    - The launch packet now carries `LeaseExpiresAt`, covered by the launch seal: the lease expiry current at issuance (heartbeat-extended), capped by the job deadline.
+    - Immediately before writing `launcher-start-<lease>`, the launcher refuses a packet whose sealed lease expiry has passed, or which has none (`observer.begin`, `Packet.LeaseLive`).
+    - So a packet can never start a guest after the lease it was issued under expired, even if a manipulated `lease_expires_at` let `recover-unmetered` settle that lease.
+    - Scope: this protects against database-fact manipulation while the assignment key holder (the API process, which seals packets) is honest. A fully compromised API process can seal any packet; that is outside what the launcher can check.
   - **Authority.** It refuses `launcher-eof` for a NotStarted stop. `recover-unmetered` is a physical, projected purpose, forwarded exactly and only for build/readiness subjects of a pinned launcher.
 
 ## Runtime configuration requirements (config, not code; for the release record)
@@ -67,7 +72,7 @@ Permanent correctness fixes for the documented production blockers, without the 
 Placeholders: `<stage>` (staging), `<deployment>` (the stage deployment UUID), `<phys_role>` (physical observer DB role), `<db>` (stage database), `<reader_gid>` (launcher observations reader group, the same GID as the physical authority's `ReaderGID`).
 
 1. **Binaries (all five change; swap together).** api, functions-authority, functions-observer, functions-worker and functions-launcher, at the digests listed below.
-   - The API carries the new `Observe`/`Verify` logic.
+   - The API carries the new `Observe`/`Verify` logic and seals `LeaseExpiresAt` into launch packets (N1). A new launcher refuses packets from an old API (no sealed expiry), so the API and launcher must be swapped together.
    - The worker and launcher share hostworker (launch marker, NotStarted publication, already-recorded/started guard).
    - The authority carries P4, P12 and the `recover-unmetered` route.
    - The observer carries the verifiers.
@@ -91,14 +96,19 @@ Placeholders: `<stage>` (staging), `<deployment>` (the stage deployment UUID), `
    - A new role built with `functions-observer role-sql <phys_role> <db> <stage> physical` already includes these grants.
 6. **Policy authority ledger.** No migration. The directory `/var/lib/superso-functions-authority-<stage>-policy` keeps its pin. Existing `hold-<ticket>` files are generation 0, and new `hold-<ticket>.<n>` files are created there. The authority unit's `ReadWritePaths` must already include it (item 5 of the requirements above).
 7. **Operator logs (P12).** No config change. Watch the authority's journal for `functions-authority refused purpose=... reason=...`. On the policy authority, during an identical-content crash retry, expect `reason=ledger-hold-mismatch` for at most 120 s after the interrupted put, then success.
-8. **Unchanged.** Policy observer, ticket store, gateway, API configuration and DB migrations. Execution recovery (`execution-recover`) is unchanged.
-9. **Rerun checks.**
+8. **Launcher unit (N3, deployment requirement).** The launcher unit must use `KillMode=control-group`, the systemd default; never `process`, `mixed` or `none`. The VM cgroup is a leaf under the launcher unit's cgroup, so stopping or killing the launcher unit must kill every guest of every lease. This guarantee, together with each guest's run deadline, is what `recover-unmetered` relies on for a launcher that died mid-run. Verify it with `systemctl show -p KillMode <launcher unit>` in hostcheck.
+9. **Stuck-lease alert and runbook (N4, operations requirement).** A lease whose measured stop record went stale (more than 300 s old) before recovery ran stays leased by design: both `recover` and `recover-unmetered` refuse it (fail closed). Required:
+   - An alert on any build/readiness/execution lease that is still `leased` or `running` more than 10 minutes after `lease_expires_at`. Also alert on repeated observer `refused` lines for `recover` or `recover-unmetered`, and on authority `launcher-stop` refusals.
+   - A runbook: confirm on the host that no guest of the lease exists (the cgroup is gone). Then use the owner-authorized, audited break-glass settlement (finish WORKER_LOST, mirroring recoverOne), with before/after evidence. Production allows no ad-hoc DML outside that runbook.
+10. **Unchanged.** Policy observer, ticket store, gateway, API configuration and DB migrations. Execution recovery (`execution-recover`) is unchanged.
+11. **Rerun checks.**
    - (a) Interrupt an upload after the gateway publish, then re-upload identical bytes: refused for ≤120 s, then succeeds, and the earlier object stays readable if it was committed.
    - (b) Kill a build worker and a readiness worker after the VM started: settles WORKER_LOST with metered usage via `recover`.
    - (c) Kill a worker after claim, before launch (the d2dec3ae case): there is no marker, and it settles WORKER_LOST unmetered via `recover-unmetered` about 65 s after lease expiry.
    - (c2) Kill a launcher mid-run (after the guest starts, before any stop): it settles unmetered after the marker's signed deadline + 120 s.
    - (d) Force a launcher failure before start: a NotStarted stop is published, then settles via `recover`.
    - (e) No break-glass DML is used.
+   - (f) N1: a packet held past its sealed lease expiry is refused by the launcher, and no launch marker is written.
 
 ## Test evidence (real runs, 25 Dec 2026, this branch at b1ab93b)
 
@@ -123,6 +133,17 @@ Placeholders: `<stage>` (staging), `<deployment>` (the stage deployment UUID), `
 ### DB-backed runs
 - **Throwaway local PostgreSQL 16.13 (macOS):** cmd/functions-observer `TestFactsAgainstMigratedSchema` and `TestHiddenFactsMatchAPI` PASS, on the a886e2d code. OpenLease ran as the generated physical role on a real expired lease, and the policy role was denied.
 - **Linux arm64, b1ab93b code** (local Lima VM `obs-uid`, cross-compiled test binaries, PG16 testutil): observer facts PASS (OpenLease with the quiet window), hostworker PASS, `TestRecoverExpiredWithSupervisorProof` PASS (all 3 subtests; also PASS in both full workerengine runs).
+
+### N1 (e554abb)
+- **New tests:**
+  - `TestSealedLeaseExpiry`: launch package. The seal covers `LeaseExpiresAt`; the live window; legacy/zero packets refused; a stale packet can never launch.
+  - `TestBeginRefusesExpiredSealedLease`: hostworker. No launch marker is written for a refused packet; one launch per lease; enforced even without observation.
+- **macOS:** the eight touched packages report 113 top-level tests passed, 0 failed, 7 skipped. The skips are DB/Linux-only tests.
+- **Linux arm64:** launch PASS (4 tests), hostworker PASS.
+- **Linux custody suite with N1** (hanging test skipped): 120 PASS / 39 FAIL. Two tests failed here that had passed in every earlier run:
+  - `TestNativeAssignmentBuildCallbackMutationAndProofFailClosed`: 10/10 at count=10 on N1.
+  - `TestNativeLaunchFromStoredVersion`, which exercises the new `Issue` lease query: 9/10 at count=10 and 20/20 at count=20 on N1. Base was 19/20 and b1ab93b 19/20, with the same `ErrUnavailable` "issue qualified functions worker capability unavailable" message. The new N1 query can only return `ErrStale`.
+  - Conclusion: a timing flake that already exists in base, not N1.
 
 ### Flake settlement (coordinator request)
 Same VM, same build method. "old" = a886e2d candidate, "new" = b1ab93b candidate, base = b1819e2.
@@ -157,19 +178,21 @@ Further results:
   - About 38 custody failures are environmental in every run: no `go` binary, no qualified worker capability, missing `/.run`.
   - `TestOfficialCandidateDualSDKNativeCipherPipeline` intermittently hangs on base and on the candidate. The second custody run of each candidate stopped there (it was killed or timed out), which is why its counts are lower.
 
-## Reproducible binaries (b1ab93b; linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, the second after `go clean -cache`, identical)
-- api `8da7a2807ca30fa40209c879cd0be487045d98e559a2146a3cec8855363b43fd`
-- functions-authority `4b999ecf138eed506f591d67a98faff658da5b7a162f3e400b23304b4533b444`
-- functions-observer `30355ce42e4c6090583eae5a8daca71f76c8d9bb1ecc8cacad3cb61c22c9a141`
-- functions-worker `49c0cdead585ce5d2b67bda42d8324eeaf032c9bf5803624574d12084f428eee`
-- functions-launcher `0ad1448a346fefa7c205b5d2ed59eae15cf1871dd081160879416397ba05731b`
-- Superseded (3a86091, do not deploy): api 7eeb57ee…, authority 14972152…, observer 8dbe13b0…, worker f6d161fd…, launcher 258c75f8…
+## Reproducible binaries (e554abb; linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, the second after `go clean -cache`, identical)
+- api `412bde5111a88e3f87f3339af9a8a497fb94dcd7dff1bd83ff23773fb32a0b34` (changed by N1: seals the lease expiry)
+- functions-authority `4b999ecf138eed506f591d67a98faff658da5b7a162f3e400b23304b4533b444` (unchanged since b1ab93b)
+- functions-observer `30355ce42e4c6090583eae5a8daca71f76c8d9bb1ecc8cacad3cb61c22c9a141` (unchanged since b1ab93b)
+- functions-worker `9953fa70d2fda4e7b3713219e33b2d31452ba735893494b69be139c489ab3d6f` (changed by N1: links the launch package)
+- functions-launcher `0ad1448a…` → `8bb3dd75ac50a913959864f1eafa3408052a4600a3514634b8aa64edfc6d8408` (changed by N1)
+- Superseded, do not deploy:
+  - b1ab93b: api 8da7a280…, worker 49c0cdea…, launcher 0ad1448a…
+  - 3a86091: api 7eeb57ee…, authority 14972152…, observer 8dbe13b0…, worker f6d161fd…, launcher 258c75f8…
 
 ## Remaining gaps / risks
 - Independent review is open. A staging rerun of this exact candidate is open: crash-retry of identical content, a killed worker for build and readiness, and a launcher pre-Start failure.
 - P4 bounds re-binding to one new object per content per 120 s. A compromised API could store a duplicate physical copy of identical content after that window. Gateway MaxObjects/MaxStoredBytes bound it, and maintenance reclaims orphans.
 - `recover-unmetered` settles with zero usage, so a guest that ran but whose launcher crashed before recording is not metered. Its signed launch deadline still bounded it. Physical leftovers remain an operations cleanup item.
-- A stop record that went stale before recovery ran (more than 300 s, for example with the observer down) blocks both paths (fail closed, as the review requested). That lease needs an operator decision.
+- A stop record that went stale before recovery ran (more than 300 s, for example with the observer down) blocks both paths (fail closed, as the review requested). That lease needs an operator decision; see the alert and runbook requirement (N4, infrastructure change list item 9).
 - Under a compromised API role, DB facts such as lease_expires_at stay mutable. The unmarked quiet window relies on them only to know that no launch can begin any more. Marked leases rely only on launcher-signed evidence.
 - Execution leases without any stop record still need the existing execution path (`recover-unmetered` is build/readiness only). An execution with a NotStarted stop now settles through `execution-recover` plus that stop, with zero usage.
 - The custody and workerengine suites have not been run on a fully provisioned Linux host (see the evidence above).
@@ -179,4 +202,5 @@ Further results:
 ## Session history
 - 24 Dec 2026: pending → in-progress. P4/P12/P6 design and implementation.
 - 25 Dec 2026: resumed after the usage-limit interruption. Added `recover-unmetered` for the d2dec3ae case (no stop record). Commits 6edc995, 9cc578d, 3a86091. Local and DB-backed tests. Reproducible binaries. → approval.
+- 25 Dec 2026: security re-review: 06f0423 APPROVE, b1ab93b APPROVE WITH NITS, records APPROVE. Added the N1 sealed lease expiry, plus the N3 (KillMode) and N4 (stale-stop alert/runbook) requirements.
 - 25 Dec 2026: independent security review. P4, P12 and the records were APPROVED WITH NITS. P6 got REQUEST CHANGES (B1: no settlement for NotStarted/unmetered; B2: recover-unmetered rested on API-controlled facts). Fixed in b1ab93b (engine unmetered route, lease-keyed launch markers and stops) and 06f0423 (P4/P12 nits). Flake settlement above. → approval (re-review and staging rerun open).
