@@ -309,7 +309,8 @@ class ReviewFixes(unittest.TestCase):
         self.assertLess(p.index("superso_live not connected"), p.index('ddl_sql "$P_PROMOTE_SQL"'))
         # the RETRY paths reach promote only through promote_and_gate (which unfreezes first)
         r = api[api.index("promote_gate_then_start(){"):]
-        self.assertTrue(r.split("\n")[1].strip() == "promote_and_gate")
+        r = r[:r.index("\n}\n")]
+        self.assertEqual(r.count("promote_and_gate"), 1)   # the only forward path reaches promote via promote_and_gate
         self.assertEqual(api.count('ddl_sql "$P_PROMOTE_SQL"'), 1)
         self.assertIn('GRANTS COMMITTED', p)
 
@@ -344,7 +345,7 @@ class ReviewFixes(unittest.TestCase):
         a = api[api.index("do_approve(){"):api.index("# ---------------------------------------------------------------- failure guard")]
         self.assertIn("root_dir_ok", a)
         self.assertNotRegex(a, r"install -d -m 0700 -o root -g root /etc/superso/production /etc")
-        h = api[api.index("hold_locks_for_operator(){"):api.index("# ---------------------------------------------------------------- window steps")]
+        h = api[api.index("hold_advice(){"):api.index("# ---------------------------------------------------------------- window steps")]
         self.assertIn("rolcanlogin", h)
         self.assertIn("ALTER ROLE superso_live LOGIN", h)
 
@@ -379,6 +380,76 @@ class ReviewFixes(unittest.TestCase):
             shutil.rmtree(d)
         pas = gate[gate.index("    0) sha_file"):]
         self.assertTrue(pas.startswith('    0) sha_file "$d/superso_production.dump" > "$d/restore-gate.pass"'))
+
+
+class ReReview(unittest.TestCase):
+    """5f67afa re-review: RETRY wedge, partial approvals, env-file regex, hold advice."""
+    def test_retry_wedge_goes_to_rollback_b(self):
+        # STATE is a readonly /root path, so this is checked structurally: with promote committed
+        # and the unit not stopped, RETRY goes straight to rollback B and never reruns promote.
+        api = API.read_text()
+        body = api[api.index("promote_gate_then_start(){"):]
+        body = body[:body.index("\n}\n")]
+        self.assertLess(body.index('-f "$STATE/promote-committed" ] && ! unit_stopped'), body.index("promote_and_gate"))
+        self.assertIn("rollback_b; return", body)
+
+    def test_unit_stopped_states(self):
+        for state, ok in (("inactive", 0), ("failed", 0), ("activating", 1), ("active", 1), ("deactivating", 1)):
+            r = run(BASH, "-c", 'R2_SOURCE_ONLY=1; source "$0"; systemctl(){ echo "$S"; }; unit_stopped',
+                    str(API), env={"S": state})
+            self.assertEqual(r.returncode != 0, bool(ok), state)
+        api = API.read_text()
+        p = api[api.index("promote_and_gate(){"):api.index("start_r2(){")]
+        self.assertIn("unit_stopped", p)
+
+    def test_partial_approval(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            now = int(time.time())
+            pl = d / "plan.json"
+            pl.write_text(json.dumps(plan(["functions_%03d_x" % i for i in range(8, 11)])))
+            ap = d / "a.json"
+            ap.write_text(fn(API, "compose_approval", str(pl), "b" * 64, str(now - 60)).stdout)
+            ok = lambda n: fn(API, "check_approval", str(ap), str(pl), "b" * 64, str(now), "600", *n).returncode
+            self.assertEqual(ok(["3"]), 0)
+            self.assertNotEqual(ok([]), 0)          # default still requires 10
+            self.assertNotEqual(ok(["4"]), 0)
+            pl.write_text(json.dumps(plan(["functions_%03d_x" % i for i in (7, 8, 10)])))   # not the tail
+            ap.write_text(fn(API, "compose_approval", str(pl), "b" * 64, str(now - 60)).stdout)
+            self.assertNotEqual(ok(["3"]), 0)
+            pl.write_text(json.dumps(plan()))
+            ap.write_text(fn(API, "compose_approval", str(pl), "b" * 64, str(now - 60)).stdout)
+            self.assertEqual(ok([]), 0)
+            self.assertEqual(ok(["10"]), 0)
+        finally:
+            shutil.rmtree(d)
+
+    def test_env_file_regex(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            f = d / "env"
+            for text, absent in (("A=1\nB=2\n", True),
+                                 ("FUNCTIONS_CONTROL_PLANE_ENABLED=true\n", False),
+                                 ("  export   FUNCTIONS_CONTROL_PLANE_ENABLED = true\n", False),
+                                 ("\tFUNCTIONS_CONTROL_PLANE_ENABLED=false\n", False),
+                                 ("# FUNCTIONS_CONTROL_PLANE_ENABLED=true\nX_FUNCTIONS_CONTROL_PLANE_ENABLED=1\n", True)):
+                f.write_text(text)
+                r = run(BASH, "-c", 'R2_SOURCE_ONLY=1; source "$0"; env_files(){ echo "$F"; }; '
+                        'env_files_key_absent FUNCTIONS_CONTROL_PLANE_ENABLED', str(API), env={"F": str(f)})
+                self.assertEqual(r.returncode == 0, absent, text)
+        finally:
+            shutil.rmtree(d)
+
+    def test_hold_advice(self):
+        for ledger, needle in (("113", "start R1"), ("123", "rollback-b"), ("117", "PARTIAL"), ("99", "unexpected")):
+            r = fn(API, "hold_advice", ledger)
+            self.assertIn(needle, r.stdout, ledger)
+        rb = RUNBOOK.read_text()
+        sec = rb[rb.index("**Partial ledger (114–122).**"):]
+        for needle in ("commits each migration separately", "schema_migration_attempts", "pg_dump -Fc",
+                       "migrate_run -plan", "compose_approval", 'check_approval', '"$((123 - N))"',
+                       "migrate_run -approval", "RETRY", "Do not RELEASE"):
+            self.assertIn(needle, sec)
 
 
 class Consistency(unittest.TestCase):

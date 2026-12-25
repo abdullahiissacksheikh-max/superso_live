@@ -128,13 +128,45 @@ This moves `r2-release.conf` aside, rewrites `r1-release.conf`, keeps `70-functi
 
 - **Never** restore the old unit bytes, remove the flag drop-in, or run R1 without the flag: production would stay down at 123.
 - `rollback_grants.sql` is not part of rollback B and never runs automatically.
-- **Partial ledger (114–122).** This should not happen, because migrate applies a plan under one lock. If it does, there is no automatic path: the hold reports "neither 113 nor 123". Manual procedure, from the lock-holding session via the second shell, with the API stopped:
-  1. Check that the migrate unit is inactive, there are no superso_production_ddl sessions and advisory lock 74321051 is free.
-  2. Run a new `-plan`. The pending list must be exactly the remaining `functions_0xx`.
-  3. Get a new owner approval for that plan. The `approve` command cannot run while the locks are held, so the owner writes it with the same composer.
-  4. Run `migrate -approval` from the lock holder until the ledger is 123, then RETRY, which runs promote, P5 and start.
+- **Partial ledger (114–122).** cmd/migrate commits each migration separately (`backend/cmd/migrate/README.md` step 4 at 76efa23). A failure in 002–010 therefore leaves the ledger between 114 and 122, superso_live NOLOGIN and the API stopped: **a full outage**. The script cannot restore this (113 is gone, and 123 is not reached), so the hold shows "ledger N (PARTIAL)". The hold offers only RETRY/RELEASE. **Do not RELEASE.** Work from a second tmux/screen shell as root, in `/var/lib/superso-r2-stage`, while the hold keeps the locks:
+  1. **Quiet check.** `systemctl is-active superso-r2-migrate-<ts>-approval` must not be active. Then run read-only SQL on stdin:
+     ```bash
+     printf '%s\n' "select count(*) from pg_stat_activity where usename='superso_production_ddl';" \
+       "select count(*) from pg_locks where locktype='advisory' and classid=0 and objid=74321051 and objsubid=1;" \
+       "select count(*) from public.schema_migrations;" \
+       "select id, name, outcome, started_at, finished_at from public.schema_migration_attempts order by id desc limit 12;" \
+       | (cd / && runuser -u postgres -- psql -XAtqw -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5432 -d superso_production)
+     ```
+     You need 0 sessions and 0 locks. **Check `schema_migration_attempts` for an attempt that started and never finished.** If there is one, stop and escalate to infra: migrate refuses unapproved history, and a changed history needs a new plan and approval.
+  2. **Fresh protected dump.** The `backup` command takes the locks, so make the dump by hand:
+     ```bash
+     D=/root/superso-r2/partial-$(date -u +%Y%m%dT%H%M%SZ); install -d -m 0700 "$D"; date -u +%s > "$D/backup_unix"
+     (cd / && runuser -u postgres -- pg_dump -Fc -h /var/run/postgresql -p 5432 -d superso_production) > "$D/superso_production.dump"
+     sha256sum "$D/superso_production.dump" | cut -c1-64 > "$D/superso_production.dump.sha256"; chmod 0400 "$D"/*
+     ```
+  3. **New plan** in the same sandbox (sourcing the script runs no command and takes no lock):
+     ```bash
+     R2_SOURCE_ONLY=1 bash -c 'source ./r2_api_deploy.sh; migrate_run -plan' > "$D/plan.json"
+     ```
+     Its pending list must be exactly the remaining tail `functions_0(N+1-113)…functions_010`.
+  4. **New owner approval** (owner-authorized; `backup_unix` must be within the last hour). Write it with the same composer, then validate it in partial mode, passing the expected pending count:
+     ```bash
+     A=/etc/superso/production/migration-approved/76efa23172044eb24802992c0c2b4255952569bc
+     mv -f "$A" "$D/approval.replaced"
+     R2_SOURCE_ONLY=1 bash -c 'source ./r2_api_deploy.sh; compose_approval "$1" "$(cat "$2")" "$(cat "$3")"' _ \
+       "$D/plan.json" "$D/superso_production.dump.sha256" "$D/backup_unix" > "$A.tmp" && chmod 0400 "$A.tmp" && mv -f "$A.tmp" "$A"
+     R2_SOURCE_ONLY=1 bash -c 'source ./r2_api_deploy.sh; check_approval "$1" "$2" "$(cat "$3")" "$(date -u +%s)" 600 "$4"' _ \
+       "$A" "$D/plan.json" "$D/superso_production.dump.sha256" "$((123 - N))" && echo APPROVAL-OK
+     ```
+     Replace `N` with the current ledger count.
+  5. **Migrate** in the same sandbox:
+     ```bash
+     R2_SOURCE_ONLY=1 bash -c 'source ./r2_api_deploy.sh; migrate_run -approval "$1"' _ "$A" > "$D/migrate.json"
+     ```
+     Recheck that the ledger is 123.
+  6. In the lock-holding session, type **RETRY**. With the ledger at 123 and the unit stopped, RETRY runs promote (after LOGIN with zero sessions), P5, the backup proof and the R2 start, with rollback B as the fallback.
 
-  Escalate to infra before step 3.
+  Escalate to infra and the Master before step 4. Record every command's output (counts only) as evidence.
 - If promote or the first P5 failed after the migration, **rollback B is not valid**. The API stays frozen with the locks held: escalate to the Master and infra, use `RETRY` once the cause is fixed, and release only on their decision. Releasing while the API is stopped lets watch v2 put the site into maintenance within 30–40 s.
 
 ## Owner decision: reverse migration

@@ -151,18 +151,22 @@ assert set(plan)=={"stage","revision","binary_sha256","catalog_sha256","history_
 print(json.dumps({"plan":plan,"approved":True,"backup_sha256":sha,"backup_unix":at,"expires_unix":at+3600},sort_keys=True))
 PY
 }
-# check_approval FILE PLANJSON BACKUP_SHA NOW MIN_LEFT: mirrors cmd/migrate approve() and
-# requires MIN_LEFT seconds of validity and the plan to equal PLANJSON.
+# check_approval FILE PLANJSON BACKUP_SHA NOW MIN_LEFT [PENDING]: mirrors cmd/migrate approve() and
+# requires MIN_LEFT seconds of validity and the plan to equal PLANJSON. PENDING (default 10) is
+# the expected pending count; a partial-ledger recovery passes 123 - ledger, and the pending names
+# must then be the tail of functions_001..010.
 check_approval(){
   python3 -I - "$@" <<'PY'
 import json,re,sys
 f,planf,sha,now,left=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5])
+want=int(sys.argv[6]) if len(sys.argv)>6 else 10
 a=json.load(open(f)); p=json.load(open(planf))
 ok=(set(a)=={"plan","approved","backup_sha256","backup_unix","expires_unix"} and a["approved"] is True
     and a["plan"]==p and re.fullmatch(r"[0-9a-f]{64}",a["backup_sha256"]) and a["backup_sha256"]!="0"*64
     and a["backup_sha256"]==sha and now-3600<=a["backup_unix"]<=now and now+left<=a["expires_unix"]<=a["backup_unix"]+3600
-    and p["stage"]=="production" and p["functions"] is True and len(p["pending"])==10
-    and all(n.startswith("functions_0") for n in p["pending"]))
+    and p["stage"]=="production" and p["functions"] is True and 1<=want<=10 and len(p["pending"])==want
+    and all(n.startswith("functions_0") for n in p["pending"])
+    and [int(n[10:13]) for n in p["pending"]]==list(range(11-want,11)))
 sys.exit(0 if ok else 1)
 PY
 }
@@ -252,7 +256,7 @@ env_files(){ systemctl show -p EnvironmentFiles --value "$UNIT" | grep -o '/[^ ]
 env_files_key_absent(){  # KEY absent from every EnvironmentFile= of the unit (names only)
   local f n=0
   for f in $(env_files); do
-    n=$(( n + $(awk -F= '/^(export )?[A-Z0-9_]+=/{sub(/^export /,"");print $1}' "$f" | grep -cx "$1" || true) ))
+    n=$(( n + $(grep -cE "^[[:space:]]*(export[[:space:]]+)?$1[[:space:]]*=" "$f" || true) ))
   done
   [ "$n" = 0 ]
 }
@@ -261,6 +265,7 @@ env_key_absent(){ env_files_key_absent "$1" && ! grep -q "$1=" <<<"$(unit_env)";
 functions_flags_not_in_env_files(){
   env_files_key_absent FUNCTIONS_CONTROL_PLANE_ENABLED && env_files_key_absent FUNCTIONS_NATIVE_RUNTIME_ENABLED
 }
+unit_stopped(){ case $(systemctl is-active "$UNIT" || true) in inactive|failed) return 0;; *) return 1;; esac; }
 root_dir_ok(){ [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = 0 ] && [ $(( 0$(stat -c %a "$1") & 022 )) = 0 ]; }
 root_file_ok(){ [ -f "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = 0 ] && [ $(( 0$(stat -c %a "$1") & 022 )) = 0 ]; }
 
@@ -484,6 +489,15 @@ on_exit(){
   fi
   exit "$rc"
 }
+# hold_advice LEDGER: what the operator should do, by ledger state.
+hold_advice(){
+  case $1 in
+    "$LEDGER_BEFORE") log "ledger 113 (no migration applied): ALTER ROLE superso_live LOGIN, then start R1 (flag off); RETRY does this.";;
+    "$LEDGER_AFTER") log "ledger 123: if promote committed, RETRY / rollback-b (R1 + flag, no SQL); otherwise RETRY reruns promote + P5 (needs LOGIN, zero sessions).";;
+    11[4-9]|12[0-2]) log "ledger $1 (PARTIAL): follow R2-DEPLOY-RUNBOOK.md 'Partial ledger' by hand from a second shell; RETRY only after the ledger is 123.";;
+    *) log "ledger $1: unexpected; escalate.";;
+  esac
+}
 hold_locks_for_operator(){
   local fn=$1 answer r
   log "RELEASE LOCKS STILL HELD by PID $$. While held, the watchdog cannot run its full rollback."
@@ -491,8 +505,8 @@ hold_locks_for_operator(){
   log "From another shell only 'verify', read-only SQL and the manual steps work."
   log "Type RETRY to rerun '$fn' here, inside the lock holder. Type RELEASE (or 'kill $$') to release."
   log "Do not hold past the new-CA CRL nextUpdate ($(crl_deadline))."
-  log "superso_live rolcanlogin now: $(sql "select rolcanlogin from pg_roles where rolname='superso_live'" 2>/dev/null || echo unknown);"
-  log "  manual step if needed: ALTER ROLE superso_live LOGIN (as postgres, SQL on stdin), then start the unit."
+  log "superso_live rolcanlogin now: $(sql "select rolcanlogin from pg_roles where rolname='superso_live'" 2>/dev/null || echo unknown)"
+  hold_advice "$(ledger 2>/dev/null || echo unknown)"
   log "After release with the API stopped or failing, watch v2 may within 30-40 s switch to maintenance,"
   log "disable the service and set superso_live NOLOGIN. ESCALATE before releasing."
   if [ -t 0 ]; then
@@ -587,7 +601,7 @@ promote_and_gate(){
   need "promote.sql pinned" sha_ok "$P_PROMOTE_SQL" "$PROMOTE_SHA"
   # promote.sql's fence requires superso_live to be able to log in AND not be connected: restore
   # LOGIN with the unit still stopped and both locks held, then recheck sessions.
-  need "API unit still stopped" test "$(systemctl is-active "$UNIT" || true)" != active
+  need "API unit still stopped (inactive or failed)" unit_stopped
   unfreeze
   need "superso_live can log in (promote fence)" test "$(sql "select rolcanlogin from pg_roles where rolname='superso_live'")" = t
   need "superso_live not connected (promote fence)" test "$(sql "select count(*) from pg_stat_activity where usename='superso_live'")" = 0
@@ -640,6 +654,11 @@ recover_frozen(){
 }
 # Used by RETRY after a promote/P5 hold: finish the window, falling back to rollback B.
 promote_gate_then_start(){
+  # After a failed start and a failed rollback B the unit may be active or restarting: promote has
+  # already committed, so the only forward step left is rollback B.
+  if [ -f "$STATE/promote-committed" ] && ! unit_stopped; then
+    log "promote committed and the unit is not stopped: rollback B"; rollback_b; return
+  fi
   promote_and_gate
   local r=0
   set +e; ( set -e; start_r2 ); r=$?; set -e
