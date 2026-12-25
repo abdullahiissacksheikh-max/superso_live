@@ -56,6 +56,7 @@ Documentation only. The stated facts come from repository records and the infras
 Not applicable. Nothing deployed.
 
 ## Session history
+- 25 Dec 2026, revision 6 (FINAL owner authorization package): AUTHORIZE page (S1 statement, R1 gates/waivers, G3 check; S2 scope and hardware steps; owner non-signature actions); P6 acceptance PASSED; final R1/R2 artifacts; tooling complete; 30-day rotation obligation. Docs checker run before commit.
 - 25 Dec 2026, revision 5.3: OD-17 updated with the GitHub Pro requirement, usage estimate and the single "CI required gate" check; OD-14 review status (APPROVE WITH NITS). Docs checker run before commit.
 - 25 Dec 2026, revision 5.2: OD-14 updated with the prepared observer change (7473e28, FUNC-PROD-06, pending), exact columns, plaintext environment-value statement, observer digest 4b2900d5…. Docs checker run before commit.
 - 25 Dec 2026, revision 5.1: added the security review findings (OD-27 token stage binding B1, O-09 known risk B2, shared alarm key in OD-15, new G1 flow in OD-18, blocked host separation check in OD-19). Docs checker run before commit.
