@@ -77,8 +77,18 @@ func (o *observer) started(a workerconfig.PoolApproval, b g.Binding, r s.Request
 // still be ahead, and only then is the exclusive launch marker written.
 // A packet can therefore never start a guest after the lease it was issued
 // under expired, even if recover-unmetered has since settled that lease.
+//
+// N1-a: when the sealed lease expiry has passed (and nothing is recorded yet),
+// the launcher writes a signed NotStarted stop for the lease before refusing:
+// no guest exists, and with that lease-keyed stop the lease can never launch
+// afterwards, so recovery (recover + NotStarted meter, or execution-recover)
+// settles it as WORKER_LOST with zero usage. It never writes launcher-start.
 func (o *observer) begin(a workerconfig.PoolApproval, b g.Binding, p launch.Packet, now time.Time) error {
-	if o.recorded(a, b, p.Request) || !p.LeaseLive(now) {
+	if o.recorded(a, b, p.Request) {
+		return denied
+	}
+	if !p.LeaseLive(now) {
+		_ = o.notStarted(a, b, p.Request)
 		return denied
 	}
 	return o.started(a, b, p.Request)

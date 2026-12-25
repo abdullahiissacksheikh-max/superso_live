@@ -1,7 +1,7 @@
 # FUNC-PROD-02: Functions production blockers P4, P6, P12 (engineering package, workstream B)
 Hierarchy: Product → ENG-048 final completion → M4 Functions production → FUNC-PROD-01 decisions D3, D4, D20
 - Initiative / feature: ENG-048 (owner-directed workstream B, 24–25 December 2026)
-- Status: approval (re-review: 06f0423 APPROVE, b1ab93b APPROVE WITH NITS, N1 hardening e554abb pending review; staging rerun open)
+- Status: approval (re-review: 06f0423 APPROVE, b1ab93b APPROVE WITH NITS, e554abb APPROVE WITH NITS; N1-a 3e7eca7 pending review; staging rerun open)
 - Priority: high (documented production blockers)
 - Owner: workstream B agent (delegated by the master integration session)
 - Reviewer: open. Independent code review required; the author does not self-approve.
@@ -54,6 +54,8 @@ Permanent correctness fixes for the documented production blockers, without the 
     - The launch packet now carries `LeaseExpiresAt`, covered by the launch seal: the lease expiry current at issuance (heartbeat-extended), capped by the job deadline.
     - Immediately before writing `launcher-start-<lease>`, the launcher refuses a packet whose sealed lease expiry has passed, or which has none (`observer.begin`, `Packet.LeaseLive`).
     - So a packet can never start a guest after the lease it was issued under expired, even if a manipulated `lease_expires_at` let `recover-unmetered` settle that lease.
+    - N1-a (3e7eca7): the existing stop/marker guard runs first. Then, when observation is configured and the sealed expiry has passed or is missing, the launcher writes a signed, exclusive, lease-keyed NotStarted stop and refuses; it never writes `launcher-start`. No guest exists and the lease can never launch afterwards, so recovery settles it as WORKER_LOST with zero usage. Build and readiness leases settle via `recover` plus the zero NotStarted meter. Execution leases, which have no unmetered path, settle via `execution-recover` plus the NotStarted stop.
+    - N1-b: `Issuer.sign`, which seals a synthetic expiry of min(deadline, now + 15 s), is unexported and is called only from `internal/modules/functions/launch/launch_test.go`. Production packets come only from `Issuer.Issue`, which uses `signEnvelope` with the expiry read from the database. This is documented on the function in `launch.go`.
     - Scope: this protects against database-fact manipulation while the assignment key holder (the API process, which seals packets) is honest. A fully compromised API process can seal any packet; that is outside what the launcher can check.
   - **Authority.** It refuses `launcher-eof` for a NotStarted stop. `recover-unmetered` is a physical, projected purpose, forwarded exactly and only for build/readiness subjects of a pinned launcher.
 
@@ -145,6 +147,14 @@ Placeholders: `<stage>` (staging), `<deployment>` (the stage deployment UUID), `
   - `TestNativeLaunchFromStoredVersion`, which exercises the new `Issue` lease query: 9/10 at count=10 and 20/20 at count=20 on N1. Base was 19/20 and b1ab93b 19/20, with the same `ErrUnavailable` "issue qualified functions worker capability unavailable" message. The new N1 query can only return `ErrStale`.
   - Conclusion: a timing flake that already exists in base, not N1.
 
+### N1-a (3e7eca7)
+- **Tests:**
+  - `TestBeginRefusesExpiredSealedLease`, extended: missing, expired and expiring-now sealed expiries each produce a verified NotStarted stop for that lease, no marker, and the lease stays unlaunchable afterwards.
+  - `TestMeasuredNotStartedStop`, new (authority): for execution and build, the authority answers `stopped` and a zero meter from the NotStarted record, and refuses `launcher-eof`.
+  - `TestRecoverExpiredWithSupervisorProof/expired-sealed-lease`, new (engine): the launcher-format NotStarted stop is published and verified with `obs.Read` and `Matches`, the authority statements are derived from it, and `RecoverExpired` settles uncertain/WORKER_LOST with zero usage and the reservation released.
+- **macOS:** 114 top-level tests passed, 0 failed, 7 skipped (DB/Linux-only).
+- **Linux arm64:** the engine test passed 3 of 3 runs (count=3, all 4 subtests each run), and hostworker and launch pass.
+
 ### Flake settlement (coordinator request)
 Same VM, same build method. "old" = a886e2d candidate, "new" = b1ab93b candidate, base = b1819e2.
 
@@ -178,13 +188,14 @@ Further results:
   - About 38 custody failures are environmental in every run: no `go` binary, no qualified worker capability, missing `/.run`.
   - `TestOfficialCandidateDualSDKNativeCipherPipeline` intermittently hangs on base and on the candidate. The second custody run of each candidate stopped there (it was killed or timed out), which is why its counts are lower.
 
-## Reproducible binaries (e554abb; linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, the second after `go clean -cache`, identical)
-- api `412bde5111a88e3f87f3339af9a8a497fb94dcd7dff1bd83ff23773fb32a0b34` (changed by N1: seals the lease expiry)
+## Reproducible binaries (3e7eca7; linux/amd64, go1.25.0, `CGO_ENABLED=0 -trimpath -buildvcs=false -ldflags='-s -w -buildid='`, built twice, the second after `go clean -cache`, identical)
+- api `4a9368ff2c66267e5f7ea5ad40871e8e098d271b07c8b99f845065c3a1d217c6`: changed only by line-number shifts. The N1-b doc comment moved code lines in launch.go, and -trimpath binaries embed line tables. No code change.
 - functions-authority `4b999ecf138eed506f591d67a98faff658da5b7a162f3e400b23304b4533b444` (unchanged since b1ab93b)
 - functions-observer `30355ce42e4c6090583eae5a8daca71f76c8d9bb1ecc8cacad3cb61c22c9a141` (unchanged since b1ab93b)
-- functions-worker `9953fa70d2fda4e7b3713219e33b2d31452ba735893494b69be139c489ab3d6f` (changed by N1: links the launch package)
-- functions-launcher `0ad1448a…` → `8bb3dd75ac50a913959864f1eafa3408052a4600a3514634b8aa64edfc6d8408` (changed by N1)
+- functions-worker `8b02be8e8248be402802fd8beaee525781702f2dd37d20bd0470d191d660de68` (links hostworker)
+- functions-launcher `3af44301696a4c71087eadfa9423a1cb3c29132ff557c053e32de3e665aa313d` (N1-a)
 - Superseded, do not deploy:
+  - e554abb: api 412bde51…, worker 9953fa70…, launcher 8bb3dd75…
   - b1ab93b: api 8da7a280…, worker 49c0cdea…, launcher 0ad1448a…
   - 3a86091: api 7eeb57ee…, authority 14972152…, observer 8dbe13b0…, worker f6d161fd…, launcher 258c75f8…
 
@@ -202,5 +213,6 @@ Further results:
 ## Session history
 - 24 Dec 2026: pending → in-progress. P4/P12/P6 design and implementation.
 - 25 Dec 2026: resumed after the usage-limit interruption. Added `recover-unmetered` for the d2dec3ae case (no stop record). Commits 6edc995, 9cc578d, 3a86091. Local and DB-backed tests. Reproducible binaries. → approval.
+- 25 Dec 2026: N1 reviewed: e554abb APPROVE WITH NITS, 36610f2 APPROVE. Added N1-a (a NotStarted stop for an expired sealed lease) and the N1-b note (3e7eca7).
 - 25 Dec 2026: security re-review: 06f0423 APPROVE, b1ab93b APPROVE WITH NITS, records APPROVE. Added the N1 sealed lease expiry, plus the N3 (KillMode) and N4 (stale-stop alert/runbook) requirements.
 - 25 Dec 2026: independent security review. P4, P12 and the records were APPROVED WITH NITS. P6 got REQUEST CHANGES (B1: no settlement for NotStarted/unmetered; B2: recover-unmetered rested on API-controlled facts). Fixed in b1ab93b (engine unmetered route, lease-keyed launch markers and stops) and 06f0423 (P4/P12 nits). Flake settlement above. → approval (re-review and staging rerun open).

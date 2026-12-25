@@ -149,6 +149,11 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 	}
 	return out, nil
 }
+
+// sign is reached only from this package's tests (it is unexported and has
+// no production caller; Issue uses signEnvelope with the sealed lease expiry
+// read from the database). It seals a synthetic lease expiry of
+// min(deadline, now+15 s).
 func (i *Issuer) sign(b g.Binding, r s.Request, request any, variables map[string]string) (Packet, error) {
 	expires := time.Now().Add(15 * time.Second)
 	if b.Deadline.Before(expires) {

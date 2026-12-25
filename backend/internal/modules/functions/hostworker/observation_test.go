@@ -135,14 +135,31 @@ func TestBeginRefusesExpiredSealedLease(t *testing.T) {
 	dep := uuid.New()
 	b := g.Binding{JobID: uuid.New(), FunctionID: uuid.New(), ProjectID: uuid.New(), Generation: 1, LeaseID: uuid.New(), SourceID: uuid.New(), BuildID: uuid.New(), ImageSHA256: digest, ApplicationSHA256: digest, DeploymentID: &dep, Kind: "readiness", Deadline: time.Now().Add(50 * time.Second)}
 	now := time.Now()
-	p := launch.Packet{Request: s.Request{PhysicalSHA256: digest, Limits: s.Limits{Deadline: b.Deadline}}}
+	p := launch.Packet{Request: s.Request{PhysicalSHA256: digest, MaxDurationMS: 30000, Limits: s.Limits{Deadline: b.Deadline, MemoryMiB: 256, CPUMillis: 500}}}
+	bindings := []string{strings.Repeat("b", 64), strings.Repeat("c", 64), strings.Repeat("d", 64)}
+	n := 0
 	for name, expiry := range map[string]time.Time{"no sealed expiry": {}, "expired": now.Add(-time.Second), "expiring now": now} {
-		p.LeaseExpiresAt = expiry
-		if o.begin(a, b, p, now) == nil {
+		lb := b
+		lb.LeaseID = uuid.New()
+		lp := p
+		lp.Request.PhysicalSHA256 = bindings[n]
+		n++
+		lp.LeaseExpiresAt = expiry
+		if o.begin(a, lb, lp, now) == nil {
 			t.Fatal(name, "packet admitted")
 		}
-		if _, started, e := obs.ReadStart(root, pub, b.LeaseID); started || e != nil {
+		if _, started, e := obs.ReadStart(root, pub, lb.LeaseID); started || e != nil {
 			t.Fatal(name, "launch marker written for a refused packet")
+		}
+		// N1-a: a signed NotStarted stop now exists for that lease (no VM,
+		// zero usage), so the lease can never launch and recovery settles it.
+		stop, e := obs.Read(root, pub, lp.Request.PhysicalSHA256)
+		if e != nil || !stop.NotStarted || stop.LeaseID != lb.LeaseID || stop.VMID != "" || stop.Measurements.DurationMS != 0 || !obs.StopRecorded(root, lb.LeaseID, strings.Repeat("0", 64)) {
+			t.Fatal(name, "no NotStarted stop for the expired lease", e)
+		}
+		lp.LeaseExpiresAt = now.Add(10 * time.Second)
+		if o.begin(a, lb, lp, now) == nil {
+			t.Fatal(name, "a lease with a NotStarted stop launched")
 		}
 	}
 	p.LeaseExpiresAt = now.Add(10 * time.Second)
