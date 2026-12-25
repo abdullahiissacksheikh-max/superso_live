@@ -33,11 +33,11 @@ var ReadColumns = map[string][]string{
 	"api_keys":               {"id", "project_id", "is_active", "expires_at"},
 }
 
-// StagingConfigurationColumns are needed only by readiness-admit/finish
-// (POLICY role) to recompute ConfigurationSnapshotSHA256: customer
-// configuration values, never secret values, ciphertext or wrapped keys.
-// Granted for STAGING only by Master's decision (24 Dec); production needs the
-// OWNER's explicit decision and is refused by default.
+// StagingConfigurationColumns: POLICY role only (readiness-admit/finish
+// snapshot, activate, invocation/execution deploymentFor): identifiers,
+// states, hashes and configuration, never secret values, ciphertext, nonces or
+// wrapped keys. Staging by Master's decision (24 Dec); production by OD-14
+// (FUNC-PROD-06, PENDING owner approval). Never the physical role.
 var StagingConfigurationColumns = map[string][]string{
 	"functions_configurations":  {"id", "project_id", "environment", "function_id", "content_hash", "limits", "environment_variables", "invocation_policy", "retry_policy"},
 	"functions_secret_refs":     {"configuration_id", "project_id", "environment", "secret_id", "version_id", "name"},
@@ -107,7 +107,7 @@ func AllowedColumns(stage, role string) map[string][]string {
 			out[t] = append(out[t], c...)
 		}
 	}
-	if role == "policy" && (stage == "development" || stage == "staging") {
+	if role == "policy" && (stage == "development" || stage == "staging" || stage == "production") {
 		for t, c := range StagingConfigurationColumns {
 			out[t] = append(out[t], c...)
 		}
