@@ -80,6 +80,9 @@ readonly P5_MANIFEST_SHA=f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b
 # -trimpath, CGO off, linux/amd64, vcs.modified=false). The params must name exactly these.
 readonly R2_API_PIN=263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d
 readonly R2_MIGRATE_PIN=1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8
+# Current infra r2-tools (not the earlier rollback_grants draft); params must name exactly these.
+readonly P5_GATE_PIN=3673ce27f0d4756939f8a7cc5ed3fa5ed9bdb54a53498cc560373b0a9f124c66
+readonly ROLLBACK_GRANTS_PIN=b765cd21da9f9b8173bb9a2ada314ab16d610a3c93500368d01e1d73fbda45b0
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 readonly TS
 # params (read from $PARAMS by load_params; never sourced)
@@ -201,6 +204,16 @@ backup_grant_proof(){
     -p Environment=PGHOST=/var/run/postgresql -p ProtectSystem=strict -p PrivateTmp=yes -p RuntimeMaxSec=300 \
     /usr/bin/pg_dump --schema-only --no-password -d superso_production -f /dev/null < /dev/null
 }
+# backup_identity_check (preflight): same transient identity, connectivity only, so that after
+# promote only the new grant can make backup_grant_proof fail.
+backup_identity_check(){
+  local out
+  out=$(systemd-run --quiet --pipe --wait --collect --service-type=exec \
+    -p User=superso-backup -p Group=superso-backup -p "EnvironmentFile=$LOCAL_BACKUP_ENV" \
+    -p Environment=PGHOST=/var/run/postgresql -p ProtectSystem=strict -p PrivateTmp=yes -p RuntimeMaxSec=60 \
+    /usr/bin/psql -XAtqw --no-password -d superso_production -c 'select 1' < /dev/null) || return 1
+  [ "$out" = 1 ]
+}
 http_local(){ runuser -u www-data -- env -i /usr/bin/curl -q --noproxy '*' -s --max-time 4 -o /dev/null -w '%{http_code}' "http://127.0.0.1:19081/$1" 2>/dev/null || true; }
 http_edge(){ local host=$1 path=$2; shift 2; curl -q --noproxy '*' -s --max-time 5 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "$@" "https://$host$path" 2>/dev/null || true; }
 watch_check(){
@@ -236,13 +249,19 @@ crl_deadline(){
 }
 # Key NAMES only: no env file value is ever printed or kept.
 env_files(){ systemctl show -p EnvironmentFiles --value "$UNIT" | grep -o '/[^ ]*'; }
-env_key_absent(){
+env_files_key_absent(){  # KEY absent from every EnvironmentFile= of the unit (names only)
   local f n=0
   for f in $(env_files); do
     n=$(( n + $(awk -F= '/^(export )?[A-Z0-9_]+=/{sub(/^export /,"");print $1}' "$f" | grep -cx "$1" || true) ))
   done
-  [ "$n" = 0 ] && ! grep -q "$1=" <<<"$(unit_env)"
+  [ "$n" = 0 ]
 }
+env_key_absent(){ env_files_key_absent "$1" && ! grep -q "$1=" <<<"$(unit_env)"; }
+# EnvironmentFile= overrides Environment=, so the Functions flags must come only from the unit/drop-ins.
+functions_flags_not_in_env_files(){
+  env_files_key_absent FUNCTIONS_CONTROL_PLANE_ENABLED && env_files_key_absent FUNCTIONS_NATIVE_RUNTIME_ENABLED
+}
+root_dir_ok(){ [ -d "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = 0 ] && [ $(( 0$(stat -c %a "$1") & 022 )) = 0 ]; }
 root_file_ok(){ [ -f "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %u "$1")" = 0 ] && [ $(( 0$(stat -c %a "$1") & 022 )) = 0 ]; }
 
 require_root(){ [ "$(id -u)" = 0 ] || die "run as root"; [ "$(hostname)" = "$HOST" ] || die "host is not $HOST"; }
@@ -261,17 +280,23 @@ wait_window(){
   die "still inside the CRL timer window"
 }
 record(){ install -d -m 0700 "$STATE"; printf '%s=%s\n' "$1" "$2" >> "$STATE/record-$TS.env"; }
-params_pins_ok(){ [ "$P_R2_API_SHA" = "$R2_API_PIN" ] && [ "$P_R2_MIGRATE_SHA" = "$R2_MIGRATE_PIN" ]; }
+params_pins_ok(){
+  [ "$P_R2_API_SHA" = "$R2_API_PIN" ] && [ "$P_R2_MIGRATE_SHA" = "$R2_MIGRATE_PIN" ] &&
+  [ "$P_P5_GATE_SHA" = "$P5_GATE_PIN" ] && [ "$P_ROLLBACK_GRANTS_SHA" = "$ROLLBACK_GRANTS_PIN" ]
+}
 params(){
+  [ -f "$PARAMS" ] && [ ! -L "$PARAMS" ] && [ "$(stat -c '%u %a' "$PARAMS")" = "0 600" ] || die "params file $PARAMS must be root-owned 0600"
   load_params "$PARAMS" || die "params file $PARAMS missing or malformed (keys: ${P_KEYS[*]})"
-  params_pins_ok || die "params binary shas are not the pinned R2 build (api $R2_API_PIN, migrate $R2_MIGRATE_PIN)"
+  params_pins_ok || die "params shas are not the pinned set (api $R2_API_PIN, migrate $R2_MIGRATE_PIN, p5_gate $P5_GATE_PIN, rollback_grants $ROLLBACK_GRANTS_PIN)"
 }
 
 # cmd/migrate under a transient sandboxed unit. The credential comes only from EnvironmentFile=;
 # this script never opens that file. Output: the plan JSON on stdout.
-migrate_run(){
+MIGRATE_UNIT=
+migrate_run(){  # $1 = -plan | -approval PATH
   sha_ok "$R2_MIGRATE" "$R2_MIGRATE_PIN" || die "installed migrate is not sha $R2_MIGRATE_PIN"
-  systemd-run --quiet --pipe --wait --collect --service-type=exec --expand-environment=no \
+  MIGRATE_UNIT=superso-r2-migrate-$TS-${1#-}
+  systemd-run --unit="$MIGRATE_UNIT" --quiet --pipe --wait --collect --service-type=exec --expand-environment=no \
     -p "EnvironmentFile=$MIGRATION_ENV" -p PrivateTmp=yes -p ProtectHome=yes -p ProtectSystem=strict \
     -p PrivateDevices=yes -p NoNewPrivileges=yes -p CapabilityBoundingSet= -p 'RestrictAddressFamilies=AF_UNIX AF_INET' \
     -p IPAddressDeny=any -p IPAddressAllow=127.0.0.1/32 -p MemoryMax=512M -p TasksMax=64 -p RuntimeMaxSec=900 \
@@ -327,6 +352,7 @@ do_preflight(){
   need "R2 drop-ins absent" test ! -e "$R2_DROPIN" -a ! -e "$FLAG_DROPIN"
   need "ExecStart is the R1 release" test "$(execstart_path)" = "$R1_PATH"
   need "R1 binary on disk sha 89c84fe2" sha_ok "$R1_PATH" "$R1_SHA"
+  need "Functions flags absent from env files (names only)" functions_flags_not_in_env_files
   need "R1 drop-in exact" test "$(cat "$R1_DROPIN")" = "$(release_dropin_body "$R1_REV" "R1 storage")"
   need "drop-ins are storage.conf + r1-release.conf" dropins_are "$STORAGE_DROPIN" "$R1_DROPIN"
   need "unit environment: FUNCTIONS_CONTROL_PLANE_ENABLED=false" flag_is false true
@@ -337,6 +363,7 @@ do_preflight(){
   need "migration env file present (not opened)" test -f "$MIGRATION_ENV"
   need "new-CA owner CRL valid >= 3 h, tail of live CRL, leaf verifies" crl_ok_for 10800
   staged_ok
+  need "superso-backup identity connects (psql select 1, peer)" backup_identity_check
   if [ -e "$R2_DIR" ]; then
     need "existing R2 dir holds the pinned api" sha_ok "$R2_PATH" "$P_R2_API_SHA"
     need "existing R2 dir holds the pinned migrate" sha_ok "$R2_MIGRATE" "$P_R2_MIGRATE_SHA"
@@ -421,7 +448,14 @@ do_approve(){
   [ -t 0 ] || die "approve is interactive"
   read -r -p "Owner-authorized approval. Type the R2 revision prefix 76efa23 to write it: " answer
   [ "$answer" = 76efa23 ] || die "not approved"
-  install -d -m 0700 -o root -g root /etc/superso/production /etc/superso/production/migration-approved
+  # cmd/migrate (main.go protectedApproval) requires every ancestor root-owned and not group/other writable
+  local dir
+  for dir in /etc/superso/production /etc/superso/production/migration-approved; do
+    [ -e "$dir" ] || install -d -m 0700 -o root -g root "$dir"
+  done
+  for dir in /etc /etc/superso /etc/superso/production /etc/superso/production/migration-approved; do
+    need "$dir root-owned, not group/other writable" root_dir_ok "$dir"
+  done
   tmp=$(dirname "$APPROVAL")/.pending-$TS
   compose_approval "$plan" "$sha" "$at" > "$tmp"
   chmod 0400 "$tmp"
@@ -457,6 +491,8 @@ hold_locks_for_operator(){
   log "From another shell only 'verify', read-only SQL and the manual steps work."
   log "Type RETRY to rerun '$fn' here, inside the lock holder. Type RELEASE (or 'kill $$') to release."
   log "Do not hold past the new-CA CRL nextUpdate ($(crl_deadline))."
+  log "superso_live rolcanlogin now: $(sql "select rolcanlogin from pg_roles where rolname='superso_live'" 2>/dev/null || echo unknown);"
+  log "  manual step if needed: ALTER ROLE superso_live LOGIN (as postgres, SQL on stdin), then start the unit."
   log "After release with the API stopped or failing, watch v2 may within 30-40 s switch to maintenance,"
   log "disable the service and set superso_live NOLOGIN. ESCALATE before releasing."
   if [ -t 0 ]; then
@@ -508,7 +544,13 @@ restore_pre(){
 }
 # restore_by_ledger: used while frozen and during migrate. 113 -> R1 as before; anything else
 # (including 123 before promote committed) -> no automatic action: stay frozen and hold.
+migration_quiet(){
+  [ -z "$MIGRATE_UNIT" ] || ! systemctl is-active --quiet "$MIGRATE_UNIT" || return 1
+  [ "$(sql "select count(*) from pg_stat_activity where usename='superso_production_ddl'")" = 0 ] || return 1
+  [ "$(sql "select count(*) from pg_locks where locktype='advisory' and classid=0 and objid=74321051 and objsubid=1")" = 0 ]
+}
 restore_by_ledger(){
+  need "migrate unit inactive, no superso_production_ddl session, advisory lock 74321051 free" migration_quiet
   local n; n=$(ledger)
   if [ "$n" = "$LEDGER_BEFORE" ]; then restore_pre; return; fi
   log "ledger is $n after migrate: not restoring automatically (promote not committed). Escalate."
@@ -527,6 +569,7 @@ rollback_b(){
   need "ExecStart R1" test "$(execstart_path)" = "$R1_PATH"
   need "drop-ins: storage.conf + r1-release.conf + 70-functions-control-plane.conf" dropins_are "$STORAGE_DROPIN" "$R1_DROPIN" "$FLAG_DROPIN"
   need "FUNCTIONS_CONTROL_PLANE_ENABLED=true" flag_is true false
+  need "Functions flags absent from env files (names only)" functions_flags_not_in_env_files
   unfreeze
   systemctl reset-failed "$UNIT" || true
   systemctl restart "$UNIT"
@@ -542,13 +585,18 @@ promote_and_gate(){
   local out
   need "ledger $LEDGER_AFTER" test "$(ledger)" = "$LEDGER_AFTER"
   need "promote.sql pinned" sha_ok "$P_PROMOTE_SQL" "$PROMOTE_SHA"
-  need "superso_live not connected (promote requires it)" test "$(sql "select count(*) from pg_stat_activity where usename='superso_live'")" = 0
+  # promote.sql's fence requires superso_live to be able to log in AND not be connected: restore
+  # LOGIN with the unit still stopped and both locks held, then recheck sessions.
+  need "API unit still stopped" test "$(systemctl is-active "$UNIT" || true)" != active
+  unfreeze
+  need "superso_live can log in (promote fence)" test "$(sql "select rolcanlogin from pg_roles where rolname='superso_live'")" = t
+  need "superso_live not connected (promote fence)" test "$(sql "select count(*) from pg_stat_activity where usename='superso_live'")" = 0
   out=$(ddl_sql "$P_PROMOTE_SQL" 300) || die "promote.sql failed (nothing committed per contract)"
   printf '%s\n' "$out" > "$STATE/promote-stdout-$TS.txt"
   touch "$STATE/promote-committed"
   record promote_stdout_file "$STATE/promote-stdout-$TS.txt"
   p5_gate first
-  backup_grant_proof || die "pg_dump --schema-only as superso-backup failed (backup grant)"
+  backup_grant_proof || die "GRANTS COMMITTED (promote + P5 passed); backup proof failed: pg_dump --schema-only as superso-backup. RETRY reruns promote (idempotent), P5 and the proof"
   record backup_grant_proof pass
   log "ok: pg_dump --schema-only as superso-backup succeeded"
 }
@@ -562,6 +610,7 @@ start_r2(){
   need "drop-ins: storage.conf + r2-release.conf + 70-functions-control-plane.conf" dropins_are "$STORAGE_DROPIN" "$R2_DROPIN" "$FLAG_DROPIN"
   need "FUNCTIONS_CONTROL_PLANE_ENABLED=true" flag_is true false
   need "SUPERSO_BACKGROUND_WORKERS unset" env_key_absent SUPERSO_BACKGROUND_WORKERS
+  need "Functions flags absent from env files (names only)" functions_flags_not_in_env_files
   unfreeze
   systemctl reset-failed "$UNIT" || true
   local nr0; nr0=$(nrestarts); record nrestarts_before_start "$nr0"
@@ -581,6 +630,7 @@ start_r2(){
 }
 # recover_frozen (RETRY while frozen): 113 -> R1 as before; 123 -> forward (promote, P5, start).
 recover_frozen(){
+  need "migrate unit inactive, no superso_production_ddl session, advisory lock 74321051 free" migration_quiet
   local n; n=$(ledger)
   case $n in
     "$LEDGER_BEFORE") restore_pre;;
@@ -605,12 +655,13 @@ do_window(){
   d=$(last_backup) || die "no backup recorded"
   sha=$(cat "$d/superso_production.dump.sha256")
   need "backup younger than 50 min" test $(( $(date -u +%s) - $(cat "$d/backup_unix") )) -lt 3000
-  need "restore gate passed for this backup" test -f "$d/restore-gate.pass"
+  need "restore gate passed for this backup (marker line 1 = dump sha)" test "$(head -n1 "$d/restore-gate.pass" 2>/dev/null)" = "$sha"
   install_release
   migrate_run -plan > "$plan" || die "migrate -plan refused"
   need "approval matches a fresh plan, backup sha, >= 10 min validity" check_approval "$APPROVAL" "$plan" "$sha" "$(date -u +%s)" 600
   rm -f "$STATE/promote-committed"
   wait_window
+  need "approval still valid >= 10 min after the timer wait" check_approval "$APPROVAL" "$plan" "$sha" "$(date -u +%s)" 600
   arm restore_by_ledger 1 "freeze/migrate" recover_frozen
   freeze
   migrate_run -approval "$APPROVAL" > "$STATE/migrate-$TS.json" || die "migrate -approval failed"
@@ -661,7 +712,8 @@ window (root, both release locks, inside tmux):
   1. wait outside :04-:09/:34-:39; FREEZE: ALTER ROLE superso_live NOLOGIN; systemctl stop $UNIT; no sessions
      guard: failure here or in migrate with ledger 113 -> restore R1 (flag off); otherwise hold
   2. migrate -approval $APPROVAL (systemd-run, EnvironmentFile); ledger must be $LEDGER_AFTER
-  3. promote.sql (sha $PROMOTE_SHA) as superso_production_ddl over 127.0.0.1:5432 (systemd-run, password via env, SQL on stdin);
+  3. unit still stopped: ALTER ROLE superso_live LOGIN, zero superso_live sessions (promote fence); then
+     promote.sql (sha $PROMOTE_SHA) as superso_production_ddl over 127.0.0.1:5432 (systemd-run, password via env, SQL on stdin);
      p5_gate.sql -> exactly "P5 PASS $P5_MANIFEST_SHA"; pg_dump --schema-only as superso-backup must succeed
      guard: failure -> stay frozen, start nothing, hold locks (RETRY reruns promote + P5 and finishes the window)
   4. drop-ins: r2-release.conf (ExecStart $R2_PATH), 70-functions-control-plane.conf (flag true); r1-release.conf removed

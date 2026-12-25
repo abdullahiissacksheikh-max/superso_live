@@ -63,6 +63,7 @@ strip_passwords(){
   ! grep -qi "PASSWORD" <<<"$out" || return 1
   printf '%s\n' "$out"
 }
+no_tablespaces(){ ! grep -qi '^CREATE TABLESPACE' "$1"; }
 valid_locale(){ [[ $1 =~ ^[A-Za-z0-9_.@-]+$ ]]; }
 
 # counts for every ordinary table, as "schema.table count" (no row data)
@@ -115,6 +116,7 @@ EOF
   need "backup dir $d" test -d "$d"
   need "dump sha matches its record" test "$(sha_file "$d/superso_production.dump")" = "$(cat "$d/superso_production.dump.sha256")"
   need "globals.sql present" test -s "$d/globals.sql"
+  need "globals.sql has no non-default tablespace" no_tablespaces "$d/globals.sql"
   local major dbsize avail enc coll ctype
   major=$(live "SELECT current_setting('server_version_num')::int/10000")
   need "live server major is $PG_MAJOR" test "$major" = "$PG_MAJOR"
@@ -132,7 +134,7 @@ EOF
   (cd / && runuser -u postgres -- "$BIN/initdb" -D "$WORK/data" -U postgres --auth=peer --encoding=UTF8 --locale-provider=libc --locale=C.UTF-8 >/dev/null)
   (cd / && runuser -u postgres -- "$BIN/pg_ctl" -D "$WORK/data" -w -t 120 -l "$WORK/server.log" \
     -o "-c listen_addresses='' -c unix_socket_directories='$WORK/sock' -c port=$PORT -c fsync=off -c full_page_writes=off" start >/dev/null)
-  need "temporary instance has no TCP listener" test "$(tmpq postgres "SELECT current_setting('listen_addresses')")" = ""
+  need "temporary instance has no TCP listener" test "$(tmpq postgres "SELECT 'la=' || current_setting('listen_addresses')")" = "la="
   log "temporary instance up (socket only, port $PORT, PostgreSQL $major)"
   # globals: roles and grants; only the bootstrap role may already exist
   local g; g=$(strip_passwords "$d/globals.sql") || die "could not strip role passwords from globals"

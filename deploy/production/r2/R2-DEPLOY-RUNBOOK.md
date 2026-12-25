@@ -11,7 +11,7 @@ Status: prepared on 25 December 2026 (ENG-048, agent 04). **Nothing in this pack
 | Schema | Functions migrations `functions_001`–`functions_010` (`backend/internal/modules/functions/migrations/migrations.go` `All`) take the ledger to **123**. 011–013 are separate activation migrations and are not part of R2. |
 | Who migrates | Only `cmd/migrate`, never the API (`cmd/api/main.go`: "Only cmd/migrate may apply DDL"). The API's startup check (`migrations.CheckRuntime` with `schemacatalog.For(flag)`) requires the exact ledger for its catalog: flag off needs 113, flag on needs 123. **From the migration onwards, every API start needs `FUNCTIONS_CONTROL_PLANE_ENABLED=true`.** |
 | Artifacts (infra production-recipe build, pinned in the script and the params) | `api` `263f904d8dda7fda2288abdce245f91b07958216da9596fe1e61996b6bbae28d` and `migrate` `1117fe505b8ef7706c2d0791ded6fdcb248e940619d5457028eecc287cf87ae8`, from `m2-activation/r2-tools/build-76efa23/` (`build-record.json`: two clean clones, byte-identical, vcs.revision 76efa23…, vcs.modified=false). |
-| Infra files ([`r2-tools`](#interface-contracts)) | `promote.sql` `86ba303d587b6239db71c42fa414089b183c9a56f5266767dc3366560222f1f9`, `p5_manifest.json` `f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b5a77d2bde` (both pinned in the script), plus `p5_gate.sql` and `rollback_grants.sql` (shas as params, from `gen_p5.py`). The workstation copies hash to `3673ce27…24c66` and `b765cd21…45b0`. Take the values to use from the signed R2 cover. |
+| Infra files ([`r2-tools`](#interface-contracts)) | `promote.sql` `86ba303d587b6239db71c42fa414089b183c9a56f5266767dc3366560222f1f9`, `p5_manifest.json` `f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b5a77d2bde` (both pinned in the script), plus `p5_gate.sql` `3673ce27f0d4756939f8a7cc5ed3fa5ed9bdb54a53498cc560373b0a9f124c66` and `rollback_grants.sql` `b765cd21da9f9b8173bb9a2ada314ab16d610a3c93500368d01e1d73fbda45b0` (the current `gen_p5.py` output, not the earlier 9a9e1a86 draft). All four are pinned in the script, and the params must name the same p5_gate and rollback_grants shas. |
 | Catalog equality | `schemacatalog`, `internal/migrations` and the Functions migrations are byte-identical between R1 bf98b84 and R2 76efa23. R1 with the flag on therefore accepts the 123 ledger, which is what makes rollback B possible. The api18 rehearsal showed the same for 3b1b400 (RAN, `.run/eng048/api18/README.md`). |
 
 ## Files
@@ -28,7 +28,8 @@ Params file: `/var/lib/superso-r2-stage/params` (root, 0600). It holds strict `K
 |---|---|
 | A flag-off start after the migration exits ("database schema or runtime grants unavailable") | The flag goes into `70-functions-control-plane.conf` in the same window as the migration and stays there permanently. Rollback B also keeps it. **The old unit bytes or an R1-without-flag state must never be restored once the ledger is 123.** `restore_pre` refuses unless the ledger is still 113. |
 | Migrating under a running API turns `/ready` into 503, and the watchdog would disable the service | Freeze first: `ALTER ROLE superso_live NOLOGIN`, stop the unit, wait for zero sessions. Both release locks are held, so the watchdog and the CRL refresh skip. |
-| promote.sql requires superso_live disconnected | promote runs inside the frozen span, and the script checks for zero `superso_live` sessions just before it. |
+| promote.sql's fence requires superso_live to be **able to log in** (rolcanlogin) **and not connected**. With NOLOGIN, promote and rollback_grants both refuse, which infra confirmed with tests. | The freeze sets NOLOGIN so that migrate runs with no runtime sessions. Immediately before promote, with the unit still stopped and both locks held, the script runs `ALTER ROLE superso_live LOGIN`, checks rolcanlogin and zero `superso_live` sessions, and only then runs promote. The RETRY paths reach promote only through the same function. p5_gate has no LOGIN precondition. |
+| EnvironmentFile= overrides Environment= | `FUNCTIONS_CONTROL_PLANE_ENABLED` and `FUNCTIONS_NATIVE_RUNTIME_ENABLED` must be absent from every env file of superso-owner (key names only), checked in preflight, before the R2 start and in rollback B. The flag comes only from the unit and its drop-ins. |
 | Tables without grants make project update, archive and delete return 42501 | promote.sql and the first P5 gate run before any start. If either fails, nothing starts. |
 | SUPERSO_BACKGROUND_WORKERS (an explicit list is fatal in production) | It must be absent from the unit environment and from the env files' key names (names only). This is checked in every invariant check. |
 | Unit file pin, storage.conf, Garage nft rule, CRL, watchdog | Same as R1. The unit file is never edited (sha `8a0da396…`). `storage.conf` content must be exact. The 8443 rule must be in `full.nft` and in the live table. The new-CA CRL must be valid for at least 3 h. Watch v2 `0c44053b…` and refresh v2 `211d538c…` are pinned before `check()` runs. |
@@ -47,9 +48,12 @@ These are infra's contracts as forwarded by the Master on 25 December. Assumptio
   - it takes advisory lock 74321051.
 
   **Confirmed on the host (25 Dec):** `/etc/superso/db/production.migration` is root:root 0600 and holds only `MIGRATION_DATABASE_URL`, with no `PG*` key. PID 1 reads it before dropping privileges. systemd is 255.4, `superso-owner-ddl` exists, and `--expand-environment=no` is kept.
-- `promote.sql`: runs as superso_production_ddl over TCP. It is one transaction: exit 0 means committed, non-zero means nothing changed. It is idempotent. It refuses while superso_live is connected.
+- `promote.sql`: runs as superso_production_ddl over TCP. It is one transaction: exit 0 means committed, non-zero means nothing changed. It is idempotent. It refuses unless superso_live has LOGIN and zero sessions.
+- Backup identity: preflight runs `psql -c 'select 1'` with the same transient superso-backup identity, so the connection itself is proven before the window. After promote, only the new grant can make the schema-only proof fail. If the proof still fails, the hold reports "GRANTS COMMITTED … backup proof failed", and RETRY reruns promote (idempotent), P5 and the proof.
+- `cmd/migrate` runs as the named unit `superso-r2-migrate-<ts>-plan` or `-approval`. Before any restore while frozen, the script requires that unit to be inactive, no superso_production_ddl session, and advisory lock 74321051 free.
+- Accepted deviation (N5): like R1, the scripts read `systemctl show -p Environment` (the unit's own Environment= lines and drop-ins, never env-file values) to assert the flags and the storage setting. No value from an env file is read or printed. This deviates from the Master Runbook's names-only rule, whose purpose (no secret values printed) it keeps.
 - `p5_gate.sql`: read-only (ends in ROLLBACK). Success is exit 0 plus exactly one stdout line, `P5 PASS f9e54fdd…`, compared with the pinned manifest sha. Failure is a non-zero exit with `P5 FAIL: <reason>`. It runs twice: after promote, and again after the 150 s settle.
-- `rollback_grants.sql`: pinned and kept, **never run by this package**. It is not part of rollback B.
+- `rollback_grants.sql`: pinned and kept, **never run by this package**. It is not part of rollback B. If the owner ever runs it (reverse migration only), it has the same precondition as promote: API unit stopped, both release locks held, superso_live **LOGIN with zero sessions**. It runs as superso_production_ddl through the same runner, with SQL on stdin.
 - Backup-grant proof (host facts, 25 Dec): a transient unit with the identity of `superso-local-backup.service`, which is User/Group `superso-backup` with `EnvironmentFile=/etc/superso/local-backup.env`. pg_hba has `local all all peer`, so the OS user maps to the DB role over the socket and no password is used. The proof runs `systemd-run … -p Environment=PGHOST=/var/run/postgresql -p ProtectSystem=strict -p PrivateTmp=yes /usr/bin/pg_dump --schema-only --no-password -d superso_production -f /dev/null`, and it must exit 0.
 - DDL runner database: pg_hba line 9 rejects host connections for superso_production_ddl to postgres, template0 and template1. The runner always uses `-d superso_production`, and its helper refuses any credential that does not name `superso_production_ddl@127.0.0.1:5432/superso_production`.
 
@@ -63,6 +67,7 @@ Run everything on the host inside **tmux or screen**, with a second shell in the
 3. Same-candidate Staging evidence for 76efa23 (ENG-048 P6/R2 staging) or an explicit waiver.
 4. User notice (A.4). The API is **down** from the freeze until R2 is ready: the migration, promote, P5 and the backup-grant proof, which together are expected to take a few minutes. Realtime and WebSocket connections drop. Publish the window time.
 5. The owner decision on reverse migration (see below), recorded before the window.
+6. **Rollback B validity.** Rollback B rests on source equality: R1 bf98b84 with the flag on should accept ledger 123, because the catalog, the migrations package and the Functions migrations are byte-identical. That has not been run for bf98b84. Either rehearse it on staging (bf98b84, flag true, ledger 123, `/ready` 200), or record an explicit owner waiver.
 
 ### 1. Stage [STATE-CHANGING, files only]
 Use the established operator SSH method (as for R1). Copy to `/var/lib/superso-r2-stage/` (root 0700): `api`, `migrate`, the four infra files, both scripts, and the params file. Verify all digests on the host.
@@ -94,7 +99,7 @@ bash r2_api_deploy.sh window
 1. preflight. The backup must be younger than 50 min and have passed the restore gate. A fresh `-plan` must equal the approval plan, and the approval needs at least 10 min left. Wait until the minute is outside :04–:09 and :34–:39.
 2. **Freeze:** `superso_live` NOLOGIN, unit stopped, zero sessions.
 3. `migrate -approval …` brings the ledger to 123.
-4. promote.sql as superso_production_ddl, then P5 gate #1 (`P5 PASS f9e54fdd…`), then the schema-only `pg_dump` as superso-backup.
+4. With the unit still stopped: superso_live LOGIN and zero sessions (promote fence). Then promote.sql as superso_production_ddl, then P5 gate #1 (`P5 PASS f9e54fdd…`), then the schema-only `pg_dump` as superso-backup.
 5. `r2-release.conf` (ExecStart R2) and `70-functions-control-plane.conf` (flag true) are written, and `r1-release.conf` is removed. Then: superso_live LOGIN, reset-failed, restart, `/ready` as www-data, invariants, exe sha, health, storage 401, watchdog. After a **150 s settle**, the InvocationID and NRestarts must be unchanged and the ledger must still be 123. P5 gate #2 must pass (read-only; it proves the running API changed nothing). Then the locks are released, which turns the watchdog back on.
 
 ### 6. Watch window (at least 30 min)
@@ -123,13 +128,20 @@ This moves `r2-release.conf` aside, rewrites `r1-release.conf`, keeps `70-functi
 
 - **Never** restore the old unit bytes, remove the flag drop-in, or run R1 without the flag: production would stay down at 123.
 - `rollback_grants.sql` is not part of rollback B and never runs automatically.
+- **Partial ledger (114–122).** This should not happen, because migrate applies a plan under one lock. If it does, there is no automatic path: the hold reports "neither 113 nor 123". Manual procedure, from the lock-holding session via the second shell, with the API stopped:
+  1. Check that the migrate unit is inactive, there are no superso_production_ddl sessions and advisory lock 74321051 is free.
+  2. Run a new `-plan`. The pending list must be exactly the remaining `functions_0xx`.
+  3. Get a new owner approval for that plan. The `approve` command cannot run while the locks are held, so the owner writes it with the same composer.
+  4. Run `migrate -approval` from the lock holder until the ledger is 123, then RETRY, which runs promote, P5 and start.
+
+  Escalate to infra before step 3.
 - If promote or the first P5 failed after the migration, **rollback B is not valid**. The API stays frozen with the locks held: escalate to the Master and infra, use `RETRY` once the cause is fixed, and release only on their decision. Releasing while the API is stopped lets watch v2 put the site into maintenance within 30–40 s.
 
 ## Owner decision: reverse migration
 
 The project has no down migrations. After the window there are two ways forward:
 - **(1) Roll forward:** fix R2, or stay on rollback B, and keep the ledger at 123. This is the default.
-- **(2) Reverse-migrate:** an owner-approved, separately reviewed change, for example api18's `unmigrate.sql`. It drops the 33 Functions tables and functions and the 10 ledger rows, and is only possible while no Functions row exists (even an owner read writes rate-accounting rows). It is preceded by `rollback_grants.sql` and followed by R1 with the flag off. This package does **not** implement it.
+- **(2) Reverse-migrate:** an owner-approved, separately reviewed change, for example api18's `unmigrate.sql`. It drops the 33 Functions tables and functions and the 10 ledger rows, and is only possible while no Functions row exists (even an owner read writes rate-accounting rows). It is preceded by `rollback_grants.sql` (precondition: unit stopped, locks held, superso_live LOGIN with zero sessions) and followed by R1 with the flag off. This package does **not** implement it.
 
 Restoring the pre-window backup is a third, destructive option (Master Runbook Scenario E). It loses all later writes and needs explicit owner approval.
 

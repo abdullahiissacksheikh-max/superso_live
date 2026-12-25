@@ -299,6 +299,88 @@ class BuildPins(unittest.TestCase):
             shutil.rmtree(t)
 
 
+class ReviewFixes(unittest.TestCase):
+    def test_b1_unfreeze_before_promote(self):
+        api = API.read_text()
+        p = api[api.index("promote_and_gate(){"):api.index("start_r2(){")]
+        self.assertLess(p.index("API unit still stopped"), p.index("unfreeze"))
+        self.assertLess(p.index("unfreeze"), p.index("superso_live can log in (promote fence)"))
+        self.assertLess(p.index("superso_live can log in (promote fence)"), p.index("superso_live not connected"))
+        self.assertLess(p.index("superso_live not connected"), p.index('ddl_sql "$P_PROMOTE_SQL"'))
+        # the RETRY paths reach promote only through promote_and_gate (which unfreezes first)
+        r = api[api.index("promote_gate_then_start(){"):]
+        self.assertTrue(r.split("\n")[1].strip() == "promote_and_gate")
+        self.assertEqual(api.count('ddl_sql "$P_PROMOTE_SQL"'), 1)
+        self.assertIn('GRANTS COMMITTED', p)
+
+    def test_s1_s2_s3(self):
+        api = API.read_text()
+        pre = api[api.index("do_preflight(){"):api.index("do_backup(){")]
+        self.assertIn("backup_identity_check", pre)
+        chk = api[api.index("backup_identity_check(){"):]
+        chk = chk[:chk.index("\n}\n")]
+        for n in ("User=superso-backup", "EnvironmentFile=$LOCAL_BACKUP_ENV", "PGHOST=/var/run/postgresql", "select 1"):
+            self.assertIn(n, chk)
+        for f in ("do_preflight(){", "start_r2(){", "rollback_b(){"):
+            body = api[api.index(f):]
+            body = body[:body.index("\n}\n")]
+            self.assertIn("functions_flags_not_in_env_files", body, f)
+        self.assertIn('systemd-run --unit="$MIGRATE_UNIT"', api)
+        for f in ("restore_by_ledger(){", "recover_frozen(){"):
+            body = api[api.index(f):]
+            self.assertIn("migration_quiet", body[:body.index("\n}\n")], f)
+        q = api[api.index("migration_quiet(){"):]
+        q = q[:q.index("\n}\n")]
+        self.assertIn("objid=74321051", q)
+        self.assertIn("superso_production_ddl", q)
+
+    def test_s5_n1_n3_n4_n7(self):
+        api = API.read_text()
+        w = api[api.index("do_window(){"):api.index("do_verify(){")]
+        self.assertIn('head -n1 "$d/restore-gate.pass"', w)
+        self.assertLess(w.index("wait_window"), w.index("approval still valid"))
+        self.assertLess(w.index("approval still valid"), w.index("freeze"))
+        self.assertIn("\"0 600\"", api[api.index("params(){"):])
+        a = api[api.index("do_approve(){"):api.index("# ---------------------------------------------------------------- failure guard")]
+        self.assertIn("root_dir_ok", a)
+        self.assertNotRegex(a, r"install -d -m 0700 -o root -g root /etc/superso/production /etc")
+        h = api[api.index("hold_locks_for_operator(){"):api.index("# ---------------------------------------------------------------- window steps")]
+        self.assertIn("rolcanlogin", h)
+        self.assertIn("ALTER ROLE superso_live LOGIN", h)
+
+    def test_current_infra_pins(self):
+        api = API.read_text()
+        for pin in ("86ba303d587b6239db71c42fa414089b183c9a56f5266767dc3366560222f1f9",
+                    "3673ce27f0d4756939f8a7cc5ed3fa5ed9bdb54a53498cc560373b0a9f124c66",
+                    "f9e54fddd4337c9978ec908ea1503b74036337a970a52e2228f387b5a77d2bde",
+                    "b765cd21da9f9b8173bb9a2ada314ab16d610a3c93500368d01e1d73fbda45b0"):
+            self.assertIn(pin, api)
+        self.assertNotIn("9a9e1a86", api)
+        t = Path(tempfile.mkdtemp())
+        try:
+            f = t / "p"
+            f.write_text((HERE / "params.example").read_text().replace("3673ce27f0d4756939f8a7cc5ed3fa5ed9bdb54a53498cc560373b0a9f124c66", "9" * 64))
+            self.assertNotEqual(fn(API, 'load_params "$1" && params_pins_ok', str(f)).returncode, 0)
+        finally:
+            shutil.rmtree(t)
+
+    def test_gate_nits(self):
+        gate = GATE.read_text()
+        self.assertIn("'la=' || current_setting('listen_addresses')", gate)
+        self.assertIn('= "la="', gate)
+        d = Path(tempfile.mkdtemp())
+        try:
+            g = d / "g.sql"
+            g.write_text("CREATE ROLE a;\n")
+            self.assertEqual(fn(GATE, "no_tablespaces", str(g)).returncode, 0)
+            g.write_text("CREATE ROLE a;\nCREATE TABLESPACE fast OWNER postgres LOCATION '/x';\n")
+            self.assertNotEqual(fn(GATE, "no_tablespaces", str(g)).returncode, 0)
+        finally:
+            shutil.rmtree(d)
+        pas = gate[gate.index("    0) sha_file"):]
+        self.assertTrue(pas.startswith('    0) sha_file "$d/superso_production.dump" > "$d/restore-gate.pass"'))
+
+
 class Consistency(unittest.TestCase):
     def test_pins_and_rules(self):
         api, gate = API.read_text(), GATE.read_text()
