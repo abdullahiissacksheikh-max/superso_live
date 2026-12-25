@@ -133,7 +133,7 @@ main_exe_sha(){
 nft_live_hash(){ nft -s list table "$NFT_FAMILY" "$NFT_NAME" | sha256sum | cut -c1-64; }
 nft_live_has_rule(){ grep -qE "$NFT_RULE_RE" <<<"$(nft list chain "$NFT_FAMILY" "$NFT_NAME" local_out)"; }
 migrations(){ sql 'select count(*) from public.schema_migrations'; }
-wait_ready(){ local _; for _ in $(seq 1 60); do [ "$(http_local ready)" = 200 ] && return 0; sleep 0.5; done; return 1; }
+wait_ready(){ local _; for _ in $(seq 1 60); do [ "$(http_local ready)" = 200 ] && return 0; sleep 0.5 8>&- 9>&-; done; return 1; }
 # crl_ok_for SECONDS: the NEW CA's CRL verifies, is the tail of the live CRL file, stays valid
 # for SECONDS more, and the live bundle + CRL set verify the current owner leaf.
 crl_ok_for(){
@@ -158,7 +158,7 @@ take_locks(){
   log "holding both release locks (watchdog and CRL refresh will skip)"
 }
 wait_window(){
-  for _ in $(seq 1 40); do minute_blocked "$(date -u +%M)" || return 0; log "waiting: CRL timer window"; sleep 15; done
+  for _ in $(seq 1 40); do minute_blocked "$(date -u +%M)" || return 0; log "waiting: CRL timer window"; sleep 15 8>&- 9>&-; done
   die "still inside the CRL timer window"
 }
 record(){ install -d -m 0700 "$STATE"; printf '%s=%s\n' "$1" "$2" >> "$STATE/record-$TS.env"; }
@@ -258,36 +258,76 @@ install_release(){
   need "installed binary mode/owner" test "$(stat -c '%a %u' "$NEW_PATH")" = "555 0"
 }
 
-SWAPPED=0
+# ---------------------------------------------------------------- failure guard
+# A state-changing command arms the guard with its restore function. On a failed exit the
+# guard (optionally) runs the restore once; if that does not verify, the release locks stay
+# held and the operator can RETRY the restore inside this lock-holding process.
+GUARD_FN=; GUARD_AUTO=0; GUARD_WHAT=
+arm(){ GUARD_FN=$1; GUARD_AUTO=$2; GUARD_WHAT=$3; }
+disarm(){ GUARD_FN=; }
+# run_restore FN: errexit applies inside the subshell; the caller must have set +e
+# (errexit stays off afterwards: this only runs from the EXIT guard).
+run_restore(){
+  local r=0
+  set +e; ( set -e; "$1" ); r=$?
+  return "$r"
+}
 on_exit(){
-  local rc=$?
+  local rc=$? r=1
   trap - EXIT
-  if [ "$rc" != 0 ] && [ "$SWAPPED" = 1 ]; then
-    log "apply failed (rc $rc): automatic rollback to 3b1b400"
-    local rrc=0
-    set +e; ( set -e; rollback_to_old ); rrc=$?
-    if [ "$rrc" = 0 ]; then log "ROLLED BACK to 3b1b400; production unchanged apart from the kept R1 directory"
-    else log "ROLLBACK DID NOT VERIFY: manual intervention (R1-RUNBOOK.md, Rollback)."; hold_locks_for_operator; fi
+  if [ "$rc" != 0 ] && [ -n "$GUARD_FN" ]; then
+    log "$GUARD_WHAT failed (rc $rc)"
+    if [ "$GUARD_AUTO" = 1 ]; then
+      log "automatic restore: $GUARD_FN"
+      set +e; run_restore "$GUARD_FN"; r=$?
+    fi
+    if [ "$r" = 0 ]; then log "RESTORED and verified ($GUARD_FN)"
+    else log "RESTORE DID NOT VERIFY ($GUARD_FN)."; hold_locks_for_operator "$GUARD_FN"; fi
   fi
   exit "$rc"
 }
 
-# hold_locks_for_operator: after an unverified restore, keep both release locks. Releasing them
-# lets watch v2 run its full rollback within about 30-40 s (maintenance site, service disabled,
-# superso_live NOLOGIN).
+crl_deadline(){
+  local dir
+  dir=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["new_ca_dir"])' "$TRUST" 2>/dev/null) || { echo unknown; return 0; }
+  openssl crl -in "$dir/owner-ca.crl" -noout -nextupdate 2>/dev/null | cut -d= -f2- || echo unknown
+}
+
+# hold_locks_for_operator FN: after an unverified restore, keep both release locks. Releasing
+# them lets watch v2 run its full rollback within about 30-40 s (maintenance site, service
+# disabled, superso_live NOLOGIN).
 hold_locks_for_operator(){
-  log "RELEASE LOCKS ARE STILL HELD. While held, the watchdog cannot run its full rollback."
-  log "Repair from a second shell (R1-RUNBOOK.md, Rollback). When this process exits, the locks are"
-  log "released and watch v2 may, within 30-40 s, switch to maintenance, disable the service and set NOLOGIN."
+  local fn=$1 answer r
+  log "RELEASE LOCKS STILL HELD by PID $$. While held, the watchdog cannot run its full rollback."
+  log "This script's commands (apply, rollback, check12-on, check12-off) CANNOT run from another shell now:"
+  log "they wait 30 s for the locks and fail. From another shell only 'verify' and the manual steps work:"
+  log "  mv the drop-in(s) to $STATE/, systemctl daemon-reload, systemctl restart $UNIT."
+  log "Type RETRY to rerun '$fn' here, inside the lock holder, and re-verify. Type RELEASE (or 'kill $$') to release."
+  log "Do not hold past the new-CA CRL nextUpdate ($(crl_deadline)): the CRL refresh cannot run while the"
+  log "locks are held, and once the CRL expires the watchdog check fails as soon as the locks are released."
+  log "After release, watch v2 may within 30-40 s switch to maintenance, disable the service and set NOLOGIN."
   if [ -t 0 ]; then
-    local answer=
-    until [ "$answer" = RELEASE ]; do read -r -p "Type RELEASE to release the locks: " answer || sleep 60; done
+    while :; do
+      answer=; r=0
+      read -r -t 60 -p "RETRY or RELEASE: " answer || r=$?
+      if [ "$r" = 1 ]; then sleep 60 8>&- 9>&-; continue; fi   # EOF on the terminal: keep holding
+      case $answer in
+        RETRY)
+          set +e; run_restore "$fn"; r=$?
+          if [ "$r" = 0 ]; then log "verified after RETRY; releasing the locks"; return 0; fi
+          log "still not verified; locks held (PID $$)";;
+        RELEASE) log "releasing the locks on operator request"; return 0;;
+        "") ;;
+        *) log "type RETRY or RELEASE";;
+      esac
+    done
   else
-    log "no terminal: holding the locks for 1 h"; sleep 3600
+    log "no terminal: holding the locks for 1 h ('kill $$' releases)"; sleep 3600 8>&- 9>&-
   fi
 }
 
 rollback_to_old(){
+  rm -f "$STATE/invocation"   # the saved R1 InvocationID no longer applies
   if [ -e "$RELEASE_DROPIN" ]; then mv -f "$RELEASE_DROPIN" "$STATE/r1-release.conf.removed-$TS"; fi
   if [ -e "$CHECK12_DROPIN" ]; then mv -f "$CHECK12_DROPIN" "$STATE/zz-r1-check12.conf.removed-$TS"; fi
   systemctl daemon-reload
@@ -307,7 +347,7 @@ do_apply(){
   do_backup
   install_release
   wait_window
-  SWAPPED=1
+  arm rollback_to_old 1 apply
   local tmp=$DROPIN_DIR/.r1-release.conf.$TS
   release_dropin_body "$NEW_REV" > "$tmp"
   chmod 0644 "$tmp"; mv -f "$tmp" "$RELEASE_DROPIN"
@@ -325,7 +365,7 @@ do_apply(){
   need "full.nft byte-identical" test "$(sha_file "$NFT_FILE")" = "$BASE_NFT_FILE"
   need "live nft table identical (stateless)" test "$(nft_live_hash)" = "$BASE_NFT_LIVE"
   check_serving "$NEW_SHA" 401
-  log "settling 30 s"; sleep 30
+  log "settling 30 s"; sleep 30 8>&- 9>&-
   need "InvocationID changed exactly once (no restart since)" test "$(invocation)" = "$inv1"
   need "NRestarts unchanged since the restart ($nr1)" test "$(nrestarts)" = "$nr1"
   record nrestarts_after "$(nrestarts)"
@@ -334,7 +374,7 @@ do_apply(){
   record r1_invocation "$inv1"
   record r1_exe_sha "$NEW_SHA"
   record result applied
-  SWAPPED=0
+  disarm
   log "R1 API live: $NEW_PATH. Start the watch window (R1-RUNBOOK.md)."
 }
 
@@ -358,50 +398,15 @@ do_rollback(){
   require_root
   take_locks
   need "3b1b400 binary on disk sha 381ed21d" sha_ok "$OLD_PATH" "$OLD_SHA"
+  arm rollback_to_old 0 rollback
   rollback_to_old
+  disarm
   record result rolled-back
   log "rolled back to 3b1b400 (R1 directory kept at $OWNER_ROOT/$NEW_REV)"
 }
 
-C12_ACTIVE=0
-on_exit_c12(){
-  local rc=$?
-  trap - EXIT
-  if [ "$rc" != 0 ] && [ "$C12_ACTIVE" = 1 ]; then
-    log "check12-off failed: restoring storage"
-    local rrc=0
-    set +e
-    ( set -e; rm -f "$CHECK12_DROPIN"; systemctl daemon-reload; systemctl reset-failed "$UNIT" || true
-      systemctl restart "$UNIT"; wait_ready; check_invariants; check_serving "$NEW_SHA" 401
-      invocation > "$STATE/invocation" ); rrc=$?
-    if [ "$rrc" = 0 ]; then log "storage restored"
-    else log "RESTORE DID NOT VERIFY: run 'r1_api_swap.sh check12-on' or rollback from a second shell"; hold_locks_for_operator; fi
-  fi
-  exit "$rc"
-}
-do_check12_off(){
-  require_root
-  take_locks
-  do_verify
-  wait_window
-  C12_ACTIVE=1
-  printf '# live check 12 (O-S3): temporary. Remove with r1_api_swap.sh check12-on\n[Service]\nEnvironment=SUPERSO_STORAGE_ENABLED=false\n' > "$CHECK12_DROPIN"
-  chmod 0644 "$CHECK12_DROPIN"
-  systemctl daemon-reload
-  need "unit environment now SUPERSO_STORAGE_ENABLED=false" grep -q 'SUPERSO_STORAGE_ENABLED=false' <<<"$(unit_env)"
-  systemctl restart "$UNIT"
-  need "ready with storage disabled" wait_ready
-  check_invariants
-  check_serving "$NEW_SHA" 404
-  C12_ACTIVE=0
-  record check12 "storage-disabled at $(date -u +%FT%TZ)"
-  log "check 12 part 1 passed: storage routes absent. Do the owner delete-fence step, then run check12-on."
-}
-do_check12_on(){
-  require_root
-  take_locks
-  need "check-12 override present" test -f "$CHECK12_DROPIN"
-  wait_window
+# restore_c12: storage enabled on R1 (removes the check-12 override).
+restore_c12(){
   rm -f "$CHECK12_DROPIN"
   systemctl daemon-reload
   need "drop-ins are storage.conf + r1-release.conf" dropins_are "$STORAGE_DROPIN" "$RELEASE_DROPIN"
@@ -410,7 +415,34 @@ do_check12_on(){
   need "ready with storage enabled" wait_ready
   check_invariants
   check_serving "$NEW_SHA" 401
-  printf '%s\n' "$(invocation)" > "$STATE/invocation"
+  invocation > "$STATE/invocation"
+}
+do_check12_off(){
+  require_root
+  take_locks
+  do_verify
+  wait_window
+  arm restore_c12 1 check12-off
+  printf '# live check 12 (O-S3): temporary. Remove with r1_api_swap.sh check12-on\n[Service]\nEnvironment=SUPERSO_STORAGE_ENABLED=false\n' > "$CHECK12_DROPIN"
+  chmod 0644 "$CHECK12_DROPIN"
+  systemctl daemon-reload
+  need "unit environment now SUPERSO_STORAGE_ENABLED=false" grep -q 'SUPERSO_STORAGE_ENABLED=false' <<<"$(unit_env)"
+  systemctl restart "$UNIT"
+  need "ready with storage disabled" wait_ready
+  check_invariants
+  check_serving "$NEW_SHA" 404
+  disarm
+  record check12 "storage-disabled at $(date -u +%FT%TZ)"
+  log "check 12 part 1 passed: storage routes absent. Do the owner delete-fence step, then run check12-on."
+}
+do_check12_on(){
+  require_root
+  take_locks
+  need "check-12 override present" test -f "$CHECK12_DROPIN"
+  wait_window
+  arm restore_c12 0 check12-on
+  restore_c12
+  disarm
   record check12 "storage re-enabled at $(date -u +%FT%TZ)"
   log "check 12 part 2 passed: storage enabled again"
 }
@@ -488,7 +520,7 @@ rollback (root, holds locks): $OLD_PATH sha $OLD_SHA present; move $RELEASE_DROP
   The R1 release directory stays.
 EOF
   ;;
-  check12-off) echo "check12-off (root, locks): verify R1; write $CHECK12_DROPIN (SUPERSO_STORAGE_ENABLED=false); daemon-reload; restart; /v1/storage/buckets must be 404; health; watchdog. Auto-restore on failure.";;
+  check12-off) echo "check12-off (root, locks): verify R1; write $CHECK12_DROPIN (SUPERSO_STORAGE_ENABLED=false); daemon-reload; restart; /v1/storage/buckets must be 404; health; watchdog. Auto-restore on failure; if the restore does not verify, locks stay held with a RETRY/RELEASE prompt.";;
   check12-on) echo "check12-on (root, locks): remove $CHECK12_DROPIN; daemon-reload; restart; storage 401; full checks; save new InvocationID.";;
   secret-fp) echo "secret-fp record|compare <uuid>: one SELECT on storage_provider_configs (s3); sha256(secret|endpoint|key id) kept in $STATE (0600); prints only present=true/false and SAME/DIFFERENT.";;
   *) return 2;;
@@ -511,9 +543,9 @@ main(){
     backup) require_root; take_locks; do_backup;;
     apply) trap on_exit EXIT; do_apply;;
     verify) do_verify;;
-    rollback) do_rollback;;
-    check12-off) trap on_exit_c12 EXIT; do_check12_off;;
-    check12-on) do_check12_on;;
+    rollback) trap on_exit EXIT; do_rollback;;
+    check12-off) trap on_exit EXIT; do_check12_off;;
+    check12-on) trap on_exit EXIT; do_check12_on;;
     secret-fp) shift; do_secret_fp "$@";;
   esac
 }

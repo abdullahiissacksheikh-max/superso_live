@@ -86,7 +86,7 @@ take_locks(){
   done
 }
 wait_window(){
-  for _ in $(seq 1 40); do minute_blocked "$(date -u +%M)" || return 0; log "waiting: CRL timer window"; sleep 15; done
+  for _ in $(seq 1 40); do minute_blocked "$(date -u +%M)" || return 0; log "waiting: CRL timer window"; sleep 15 8>&- 9>&-; done
   die "still inside the CRL timer window"
 }
 sha_ok(){ [[ $2 =~ ^[0-9a-f]{64}$ ]] && [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sha_file "$1")" = "$2" ]; }
@@ -106,12 +106,12 @@ switch_site(){  # FROM TO
   install -m 0644 "$work/site.next" "$SITE"
   if ! nginx -t 2>/dev/null; then install -m 0644 "$work/site.prior" "$SITE"; die "nginx -t failed; site restored"; fi
   if ! systemctl reload nginx; then
-    install -m 0644 "$work/site.prior" "$SITE"; nginx -t 2>/dev/null && systemctl reload nginx
+    install -m 0644 "$work/site.prior" "$SITE"; { nginx -t 2>/dev/null && systemctl reload nginx; } || log "WARNING: reload after restore failed"
     die "nginx reload failed; site restored to $1"
   fi
-  sleep 2
+  sleep 2 8>&- 9>&-
   if ! watch_check; then
-    install -m 0644 "$work/site.prior" "$SITE"; nginx -t 2>/dev/null && systemctl reload nginx
+    install -m 0644 "$work/site.prior" "$SITE"; { nginx -t 2>/dev/null && systemctl reload nginx; } || log "WARNING: reload after restore failed"
     die "watchdog check failed; site restored to $1"
   fi
   log "site now serves $2 (prior copy: $work/site.prior)"

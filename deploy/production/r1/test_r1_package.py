@@ -30,7 +30,7 @@ BASH = shutil.which("bash")
 def run(*args, env=None):
     e = dict(os.environ)
     e.update(env or {})
-    return subprocess.run(args, capture_output=True, text=True, env=e, timeout=180)
+    return subprocess.run(args, capture_output=True, text=True, env=e, timeout=60, stdin=subprocess.DEVNULL)
 
 
 def fn(script, call, *args):
@@ -114,7 +114,7 @@ class ApiHelpers(unittest.TestCase):
     def test_parse_execstart(self):
         line = ("{ path=/opt/superso/owner/%s/api ; argv[]=/opt/superso/owner/%s/api ; ignore_errors=no ; "
                 "start_time=[n/a] ; stop_time=[n/a] ; pid=0 ; code=(null) ; status=0/0 }") % (OLD_REV, OLD_REV)
-        out = run(BASH, "-c", 'R1_SOURCE_ONLY=1; source "$0"; parse_execstart', str(API), env={}).stdout
+        out = run(BASH, "-c", 'R1_SOURCE_ONLY=1; source "$0"; parse_execstart', str(API)).stdout  # empty stdin
         self.assertEqual(out, "")
         r = subprocess.run([BASH, "-c", 'R1_SOURCE_ONLY=1; source "$0"; parse_execstart', str(API)],
                            input=line + "\n", capture_output=True, text=True)
@@ -217,6 +217,42 @@ class UiHelpers(unittest.TestCase):
         self.assertNotEqual(fn(UI, "swap_root", str(f), old, new, str(out)), 0)
 
 
+class Guard(unittest.TestCase):
+    """on_exit: restore once when armed; hold the locks only if the restore does not verify."""
+    def guard(self, restore_rc, auto="1", armed=True, rc=3):
+        code = ('R1_SOURCE_ONLY=1; source "$0"; '
+                'hold_locks_for_operator(){ echo "HOLD $1"; }; '
+                'fake(){ echo RESTORE-RAN; return %d; }; ' % restore_rc +
+                ('arm fake %s apply; ' % auto if armed else '') +
+                'trap on_exit EXIT; exit %d' % rc)
+        return run(BASH, "-c", code, str(API))
+
+    def test_restore_ok(self):
+        r = self.guard(0)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("RESTORE-RAN", r.stdout)
+        self.assertIn("RESTORED and verified", r.stdout)
+        self.assertNotIn("HOLD", r.stdout)
+
+    def test_restore_fails_then_hold(self):
+        r = self.guard(1)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("HOLD fake", r.stdout)
+
+    def test_no_auto_goes_to_hold(self):
+        r = self.guard(0, auto="0")
+        self.assertNotIn("RESTORE-RAN", r.stdout)
+        self.assertIn("HOLD fake", r.stdout)
+
+    def test_disarmed_or_success_does_nothing(self):
+        r = self.guard(1, armed=False)
+        self.assertNotIn("RESTORE-RAN", r.stdout)
+        self.assertNotIn("HOLD", r.stdout)
+        r = self.guard(1, rc=0)
+        self.assertEqual(r.returncode, 0)
+        self.assertNotIn("RESTORE-RAN", r.stdout)
+
+
 class Consistency(unittest.TestCase):
     def test_pins_agree(self):
         api, ui = API.read_text(), UI.read_text()
@@ -250,14 +286,26 @@ class Consistency(unittest.TestCase):
         self.assertIn("dbsize * 3 + 2147483648", api)
         self.assertIn("pg_dumpall --globals-only", api)
         self.assertNotIn("--no-owner", api)
-        c12 = api[api.index("on_exit_c12(){"):api.index("do_check12_off(){")]
-        self.assertIn("reset-failed", c12)
-        self.assertIn("check_invariants", c12)
-        self.assertIn('"$STATE/invocation"', c12)
-        on = api[api.index("do_check12_on(){"):]
-        self.assertLess(on.index("reset-failed"), on.index('systemctl restart "$UNIT"'))
+        c12 = api[api.index("restore_c12(){"):api.index("do_check12_off(){")]
+        self.assertLess(c12.index("reset-failed"), c12.index('systemctl restart "$UNIT"'))
+        self.assertLess(c12.index('systemctl restart "$UNIT"'), c12.index("check_invariants"))
+        self.assertLess(c12.index("check_invariants"), c12.index('"$STATE/invocation"'))
+        on = api[api.index("do_check12_on(){"):api.index("do_secret_fp(){")]
+        self.assertIn("arm restore_c12 0 check12-on", on)
+        self.assertIn("arm rollback_to_old 0 rollback", api)
+        self.assertIn("arm rollback_to_old 1 apply", api)
+        self.assertIn("arm restore_c12 1 check12-off", api)
+        for c in ("apply", "rollback", "check12-off", "check12-on"):
+            self.assertRegex(api, r"\n    %s\) trap on_exit EXIT; " % c)
+        self.assertIn('rm -f "$STATE/invocation"', api[api.index("rollback_to_old(){"):])
         self.assertIn("NRestarts", api)
-        self.assertIn("hold_locks_for_operator", api[api.index("on_exit(){"):api.index("rollback_to_old(){")])
+        hold = api[api.index("hold_locks_for_operator(){"):api.index("rollback_to_old(){")]
+        for needle in ("RETRY)", "RELEASE)", "kill $$", "crl_deadline", "CANNOT run from another shell"):
+            self.assertIn(needle, hold)
+        # sleeps never keep the lock descriptors
+        for t in (api, ui):
+            for m in re.finditer(r"\bsleep [0-9.]+[^\n;]*", t):
+                self.assertIn("8>&- 9>&-", m.group(0), m.group(0))
         sw = ui[ui.index("switch_site(){"):]
         self.assertIn("if ! systemctl reload nginx", sw[:sw.index("\n}\n")])
 
