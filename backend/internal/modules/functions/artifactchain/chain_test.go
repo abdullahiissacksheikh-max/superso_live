@@ -345,3 +345,33 @@ func testGID() uint32 {
 	}
 	return 4242
 }
+
+// Live defect (4d949dd): Complete's second review runs a fresh chain once the
+// first receipt (60 s lifetime) expired; publishing its verified envelope for
+// the same binding must replace the expired receipt, not fail with EEXIST.
+func TestPublishReplacesExpiredReceipt(t *testing.T) {
+	base := t.TempDir()
+	for _, d := range []string{"records", "proofs"} {
+		os.Mkdir(filepath.Join(base, d), 0o700)
+	}
+	records, _ := os.OpenRoot(filepath.Join(base, "records"))
+	proofs, _ := os.OpenRoot(filepath.Join(base, "proofs"))
+	defer records.Close()
+	defer proofs.Close()
+	name := "artifact-review-" + strings.Repeat("a", 64) + ".json"
+	if err := Publish(records, proofs, name, []byte(`{"expired":true}`), testGID()); err != nil {
+		t.Fatal(err)
+	}
+	fresh := []byte(`{"fresh":true}`)
+	if err := Publish(records, proofs, name, fresh, testGID()); err != nil {
+		t.Fatal("fresh receipt for the same binding refused:", err)
+	}
+	for _, d := range []string{"records", "proofs"} {
+		if b, err := os.ReadFile(filepath.Join(base, d, name)); err != nil || !bytes.Equal(b, fresh) {
+			t.Fatal("stale receipt kept in", d)
+		}
+		if ents, _ := os.ReadDir(filepath.Join(base, d)); len(ents) != 1 {
+			t.Fatal("temporary file left in", d)
+		}
+	}
+}

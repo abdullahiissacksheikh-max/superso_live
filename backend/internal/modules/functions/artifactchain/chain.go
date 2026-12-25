@@ -316,7 +316,7 @@ func Publish(records, proofs *os.Root, name string, envelope []byte, recordsGID 
 	return nil
 }
 
-// install writes b as name (temp + fsync + link). gid >= 0 sets and checks
+// install writes b as name (temp + fsync + rename). gid >= 0 sets and checks
 // the file's group before it becomes visible under its final name.
 func install(root *os.Root, name string, b []byte, mode os.FileMode, gid int) error {
 	nonce := make([]byte, 8)
@@ -342,7 +342,7 @@ func install(root *os.Root, name string, b []byte, mode os.FileMode, gid int) er
 	if we != nil || he != nil || ge != nil || se != nil || ce != nil {
 		return errors.New("write")
 	}
-	if e := root.Link(tmp, name); e != nil {
+	if e := root.Rename(tmp, name); e != nil {
 		return e
 	}
 	if dir, e := root.Open("."); e == nil {

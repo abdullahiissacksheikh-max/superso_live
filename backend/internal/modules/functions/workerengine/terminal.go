@@ -193,7 +193,7 @@ func (s *Store) Complete(ctx context.Context, p Peer, jobID uuid.UUID, f Finish)
 	if s == nil || s.DB == nil {
 		return out, ErrUnavailable
 	}
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {

@@ -174,7 +174,7 @@ func (s *Store) Heartbeat(ctx context.Context, p Peer, job uuid.UUID, req Heartb
 	if s == nil || s.DB == nil {
 		return orchestration.LeaseStatus{}, ErrUnavailable
 	}
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 11*time.Second)
 	defer cancel()
 	if req.Phase != "leased" && req.Phase != "running" {
 		return orchestration.LeaseStatus{}, ErrInvalid
@@ -193,7 +193,7 @@ func (s *Store) WithAuthority(ctx context.Context, p Peer, job uuid.UUID, proof 
 	if s == nil || s.DB == nil {
 		return ErrUnavailable
 	}
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 11*time.Second)
 	defer cancel()
 	resolved, err := s.resolve(ctx, p, job, proof)
 	if err != nil {

@@ -41,14 +41,14 @@ func (s Store) Consume(ctx context.Context, id Identity, claim bool) error {
 	if id.WorkerID == uuid.Nil || e != nil || len(cert) != 32 || hex.EncodeToString(cert) != id.CertificateFingerprint || (id.Pool != "build" && id.Pool != "execution" && id.Pool != "readiness") {
 		return ErrUnauthorized
 	}
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {
 		return ErrUnavailable
 	}
 	defer tx.Rollback()
-	if _, e = tx.ExecContext(ctx, `SET LOCAL lock_timeout='1s'`); e != nil {
+	if _, e = tx.ExecContext(ctx, `SET LOCAL lock_timeout='11s'`); e != nil {
 		return ErrUnavailable
 	}
 	var stored []byte

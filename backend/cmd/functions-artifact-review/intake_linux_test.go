@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"superso.io/core/internal/modules/functions/artifactchain"
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 	"testing"
 	"time"
@@ -81,5 +82,72 @@ func TestIntake(t *testing.T) {
 	}
 	if _, e = os.Stat(job); !os.IsNotExist(e) {
 		t.Fatal("retained request")
+	}
+}
+
+// Live defect (4d949dd): Complete re-reviews after the first receipt (60 s
+// lifetime) expired. The intake must wait past the expired receipt and accept
+// the fresh chain's verified envelope, which the supervisor must be able to
+// publish under the same binding name (previously EEXIST: no acknowledgement).
+func TestIntakeReReviewAfterReceiptExpiry(t *testing.T) {
+	gid := uint32(os.Getgid())
+	if gid == 0 {
+		t.Skip("Publish refuses group 0 on purpose")
+	}
+	c, r, input, result := testRoles(t)
+	pub, secret, _ := ed25519.GenerateKey(nil)
+	p := intakeConfig{Public: c, CoreUID: uint32(os.Geteuid()), Observer: pub}
+	raw, _ := json.Marshal(result)
+	envelope := func(issued, expires int64) []byte {
+		s := sp.Statement{Deployment: c.Deployment.String(), Purpose: "artifact-review", Binding: digest(r.Identity), Issued: issued, Expires: expires, Result: raw}
+		signed, _ := json.Marshal(s)
+		data, _ := json.Marshal(sp.Envelope{Statement: s, Signature: ed25519.Sign(secret, append([]byte(sp.Domain), signed...))})
+		return data
+	}
+	dir, recordsDir := t.TempDir(), t.TempDir()
+	records, _ := os.OpenRoot(recordsDir)
+	proofs, _ := os.OpenRoot(dir)
+	defer records.Close()
+	defer proofs.Close()
+	name := "artifact-review-" + digest(r.Identity) + ".json"
+	now := time.Now().Unix()
+	if e := artifactchain.Publish(records, proofs, name, envelope(now-70, now-10), gid); e != nil {
+		t.Fatal(e)
+	}
+	h, _ := json.Marshal(r)
+	b := binary.BigEndian.AppendUint32(nil, uint32(len(h)))
+	b = append(append(b, h...), input...)
+	l, e := net.ListenUnix("unix", &net.UnixAddr{Name: filepath.Join(dir, "private"), Net: "unix"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer l.Close()
+	d, e := net.DialUnix("unix", nil, l.Addr().(*net.UnixAddr))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer d.Close()
+	d.SetDeadline(time.Now().Add(5 * time.Second))
+	server, e := l.AcceptUnix()
+	if e != nil {
+		t.Fatal(e)
+	}
+	go handle(server, p, dir, dir)
+	if _, e := d.Write(b); e != nil {
+		t.Fatal(e)
+	}
+	d.CloseWrite()
+	job := filepath.Join(dir, "pending-"+digest(r))
+	for i := 0; i < 100; i++ {
+		if _, e := os.Stat(filepath.Join(job, "request.json")); e == nil {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if e := artifactchain.Publish(records, proofs, name, envelope(now, now+10), gid); e != nil {
+		t.Fatal("fresh re-review receipt not published:", e)
+	}
+	if out, e := io.ReadAll(d); e != nil || string(out) != digest(r)+"\n" {
+		t.Fatal("re-review not acknowledged")
 	}
 }
