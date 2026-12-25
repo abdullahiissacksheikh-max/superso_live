@@ -26,7 +26,9 @@ import (
 	w "superso.io/core/internal/modules/functions/workerengine"
 )
 
-const credentials = "/run/credentials/superso-artifact-scan.service/"
+// defaultCredentials is the staging unit's directory, used unchanged when
+// systemd does not set CREDENTIALS_DIRECTORY.
+const defaultCredentials = "/run/credentials/superso-artifact-scan.service"
 const workloadDomain = "superso.functions.artifact-scan-workload/1"
 const scanDomain = "superso.functions.artifact-scan/1"
 
@@ -186,8 +188,36 @@ func produce(c config, s bp.Signed, in io.Reader, seed []byte, scan scanFunc) (b
 	}
 	return bp.Signed{KeyID: c.ScannerID, Payload: body, Signature: ed25519.Sign(key, append([]byte(scanDomain+"\x00"), body...))}, nil
 }
-func read(name string, limit int64) []byte {
-	path := credentials + name
+
+// credentialDir selects the credentials directory. A systemd-provided
+// CREDENTIALS_DIRECTORY must be exactly
+// /run/credentials/superso-artifact-scan[-<stage>].service; it returns the
+// unit stage suffix ("" for the unscoped staging-default unit).
+func credentialDir(env string) (dir, unitStage string, ok bool) {
+	if env == "" {
+		return defaultCredentials, "", true
+	}
+	unitStage, ok = scanUnit(env)
+	if !ok {
+		return "", "", false
+	}
+	if target, e := filepath.EvalSymlinks(env); e != nil || target != env {
+		return "", "", false
+	}
+	return env, unitStage, true
+}
+
+// stageBound binds the unit to the signed config Stage. The unscoped
+// (previous) unit name and default path serve only staging.
+func stageBound(unitStage, stage string) bool {
+	return unitStage == stage || (unitStage == "" && stage == "staging")
+}
+func scanUnit(dir string) (unitStage string, ok bool) {
+	role, unitStage, ok := credfile.Unit(dir)
+	return unitStage, ok && role == "scan"
+}
+func read(dir, name string, limit int64) []byte {
+	path := dir + "/" + name
 	f, e := os.Open(path)
 	if e != nil {
 		return nil
@@ -208,12 +238,16 @@ func run() error {
 	if os.Geteuid() == 0 || len(os.Args) != 1 {
 		return denied
 	}
-	var c config
-	var s bp.Signed
-	if !exact(read("config.json", 1<<20), &c) || !exact(read("workload.json", 1<<20), &s) {
+	dir, unitStage, ok := credentialDir(os.Getenv("CREDENTIALS_DIRECTORY"))
+	if !ok {
 		return denied
 	}
-	seed := read("scanner.seed", 32)
+	var c config
+	var s bp.Signed
+	if !exact(read(dir, "config.json", 1<<20), &c) || !exact(read(dir, "workload.json", 1<<20), &s) || !stageBound(unitStage, c.Stage) {
+		return denied
+	}
+	seed := read(dir, "scanner.seed", 32)
 	defer clear(seed)
 	out, e := produce(c, s, os.Stdin, seed, clamScan)
 	if e != nil {

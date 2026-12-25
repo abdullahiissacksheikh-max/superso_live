@@ -25,8 +25,6 @@ import (
 	w "superso.io/core/internal/modules/functions/workerengine"
 )
 
-const verifierUnit = "/run/credentials/superso-artifact-verify.service"
-const manifestUnit = "/run/credentials/superso-artifact-manifest.service"
 const objectDomain = "superso.functions.private-object/1"
 const verificationDomain = "superso.functions.verified-build-artifact/1"
 const workloadDomain = "superso.functions.artifact-scan-workload/1"
@@ -316,26 +314,27 @@ func read(dir, name string, limit int64) []byte {
 }
 func run() error {
 	dir := os.Getenv("CREDENTIALS_DIRECTORY")
-	manifest := dir == manifestUnit
-	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || (!manifest && dir != verifierUnit && dir != reviewerUnit && dir != intakeUnit && dir != observerUnit) {
+	role, unitStage, ok := selectRole(dir)
+	manifest := role == roleManifest
+	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || !ok {
 		return denied
 	}
 	target, e := filepath.EvalSymlinks(dir)
 	if e != nil || target != dir {
 		return denied
 	}
-	if dir == intakeUnit {
-		return intake()
+	if role == roleIntake {
+		return intake(dir, unitStage)
 	}
-	if dir == reviewerUnit {
-		return runWorkload(dir)
+	if role == roleWorkload {
+		return runWorkload(dir, unitStage)
 	}
 	var c config
 	var in inputs
 	entries := map[string]any{"config.json": &c, "workload.json": &in.Workload, "scan.json": &in.Scan, "object.json": &in.Object}
 	key := "verifier.seed"
 	var obs *observation
-	if dir == observerUnit {
+	if role == roleObserve {
 		obs = &observation{}
 		entries["observer.json"] = &obs.Observer
 		entries["review.json"] = &obs.Input
@@ -353,6 +352,9 @@ func run() error {
 		if !exact(read(dir, name, 1<<20), out) {
 			return denied
 		}
+	}
+	if !unitScope(unitStage, c.Stage) {
+		return denied
 	}
 	seed := read(dir, key, 32)
 	defer clear(seed)

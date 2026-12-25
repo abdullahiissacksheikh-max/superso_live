@@ -17,7 +17,7 @@ import (
 func TestIntake(t *testing.T) {
 	c, r, input, result := testRoles(t)
 	pub, secret, _ := ed25519.GenerateKey(nil)
-	p := intakeConfig{c, uint32(os.Geteuid()), pub}
+	p := intakeConfig{Public: c, CoreUID: uint32(os.Geteuid()), Observer: pub}
 	h, _ := json.Marshal(r)
 	b := binary.BigEndian.AppendUint32(nil, uint32(len(h)))
 	b = append(append(b, h...), input...)

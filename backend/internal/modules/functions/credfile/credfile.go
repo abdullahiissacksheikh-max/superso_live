@@ -5,8 +5,9 @@
 // /run/credentials/<unit>/ directory (access is granted to the service user by
 // ACL). The artifact binaries used to require exactly 0400 (or no group bit).
 // Accepted now: exactly 0400, OR exactly 0440 only when the file is owned by
-// root:root AND lies directly in /run/credentials/superso-artifact-<role>.service.
-// Everything else stays refused.
+// root:root AND lies directly in /run/credentials/superso-artifact-<role>.service
+// or its stage-scoped sibling superso-artifact-<role>-<stage>.service, where
+// <stage> is staging, development or production. Everything else stays refused.
 package credfile
 
 import (
@@ -15,7 +16,22 @@ import (
 	"regexp"
 )
 
-var unitDir = regexp.MustCompile(`^/run/credentials/superso-artifact-[a-z]+[.]service$`)
+var unitDir = regexp.MustCompile(`^/run/credentials/superso-artifact-([a-z]+)(-(staging|development|production))?[.]service$`)
+
+// Unit parses a systemd CREDENTIALS_DIRECTORY of the artifact review chain.
+// It returns the fixed role and the stage suffix ("" for the unscoped
+// staging-default unit name). Anything that is not exactly
+// /run/credentials/superso-artifact-<role>[-<stage>].service is refused.
+func Unit(dir string) (role, stage string, ok bool) {
+	if filepath.Clean(dir) != dir {
+		return "", "", false
+	}
+	m := unitDir.FindStringSubmatch(dir)
+	if m == nil {
+		return "", "", false
+	}
+	return m[1], m[3], true
+}
 
 // Acceptable reports whether path (already Lstat'ed as fi) may be read.
 func Acceptable(path string, fi os.FileInfo) bool {

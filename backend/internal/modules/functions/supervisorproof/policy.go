@@ -25,6 +25,7 @@ import (
 // separately checked by the native services using their own key sets.
 type Policy struct {
 	ReviewTransport     *ReviewTransport
+	ReviewSocket        string // empty = ReviewSocket (staging default)
 	BrokerEvidence      *Authority
 	ArtifactReviews     bool
 	ReadinessEvidence   *Authority

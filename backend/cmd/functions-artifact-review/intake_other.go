@@ -2,6 +2,4 @@
 
 package main
 
-const intakeUnit = "/run/credentials/superso-artifact-intake.service"
-
-func intake() error { return denied }
+func intake(string, string) error { return denied }

@@ -44,8 +44,14 @@ access. Discard expired results, partial output and every nonzero exit.
    This prepares a statement for the separate policy decision. W05 still
    verifies current gateway custody, lease and the signatures independently.
 
-The helper selects its fixed role from CREDENTIALS_DIRECTORY under
-`/run/credentials/`. On denial it exits 78 without a receipt. Run
+The helper selects its fixed role from CREDENTIALS_DIRECTORY, which must be
+exactly `/run/credentials/superso-artifact-<role>.service` (the staging
+default names) or the stage-scoped
+`/run/credentials/superso-artifact-<role>-<stage>.service`, where `<stage>`
+is `staging`, `development` or `production`. A stage-scoped unit is refused
+unless its signed config.json (or intake.json Public) Stage equals `<stage>`;
+the unscoped names serve only Stage `staging`.
+This lets a second instance (for example production) run on the same host. On denial it exits 78 without a receipt. Run
 `go test -race ./cmd/functions-artifact-review` from backend. Tests use
 ephemeral keys and synthetic archives and do not qualify hardware custody,
 live malware scanning or deployment.
@@ -56,8 +62,18 @@ Enable ReviewTransport.UID only with ArtifactReviews and a supervised
 Linux deployment. Use a separate superso-artifact-intake.service UID,
 a clean tmpfs RuntimeDirectory=superso-artifact-review on every start
 and no preservation on restart. Limit socket group access to Core.
-Supply only intake.json (Public configuration, CoreUID and distinct Observer
-public key). Both peers authenticate the UID before transfer. No lease token
+Supply only intake.json (Public configuration, CoreUID, distinct Observer
+public key and optional RuntimeRoot). RuntimeRoot absent means
+`/run/superso-artifact-review` (socket `request.sock`, `private/` spool,
+`receipts/` view), unchanged. A second instance sets it to the matching
+RuntimeDirectory, which must be `/run/superso-artifact-review-<stage>` for the
+Public Stage; any other value is refused. The unscoped root (and the absent
+default) serves only staging. Set the API native profile ReviewSocket to
+`<RuntimeRoot>/request.sock`; it may be absent only for staging. The host
+supervisor (functions-artifact-supervisor) takes an optional supervisor.json
+`Stage`: absent keeps the unscoped role units; set, every transient role unit
+and every reset target is `superso-artifact-<role>-<stage>.service`, and Spool
+and Proofs must be `<root>/private` and `<root>/receipts` of that stage's root. Both peers authenticate the UID before transfer. No lease token
 or signing seed travels over this connection.
 
 The host supervisor takes only completed private/pending-* directories.

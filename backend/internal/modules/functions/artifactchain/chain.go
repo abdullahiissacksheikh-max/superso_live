@@ -29,8 +29,9 @@ import (
 
 var ErrRefused = errors.New("artifact chain refused")
 
-// Roles in order, with the EXACT unit names the binaries read under
+// Roles in order, with the EXACT staging unit names the binaries read under
 // /run/credentials/<unit>/ and the credential files each one requires.
+// Other stages use StageRoles.
 type Role struct {
 	Name, Unit string
 	Inputs     []string // chain outputs passed as credentials
@@ -44,6 +45,50 @@ var Roles = []Role{
 	{"verify", "superso-artifact-verify.service", []string{"workload.json", "scan.json", "object.json"}, []string{"config.json", "verifier.seed"}, "verification.json"},
 	{"manifest", "superso-artifact-manifest.service", []string{"workload.json", "scan.json", "object.json", "verification.json"}, []string{"config.json", "manifest.seed"}, "review.json"},
 	{"observe", "superso-artifact-observe.service", []string{"workload.json", "scan.json", "object.json", "verification.json", "review.json"}, []string{"config.json", "observer.json", "observer.seed"}, ""},
+}
+
+// UnitName returns the transient unit name of a fixed role for a supervisor
+// Stage. Absent ("") is the previous staging deployment and keeps the
+// unscoped superso-artifact-<role>.service. A set Stage (staging,
+// development or production) always gets
+// superso-artifact-<role>-<stage>.service, the stage-scoped name the
+// binaries bind to their signed config Stage. Anything else is refused.
+func UnitName(role, stage string) (string, bool) {
+	switch role {
+	case "workload", "scan", "verify", "manifest", "observe":
+	default:
+		return "", false
+	}
+	switch stage {
+	case "":
+		return "superso-artifact-" + role + ".service", true
+	case "staging", "development", "production":
+		return "superso-artifact-" + role + "-" + stage + ".service", true
+	}
+	return "", false
+}
+
+// EffectiveStage is the deployment stage a supervisor Stage serves.
+func EffectiveStage(stage string) string {
+	if stage == "" {
+		return "staging"
+	}
+	return stage
+}
+
+// StageRoles returns Roles with stage's unit names. Same fixed role set,
+// inputs and credentials; only the unit names differ.
+func StageRoles(stage string) ([]Role, error) {
+	out := make([]Role, len(Roles))
+	for i, r := range Roles {
+		u, ok := UnitName(r.Name, stage)
+		if !ok {
+			return nil, ErrRefused
+		}
+		r.Unit = u
+		out[i] = r
+	}
+	return out, nil
 }
 
 // Runner runs one role as its own transient unit with exactly these
@@ -61,6 +106,7 @@ func IsPending(name string) bool { return pendingName.MatchString(name) }
 
 type Config struct {
 	Deployment string
+	Stage      string // "" = unscoped staging names; set = stage-scoped names (StageRoles)
 	// StaticFiles[role][name] = absolute operator path (config.json, seeds, observer.json).
 	StaticFiles map[string]map[string]string
 	Observer    ed25519.PublicKey // artifact observer public key (== intake.json Observer)
@@ -196,8 +242,12 @@ func Run(ctx context.Context, run Runner, c Config, spool *os.Root, p Pending, w
 			return nil, ErrRefused
 		}
 	}
+	roles, e := StageRoles(c.Stage)
+	if e != nil {
+		return nil, ErrRefused
+	}
 	var envelope []byte
-	for _, r := range Roles {
+	for _, r := range roles {
 		creds := map[string]string{}
 		for _, n := range r.Inputs {
 			creds[n] = workPath + "/" + n
