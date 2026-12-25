@@ -30,7 +30,7 @@ Local results (mocked, 24 December 2026):
 - `npx tsc -b`: clean.
 - `npm run build` passes with the flag on, off and unset.
 
-Browser, live-backend and stage acceptance remain open.
+Browser acceptance against a local contract-shaped mock passed on 25 December 2026 (31/31 steps, flag on and off, 401/403/503 and router 404; see [ENG-048-FD](../../work/tasks/ENG-048-FD.md#browser-acceptance-against-a-local-mock-25-december-2026)). Live-backend and stage acceptance remain open.
 
 ## Candidate implementation
 

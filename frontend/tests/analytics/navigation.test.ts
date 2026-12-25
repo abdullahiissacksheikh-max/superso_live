@@ -28,6 +28,14 @@ test('sidebar entries: Logs removed, Analytics enabled, everything else intact',
   assert.match(layout, /label: 'Analytics',\s+path: `\$\{basePath\}\/analytics`,.*enabled: true },/);
 });
 
+test('every sidebar entry, including gated Functions, has an icon', () => {
+  // A missing NAV_ICONS key renders an empty icon slot and misaligns the label
+  // (found in the 25 December 2026 browser acceptance run for Functions).
+  const icons = layout.slice(layout.indexOf('const NAV_ICONS'));
+  const keys = new Set([...icons.matchAll(/^ {2,4}(?:'([^']+)'|([A-Za-z]+)): \(/gm)].map((m) => m[1] ?? m[2]));
+  for (const label of labels) assert.ok(keys.has(label), `NAV_ICONS has ${label}`);
+});
+
 test('analytics route is registered under the project layout', () => {
   assert.match(routes, /<Route path="analytics" element={<ProjectAnalytics \/>} \/>/);
 });
