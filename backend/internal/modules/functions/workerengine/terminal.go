@@ -250,9 +250,8 @@ func (s *Store) finishUnmetered(ctx context.Context, tx *sql.Tx, p Peer, a termi
 	if f.Kind != a.Job.Kind || f.Outcome != "uncertain" || f.ErrorCode != "WORKER_LOST" || f.DurationMS != 0 || f.CPUMS != 0 || f.PeakMemoryBytes != 0 || f.ColdStartMS != 0 || f.ArtifactID != nil || len(f.Output) != 0 || f.ProtocolValid != nil {
 		return ErrUnavailable
 	}
-	// No launcher log drain can be proven for an unmetered settlement (no
-	// guest ran, or none left a stop record), so it never asks for launcher
-	// log-EOF evidence and closes the logs as incomplete.
+	// No launcher log drain can be proven for an unmetered settlement, so it
+	// never asks for launcher log-EOF evidence: logs close as incomplete.
 	f.LogsIncomplete = true
 	return s.finishWith(ctx, tx, p, a, f, true, true)
 }
