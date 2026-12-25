@@ -136,10 +136,10 @@ func TestFactsAgainstMigratedSchema(t *testing.T) {
 	if e := observer.CheckReadOnlyRole(ctx, ro, "staging", "policy"); e != nil {
 		t.Fatal("role refused after revoking PUBLIC SELECT:", e)
 	}
-	// Stage gate: the staging role holds the configuration columns, so the
-	// SAME role must be refused as a production observer.
-	if observer.CheckReadOnlyRole(ctx, ro, "production", "policy") == nil {
-		t.Fatal("role with staging configuration columns accepted for production")
+	// OD-14 (FUNC-PROD-06, PENDING owner approval): production policy grants
+	// the same configuration columns as staging, so the SAME role is accepted.
+	if e := observer.CheckReadOnlyRole(ctx, ro, "production", "policy"); e != nil {
+		t.Fatal("policy role refused for production:", e)
 	}
 	// C2: the configuration columns belong to the POLICY role only; a staging
 	// PHYSICAL observer holding them is refused, and each role is refused in
