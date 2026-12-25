@@ -52,7 +52,7 @@ func (s SQLRegistry) Authenticate(ctx context.Context, fingerprint string) (Work
 	if len(fingerprint) != 64 {
 		return Worker{}, ErrUnauthorized
 	}
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 11*time.Second)
 	defer cancel()
 	var w Worker
 	e := s.DB.QueryRowContext(ctx, `UPDATE functions_workers SET last_heartbeat_at=clock_timestamp(),updated_at=clock_timestamp() WHERE certificate_fingerprint=$1 AND state='active' AND revoked_at IS NULL RETURNING id,pool,certificate_fingerprint`, fingerprint).Scan(&w.ID, &w.Pool, &w.CertificateFingerprint)
@@ -202,7 +202,7 @@ func New(o Options) (*Server, error) {
 		r = r.WithContext(context.WithValue(r.Context(), workerContextKey{}, identity))
 		mux.ServeHTTP(w, r)
 	})
-	return &Server{server: &http.Server{Handler: handler, TLSConfig: tlsConfig, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}}, nil
+	return &Server{server: &http.Server{Handler: handler, TLSConfig: tlsConfig, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10}}, nil
 }
 
 // Serve rejects wildcard/public bind addresses even if a caller supplies a
