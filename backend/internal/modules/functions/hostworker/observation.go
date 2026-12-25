@@ -7,6 +7,7 @@ import (
 
 	g "superso.io/core/internal/modules/functions/guestbridge"
 	obs "superso.io/core/internal/modules/functions/hostobservation"
+	"superso.io/core/internal/modules/functions/launch"
 	s "superso.io/core/internal/modules/functions/supervisor"
 	"superso.io/core/internal/modules/functions/workerconfig"
 	w "superso.io/core/internal/modules/functions/workerengine"
@@ -68,6 +69,19 @@ func (o *observer) started(a workerconfig.PoolApproval, b g.Binding, r s.Request
 	return obs.PublishStart(o.root, o.key, obs.Start{Stage: a.Stage, Certificate: a.CertificateSHA256, Pool: a.Pool, Runtime: a.Runtime, Binding: r.PhysicalSHA256,
 		Deployment: a.Observation.Deployment, ProjectID: b.ProjectID, FunctionID: b.FunctionID, JobID: b.JobID, LeaseID: b.LeaseID, Generation: b.Generation,
 		Issued: time.Now().Unix(), Deadline: max(throughSecond(b.Deadline), throughSecond(r.Limits.Deadline))})
+}
+
+// begin is the launcher's last gate before any step that can create a guest:
+// no stop or launch marker may exist for the lease, the packet's SEALED lease
+// expiry (N1, covered by the launch seal, not read from the database) must
+// still be ahead, and only then is the exclusive launch marker written.
+// A packet can therefore never start a guest after the lease it was issued
+// under expired, even if recover-unmetered has since settled that lease.
+func (o *observer) begin(a workerconfig.PoolApproval, b g.Binding, p launch.Packet, now time.Time) error {
+	if o.recorded(a, b, p.Request) || !p.LeaseLive(now) {
+		return denied
+	}
+	return o.started(a, b, p.Request)
 }
 
 // throughSecond rounds a deadline up to the next whole second.

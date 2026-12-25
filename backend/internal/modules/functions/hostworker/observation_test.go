@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	g "superso.io/core/internal/modules/functions/guestbridge"
 	obs "superso.io/core/internal/modules/functions/hostobservation"
+	"superso.io/core/internal/modules/functions/launch"
 	s "superso.io/core/internal/modules/functions/supervisor"
 	"superso.io/core/internal/modules/functions/workerconfig"
 )
@@ -116,5 +117,49 @@ func TestNotStartedStopPublication(t *testing.T) {
 	a.Observation = nil
 	if none.recorded(a, b, r) || none.notStarted(a, b, r) != nil {
 		t.Fatal("no observation configured")
+	}
+}
+
+// N1: the launcher refuses, before writing the launch marker, any packet whose
+// sealed lease expiry has passed; nothing is recorded for such a packet.
+func TestBeginRefusesExpiredSealedLease(t *testing.T) {
+	root, e := os.OpenRoot(t.TempDir())
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer root.Close()
+	pub, key, _ := ed25519.GenerateKey(nil)
+	o := &observer{root, key}
+	digest := strings.Repeat("a", 64)
+	a := workerconfig.PoolApproval{Stage: "production", Pool: "readiness", CertificateSHA256: digest, Runtime: "node-v1", ExpiresAt: time.Now().Add(time.Hour), Observation: &workerconfig.ObservationPin{Deployment: uuid.New(), Key: pub, ReaderGID: 900}}
+	dep := uuid.New()
+	b := g.Binding{JobID: uuid.New(), FunctionID: uuid.New(), ProjectID: uuid.New(), Generation: 1, LeaseID: uuid.New(), SourceID: uuid.New(), BuildID: uuid.New(), ImageSHA256: digest, ApplicationSHA256: digest, DeploymentID: &dep, Kind: "readiness", Deadline: time.Now().Add(50 * time.Second)}
+	now := time.Now()
+	p := launch.Packet{Request: s.Request{PhysicalSHA256: digest, Limits: s.Limits{Deadline: b.Deadline}}}
+	for name, expiry := range map[string]time.Time{"no sealed expiry": {}, "expired": now.Add(-time.Second), "expiring now": now} {
+		p.LeaseExpiresAt = expiry
+		if o.begin(a, b, p, now) == nil {
+			t.Fatal(name, "packet admitted")
+		}
+		if _, started, e := obs.ReadStart(root, pub, b.LeaseID); started || e != nil {
+			t.Fatal(name, "launch marker written for a refused packet")
+		}
+	}
+	p.LeaseExpiresAt = now.Add(10 * time.Second)
+	if o.begin(a, b, p, now) != nil {
+		t.Fatal("live sealed lease refused")
+	}
+	if _, started, e := obs.ReadStart(root, pub, b.LeaseID); !started || e != nil {
+		t.Fatal("launch marker missing", e)
+	}
+	if o.begin(a, b, p, now) == nil {
+		t.Fatal("second launch of the same lease admitted")
+	}
+	// Without an enrolled observer the sealed expiry is still enforced.
+	a.Observation = nil
+	p.LeaseExpiresAt = now.Add(-time.Second)
+	b.LeaseID = uuid.New()
+	if (*observer)(nil).begin(a, b, p, now) == nil {
+		t.Fatal("expired sealed lease admitted without observation")
 	}
 }

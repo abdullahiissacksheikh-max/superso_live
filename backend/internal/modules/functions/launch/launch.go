@@ -26,7 +26,19 @@ type Packet struct {
 	Seal         []byte             `json:"seal"`
 	Request      s.Request          `json:"launch"`
 	Signed       g.SignedAssignment `json:"assignment"`
+	// LeaseExpiresAt is the lease expiry at issuance, covered by Seal (N1).
+	// The launcher refuses a packet whose sealed lease expiry has passed, so
+	// a packet cannot start a guest after the lease it was issued under
+	// expired, whatever the database later says about that lease.
+	LeaseExpiresAt time.Time `json:"lease_expires_at"`
 }
+
+// LeaseLive reports whether the sealed lease expiry is set and still ahead of
+// now. Call it on a Verify-ed packet immediately before any launch step.
+func (p Packet) LeaseLive(now time.Time) bool {
+	return !p.LeaseExpiresAt.IsZero() && now.Before(p.LeaseExpiresAt)
+}
+
 type Issuer struct {
 	BuildBootAuthority    ed25519.PublicKey
 	BuildPolicySignatures map[string][]byte
@@ -122,7 +134,14 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 				request = g.AdapterRequest{Protocol: fn.Protocol, ExecutionID: *j.ExecutionID, ExecutionAttemptID: *l.ExecutionAttemptID, LeaseID: l.LeaseID, Attempt: number, Deadline: b.Deadline, Input: a.Input, Context: c}
 			}
 		}
-		out, err = i.signEnvelope(b, r, request, variables, detached)
+		// N1: seal the lease expiry current at issuance (heartbeats extend the
+		// lease after claim), capped by the job deadline. WithAuthority has
+		// just proved the lease live inside this transaction.
+		var leaseExpires time.Time
+		if tx.QueryRowContext(ctx, `SELECT least(l.lease_expires_at,j.lease_expires_at,j.deadline_at) FROM functions_job_leases l JOIN functions_jobs j ON j.id=l.job_id AND j.lease_id=l.id WHERE l.id=$1 AND j.id=$2 AND l.generation=$3`, l.LeaseID, id, l.Generation).Scan(&leaseExpires) != nil {
+			return w.ErrStale
+		}
+		out, err = i.signEnvelope(b, r, request, variables, detached, leaseExpires)
 		return err
 	})
 	if e != nil {
@@ -131,9 +150,16 @@ func (i *Issuer) Issue(ctx context.Context, p w.Peer, id uuid.UUID, proof w.Proo
 	return out, nil
 }
 func (i *Issuer) sign(b g.Binding, r s.Request, request any, variables map[string]string) (Packet, error) {
-	return i.signEnvelope(b, r, request, variables, nil)
+	expires := time.Now().Add(15 * time.Second)
+	if b.Deadline.Before(expires) {
+		expires = b.Deadline
+	}
+	return i.signEnvelope(b, r, request, variables, nil, expires)
 }
-func (i *Issuer) signEnvelope(b g.Binding, r s.Request, request any, variables map[string]string, admitted *buildpolicy.Policy) (Packet, error) {
+func (i *Issuer) signEnvelope(b g.Binding, r s.Request, request any, variables map[string]string, admitted *buildpolicy.Policy, leaseExpires time.Time) (Packet, error) {
+	if leaseExpires.IsZero() {
+		return Packet{}, w.ErrUnavailable
+	}
 	var policy json.RawMessage
 	if admitted != nil {
 		p := *admitted
@@ -168,7 +194,7 @@ func (i *Issuer) signEnvelope(b g.Binding, r s.Request, request any, variables m
 	if e != nil {
 		return Packet{}, e
 	}
-	packet := Packet{LogVariables: variables, Request: r, Signed: g.SignedAssignment{KeyID: i.KeyID, Payload: payload, Signature: ed25519.Sign(i.Key, msg)}}
+	packet := Packet{LogVariables: variables, Request: r, Signed: g.SignedAssignment{KeyID: i.KeyID, Payload: payload, Signature: ed25519.Sign(i.Key, msg)}, LeaseExpiresAt: leaseExpires.UTC()}
 	if b.Kind == "build" {
 		wire, e := json.Marshal(packet.Signed)
 		if e != nil || len(wire) > g.MaxBuilderAssignmentBytes {
