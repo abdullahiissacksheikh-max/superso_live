@@ -48,6 +48,15 @@ func (launcherEOFRefused) VerifyFlush(context.Context, *sql.Tx, w.Peer, w.Job, w
 	return false, w.ErrUnavailable
 }
 
+// launcherEOFProven stands in for a verified launcher drain on a measured
+// stop: metered recovery must still consult it (fix B must not over-apply).
+type launcherEOFProven struct{ called *bool }
+
+func (v launcherEOFProven) VerifyFlush(context.Context, *sql.Tx, w.Peer, w.Job, w.Lease, w.Finish) (bool, error) {
+	*v.called = true
+	return true, nil
+}
+
 // P6 B1: engine-level recovery with the REAL supervisorproof.Authority as
 // RecoveryAuthority, Metering and Teardown (production wiring), for a metered
 // stop, a NotStarted stop and an unmetered (no stop) recovery.
@@ -66,8 +75,11 @@ func TestRecoverExpiredWithSupervisorProof(t *testing.T) {
 			t.Cleanup(func() { a.Close() })
 			auth := &capturing{Authority: a}
 			f.store.Metering, f.store.Teardown = a, a
+			flushConsulted := false
 			if mode != "metered" {
 				f.store.LogFinalization = launcherEOFRefused{} // production wiring: a set verifier
+			} else {
+				f.store.LogFinalization = launcherEOFProven{called: &flushConsulted}
 			}
 			l, e := f.store.Claim(ctx, f.peer, request())
 			if e != nil || l == nil {
@@ -149,11 +161,15 @@ func TestRecoverExpiredWithSupervisorProof(t *testing.T) {
 			if e = f.db.QueryRow(`SELECT q.reserved_storage_bytes=0 AND q.running=0 AND r.settled_at IS NOT NULL AND b.state='failed' AND l.state='uncertain' AND j.state='terminal', coalesce(l.duration_ms,0) FROM functions_quotas q JOIN functions_reservations r ON r.project_id=q.project_id JOIN functions_builds b ON b.id=r.build_id JOIN functions_jobs j ON j.build_id=b.id JOIN functions_job_leases l ON l.id=j.lease_id WHERE b.id=$1`, f.build).Scan(&correct, &duration); e != nil || !correct || duration != wantDuration {
 				t.Fatal("settlement", correct, duration, e)
 			}
-			if mode != "metered" {
-				var incomplete sql.NullBool
-				if e = f.db.QueryRow(`SELECT l.logs_incomplete FROM functions_job_leases l JOIN functions_jobs j ON j.lease_id=l.id WHERE j.build_id=$1`, f.build).Scan(&incomplete); e != nil || !incomplete.Valid || !incomplete.Bool {
-					t.Fatal("unmetered settlement must close logs as incomplete", incomplete, e)
-				}
+			var incomplete sql.NullBool
+			if e = f.db.QueryRow(`SELECT l.logs_incomplete FROM functions_job_leases l JOIN functions_jobs j ON j.lease_id=l.id WHERE j.build_id=$1`, f.build).Scan(&incomplete); e != nil || !incomplete.Valid {
+				t.Fatal("logs_incomplete", incomplete, e)
+			}
+			if mode != "metered" && !incomplete.Bool {
+				t.Fatal("unmetered settlement must close logs as incomplete")
+			}
+			if mode == "metered" && (incomplete.Bool || !flushConsulted) {
+				t.Fatal("metered settlement must verify the launcher drain", incomplete.Bool, flushConsulted)
 			}
 			if again, e := f.store.RecoverExpired(ctx, auth, 10); e != nil || again.Settled != 0 || again.Blocked != 0 {
 				t.Fatal("replay", again, e)

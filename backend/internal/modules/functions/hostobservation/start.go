@@ -20,7 +20,7 @@ const StartDomain = "superso.functions.launcher-start/1\x00"
 // (build; 60 s for the other pools), and the marker is written immediately
 // before the launch. The marker carries whole seconds: Issued is the launch
 // time rounded down and Deadline the deadline rounded up, so a deadline exactly
-// at the 300 s budget can measure 301. valid allows that one second of rounding
+// at the 300 s budget can measure at most 301. valid allows that one second of rounding
 // (the supervisor still enforces the exact bound at full precision).
 const MaxLaunchSeconds = 300
 

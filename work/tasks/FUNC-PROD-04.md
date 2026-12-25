@@ -1,6 +1,6 @@
 # FUNC-PROD-04: Build-pool P6 defects found in the staging rerun (R2 candidate c5d6841)
 
-- Status: in-progress → approval (independent review requested)
+- Status: approval → reviewed (independent review APPROVE WITH NITS, 25 Dec); staging verification pending (P6b package)
 - Owner of change: Master Integration (ENG-048). Scope: backend Functions host/engine only.
 - Base: prep/functions-production-r2 c5d6841 (frozen R2). Branch: prep/functions-production-r2b.
 
@@ -20,3 +20,9 @@ B. **Unmetered build settlement asked for launcher log-EOF (workerengine/termina
 - JS SDK: no change. Flutter SDK: no change. JS skill: no change. Flutter skill: no change (no API contract change).
 - Binaries: launcher (marker writer), observer (marker reader), API (engine) at minimum; final digests from the reproducible recipe.
 - Staging: one more P6 package (binaries swap) and the remaining R1/R2/build-pool checks plus one plain build. The stuck lease 353b3cea should settle on the next reconciliation pass after the API swap (recover-unmetered is still being signed).
+
+## Independent review (25 Dec): APPROVE WITH NITS, no blockers
+- A: 301 is the tight ceiling (r.Limits.Deadline == b.Deadline; rounding adds < 2 s); Start.Deadline is used only by the observer's recover-unmetered wait (deadline + grace), so +1 s is conservative; the exact 5-minute bound stays enforced at full precision (supervisor/plan.go, guestbridge/protocol.go, guestbridge/artifact.go, observer/build.go); no other check has the floor/ceil mismatch.
+- B: unmetered=true only for a zero-meter (NotStarted) stop under "recover" or no stop under "recover-unmetered"; independent decisions unchanged; the flag only moves toward incomplete (settlement ORs it); usage/quota/artifact unchanged. B also unblocks execution NotStarted recovery (same launcher-eof deadlock).
+- Nits applied (comments + test only, binaries byte-identical): terminal.go and start.go comments; metered case now runs with a verifier and asserts VerifyFlush is consulted and logs_incomplete=false. Not applied (recorded): execution NotStarted and marker-present unmetered engine cases; idempotency fingerprint hashed before the flag (harmless).
+- Live watch items: host vs DB clock against the exact 5-minute build bound (staging/production DB is on the same host, same clock); the build completion path (measured stop → launcher-eof drain) has never run live under the candidate.
