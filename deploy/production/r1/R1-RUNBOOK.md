@@ -23,12 +23,12 @@ Dashboard build flags: the R1 bundle has no Functions navigation, route or overv
 | The Garage nft egress rule (`ip daddr 84.247.188.51 tcp dport 8443 accept`) must survive. agent17 reinstalled `full.nft` without it. | Nothing writes `/etc/superso/limited/full.nft`. On restart, ExecStartPre `superso-api-fence` reloads the table from that file. The script checks for the rule in the file and in the live chain, and compares the file sha and the stateless table listing (`nft -s`) before and after. |
 | `next.service.in` hard-codes `SUPERSO_STORAGE_ENABLED=false`. | It is not used. No unit file is rendered. |
 | Migrations | R1 has none. `schema_migrations` must be 113 before and after. The runtime role has no CREATE. |
-| Database backup | `backup` (also run inside `apply`) does the following. It runs `pg_dump -Fc --no-owner --no-acl superso_production` as `postgres` over the local socket into `/root/superso-r1/backup-<ts>/` (directory 0700, files 0400). It checks free space first. It checks that the `pg_restore --list` TOC has a TABLE DATA entry for every live table, then records the sha256. If `superso-local-backup.service` exists, it also runs that on-host restic snapshot, as api17 did. The Master Runbook's isolated-restore rehearsal is not repeated, because R1 changes no schema and its rollback never touches the database. The owner may require it anyway (owner decision). |
-| The watchdog (`superso-owner-watch`) rolls the site back to maintenance if its check fails while the locks are free. | Every state-changing command holds `/opt/superso/.release.lock` and `/opt/superso-staging/.release.lock`, so the watchdog and the CRL refresh skip. The watchdog `check()` is also part of every verification. |
+| Database backup | `backup` (also run inside `apply`) does the following. It checks free space first (more than 3 × database size + 2 GiB). It runs `pg_dump -Fc superso_production` (owners and ACLs kept) and `pg_dumpall --globals-only` (roles and grants; contains role password hashes) as `postgres` over the local socket into `/root/superso-r1/backup-<ts>/` (directory 0700, files 0400). It also saves `systemctl cat superso-owner.service` and `nginx -T` there. It checks that the `pg_restore --list` TOC has a TABLE DATA entry for every live table, then records the sha256. If `superso-local-backup.service` exists, it also runs that on-host restic snapshot, as api17 did. The Master Runbook's Phase F isolated-restore rehearsal is not run. It is listed as an owner gate or waiver below. |
+| The watchdog (`superso-owner-watch`) rolls the site back to maintenance if its check fails while the locks are free. | Every state-changing command holds `/opt/superso/.release.lock` and `/opt/superso-staging/.release.lock`, so the watchdog and the CRL refresh skip. Before the watchdog's `check()` runs as part of a verification, the script pins the watchdog to watch v2 (sha256 `0c44053b…3df03e`) and the refresh to refresh v2 (`211d538c…f09ea0`). If an automatic restore does not verify, the script keeps holding both locks and waits until the operator types `RELEASE`. |
 | CRL refresh timer at :07 and :37 | Restarts and site switches wait until the minute is outside :04–:09 and :34–:39. |
-| Owner CRL expiry. The refresh code has a hard `expiry` of 2026-12-25 18:07:28Z and stops refreshing after it. A CRL that has expired makes the watchdog check fail. | Preflight refuses to start unless the CRL `nextUpdate` is at least 2 h away. **This hazard predates R1.** The package did not check whether it has been dealt with on the host (see the end of this runbook). |
-| Secrets | Env files and keys are never read. SQL goes to `psql` on stdin (never `psql -f` under runuser). `secret-fp` prints only present/SAME/DIFFERENT. Its fingerprint stays in a root-only file. |
-| Failure during apply | An EXIT trap moves the R1 drop-in aside, then runs `daemon-reload`, restarts 3b1b400 and runs the full verification. The R1 release directory is kept. |
+| Owner client trust (trust3a, dual CA). The live `owner-ca.crl` is the old CA's CRL (while the old leaf is valid) followed by the new CA's CRL, so `openssl crl -in` sees only the first block. | The 18:07:28Z expiry hazard of the old refresh was removed by watch v2 and refresh v2 (trust3a, 23 December). Watch v2 verifies the current owner leaf only while it is valid, and an expired leaf never rolls back the API. Preflight reads `new_ca_dir` from `/etc/superso/limited/trust3a.json` and checks four things: the new CA's CRL verifies against the new CA, it is byte-identical to the tail of the live CRL file, its `nextUpdate` is at least 2 h away, and the live bundle plus CRL set verify `owner-current.pem`. Only public CA, CRL and leaf files are read. |
+| Secrets | The scripts never read env-file values or key files. Step 5.2 reads env-file key names only, and nothing prints a value. SQL goes to `psql` on stdin (never `psql -f` under runuser). `secret-fp` prints only present/SAME/DIFFERENT. Its fingerprint stays in a root-only file. |
+| Failure during apply | An EXIT trap moves the R1 drop-in aside, then runs `daemon-reload` and `reset-failed`, restarts 3b1b400 and runs the full verification. The R1 release directory is kept. NRestarts is recorded before and after the restart and must not change during the settle period. |
 
 ## Files
 
@@ -38,7 +38,15 @@ Dashboard build flags: the R1 bundle has no Functions navigation, route or overv
 
 ## Order
 
-Times are UTC. Allow about 90 minutes, including the 30-minute watch window. Stay in one interactive root session on the host.
+Times are UTC. Allow about 90 minutes, including the 30-minute watch window. **Run everything on the host inside `tmux` or `screen`.** A dropped SSH connection must not kill `apply`, its automatic rollback, or a lock hold that is waiting for the operator. Keep a second shell open in the same session for any repair.
+
+### Owner gates and waivers (decide before the window)
+
+The Master takes these to the owner. Each must be either satisfied or explicitly waived, with the decision recorded:
+1. **Master Runbook A.1 release manifest** naming `bf98b84c5edb28744bd4ef2b308cae6fd1699f22`, with artifact digests and the rollback target.
+2. **Same-candidate Staging evidence.** No Staging deploy of this exact candidate was done. The browser navigation smoke test moved into the production watch window (5.4).
+3. **Master Runbook Phase F isolated restore rehearsal.** The package takes a verified `pg_dump` (TOC check and sha) plus globals, but it does not restore into a throwaway cluster.
+4. **User notice (Master Runbook A.4)** for the short API restarts. Check 12's two extra restarts drop realtime connections and disable storage for every tenant while it runs.
 
 ### 0. Before the window (workstation, read-only)
 
@@ -50,7 +58,7 @@ Times are UTC. Allow about 90 minutes, including the 30-minute watch window. Sta
    shasum -a 256 $A/out/api-vcs.1 $A/out/dist.sha256        # 89c84fe2…, ecc6347b…
    (cd $A/dist-fe1 && shasum -a 256 -c ../out/dist.sha256)
    go version -m $A/out/api-vcs.1 | grep -E 'vcs.revision|vcs.modified|GOOS|GOARCH'
-   R1_ARTIFACTS=$PWD/$A python3 -I $P/test_r1_package.py   # 23 tests, 0 failures
+   R1_ARTIFACTS=$PWD/$A python3 -I $P/test_r1_package.py   # 24 tests, 0 failures
    ```
 
 ### 1. Stage [STATE-CHANGING, files only; live traffic unaffected]
@@ -102,14 +110,27 @@ Run these in order. Run `bash r1_api_swap.sh verify` just before 5.1. **If verif
 3. Host: `bash r1_api_swap.sh secret-fp compare <uuid>`. Expect `SAME`.
 4. Confirm storage still works: the owner uploads and downloads one small file in that project, or the master reruns the SDK acceptance `./run.sh` (full mode; ENG-048-SF SDK row).
 
-**5.2 Live check 10 (G10 / O-S2): a private tenant endpoint is refused.** Use a throwaway project, never `eng048-acceptance`.
-1. Owner: create or open a throwaway project. Save an S3 configuration with endpoint `https://127.0.0.1:3900`, dummy bucket, region, key ID and secret values (**never the Garage credentials**), and path-style addressing.
-2. Try one upload. It must fail (non-public endpoint refused). Record the HTTP status and message shown.
-3. Host, key names only: `awk -F= '/^[A-Z0-9_]+=/{print $1}' /etc/superso/db/production.runtime /etc/superso/limited/session.env /etc/superso/limited/api-envelope.env | grep -c '^STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS$'` must print 0. Also `systemctl show -p Environment superso-owner.service | grep -c STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS` must print 0. This is the Master Runbook's key-names-only pattern: it never prints values.
+**5.2 Check 10 (G10 / O-S2): private tenant endpoints. This is a configuration check, not a live discriminator.**
+A failed upload to `https://127.0.0.1:3900` proves nothing. `full.nft` already rejects uid 997 traffic to 127.0.0.0/8, except :5432 and 127.0.0.53:53. Port 3900 speaks plain HTTP. The SDK reports a generic 500 for any failure. So the upload fails whether or not the guard works.
+
+The evidence for check 10 is three facts together:
+1. The opt-in key is absent. On the host, check key names only:
+   ```bash
+   for f in $(systemctl show -p EnvironmentFiles --value superso-owner.service | grep -o '/[^ ]*'); do
+     awk -F= '/^(export )?[A-Z0-9_]+=/{sub(/^export /,"");print $1}' "$f"; done | grep -c '^STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS$'   # must print 0
+   systemctl show -p Environment superso-owner.service | grep -c STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS                           # must print 0
+   ```
+   This is the Master Runbook's key-names-only pattern. It never prints values.
+2. The R1 code reads only that key to allow private endpoints (`AllowPrivateEndpoint: os.Getenv("STORAGE_S3_ALLOW_PRIVATE_ENDPOINTS") == "true"`, `backend/internal/modules/storage/service/storage_service.go:960` at bf98b84).
+3. The bf98b84 unit test `TestTenantEndpointCannotReachPrivateAddress` (`backend/internal/modules/storage/provider/s3/private_endpoint_test.go`) passes, and fails under mutation (ENG-048-SF G10).
+
+Optional live discriminator (owner option, not required). Use a throwaway project, never `eng048-acceptance`, with dummy key ID and secret values (**never the Garage credentials**). Save the S3 endpoint `http://127.0.0.1:5432`, which nft permits, and try one upload. It must fail. Then confirm that the PostgreSQL log has **no** `invalid startup packet` (or similar protocol-error) entry at that time. No entry means the request never reached the socket, so the guard refused it before any connection. Record the time window and the result of the log search, not log contents that belong to other sessions.
+
+The throwaway project's S3 row is also used by 5.3. Save it with dummy values even if the owner skips the discriminator.
 
 **5.3 Secret preservation, refusal case (same throwaway project)**
 1. Host: `bash r1_api_swap.sh secret-fp record <throwaway UUID>`.
-2. Owner: change the endpoint (for example to `https://198.51.100.10:3900`), leave the secret blank and save. Expect **400** `VALIDATION_ERROR` "secret required when the endpoint or access key changes".
+2. Owner: change the endpoint (for example from the saved value to `https://198.51.100.10:3900`), leave the secret blank and save. Expect **400** `VALIDATION_ERROR` "secret required when the endpoint or access key changes".
 3. Owner: restore the endpoint, change only the Access Key ID, leave the secret blank and save. Expect **400** again.
 4. Host: `secret-fp compare <throwaway UUID>`. Expect `SAME` (nothing was written).
 
@@ -122,8 +143,8 @@ In the owner browser, on superso.live:
 5. Record a screenshot of the sidebar and the S3 form.
 
 **5.5 Live check 12 (G12 / O-S3): storage disabled, and the delete fence holds.** Run this only if the owner approved O-S3. Otherwise record the risk acceptance (local `TestStorageGate`).
-1. Prerequisite for the fence part: a throwaway project with at least one row in `storage_files`, `storage_uploads` or `storage_upload_intents`. The failed upload in 5.2 may have left one. Check it read-only with a count query on stdin. If there is no such project, do the disable/enable part only and record the fence as risk-accepted.
-2. `bash r1_api_swap.sh check12-off`. This restarts with `SUPERSO_STORAGE_ENABLED=false` through a temporary drop-in. `/v1/storage/buckets` must return **404**, health and the watchdog must pass, and the exe must still be R1. It restores automatically on failure. **Storage is down for every tenant until step 4, so keep this short.**
+1. Prerequisite for the fence part: a throwaway project with at least one row in `storage_files`, `storage_uploads` or `storage_upload_intents`. The failed upload in the optional 5.2 discriminator may have left one. Check it read-only with a count query on stdin. If there is no such project, do the disable/enable part only and record the fence as risk-accepted.
+2. `bash r1_api_swap.sh check12-off`. This restarts with `SUPERSO_STORAGE_ENABLED=false` through a temporary drop-in. `/v1/storage/buckets` must return **404**, health and the watchdog must pass, and the exe must still be R1. It restores automatically on failure. **Storage is down for every tenant until step 4, so keep this short.** Both restarts (off and on) drop realtime and WebSocket connections, so give the user notice first (Master Runbook A.4). On a failed restore the script keeps holding the locks and prompts for `RELEASE`.
 3. Owner: try to delete that throwaway project. It must fail ("storage cleanup unavailable"). The project and its storage rows remain (count query again).
 4. `bash r1_api_swap.sh check12-on`. This removes the override and restarts. Storage must return 401, all invariants must pass, and the new InvocationID is saved for the watch window.
 
@@ -141,10 +162,11 @@ Roll back (below) if any of these happen: verify fails; the InvocationID changes
 
 ### 7. Evidence to record
 
-Record this in ENG-048 and ENG-048-SF, the release registry and the handover, and label it as live evidence:
-- the authorization reference, operator and UTC times of each step
+Record this in ENG-048 and ENG-048-SF, a release manifest under `releases/`, the release registry, PROJECT_STATUS and the handover, and label it as live evidence:
+- the authorization reference, the owner gate and waiver decisions, the operator and the UTC times of each step
+- the `main` fast-forward to `bf98b84c…` (PR #17), which needs separate merge authorization
 - the staged digests (api, dist manifest, both scripts) and the package commit
-- `/root/superso-r1/record-<ts>.env` values: preflight and R1 InvocationIDs, full.nft sha, stateless nft table sha, storage.conf sha, backup path, dump sha256 and table count, result
+- `/root/superso-r1/record-<ts>.env` values: preflight and R1 InvocationIDs, full.nft sha, stateless nft table sha, storage.conf sha, NRestarts before and after, backup path, dump sha256, globals sha256 and table count, result
 - the restic unit result, if one ran
 - the output of each `verify`, including the counts and timestamps of the watch-window runs
 - the 5.1–5.5 results: HTTP statuses, `SAME` lines, the check-10 failure message, the check-12 404/401 and the fence result (or the risk acceptance), and the browser screenshots
@@ -160,16 +182,15 @@ Prefer the smallest rollback, but **an API rollback always includes the dashboar
 | Dashboard only (blank page, UI error, API healthy) | `bash r1_ui_deploy.sh rollback`. This switches the two root lines back to `3b1b400…-ui-storage2/public`, then runs nginx -t, reload and the watchdog check. |
 | API problem | `bash r1_ui_deploy.sh rollback`, then `bash r1_api_swap.sh rollback`. The API rollback moves `r1-release.conf` (and any check-12 override) to `/root/superso-r1/`, runs `daemon-reload`, restarts 3b1b400 and verifies exe sha `381ed21d…`, storage.conf, the nft rule, migrations 113, health, storage 401 and the watchdog. |
 | check12-off left storage disabled | `bash r1_api_swap.sh check12-on`. If that fails, run `rollback`. |
-| Automatic rollback did not verify | Keep the evidence. Then check by hand: `systemctl show -p ExecStart,DropInPaths superso-owner.service`, `ls /etc/systemd/system/superso-owner.service.d/`, and `nft list chain inet superso_api_full local_out`. The target state is the unit ExecStart (3b1b400), storage.conf only, the Garage rule present and full.nft unchanged. Do not run the watchdog's own `rollback`: it disables the service and puts the site into maintenance. |
+| Automatic rollback did not verify | The script **keeps holding both release locks** and waits until you type `RELEASE`. While the locks are held, the watchdog cannot act. Repair from a second tmux/screen shell. Once the locks are released, watch v2 may run its full rollback within about 30–40 s if its check fails: it switches the site to maintenance, disables `superso-owner.service` and sets `superso_live` NOLOGIN. So release only after the state below is restored and `verify`-style checks pass. Keep the evidence. Then check by hand: `systemctl show -p ExecStart,DropInPaths superso-owner.service`, `ls /etc/systemd/system/superso-owner.service.d/`, and `nft list chain inet superso_api_full local_out`. The target state is the unit ExecStart (3b1b400), storage.conf only, the Garage rule present and full.nft unchanged. Do not run the watchdog's own `rollback`: it disables the service and puts the site into maintenance. |
 
 The R1 release directories (`/opt/superso/owner/bf98b84c…` and `…-ui-r1`), the backup and the staged files are kept. The database is never restored for R1, because nothing in R1 writes the schema.
 
 ## Open items (not determined by this package)
 
-- Whether the 2026-12-25 18:07:28Z owner CRL expiry in `superso-owner-refresh` has already been dealt with on the host. Preflight refuses if fewer than 2 h of validity remain. If it has not been dealt with, the watchdog will fail after that time whether or not R1 is deployed.
+- That the host runs watch v2 and refresh v2 with the pinned digests, and that `trust3a.json` has the `new_ca_dir` field (taken from the trust3a installer source). If either does not hold, preflight fails safely before any change.
 - The exact output format of `nft list` for the Garage rule (the pattern used is `84.247.188.51 tcp dport 8443 accept`). storage-golive only matched `dport 8443 accept`. A format mismatch fails preflight safely and does not cause a partial apply.
 - That `superso-local-backup.service` still exists and succeeds. The script uses it only if the unit exists.
 - That `/v1/storage/buckets` returns 404 when storage is disabled. This is inferred from route registration, and check12-off fails safely and restores storage if the status differs.
 - The R1 dashboard build environment, other than the Functions flag. Bundle fingerprints match the deployed build.
-- Whether the owner requires the full isolated restore rehearsal from Master Runbook Phase F as well.
 - R2 must later replace `r1-release.conf` with its own ExecStart drop-in, or fold it into its reviewed unit change, and keep storage.conf and the Garage rule.

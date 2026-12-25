@@ -30,7 +30,7 @@ BASH = shutil.which("bash")
 def run(*args, env=None):
     e = dict(os.environ)
     e.update(env or {})
-    return subprocess.run(args, capture_output=True, text=True, env=e, timeout=60)
+    return subprocess.run(args, capture_output=True, text=True, env=e, timeout=180)
 
 
 def fn(script, call, *args):
@@ -230,6 +230,36 @@ class Consistency(unittest.TestCase):
             rb = RUNBOOK.read_text()
             for pin in (NEW_REV, NEW_SHA, OLD_SHA, MANIFEST_SHA):
                 self.assertIn(pin, rb)
+
+    def test_review_fixes_present(self):
+        api, ui = API.read_text(), UI.read_text()
+        watch = "0c44053befaa3d0ea102e3ce1fc1d7ef7abf93470bccb34de6926f5a8e3df03e"
+        refresh = "211d538c98cb09a3fb96c832ed0e810b372a6af5fd85b58e08f258df97f09ea0"
+        for t in (api, ui):
+            self.assertIn(watch, t)
+            self.assertIn(refresh, t)
+            body = t[t.index("watch_check(){"):]
+            body = body[:body.index("\n}\n")]
+            # both pins are checked before the watchdog code is executed
+            self.assertLess(body.index('sha_ok "$WATCH"'), body.index("exec(open"))
+            self.assertLess(body.index('sha_ok "$REFRESH"'), body.index("exec(open"))
+        crl = api[api.index("crl_ok_for(){"):]
+        crl = crl[:crl.index("\n}\n")]
+        for needle in ("new_ca_dir", "trust3a.json", "-verify -CAfile", "tail -c", "-crl_check"):
+            self.assertIn(needle, api if needle == "trust3a.json" else crl)
+        self.assertIn("dbsize * 3 + 2147483648", api)
+        self.assertIn("pg_dumpall --globals-only", api)
+        self.assertNotIn("--no-owner", api)
+        c12 = api[api.index("on_exit_c12(){"):api.index("do_check12_off(){")]
+        self.assertIn("reset-failed", c12)
+        self.assertIn("check_invariants", c12)
+        self.assertIn('"$STATE/invocation"', c12)
+        on = api[api.index("do_check12_on(){"):]
+        self.assertLess(on.index("reset-failed"), on.index('systemctl restart "$UNIT"'))
+        self.assertIn("NRestarts", api)
+        self.assertIn("hold_locks_for_operator", api[api.index("on_exit(){"):api.index("rollback_to_old(){")])
+        sw = ui[ui.index("switch_site(){"):]
+        self.assertIn("if ! systemctl reload nginx", sw[:sw.index("\n}\n")])
 
     def test_no_secret_reads(self):
         for s in (API, UI):

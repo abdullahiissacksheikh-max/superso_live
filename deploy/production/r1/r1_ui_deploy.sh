@@ -29,6 +29,9 @@ readonly STAGE_MANIFEST=/var/lib/superso-r1-stage/dist.sha256
 readonly MANIFEST_SHA=ecc6347b59682944f2b1c482139e3f7dc61b95a2495dd4433aa00ef56022fa67
 readonly STATE=/root/superso-r1
 readonly WATCH=/usr/local/libexec/superso-owner-watch
+readonly WATCH_SHA=0c44053befaa3d0ea102e3ce1fc1d7ef7abf93470bccb34de6926f5a8e3df03e      # watch v2 (trust3a)
+readonly REFRESH=/usr/local/libexec/superso-owner-refresh
+readonly REFRESH_SHA=211d538c98cb09a3fb96c832ed0e810b372a6af5fd85b58e08f258df97f09ea0    # refresh v2 (trust3a)
 readonly LOCKS=(/opt/superso/.release.lock /opt/superso-staging/.release.lock)
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 readonly TS
@@ -86,7 +89,12 @@ wait_window(){
   for _ in $(seq 1 40); do minute_blocked "$(date -u +%M)" || return 0; log "waiting: CRL timer window"; sleep 15; done
   die "still inside the CRL timer window"
 }
-watch_check(){ python3 -I -c "exec(open('$WATCH').read().split(\"if __name__=='__main__':\")[0]); check()"; }
+sha_ok(){ [[ $2 =~ ^[0-9a-f]{64}$ ]] && [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sha_file "$1")" = "$2" ]; }
+watch_check(){
+  sha_ok "$WATCH" "$WATCH_SHA" || { log "superso-owner-watch is not the pinned v2"; return 1; }
+  sha_ok "$REFRESH" "$REFRESH_SHA" || { log "superso-owner-refresh is not the pinned v2"; return 1; }
+  python3 -I -c "exec(open('$WATCH').read().split(\"if __name__=='__main__':\")[0]); check()"
+}
 www_can_read(){ runuser -u www-data -- test -r "$1/index.html"; }
 serves(){ [ "$(grep -cF "root $1;" -- "$SITE" || true)" = 2 ]; }
 switch_site(){  # FROM TO
@@ -97,7 +105,10 @@ switch_site(){  # FROM TO
   need "site rewrite changes exactly the two root lines" swap_root "$work/site.prior" "$1" "$2" "$work/site.next"
   install -m 0644 "$work/site.next" "$SITE"
   if ! nginx -t 2>/dev/null; then install -m 0644 "$work/site.prior" "$SITE"; die "nginx -t failed; site restored"; fi
-  systemctl reload nginx
+  if ! systemctl reload nginx; then
+    install -m 0644 "$work/site.prior" "$SITE"; nginx -t 2>/dev/null && systemctl reload nginx
+    die "nginx reload failed; site restored to $1"
+  fi
   sleep 2
   if ! watch_check; then
     install -m 0644 "$work/site.prior" "$SITE"; nginx -t 2>/dev/null && systemctl reload nginx

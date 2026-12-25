@@ -55,7 +55,15 @@ readonly NFT_RULE_RE='84\.247\.188\.51 tcp dport 8443 accept'
 readonly MIGRATIONS=113
 readonly STATE=/root/superso-r1
 readonly WATCH=/usr/local/libexec/superso-owner-watch
-readonly CRL=/etc/superso/limited/owner-ca.crl
+readonly WATCH_SHA=0c44053befaa3d0ea102e3ce1fc1d7ef7abf93470bccb34de6926f5a8e3df03e      # watch v2 (trust3a, 23 Dec)
+readonly REFRESH=/usr/local/libexec/superso-owner-refresh
+readonly REFRESH_SHA=211d538c98cb09a3fb96c832ed0e810b372a6af5fd85b58e08f258df97f09ea0    # refresh v2 (trust3a, 23 Dec)
+# trust3a (dual-CA owner trust): the live CRL file is [old CRL while the old leaf is valid] + [new CRL];
+# trust3a.json (0400, root) names the new CA directory. Only public CA/CRL/leaf files are read.
+readonly TRUST=/etc/superso/limited/trust3a.json
+readonly LIVE_CRL=/etc/superso/limited/owner-ca.crl
+readonly LIVE_CA=/etc/superso/limited/owner-ca.pem
+readonly LEAF=/etc/superso/limited/owner-current.pem
 readonly LOCKS=(/opt/superso/.release.lock /opt/superso-staging/.release.lock)
 readonly LOCAL_BACKUP_UNIT=superso-local-backup.service
 TS=$(date -u +%Y%m%dT%H%M%SZ)
@@ -107,7 +115,13 @@ sql(){ printf '%s;\n' "$1" | (cd / && runuser -u postgres -- psql -XAtqw -v ON_E
 # 127.0.0.1:19081 accepts only uid 33 (nft), so local probes run as www-data.
 http_local(){ runuser -u www-data -- env -i /usr/bin/curl -q --noproxy '*' -s --max-time 4 -o /dev/null -w '%{http_code}' "http://127.0.0.1:19081/$1" 2>/dev/null || true; }
 http_edge(){ local host=$1 path=$2; shift 2; curl -q --noproxy '*' -s --max-time 5 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "$@" "https://$host$path" 2>/dev/null || true; }
-watch_check(){ python3 -I -c "exec(open('$WATCH').read().split(\"if __name__=='__main__':\")[0]); check()"; }
+# The watchdog and refresh code are pinned (v2) before the watchdog's check() is executed.
+watch_check(){
+  sha_ok "$WATCH" "$WATCH_SHA" || { log "superso-owner-watch is not the pinned v2"; return 1; }
+  sha_ok "$REFRESH" "$REFRESH_SHA" || { log "superso-owner-refresh is not the pinned v2"; return 1; }
+  python3 -I -c "exec(open('$WATCH').read().split(\"if __name__=='__main__':\")[0]); check()"
+}
+nrestarts(){ systemctl show -p NRestarts --value "$UNIT"; }
 execstart_path(){ systemctl show -p ExecStart --value "$UNIT" | parse_execstart; }
 invocation(){ systemctl show -p InvocationID --value "$UNIT"; }
 unit_env(){ systemctl show -p Environment --value "$UNIT"; }
@@ -120,9 +134,16 @@ nft_live_hash(){ nft -s list table "$NFT_FAMILY" "$NFT_NAME" | sha256sum | cut -
 nft_live_has_rule(){ grep -qE "$NFT_RULE_RE" <<<"$(nft list chain "$NFT_FAMILY" "$NFT_NAME" local_out)"; }
 migrations(){ sql 'select count(*) from public.schema_migrations'; }
 wait_ready(){ local _; for _ in $(seq 1 60); do [ "$(http_local ready)" = 200 ] && return 0; sleep 0.5; done; return 1; }
-crl_ok_for(){  # seconds of validity required
-  local next; next=$(openssl crl -in "$CRL" -noout -nextupdate | cut -d= -f2-)
-  [ -n "$next" ] && [ $(( $(date -u -d "$next" +%s) - $(date -u +%s) )) -gt "$1" ]
+# crl_ok_for SECONDS: the NEW CA's CRL verifies, is the tail of the live CRL file, stays valid
+# for SECONDS more, and the live bundle + CRL set verify the current owner leaf.
+crl_ok_for(){
+  local dir next
+  dir=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["new_ca_dir"])' "$TRUST") || return 1
+  openssl crl -in "$dir/owner-ca.crl" -noout -verify -CAfile "$dir/owner-ca.pem" >/dev/null 2>&1 || return 1
+  cmp -s <(tail -c "$(stat -c %s "$dir/owner-ca.crl")" "$LIVE_CRL") "$dir/owner-ca.crl" || return 1
+  next=$(openssl crl -in "$dir/owner-ca.crl" -noout -nextupdate | cut -d= -f2-)
+  [ -n "$next" ] && [ $(( $(date -u -d "$next" +%s) - $(date -u +%s) )) -gt "$1" ] || return 1
+  openssl verify -crl_check -CRLfile "$LIVE_CRL" -CAfile "$LIVE_CA" "$LEAF" >/dev/null 2>&1
 }
 
 require_root(){ [ "$(id -u)" = 0 ] || die "run as root"; [ "$(hostname)" = "$HOST" ] || die "host is not $HOST"; }
@@ -173,7 +194,7 @@ do_preflight(){
   need "unit environment has SUPERSO_STORAGE_ENABLED=true" grep -q 'SUPERSO_STORAGE_ENABLED=true' <<<"$(unit_env)"
   check_invariants
   check_serving "$OLD_SHA" 401
-  need "owner CRL valid for at least 2 h (watchdog depends on it)" crl_ok_for 7200
+  need "new-CA owner CRL valid >= 2 h, tail of the live CRL, leaf verifies (watchdog depends on it)" crl_ok_for 7200
   need "R1 artifact staged at $STAGE_API, sha 89c84fe2" sha_ok "$STAGE_API" "$NEW_SHA"
   need "staged artifact owned by root" test "$(stat -c %u "$STAGE_API")" = 0
   if [ -e "$OWNER_ROOT/$NEW_REV" ]; then
@@ -196,8 +217,13 @@ do_backup(){
   install -d -m 0700 -o root -g root "$STATE" "$d"
   dbsize=$(sql "select pg_database_size('superso_production')")
   avail=$(df --output=avail -B1 "$STATE" | tail -n1 | tr -d ' ')
-  need "free space > 2 x database size + 200 MiB" test "$avail" -gt $(( dbsize * 2 + 209715200 ))
-  (cd / && runuser -u postgres -- pg_dump -Fc --no-owner --no-acl -h /var/run/postgresql -p 5432 -d superso_production) > "$d/superso_production.dump"
+  need "free space > 3 x database size + 2 GiB" test "$avail" -gt $(( dbsize * 3 + 2147483648 ))
+  (cd / && runuser -u postgres -- pg_dump -Fc -h /var/run/postgresql -p 5432 -d superso_production) > "$d/superso_production.dump"
+  # roles and grants (contains role password hashes: root-only, never printed)
+  (cd / && runuser -u postgres -- pg_dumpall --globals-only -h /var/run/postgresql -p 5432) > "$d/globals.sql"
+  need "globals written" test -s "$d/globals.sql"
+  systemctl cat "$UNIT" > "$d/unit.txt"
+  nginx -T > "$d/nginx-T.txt" 2>/dev/null
   need "dump written" test -s "$d/superso_production.dump"
   (cd / && runuser -u postgres -- pg_restore --list) < "$d/superso_production.dump" > "$d/dump.list"
   ndata=$(grep -c ' TABLE DATA ' "$d/dump.list" || true)
@@ -215,6 +241,7 @@ do_backup(){
   record backup_dir "$d"
   record backup_dump_sha256 "$(cat "$d/superso_production.dump.sha256")"
   record backup_tables "$nlive"
+  record backup_globals_sha256 "$(sha_file "$d/globals.sql")"
   log "backup: $d (sha256 $(cat "$d/superso_production.dump.sha256"))"
 }
 
@@ -240,9 +267,24 @@ on_exit(){
     local rrc=0
     set +e; ( set -e; rollback_to_old ); rrc=$?
     if [ "$rrc" = 0 ]; then log "ROLLED BACK to 3b1b400; production unchanged apart from the kept R1 directory"
-    else log "ROLLBACK DID NOT VERIFY: manual intervention (R1-RUNBOOK.md, Rollback). Do not run the watchdog rollback blindly."; fi
+    else log "ROLLBACK DID NOT VERIFY: manual intervention (R1-RUNBOOK.md, Rollback)."; hold_locks_for_operator; fi
   fi
   exit "$rc"
+}
+
+# hold_locks_for_operator: after an unverified restore, keep both release locks. Releasing them
+# lets watch v2 run its full rollback within about 30-40 s (maintenance site, service disabled,
+# superso_live NOLOGIN).
+hold_locks_for_operator(){
+  log "RELEASE LOCKS ARE STILL HELD. While held, the watchdog cannot run its full rollback."
+  log "Repair from a second shell (R1-RUNBOOK.md, Rollback). When this process exits, the locks are"
+  log "released and watch v2 may, within 30-40 s, switch to maintenance, disable the service and set NOLOGIN."
+  if [ -t 0 ]; then
+    local answer=
+    until [ "$answer" = RELEASE ]; do read -r -p "Type RELEASE to release the locks: " answer || sleep 60; done
+  else
+    log "no terminal: holding the locks for 1 h"; sleep 3600
+  fi
 }
 
 rollback_to_old(){
@@ -273,9 +315,10 @@ do_apply(){
   need "ExecStart now $NEW_PATH" test "$(execstart_path)" = "$NEW_PATH"
   need "drop-ins are storage.conf + r1-release.conf" dropins_are "$STORAGE_DROPIN" "$RELEASE_DROPIN"
   need "unit environment still SUPERSO_STORAGE_ENABLED=true" grep -q 'SUPERSO_STORAGE_ENABLED=true' <<<"$(unit_env)"
+  local nr0; nr0=$(nrestarts); record nrestarts_before "$nr0"
   systemctl restart "$UNIT"
   need "ready after restart" wait_ready
-  local inv1; inv1=$(invocation)
+  local inv1 nr1; inv1=$(invocation); nr1=$(nrestarts)
   need "InvocationID changed" differs "$inv1" "$BASE_INVOCATION"
   check_invariants
   need "storage.conf byte-identical" test "$(sha_file "$STORAGE_DROPIN")" = "$BASE_STORAGE"
@@ -284,6 +327,8 @@ do_apply(){
   check_serving "$NEW_SHA" 401
   log "settling 30 s"; sleep 30
   need "InvocationID changed exactly once (no restart since)" test "$(invocation)" = "$inv1"
+  need "NRestarts unchanged since the restart ($nr1)" test "$(nrestarts)" = "$nr1"
+  record nrestarts_after "$(nrestarts)"
   check_serving "$NEW_SHA" 401
   printf '%s\n' "$inv1" > "$STATE/invocation"
   record r1_invocation "$inv1"
@@ -305,6 +350,7 @@ do_verify(){
   if [ -f "$STATE/invocation" ]; then
     need "no restart since apply (InvocationID unchanged)" test "$(invocation)" = "$(cat "$STATE/invocation")"
   fi
+  log "NRestarts=$(nrestarts)"
   log "verify passed"
 }
 
@@ -324,8 +370,12 @@ on_exit_c12(){
   if [ "$rc" != 0 ] && [ "$C12_ACTIVE" = 1 ]; then
     log "check12-off failed: restoring storage"
     local rrc=0
-    set +e; ( set -e; rm -f "$CHECK12_DROPIN"; systemctl daemon-reload; systemctl restart "$UNIT"; wait_ready; check_serving "$NEW_SHA" 401 ); rrc=$?
-    if [ "$rrc" = 0 ]; then log "storage restored"; else log "RESTORE DID NOT VERIFY: run 'r1_api_swap.sh check12-on' or rollback"; fi
+    set +e
+    ( set -e; rm -f "$CHECK12_DROPIN"; systemctl daemon-reload; systemctl reset-failed "$UNIT" || true
+      systemctl restart "$UNIT"; wait_ready; check_invariants; check_serving "$NEW_SHA" 401
+      invocation > "$STATE/invocation" ); rrc=$?
+    if [ "$rrc" = 0 ]; then log "storage restored"
+    else log "RESTORE DID NOT VERIFY: run 'r1_api_swap.sh check12-on' or rollback from a second shell"; hold_locks_for_operator; fi
   fi
   exit "$rc"
 }
@@ -355,6 +405,7 @@ do_check12_on(){
   rm -f "$CHECK12_DROPIN"
   systemctl daemon-reload
   need "drop-ins are storage.conf + r1-release.conf" dropins_are "$STORAGE_DROPIN" "$RELEASE_DROPIN"
+  systemctl reset-failed "$UNIT" || true
   systemctl restart "$UNIT"
   need "ready with storage enabled" wait_ready
   check_invariants
@@ -395,15 +446,17 @@ preflight (read-only apart from its own record file; root on $HOST):
   - $NFT_FILE and live table $NFT_FAMILY $NFT_NAME contain /$NFT_RULE_RE/
   - schema_migrations = $MIGRATIONS (psql via stdin as postgres)
   - www-data -> 127.0.0.1:19081 /health,/ready = 200; nginx api.superso.live/health = 200; /v1/storage/buckets = 401
-  - superso-owner-watch check() passes; owner CRL nextUpdate > now + 2 h
+  - superso-owner-watch (v2 $WATCH_SHA) and -refresh (v2 $REFRESH_SHA) pinned, then watch check() passes
+  - new-CA CRL (dir from $TRUST) verifies, is the tail of $LIVE_CRL, nextUpdate > now + 2 h; live set verifies $LEAF
   - $STAGE_API sha = $NEW_SHA, root-owned
   - record InvocationID, full.nft sha, stateless nft table sha, storage.conf sha in $STATE/record-<ts>.env
 EOF
   ;;
   backup) cat <<EOF
 backup (root): $STATE/backup-<ts>/ (0700)
-  - free space > 2 x pg_database_size + 200 MiB
-  - runuser postgres pg_dump -Fc --no-owner --no-acl superso_production > superso_production.dump (root 0400)
+  - free space > 3 x pg_database_size + 2 GiB
+  - runuser postgres pg_dump -Fc superso_production > superso_production.dump (root 0400)
+  - pg_dumpall --globals-only > globals.sql; systemctl cat > unit.txt; nginx -T > nginx-T.txt (all root 0400)
   - pg_restore --list < dump > dump.list; TABLE DATA entries must equal live ordinary tables
   - sha256 -> superso_production.dump.sha256; path -> $STATE/last-backup
   - if $LOCAL_BACKUP_UNIT exists: systemctl start it; Result must be success
