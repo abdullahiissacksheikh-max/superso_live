@@ -4,4 +4,4 @@
 
 | Operation | Method and relative path | Response data type | Source |
 |---|---|---|---|
-| `AIModule.chat` | `POST /ai/chat` | `ChatResponse` | `lib/src/ai/ai_module.dart:593` |
+| `AIModule.chat` | `POST /ai/chat` | `ChatResponse` | `lib/src/ai/ai_module.dart:592` |

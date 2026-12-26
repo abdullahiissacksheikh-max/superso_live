@@ -6,7 +6,7 @@
 
 Root runtime export.
 
-Evidence: `dist/index.d.ts:31`.
+Evidence: `dist/index.d.ts:32`.
 
 ```ts
 export declare class Superso  {
@@ -18,6 +18,7 @@ export declare class Superso  {
   readonly notification: NotificationModule;
   readonly payment: PaymentModule;
   readonly ai: AIModule;
+  readonly functions: FunctionsModule;
   constructor(options: SupersoConfigOptions);
   setApiKey(apiKey: string): void;
   setAccessToken(accessToken: string): void;

@@ -645,6 +645,70 @@
     ]
   },
   {
+    "file": "lib/src/functions/functions.dart",
+    "entrypoint": false,
+    "exports": [
+      {
+        "target": "lib/src/functions/functions_module.dart",
+        "line": 1,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/functions/functions_types.dart",
+        "line": 2,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "AcceptedInvocation",
+      "CompletedInvocation",
+      "FunctionExecution",
+      "FunctionExecutionState",
+      "FunctionFailure",
+      "FunctionResult",
+      "FunctionSuccess",
+      "FunctionsModule",
+      "InvocationOutcome"
+    ]
+  },
+  {
+    "file": "lib/src/functions/functions_module.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "FunctionsModule"
+    ],
+    "exportNamespace": [
+      "FunctionsModule"
+    ]
+  },
+  {
+    "file": "lib/src/functions/functions_types.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "FunctionExecutionState",
+      "FunctionExecution",
+      "FunctionResult",
+      "FunctionSuccess",
+      "FunctionFailure",
+      "InvocationOutcome",
+      "AcceptedInvocation",
+      "CompletedInvocation"
+    ],
+    "exportNamespace": [
+      "AcceptedInvocation",
+      "CompletedInvocation",
+      "FunctionExecution",
+      "FunctionExecutionState",
+      "FunctionFailure",
+      "FunctionResult",
+      "FunctionSuccess",
+      "InvocationOutcome"
+    ]
+  },
+  {
     "file": "lib/src/interfaces/sdk_module.dart",
     "entrypoint": false,
     "exports": [],
@@ -658,62 +722,305 @@
     ]
   },
   {
+    "file": "lib/src/management/client.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ManagementCollections",
+      "ManagementRules",
+      "ManagementIndexes",
+      "ManagementPolicies",
+      "ManagementSecurityEnforcement",
+      "ManagementWouldDeny",
+      "ManagementConfigurationClient",
+      "ManagementOperations",
+      "ManagementAudit",
+      "ManagementAuthorization",
+      "ManagementDatabase",
+      "ManagementSecurity",
+      "SupersoManagement"
+    ],
+    "exportNamespace": [
+      "ManagementAudit",
+      "ManagementAuthorization",
+      "ManagementCollections",
+      "ManagementConfigurationClient",
+      "ManagementDatabase",
+      "ManagementIndexes",
+      "ManagementOperations",
+      "ManagementPolicies",
+      "ManagementRules",
+      "ManagementSecurity",
+      "ManagementSecurityEnforcement",
+      "ManagementWouldDeny",
+      "SupersoManagement"
+    ]
+  },
+  {
+    "file": "lib/src/management/errors.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ManagementError",
+      "ManagementAuthenticationError",
+      "ManagementPermissionError",
+      "ManagementConflictError",
+      "ManagementValidationError",
+      "ManagementRateLimitError",
+      "ManagementNotModifiedError",
+      "ManagementUnavailableError",
+      "managementFailure"
+    ],
+    "exportNamespace": [
+      "ManagementAuthenticationError",
+      "ManagementConflictError",
+      "ManagementError",
+      "ManagementNotModifiedError",
+      "ManagementPermissionError",
+      "ManagementRateLimitError",
+      "ManagementUnavailableError",
+      "ManagementValidationError",
+      "managementFailure"
+    ]
+  },
+  {
+    "file": "lib/src/management/models.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ManagementJson",
+      "ManagementCredentialProvider",
+      "ManagementCredential",
+      "ManagementReadOptions",
+      "ManagementMutationOptions",
+      "ManagementWorkflowOptions",
+      "ManagementResult",
+      "ManagementRecord",
+      "ManagementCollection",
+      "ManagementRule",
+      "ManagementIndex",
+      "ManagementIndexStatus",
+      "ManagementPolicy",
+      "ManagementEnforcement",
+      "ManagementValidation",
+      "ManagementPlan",
+      "ManagementApproval",
+      "ManagementApprovalStatus",
+      "ManagementOperation",
+      "ManagementVerification",
+      "ManagementDiscovery",
+      "ManagementWouldDenyBucket",
+      "ManagementWouldDenySummary",
+      "ManagementWouldDenyTotal",
+      "ManagementEvidenceCoverage",
+      "ManagementPage",
+      "ManagementCollectionSpec",
+      "ManagementRuleSpec",
+      "ManagementRuleDraft",
+      "ManagementIndexType",
+      "ManagementFieldType",
+      "ManagementIndexOrder",
+      "ManagementIndexField",
+      "ManagementTtlState",
+      "ManagementTtlSpec",
+      "ManagementIndexSpec",
+      "ManagementPolicyName",
+      "ManagementPolicyWire",
+      "ManagementEnforcementMode",
+      "ManagementEnforcementSpec",
+      "ManagementConfiguration",
+      "ManagementDeviceAuthorization",
+      "ManagementToken",
+      "ManagementCommandMethod",
+      "ManagementCommandRequest",
+      "ManagementConfigurationRule"
+    ],
+    "exportNamespace": [
+      "ManagementApproval",
+      "ManagementApprovalStatus",
+      "ManagementCollection",
+      "ManagementCollectionSpec",
+      "ManagementCommandMethod",
+      "ManagementCommandRequest",
+      "ManagementConfiguration",
+      "ManagementConfigurationRule",
+      "ManagementCredential",
+      "ManagementCredentialProvider",
+      "ManagementDeviceAuthorization",
+      "ManagementDiscovery",
+      "ManagementEnforcement",
+      "ManagementEnforcementMode",
+      "ManagementEnforcementSpec",
+      "ManagementEvidenceCoverage",
+      "ManagementFieldType",
+      "ManagementIndex",
+      "ManagementIndexField",
+      "ManagementIndexOrder",
+      "ManagementIndexSpec",
+      "ManagementIndexStatus",
+      "ManagementIndexType",
+      "ManagementJson",
+      "ManagementMutationOptions",
+      "ManagementOperation",
+      "ManagementPage",
+      "ManagementPlan",
+      "ManagementPolicy",
+      "ManagementPolicyName",
+      "ManagementPolicyWire",
+      "ManagementReadOptions",
+      "ManagementRecord",
+      "ManagementResult",
+      "ManagementRule",
+      "ManagementRuleDraft",
+      "ManagementRuleSpec",
+      "ManagementToken",
+      "ManagementTtlSpec",
+      "ManagementTtlState",
+      "ManagementValidation",
+      "ManagementVerification",
+      "ManagementWorkflowOptions",
+      "ManagementWouldDenyBucket",
+      "ManagementWouldDenySummary",
+      "ManagementWouldDenyTotal"
+    ]
+  },
+  {
+    "file": "lib/src/management/platform_io.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "requireTrustedPlatform",
+      "sendManagement"
+    ],
+    "exportNamespace": [
+      "requireTrustedPlatform",
+      "sendManagement"
+    ]
+  },
+  {
+    "file": "lib/src/management/platform_stub.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "requireTrustedPlatform",
+      "sendManagement"
+    ],
+    "exportNamespace": [
+      "requireTrustedPlatform",
+      "sendManagement"
+    ]
+  },
+  {
+    "file": "lib/src/management/transport.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "managementUuid",
+      "managementId",
+      "managementScope",
+      "ManagementTransport",
+      "managementObject"
+    ],
+    "exportNamespace": [
+      "ManagementTransport",
+      "managementId",
+      "managementObject",
+      "managementScope",
+      "managementUuid"
+    ]
+  },
+  {
+    "file": "lib/src/management/wire.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "ManagementHttpRequest",
+      "ManagementHttpResponse",
+      "ManagementSender"
+    ],
+    "exportNamespace": [
+      "ManagementHttpRequest",
+      "ManagementHttpResponse",
+      "ManagementSender"
+    ]
+  },
+  {
     "file": "lib/src/media/media.dart",
     "entrypoint": false,
     "exports": [
       {
-        "target": "lib/src/media/media_errors.dart",
+        "target": "lib/src/media/media_cipher.dart",
         "line": 4,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_events.dart",
+        "target": "lib/src/media/media_errors.dart",
         "line": 5,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_module.dart",
+        "target": "lib/src/media/media_events.dart",
         "line": 6,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_signaling.dart",
+        "target": "lib/src/media/media_membership.dart",
         "line": 7,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_state_control.dart",
+        "target": "lib/src/media/media_module.dart",
         "line": 8,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_tokens.dart",
+        "target": "lib/src/media/media_signaling.dart",
         "line": 9,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media_types.dart",
+        "target": "lib/src/media/media_state_control.dart",
         "line": 10,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_tokens.dart",
+        "line": 11,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/media/media_types.dart",
+        "line": 12,
         "combinators": []
       }
     ],
     "publicDeclarations": [],
     "exportNamespace": [
+      "AIJob",
       "ClassroomRole",
+      "E2EEKey",
       "HostAuthorizationError",
       "IceCandidatePayload",
       "IceServerConfig",
+      "MediaAIJobEvents",
       "MediaAttendanceEvents",
       "MediaAttendanceModule",
       "MediaBreakoutRoom",
       "MediaBreakoutRoomsModule",
+      "MediaCallEvents",
+      "MediaCapabilitiesResponse",
+      "MediaCapabilityFeatures",
+      "MediaCapabilityLimits",
       "MediaConstraints",
       "MediaControlSnapshot",
       "MediaDisconnectCodes",
+      "MediaE2EEEvents",
       "MediaError",
       "MediaErrorCodes",
       "MediaEvent",
       "MediaEvents",
+      "MediaFrameCipher",
+      "MediaJobEvents",
       "MediaJoinAdmission",
       "MediaJoinResult",
       "MediaJoinTokenResolution",
@@ -731,9 +1038,12 @@
       "MediaPermissionEvents",
       "MediaPermissionsModule",
       "MediaPublishersModule",
+      "MediaRecordingEvents",
+      "MediaRegion",
       "MediaRequestType",
       "MediaResource",
       "MediaRoomEvents",
+      "MediaRtmpEvents",
       "MediaSelfServiceResult",
       "MediaServerState",
       "MediaSession",
@@ -748,6 +1058,7 @@
       "MediaSignalingError",
       "MediaSignalingInfo",
       "MediaSignalingReady",
+      "MediaSipEvents",
       "MediaSpeakerQueue",
       "MediaSpeakerQueueEntry",
       "MediaSpeakerQueueEvents",
@@ -755,28 +1066,49 @@
       "MediaStageEvents",
       "MediaStateControl",
       "MediaSubscribersModule",
+      "MediaSuccessionEvents",
       "MediaTrackSource",
+      "MediaViewerEvents",
       "MediaVoiceEvents",
       "MediaVoiceRoomsModule",
       "MediaWaitingEntry",
       "MediaWaitingRoomModule",
       "PermissionRequest",
+      "ProcessingJob",
+      "RecordingConsent",
+      "RecordingStatus",
       "RemoteStreamIdentity",
       "RemoteStreamKind",
+      "RtmpSource",
       "ScreenShareLifecycle",
       "ScreenShareLifecycleDeps",
       "SerialTask",
       "ServerConfirmation",
       "SessionDescriptionPayload",
+      "SessionPlacement",
       "SignalingReconnectAction",
       "SignalingReconnectDecision",
       "SignalingRole",
+      "SipLeg",
+      "ViewerLease",
       "decideSignalingReconnect",
       "mediaErrorCode",
       "mediaParticipantTokenHeader",
       "mediaScreenStreamSuffix",
       "parseRemoteStreamId",
+      "verifyMediaMembership",
       "withMediaErrors"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_cipher.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "MediaFrameCipher"
+    ],
+    "exportNamespace": [
+      "MediaFrameCipher"
     ]
   },
   {
@@ -811,18 +1143,47 @@
       "MediaRoomEvents",
       "MediaAttendanceEvents",
       "MediaSpeakerQueueEvents",
-      "MediaEvents"
+      "MediaSuccessionEvents",
+      "MediaRecordingEvents",
+      "MediaJobEvents",
+      "MediaViewerEvents",
+      "MediaCallEvents",
+      "MediaEvents",
+      "MediaE2EEEvents",
+      "MediaRtmpEvents",
+      "MediaAIJobEvents",
+      "MediaSipEvents"
     ],
     "exportNamespace": [
+      "MediaAIJobEvents",
       "MediaAttendanceEvents",
+      "MediaCallEvents",
+      "MediaE2EEEvents",
       "MediaEvents",
+      "MediaJobEvents",
       "MediaParticipantEvents",
       "MediaPermissionEvents",
+      "MediaRecordingEvents",
       "MediaRoomEvents",
+      "MediaRtmpEvents",
       "MediaSessionEvents",
+      "MediaSipEvents",
       "MediaSpeakerQueueEvents",
       "MediaStageEvents",
+      "MediaSuccessionEvents",
+      "MediaViewerEvents",
       "MediaVoiceEvents"
+    ]
+  },
+  {
+    "file": "lib/src/media/media_membership.dart",
+    "entrypoint": false,
+    "exports": [],
+    "publicDeclarations": [
+      "verifyMediaMembership"
+    ],
+    "exportNamespace": [
+      "verifyMediaMembership"
     ]
   },
   {
@@ -968,12 +1329,30 @@
       "MediaBreakoutRoom",
       "MediaSpeakerQueueEntry",
       "MediaSpeakerQueue",
-      "MediaSettings"
+      "MediaSettings",
+      "MediaCapabilityFeatures",
+      "MediaCapabilityLimits",
+      "MediaCapabilitiesResponse",
+      "SessionPlacement",
+      "RecordingConsent",
+      "ProcessingJob",
+      "ViewerLease",
+      "MediaRegion",
+      "E2EEKey",
+      "RtmpSource",
+      "AIJob",
+      "SipLeg",
+      "RecordingStatus"
     ],
     "exportNamespace": [
+      "AIJob",
       "ClassroomRole",
+      "E2EEKey",
       "IceServerConfig",
       "MediaBreakoutRoom",
+      "MediaCapabilitiesResponse",
+      "MediaCapabilityFeatures",
+      "MediaCapabilityLimits",
       "MediaConstraints",
       "MediaJoinAdmission",
       "MediaJoinResult",
@@ -983,6 +1362,7 @@
       "MediaParticipantDetail",
       "MediaParticipantList",
       "MediaParticipantRole",
+      "MediaRegion",
       "MediaRequestType",
       "MediaResource",
       "MediaSelfServiceResult",
@@ -995,7 +1375,14 @@
       "MediaSpeakerQueueEntry",
       "MediaTrackSource",
       "MediaWaitingEntry",
-      "PermissionRequest"
+      "PermissionRequest",
+      "ProcessingJob",
+      "RecordingConsent",
+      "RecordingStatus",
+      "RtmpSource",
+      "SessionPlacement",
+      "SipLeg",
+      "ViewerLease"
     ]
   },
   {
@@ -1692,72 +2079,77 @@
     "exports": [
       {
         "target": "lib/src/ai/ai.dart",
-        "line": 49,
-        "combinators": []
-      },
-      {
-        "target": "lib/src/auth/auth.dart",
         "line": 50,
         "combinators": []
       },
       {
-        "target": "lib/src/client/superso_http_client.dart",
+        "target": "lib/src/auth/auth.dart",
         "line": 51,
         "combinators": []
       },
       {
-        "target": "lib/src/config/superso_config.dart",
+        "target": "lib/src/client/superso_http_client.dart",
         "line": 52,
         "combinators": []
       },
       {
-        "target": "lib/src/database/database.dart",
+        "target": "lib/src/config/superso_config.dart",
         "line": 53,
         "combinators": []
       },
       {
-        "target": "lib/src/errors/superso_error.dart",
+        "target": "lib/src/database/database.dart",
         "line": 54,
         "combinators": []
       },
       {
-        "target": "lib/src/interfaces/sdk_module.dart",
+        "target": "lib/src/errors/superso_error.dart",
         "line": 55,
         "combinators": []
       },
       {
-        "target": "lib/src/media/media.dart",
+        "target": "lib/src/functions/functions.dart",
         "line": 56,
         "combinators": []
       },
       {
-        "target": "lib/src/notification/notification.dart",
+        "target": "lib/src/interfaces/sdk_module.dart",
         "line": 57,
         "combinators": []
       },
       {
-        "target": "lib/src/payment/payment.dart",
+        "target": "lib/src/media/media.dart",
         "line": 58,
         "combinators": []
       },
       {
-        "target": "lib/src/realtime/realtime.dart",
+        "target": "lib/src/notification/notification.dart",
         "line": 59,
         "combinators": []
       },
       {
-        "target": "lib/src/storage/storage.dart",
+        "target": "lib/src/payment/payment.dart",
         "line": 60,
         "combinators": []
       },
       {
-        "target": "lib/src/types/common.dart",
+        "target": "lib/src/realtime/realtime.dart",
         "line": 61,
         "combinators": []
       },
       {
-        "target": "lib/src/utils/mime.dart",
+        "target": "lib/src/storage/storage.dart",
         "line": 62,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/types/common.dart",
+        "line": 63,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/utils/mime.dart",
+        "line": 64,
         "combinators": [
           {
             "kind": "show",
@@ -1770,7 +2162,7 @@
       },
       {
         "target": "lib/src/utils/url.dart",
-        "line": 63,
+        "line": 65,
         "combinators": [
           {
             "kind": "show",
@@ -1788,6 +2180,7 @@
     ],
     "exportNamespace": [
       "AIError",
+      "AIJob",
       "AIModelError",
       "AIModelsModule",
       "AIModule",
@@ -1795,6 +2188,7 @@
       "AIProviderError",
       "AIProviderName",
       "AIProvidersModule",
+      "AcceptedInvocation",
       "ApiResponse",
       "AuthDevice",
       "AuthModule",
@@ -1820,6 +2214,7 @@
       "CollectionLimitReachedError",
       "CollectionNotFoundError",
       "CollectionsModule",
+      "CompletedInvocation",
       "ConfigurationError",
       "ConflictError",
       "ConnectionError",
@@ -1853,6 +2248,7 @@
       "Disposable",
       "DocumentNotFoundError",
       "DocumentsModule",
+      "E2EEKey",
       "EmailModule",
       "EventError",
       "EventHistoryResult",
@@ -1862,6 +2258,12 @@
       "FacebookAuthModule",
       "FileModule",
       "ForgotPasswordOptions",
+      "FunctionExecution",
+      "FunctionExecutionState",
+      "FunctionFailure",
+      "FunctionResult",
+      "FunctionSuccess",
+      "FunctionsModule",
       "GatewayModule",
       "GatewayNotConfiguredError",
       "GoogleAuthModule",
@@ -1878,21 +2280,30 @@
       "IndexRequiredError",
       "InterceptedRequest",
       "InterceptedResponse",
+      "InvocationOutcome",
       "LineItemInput",
       "ListFilesResult",
       "ListUsersQuery",
       "LoginOptions",
+      "MediaAIJobEvents",
       "MediaAttendanceEvents",
       "MediaAttendanceModule",
       "MediaBreakoutRoom",
       "MediaBreakoutRoomsModule",
+      "MediaCallEvents",
+      "MediaCapabilitiesResponse",
+      "MediaCapabilityFeatures",
+      "MediaCapabilityLimits",
       "MediaConstraints",
       "MediaControlSnapshot",
       "MediaDisconnectCodes",
+      "MediaE2EEEvents",
       "MediaError",
       "MediaErrorCodes",
       "MediaEvent",
       "MediaEvents",
+      "MediaFrameCipher",
+      "MediaJobEvents",
       "MediaJoinAdmission",
       "MediaJoinResult",
       "MediaJoinTokenResolution",
@@ -1910,9 +2321,12 @@
       "MediaPermissionEvents",
       "MediaPermissionsModule",
       "MediaPublishersModule",
+      "MediaRecordingEvents",
+      "MediaRegion",
       "MediaRequestType",
       "MediaResource",
       "MediaRoomEvents",
+      "MediaRtmpEvents",
       "MediaSelfServiceResult",
       "MediaServerState",
       "MediaSession",
@@ -1927,6 +2341,7 @@
       "MediaSignalingError",
       "MediaSignalingInfo",
       "MediaSignalingReady",
+      "MediaSipEvents",
       "MediaSpeakerQueue",
       "MediaSpeakerQueueEntry",
       "MediaSpeakerQueueEvents",
@@ -1934,7 +2349,9 @@
       "MediaStageEvents",
       "MediaStateControl",
       "MediaSubscribersModule",
+      "MediaSuccessionEvents",
       "MediaTrackSource",
+      "MediaViewerEvents",
       "MediaVoiceEvents",
       "MediaVoiceRoomsModule",
       "MediaWaitingEntry",
@@ -1995,6 +2412,7 @@
       "PolicyDeniedError",
       "PreferencesModule",
       "PresenceStatus",
+      "ProcessingJob",
       "ProfileModule",
       "ProtocolError",
       "ProviderError",
@@ -2021,6 +2439,8 @@
       "RealtimeSocket",
       "RealtimeTimeoutError",
       "ReconnectPolicy",
+      "RecordingConsent",
+      "RecordingStatus",
       "RegisterOptions",
       "RemoteStreamIdentity",
       "RemoteStreamKind",
@@ -2029,6 +2449,7 @@
       "ReservedFieldConflictError",
       "ResponseInterceptor",
       "RetryPolicy",
+      "RtmpSource",
       "ScheduleRecipientType",
       "ScheduleStatus",
       "ScheduleType",
@@ -2041,9 +2462,11 @@
       "ServerError",
       "SessionDescriptionPayload",
       "SessionModule",
+      "SessionPlacement",
       "SignalingReconnectAction",
       "SignalingReconnectDecision",
       "SignalingRole",
+      "SipLeg",
       "SortDirection",
       "SoundSetting",
       "StorageActionResult",
@@ -2101,6 +2524,7 @@
       "UserModule",
       "UserTokenRequiredError",
       "ValidationError",
+      "ViewerLease",
       "WhereFilter",
       "WhereOperator",
       "attachErrorEnvelope",
@@ -2133,6 +2557,7 @@
       "serverTimestampSentinel",
       "toPage",
       "uploadError",
+      "verifyMediaMembership",
       "withAIErrors",
       "withDatabaseErrors",
       "withMediaErrors",
@@ -2140,6 +2565,106 @@
       "withPaymentErrors",
       "withRealtimeRestErrors",
       "withStorageErrors"
+    ]
+  },
+  {
+    "file": "lib/superso_management.dart",
+    "entrypoint": true,
+    "exports": [
+      {
+        "target": "lib/src/management/client.dart",
+        "line": 5,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/management/errors.dart",
+        "line": 6,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/management/models.dart",
+        "line": 7,
+        "combinators": []
+      },
+      {
+        "target": "lib/src/management/wire.dart",
+        "line": 8,
+        "combinators": []
+      }
+    ],
+    "publicDeclarations": [],
+    "exportNamespace": [
+      "ManagementApproval",
+      "ManagementApprovalStatus",
+      "ManagementAudit",
+      "ManagementAuthenticationError",
+      "ManagementAuthorization",
+      "ManagementCollection",
+      "ManagementCollectionSpec",
+      "ManagementCollections",
+      "ManagementCommandMethod",
+      "ManagementCommandRequest",
+      "ManagementConfiguration",
+      "ManagementConfigurationClient",
+      "ManagementConfigurationRule",
+      "ManagementConflictError",
+      "ManagementCredential",
+      "ManagementCredentialProvider",
+      "ManagementDatabase",
+      "ManagementDeviceAuthorization",
+      "ManagementDiscovery",
+      "ManagementEnforcement",
+      "ManagementEnforcementMode",
+      "ManagementEnforcementSpec",
+      "ManagementError",
+      "ManagementEvidenceCoverage",
+      "ManagementFieldType",
+      "ManagementHttpRequest",
+      "ManagementHttpResponse",
+      "ManagementIndex",
+      "ManagementIndexField",
+      "ManagementIndexOrder",
+      "ManagementIndexSpec",
+      "ManagementIndexStatus",
+      "ManagementIndexType",
+      "ManagementIndexes",
+      "ManagementJson",
+      "ManagementMutationOptions",
+      "ManagementNotModifiedError",
+      "ManagementOperation",
+      "ManagementOperations",
+      "ManagementPage",
+      "ManagementPermissionError",
+      "ManagementPlan",
+      "ManagementPolicies",
+      "ManagementPolicy",
+      "ManagementPolicyName",
+      "ManagementPolicyWire",
+      "ManagementRateLimitError",
+      "ManagementReadOptions",
+      "ManagementRecord",
+      "ManagementResult",
+      "ManagementRule",
+      "ManagementRuleDraft",
+      "ManagementRuleSpec",
+      "ManagementRules",
+      "ManagementSecurity",
+      "ManagementSecurityEnforcement",
+      "ManagementSender",
+      "ManagementToken",
+      "ManagementTtlSpec",
+      "ManagementTtlState",
+      "ManagementUnavailableError",
+      "ManagementValidation",
+      "ManagementValidationError",
+      "ManagementVerification",
+      "ManagementWorkflowOptions",
+      "ManagementWouldDeny",
+      "ManagementWouldDenyBucket",
+      "ManagementWouldDenySummary",
+      "ManagementWouldDenyTotal",
+      "SupersoManagement",
+      "managementFailure"
     ]
   }
 ]

@@ -1,27 +1,28 @@
 {
-  "exportedNames": 353,
-  "publicEntrypoints": 1,
-  "shippedLibraries": 53,
+  "exportedNames": 457,
+  "publicEntrypoints": 2,
+  "shippedLibraries": 66,
   "rootByKind": {
-    "class": 259,
-    "enum": 52,
-    "typedef": 5,
-    "function": 32,
+    "class": 349,
+    "enum": 60,
+    "typedef": 8,
+    "extension": 1,
+    "function": 34,
     "variable": 5
   },
   "explicitMembers": {
-    "constructor": 377,
-    "method": 576,
-    "field": 1207,
-    "enumValue": 227,
-    "getter": 91,
+    "constructor": 471,
+    "field": 1425,
+    "getter": 180,
+    "method": 706,
+    "enumValue": 267,
     "operator": 5
   },
-  "serializerImplementations": 111,
-  "directSdkHttpSites": 207,
-  "concreteHttpRows": 259,
+  "serializerImplementations": 142,
+  "directSdkHttpSites": 250,
+  "concreteHttpRows": 306,
   "dynamicAbsoluteHttpRows": 1,
-  "normalizedVerbAndPathShapes": 256,
+  "normalizedVerbAndPathShapes": 301,
   "domains": {
     "ai": {
       "rootExports": 15,
@@ -44,12 +45,19 @@
       "dynamicAbsoluteHttpRows": 0,
       "routeShapes": 17
     },
-    "media": {
-      "rootExports": 78,
-      "directSites": 60,
-      "concreteHttpRows": 105,
+    "functions": {
+      "rootExports": 9,
+      "directSites": 5,
+      "concreteHttpRows": 5,
       "dynamicAbsoluteHttpRows": 0,
-      "routeShapes": 105
+      "routeShapes": 4
+    },
+    "media": {
+      "rootExports": 102,
+      "directSites": 94,
+      "concreteHttpRows": 143,
+      "dynamicAbsoluteHttpRows": 0,
+      "routeShapes": 142
     },
     "notification": {
       "rootExports": 53,
@@ -74,10 +82,10 @@
     },
     "storage": {
       "rootExports": 38,
-      "directSites": 12,
-      "concreteHttpRows": 11,
+      "directSites": 16,
+      "concreteHttpRows": 15,
       "dynamicAbsoluteHttpRows": 1,
-      "routeShapes": 11
+      "routeShapes": 15
     }
   }
 }

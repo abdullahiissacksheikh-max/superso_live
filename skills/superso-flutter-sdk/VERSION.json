@@ -1,21 +1,21 @@
 {
   "skillId": "superso-flutter-sdk",
-  "sdkVersion": "0.7.0",
-  "skillRevision": 3,
-  "date": "2026-12-09",
+  "sdkVersion": "0.8.0",
+  "skillRevision": 2,
+  "date": "2026-12-24",
   "status": "verified",
   "coverageInventoryVersion": "1",
   "packageChecksum": {
     "algorithm": "sha256",
-    "value": "0bacc4c459e5fc927b75804777918f975b4e19a4e8e88340c2e447aaee7a52ae"
+    "value": "9bdb3f093615324358bf5e0f213aea424cdacca6f1b2cf8b25dba46ee44a81f3"
   },
   "checksum": {
     "algorithm": "sha256",
-    "value": "a2c12aa9022e42701b03e7df72831b4fbee875572d3a7a4c5e360581833d5c7c",
+    "value": "fc24aa3b689b4f84824a82933cc267091b211fd07bfcd13cc3d7181a88317ebd",
     "scope": "SHA-256 of sorted lines <file-sha256> two spaces <relative-path> newline; excludes VERSION.json and generated caches"
   },
   "sdkPackage": "superso_flutter_sdk",
   "releaseStatus": "verified",
-  "verificationDate": "2026-12-09",
-  "verificationScope": "Exact published 0.7.0 artifact, full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 290/290; independent review of r1 PASS-WITH-CORRECTIONS (corrections applied in revision 2); revisions 2 and 3 re-review pending (revision 3 adds the mandatory integration policy); no live provider/device/Production, live policy-enforcement or real testEvent delivery verification"
+  "verificationDate": "2026-12-24",
+  "verificationScope": "Exact published 0.8.0 artifact (94 files), full static inventories regenerated, analyzed recipes, fixture 44/44, acceptance 8/8, published tests 367/367; Functions and Media are not available on superso.live; production acceptance run 20261224t183435z-12c34c (Dart 35/0/1) on byte-identical candidate source; revision 1 independently reviewed (APPROVE WITH NITS; nits applied in revision 2, a skill-only correction); review of revision 2 pending; no live provider/device or Functions/Media live verification"
 }

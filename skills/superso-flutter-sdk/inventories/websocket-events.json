@@ -1,12 +1,12 @@
 {
-  "package": "superso_flutter_sdk@0.7.0",
+  "package": "superso_flutter_sdk@0.8.0",
   "counting": {
     "transports": 4,
     "distinctUpgradePaths": 2,
     "generalServerFrames": 9,
     "generalClientFrameVariants": 7,
     "databaseEvents": 7,
-    "mediaRoomEvents": 77,
+    "mediaRoomEvents": 105,
     "mediaSignalingFrameVariants": 12,
     "mediaSignalingStreams": 9,
     "storageEvents": 2
@@ -666,64 +666,55 @@
           "symbol": "MediaPermissionEvents.cameraGranted",
           "name": "camera_permission_granted",
           "source": "lib/src/media/media_events.dart:144",
-          "description": "Camera access was granted.",
-          "permissionDecision": true
+          "description": "Camera access was granted."
         },
         {
           "symbol": "MediaPermissionEvents.cameraRevoked",
           "name": "camera_permission_revoked",
           "source": "lib/src/media/media_events.dart:147",
-          "description": "Camera access was revoked.",
-          "permissionDecision": true
+          "description": "Camera access was revoked."
         },
         {
           "symbol": "MediaPermissionEvents.cameraRejected",
           "name": "camera_permission_rejected",
           "source": "lib/src/media/media_events.dart:150",
-          "description": "A camera request was rejected.",
-          "permissionDecision": true
+          "description": "A camera request was rejected."
         },
         {
           "symbol": "MediaPermissionEvents.microphoneGranted",
           "name": "microphone_permission_granted",
           "source": "lib/src/media/media_events.dart:153",
-          "description": "Microphone access was granted.",
-          "permissionDecision": true
+          "description": "Microphone access was granted."
         },
         {
           "symbol": "MediaPermissionEvents.microphoneRevoked",
           "name": "microphone_permission_revoked",
           "source": "lib/src/media/media_events.dart:156",
-          "description": "Microphone access was revoked.",
-          "permissionDecision": true
+          "description": "Microphone access was revoked."
         },
         {
           "symbol": "MediaPermissionEvents.microphoneRejected",
           "name": "microphone_permission_rejected",
           "source": "lib/src/media/media_events.dart:159",
-          "description": "A microphone request was rejected.",
-          "permissionDecision": true
+          "description": "A microphone request was rejected."
         },
         {
           "symbol": "MediaPermissionEvents.screenGranted",
           "name": "screen_permission_granted",
           "source": "lib/src/media/media_events.dart:162",
-          "description": "Screen-share access was granted.",
-          "permissionDecision": true
+          "description": "Screen-share access was granted."
         },
         {
           "symbol": "MediaPermissionEvents.screenRevoked",
           "name": "screen_permission_revoked",
           "source": "lib/src/media/media_events.dart:165",
-          "description": "Screen-share access was revoked.",
-          "permissionDecision": true
+          "description": "Screen-share access was revoked."
         },
         {
           "symbol": "MediaPermissionEvents.screenRejected",
           "name": "screen_permission_rejected",
           "source": "lib/src/media/media_events.dart:168",
-          "description": "A screen-share request was rejected.",
-          "permissionDecision": true
+          "description": "A screen-share request was rejected."
         },
         {
           "symbol": "MediaPermissionEvents.screenShareStarted",
@@ -898,6 +889,174 @@
           "name": "speaker_queue.done",
           "source": "lib/src/media/media_events.dart:267",
           "description": "A speaker's turn ended."
+        },
+        {
+          "symbol": "MediaSuccessionEvents.offered",
+          "name": "succession.offered",
+          "source": "lib/src/media/media_events.dart:273",
+          "description": "A succession offer was sent to a candidate (`{participant}`)."
+        },
+        {
+          "symbol": "MediaSuccessionEvents.accepted",
+          "name": "succession.accepted",
+          "source": "lib/src/media/media_events.dart:276",
+          "description": "A succession offer was accepted; a new host is now set (`{participant}`)."
+        },
+        {
+          "symbol": "MediaSuccessionEvents.declined",
+          "name": "succession.declined",
+          "source": "lib/src/media/media_events.dart:279",
+          "description": "A succession offer was declined (`{participant}`)."
+        },
+        {
+          "symbol": "MediaRecordingEvents.consentRequested",
+          "name": "recording.consent_requested",
+          "source": "lib/src/media/media_events.dart:285",
+          "description": "Wire event for recording consent requested."
+        },
+        {
+          "symbol": "MediaRecordingEvents.consentUpdated",
+          "name": "recording.consent_updated",
+          "source": "lib/src/media/media_events.dart:287",
+          "description": "Wire event for recording consent updated."
+        },
+        {
+          "symbol": "MediaRecordingEvents.started",
+          "name": "recording.started",
+          "source": "lib/src/media/media_events.dart:290",
+          "description": "The server started capturing: show participants that they are recorded."
+        },
+        {
+          "symbol": "MediaRecordingEvents.stopped",
+          "name": "recording.stopped",
+          "source": "lib/src/media/media_events.dart:292",
+          "description": "Wire event for recording stopped."
+        },
+        {
+          "symbol": "MediaJobEvents.created",
+          "name": "job.created",
+          "source": "lib/src/media/media_events.dart:298",
+          "description": "Wire event for job created."
+        },
+        {
+          "symbol": "MediaJobEvents.stateChanged",
+          "name": "job.state_changed",
+          "source": "lib/src/media/media_events.dart:300",
+          "description": "Wire event for job state changed."
+        },
+        {
+          "symbol": "MediaJobEvents.done",
+          "name": "job.done",
+          "source": "lib/src/media/media_events.dart:302",
+          "description": "Wire event for job done."
+        },
+        {
+          "symbol": "MediaJobEvents.failed",
+          "name": "job.failed",
+          "source": "lib/src/media/media_events.dart:304",
+          "description": "Wire event for job failed."
+        },
+        {
+          "symbol": "MediaViewerEvents.leaseExpiring",
+          "name": "viewer.lease_expiring",
+          "source": "lib/src/media/media_events.dart:310",
+          "description": "Wire event for viewer lease expiring."
+        },
+        {
+          "symbol": "MediaCallEvents.invited",
+          "name": "call.invited",
+          "source": "lib/src/media/media_events.dart:316",
+          "description": "An invitee received a ring invitation (`{invite_id, caller_name, ring_deadline}`)."
+        },
+        {
+          "symbol": "MediaCallEvents.accepted",
+          "name": "call.accepted",
+          "source": "lib/src/media/media_events.dart:319",
+          "description": "An invitee accepted the call (`{invite_id, invitee_id}`)."
+        },
+        {
+          "symbol": "MediaCallEvents.declined",
+          "name": "call.declined",
+          "source": "lib/src/media/media_events.dart:322",
+          "description": "An invitee declined the call (`{invite_id, invitee_id}`)."
+        },
+        {
+          "symbol": "MediaCallEvents.missed",
+          "name": "call.missed",
+          "source": "lib/src/media/media_events.dart:325",
+          "description": "A pending invite passed its ring deadline (`{invite_id, invitee_id}`)."
+        },
+        {
+          "symbol": "MediaCallEvents.cancelled",
+          "name": "call.cancelled",
+          "source": "lib/src/media/media_events.dart:328",
+          "description": "The call session was terminated before acceptance (`{invite_id}`)."
+        },
+        {
+          "symbol": "MediaE2EEEvents.keyAnnounced",
+          "name": "e2ee.key_announced",
+          "source": "lib/src/media/media_events.dart:468",
+          "description": "Wire event for e2ee key announced."
+        },
+        {
+          "symbol": "MediaE2EEEvents.epochChanged",
+          "name": "e2ee.epoch_changed",
+          "source": "lib/src/media/media_events.dart:470",
+          "description": "Wire event for e2ee epoch changed."
+        },
+        {
+          "symbol": "MediaRtmpEvents.sourceLive",
+          "name": "rtmp.source_live",
+          "source": "lib/src/media/media_events.dart:476",
+          "description": "Wire event for rtmp source live."
+        },
+        {
+          "symbol": "MediaRtmpEvents.sourceEnded",
+          "name": "rtmp.source_ended",
+          "source": "lib/src/media/media_events.dart:478",
+          "description": "Wire event for rtmp source ended."
+        },
+        {
+          "symbol": "MediaAIJobEvents.jobRequested",
+          "name": "ai.job_requested",
+          "source": "lib/src/media/media_events.dart:484",
+          "description": "Wire event for ai job requested."
+        },
+        {
+          "symbol": "MediaAIJobEvents.jobCancelled",
+          "name": "ai.job_cancelled",
+          "source": "lib/src/media/media_events.dart:486",
+          "description": "Wire event for ai job cancelled."
+        },
+        {
+          "symbol": "MediaAIJobEvents.jobCompleted",
+          "name": "ai.job_completed",
+          "source": "lib/src/media/media_events.dart:488",
+          "description": "Wire event for ai job completed."
+        },
+        {
+          "symbol": "MediaAIJobEvents.jobFailed",
+          "name": "ai.job_failed",
+          "source": "lib/src/media/media_events.dart:490",
+          "description": "Wire event for ai job failed."
+        },
+        {
+          "symbol": "MediaSipEvents.legDialing",
+          "name": "sip.leg_dialing",
+          "source": "lib/src/media/media_events.dart:496",
+          "description": "Wire event for sip leg dialing."
+        },
+        {
+          "symbol": "MediaSipEvents.legConnected",
+          "name": "sip.leg_connected",
+          "source": "lib/src/media/media_events.dart:498",
+          "description": "Wire event for sip leg connected."
+        },
+        {
+          "symbol": "MediaSipEvents.legEnded",
+          "name": "sip.leg_ended",
+          "source": "lib/src/media/media_events.dart:500",
+          "description": "Wire event for sip leg ended."
         }
       ],
       "opensOn": "Calling MediaModule.events or on accesses RealtimeSocket.messages before listen."

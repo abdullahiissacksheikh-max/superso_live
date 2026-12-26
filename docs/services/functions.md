@@ -6,6 +6,32 @@ Status: implementation in progress, feature/superso-functions, 2026-12-12. Funct
 
 The owner imported the existing63-artifact blueprint and authorized this isolated worktree. Historical research-only/path restrictions are superseded for this mission. The concurrent Programmable Backend worktree remains separate. Do not use historical source-preservation reports as current implementation verification.
 
+## Dashboard and backend contract parity — 24 December 2026
+
+The owner OpenAPI operations (62 of 79), the routes registered by `control.RegisterOwner` (local route dump, the same in native mode) and the calls in `frontend/src/services/functions.service.ts` match one to one. Local results: 228/228 mocked dashboard tests and 631 Functions Go test events passed. Remaining gaps are release gates (production builds with the flags off, M2/M4, browser and stage acceptance), not code defects. See [ENG-048-SF](../../work/tasks/ENG-048-SF.md).
+
+## Production enablement switch — 24 December 2026
+
+These two switches are independent. Enable the dashboard only after backend acceptance (M2/M4, F2/F3 in [ENG-048](../../work/tasks/ENG-048.md)). Details are in [ENG-048-FD](../../work/tasks/ENG-048-FD.md).
+
+**Dashboard (build time).** The switch is `VITE_FUNCTIONS_ENABLED=true`, set in the production build environment (`frontend/.env.production` on the build host, or the `npm run build` environment), followed by a rebuild. Any other value, or no value, leaves Functions out of the build: no nav entry, no overview card, no routes, and the `functions:*` scopes are not offered when creating a new API key. When editing a key, the edit dialog still shows any `functions:*` scope the key already holds, so the owner can remove it. Hidden scopes are never stripped from a key. A direct URL falls through to the existing redirect. Keep `VITE_FUNCTIONS_TRIGGER_MUTATIONS` unset or `false` until ingress and scheduling are qualified. Staging already builds with the flag on (`deploy/staging/dashboard.sh`).
+
+**Backend (runtime environment).** These settings are read in `backend/cmd/api`:
+- `FUNCTIONS_CONTROL_PLANE_ENABLED=true` mounts the 62 owner routes (`control.RegisterOwner`) and the `/v1/functions` application routes. It also selects the Functions schema catalog. The API only verifies the schema at startup, so `cmd/migrate` must apply migrations 001–010 first.
+- `cmd/media-worker` reads the same flag for its schema check. Set it the same way for both processes.
+- `FUNCTIONS_NATIVE_RUNTIME_ENABLED=true` also needs the control flag, plus `FUNCTIONS_NATIVE_PROFILE_FILE` and `FUNCTIONS_NATIVE_PROFILE_SHA256`. Any other non-empty value, or this flag without the control flag, makes the API exit at startup.
+- The restricted owner profiles (`owner-access`, `owner-projects`) require both flags to be set explicitly to `false`.
+- With the control flag unset, the owner routes are not mounted. A dashboard built with Functions on then shows "Functions is not enabled on this server" instead of a raw 404.
+
+**Error guidance.** Owner routes return `503 SERVICE_UNAVAILABLE` "Functions service unavailable" whenever a required authority is unconfirmed. Examples are runtime or worker qualification, custody, and activation of a deployment whose readiness (observer review) has not been confirmed. The dashboard turns this response, and the runtime, result, quota and rate codes, into guidance. The server text and request ID are kept. A `preparing` deployment shows a readiness-pending note.
+
+Local results (mocked, 24 December 2026):
+- `npm run test:functions`: 36 entries, 300 pass, 0 fail. That includes 24 axe-core screens with 0 violations.
+- `npx tsc -b`: clean.
+- `npm run build` passes with the flag on, off and unset.
+
+Browser, live-backend and stage acceptance remain open.
+
 ## Candidate implementation
 
 The Go module at `backend/internal/modules/functions/` preserves the canonical31 entities/290 constraints and indexes. Registered implementation migrations001–010 add separately inventoried controls, including two forward analytics tables and retained signed version identity; the current isolated schema has33 Functions tables. Proposed011 remains unregistered. Native SQL/cipher slices cover control metadata, immutable configuration, encrypted source/input/results/artifacts, write-only secrets, build/deployment orchestration, durable admission/lease/settlement, logs, exact forward analytics and the guarded four-action database broker. These are candidate software components, not qualified function execution. [Schema extensions](../../work/initiatives/SUPERSO-FUNCTIONS/SCHEMA_EXTENSIONS.json) retain the baseline and implementation inventory separately.

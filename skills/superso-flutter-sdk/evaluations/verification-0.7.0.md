@@ -1,4 +1,6 @@
-# Current Flutter verification — 9 December 2026
+# Historical Flutter verification (0.7.0) — 9 December 2026
+
+Superseded on 24 December 2026 by [0.8.0 verification](verification-0.8.0.md); results below are unchanged.
 
 Revision 2 (9 December 2026): corrects the `preferences.list` wording (only `listAll` is project-wide and needs a trusted server key; the published package docs still say otherwise) and the `payments.md` key-only-read wording after independent review of revision 1 (PASS-WITH-CORRECTIONS); the checks below were re-run on revision 2. Revision 1 (same date, never released) had identical SDK evidence and is historical.
 

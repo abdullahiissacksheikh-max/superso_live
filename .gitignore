@@ -49,6 +49,11 @@ coverage/
 **/.pub-cache/
 **/*.tgz
 **/pubspec.lock
+# Pinned lockfiles of the official Flutter skill: verify.sh resolves with --enforce-lockfile and
+# VERSION.json checksums cover them, so they must be tracked (skill revision 0.8.0 r1).
+!skills/superso-flutter-sdk/examples/pubspec.lock
+!skills/superso-flutter-sdk/evaluations/acceptance-fixture/pubspec.lock
+!skills/superso-flutter-sdk/scripts/inventory_tool/pubspec.lock
 
 # Flutter iOS build artifacts (generated; not source)
 acceptance/media/flutter_participant/ios/

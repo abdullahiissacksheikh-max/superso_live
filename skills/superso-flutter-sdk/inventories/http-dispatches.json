@@ -1,7 +1,7 @@
 [
   {
     "file": "lib/src/ai/ai_module.dart",
-    "line": 593,
+    "line": 592,
     "owner": "AIModule",
     "operation": "chat",
     "callee": "post",
@@ -1174,6 +1174,112 @@
     "pathExpression": "'/database/bulk'"
   },
   {
+    "file": "lib/src/functions/functions_module.dart",
+    "line": 90,
+    "owner": "FunctionsModule",
+    "operation": "invoke",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "path",
+      "body: {'input': input, 'mode': 'sync'}",
+      "options: _mutation(idempotencyKey, options)",
+      "decoder: (d) =>\n            InvocationOutcome.fromJson(_invocationForFunction(d, functionId), decoder)"
+    ],
+    "named": {
+      "body": "{'input': input, 'mode': 'sync'}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) =>\n            InvocationOutcome.fromJson(_invocationForFunction(d, functionId), decoder)"
+    },
+    "method": "POST",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/functions/functions_module.dart",
+    "line": 106,
+    "owner": "FunctionsModule",
+    "operation": "invokeAsync",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "path",
+      "body: {'input': input, 'mode': 'async'}",
+      "options: _mutation(idempotencyKey, options)",
+      "decoder: (d) {\n      final outcome =\n          InvocationOutcome.fromJson(_invocationForFunction(d, functionId), (v) => v);\n      if (outcome is! AcceptedInvocation<Object?>) {\n        throw const FormatException(\n            'Expected accepted asynchronous invocation.');\n      }\n      return outcome;\n    }"
+    ],
+    "named": {
+      "body": "{'input': input, 'mode': 'async'}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) {\n      final outcome =\n          InvocationOutcome.fromJson(_invocationForFunction(d, functionId), (v) => v);\n      if (outcome is! AcceptedInvocation<Object?>) {\n        throw const FormatException(\n            'Expected accepted asynchronous invocation.');\n      }\n      return outcome;\n    }"
+    },
+    "method": "POST",
+    "pathExpression": "path"
+  },
+  {
+    "file": "lib/src/functions/functions_module.dart",
+    "line": 122,
+    "owner": "FunctionsModule",
+    "operation": "getExecution",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "'/functions/executions/${_id(executionId)}'",
+      "options: options",
+      "decoder: (d) =>\n              FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    ],
+    "named": {
+      "options": "options",
+      "decoder": "(d) =>\n              FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    },
+    "method": "GET",
+    "pathExpression": "'/functions/executions/${_id(executionId)}'"
+  },
+  {
+    "file": "lib/src/functions/functions_module.dart",
+    "line": 130,
+    "owner": "FunctionsModule",
+    "operation": "getResult",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "'/functions/executions/${_id(executionId)}/result'",
+      "options: options",
+      "decoder: (d) =>\n              FunctionResult.fromJson(_correlated(d, 'execution_id', executionId), decoder)"
+    ],
+    "named": {
+      "options": "options",
+      "decoder": "(d) =>\n              FunctionResult.fromJson(_correlated(d, 'execution_id', executionId), decoder)"
+    },
+    "method": "GET",
+    "pathExpression": "'/functions/executions/${_id(executionId)}/result'"
+  },
+  {
+    "file": "lib/src/functions/functions_module.dart",
+    "line": 145,
+    "owner": "FunctionsModule",
+    "operation": "cancelExecution",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": null,
+    "arguments": [
+      "path",
+      "body: {'reason': reason}",
+      "options: _mutation(idempotencyKey, options)",
+      "decoder: (d) => FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    ],
+    "named": {
+      "body": "{'reason': reason}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) => FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    },
+    "method": "POST",
+    "pathExpression": "path"
+  },
+  {
     "file": "lib/src/media/media_module.dart",
     "line": 134,
     "owner": null,
@@ -1197,7 +1303,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 206,
+    "line": 208,
     "owner": "MediaSessionsModule",
     "operation": "create",
     "callee": "post",
@@ -1207,11 +1313,11 @@
     ],
     "arguments": [
       "'/media/sessions'",
-      "body: <String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "body: <String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n          if (inviteSubjects != null) 'invite_subjects': inviteSubjects,\n          if (callRingDeadlineSec != null)\n            'call_ring_deadline_sec': callRingDeadlineSec,\n        }",
       "decoder: _session"
     ],
     "named": {
-      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n          if (inviteSubjects != null) 'invite_subjects': inviteSubjects,\n          if (callRingDeadlineSec != null)\n            'call_ring_deadline_sec': callRingDeadlineSec,\n        }",
       "decoder": "_session"
     },
     "method": "POST",
@@ -1219,7 +1325,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 245,
+    "line": 250,
     "owner": "MediaSessionsModule",
     "operation": "list",
     "callee": "get",
@@ -1241,7 +1347,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 263,
+    "line": 268,
     "owner": "MediaSessionsModule",
     "operation": "byJoinToken",
     "callee": "get",
@@ -1263,7 +1369,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 276,
+    "line": 281,
     "owner": "MediaSessionsModule",
     "operation": "get",
     "callee": "get",
@@ -1283,7 +1389,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 300,
+    "line": 305,
     "owner": "MediaSessionsModule",
     "operation": "update",
     "callee": "patch",
@@ -1305,7 +1411,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 326,
+    "line": 331,
     "owner": "MediaSessionsModule",
     "operation": "start",
     "callee": "post",
@@ -1325,7 +1431,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 336,
+    "line": 341,
     "owner": "MediaSessionsModule",
     "operation": "end",
     "callee": "post",
@@ -1345,7 +1451,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 347,
+    "line": 352,
     "owner": "MediaSessionsModule",
     "operation": "cancel",
     "callee": "delete",
@@ -1365,7 +1471,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 403,
+    "line": 408,
     "owner": "MediaSessionsModule",
     "operation": "participants",
     "callee": "get",
@@ -1387,7 +1493,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 426,
+    "line": 431,
     "owner": "MediaSessionsModule",
     "operation": "getParticipant",
     "callee": "get",
@@ -1407,7 +1513,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 442,
+    "line": 447,
     "owner": "MediaSessionsModule",
     "operation": "leave",
     "callee": "post",
@@ -1429,7 +1535,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 465,
+    "line": 470,
     "owner": "MediaSessionsModule",
     "operation": "updateMediaState",
     "callee": "patch",
@@ -1453,7 +1559,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 486,
+    "line": 491,
     "owner": "MediaSessionsModule",
     "operation": "speakers",
     "callee": "get",
@@ -1473,7 +1579,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 503,
+    "line": 508,
     "owner": "MediaSessionsModule",
     "operation": "timeline",
     "callee": "get",
@@ -1495,7 +1601,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 519,
+    "line": 524,
     "owner": "MediaSessionsModule",
     "operation": "tracks",
     "callee": "get",
@@ -1517,7 +1623,394 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
+    "line": 537,
+    "owner": "MediaSessionsModule",
+    "operation": "getPlacement",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "SessionPlacement"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/placement')",
+      "decoder: (data) => SessionPlacement.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => SessionPlacement.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/placement')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
     "line": 552,
+    "owner": "MediaSessionsModule",
+    "operation": "setConsent",
+    "callee": "put",
+    "target": "_client",
+    "typeArguments": [
+      "RecordingConsent"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/consent')",
+      "body: body",
+      "options: _asParticipant(_tokens.forSession(sessionId))",
+      "decoder: (data) => RecordingConsent.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "body",
+      "options": "_asParticipant(_tokens.forSession(sessionId))",
+      "decoder": "(data) => RecordingConsent.fromJson(_json(data))"
+    },
+    "method": "PUT",
+    "pathExpression": "_sessionPath(sessionId, '/consent')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 564,
+    "owner": "MediaSessionsModule",
+    "operation": "getConsent",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "RecordingConsent"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/consent')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (participantId != null) 'participant_id': participantId},\n        )",
+      "decoder: (data) => RecordingConsent.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (participantId != null) 'participant_id': participantId},\n        )",
+      "decoder": "(data) => RecordingConsent.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/consent')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 584,
+    "owner": "MediaSessionsModule",
+    "operation": "createJob",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/jobs')",
+      "body: body",
+      "decoder: (data) => ProcessingJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "body",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/jobs')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 595,
+    "owner": "MediaSessionsModule",
+    "operation": "listJobs",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "List<ProcessingJob>"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/jobs')",
+      "decoder: (data) =>\n            _jsonList(_json(data)['jobs']).map(ProcessingJob.fromJson).toList()"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            _jsonList(_json(data)['jobs']).map(ProcessingJob.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/jobs')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 606,
+    "owner": "MediaSessionsModule",
+    "operation": "getJob",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')",
+      "decoder: (data) => ProcessingJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 617,
+    "owner": "MediaSessionsModule",
+    "operation": "cancelJob",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}/cancel')",
+      "body: <String, dynamic>{}",
+      "decoder: (data) => ProcessingJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}/cancel')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 628,
+    "owner": "MediaSessionsModule",
+    "operation": "deleteJob",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')"
+    ],
+    "named": {},
+    "method": "DELETE",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 640,
+    "owner": "MediaSessionsModule",
+    "operation": "startRecording",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording/start')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body: <String, dynamic>{}"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/recording/start')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 653,
+    "owner": "MediaSessionsModule",
+    "operation": "pauseRecording",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording/pause')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body: <String, dynamic>{}"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/recording/pause')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 666,
+    "owner": "MediaSessionsModule",
+    "operation": "resumeRecording",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording/resume')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body: <String, dynamic>{}"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/recording/resume')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 681,
+    "owner": "MediaSessionsModule",
+    "operation": "stopRecording",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording/stop')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body: <String, dynamic>{}",
+      "decoder: (data) => ProcessingJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/recording/stop')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 697,
+    "owner": "MediaSessionsModule",
+    "operation": "recordingStatus",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "bool"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder: (data) => _json(data)['recording'] == true"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder": "(data) => _json(data)['recording'] == true"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/recording')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 710,
+    "owner": "MediaSessionsModule",
+    "operation": "recordingDetails",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "RecordingStatus"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/recording')",
+      "options: RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder: (data) => RecordingStatus.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder": "(data) => RecordingStatus.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "_sessionPath(sessionId, '/recording')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 732,
+    "owner": "MediaSessionsModule",
+    "operation": "issueViewerLease",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "arguments": [
+      "_sessionPath(sessionId, '/leases')",
+      "body: body",
+      "options: _asParticipant(participantToken ??\n            _tokens.forSession(sessionId))",
+      "decoder: (data) => ViewerLease.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "body",
+      "options": "_asParticipant(participantToken ??\n            _tokens.forSession(sessionId))",
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "_sessionPath(sessionId, '/leases')"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 745,
+    "owner": "MediaSessionsModule",
+    "operation": "renewViewerLease",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "arguments": [
+      "'/media/leases/${encodeSegment(leaseToken)}/renew'",
+      "body: <String, dynamic>{}",
+      "decoder: (data) => ViewerLease.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/renew'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 756,
+    "owner": "MediaSessionsModule",
+    "operation": "revokeViewerLease",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/media/leases/${encodeSegment(leaseToken)}/revoke'",
+      "body: <String, dynamic>{}"
+    ],
+    "named": {
+      "body": "<String, dynamic>{}"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/revoke'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 780,
+    "owner": "MediaSessionsModule",
+    "operation": "streamDelivery",
+    "callee": "get",
+    "target": "_client",
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "arguments": [
+      "'/media/leases/${encodeSegment(leaseToken)}/stream'",
+      "decoder: (data) => ViewerLease.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/stream'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 812,
     "owner": "MediaParticipantsModule",
     "operation": "list",
     "callee": "get",
@@ -1539,7 +2032,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 572,
+    "line": 832,
     "owner": "MediaParticipantsModule",
     "operation": "get",
     "callee": "get",
@@ -1559,7 +2052,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 597,
+    "line": 857,
     "owner": "MediaParticipantsModule",
     "operation": "pushTelemetry",
     "callee": "patch",
@@ -1583,7 +2076,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 736,
+    "line": 1038,
     "owner": "MediaPermissionsModule",
     "operation": "listRequests",
     "callee": "get",
@@ -1603,7 +2096,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 753,
+    "line": 1055,
     "owner": "MediaPermissionsModule",
     "operation": "audit",
     "callee": "get",
@@ -1625,7 +2118,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 769,
+    "line": 1071,
     "owner": "MediaPermissionsModule",
     "operation": "_self",
     "callee": "post",
@@ -1649,7 +2142,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 952,
+    "line": 1254,
     "owner": "MediaModerationModule",
     "operation": "assignRole",
     "callee": "post",
@@ -1671,7 +2164,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 970,
+    "line": 1272,
     "owner": "MediaModerationModule",
     "operation": "_act",
     "callee": "post",
@@ -1693,7 +2186,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1000,
+    "line": 1302,
     "owner": "MediaVoiceRoomsModule",
     "operation": "list",
     "callee": "get",
@@ -1715,7 +2208,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1035,
+    "line": 1337,
     "owner": "MediaVoiceRoomsModule",
     "operation": "create",
     "callee": "post",
@@ -1737,7 +2230,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1062,
+    "line": 1364,
     "owner": "MediaVoiceRoomsModule",
     "operation": "get",
     "callee": "get",
@@ -1757,7 +2250,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1079,
+    "line": 1381,
     "owner": "MediaVoiceRoomsModule",
     "operation": "update",
     "callee": "patch",
@@ -1779,7 +2272,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1099,
+    "line": 1401,
     "owner": "MediaVoiceRoomsModule",
     "operation": "start",
     "callee": "post",
@@ -1799,7 +2292,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1109,
+    "line": 1411,
     "owner": "MediaVoiceRoomsModule",
     "operation": "end",
     "callee": "post",
@@ -1819,7 +2312,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1123,
+    "line": 1425,
     "owner": "MediaVoiceRoomsModule",
     "operation": "transferHost",
     "callee": "post",
@@ -1841,7 +2334,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1173,
+    "line": 1475,
     "owner": "MediaVoiceRoomsModule",
     "operation": "participants",
     "callee": "get",
@@ -1863,7 +2356,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1253,
+    "line": 1555,
     "owner": "MediaVoiceRoomsModule",
     "operation": "_self",
     "callee": "post",
@@ -1885,7 +2378,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1269,
+    "line": 1571,
     "owner": "MediaVoiceRoomsModule",
     "operation": "_host",
     "callee": "post",
@@ -1905,7 +2398,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1295,
+    "line": 1597,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "list",
     "callee": "get",
@@ -1925,7 +2418,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1307,
+    "line": 1609,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "get",
     "callee": "get",
@@ -1945,7 +2438,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1320,
+    "line": 1622,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "create",
     "callee": "post",
@@ -1967,7 +2460,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1336,
+    "line": 1638,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "update",
     "callee": "patch",
@@ -1989,7 +2482,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1348,
+    "line": 1650,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "close",
     "callee": "post",
@@ -2009,7 +2502,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1362,
+    "line": 1664,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "closeAll",
     "callee": "post",
@@ -2029,7 +2522,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1372,
+    "line": 1674,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "delete",
     "callee": "delete",
@@ -2049,7 +2542,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1387,
+    "line": 1689,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "move",
     "callee": "post",
@@ -2069,7 +2562,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1405,
+    "line": 1707,
     "owner": "MediaBreakoutRoomsModule",
     "operation": "returnToMain",
     "callee": "post",
@@ -2089,7 +2582,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1434,
+    "line": 1736,
     "owner": "MediaWaitingRoomModule",
     "operation": "queue",
     "callee": "get",
@@ -2109,7 +2602,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1453,
+    "line": 1755,
     "owner": "MediaWaitingRoomModule",
     "operation": "status",
     "callee": "get",
@@ -2131,7 +2624,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1493,
+    "line": 1795,
     "owner": "MediaWaitingRoomModule",
     "operation": "admitAll",
     "callee": "post",
@@ -2151,7 +2644,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1507,
+    "line": 1809,
     "owner": "MediaWaitingRoomModule",
     "operation": "_decide",
     "callee": "post",
@@ -2173,7 +2666,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1535,
+    "line": 1837,
     "owner": "MediaSpeakerQueueModule",
     "operation": "list",
     "callee": "get",
@@ -2193,7 +2686,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1551,
+    "line": 1853,
     "owner": "MediaSpeakerQueueModule",
     "operation": "join",
     "callee": "post",
@@ -2217,7 +2710,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1573,
+    "line": 1875,
     "owner": "MediaSpeakerQueueModule",
     "operation": "leave",
     "callee": "delete",
@@ -2239,7 +2732,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1593,
+    "line": 1895,
     "owner": "MediaSpeakerQueueModule",
     "operation": "promote",
     "callee": "post",
@@ -2261,7 +2754,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1605,
+    "line": 1907,
     "owner": "MediaSpeakerQueueModule",
     "operation": "endTurn",
     "callee": "post",
@@ -2281,7 +2774,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1619,
+    "line": 1921,
     "owner": "MediaSpeakerQueueModule",
     "operation": "remove",
     "callee": "delete",
@@ -2301,7 +2794,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1637,
+    "line": 1939,
     "owner": "MediaSpeakerQueueModule",
     "operation": "setPriority",
     "callee": "patch",
@@ -2323,7 +2816,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1664,
+    "line": 1966,
     "owner": "MediaAttendanceModule",
     "operation": "summary",
     "callee": "get",
@@ -2343,7 +2836,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1681,
+    "line": 1983,
     "owner": "MediaAttendanceModule",
     "operation": "events",
     "callee": "get",
@@ -2365,7 +2858,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1877,
+    "line": 2179,
     "owner": "MediaModule",
     "operation": "overview",
     "callee": "get",
@@ -2385,7 +2878,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1885,
+    "line": 2187,
     "owner": "MediaModule",
     "operation": "usage",
     "callee": "get",
@@ -2407,7 +2900,7 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1898,
+    "line": 2200,
     "owner": "MediaModule",
     "operation": "getSettings",
     "callee": "get",
@@ -2427,7 +2920,357 @@
   },
   {
     "file": "lib/src/media/media_module.dart",
-    "line": 1935,
+    "line": 2211,
+    "owner": "MediaModule",
+    "operation": "getCapabilities",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "MediaCapabilitiesResponse"
+    ],
+    "arguments": [
+      "'/media/capabilities'",
+      "decoder: (data) => MediaCapabilitiesResponse.fromJson(_json(data))"
+    ],
+    "named": {
+      "decoder": "(data) => MediaCapabilitiesResponse.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/capabilities'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2223,
+    "owner": "MediaModule",
+    "operation": "listRegions",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<MediaRegion>"
+    ],
+    "arguments": [
+      "'/media/regions'",
+      "decoder: (data) =>\n            _jsonList(_json(data)['regions']).map(MediaRegion.fromJson).toList()"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            _jsonList(_json(data)['regions']).map(MediaRegion.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/regions'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2244,
+    "owner": "MediaModule",
+    "operation": "announceE2EEKey",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "E2EEKey"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'",
+      "body: <String, dynamic>{\n          'epoch': epoch,\n          'public_key': publicKey,\n          'algorithm': algorithm,\n        }",
+      "decoder: (data) => E2EEKey.fromJson(_json(data))"
+    ],
+    "named": {
+      "body": "<String, dynamic>{\n          'epoch': epoch,\n          'public_key': publicKey,\n          'algorithm': algorithm,\n        }",
+      "decoder": "(data) => E2EEKey.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2261,
+    "owner": "MediaModule",
+    "operation": "listE2EEKeys",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<E2EEKey>"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'",
+      "decoder: (data) =>\n            _jsonList(data).map(E2EEKey.fromJson).toList()"
+    ],
+    "named": {
+      "decoder": "(data) =>\n            _jsonList(data).map(E2EEKey.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2277,
+    "owner": "MediaModule",
+    "operation": "createRtmpSource",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "RtmpSource"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "body: <String, dynamic>{'name': name}",
+      "decoder: (data) => RtmpSource.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'name': name}",
+      "decoder": "(data) => RtmpSource.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2289,
+    "owner": "MediaModule",
+    "operation": "listRtmpSources",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<RtmpSource>"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "decoder: (data) =>\n            _jsonList(data).map(RtmpSource.fromJson).toList()"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) =>\n            _jsonList(data).map(RtmpSource.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2304,
+    "owner": "MediaModule",
+    "operation": "regenerateStreamKey",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "RtmpSource"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}/regenerate-key'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "body: const <String, dynamic>{}",
+      "decoder: (data) => RtmpSource.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "const <String, dynamic>{}",
+      "decoder": "(data) => RtmpSource.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}/regenerate-key'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2319,
+    "owner": "MediaModule",
+    "operation": "deleteRtmpSource",
+    "callee": "delete",
+    "target": "client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}'",
+      "options: _asParticipant(tokens.forSession(sessionId))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2338,
+    "owner": "MediaModule",
+    "operation": "requestAIJob",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "AIJob"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "body: <String, dynamic>{'purpose': purpose, 'provider': provider}",
+      "decoder: (data) => AIJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'purpose': purpose, 'provider': provider}",
+      "decoder": "(data) => AIJob.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2350,
+    "owner": "MediaModule",
+    "operation": "listAIJobs",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<AIJob>"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "decoder: (data) => _jsonList(data).map(AIJob.fromJson).toList()"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => _jsonList(data).map(AIJob.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2361,
+    "owner": "MediaModule",
+    "operation": "getAIJob",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "AIJob"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "decoder: (data) => AIJob.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => AIJob.fromJson(_json(data))"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2375,
+    "owner": "MediaModule",
+    "operation": "processAIJob",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "AIJob"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}/process'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "body: <String, dynamic>{'transcript': transcript}",
+      "decoder: (data) => AIJob.fromJson((data as Map).cast<String, dynamic>())"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'transcript': transcript}",
+      "decoder": "(data) => AIJob.fromJson((data as Map).cast<String, dynamic>())"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}/process'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2387,
+    "owner": "MediaModule",
+    "operation": "cancelAIJob",
+    "callee": "delete",
+    "target": "client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'",
+      "options: _asParticipant(tokens.forSession(sessionId))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2404,
+    "owner": "MediaModule",
+    "operation": "dialOut",
+    "callee": "post",
+    "target": "client",
+    "typeArguments": [
+      "SipLeg"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/sip/dial'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "body: <String, dynamic>{\n          'phone_number': phoneNumber,\n          if (displayName != null) 'display_name': displayName,\n          'provider': provider,\n        }",
+      "decoder: (data) => SipLeg.fromJson(_json(data))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{\n          'phone_number': phoneNumber,\n          if (displayName != null) 'display_name': displayName,\n          'provider': provider,\n        }",
+      "decoder": "(data) => SipLeg.fromJson(_json(data))"
+    },
+    "method": "POST",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/dial'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2420,
+    "owner": "MediaModule",
+    "operation": "listSipLegs",
+    "callee": "get",
+    "target": "client",
+    "typeArguments": [
+      "List<SipLeg>"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/sip/legs'",
+      "options: _asParticipant(tokens.forSession(sessionId))",
+      "decoder: (data) => _jsonList(data).map(SipLeg.fromJson).toList()"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => _jsonList(data).map(SipLeg.fromJson).toList()"
+    },
+    "method": "GET",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/legs'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2431,
+    "owner": "MediaModule",
+    "operation": "hangupSipLeg",
+    "callee": "delete",
+    "target": "client",
+    "typeArguments": [
+      "void"
+    ],
+    "arguments": [
+      "'/media/sessions/${encodeSegment(sessionId)}/sip/legs/${encodeSegment(legId)}'",
+      "options: _asParticipant(tokens.forSession(sessionId))"
+    ],
+    "named": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "method": "DELETE",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/legs/${encodeSegment(legId)}'"
+  },
+  {
+    "file": "lib/src/media/media_module.dart",
+    "line": 2468,
     "owner": "MediaModule",
     "operation": "updateSettings",
     "callee": "put",
@@ -3701,7 +4544,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 178,
+    "line": 177,
     "owner": "GatewayModule",
     "operation": "get",
     "callee": "get",
@@ -3723,7 +4566,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 226,
+    "line": 225,
     "owner": "HppModule",
     "operation": "purchase",
     "callee": "post",
@@ -3747,7 +4590,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 261,
+    "line": 260,
     "owner": "HppModule",
     "operation": "refund",
     "callee": "post",
@@ -3771,7 +4614,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 297,
+    "line": 296,
     "owner": "PaymentTransactionsModule",
     "operation": "get",
     "callee": "get",
@@ -3791,7 +4634,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 339,
+    "line": 338,
     "owner": "StripeModule",
     "operation": "createPaymentIntent",
     "callee": "post",
@@ -3815,7 +4658,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 361,
+    "line": 360,
     "owner": "StripeModule",
     "operation": "getPaymentIntent",
     "callee": "get",
@@ -3835,7 +4678,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 378,
+    "line": 377,
     "owner": "StripeModule",
     "operation": "capturePaymentIntent",
     "callee": "post",
@@ -3857,7 +4700,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 393,
+    "line": 392,
     "owner": "StripeModule",
     "operation": "cancelPaymentIntent",
     "callee": "post",
@@ -3877,7 +4720,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 408,
+    "line": 407,
     "owner": "StripeModule",
     "operation": "createCustomer",
     "callee": "post",
@@ -3899,7 +4742,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 425,
+    "line": 424,
     "owner": "StripeModule",
     "operation": "getCustomer",
     "callee": "get",
@@ -3919,7 +4762,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 438,
+    "line": 437,
     "owner": "StripeModule",
     "operation": "createSetupIntent",
     "callee": "post",
@@ -3941,7 +4784,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 468,
+    "line": 467,
     "owner": "StripeModule",
     "operation": "createCheckoutSession",
     "callee": "post",
@@ -3963,7 +4806,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 501,
+    "line": 500,
     "owner": "StripeModule",
     "operation": "createRefund",
     "callee": "post",
@@ -3987,7 +4830,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 601,
+    "line": 600,
     "owner": "PaymentModule",
     "operation": "purchase",
     "callee": "post",
@@ -4011,7 +4854,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 628,
+    "line": 627,
     "owner": "PaymentModule",
     "operation": "reversal",
     "callee": "post",
@@ -4035,7 +4878,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 656,
+    "line": 655,
     "owner": "PaymentModule",
     "operation": "preauthorize",
     "callee": "post",
@@ -4059,7 +4902,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 682,
+    "line": 681,
     "owner": "PaymentModule",
     "operation": "commit",
     "callee": "post",
@@ -4083,7 +4926,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 704,
+    "line": 703,
     "owner": "PaymentModule",
     "operation": "cancel",
     "callee": "post",
@@ -4107,7 +4950,7 @@
   },
   {
     "file": "lib/src/payment/payment_module.dart",
-    "line": 737,
+    "line": 736,
     "owner": "PaymentModule",
     "operation": "status",
     "callee": "get",
@@ -4193,7 +5036,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 203,
+    "line": 204,
     "owner": "BucketModule",
     "operation": "create",
     "callee": "post",
@@ -4215,7 +5058,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 215,
+    "line": 216,
     "owner": "BucketModule",
     "operation": "list",
     "callee": "get",
@@ -4235,7 +5078,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 229,
+    "line": 230,
     "owner": "BucketModule",
     "operation": "get",
     "callee": "get",
@@ -4255,7 +5098,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 243,
+    "line": 244,
     "owner": "BucketModule",
     "operation": "update",
     "callee": "patch",
@@ -4277,7 +5120,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 255,
+    "line": 256,
     "owner": "BucketModule",
     "operation": "delete",
     "callee": "delete",
@@ -4297,7 +5140,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 331,
+    "line": 332,
     "owner": "FileModule",
     "operation": "upload",
     "callee": "postMultipart",
@@ -4321,7 +5164,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 349,
+    "line": 350,
     "owner": "FileModule",
     "operation": "list",
     "callee": "get",
@@ -4343,7 +5186,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 365,
+    "line": 366,
     "owner": "FileModule",
     "operation": "get",
     "callee": "get",
@@ -4363,7 +5206,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 379,
+    "line": 380,
     "owner": "FileModule",
     "operation": "delete",
     "callee": "delete",
@@ -4383,7 +5226,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 398,
+    "line": 399,
     "owner": "FileModule",
     "operation": "download",
     "callee": "get",
@@ -4399,7 +5242,29 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 450,
+    "line": 434,
+    "owner": "FileModule",
+    "operation": "createToken",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "StorageSignedToken"
+    ],
+    "arguments": [
+      "'/storage/files/${encodeSegment(fileId)}/tokens'",
+      "body: body",
+      "decoder: (data) => StorageSignedToken.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    ],
+    "named": {
+      "body": "body",
+      "decoder": "(data) => StorageSignedToken.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "method": "POST",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}/tokens'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 474,
     "owner": "ChunkedUploadModule",
     "operation": "create",
     "callee": "post",
@@ -4409,11 +5274,11 @@
     ],
     "arguments": [
       "'/storage/uploads'",
-      "body: <String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "body: <String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n          if (path != null) 'path': path,\n          if (tags != null) 'tags': tags,\n          if (metadata != null) 'metadata': metadata,\n        }",
       "decoder: _session"
     ],
     "named": {
-      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n          if (path != null) 'path': path,\n          if (tags != null) 'tags': tags,\n          if (metadata != null) 'metadata': metadata,\n        }",
       "decoder": "_session"
     },
     "method": "POST",
@@ -4421,7 +5286,7 @@
   },
   {
     "file": "lib/src/storage/storage_module.dart",
-    "line": 469,
+    "line": 496,
     "owner": "ChunkedUploadModule",
     "operation": "status",
     "callee": "get",
@@ -4437,6 +5302,68 @@
       "decoder": "_session"
     },
     "method": "GET",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 511,
+    "owner": "ChunkedUploadModule",
+    "operation": "putPart",
+    "callee": "put",
+    "target": "_client",
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "arguments": [
+      "'/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(index.toString())}'",
+      "body: <String, dynamic>{'data': base64Encode(bytes)}",
+      "decoder: _session"
+    ],
+    "named": {
+      "body": "<String, dynamic>{'data': base64Encode(bytes)}",
+      "decoder": "_session"
+    },
+    "method": "PUT",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(index.toString())}'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 523,
+    "owner": "ChunkedUploadModule",
+    "operation": "complete",
+    "callee": "post",
+    "target": "_client",
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "arguments": [
+      "'/storage/uploads/${encodeSegment(uploadId)}/complete'",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "POST",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}/complete'"
+  },
+  {
+    "file": "lib/src/storage/storage_module.dart",
+    "line": 533,
+    "owner": "ChunkedUploadModule",
+    "operation": "abort",
+    "callee": "delete",
+    "target": "_client",
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "arguments": [
+      "'/storage/uploads/${encodeSegment(uploadId)}'",
+      "decoder: _session"
+    ],
+    "named": {
+      "decoder": "_session"
+    },
+    "method": "DELETE",
     "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'"
   }
 ]

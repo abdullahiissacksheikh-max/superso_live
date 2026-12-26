@@ -4,7 +4,7 @@
 
 ## BucketModule
 
-Class from `lib/src/storage/storage_module.dart:187`.
+Class from `lib/src/storage/storage_module.dart:188`.
 
 ```dart
 class BucketModule {
@@ -17,30 +17,36 @@ class BucketModule {
 }
 ```
 
-- `BucketModule` constructor at line 189
-- `create` method at line 196
-- `list` method at line 213
-- `get` method at line 227
-- `update` method at line 238
-- `delete` method at line 253
+- `BucketModule` constructor at line 190
+- `create` method at line 197
+- `list` method at line 214
+- `get` method at line 228
+- `update` method at line 239
+- `delete` method at line 254
 
 ## ChunkedUploadModule
 
-Class from `lib/src/storage/storage_module.dart:427`.
+Class from `lib/src/storage/storage_module.dart:448`.
 
 ```dart
 class ChunkedUploadModule {
   const ChunkedUploadModule(this._client)
-  Future<ApiResponse<UploadSession>> create({ required String bucketId, required String fileName, required String mimeType, required int totalSize, required int chunkSize, })
+  Future<ApiResponse<UploadSession>> create({ required String bucketId, required String fileName, required String mimeType, required int totalSize, required int chunkSize, String? path, List<String>? tags, Map<String, dynamic>? metadata, })
   Future<ApiResponse<UploadSession>> status(String uploadId)
+  Future<ApiResponse<UploadSession>> putPart( String uploadId, int index, Uint8List bytes)
+  Future<ApiResponse<UploadSession>> complete(String uploadId)
+  Future<ApiResponse<UploadSession>> abort(String uploadId)
   Stream<UploadSession> watch( String uploadId, { Duration interval = const Duration(seconds: 2), })
 }
 ```
 
-- `ChunkedUploadModule` constructor at line 429
-- `create` method at line 436
-- `status` method at line 467
-- `watch` method at line 483
+- `ChunkedUploadModule` constructor at line 450
+- `create` method at line 457
+- `status` method at line 494
+- `putPart` method at line 505
+- `complete` method at line 521
+- `abort` method at line 531
+- `watch` method at line 546
 
 ## CreateBucketRequest
 
@@ -74,7 +80,7 @@ class CreateBucketRequest {
 
 ## FileModule
 
-Class from `lib/src/storage/storage_module.dart:275`.
+Class from `lib/src/storage/storage_module.dart:276`.
 
 ```dart
 class FileModule {
@@ -84,19 +90,21 @@ class FileModule {
   Future<ApiResponse<StorageFile>> get(String fileId)
   Future<ApiResponse<StorageActionResult>> delete(String fileId)
   Future<Uint8List> download(StorageFile file)
+  Future<ApiResponse<StorageSignedToken>> createToken( String fileId, { int expiresIn = 3600, int? maxDownloads, List<String>? ipWhitelist, })
 }
 ```
 
-- `FileModule` constructor at line 277
-- `upload` method at line 308
-- `list` method at line 343
-- `get` method at line 363
-- `delete` method at line 377
-- `download` method at line 396
+- `FileModule` constructor at line 278
+- `upload` method at line 309
+- `list` method at line 344
+- `get` method at line 364
+- `delete` method at line 378
+- `download` method at line 397
+- `createToken` method at line 422
 
 ## StorageModule
 
-Class from `lib/src/storage/storage_module.dart:544`.
+Class from `lib/src/storage/storage_module.dart:607`.
 
 ```dart
 class StorageModule implements SdkModule, Disposable {
@@ -113,20 +121,20 @@ class StorageModule implements SdkModule, Disposable {
 }
 ```
 
-- `StorageModule` constructor at line 546
-- `client` field at line 553
-- `bucket` field at line 556
-- `file` field at line 559
-- `uploads` field at line 562
-- `events` getter at line 575
-- `onUploaded` getter at line 579
-- `onDeleted` getter at line 584
-- `disconnectRealtime` method at line 589
-- `dispose` method at line 592
+- `StorageModule` constructor at line 609
+- `client` field at line 616
+- `bucket` field at line 619
+- `file` field at line 622
+- `uploads` field at line 625
+- `events` getter at line 638
+- `onUploaded` getter at line 642
+- `onDeleted` getter at line 647
+- `disconnectRealtime` method at line 652
+- `dispose` method at line 655
 
 ## StorageRealtimeMessage
 
-Class from `lib/src/storage/storage_module.dart:506`.
+Class from `lib/src/storage/storage_module.dart:569`.
 
 ```dart
 class StorageRealtimeMessage {
@@ -137,10 +145,10 @@ class StorageRealtimeMessage {
 }
 ```
 
-- `StorageRealtimeMessage` constructor at line 508
-- `event` field at line 511
-- `file` field at line 514
-- `toString` method at line 517
+- `StorageRealtimeMessage` constructor at line 571
+- `event` field at line 574
+- `file` field at line 577
+- `toString` method at line 580
 
 ## UpdateBucketRequest
 

@@ -1,7 +1,7 @@
 [
   {
     "domain": "ai",
-    "site": "lib/src/ai/ai_module.dart:593",
+    "site": "lib/src/ai/ai_module.dart:592",
     "method": "POST",
     "operation": "AIModule.chat",
     "pathExpression": "'/ai/chat'",
@@ -835,6 +835,74 @@
     "path": "/database/bulk"
   },
   {
+    "domain": "functions",
+    "site": "lib/src/functions/functions_module.dart:90",
+    "method": "POST",
+    "operation": "FunctionsModule.invoke",
+    "pathExpression": "path",
+    "wire": {
+      "body": "{'input': input, 'mode': 'sync'}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) =>\n            InvocationOutcome.fromJson(_invocationForFunction(d, functionId), decoder)"
+    },
+    "typeArguments": null,
+    "path": "/functions/:functionId/invoke"
+  },
+  {
+    "domain": "functions",
+    "site": "lib/src/functions/functions_module.dart:106",
+    "method": "POST",
+    "operation": "FunctionsModule.invokeAsync",
+    "pathExpression": "path",
+    "wire": {
+      "body": "{'input': input, 'mode': 'async'}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) {\n      final outcome =\n          InvocationOutcome.fromJson(_invocationForFunction(d, functionId), (v) => v);\n      if (outcome is! AcceptedInvocation<Object?>) {\n        throw const FormatException(\n            'Expected accepted asynchronous invocation.');\n      }\n      return outcome;\n    }"
+    },
+    "typeArguments": null,
+    "path": "/functions/:functionId/invoke"
+  },
+  {
+    "domain": "functions",
+    "site": "lib/src/functions/functions_module.dart:122",
+    "method": "GET",
+    "operation": "FunctionsModule.getExecution",
+    "pathExpression": "'/functions/executions/${_id(executionId)}'",
+    "wire": {
+      "options": "options",
+      "decoder": "(d) =>\n              FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    },
+    "typeArguments": null,
+    "path": "/functions/executions/:executionId"
+  },
+  {
+    "domain": "functions",
+    "site": "lib/src/functions/functions_module.dart:130",
+    "method": "GET",
+    "operation": "FunctionsModule.getResult",
+    "pathExpression": "'/functions/executions/${_id(executionId)}/result'",
+    "wire": {
+      "options": "options",
+      "decoder": "(d) =>\n              FunctionResult.fromJson(_correlated(d, 'execution_id', executionId), decoder)"
+    },
+    "typeArguments": null,
+    "path": "/functions/executions/:executionId/result"
+  },
+  {
+    "domain": "functions",
+    "site": "lib/src/functions/functions_module.dart:145",
+    "method": "POST",
+    "operation": "FunctionsModule.cancelExecution",
+    "pathExpression": "path",
+    "wire": {
+      "body": "{'reason': reason}",
+      "options": "_mutation(idempotencyKey, options)",
+      "decoder": "(d) => FunctionExecution.fromJson(_correlated(d, 'id', executionId))"
+    },
+    "typeArguments": null,
+    "path": "/functions/executions/:executionId/cancel"
+  },
+  {
     "domain": "media",
     "site": "lib/src/media/media_module.dart:134",
     "method": "POST",
@@ -848,7 +916,7 @@
       "MediaJoinResult"
     ],
     "path": "/media/sessions/:sessionId/join",
-    "dispatch": "lib/src/media/media_module.dart:375",
+    "dispatch": "lib/src/media/media_module.dart:380",
     "dispatchArguments": [
       "_client",
       "_tokens",
@@ -879,7 +947,7 @@
       "MediaJoinResult"
     ],
     "path": "/media/voice-rooms/:roomId/join",
-    "dispatch": "lib/src/media/media_module.dart:1145",
+    "dispatch": "lib/src/media/media_module.dart:1447",
     "dispatchArguments": [
       "_client",
       "_tokens",
@@ -898,12 +966,12 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:206",
+    "site": "lib/src/media/media_module.dart:208",
     "method": "POST",
     "operation": "MediaSessionsModule.create",
     "pathExpression": "'/media/sessions'",
     "wire": {
-      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n        }",
+      "body": "<String, dynamic>{\n          'title': title,\n          if (description != null) 'description': description,\n          if (type != null) 'type': type,\n          if (visibility != null) 'visibility': visibility,\n          if (password != null) 'password': password,\n          if (sessionMode != null) 'session_mode': sessionMode,\n          if (maxPublishers != null) 'max_publishers': maxPublishers,\n          if (maxParticipants != null) 'max_participants': maxParticipants,\n          if (waitingRoom != null) 'waiting_room': waitingRoom,\n          if (screenShareEnabled != null)\n            'screen_share_enabled': screenShareEnabled,\n          if (guestAllowed != null) 'guest_allowed': guestAllowed,\n          if (attendanceEnabled != null)\n            'attendance_enabled': attendanceEnabled,\n          if (allowSelfUnmute != null) 'allow_self_unmute': allowSelfUnmute,\n          if (hostLeaveTimeoutSec != null)\n            'host_leave_timeout_sec': hostLeaveTimeoutSec,\n          if (topic != null) 'topic': topic,\n          if (scheduledAt != null) 'scheduled_at': scheduledAt,\n          if (expiresAt != null) 'expires_at': expiresAt,\n          if (metadata != null) 'metadata': metadata,\n          if (hostUserId != null) 'host_user_id': hostUserId,\n          if (inviteSubjects != null) 'invite_subjects': inviteSubjects,\n          if (callRingDeadlineSec != null)\n            'call_ring_deadline_sec': callRingDeadlineSec,\n        }",
       "decoder": "_session"
     },
     "typeArguments": [
@@ -913,7 +981,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:245",
+    "site": "lib/src/media/media_module.dart:250",
     "method": "GET",
     "operation": "MediaSessionsModule.list",
     "pathExpression": "'/media/sessions'",
@@ -928,7 +996,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:263",
+    "site": "lib/src/media/media_module.dart:268",
     "method": "GET",
     "operation": "MediaSessionsModule.byJoinToken",
     "pathExpression": "'/media/sessions/by-join-token'",
@@ -943,7 +1011,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:276",
+    "site": "lib/src/media/media_module.dart:281",
     "method": "GET",
     "operation": "MediaSessionsModule.get",
     "pathExpression": "_sessionPath(sessionId)",
@@ -957,7 +1025,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:300",
+    "site": "lib/src/media/media_module.dart:305",
     "method": "PATCH",
     "operation": "MediaSessionsModule.update",
     "pathExpression": "_sessionPath(sessionId)",
@@ -972,7 +1040,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:326",
+    "site": "lib/src/media/media_module.dart:331",
     "method": "POST",
     "operation": "MediaSessionsModule.start",
     "pathExpression": "_sessionPath(sessionId, '/start')",
@@ -986,7 +1054,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:336",
+    "site": "lib/src/media/media_module.dart:341",
     "method": "POST",
     "operation": "MediaSessionsModule.end",
     "pathExpression": "_sessionPath(sessionId, '/end')",
@@ -1000,7 +1068,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:347",
+    "site": "lib/src/media/media_module.dart:352",
     "method": "DELETE",
     "operation": "MediaSessionsModule.cancel",
     "pathExpression": "_sessionPath(sessionId)",
@@ -1014,7 +1082,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:403",
+    "site": "lib/src/media/media_module.dart:408",
     "method": "GET",
     "operation": "MediaSessionsModule.participants",
     "pathExpression": "_sessionPath(sessionId, '/participants')",
@@ -1029,7 +1097,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:426",
+    "site": "lib/src/media/media_module.dart:431",
     "method": "GET",
     "operation": "MediaSessionsModule.getParticipant",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId)",
@@ -1043,7 +1111,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:442",
+    "site": "lib/src/media/media_module.dart:447",
     "method": "POST",
     "operation": "MediaSessionsModule.leave",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/leave')",
@@ -1058,7 +1126,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:465",
+    "site": "lib/src/media/media_module.dart:470",
     "method": "PATCH",
     "operation": "MediaSessionsModule.updateMediaState",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/media-state')",
@@ -1074,7 +1142,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:486",
+    "site": "lib/src/media/media_module.dart:491",
     "method": "GET",
     "operation": "MediaSessionsModule.speakers",
     "pathExpression": "_sessionPath(sessionId, '/speakers')",
@@ -1088,7 +1156,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:503",
+    "site": "lib/src/media/media_module.dart:508",
     "method": "GET",
     "operation": "MediaSessionsModule.timeline",
     "pathExpression": "_sessionPath(sessionId, '/timeline')",
@@ -1103,7 +1171,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:519",
+    "site": "lib/src/media/media_module.dart:524",
     "method": "GET",
     "operation": "MediaSessionsModule.tracks",
     "pathExpression": "_sessionPath(sessionId, '/tracks')",
@@ -1118,7 +1186,272 @@
   },
   {
     "domain": "media",
+    "site": "lib/src/media/media_module.dart:537",
+    "method": "GET",
+    "operation": "MediaSessionsModule.getPlacement",
+    "pathExpression": "_sessionPath(sessionId, '/placement')",
+    "wire": {
+      "decoder": "(data) => SessionPlacement.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "SessionPlacement"
+    ],
+    "path": "/media/sessions/:sessionId/placement"
+  },
+  {
+    "domain": "media",
     "site": "lib/src/media/media_module.dart:552",
+    "method": "PUT",
+    "operation": "MediaSessionsModule.setConsent",
+    "pathExpression": "_sessionPath(sessionId, '/consent')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(_tokens.forSession(sessionId))",
+      "decoder": "(data) => RecordingConsent.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "RecordingConsent"
+    ],
+    "path": "/media/sessions/:sessionId/consent"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:564",
+    "method": "GET",
+    "operation": "MediaSessionsModule.getConsent",
+    "pathExpression": "_sessionPath(sessionId, '/consent')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (participantId != null) 'participant_id': participantId},\n        )",
+      "decoder": "(data) => RecordingConsent.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "RecordingConsent"
+    ],
+    "path": "/media/sessions/:sessionId/consent"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:584",
+    "method": "POST",
+    "operation": "MediaSessionsModule.createJob",
+    "pathExpression": "_sessionPath(sessionId, '/jobs')",
+    "wire": {
+      "body": "body",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "path": "/media/sessions/:sessionId/jobs"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:595",
+    "method": "GET",
+    "operation": "MediaSessionsModule.listJobs",
+    "pathExpression": "_sessionPath(sessionId, '/jobs')",
+    "wire": {
+      "decoder": "(data) =>\n            _jsonList(_json(data)['jobs']).map(ProcessingJob.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<ProcessingJob>"
+    ],
+    "path": "/media/sessions/:sessionId/jobs"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:606",
+    "method": "GET",
+    "operation": "MediaSessionsModule.getJob",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')",
+    "wire": {
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "path": "/media/sessions/:sessionId/jobs/:jobId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:617",
+    "method": "POST",
+    "operation": "MediaSessionsModule.cancelJob",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}/cancel')",
+    "wire": {
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "path": "/media/sessions/:sessionId/jobs/:jobId/cancel"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:628",
+    "method": "DELETE",
+    "operation": "MediaSessionsModule.deleteJob",
+    "pathExpression": "_sessionPath(sessionId, '/jobs/${encodeSegment(jobId)}')",
+    "wire": {},
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/jobs/:jobId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:640",
+    "method": "POST",
+    "operation": "MediaSessionsModule.startRecording",
+    "pathExpression": "_sessionPath(sessionId, '/recording/start')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/recording/start"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:653",
+    "method": "POST",
+    "operation": "MediaSessionsModule.pauseRecording",
+    "pathExpression": "_sessionPath(sessionId, '/recording/pause')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/recording/pause"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:666",
+    "method": "POST",
+    "operation": "MediaSessionsModule.resumeRecording",
+    "pathExpression": "_sessionPath(sessionId, '/recording/resume')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/recording/resume"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:681",
+    "method": "POST",
+    "operation": "MediaSessionsModule.stopRecording",
+    "pathExpression": "_sessionPath(sessionId, '/recording/stop')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ProcessingJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ProcessingJob"
+    ],
+    "path": "/media/sessions/:sessionId/recording/stop"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:697",
+    "method": "GET",
+    "operation": "MediaSessionsModule.recordingStatus",
+    "pathExpression": "_sessionPath(sessionId, '/recording')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder": "(data) => _json(data)['recording'] == true"
+    },
+    "typeArguments": [
+      "bool"
+    ],
+    "path": "/media/sessions/:sessionId/recording"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:710",
+    "method": "GET",
+    "operation": "MediaSessionsModule.recordingDetails",
+    "pathExpression": "_sessionPath(sessionId, '/recording')",
+    "wire": {
+      "options": "RequestOptions(\n          headers: _asParticipant(_tokens.forSession(sessionId))?.headers ?? const {},\n          query: {if (breakoutRoomId != null) 'breakout_room_id': breakoutRoomId},\n        )",
+      "decoder": "(data) => RecordingStatus.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "RecordingStatus"
+    ],
+    "path": "/media/sessions/:sessionId/recording"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:732",
+    "method": "POST",
+    "operation": "MediaSessionsModule.issueViewerLease",
+    "pathExpression": "_sessionPath(sessionId, '/leases')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(participantToken ??\n            _tokens.forSession(sessionId))",
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "path": "/media/sessions/:sessionId/leases"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:745",
+    "method": "POST",
+    "operation": "MediaSessionsModule.renewViewerLease",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/renew'",
+    "wire": {
+      "body": "<String, dynamic>{}",
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "path": "/media/leases/:leaseToken/renew"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:756",
+    "method": "POST",
+    "operation": "MediaSessionsModule.revokeViewerLease",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/revoke'",
+    "wire": {
+      "body": "<String, dynamic>{}"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/leases/:leaseToken/revoke"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:780",
+    "method": "GET",
+    "operation": "MediaSessionsModule.streamDelivery",
+    "pathExpression": "'/media/leases/${encodeSegment(leaseToken)}/stream'",
+    "wire": {
+      "decoder": "(data) => ViewerLease.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "ViewerLease"
+    ],
+    "path": "/media/leases/:leaseToken/stream"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:812",
     "method": "GET",
     "operation": "MediaParticipantsModule.list",
     "pathExpression": "'/media/participants'",
@@ -1133,7 +1466,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:572",
+    "site": "lib/src/media/media_module.dart:832",
     "method": "GET",
     "operation": "MediaParticipantsModule.get",
     "pathExpression": "'/media/participants/${encodeSegment(participantId)}'",
@@ -1147,7 +1480,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:597",
+    "site": "lib/src/media/media_module.dart:857",
     "method": "PATCH",
     "operation": "MediaParticipantsModule.pushTelemetry",
     "pathExpression": "'/media/participants/${encodeSegment(participantId)}/telemetry'",
@@ -1163,7 +1496,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:736",
+    "site": "lib/src/media/media_module.dart:1038",
     "method": "GET",
     "operation": "MediaPermissionsModule.listRequests",
     "pathExpression": "_sessionPath(sessionId, '/permission-requests')",
@@ -1177,7 +1510,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:753",
+    "site": "lib/src/media/media_module.dart:1055",
     "method": "GET",
     "operation": "MediaPermissionsModule.audit",
     "pathExpression": "_sessionPath(sessionId, '/permission-audit')",
@@ -1192,7 +1525,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.requestStage",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1205,7 +1538,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/request-stage",
-    "dispatch": "lib/src/media/media_module.dart:641",
+    "dispatch": "lib/src/media/media_module.dart:901",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1216,7 +1549,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.cancelStageRequest",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1229,7 +1562,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/cancel-stage-request",
-    "dispatch": "lib/src/media/media_module.dart:650",
+    "dispatch": "lib/src/media/media_module.dart:910",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1240,7 +1573,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.acceptStageInvite",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1253,7 +1586,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/accept-stage-invite",
-    "dispatch": "lib/src/media/media_module.dart:659",
+    "dispatch": "lib/src/media/media_module.dart:919",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1264,7 +1597,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.declineStageInvite",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1277,7 +1610,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/decline-stage-invite",
-    "dispatch": "lib/src/media/media_module.dart:668",
+    "dispatch": "lib/src/media/media_module.dart:928",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1288,7 +1621,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.requestCamera",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1301,7 +1634,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/request-camera",
-    "dispatch": "lib/src/media/media_module.dart:678",
+    "dispatch": "lib/src/media/media_module.dart:938",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1312,7 +1645,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.requestMicrophone",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1325,7 +1658,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/request-microphone",
-    "dispatch": "lib/src/media/media_module.dart:688",
+    "dispatch": "lib/src/media/media_module.dart:948",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1336,7 +1669,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.requestScreen",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1349,7 +1682,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/request-screen",
-    "dispatch": "lib/src/media/media_module.dart:698",
+    "dispatch": "lib/src/media/media_module.dart:958",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1360,7 +1693,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.cancelRequest",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1373,7 +1706,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/cancel-request",
-    "dispatch": "lib/src/media/media_module.dart:714",
+    "dispatch": "lib/src/media/media_module.dart:974",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1384,7 +1717,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:769",
+    "site": "lib/src/media/media_module.dart:1071",
     "method": "POST",
     "operation": "MediaPermissionsModule.stopScreenShare",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1397,7 +1730,7 @@
       "MediaSelfServiceResult"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/stop-screen-share",
-    "dispatch": "lib/src/media/media_module.dart:729",
+    "dispatch": "lib/src/media/media_module.dart:989",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1408,7 +1741,103 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:952",
+    "site": "lib/src/media/media_module.dart:1071",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.acceptSuccession",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/accept-succession",
+    "dispatch": "lib/src/media/media_module.dart:1001",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'accept-succession'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1071",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.declineSuccession",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/decline-succession",
+    "dispatch": "lib/src/media/media_module.dart:1011",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'decline-succession'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1071",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.acceptCall",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/accept-call",
+    "dispatch": "lib/src/media/media_module.dart:1023",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'accept-call'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1071",
+    "method": "POST",
+    "operation": "MediaPermissionsModule.declineCall",
+    "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
+    "wire": {
+      "body": "body",
+      "options": "_asParticipant(\n          participantToken ?? _tokens.forParticipant(participantId),\n        )",
+      "decoder": "_selfResult"
+    },
+    "typeArguments": [
+      "MediaSelfServiceResult"
+    ],
+    "path": "/media/sessions/:sessionId/participants/:participantId/decline-call",
+    "dispatch": "lib/src/media/media_module.dart:1032",
+    "dispatchArguments": [
+      "sessionId",
+      "participantId",
+      "'decline-call'",
+      "null",
+      "participantToken"
+    ]
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:1254",
     "method": "POST",
     "operation": "MediaModerationModule.assignRole",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/assign-role')",
@@ -1423,7 +1852,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.approveCamera",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1435,7 +1864,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/approve-camera",
-    "dispatch": "lib/src/media/media_module.dart:801",
+    "dispatch": "lib/src/media/media_module.dart:1103",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1445,7 +1874,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.rejectCamera",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1457,7 +1886,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/reject-camera",
-    "dispatch": "lib/src/media/media_module.dart:806",
+    "dispatch": "lib/src/media/media_module.dart:1108",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1467,7 +1896,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.revokeCamera",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1479,7 +1908,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/revoke-camera",
-    "dispatch": "lib/src/media/media_module.dart:811",
+    "dispatch": "lib/src/media/media_module.dart:1113",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1489,7 +1918,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.approveMicrophone",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1501,7 +1930,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/approve-microphone",
-    "dispatch": "lib/src/media/media_module.dart:816",
+    "dispatch": "lib/src/media/media_module.dart:1118",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1511,7 +1940,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.rejectMicrophone",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1523,7 +1952,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/reject-microphone",
-    "dispatch": "lib/src/media/media_module.dart:821",
+    "dispatch": "lib/src/media/media_module.dart:1123",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1533,7 +1962,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.revokeMicrophone",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1545,7 +1974,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/revoke-microphone",
-    "dispatch": "lib/src/media/media_module.dart:826",
+    "dispatch": "lib/src/media/media_module.dart:1128",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1555,7 +1984,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.approveScreen",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1567,7 +1996,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/approve-screen",
-    "dispatch": "lib/src/media/media_module.dart:831",
+    "dispatch": "lib/src/media/media_module.dart:1133",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1577,7 +2006,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.rejectScreen",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1589,7 +2018,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/reject-screen",
-    "dispatch": "lib/src/media/media_module.dart:836",
+    "dispatch": "lib/src/media/media_module.dart:1138",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1599,7 +2028,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.revokeScreen",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1611,7 +2040,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/revoke-screen",
-    "dispatch": "lib/src/media/media_module.dart:841",
+    "dispatch": "lib/src/media/media_module.dart:1143",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1621,7 +2050,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.mute",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1633,7 +2062,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/mute",
-    "dispatch": "lib/src/media/media_module.dart:846",
+    "dispatch": "lib/src/media/media_module.dart:1148",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1643,7 +2072,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.unmute",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1655,7 +2084,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/unmute",
-    "dispatch": "lib/src/media/media_module.dart:851",
+    "dispatch": "lib/src/media/media_module.dart:1153",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1665,7 +2094,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.forceMute",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1677,7 +2106,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/force-mute",
-    "dispatch": "lib/src/media/media_module.dart:857",
+    "dispatch": "lib/src/media/media_module.dart:1159",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1687,7 +2116,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.clearForceMute",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1699,7 +2128,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/clear-force-mute",
-    "dispatch": "lib/src/media/media_module.dart:862",
+    "dispatch": "lib/src/media/media_module.dart:1164",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1709,7 +2138,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.hideVideo",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1721,7 +2150,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/hide-video",
-    "dispatch": "lib/src/media/media_module.dart:867",
+    "dispatch": "lib/src/media/media_module.dart:1169",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1731,7 +2160,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.showVideo",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1743,7 +2172,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/show-video",
-    "dispatch": "lib/src/media/media_module.dart:872",
+    "dispatch": "lib/src/media/media_module.dart:1174",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1753,7 +2182,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.pin",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1765,7 +2194,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/pin",
-    "dispatch": "lib/src/media/media_module.dart:877",
+    "dispatch": "lib/src/media/media_module.dart:1179",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1775,7 +2204,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.unpin",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1787,7 +2216,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/unpin",
-    "dispatch": "lib/src/media/media_module.dart:882",
+    "dispatch": "lib/src/media/media_module.dart:1184",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1797,7 +2226,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.spotlight",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1809,7 +2238,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/spotlight",
-    "dispatch": "lib/src/media/media_module.dart:887",
+    "dispatch": "lib/src/media/media_module.dart:1189",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1819,7 +2248,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.unspotlight",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1831,7 +2260,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/unspotlight",
-    "dispatch": "lib/src/media/media_module.dart:892",
+    "dispatch": "lib/src/media/media_module.dart:1194",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1841,7 +2270,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.approveStageRequest",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1853,7 +2282,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/approve-stage",
-    "dispatch": "lib/src/media/media_module.dart:897",
+    "dispatch": "lib/src/media/media_module.dart:1199",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1863,7 +2292,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.rejectStageRequest",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1875,7 +2304,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/reject-stage",
-    "dispatch": "lib/src/media/media_module.dart:902",
+    "dispatch": "lib/src/media/media_module.dart:1204",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1885,7 +2314,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.inviteToStage",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1897,7 +2326,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/invite-to-stage",
-    "dispatch": "lib/src/media/media_module.dart:907",
+    "dispatch": "lib/src/media/media_module.dart:1209",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1907,7 +2336,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.removeFromStage",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1919,7 +2348,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/remove-from-stage",
-    "dispatch": "lib/src/media/media_module.dart:912",
+    "dispatch": "lib/src/media/media_module.dart:1214",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1929,7 +2358,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.promote",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1941,7 +2370,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/promote",
-    "dispatch": "lib/src/media/media_module.dart:917",
+    "dispatch": "lib/src/media/media_module.dart:1219",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1951,7 +2380,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.demote",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1963,7 +2392,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/demote",
-    "dispatch": "lib/src/media/media_module.dart:923",
+    "dispatch": "lib/src/media/media_module.dart:1225",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1973,7 +2402,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.kick",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -1985,7 +2414,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/kick",
-    "dispatch": "lib/src/media/media_module.dart:928",
+    "dispatch": "lib/src/media/media_module.dart:1230",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -1995,7 +2424,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:970",
+    "site": "lib/src/media/media_module.dart:1272",
     "method": "POST",
     "operation": "MediaModerationModule.ban",
     "pathExpression": "_sessionParticipantPath(sessionId, participantId, '/$action')",
@@ -2007,7 +2436,7 @@
       "MediaParticipant"
     ],
     "path": "/media/sessions/:sessionId/participants/:participantId/ban",
-    "dispatch": "lib/src/media/media_module.dart:933",
+    "dispatch": "lib/src/media/media_module.dart:1235",
     "dispatchArguments": [
       "sessionId",
       "participantId",
@@ -2017,7 +2446,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1000",
+    "site": "lib/src/media/media_module.dart:1302",
     "method": "GET",
     "operation": "MediaVoiceRoomsModule.list",
     "pathExpression": "'/media/voice-rooms'",
@@ -2032,7 +2461,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1035",
+    "site": "lib/src/media/media_module.dart:1337",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.create",
     "pathExpression": "'/media/voice-rooms'",
@@ -2047,7 +2476,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1062",
+    "site": "lib/src/media/media_module.dart:1364",
     "method": "GET",
     "operation": "MediaVoiceRoomsModule.get",
     "pathExpression": "_voicePath(roomId)",
@@ -2061,7 +2490,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1079",
+    "site": "lib/src/media/media_module.dart:1381",
     "method": "PATCH",
     "operation": "MediaVoiceRoomsModule.update",
     "pathExpression": "_voicePath(roomId)",
@@ -2076,7 +2505,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1099",
+    "site": "lib/src/media/media_module.dart:1401",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.start",
     "pathExpression": "_voicePath(roomId, '/start')",
@@ -2090,7 +2519,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1109",
+    "site": "lib/src/media/media_module.dart:1411",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.end",
     "pathExpression": "_voicePath(roomId, '/end')",
@@ -2104,7 +2533,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1123",
+    "site": "lib/src/media/media_module.dart:1425",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.transferHost",
     "pathExpression": "_voicePath(roomId, '/transfer-host')",
@@ -2119,7 +2548,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1173",
+    "site": "lib/src/media/media_module.dart:1475",
     "method": "GET",
     "operation": "MediaVoiceRoomsModule.participants",
     "pathExpression": "_voicePath(roomId, '/participants')",
@@ -2134,7 +2563,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1253",
+    "site": "lib/src/media/media_module.dart:1555",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.raiseHand",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2146,7 +2575,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/raise-hand",
-    "dispatch": "lib/src/media/media_module.dart:1196",
+    "dispatch": "lib/src/media/media_module.dart:1498",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2156,7 +2585,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1253",
+    "site": "lib/src/media/media_module.dart:1555",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.lowerHand",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2168,7 +2597,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/lower-hand",
-    "dispatch": "lib/src/media/media_module.dart:1204",
+    "dispatch": "lib/src/media/media_module.dart:1506",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2178,7 +2607,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.promote",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2189,7 +2618,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/promote",
-    "dispatch": "lib/src/media/media_module.dart:1209",
+    "dispatch": "lib/src/media/media_module.dart:1511",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2198,7 +2627,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.demote",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2209,7 +2638,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/demote",
-    "dispatch": "lib/src/media/media_module.dart:1214",
+    "dispatch": "lib/src/media/media_module.dart:1516",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2218,7 +2647,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.mute",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2229,7 +2658,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/mute",
-    "dispatch": "lib/src/media/media_module.dart:1219",
+    "dispatch": "lib/src/media/media_module.dart:1521",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2238,7 +2667,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.unmute",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2249,7 +2678,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/unmute",
-    "dispatch": "lib/src/media/media_module.dart:1224",
+    "dispatch": "lib/src/media/media_module.dart:1526",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2258,7 +2687,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.acceptHand",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2269,7 +2698,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/accept-hand",
-    "dispatch": "lib/src/media/media_module.dart:1229",
+    "dispatch": "lib/src/media/media_module.dart:1531",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2278,7 +2707,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.rejectHand",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2289,7 +2718,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/reject-hand",
-    "dispatch": "lib/src/media/media_module.dart:1234",
+    "dispatch": "lib/src/media/media_module.dart:1536",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2298,7 +2727,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.addModerator",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2309,7 +2738,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/add-moderator",
-    "dispatch": "lib/src/media/media_module.dart:1239",
+    "dispatch": "lib/src/media/media_module.dart:1541",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2318,7 +2747,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1269",
+    "site": "lib/src/media/media_module.dart:1571",
     "method": "POST",
     "operation": "MediaVoiceRoomsModule.removeModerator",
     "pathExpression": "_voicePath(roomId, '/participants/${encodeSegment(participantId)}/$action')",
@@ -2329,7 +2758,7 @@
       "MediaParticipant"
     ],
     "path": "/media/voice-rooms/:roomId/participants/:participantId/remove-moderator",
-    "dispatch": "lib/src/media/media_module.dart:1244",
+    "dispatch": "lib/src/media/media_module.dart:1546",
     "dispatchArguments": [
       "roomId",
       "participantId",
@@ -2338,7 +2767,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1295",
+    "site": "lib/src/media/media_module.dart:1597",
     "method": "GET",
     "operation": "MediaBreakoutRoomsModule.list",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')",
@@ -2352,7 +2781,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1307",
+    "site": "lib/src/media/media_module.dart:1609",
     "method": "GET",
     "operation": "MediaBreakoutRoomsModule.get",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
@@ -2366,7 +2795,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1320",
+    "site": "lib/src/media/media_module.dart:1622",
     "method": "POST",
     "operation": "MediaBreakoutRoomsModule.create",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms')",
@@ -2381,7 +2810,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1336",
+    "site": "lib/src/media/media_module.dart:1638",
     "method": "PATCH",
     "operation": "MediaBreakoutRoomsModule.update",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
@@ -2396,7 +2825,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1348",
+    "site": "lib/src/media/media_module.dart:1650",
     "method": "POST",
     "operation": "MediaBreakoutRoomsModule.close",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}/close',\n        )",
@@ -2410,7 +2839,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1362",
+    "site": "lib/src/media/media_module.dart:1664",
     "method": "POST",
     "operation": "MediaBreakoutRoomsModule.closeAll",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/close-all')",
@@ -2424,7 +2853,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1372",
+    "site": "lib/src/media/media_module.dart:1674",
     "method": "DELETE",
     "operation": "MediaBreakoutRoomsModule.delete",
     "pathExpression": "_sessionPath(sessionId, '/breakout-rooms/${encodeSegment(roomId)}')",
@@ -2438,7 +2867,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1387",
+    "site": "lib/src/media/media_module.dart:1689",
     "method": "POST",
     "operation": "MediaBreakoutRoomsModule.move",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/${encodeSegment(roomId)}'\n          '/participants/${encodeSegment(participantId)}/move',\n        )",
@@ -2452,7 +2881,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1405",
+    "site": "lib/src/media/media_module.dart:1707",
     "method": "POST",
     "operation": "MediaBreakoutRoomsModule.returnToMain",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/breakout-rooms/participants/${encodeSegment(participantId)}/return',\n        )",
@@ -2466,7 +2895,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1434",
+    "site": "lib/src/media/media_module.dart:1736",
     "method": "GET",
     "operation": "MediaWaitingRoomModule.queue",
     "pathExpression": "_sessionPath(sessionId, '/waiting-room/queue')",
@@ -2480,7 +2909,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1453",
+    "site": "lib/src/media/media_module.dart:1755",
     "method": "GET",
     "operation": "MediaWaitingRoomModule.status",
     "pathExpression": "_sessionPath(sessionId, '/waiting-room/${encodeSegment(entryId)}')",
@@ -2495,7 +2924,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1493",
+    "site": "lib/src/media/media_module.dart:1795",
     "method": "POST",
     "operation": "MediaWaitingRoomModule.admitAll",
     "pathExpression": "_sessionPath(sessionId, '/waiting-room/admit-all')",
@@ -2509,7 +2938,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1507",
+    "site": "lib/src/media/media_module.dart:1809",
     "method": "POST",
     "operation": "MediaWaitingRoomModule.admit",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
@@ -2521,7 +2950,7 @@
       "MediaWaitingEntry"
     ],
     "path": "/media/sessions/:sessionId/waiting-room/:entryId/admit",
-    "dispatch": "lib/src/media/media_module.dart:1469",
+    "dispatch": "lib/src/media/media_module.dart:1771",
     "dispatchArguments": [
       "sessionId",
       "entryId",
@@ -2531,7 +2960,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1507",
+    "site": "lib/src/media/media_module.dart:1809",
     "method": "POST",
     "operation": "MediaWaitingRoomModule.reject",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
@@ -2543,7 +2972,7 @@
       "MediaWaitingEntry"
     ],
     "path": "/media/sessions/:sessionId/waiting-room/:entryId/reject",
-    "dispatch": "lib/src/media/media_module.dart:1478",
+    "dispatch": "lib/src/media/media_module.dart:1780",
     "dispatchArguments": [
       "sessionId",
       "entryId",
@@ -2553,7 +2982,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1507",
+    "site": "lib/src/media/media_module.dart:1809",
     "method": "POST",
     "operation": "MediaWaitingRoomModule.ban",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/waiting-room/${encodeSegment(entryId)}/$decision',\n        )",
@@ -2565,7 +2994,7 @@
       "MediaWaitingEntry"
     ],
     "path": "/media/sessions/:sessionId/waiting-room/:entryId/ban",
-    "dispatch": "lib/src/media/media_module.dart:1487",
+    "dispatch": "lib/src/media/media_module.dart:1789",
     "dispatchArguments": [
       "sessionId",
       "entryId",
@@ -2575,7 +3004,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1535",
+    "site": "lib/src/media/media_module.dart:1837",
     "method": "GET",
     "operation": "MediaSpeakerQueueModule.list",
     "pathExpression": "_sessionPath(sessionId, '/speaker-queue')",
@@ -2589,7 +3018,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1551",
+    "site": "lib/src/media/media_module.dart:1853",
     "method": "POST",
     "operation": "MediaSpeakerQueueModule.join",
     "pathExpression": "_sessionPath(sessionId, '/speaker-queue')",
@@ -2605,7 +3034,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1573",
+    "site": "lib/src/media/media_module.dart:1875",
     "method": "DELETE",
     "operation": "MediaSpeakerQueueModule.leave",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/${encodeSegment(participantId)}',\n        )",
@@ -2620,7 +3049,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1593",
+    "site": "lib/src/media/media_module.dart:1895",
     "method": "POST",
     "operation": "MediaSpeakerQueueModule.promote",
     "pathExpression": "_sessionPath(sessionId, '/speaker-queue/promote')",
@@ -2635,7 +3064,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1605",
+    "site": "lib/src/media/media_module.dart:1907",
     "method": "POST",
     "operation": "MediaSpeakerQueueModule.endTurn",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/end',\n        )",
@@ -2649,7 +3078,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1619",
+    "site": "lib/src/media/media_module.dart:1921",
     "method": "DELETE",
     "operation": "MediaSpeakerQueueModule.remove",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}',\n        )",
@@ -2663,7 +3092,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1637",
+    "site": "lib/src/media/media_module.dart:1939",
     "method": "PATCH",
     "operation": "MediaSpeakerQueueModule.setPriority",
     "pathExpression": "_sessionPath(\n          sessionId,\n          '/speaker-queue/entries/${encodeSegment(entryId)}/priority',\n        )",
@@ -2678,7 +3107,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1664",
+    "site": "lib/src/media/media_module.dart:1966",
     "method": "GET",
     "operation": "MediaAttendanceModule.summary",
     "pathExpression": "_sessionPath(sessionId, '/attendance')",
@@ -2692,7 +3121,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1681",
+    "site": "lib/src/media/media_module.dart:1983",
     "method": "GET",
     "operation": "MediaAttendanceModule.events",
     "pathExpression": "_sessionPath(sessionId, '/attendance/events')",
@@ -2707,7 +3136,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1877",
+    "site": "lib/src/media/media_module.dart:2179",
     "method": "GET",
     "operation": "MediaModule.overview",
     "pathExpression": "'/media/overview'",
@@ -2721,7 +3150,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1885",
+    "site": "lib/src/media/media_module.dart:2187",
     "method": "GET",
     "operation": "MediaModule.usage",
     "pathExpression": "'/media/usage'",
@@ -2736,7 +3165,7 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1898",
+    "site": "lib/src/media/media_module.dart:2200",
     "method": "GET",
     "operation": "MediaModule.getSettings",
     "pathExpression": "'/media/settings'",
@@ -2750,7 +3179,246 @@
   },
   {
     "domain": "media",
-    "site": "lib/src/media/media_module.dart:1935",
+    "site": "lib/src/media/media_module.dart:2211",
+    "method": "GET",
+    "operation": "MediaModule.getCapabilities",
+    "pathExpression": "'/media/capabilities'",
+    "wire": {
+      "decoder": "(data) => MediaCapabilitiesResponse.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "MediaCapabilitiesResponse"
+    ],
+    "path": "/media/capabilities"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2223",
+    "method": "GET",
+    "operation": "MediaModule.listRegions",
+    "pathExpression": "'/media/regions'",
+    "wire": {
+      "decoder": "(data) =>\n            _jsonList(_json(data)['regions']).map(MediaRegion.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<MediaRegion>"
+    ],
+    "path": "/media/regions"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2244",
+    "method": "POST",
+    "operation": "MediaModule.announceE2EEKey",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'",
+    "wire": {
+      "body": "<String, dynamic>{\n          'epoch': epoch,\n          'public_key': publicKey,\n          'algorithm': algorithm,\n        }",
+      "decoder": "(data) => E2EEKey.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "E2EEKey"
+    ],
+    "path": "/media/sessions/:sessionId/e2ee/keys"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2261",
+    "method": "GET",
+    "operation": "MediaModule.listE2EEKeys",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/e2ee/keys'",
+    "wire": {
+      "decoder": "(data) =>\n            _jsonList(data).map(E2EEKey.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<E2EEKey>"
+    ],
+    "path": "/media/sessions/:sessionId/e2ee/keys"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2277",
+    "method": "POST",
+    "operation": "MediaModule.createRtmpSource",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'name': name}",
+      "decoder": "(data) => RtmpSource.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "RtmpSource"
+    ],
+    "path": "/media/sessions/:sessionId/rtmp-sources"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2289",
+    "method": "GET",
+    "operation": "MediaModule.listRtmpSources",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) =>\n            _jsonList(data).map(RtmpSource.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<RtmpSource>"
+    ],
+    "path": "/media/sessions/:sessionId/rtmp-sources"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2304",
+    "method": "POST",
+    "operation": "MediaModule.regenerateStreamKey",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}/regenerate-key'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "const <String, dynamic>{}",
+      "decoder": "(data) => RtmpSource.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "RtmpSource"
+    ],
+    "path": "/media/sessions/:sessionId/rtmp-sources/:sourceId/regenerate-key"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2319",
+    "method": "DELETE",
+    "operation": "MediaModule.deleteRtmpSource",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/rtmp-sources/${encodeSegment(sourceId)}'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/rtmp-sources/:sourceId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2338",
+    "method": "POST",
+    "operation": "MediaModule.requestAIJob",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'purpose': purpose, 'provider': provider}",
+      "decoder": "(data) => AIJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "AIJob"
+    ],
+    "path": "/media/sessions/:sessionId/ai-jobs"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2350",
+    "method": "GET",
+    "operation": "MediaModule.listAIJobs",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => _jsonList(data).map(AIJob.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<AIJob>"
+    ],
+    "path": "/media/sessions/:sessionId/ai-jobs"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2361",
+    "method": "GET",
+    "operation": "MediaModule.getAIJob",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => AIJob.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "AIJob"
+    ],
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2375",
+    "method": "POST",
+    "operation": "MediaModule.processAIJob",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}/process'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{'transcript': transcript}",
+      "decoder": "(data) => AIJob.fromJson((data as Map).cast<String, dynamic>())"
+    },
+    "typeArguments": [
+      "AIJob"
+    ],
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId/process"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2387",
+    "method": "DELETE",
+    "operation": "MediaModule.cancelAIJob",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/ai-jobs/${encodeSegment(jobId)}'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/ai-jobs/:jobId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2404",
+    "method": "POST",
+    "operation": "MediaModule.dialOut",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/dial'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "body": "<String, dynamic>{\n          'phone_number': phoneNumber,\n          if (displayName != null) 'display_name': displayName,\n          'provider': provider,\n        }",
+      "decoder": "(data) => SipLeg.fromJson(_json(data))"
+    },
+    "typeArguments": [
+      "SipLeg"
+    ],
+    "path": "/media/sessions/:sessionId/sip/dial"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2420",
+    "method": "GET",
+    "operation": "MediaModule.listSipLegs",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/legs'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))",
+      "decoder": "(data) => _jsonList(data).map(SipLeg.fromJson).toList()"
+    },
+    "typeArguments": [
+      "List<SipLeg>"
+    ],
+    "path": "/media/sessions/:sessionId/sip/legs"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2431",
+    "method": "DELETE",
+    "operation": "MediaModule.hangupSipLeg",
+    "pathExpression": "'/media/sessions/${encodeSegment(sessionId)}/sip/legs/${encodeSegment(legId)}'",
+    "wire": {
+      "options": "_asParticipant(tokens.forSession(sessionId))"
+    },
+    "typeArguments": [
+      "void"
+    ],
+    "path": "/media/sessions/:sessionId/sip/legs/:legId"
+  },
+  {
+    "domain": "media",
+    "site": "lib/src/media/media_module.dart:2468",
     "method": "PUT",
     "operation": "MediaModule.updateSettings",
     "pathExpression": "'/media/settings'",
@@ -3794,7 +4462,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:178",
+    "site": "lib/src/payment/payment_module.dart:177",
     "method": "GET",
     "operation": "GatewayModule.get",
     "pathExpression": "'/payment/gateway'",
@@ -3809,7 +4477,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:226",
+    "site": "lib/src/payment/payment_module.dart:225",
     "method": "POST",
     "operation": "HppModule.purchase",
     "pathExpression": "'/payment/hpp/purchase'",
@@ -3825,7 +4493,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:261",
+    "site": "lib/src/payment/payment_module.dart:260",
     "method": "POST",
     "operation": "HppModule.refund",
     "pathExpression": "'/payment/refund'",
@@ -3841,7 +4509,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:297",
+    "site": "lib/src/payment/payment_module.dart:296",
     "method": "GET",
     "operation": "PaymentTransactionsModule.get",
     "pathExpression": "'/payment/transaction/${encodeSegment(transactionId)}'",
@@ -3855,7 +4523,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:339",
+    "site": "lib/src/payment/payment_module.dart:338",
     "method": "POST",
     "operation": "StripeModule.createPaymentIntent",
     "pathExpression": "'/stripe/payment-intents'",
@@ -3871,7 +4539,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:361",
+    "site": "lib/src/payment/payment_module.dart:360",
     "method": "GET",
     "operation": "StripeModule.getPaymentIntent",
     "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}'",
@@ -3885,7 +4553,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:378",
+    "site": "lib/src/payment/payment_module.dart:377",
     "method": "POST",
     "operation": "StripeModule.capturePaymentIntent",
     "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/capture'",
@@ -3900,7 +4568,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:393",
+    "site": "lib/src/payment/payment_module.dart:392",
     "method": "POST",
     "operation": "StripeModule.cancelPaymentIntent",
     "pathExpression": "'/stripe/payment-intents/${encodeSegment(piId)}/cancel'",
@@ -3914,7 +4582,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:408",
+    "site": "lib/src/payment/payment_module.dart:407",
     "method": "POST",
     "operation": "StripeModule.createCustomer",
     "pathExpression": "'/stripe/customers'",
@@ -3929,7 +4597,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:425",
+    "site": "lib/src/payment/payment_module.dart:424",
     "method": "GET",
     "operation": "StripeModule.getCustomer",
     "pathExpression": "'/stripe/customers/${encodeSegment(customerId)}'",
@@ -3943,7 +4611,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:438",
+    "site": "lib/src/payment/payment_module.dart:437",
     "method": "POST",
     "operation": "StripeModule.createSetupIntent",
     "pathExpression": "'/stripe/setup-intents'",
@@ -3958,7 +4626,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:468",
+    "site": "lib/src/payment/payment_module.dart:467",
     "method": "POST",
     "operation": "StripeModule.createCheckoutSession",
     "pathExpression": "'/stripe/checkout-sessions'",
@@ -3973,7 +4641,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:501",
+    "site": "lib/src/payment/payment_module.dart:500",
     "method": "POST",
     "operation": "StripeModule.createRefund",
     "pathExpression": "'/stripe/refund'",
@@ -3989,7 +4657,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:601",
+    "site": "lib/src/payment/payment_module.dart:600",
     "method": "POST",
     "operation": "PaymentModule.purchase",
     "pathExpression": "'/payment/purchase'",
@@ -4005,7 +4673,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:628",
+    "site": "lib/src/payment/payment_module.dart:627",
     "method": "POST",
     "operation": "PaymentModule.reversal",
     "pathExpression": "'/payment/reversal'",
@@ -4021,7 +4689,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:656",
+    "site": "lib/src/payment/payment_module.dart:655",
     "method": "POST",
     "operation": "PaymentModule.preauthorize",
     "pathExpression": "'/payment/preauthorize'",
@@ -4037,7 +4705,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:682",
+    "site": "lib/src/payment/payment_module.dart:681",
     "method": "POST",
     "operation": "PaymentModule.commit",
     "pathExpression": "'/payment/commit'",
@@ -4053,7 +4721,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:704",
+    "site": "lib/src/payment/payment_module.dart:703",
     "method": "POST",
     "operation": "PaymentModule.cancel",
     "pathExpression": "'/payment/cancel'",
@@ -4069,7 +4737,7 @@
   },
   {
     "domain": "payment",
-    "site": "lib/src/payment/payment_module.dart:737",
+    "site": "lib/src/payment/payment_module.dart:736",
     "method": "GET",
     "operation": "PaymentModule.status",
     "pathExpression": "'/payment/status'",
@@ -4128,7 +4796,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:203",
+    "site": "lib/src/storage/storage_module.dart:204",
     "method": "POST",
     "operation": "BucketModule.create",
     "pathExpression": "'/storage/buckets'",
@@ -4143,7 +4811,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:215",
+    "site": "lib/src/storage/storage_module.dart:216",
     "method": "GET",
     "operation": "BucketModule.list",
     "pathExpression": "'/storage/buckets'",
@@ -4157,7 +4825,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:229",
+    "site": "lib/src/storage/storage_module.dart:230",
     "method": "GET",
     "operation": "BucketModule.get",
     "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
@@ -4171,7 +4839,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:243",
+    "site": "lib/src/storage/storage_module.dart:244",
     "method": "PATCH",
     "operation": "BucketModule.update",
     "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
@@ -4186,7 +4854,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:255",
+    "site": "lib/src/storage/storage_module.dart:256",
     "method": "DELETE",
     "operation": "BucketModule.delete",
     "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}'",
@@ -4200,7 +4868,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:331",
+    "site": "lib/src/storage/storage_module.dart:332",
     "method": "POST",
     "operation": "FileModule.upload",
     "pathExpression": "'/storage/files/upload'",
@@ -4216,7 +4884,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:349",
+    "site": "lib/src/storage/storage_module.dart:350",
     "method": "GET",
     "operation": "FileModule.list",
     "pathExpression": "'/storage/buckets/${encodeSegment(bucketId)}/files'",
@@ -4231,7 +4899,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:365",
+    "site": "lib/src/storage/storage_module.dart:366",
     "method": "GET",
     "operation": "FileModule.get",
     "pathExpression": "'/storage/files/${encodeSegment(fileId)}'",
@@ -4245,7 +4913,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:379",
+    "site": "lib/src/storage/storage_module.dart:380",
     "method": "DELETE",
     "operation": "FileModule.delete",
     "pathExpression": "'/storage/files/${encodeSegment(fileId)}'",
@@ -4259,7 +4927,7 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:398",
+    "site": "lib/src/storage/storage_module.dart:399",
     "method": "GET",
     "operation": "FileModule.download",
     "pathExpression": "Uri.parse(file.cdnUrl)",
@@ -4271,12 +4939,27 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:450",
+    "site": "lib/src/storage/storage_module.dart:434",
+    "method": "POST",
+    "operation": "FileModule.createToken",
+    "pathExpression": "'/storage/files/${encodeSegment(fileId)}/tokens'",
+    "wire": {
+      "body": "body",
+      "decoder": "(data) => StorageSignedToken.fromJson(\n          data as Map<String, dynamic>? ?? const <String, dynamic>{},\n        )"
+    },
+    "typeArguments": [
+      "StorageSignedToken"
+    ],
+    "path": "/storage/files/:fileId/tokens"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:474",
     "method": "POST",
     "operation": "ChunkedUploadModule.create",
     "pathExpression": "'/storage/uploads'",
     "wire": {
-      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n        }",
+      "body": "<String, dynamic>{\n          'bucket_id': bucketId,\n          'file_name': fileName,\n          'mime_type': mimeType,\n          'total_size': totalSize,\n          'chunk_size': chunkSize,\n          if (path != null) 'path': path,\n          if (tags != null) 'tags': tags,\n          if (metadata != null) 'metadata': metadata,\n        }",
       "decoder": "_session"
     },
     "typeArguments": [
@@ -4286,9 +4969,52 @@
   },
   {
     "domain": "storage",
-    "site": "lib/src/storage/storage_module.dart:469",
+    "site": "lib/src/storage/storage_module.dart:496",
     "method": "GET",
     "operation": "ChunkedUploadModule.status",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "path": "/storage/uploads/:uploadId"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:511",
+    "method": "PUT",
+    "operation": "ChunkedUploadModule.putPart",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}/parts/${encodeSegment(index.toString())}'",
+    "wire": {
+      "body": "<String, dynamic>{'data': base64Encode(bytes)}",
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "path": "/storage/uploads/:uploadId/parts/:index"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:523",
+    "method": "POST",
+    "operation": "ChunkedUploadModule.complete",
+    "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}/complete'",
+    "wire": {
+      "decoder": "_session"
+    },
+    "typeArguments": [
+      "UploadSession"
+    ],
+    "path": "/storage/uploads/:uploadId/complete"
+  },
+  {
+    "domain": "storage",
+    "site": "lib/src/storage/storage_module.dart:533",
+    "method": "DELETE",
+    "operation": "ChunkedUploadModule.abort",
     "pathExpression": "'/storage/uploads/${encodeSegment(uploadId)}'",
     "wire": {
       "decoder": "_session"

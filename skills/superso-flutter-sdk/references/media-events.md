@@ -1,6 +1,6 @@
 # Media room event catalog
 
-Subscribe with `media.events(sessionId)` for all incoming frames, or `media.on(sessionId, name)` for one event. The tables list all 77 names declared in `MediaEvents.all`. The nine camera, microphone and screen decisions are also in `MediaEvents.permissionDecisions`.
+Subscribe with `media.events(sessionId)` for all incoming frames, or `media.on(sessionId, name)` for one event. The tables list all 105 names declared in `MediaEvents.all`. The nine camera, microphone and screen decisions are also in `MediaEvents.permissionDecisions`.
 
 Flutter uses a generic `MediaEvent` for every event. `event` uses `event` from the raw frame, then `type`, then an empty string. `data` is `Object?`, `raw` is the decoded map, and `dataAsMap` falls back to an empty map. Use `sessionId` and `participantId` to read the matching fields, `asParticipant` on participant events and `asSession` on session-update events. These typed projections decode the nested object when present and otherwise decode the data map. The package defines no event-specific payload validator.
 
@@ -85,5 +85,33 @@ See [media transport and lifecycle](media.md) and the [machine-readable inventor
 | `speaker_queue.updated` | `MediaSpeakerQueueEvents.updated` | The queue changed (`{queue}`). | 261 |
 | `speaker_queue.promoted` | `MediaSpeakerQueueEvents.promoted` | A speaker was promoted from the queue. | 264 |
 | `speaker_queue.done` | `MediaSpeakerQueueEvents.done` | A speaker's turn ended. | 267 |
+| `succession.offered` | `MediaSuccessionEvents.offered` | A succession offer was sent to a candidate (`{participant}`). | 273 |
+| `succession.accepted` | `MediaSuccessionEvents.accepted` | A succession offer was accepted; a new host is now set (`{participant}`). | 276 |
+| `succession.declined` | `MediaSuccessionEvents.declined` | A succession offer was declined (`{participant}`). | 279 |
+| `recording.consent_requested` | `MediaRecordingEvents.consentRequested` | Wire event for recording consent requested. | 285 |
+| `recording.consent_updated` | `MediaRecordingEvents.consentUpdated` | Wire event for recording consent updated. | 287 |
+| `recording.started` | `MediaRecordingEvents.started` | The server started capturing: show participants that they are recorded. | 290 |
+| `recording.stopped` | `MediaRecordingEvents.stopped` | Wire event for recording stopped. | 292 |
+| `job.created` | `MediaJobEvents.created` | Wire event for job created. | 298 |
+| `job.state_changed` | `MediaJobEvents.stateChanged` | Wire event for job state changed. | 300 |
+| `job.done` | `MediaJobEvents.done` | Wire event for job done. | 302 |
+| `job.failed` | `MediaJobEvents.failed` | Wire event for job failed. | 304 |
+| `viewer.lease_expiring` | `MediaViewerEvents.leaseExpiring` | Wire event for viewer lease expiring. | 310 |
+| `call.invited` | `MediaCallEvents.invited` | An invitee received a ring invitation (`{invite_id, caller_name, ring_deadline}`). | 316 |
+| `call.accepted` | `MediaCallEvents.accepted` | An invitee accepted the call (`{invite_id, invitee_id}`). | 319 |
+| `call.declined` | `MediaCallEvents.declined` | An invitee declined the call (`{invite_id, invitee_id}`). | 322 |
+| `call.missed` | `MediaCallEvents.missed` | A pending invite passed its ring deadline (`{invite_id, invitee_id}`). | 325 |
+| `call.cancelled` | `MediaCallEvents.cancelled` | The call session was terminated before acceptance (`{invite_id}`). | 328 |
+| `e2ee.key_announced` | `MediaE2EEEvents.keyAnnounced` | Wire event for e2ee key announced. | 468 |
+| `e2ee.epoch_changed` | `MediaE2EEEvents.epochChanged` | Wire event for e2ee epoch changed. | 470 |
+| `rtmp.source_live` | `MediaRtmpEvents.sourceLive` | Wire event for rtmp source live. | 476 |
+| `rtmp.source_ended` | `MediaRtmpEvents.sourceEnded` | Wire event for rtmp source ended. | 478 |
+| `ai.job_requested` | `MediaAIJobEvents.jobRequested` | Wire event for ai job requested. | 484 |
+| `ai.job_cancelled` | `MediaAIJobEvents.jobCancelled` | Wire event for ai job cancelled. | 486 |
+| `ai.job_completed` | `MediaAIJobEvents.jobCompleted` | Wire event for ai job completed. | 488 |
+| `ai.job_failed` | `MediaAIJobEvents.jobFailed` | Wire event for ai job failed. | 490 |
+| `sip.leg_dialing` | `MediaSipEvents.legDialing` | Wire event for sip leg dialing. | 496 |
+| `sip.leg_connected` | `MediaSipEvents.legConnected` | Wire event for sip leg connected. | 498 |
+| `sip.leg_ended` | `MediaSipEvents.legEnded` | Wire event for sip leg ended. | 500 |
 
-Source lines refer to `lib/src/media/media_events.dart`. The decoder and projections are in `lib/src/media/media_module.dart:2016–2076`.
+Source lines refer to `lib/src/media/media_events.dart`. The decoder and projections are in `lib/src/media/media_module.dart:2549–2609` (0.8.0).

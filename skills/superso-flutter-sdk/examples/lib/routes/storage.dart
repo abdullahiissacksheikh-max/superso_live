@@ -30,6 +30,16 @@ Future<ApiResponse<StorageBucket>> bucketModuleUpdate(
 ) =>
     receiver.update(bucketId, request);
 
+/// DELETE /storage/uploads/:uploadId
+Future<ApiResponse<UploadSession>> chunkedUploadModuleAbort(
+        ChunkedUploadModule receiver, String uploadId) =>
+    receiver.abort(uploadId);
+
+/// POST /storage/uploads/:uploadId/complete
+Future<ApiResponse<UploadSession>> chunkedUploadModuleComplete(
+        ChunkedUploadModule receiver, String uploadId) =>
+    receiver.complete(uploadId);
+
 /// POST /storage/uploads
 Future<ApiResponse<UploadSession>> chunkedUploadModuleCreate(
   ChunkedUploadModule receiver, {
@@ -38,18 +48,45 @@ Future<ApiResponse<UploadSession>> chunkedUploadModuleCreate(
   required String mimeType,
   required int totalSize,
   required int chunkSize,
+  String? path,
+  List<String>? tags,
+  Map<String, dynamic>? metadata,
 }) =>
     receiver.create(
         bucketId: bucketId,
         fileName: fileName,
         mimeType: mimeType,
         totalSize: totalSize,
-        chunkSize: chunkSize);
+        chunkSize: chunkSize,
+        path: path,
+        tags: tags,
+        metadata: metadata);
+
+/// PUT /storage/uploads/:uploadId/parts/:index
+Future<ApiResponse<UploadSession>> chunkedUploadModulePutPart(
+        ChunkedUploadModule receiver,
+        String uploadId,
+        int index,
+        Uint8List bytes) =>
+    receiver.putPart(uploadId, index, bytes);
 
 /// GET /storage/uploads/:uploadId
 Future<ApiResponse<UploadSession>> chunkedUploadModuleStatus(
         ChunkedUploadModule receiver, String uploadId) =>
     receiver.status(uploadId);
+
+/// POST /storage/files/:fileId/tokens
+Future<ApiResponse<StorageSignedToken>> fileModuleCreateToken(
+  FileModule receiver,
+  String fileId, {
+  int expiresIn = 3600,
+  int? maxDownloads,
+  List<String>? ipWhitelist,
+}) =>
+    receiver.createToken(fileId,
+        expiresIn: expiresIn,
+        maxDownloads: maxDownloads,
+        ipWhitelist: ipWhitelist);
 
 /// DELETE /storage/files/:fileId
 Future<ApiResponse<StorageActionResult>> fileModuleDelete(

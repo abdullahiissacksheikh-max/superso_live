@@ -21,6 +21,20 @@ export interface CreateBucketRequest  {
 }
 ```
 
+## CreateTokenOptions
+
+Root type-only export.
+
+Evidence: `dist/src/storage/requests.d.ts:81`.
+
+```ts
+export interface CreateTokenOptions  {
+  expiresIn?: number;
+  maxDownloads?: number;
+  ipWhitelist?: string[];
+}
+```
+
 ## InitiateUploadRequest
 
 Root type-only export.
@@ -34,6 +48,9 @@ export interface InitiateUploadRequest  {
   mime_type: string;
   total_size: number;
   chunk_size: number;
+  path?: string;
+  tags?: string[];
+  metadata?: Record<string, unknown>;
 }
 ```
 

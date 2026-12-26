@@ -186,7 +186,7 @@ Class from `lib/src/database/database_types.dart:542`.
 
 ```dart
 class DatabaseDocumentReference {
-  DatabaseDocumentReference(this.collection, this.docId)
+  const DatabaseDocumentReference(this.collection, this.docId)
   final String collection
   final String docId
   final String path

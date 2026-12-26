@@ -27,7 +27,7 @@ test("every media REST facade dispatches its recorded verb and encoded path", as
       assert.equal(req.headers.get("x-api-key"), "mock-media-key");
       assert.equal(req.headers.get("authorization"), "Bearer mock-user-token");
     }
-    assert.equal(cases.length, 105);
+    assert.equal(cases.length, 142); // 0.8.0: 105 → 142 media REST dispatches
   } finally {
     globalThis.fetch = original;
   }

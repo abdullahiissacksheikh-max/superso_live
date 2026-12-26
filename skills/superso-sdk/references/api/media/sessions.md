@@ -34,5 +34,31 @@ export declare class SessionsModule implements ISessionsModule  {
   getParticipant(sessionId: string, participantId: string): Promise<MediaParticipant>;
   timeline(sessionId: string, params?: MediaPageParams): Promise<SessionTimelineResult>;
   tracks(sessionId: string, params?: MediaPageParams): Promise<SessionTracksResult>;
+  getPlacement(sessionId: string): Promise<SessionPlacementResult>;
+  setConsent(sessionId: string, body: SetConsentRequest): Promise<RecordingConsent>;
+  getConsent(sessionId: string, participantId?: string): Promise<RecordingConsent>;
+  createJob(sessionId: string, body: CreateJobRequest): Promise<ProcessingJob>;
+  listJobs(sessionId: string, state?: string): Promise<ProcessingJob[]>;
+  getJob(sessionId: string, jobId: string): Promise<ProcessingJob>;
+  cancelJob(sessionId: string, jobId: string): Promise<ProcessingJob>;
+  deleteJob(sessionId: string, jobId: string): Promise<void>;
+  startRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+  pauseRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+  resumeRecording(sessionId: string, breakoutRoomId?: string): Promise<void>;
+  stopRecording(sessionId: string, breakoutRoomId?: string): Promise<ProcessingJob>;
+  recordingStatus(sessionId: string, breakoutRoomId?: string): Promise<{
+        recording: boolean;
+        paused: boolean;
+        partial: boolean;
+    }>;
+  issueViewerLease(sessionId: string, body: IssueViewerLeaseRequest, options?: {
+        participantToken?: string;
+    }): Promise<ViewerLease>;
+  renewViewerLease(leaseToken: string): Promise<ViewerLease>;
+  revokeViewerLease(leaseToken: string): Promise<void>;
+  thumbnailUrl(leaseToken: string): string;
+  livePlaybackUrl(leaseToken: string): string;
+  playbackUrl(leaseToken: string): string;
+  streamDelivery(leaseToken: string): Promise<ViewerLease>;
 }
 ```

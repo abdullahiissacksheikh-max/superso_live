@@ -9,7 +9,7 @@ Root runtime export.
 Evidence: `dist/src/media/permissions.d.ts:7`.
 
 ```ts
-const MEDIA_SELF_ACTIONS: readonly ["request-stage", "cancel-stage-request", "accept-stage-invite", "decline-stage-invite", "request-camera", "request-microphone", "request-screen", "cancel-request", "stop-screen-share"]
+const MEDIA_SELF_ACTIONS: readonly ["request-stage", "cancel-stage-request", "accept-stage-invite", "decline-stage-invite", "request-camera", "request-microphone", "request-screen", "cancel-request", "stop-screen-share", "accept-succession", "decline-succession", "accept-call", "decline-call"]
 ```
 
 ## MediaSelfAction
@@ -40,6 +40,10 @@ export declare class PermissionsModule implements IPermissionsModule  {
   requestScreen(sessionId: string, participantId: string, request?: SelfServiceRequest, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   cancelRequest(sessionId: string, participantId: string, request: CancelPermissionRequestRequest, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   stopScreenShare(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  acceptSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  declineSuccession(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  acceptCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
+  declineCall(sessionId: string, participantId: string, options?: ParticipantCallOptions): Promise<SelfServiceResult>;
   listRequests(sessionId: string): Promise<ListPermissionRequestsResult>;
   audit(sessionId: string, params?: MediaPageParams): Promise<PermissionAuditResult>;
 }

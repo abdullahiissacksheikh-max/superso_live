@@ -25,7 +25,8 @@ Evidence: `dist/src/storage/responses.d.ts:23`.
 
 ```ts
 export interface StorageActionResult  {
-  success: boolean;
+  deleted?: boolean;
+  success?: boolean;
   message?: string;
 }
 ```

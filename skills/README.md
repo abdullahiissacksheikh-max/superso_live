@@ -1,11 +1,13 @@
 # Official Superso SDK skills
 
-Canonical editable sources: [JavaScript/TypeScript](superso-sdk/SKILL.md) and [Flutter/Dart](superso-flutter-sdk/SKILL.md). Each targets the exact published SDK **0.7.0** (`supersosdk` npm, `superso_flutter_sdk` pub.dev), skill revision **3**. Canonical configuration in both: one client with `SUPERSO_BASE_URL=https://api.superso.live/v1` and `SUPERSO_API_KEY`. The 0.7.0 revision 3 skills (revisions 1 and 2 superseded; archives kept) were verified locally against the exact published packages (independent review pending); the 0.6.0 revisions (independent review (AI): PASS-WITH-CORRECTIONS, corrections applied) and 0.5.4 likewise. 0.7.0 adds eight notification methods (`queue.retry`, `preferences.categories/languages/preview`, `getEventTemplates`, `testEvent` which really delivers unless `dry_run`/`dryRun` is true, and `notification.channels.list/get`), makes `userId` optional (token-bound) on notification preferences and devices, documents that only `preferences.listAll` is project-wide and needs a trusted server key (`preferences.list` is scoped to the signed-in user; the published 0.7.0 package README/CHANGELOG/doc comments still say otherwise, the skills are the corrected statement), and records the now-live backend behaviour (payment reads need the user's token or a trusted / `payments:server` key; owner-ruled realtime subscriptions; peer-admin protection; dashboard and end-user tokens are not interchangeable). Four backend alias routes are intentionally not SDK methods. The 0.6.0 authorization model, strict versioned base URL, `auth.users.create`, `auth.devices` and typed policy errors, and the 0.5.4 payment hardening guidance are retained. This does not claim live providers, real capture devices or actual model-client discovery. The 0.5.2, 0.5.3, 0.5.4 and 0.6.0 archives remain available and unchanged.
+Canonical editable sources: [JavaScript/TypeScript](superso-sdk/SKILL.md) and [Flutter/Dart](superso-flutter-sdk/SKILL.md). Each targets the exact published SDK **0.8.0** (`supersosdk` npm, `superso_flutter_sdk` pub.dev), skill revision **2** (a skill-only correction of revision 1 after independent review), verified locally on 24 December 2026 against the exact registry archives (independent review pending). Canonical configuration in both: one client with `SUPERSO_BASE_URL=https://api.superso.live/v1` and `SUPERSO_API_KEY`. 0.8.0 adds Storage resumable uploads (`putPart`/`complete`/`abort`) and signed download tokens (`createToken`), the trusted-tooling management entrypoint (`supersosdk/management`, `superso_management.dart`), Functions runtime methods and a large Media surface. **Functions and Media are NOT available on superso.live**; both skills state this and the mandatory integration policy (rule 11) forbids building hosted production features on them. Auth, Database, Realtime and Storage passed production acceptance run `20261224t183435z-12c34c`. The JS skill records a published 0.8.0 defect (several new media routes do not percent-encode ids). The 0.7.0 revision 3 skills and all earlier archives remain available and unchanged; their 0.7.0 guidance (notification additions, authorization model, payment hardening) is carried forward. This does not claim live providers, real capture devices or actual model-client discovery.
 
 ## Get the verified skills
 
-- [superso-sdk-v0.7.0-r3.zip](dist/superso-sdk-v0.7.0-r3.zip)
-- [superso-flutter-sdk-v0.7.0-r3.zip](dist/superso-flutter-sdk-v0.7.0-r3.zip)
+- [superso-sdk-v0.8.0-r2.zip](dist/superso-sdk-v0.8.0-r2.zip)
+- [superso-flutter-sdk-v0.8.0-r2.zip](dist/superso-flutter-sdk-v0.8.0-r2.zip)
+- Superseded 0.8.0 revision 1 (77-name media event catalog): [superso-sdk-v0.8.0.zip](dist/superso-sdk-v0.8.0.zip), [superso-flutter-sdk-v0.8.0.zip](dist/superso-flutter-sdk-v0.8.0.zip)
+- Previous 0.7.0 revision 3: [superso-sdk-v0.7.0-r3.zip](dist/superso-sdk-v0.7.0-r3.zip), [superso-flutter-sdk-v0.7.0-r3.zip](dist/superso-flutter-sdk-v0.7.0-r3.zip)
 - Superseded 0.7.0 revision 2: [superso-sdk-v0.7.0-r2.zip](dist/superso-sdk-v0.7.0-r2.zip), [superso-flutter-sdk-v0.7.0-r2.zip](dist/superso-flutter-sdk-v0.7.0-r2.zip)
 - Superseded 0.7.0 revision 1 (kept, unreleased): [superso-sdk-v0.7.0.zip](dist/superso-sdk-v0.7.0.zip), [superso-flutter-sdk-v0.7.0.zip](dist/superso-flutter-sdk-v0.7.0.zip)
 - Previous: [superso-sdk-v0.6.0.zip](dist/superso-sdk-v0.6.0.zip), [superso-flutter-sdk-v0.6.0.zip](dist/superso-flutter-sdk-v0.6.0.zip), [superso-sdk-v0.5.4.zip](dist/superso-sdk-v0.5.4.zip), [superso-flutter-sdk-v0.5.4.zip](dist/superso-flutter-sdk-v0.5.4.zip), [superso-sdk-v0.5.3.zip](dist/superso-sdk-v0.5.3.zip), [superso-flutter-sdk-v0.5.3.zip](dist/superso-flutter-sdk-v0.5.3.zip), [superso-sdk-v0.5.2.zip](dist/superso-sdk-v0.5.2.zip), [superso-flutter-sdk-v0.5.2.zip](dist/superso-flutter-sdk-v0.5.2.zip)
@@ -15,10 +17,10 @@ Each skill starts with a mandatory [integration policy](superso-sdk/MANDATORY_IN
 
 | Skill | Explicit methods | Complete callable inventory | Fixed unique HTTP verb/path shapes | Example source files |
 |---|---:|---:|---:|---:|
-| JavaScript | 567 | 873 (includes 103 functions, 29 factory-backed entries, 161 constructors, 13 accessors) | 256 | 10 |
-| Flutter | 576 | 1081 (includes 32 functions, 377 constructors, 91 getters, 5 operators) | 256 | 29 |
+| JavaScript | 655 | 968 (includes 104 functions, 29 factory-backed entries, 167 constructors, 13 accessors) | 301 | 10 |
+| Flutter | 706 | 1396 (includes 34 functions, 471 constructors, 180 getters, 5 operators) | 301 | 30 |
 
-Static trace/documentation coverage is 873/873 and 1081/1081. JavaScript has 261 HTTP dispatch rows (260 concrete plus one caller-supplied path) and 4 WebSocket interfaces; Flutter has 259 fixed dispatch rows plus one dynamic CDN row. These are not percentages of runtime-tested operations. Raw dispatch rows, WebSocket interfaces, dynamic CDN paths, getters and constructors are separately classified in each inventory. See [JS coverage](superso-sdk/references/coverage.md) and [Flutter coverage](superso-flutter-sdk/evaluations/coverage-report.md).
+Static trace/documentation coverage is 968/968 and 1396/1396. JavaScript has 307 HTTP dispatch rows (306 concrete plus one caller-supplied path) and 4 WebSocket interfaces; Flutter has 306 fixed dispatch rows plus one dynamic CDN row. The `supersosdk/management` subpath declarations are inventoried as deep-only and are not in the JS callable denominator. These are not percentages of runtime-tested operations. Raw dispatch rows, WebSocket interfaces, dynamic CDN paths, getters and constructors are separately classified in each inventory. See [JS coverage](superso-sdk/references/coverage.md) and [Flutter coverage](superso-flutter-sdk/evaluations/coverage-report.md).
 
 ## Validate and package
 
@@ -38,7 +40,7 @@ On a fresh checkout, acquire pinned public SDK archives with `python3 -B skills/
 Re-run actual example/inventory verification only when affected:
 
 ```sh
-bash skills/superso-sdk/scripts/verify.sh .run/sdk-skills/packages-070/js/0.7.0/extracted/package supersosdk/node_modules/typescript .run/sdk-skills/new-js-example-check
+bash skills/superso-sdk/scripts/verify.sh .run/sdk-skills/rel080-published/js/0.8.0/extracted/package supersosdk/node_modules/typescript .run/sdk-skills/new-js-example-check
 bash skills/superso-flutter-sdk/scripts/verify.sh .run/sdk-skills/new-flutter-example-check
 ```
 
@@ -47,6 +49,8 @@ Use a fresh authorized scratch directory; the JS TypeScript argument must point 
 Maintenance authority: [living skill policy](../docs/engineering/sdk-skills.md). Assess backend, both SDKs and both skills independently. Publish a dependent SDK only after backend availability and explicit owner release authority, then synchronize skills to the exact published artifacts. Skill-only corrections increase skill revision, not SDK version. Revision2+ archives add `-rN`; preserve immutable history. Required skill synchronization unfinished means the corresponding release is not fully complete. Existing platform release/OPS gates remain separate.
 
 ## Candidate entrypoint classification (local tooling only)
+
+Historical pre-publication tooling: the published 0.8.0 skills supersede the candidate previews below. The preview builder stays pinned to its recorded candidate fingerprints (the published JS archive differs from the 4ec8bcb custody tarball) and is not rebuilt for the published pair.
 
 The parent release helper has an opt-in `candidate-entrypoints` inspection command. First regenerate inventories with the existing canonical SDK extractor in a fresh workspace `.run` directory against the exact candidate package. Then consume those inventories, without changing released skill sources or generated catalogs:
 
