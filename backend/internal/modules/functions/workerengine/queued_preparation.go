@@ -21,7 +21,7 @@ type PreparationExpiry struct {
 }
 
 func (v PreparationExpiry) Valid() bool {
-	return v.ProjectID != uuid.Nil && v.FunctionID != uuid.Nil && v.JobID != uuid.Nil && v.ResourceID != uuid.Nil && !v.Deadline.IsZero() && v.Environment == "development" && (v.Kind == "build" || v.Kind == "readiness")
+	return v.ProjectID != uuid.Nil && v.FunctionID != uuid.Nil && v.JobID != uuid.Nil && v.ResourceID != uuid.Nil && !v.Deadline.IsZero() && (v.Environment == "development" || v.Environment == "production") && (v.Kind == "build" || v.Kind == "readiness")
 }
 
 type PreparationAuthority interface {
@@ -42,7 +42,7 @@ func (s *Store) TimeoutPreparations(ctx context.Context, authority PreparationAu
 	defer cancel()
 	last, after := s.PreparationCursor.Position()
 	rows, e := s.DB.QueryContext(ctx, `SELECT project_id,function_id,coalesce(build_id,deployment_id),id,environment,kind,deadline_at
- FROM functions_jobs WHERE environment='development' AND kind IN ('build','readiness') AND state='queued' AND deadline_at<=clock_timestamp()
+ FROM functions_jobs WHERE environment IN ('development','production') AND kind IN ('build','readiness') AND state='queued' AND deadline_at<=clock_timestamp()
  ORDER BY (deadline_at,id)<=($2::timestamptz,$3::uuid),deadline_at,id LIMIT $1`, limit, last, after)
 	if e != nil {
 		return out, e

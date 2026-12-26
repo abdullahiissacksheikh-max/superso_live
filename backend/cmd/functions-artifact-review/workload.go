@@ -14,8 +14,6 @@ import (
 	sp "superso.io/core/internal/modules/functions/supervisorproof"
 )
 
-const reviewerUnit = "/run/credentials/superso-artifact-workload.service"
-
 // authorizeWorkload accepts only the private W05 reread, never an arbitrary
 // message to sign. The review transport is distinct from this credential.
 func authorizeWorkload(c config, r sp.ReviewRequest, stream io.Reader, seed []byte) ([]byte, error) {
@@ -69,11 +67,11 @@ func authorizeWorkload(c config, r sp.ReviewRequest, stream io.Reader, seed []by
 	return json.Marshal(bp.Signed{KeyID: c.ReviewerID, Payload: b, Signature: sig})
 }
 
-func runWorkload(dir string) error {
+func runWorkload(dir, unitStage string) error {
 	var c config
 	var r sp.ReviewRequest
 	files, e := os.ReadDir(dir)
-	if e != nil || len(files) != 3 || !exact(read(dir, "config.json", 1<<20), &c) || !exact(read(dir, "request.json", 256<<10), &r) {
+	if e != nil || len(files) != 3 || !exact(read(dir, "config.json", 1<<20), &c) || !exact(read(dir, "request.json", 256<<10), &r) || !unitScope(unitStage, c.Stage) {
 		return denied
 	}
 	seed := read(dir, "reviewer.seed", 32)

@@ -31,6 +31,7 @@ import (
 // setting. The approved digest is supplied independently by the service unit.
 type Profile struct {
 	ReviewTransport *sp.ReviewTransport          `json:",omitempty"`
+	ReviewSocket    string                       `json:",omitempty"` // absent = sp.ReviewSocket (staging default)
 	VerifierKeys    map[string]ed25519.PublicKey `json:",omitempty"`
 
 	BuildBootAuthority                                            ed25519.PublicKey      `json:",omitempty"`
@@ -78,7 +79,7 @@ func (t Transport) config(server bool) (*tls.Config, error) {
 
 func ReadProfile(path, pin, stage string) (Profile, error) {
 	var p Profile
-	if stage != "development" && stage != "staging" || !filepath.IsAbs(path) || !digest(pin) {
+	if stage != "development" && stage != "staging" && stage != "production" || !filepath.IsAbs(path) || !digest(pin) {
 		return p, w.ErrUnavailable
 	}
 	info, e := os.Lstat(path)
@@ -107,8 +108,19 @@ func ReadProfile(path, pin, stage string) (Profile, error) {
 	}
 	return p, nil
 }
+
+// reviewValid checks the artifact review transport pins. ReviewSocket is
+// optional only for staging (absent = sp.ReviewSocket, unchanged). Any other
+// stage with a review transport must pin its stage-scoped socket, so it can
+// never dial the staging intake. A socket without a transport is refused.
+func (p Profile) reviewValid() bool {
+	if p.ReviewTransport == nil {
+		return p.ReviewSocket == ""
+	}
+	return p.ArtifactReviews && p.ReviewTransport.Valid(p.Stage) && sp.ReviewScope(p.ReviewSocket, p.Stage)
+}
 func (p Profile) valid() bool {
-	if p.ReviewTransport != nil && (!p.ArtifactReviews || !p.ReviewTransport.Valid(p.Stage)) {
+	if !p.reviewValid() {
 		return false
 	}
 	if !p.HTTPTransport.valid(p.HTTPInput != nil) {
@@ -232,7 +244,7 @@ func LoadProfile(ctx context.Context, db *sql.DB, stage, path, pin string) (out 
 			proof.Close()
 		}
 	}()
-	policy := &sp.Policy{ReviewTransport: p.ReviewTransport, ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
+	policy := &sp.Policy{ReviewTransport: p.ReviewTransport, ReviewSocket: p.ReviewSocket, ArtifactReviews: p.ArtifactReviews, Proof: proof, DB: db, Stage: stage, ConfigurationDigest: pin, Wrapping: p.Wrapping}
 	if p.BrokerProfiles {
 		policy.BrokerEvidence = physical
 	}

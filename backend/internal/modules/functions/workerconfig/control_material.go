@@ -21,7 +21,7 @@ import (
 // are cleared on return, including on errors.
 func UseControlMaterial(ctx context.Context, root *os.Root, uid uint32, configFile, expectedStage, configSHA string,
 	compose func(ControlConfig, []byte, []byte, []byte, []byte) error) error {
-	if ctx == nil || ctx.Err() != nil || compose == nil || (expectedStage != "development" && expectedStage != "staging") ||
+	if ctx == nil || ctx.Err() != nil || compose == nil || (expectedStage != "development" && expectedStage != "staging" && expectedStage != "production") ||
 		len(configSHA) != 64 {
 		return ErrControlConfig
 	}

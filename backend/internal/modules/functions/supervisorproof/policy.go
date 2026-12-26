@@ -25,6 +25,7 @@ import (
 // separately checked by the native services using their own key sets.
 type Policy struct {
 	ReviewTransport     *ReviewTransport
+	ReviewSocket        string // empty = ReviewSocket (staging default)
 	BrokerEvidence      *Authority
 	ArtifactReviews     bool
 	ReadinessEvidence   *Authority
@@ -46,7 +47,7 @@ type ControlScope struct {
 }
 
 func (p *Policy) CheckWorkerControl(ctx context.Context, db *sql.DB) error {
-	if db == nil || p.DB != db || p.Stage != "development" && p.Stage != "staging" {
+	if db == nil || p.DB != db || p.Stage != "development" && p.Stage != "staging" && p.Stage != "production" {
 		return w.ErrUnavailable
 	}
 	s := ControlScope{Stage: p.Stage, ConfigSHA256: p.ConfigurationDigest}

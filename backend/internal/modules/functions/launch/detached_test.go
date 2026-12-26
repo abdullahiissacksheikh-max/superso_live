@@ -30,11 +30,11 @@ func TestIssuerDetachedBuildRoundTrip(t *testing.T) {
 	manifest, _ := json.Marshal(fn.SourceManifest{RuntimeID: b.RuntimeKey, EntryPoint: "handler.mjs", DependencyManifest: "package.json", Lockfile: "package-lock.json", Protocol: fn.Protocol})
 	profile, _ := bp.ProfileSHA256(p)
 	req := fn.BuildRequest{Protocol: fn.Protocol, JobID: b.JobID, LeaseID: b.LeaseID, SourceID: b.SourceID, BuildID: b.BuildID, ProjectID: b.ProjectID, Environment: b.Environment, FunctionID: b.FunctionID, RuntimeID: b.RuntimeKey, Language: p.Language, SourceSHA256: hash("9"), SourceManifestSHA256: artifact.Digest(manifest), BuildProfileSHA256: profile, ImageSHA256: p.TargetRuntimeImageSHA256, AdapterSHA256: b.AdapterSHA256, DeadlineAt: b.Deadline, SourceSizeBytes: 100, Manifest: manifest, BudgetSchema: p.BudgetSchema, Resources: fn.BuildResources{MemoryMiB: 1024, CPUMillis: 1000, PIDs: 128, TmpMiB: 64, ScratchMiB: 1024, DeadlineSeconds: 300, ArtifactBytes: 100 << 20, LogBytes: 1 << 20, StorageBytes: 101 << 20}}
-	if _, e := i.signEnvelope(b, r, req, nil, &p); e == nil {
+	if _, e := i.signEnvelope(b, r, req, nil, &p, time.Now().Add(15*time.Second)); e == nil {
 		t.Fatal("missing offline signature")
 	}
 	i.BuildPolicySignatures = map[string][]byte{artifact.Digest(body): ed25519.Sign(offline, append([]byte(p.Schema+"\x00"), body...))}
-	packet, e := i.signEnvelope(b, r, req, nil, &p)
+	packet, e := i.signEnvelope(b, r, req, nil, &p, time.Now().Add(15*time.Second))
 	if e != nil {
 		t.Fatal("sign", e)
 	}

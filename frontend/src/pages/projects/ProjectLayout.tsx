@@ -596,6 +596,15 @@ function SettingsIcon() {
 }
 
 const NAV_ICONS: Record<string, ReactNode> = {
+  // Gated like the nav entry so a flag-off bundle carries no Functions label.
+  ...(import.meta.env.VITE_FUNCTIONS_ENABLED === 'true' ? {
+    Functions: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    ),
+  } : {}),
   Overview: (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="7" height="7" rx="1.5" />

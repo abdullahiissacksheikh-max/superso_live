@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"superso.io/core/internal/modules/functions/credfile"
 	"time"
 
 	"github.com/google/uuid"
@@ -24,8 +25,6 @@ import (
 	w "superso.io/core/internal/modules/functions/workerengine"
 )
 
-const verifierUnit = "/run/credentials/superso-artifact-verify.service"
-const manifestUnit = "/run/credentials/superso-artifact-manifest.service"
 const objectDomain = "superso.functions.private-object/1"
 const verificationDomain = "superso.functions.verified-build-artifact/1"
 const workloadDomain = "superso.functions.artifact-scan-workload/1"
@@ -86,7 +85,7 @@ func (c config) review(s bp.Signed, now time.Time) (workload, error) {
 }
 func (c config) validWorkload(a workload, now time.Time) bool {
 	p := c.Policy
-	if (c.Stage != "staging" && c.Stage != "development") || c.Deployment == uuid.Nil ||
+	if (c.Stage != "staging" && c.Stage != "development" && c.Stage != "production") || c.Deployment == uuid.Nil ||
 		!validKey(c.Reviewer) || !validKey(c.Scanner) || bytes.Equal(c.Scanner, c.Reviewer) ||
 		c.ScannerID == "" || c.ReviewerID == "" || len(c.ScannerID) > 128 || len(c.ReviewerID) > 128 ||
 		c.ReviewerID == c.ScannerID || a.Schema != workloadDomain || a.Deployment != c.Deployment ||
@@ -105,7 +104,7 @@ func (c config) validWorkload(a workload, now time.Time) bool {
 		}
 	}
 	h, e := buildpolicy.ProfileSHA256(a.Offline)
-	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || i.Environment != "development" || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
+	if e != nil || h != i.ProfileSHA256 || i.Stage != c.Stage || !sp.StageEnvironment(i.Stage, i.Environment) || i.Generation < 1 || i.PolicyEpoch < 0 || i.SizeBytes < 1 || i.SizeBytes > artifact.MaxArtifactBytes {
 		return false
 	}
 	for _, v := range p.Packages {
@@ -295,7 +294,7 @@ func issue(c config, in inputs, stream io.Reader, seed []byte, manifest bool, ob
 func read(dir, name string, limit int64) []byte {
 	path := filepath.Join(dir, name)
 	st, e := os.Lstat(path)
-	if e != nil || !st.Mode().IsRegular() || st.Mode().Perm() != 0400 || st.Size() < 1 || st.Size() > limit {
+	if e != nil || !credfile.Acceptable(path, st) || st.Size() < 1 || st.Size() > limit {
 		return nil
 	}
 	f, e := os.Open(path)
@@ -315,26 +314,27 @@ func read(dir, name string, limit int64) []byte {
 }
 func run() error {
 	dir := os.Getenv("CREDENTIALS_DIRECTORY")
-	manifest := dir == manifestUnit
-	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || (!manifest && dir != verifierUnit && dir != reviewerUnit && dir != intakeUnit && dir != observerUnit) {
+	role, unitStage, ok := selectRole(dir)
+	manifest := role == roleManifest
+	if runtime.GOOS != "linux" || os.Geteuid() == 0 || os.Geteuid() != os.Getuid() || len(os.Args) != 1 || !ok {
 		return denied
 	}
 	target, e := filepath.EvalSymlinks(dir)
 	if e != nil || target != dir {
 		return denied
 	}
-	if dir == intakeUnit {
-		return intake()
+	if role == roleIntake {
+		return intake(dir, unitStage)
 	}
-	if dir == reviewerUnit {
-		return runWorkload(dir)
+	if role == roleWorkload {
+		return runWorkload(dir, unitStage)
 	}
 	var c config
 	var in inputs
 	entries := map[string]any{"config.json": &c, "workload.json": &in.Workload, "scan.json": &in.Scan, "object.json": &in.Object}
 	key := "verifier.seed"
 	var obs *observation
-	if dir == observerUnit {
+	if role == roleObserve {
 		obs = &observation{}
 		entries["observer.json"] = &obs.Observer
 		entries["review.json"] = &obs.Input
@@ -352,6 +352,9 @@ func run() error {
 		if !exact(read(dir, name, 1<<20), out) {
 			return denied
 		}
+	}
+	if !unitScope(unitStage, c.Stage) {
+		return denied
 	}
 	seed := read(dir, key, 32)
 	defer clear(seed)

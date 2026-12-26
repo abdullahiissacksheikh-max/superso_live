@@ -54,7 +54,7 @@ func (s *Store) WithLogAuthority(ctx context.Context, p Peer, job uuid.UUID, pro
 	if !validProof(proof) {
 		return ErrInvalid
 	}
-	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 11*time.Second)
 	defer cancel()
 	tx, e := s.DB.BeginTx(ctx, nil)
 	if e != nil {

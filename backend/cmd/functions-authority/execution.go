@@ -36,12 +36,12 @@ func (c config) validateTemplate(subject sp.QualifiedJob) error {
 	if !ok || pin.Pool != subject.Peer.Pool || pin.Runtime != subject.Job.RuntimeKey {
 		return denied
 	}
-	return validExecution(subject)
+	return validExecution(c.Stage, subject)
 }
-func validExecution(subject sp.QualifiedJob) error {
+func validExecution(stage string, subject sp.QualifiedJob) error {
 	j, p := subject.Job, subject.Peer
 	if p.ID == uuid.Nil || p.Pool != "execution" || j.Kind != p.Pool ||
-		j.Environment != "development" || j.ProjectID == uuid.Nil || j.FunctionID == uuid.Nil ||
+		!sp.StageEnvironment(stage, j.Environment) || j.ProjectID == uuid.Nil || j.FunctionID == uuid.Nil ||
 		j.RuntimeID == uuid.Nil || j.RuntimeKey == "" ||
 		j.Runtime.ID != j.RuntimeKey || j.Runtime.Status != "qualified" || j.Runtime.Protocol != "superso.functions/1" ||
 		j.PolicyEpoch < 0 ||
@@ -57,11 +57,18 @@ func validExecution(subject sp.QualifiedJob) error {
 	}
 	return nil
 }
-func (c config) templateDigest(subject sp.QualifiedJob) (string, error) {
+func (c config) templatePreimage(subject sp.QualifiedJob) ([]byte, error) {
 	j, p := subject.Job, subject.Peer
 	pin := c.Launchers[p.CertificateFingerprint]
 	j.ID, j.ResourceID, j.ExecutionID, j.DeadlineAt = uuid.Nil, uuid.Nil, nil, time.Time{}
-	return scopeHash([]any{c.Stage, c.Deployment, pin, p, j})
+	return json.Marshal([]any{c.Stage, c.Deployment, pin, p, j})
+}
+func (c config) templateDigest(subject sp.QualifiedJob) (string, error) {
+	b, e := c.templatePreimage(subject)
+	if e != nil {
+		return "", denied
+	}
+	return hashBytes(b), nil
 }
 
 func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
@@ -95,11 +102,13 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		if !deadline.After(now) || deadline.After(now.Add(time.Minute)) {
 			return nil, denied
 		}
-		peerBinding, e := scopeHash(sp.PeerRuntime{Peer: subject.Peer, Runtime: subject.Job.RuntimeKey})
+		peerPre, e := json.Marshal(sp.PeerRuntime{Peer: subject.Peer, Runtime: subject.Job.RuntimeKey})
 		if e != nil {
 			return nil, denied
 		}
-		current, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: peerBinding})
+		peerReq := sp.Request{Deployment: q.Deployment, Purpose: "peer", Binding: hashBytes(peerPre)}
+		current, e := c.approvedFor(root, peerReq, peerPre)
+		c.renewShort(e, current, throughSecond(deadline), peerReq, peerPre)
 		if e != nil || string(current.Result) != "true" || current.Expires < throughSecond(deadline) {
 			return nil, denied
 		}
@@ -113,7 +122,15 @@ func (c config) executionDecision(root *os.Root, q sp.Request) ([]byte, error) {
 		}
 		activeThrough = stop.Expires
 	}
-	grant, e := c.approved(root, sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding})
+	pre, e := c.templatePreimage(subject)
+	if e != nil || hashBytes(pre) != binding {
+		return nil, denied
+	}
+	grantReq := sp.Request{Deployment: q.Deployment, Purpose: "execution-" + q.Purpose, Binding: binding}
+	grant, e := c.approvedFor(root, grantReq, pre)
+	if q.Purpose == "job" {
+		c.renewShort(e, grant, activeThrough, grantReq, pre)
+	}
 	if e != nil || string(grant.Result) != "true" || q.Purpose == "job" && grant.Expires < activeThrough {
 		return nil, denied
 	}

@@ -112,7 +112,13 @@ func (s *Store) recoverOne(ctx context.Context, authority RecoveryAuthority, id 
 	if !expired {
 		return false, nil
 	}
-	finish, err := authority.Observe(ctx, p, cloneJob(a.Job), cloneLease(a.Lease))
+	var finish Finish
+	unmetered := false
+	if u, ok := authority.(UnmeteredRecovery); ok {
+		finish, unmetered, err = u.ObserveRecovery(ctx, p, cloneJob(a.Job), cloneLease(a.Lease))
+	} else {
+		finish, err = authority.Observe(ctx, p, cloneJob(a.Job), cloneLease(a.Lease))
+	}
 	if err != nil {
 		return false, ErrUnavailable
 	}
@@ -121,7 +127,12 @@ func (s *Store) recoverOne(ctx context.Context, authority RecoveryAuthority, id 
 	if finish.Kind != a.Job.Kind || finish.Outcome == "succeeded" || validateFinish(finish) != nil {
 		return false, ErrUnavailable
 	}
-	if err = s.finish(ctx, tx, p, a, finish, true); err != nil {
+	if unmetered {
+		err = s.finishUnmetered(ctx, tx, p, a, finish)
+	} else {
+		err = s.finish(ctx, tx, p, a, finish, true)
+	}
+	if err != nil {
 		return false, err
 	}
 	body, _ := json.Marshal(finish)

@@ -205,6 +205,16 @@ type Metering interface {
 type RecoveryAuthority interface {
 	Observe(context.Context, Peer, Job, Lease) (Finish, error)
 }
+
+// UnmeteredRecovery is implemented by a RecoveryAuthority that can also prove
+// a recovery for which no launcher meter exists: a signed NotStarted stop (no
+// guest process was ever created) or an independent recover-unmetered
+// approval (no launcher recorded the lease). unmetered=true is returned ONLY
+// after such a proof; the engine then settles uncertain/WORKER_LOST with zero
+// usage, without Metering.Verify or Teardown.Stop (neither can exist).
+type UnmeteredRecovery interface {
+	ObserveRecovery(context.Context, Peer, Job, Lease) (f Finish, unmetered bool, err error)
+}
 type RecoveryResult struct{ Settled, Blocked int }
 
 // LogFinalization must verify actual persisted acknowledgments/sequence/content

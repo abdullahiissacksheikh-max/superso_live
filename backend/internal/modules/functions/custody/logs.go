@@ -83,10 +83,28 @@ func (s *Logs) PublishLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scop
 	if e = s.Objects.put(ctx, tx, objectSpec(sc, out), raw); e != nil {
 		return accounting.Object{}, e
 	}
-	if e = s.VerifyLog(ctx, tx, scope, out); e != nil {
+	// A new object is not read back through custody here: its row is not yet
+	// committed, so the independent observer cannot (and must not) authorize an
+	// open of it. Objects.put already verified the gateway-signed receipt for
+	// these exact bytes; check the same ledger/authority facts as VerifyLog.
+	if e = s.VerifyNewLog(ctx, tx, scope, out); e != nil {
 		return accounting.Object{}, e
 	}
 	return out, nil
+}
+
+// VerifyNewLog rechecks the uncharged ledger row and lease after PublishLog
+// verified the signed put receipt. It cannot authorize a committed read.
+func (s *Logs) VerifyNewLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scope, obj accounting.Object) error {
+	if e := s.appendAuthority(ctx, tx, scope); e != nil {
+		return e
+	}
+	sc := accounting.Scope{ProjectID: scope.Job.ProjectID, Environment: scope.Job.Environment}
+	c, e := (accounting.Ledger{}).Inspect(ctx, tx, sc, obj.ID)
+	if e != nil || c.Object != obj || obj.Kind != "log" || obj.State != "verified" || !c.Bytes.Valid || c.State != "uncharged" || c.Bytes.Int64 != 0 {
+		return ErrUnavailable
+	}
+	return s.appendAuthority(ctx, tx, scope)
 }
 func (s *Logs) VerifyLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scope, obj accounting.Object) error {
 	if e := s.appendAuthority(ctx, tx, scope); e != nil {

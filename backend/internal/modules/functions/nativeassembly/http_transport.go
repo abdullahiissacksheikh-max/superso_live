@@ -32,7 +32,7 @@ func (s Supervised) RunWithHTTP(ctx context.Context, j Jobs, l net.Listener, obs
 	db := s.Config.Services.DB
 	v := s.Config.triggerJobs
 	policy, ok := s.Authority.(*supervisorproof.Policy)
-	if !ok || policy == nil || policy.DB != db || policy.Stage != "development" && policy.Stage != "staging" || v == nil || v.HTTP == nil || v.DB != db || j.Runtime == nil || j.Runtime.graph == nil || j.Runtime.graph.Engine == nil || j.Runtime.graph.Engine.TriggerVerifier != v || j.Runtime.graph.Engine.DB != db {
+	if !ok || policy == nil || policy.DB != db || policy.Stage != "development" && policy.Stage != "staging" && policy.Stage != "production" || v == nil || v.HTTP == nil || v.DB != db || j.Runtime == nil || j.Runtime.graph == nil || j.Runtime.graph.Engine == nil || j.Runtime.graph.Engine.TriggerVerifier != v || j.Runtime.graph.Engine.DB != db {
 		return w.ErrUnavailable
 	}
 	check := func(c context.Context) error {

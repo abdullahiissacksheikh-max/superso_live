@@ -22,12 +22,15 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) == 4 && (os.Args[1] == "reconcile" || os.Args[1] == "reconcile-staging") {
+	if len(os.Args) == 4 && (os.Args[1] == "reconcile" || os.Args[1] == "reconcile-staging" || os.Args[1] == "reconcile-production") {
 		ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 		defer cancel()
 		expected := "development"
 		if os.Args[1] == "reconcile-staging" {
 			expected = "staging"
+		}
+		if os.Args[1] == "reconcile-production" {
+			expected = "production"
 		}
 		if err := reconcile(ctx, os.Args[2], os.Args[3], expected, ""); err != nil {
 			if err == errRetained {
@@ -38,7 +41,7 @@ func main() {
 		return
 	}
 	if len(os.Args) != 3 || (os.Args[1] != "check" && os.Args[1] != "run") {
-		fmt.Fprintln(os.Stderr, "usage: functions-gateway check|run /absolute/private/credential-directory OR reconcile|reconcile-staging /absolute/private/profile approved-sha256 OR tick development|staging profile approval-file state-directory")
+		fmt.Fprintln(os.Stderr, "usage: functions-gateway check|run /absolute/private/credential-directory OR reconcile|reconcile-staging|reconcile-production /absolute/private/profile approved-sha256 OR tick development|staging|production profile approval-file state-directory")
 		os.Exit(64)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

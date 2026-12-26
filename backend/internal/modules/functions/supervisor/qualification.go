@@ -16,6 +16,17 @@ import (
 )
 
 var ErrUnqualified = errors.New("functions microVM host/runtime is not qualified")
+
+// ErrNotStarted reports that Start failed before any jailer or VM process was
+// created (for example a host check or launch-plan failure). It also matches
+// ErrUnqualified. Only this error lets a launcher record a NotStarted stop.
+var ErrNotStarted error = notStarted{}
+
+type notStarted struct{}
+
+func (notStarted) Error() string        { return "functions microVM was never launched" }
+func (notStarted) Is(target error) bool { return target == ErrUnqualified }
+
 var ErrInvalid = errors.New("invalid functions sandbox configuration")
 
 // Qualification is issued externally by independent operations/security review.

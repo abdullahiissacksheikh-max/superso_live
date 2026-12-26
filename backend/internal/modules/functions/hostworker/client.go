@@ -117,7 +117,7 @@ func (c *client) call(ctx context.Context, path string, input, out any, proof *w
 func (a *attempt) path(op string) string { return "jobs/" + a.job.String() + "/" + op }
 func (a *attempt) heartbeat(ctx context.Context) error {
 	var status orchestration.LeaseStatus
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 	defer cancel()
 	if a.call(ctx, a.path("heartbeat"), w.HeartbeatRequest{Proof: a.proof, Phase: "running"}, &status, nil, "") != nil || status.CancelRequested || status.PolicyEpoch != a.epoch || !status.ExpiresAt.After(time.Now()) {
 		return denied
@@ -300,10 +300,12 @@ func (a *attempt) ResolveGuest(ctx context.Context, b g.Binding) (*g.Material, e
 	return m, nil
 }
 
-// watchLease bounds the time a quiet guest can run without fresh authority.
-// Budget 500 ms between probes and 600 ms for a local control response,
-// leaving time for the launcher to reclaim the guest within the 2s grace.
+// watchLease bounds the time a quiet guest can run without fresh authority:
+// 500 ms tick + 12.5 s probe = 13 s after the last confirmed 15 s extension,
+// leaving the launcher its 2 s grace to reclaim the guest before expiry.
 // The same worker may issue additional checks before individual effects.
+const heartbeatProbe = 12500 * time.Millisecond
+
 func (a *attempt) watchLease(ctx context.Context, cancel context.CancelFunc) {
 	ticker := time.NewTicker(500 * time.Millisecond)
 	defer ticker.Stop()
@@ -312,7 +314,12 @@ func (a *attempt) watchLease(ctx context.Context, cancel context.CancelFunc) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			probe, stop := context.WithTimeout(ctx, 600*time.Millisecond)
+			// The probe must outlast the longest authorized same-lease holder of
+			// the project/lease/worker rows (artifact authority and Complete: 10
+			// s) plus scheduling; the server waits up to 11 s. Otherwise the
+			// worker's own artifact Register makes its heartbeat "late" and it
+			// abandons a live lease (staging 4d949dd).
+			probe, stop := context.WithTimeout(ctx, heartbeatProbe)
 			err := a.heartbeat(probe)
 			late := probe.Err() != nil
 			stop()

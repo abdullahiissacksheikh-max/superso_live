@@ -89,8 +89,10 @@ func (s *BrokerResults) PublishBrokerResult(ctx context.Context, tx *sql.Tx, sco
 	sc := o.Scope
 	var id uuid.UUID
 	var obj accounting.Object
+	fresh := false
 	err = tx.QueryRowContext(ctx, `SELECT id FROM functions_objects WHERE project_id=$1 AND environment=$2 AND kind='result' AND sha256=$3 FOR UPDATE`, sc.ProjectID, sc.Environment, digest(body)).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
+		fresh = true
 		id = uuid.New()
 		obj = accounting.Object{ID: id, Kind: "result", SHA256: digest(body), StorageKey: resultStorageKey(sc, digest(body), id), SizeBytes: int64(len(body)), State: "verified"}
 		if err = ledger.InsertUncharged(ctx, tx, sc, obj); err != nil {
@@ -116,6 +118,9 @@ func (s *BrokerResults) PublishBrokerResult(ctx context.Context, tx *sql.Tx, sco
 		obj = c.Object
 	}
 	verifier := brokerResultVerifier{store: s, scope: scope, wantSHA: digest(body)}
+	if fresh {
+		verifier.fresh, verifier.wantBytes = true, int64(len(body))
+	}
 	if _, err = ledger.SettleBrokerResponse(ctx, tx, sc, o.ID, id, verifier); err != nil {
 		return uuid.Nil, err
 	}
@@ -135,14 +140,31 @@ type brokerResultVerifier struct {
 	store   *BrokerResults
 	scope   broker.Scope
 	wantSHA string
+	// fresh marks an object put in this same, still uncommitted transaction.
+	// SettleBrokerResponse calls the verifier with that transaction, and the
+	// independent observer authorizes a custody open only for a committed
+	// object, so a fresh object is not read back. What the open checked is
+	// enforced before the put in PublishBrokerResult: canonical(raw) (JSON
+	// shape, 256 KiB cap), len <= MaxResponseBytes and <= the reserved bytes;
+	// Objects.put verified the gateway-signed receipt for these exact bytes
+	// (size and SHA-256 bound to the spec). wantBytes pins the size here.
+	fresh     bool
+	wantBytes int64
 }
 
 func (v brokerResultVerifier) VerifyBrokerResponse(ctx context.Context, tx *sql.Tx, o accounting.BrokerOperation, obj accounting.Object) error {
 	if !reflect.DeepEqual(o, v.scope.Operation) || obj.Kind != "result" || obj.State != "verified" || obj.ManifestSHA256 != nil || obj.SigningKeyID != nil || obj.StorageKey != resultStorageKey(o.Scope, obj.SHA256, obj.ID) || v.wantSHA != "" && v.wantSHA != obj.SHA256 {
 		return ErrUnavailable
 	}
+	if v.fresh && (v.wantSHA == "" || obj.SHA256 != v.wantSHA || obj.SizeBytes != v.wantBytes || obj.SizeBytes < 1 || obj.SizeBytes > v.scope.MaxResponseBytes) {
+		return ErrUnavailable
+	}
 	if _, err := v.store.currentBroker(ctx, tx, v.scope); err != nil {
 		return err
+	}
+	if v.fresh {
+		// No cipher IO happens in between, so the check above is the final one.
+		return nil
 	}
 	beforeIO, err := brokerCustodySnapshot(ctx, tx, o.Scope, o.ExecutionID, obj.ID)
 	if err != nil {

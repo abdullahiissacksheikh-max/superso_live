@@ -443,7 +443,7 @@ func clearNativeEndpointOverrides(t *testing.T) {
 
 func TestNativeStagingEndpoint(t *testing.T) {
 	clearNativeEndpointOverrides(t)
-	if !nativeStagingEndpoint(fixtureNativeEndpoint) || !nativeStagingEndpoint(strings.Replace(fixtureNativeEndpoint, "disable", "verify-full", 1)) {
+	if !nativeStageEndpoint(fixtureNativeEndpoint, "staging") || !nativeStageEndpoint(strings.Replace(fixtureNativeEndpoint, "disable", "verify-full", 1), "staging") {
 		t.Fatal("direct staging endpoint refused")
 	}
 	for _, change := range [][2]string{
@@ -453,15 +453,34 @@ func TestNativeStagingEndpoint(t *testing.T) {
 		{"disable", "disable&service=proxy"}, {"disable", "disable&%70ort=6432"},
 		{"disable", "disable#ignored"}, {":5432", ":5432,127.0.0.1:6432"},
 	} {
-		if nativeStagingEndpoint(strings.Replace(fixtureNativeEndpoint, change[0], change[1], 1)) {
+		if nativeStageEndpoint(strings.Replace(fixtureNativeEndpoint, change[0], change[1], 1), "staging") {
 			t.Fatalf("accepted synthetic override %q", change)
 		}
 	}
 	for _, key := range []string{"PGSERVICE", "PGSERVICEFILE", "PGHOST", "PGHOSTADDR", "PGPORT"} {
 		t.Setenv(key, "override")
-		if nativeStagingEndpoint(fixtureNativeEndpoint) {
+		if nativeStageEndpoint(fixtureNativeEndpoint, "staging") {
 			t.Fatalf("accepted %s override", key)
 		}
 		t.Setenv(key, "")
+	}
+}
+
+func TestNativeStageEndpointProduction(t *testing.T) {
+	prod := "postgres://superso_live:x@127.0.0.1:5432/superso_production?sslmode=disable"
+	if !nativeStageEndpoint(prod, "production") {
+		t.Fatal("production endpoint refused")
+	}
+	if nativeStageEndpoint(prod, "staging") || nativeStageEndpoint(fixtureNativeEndpoint, "production") {
+		t.Fatal("cross-stage endpoint accepted")
+	}
+	for _, bad := range []string{
+		"postgres://superso_stage_local:x@127.0.0.1:5432/superso_production?sslmode=disable",
+		"postgres://superso_live:x@127.0.0.1:5432/superso_staging?sslmode=disable",
+		"postgres://superso_live:x@10.0.0.1:5432/superso_production?sslmode=disable",
+	} {
+		if nativeStageEndpoint(bad, "production") {
+			t.Fatalf("accepted %s", bad)
+		}
 	}
 }

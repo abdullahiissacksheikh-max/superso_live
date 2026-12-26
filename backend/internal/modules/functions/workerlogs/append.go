@@ -97,7 +97,7 @@ func (s *Store) Append(ctx context.Context, p workerengine.Peer, id uuid.UUID, a
 		// Revalidate retained object custody, including exact replay, rather than
 		// returning a false acknowledgement for missing/revoked prior content.
 		for _, o := range objects {
-			if e = s.verify(ctx, tx, scope, o); e != nil {
+			if e = s.verify(ctx, tx, scope, o, false); e != nil {
 				return ErrUnavailable
 			}
 		}
@@ -120,9 +120,9 @@ func (s *Store) Append(ctx context.Context, p workerengine.Peer, id uuid.UUID, a
 		if o.ID == uuid.Nil || o.Kind != "log" || o.SHA256 != a.SHA256 || o.SizeBytes != int64(len(a.Content)) || o.State != "verified" {
 			return ErrUnavailable
 		}
-		var exact bool
-		e = tx.QueryRowContext(ctx, `SELECT kind='log' AND state='verified' AND sha256=$4 AND size_bytes=$5 AND storage_key=$6 FROM functions_objects WHERE id=$1 AND project_id=$2 AND environment=$3 FOR UPDATE`, o.ID, j.ProjectID, j.Environment, a.SHA256, len(a.Content), o.StorageKey).Scan(&exact)
-		if e != nil || !exact || s.verify(ctx, tx, scope, o) != nil {
+		var exact, fresh bool
+		e = tx.QueryRowContext(ctx, `SELECT kind='log' AND state='verified' AND sha256=$4 AND size_bytes=$5 AND storage_key=$6, storage_charge_state='uncharged' FROM functions_objects WHERE id=$1 AND project_id=$2 AND environment=$3 FOR UPDATE`, o.ID, j.ProjectID, j.Environment, a.SHA256, len(a.Content), o.StorageKey).Scan(&exact, &fresh)
+		if e != nil || !exact || s.verify(ctx, tx, scope, o, fresh) != nil {
 			return ErrUnavailable
 		}
 		var rid uuid.UUID

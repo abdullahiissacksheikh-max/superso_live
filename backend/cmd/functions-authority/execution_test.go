@@ -67,6 +67,16 @@ func TestExactExecutionCohortRequiresIndependentEvidence(t *testing.T) {
 		}
 	}
 	candidate := sp.QualifiedJob{Peer: p, Job: j}
+	for _, c := range []struct {
+		stage, environment string
+		ok                 bool
+	}{{"staging", "development", true}, {"production", "development", true}, {"production", "production", true}, {"staging", "production", false}, {"development", "production", false}} {
+		subject := candidate
+		subject.Job.Environment = c.environment
+		if (validExecution(c.stage, subject) == nil) != c.ok {
+			t.Fatal("execution stage scope", c.stage, c.environment)
+		}
+	}
 	scope, e := cfg.cohort(candidate)
 	if e != nil {
 		t.Fatal(e)
