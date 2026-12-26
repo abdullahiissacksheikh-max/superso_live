@@ -61,10 +61,18 @@ func (s *Store) redact(ctx context.Context, tx *sql.Tx, scope Scope, content str
 	}
 	return nil
 }
-func (s *Store) verify(ctx context.Context, tx *sql.Tx, scope Scope, o accounting.Object) error {
+func (s *Store) verify(ctx context.Context, tx *sql.Tx, scope Scope, o accounting.Object, fresh bool) error {
 	input := cloneScope(scope)
 	object := cloneObject(o)
-	e := s.Publisher.VerifyLog(ctx, tx, input, object)
+	// Only the exact uncharged result of this transaction's successful PublishLog
+	// may use receipt-based verification. Dedup and replay always open committed bytes.
+	verify := s.Publisher.VerifyLog
+	if v, ok := s.Publisher.(interface {
+		VerifyNewLog(context.Context, *sql.Tx, Scope, accounting.Object) error
+	}); fresh && ok {
+		verify = v.VerifyNewLog
+	}
+	e := verify(ctx, tx, input, object)
 	if e != nil || !reflect.DeepEqual(input, scope) || !reflect.DeepEqual(object, o) {
 		return ErrUnavailable
 	}
