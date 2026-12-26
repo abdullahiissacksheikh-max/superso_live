@@ -9,6 +9,13 @@
 # is skipped unless the repository is public or the operator has confirmed
 # included hosted minutes and set the nonsecret repository variable
 # SUPERSO_CI_INCLUDED_RUNS to 'true'. A skipped job is NOT a pass.
+#
+# GitHub treats a job skipped by a job-level `if` as passing for required
+# status checks. The only check to mark required is therefore the final
+# aggregate job "CI required gate": it always runs (ubuntu, seconds) and fails
+# unless every heavy job finished with result 'success'. While the billing
+# variable is unset the heavy jobs skip and the gate fails with an explanation,
+# so a gated run can never look green. Do not mark the heavy jobs required.
 name: CI
 
 on:
@@ -103,6 +110,12 @@ jobs:
         run: python3 -I -m unittest discover -s local/engineering-tools/tests -p 'test_check_docs.py'
       - name: Offline engineering-tool tests
         run: node --test local/engineering-tools/tests/*.test.mjs
+      - name: Offline deploy-script tests (stdlib Python, no host access)
+        run: |
+          (cd deploy/functions/systemd && python3 -I -B test_render.py)
+          (cd deploy/functions && python3 -I -B test_qualify_host.py)
+          (cd deploy/functions/guest && python3 -I -B test_init_args.py)
+          (cd deploy/staging && python3 -I -B test_stage.py && python3 -I -B test_receipt.py)
 
   js-sdk:
     name: JavaScript SDK typecheck, build, tests and pack
@@ -176,5 +189,44 @@ jobs:
         run: >-
           node --experimental-strip-types --test
           tests/database/query-export.test.mjs tests/notification/queue.test.mjs
+      - name: Functions dashboard and api-client UI tests (mocked services)
+        # The jsdom/esbuild/axe-core harness tools are not project dependencies
+        # (frontend/tests/functions/README.md); install exact versions into a
+        # temporary directory without lifecycle scripts.
+        run: |
+          npm --prefix "$RUNNER_TEMP/ui-tools" install --ignore-scripts --no-save --no-audit --no-fund \
+            jsdom@25.0.1 esbuild@0.25.12 axe-core@4.14.1
+          UI_TOOLS="$RUNNER_TEMP/ui-tools/node_modules" npm run test:functions
       - run: npm run build
       - run: test -s dist/index.html
+
+  required-gate:
+    # The single required status check. Keep this display name stable.
+    name: CI required gate
+    if: always()
+    needs: [backend, docs, js-sdk, flutter-sdk, dashboard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every heavy job to succeed (skipped is not a pass)
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          INCLUDED_RUNS: ${{ vars.SUPERSO_CI_INCLUDED_RUNS }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, sys
+          results = {job: value['result'] for job, value in json.loads(os.environ['RESULTS']).items()}
+          for job, result in sorted(results.items()):
+              print(f'{job}: {result}')
+          if results and all(result == 'success' for result in results.values()):
+              print('All CI jobs succeeded.')
+              sys.exit(0)
+          if os.environ['VISIBILITY'] != 'public' and os.environ['INCLUDED_RUNS'] != 'true':
+              print('::error title=CI not activated::Heavy CI jobs were skipped by the private-repository '
+                    'billing guard. The repository variable SUPERSO_CI_INCLUDED_RUNS is not \'true\', so this '
+                    'change is unverified and must not merge. Owner activation: docs/operations/cicd.md.')
+          else:
+              print('::error title=CI failed::At least one CI job did not succeed (failure, cancellation or skip).')
+          sys.exit(1)
+          PY
