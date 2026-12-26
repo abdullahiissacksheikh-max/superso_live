@@ -87,12 +87,15 @@ func (s *Logs) PublishLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scop
 	// committed, so the independent observer cannot (and must not) authorize an
 	// open of it. Objects.put already verified the gateway-signed receipt for
 	// these exact bytes; check the same ledger/authority facts as VerifyLog.
-	if e = s.verifyNewLog(ctx, tx, scope, out); e != nil {
+	if e = s.VerifyNewLog(ctx, tx, scope, out); e != nil {
 		return accounting.Object{}, e
 	}
 	return out, nil
 }
-func (s *Logs) verifyNewLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scope, obj accounting.Object) error {
+
+// VerifyNewLog rechecks the uncharged ledger row and lease after PublishLog
+// verified the signed put receipt. It cannot authorize a committed read.
+func (s *Logs) VerifyNewLog(ctx context.Context, tx *sql.Tx, scope workerlogs.Scope, obj accounting.Object) error {
 	if e := s.appendAuthority(ctx, tx, scope); e != nil {
 		return e
 	}

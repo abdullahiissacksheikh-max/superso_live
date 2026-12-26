@@ -49,6 +49,7 @@ func TestExecutionArtifactAncestryAndAttemptLogSettlement(t *testing.T) {
 			if _, e := f.get(); e != nil {
 				t.Fatal("assignment", e)
 			}
+			f.fixture.policy.committedOnly.Store(db)
 			logs := &Logs{DB: db, Objects: f.s.Objects}
 			writer := workerlogs.Store{DB: db, Engine: f.engine, Publisher: logs, Redactor: executionCapture{f.build, f.execution}}
 			var epoch int64

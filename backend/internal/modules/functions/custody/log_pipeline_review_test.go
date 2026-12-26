@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io"
 	"strings"
 	"testing"
 
@@ -138,6 +139,7 @@ func (f pipelineFixture) checkLedger(t *testing.T, used int64, chunks int) {
 
 func TestPipelineActualCipherAppendReplayReadAndTerminalClosure(t *testing.T) {
 	f := setupPipeline(t)
+	f.f.policy.committedOnly.Store(f.f.s.DB)
 	ctx := context.Background()
 	a := pipelineChunk(f, "trusted pipeline cipher log", 0)
 	for i := 0; i < 2; i++ {
@@ -212,4 +214,49 @@ func TestPipelineCurrentCipherRevocationRollsBackReplayAndNewAppend(t *testing.T
 		t.Fatal("revoked cipher new append acknowledged")
 	}
 	f.checkLedger(t, int64(len(a.Content)), 1)
+}
+
+type invalidLogReceiptGateway struct{ buildplane.Gateway }
+
+func (g invalidLogReceiptGateway) Put(ctx context.Context, spec buildplane.ObjectSpec, data io.Reader) (buildplane.Signed, error) {
+	r, err := g.Gateway.Put(ctx, spec, data)
+	r.Signature = nil
+	return r, err
+}
+
+func TestPipelineNewLogRequiresValidPutReceipt(t *testing.T) {
+	f := setupPipeline(t)
+	f.f.policy.committedOnly.Store(f.f.s.DB)
+	obj := *f.reader.Objects
+	obj.Gateway = invalidLogReceiptGateway{obj.Gateway}
+	f.reader.Objects = &obj
+	if _, err := f.writer.Append(context.Background(), f.peer, f.lease.JobID, pipelineChunk(f, "invalid receipt", 0)); err == nil {
+		t.Fatal("accepted log without a valid signed put receipt")
+	}
+	f.checkLedger(t, 0, 0)
+}
+
+func TestPipelineExistingUnchargedLogIsNotFresh(t *testing.T) {
+	f := setupPipeline(t)
+	f.f.policy.committedOnly.Store(f.f.s.DB)
+	ctx := context.Background()
+	a := pipelineChunk(f, "existing uncharged log", 0)
+	sc := accounting.Scope{ProjectID: f.lease.ProjectID, Environment: f.lease.Environment}
+	tx, err := f.f.s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback()
+	id := uuid.New()
+	obj := accounting.Object{ID: id, Kind: "log", State: "verified", SHA256: a.SHA256, SizeBytes: int64(len(a.Content)), StorageKey: strings.Join([]string{"private", sc.ProjectID.String(), sc.Environment, "log", a.SHA256, id.String()}, "/")}
+	if err = (accounting.Ledger{}).InsertUncharged(ctx, tx, sc, obj); err != nil {
+		t.Fatal(err)
+	}
+	if err = tx.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = f.writer.Append(ctx, f.peer, f.lease.JobID, a); err == nil {
+		t.Fatal("accepted pre-existing uncharged log")
+	}
+	f.checkLedger(t, 0, 0)
 }
