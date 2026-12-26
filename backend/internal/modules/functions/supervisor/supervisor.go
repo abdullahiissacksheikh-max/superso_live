@@ -12,6 +12,7 @@ import (
 )
 
 type Config struct {
+	Stage               string // From the signed pool approval.
 	LauncherUID         uint32 // approved worker peer, distinct from the VMM uid
 	ApplicationRoot     string
 	CurrentLeaseGuard   CurrentLeaseGuard
@@ -132,6 +133,7 @@ func (s *Supervisor) Run(ctx context.Context, receipt SignedQualification, r Req
 	if e = s.config.CurrentLeaseGuard.CheckCurrent(runCtx, binding); e != nil || runCtx.Err() != nil {
 		return out, ErrUnqualified
 	}
+	p.stage = s.config.Stage
 	p.launcherUID, p.limits = s.config.LauncherUID, r.Limits
 	out, e = s.launch(runCtx, p)
 	if runCtx.Err() != nil {

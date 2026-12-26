@@ -47,7 +47,7 @@ func privateTmpfs(path string, device bool) bool {
 
 func hostLayout(c Config) bool {
 	raw, err := os.ReadFile("/proc/self/cgroup")
-	unit, e := managerUnit(c.LauncherUID, string(raw))
+	unit, e := managerUnit(c.Stage, c.LauncherUID, string(raw))
 	if err != nil || e != nil || !privateTmpfs(c.WorkRoot, false) {
 		return false
 	}
@@ -62,7 +62,7 @@ func bindNative(p *Plan) (*nativeLayout, error) {
 	if e != nil {
 		return nil, ErrUnqualified
 	}
-	rel, e := delegatedGroup(p.launcherUID, p.ID, string(raw))
+	rel, e := delegatedGroup(p.stage, p.launcherUID, p.ID, string(raw))
 	if e != nil || !privateTmpfs(filepath.Dir(p.Directory), false) {
 		return nil, ErrUnqualified
 	}

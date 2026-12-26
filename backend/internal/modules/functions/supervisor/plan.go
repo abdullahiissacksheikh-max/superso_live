@@ -45,6 +45,7 @@ type Request struct {
 	Limits                                                   Limits
 }
 type Plan struct {
+	stage                     string
 	retain                    *bool
 	launcherUID               uint32
 	limits                    Limits

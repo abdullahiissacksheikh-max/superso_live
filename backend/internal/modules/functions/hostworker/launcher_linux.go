@@ -91,7 +91,7 @@ func ServeLauncher(parent context.Context, uid uint32) error {
 	if unix.Statfs(a.WorkRoot, &fs) != nil || fs.Type != unix.TMPFS_MAGIC || fs.Flags&unix.ST_NOEXEC != 0 {
 		return denied
 	}
-	cfg := s.Config{LauncherUID: uid, AssetRoot: a.AssetRoot, WorkRoot: a.WorkRoot, UID: a.UID, GID: a.GID, QualificationKey: a.QualificationKey, ArtifactKeys: a.ArtifactKeys}
+	cfg := s.Config{Stage: a.Stage, LauncherUID: uid, AssetRoot: a.AssetRoot, WorkRoot: a.WorkRoot, UID: a.UID, GID: a.GID, QualificationKey: a.QualificationKey, ArtifactKeys: a.ArtifactKeys}
 	q, e := s.CheckHost(a.Receipt, cfg)
 	if e != nil || q.Pool != a.Pool || q.RuntimeKey != a.Runtime || q.ExpiresAt.Before(a.ExpiresAt) {
 		return denied

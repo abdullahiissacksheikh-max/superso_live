@@ -11,22 +11,37 @@ import (
 )
 
 // A peer UID comes from the enrolled instance, never from a guest or job.
-func delegatedGroup(uid uint32, id, line string) (string, error) {
+func delegatedGroup(stage string, uid uint32, id, line string) (string, error) {
 	v, err := uuid.Parse(id)
 	if err != nil || v.Version() != 4 || v.String() != id {
 		return "", ErrUnqualified
 	}
-	unit, e := managerUnit(uid, line)
+	unit, e := managerUnit(stage, uid, line)
 	if e != nil {
 		return "", e
 	}
 	return filepath.Join(unit, id), nil
 }
-func managerUnit(uid uint32, line string) (string, error) {
+func managerUnit(stage string, uid uint32, line string) (string, error) {
 	if uid == 0 || uid == ^uint32(0) {
 		return "", ErrUnqualified
 	}
-	unit := "system.slice/superso-functions-launcher@" + strconv.FormatUint(uint64(uid), 10) + ".service"
+	var prefix string
+	switch stage {
+	case "production":
+		prefix = "superso.slice/superso-functions.slice/superso-functions-production.slice/superso-functions-prd-launcher@"
+	case "staging":
+		// Staging moves from system.slice to its dedicated slice during the split.
+		prefix = "superso.slice/superso-functions.slice/superso-functions-staging.slice/superso-functions-launcher@"
+		if strings.HasPrefix(line, "0::/system.slice/") {
+			prefix = "system.slice/superso-functions-launcher@"
+		}
+	case "development":
+		prefix = "system.slice/superso-functions-launcher@"
+	default:
+		return "", ErrUnqualified
+	}
+	unit := prefix + strconv.FormatUint(uint64(uid), 10) + ".service"
 	if line != "0::/"+unit+"/manager\n" {
 		return "", ErrUnqualified
 	}
