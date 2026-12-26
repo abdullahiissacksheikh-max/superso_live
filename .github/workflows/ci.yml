@@ -76,6 +76,10 @@ jobs:
         env:
           CGO_ENABLED: '0'
         run: go vet -mod=readonly ./...
+      - name: Install FFmpeg for media tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Offline unit tests
         # No DATABASE_URL or provider credential is provided; database-backed
         # suites skip themselves. Explicit exclusions, tracked as open ENG-049
